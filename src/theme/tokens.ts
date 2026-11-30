@@ -175,6 +175,11 @@ export const size = {
   scannerHeight: 220,
   recipeCardHeight: 260,
   pageDot: 8,
+  /** The Pace Dial: its draggable thumb, the track it runs on, each stop, and Steady's glow. */
+  paceThumb: 28,
+  paceTrack: 4,
+  paceStop: 10,
+  paceGlow: 40,
   /** Perspective for the card flip. */
   flipPerspective: 900,
 } as const;
@@ -197,6 +202,8 @@ export const duration = {
   swipeSnap: 180,
   /** How often a paging scroll reports its position. */
   scrollThrottle: 32,
+  /** The Pace Dial's thumb settling onto a stop. */
+  paceSnap: 160,
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
 } as const;
@@ -208,6 +215,8 @@ export const haptic = {
   milestone: 'impactMedium',
   swapCounter: 'selection',
   cardFlip: 'selection',
+  /** Each Pace Dial position. Fast gets nothing extra. */
+  paceTick: 'selection',
 } as const;
 
 export const tokens = { palette, opacity, color, fontSize, lineHeight, fontWeight, spacing, gutter, radius, size, duration, haptic };

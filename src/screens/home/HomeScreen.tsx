@@ -18,6 +18,8 @@ import type { Moment } from '@core/moments.ts';
 import { safeFloorKcal } from '@core/nutrition.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
+import { paceApplies } from '@core/pace.ts';
+import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -43,8 +45,11 @@ import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
 import { duration, spacing } from '@/theme/tokens.ts';
 
+import { savePreferences } from '@/settings/preferences.ts';
+
 import { MealRow } from './MealRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
+import { PaceCard } from './PaceCard.tsx';
 import { PortionSheet } from './PortionSheet.tsx';
 import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
 
@@ -54,6 +59,8 @@ const reactedLogs = new Set<string>();
 const logReactions = createStore(0);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
+/** The Pace Dial card appears after this many days with a log. */
+const PACE_CARD_AFTER_DAYS = 3;
 /** Freezes older than this are history, not news. */
 const FREEZE_RECORD_DAYS = 14;
 const CLOCK_TICK_MS = 1000;
@@ -190,6 +197,20 @@ export function HomeScreen() {
     if (nudgeDay && nudgeWhen) markNudgeShown({ day: nudgeDay, when: nudgeWhen });
   }, [nudgeDay, nudgeWhen]);
 
+  // The one-time pace card: Lose and Gain, no target yet, never dismissed, 3+ days with a log.
+  const showPaceCard =
+    profile !== null &&
+    paceApplies(profile) &&
+    profile.targetWeightKg === null &&
+    !profile.paceCardDismissed &&
+    targetRangeKg(profile.goal, profile.weightKg, profile.heightCm) !== null &&
+    merged.days.filter((d) => d.mealCount > 0).length >= PACE_CARD_AFTER_DAYS;
+  useEffect(() => {
+    if (!showPaceCard || appOpenStore.get().paceCardCounted) return;
+    appOpenStore.set((prev) => ({ ...prev, paceCardCounted: true }));
+    track('pace_card_shown');
+  }, [showPaceCard, open.openId]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -308,6 +329,14 @@ export function HomeScreen() {
           </View>
         </View>
 
+        {showPaceCard ? (
+          <PaceCard
+            onDismiss={() => {
+              track('pace_card_dismissed');
+              void savePreferences({ paceCardDismissed: true });
+            }}
+          />
+        ) : null}
         {nudge ? <NudgeCard nudge={nudge} /> : null}
 
 

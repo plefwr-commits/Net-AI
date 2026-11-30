@@ -1,4 +1,6 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { track } from '@/analytics/index.ts';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 
@@ -216,5 +218,102 @@ describe('Plan', () => {
     await fireEvent.press(screen.getByTestId('save-plan'));
     await flush();
     expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ goal: 'maintain', pregnantOrBreastfeeding: true }));
+  });
+});
+
+describe('Pace Dial', () => {
+  beforeEach(() => {
+    // Only the clock is faked: the window counts from today.
+    jest.useFakeTimers({
+      now: new Date('2026-11-30T18:00:00Z'),
+      doNotFake: [
+        'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame',
+        'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval',
+        'clearInterval', 'setTimeout', 'clearTimeout',
+      ],
+    });
+  });
+  afterEach(() => jest.useRealTimers());
+
+  it('asks for a target, rejects one out of range, then rolls the max and the window with the dial', async () => {
+    await render(<PlanScreen />);
+    expect(screen.getByTestId('pace-section')).toBeTruthy();
+    expect(text()).toContain('Enter a target weight, then choose a pace.');
+    await fireEvent.changeText(screen.getByTestId('target-weight'), '200');
+    expect(screen.getByTestId('target-range').props.children).toBe('Pick a target between 112 and 154 lb.');
+    expect(isDisabled(screen.getByTestId('save-plan'))).toBe(true);
+    await fireEvent(screen.getByTestId('target-weight'), 'blur');
+    expect(track).toHaveBeenCalledWith('target_weight_rejected');
+
+    await fireEvent.changeText(screen.getByTestId('target-weight'), '140');
+    expect(screen.queryByTestId('target-range')).toBeNull();
+    expect(screen.getByTestId('pace-calories').props.children).toBe('1,590');
+    expect(text()).toContain('Recommended');
+    // 6.5 kg at 400 a day: 126 days, Apr 5.
+    expect(screen.getByTestId('pace-arrival').props.children).toBe('Arrives around early April 2027');
+    expect(text()).toContain('Estimate. Real progress is rarely a straight line.');
+
+    await fireEvent.press(screen.getByTestId('pace-fast'));
+    expect(screen.getByTestId('pace-calories').props.children).toBe('1,390');
+    // At 600 a day: 84 days, Feb 22.
+    expect(screen.getByTestId('pace-arrival').props.children).toBe('Arrives around late February 2027');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(text()).not.toMatch(BANNED);
+
+    await fireEvent.press(screen.getByTestId('save-plan'));
+    await flush();
+    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ targetWeightKg: 63.5, pace: 'fast' }));
+    expect(track).toHaveBeenCalledWith('pace_set', { pace: 'fast' });
+    expect(screen.getByTestId('plan-calories').props.children).toBe('1,390');
+  });
+
+  it('moves with the screen reader too', async () => {
+    await cacheProfile({ ...profile, targetWeightKg: 63.5 });
+    await render(<PlanScreen />);
+    await fireEvent(screen.getByTestId('pace-dial'), 'accessibilityAction', { nativeEvent: { actionName: 'increment' } });
+    expect(screen.getByTestId('pace-dial').props.accessibilityValue).toEqual({ text: 'Fast' });
+    expect(screen.getByTestId('pace-calories').props.children).toBe('1,390');
+  });
+
+  it('says when the safe floor sets the pace', async () => {
+    await cacheProfile({ ...profile, heightCm: 150, weightKg: 45, targetWeightKg: 43 });
+    await render(<PlanScreen />);
+    expect(screen.getByTestId('pace-floor').props.children).toBe('Your safe floor sets the pace here.');
+  });
+
+  it('is hidden for Maintain and while pregnant or breastfeeding', async () => {
+    await cacheProfile({ ...profile, goal: 'maintain' });
+    await render(<PlanScreen />);
+    expect(screen.queryByTestId('pace-section')).toBeNull();
+    await fireEvent.press(screen.getByText('Gain weight'));
+    expect(screen.getByTestId('pace-section')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('pregnant'));
+    expect(screen.queryByTestId('pace-section')).toBeNull();
+  });
+
+  it('shows one neutral line when no target fits', async () => {
+    await cacheProfile({ ...profile, weightKg: 50 });
+    await render(<PlanScreen />);
+    expect(screen.getByTestId('no-target').props.children).toBe("A target weight isn't available at your current weight and height.");
+    expect(screen.queryByTestId('pace-dial')).toBeNull();
+  });
+
+  it('switches to Maintain with one calm line when a new weight reaches the target', async () => {
+    await cacheProfile({ ...profile, targetWeightKg: 63.5, pace: 'fast' });
+    await render(<PlanScreen />);
+    await fireEvent.changeText(screen.getByTestId('weight'), '139');
+    await fireEvent.press(screen.getByTestId('save-plan'));
+    await flush();
+    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ goal: 'maintain', targetWeightKg: null }));
+    expect(screen.getByTestId('target-reached').props.children).toBe("You're at your target weight. Your max now holds you here.");
+    expect(track).toHaveBeenCalledWith('target_reached');
+  });
+
+  it('shows the target and pace on Settings', async () => {
+    await cacheProfile({ ...profile, targetWeightKg: 63.5, pace: 'relaxed' });
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('summary-target').props.children).toBe('Target weight: 140 lb');
+    expect(text()).toContain('Pace: Relaxed');
+    expect(text()).toContain('Max: 1,740 cal a day');
   });
 });

@@ -1,7 +1,16 @@
 import { computeTargets } from '@core/nutrition.ts';
 
 import type { Profile } from '@/profile/profile.ts';
-import { draftFromProfile, planFromDraft, type PlanDeps, savePlan } from '@/settings/plan.ts';
+import {
+  draftFromProfile,
+  paceDraftFromProfile,
+  paceSection,
+  planFromDraft,
+  type PlanDeps,
+  savePlan as savePlanWithPace,
+  switchTargetUnits,
+} from '@/settings/plan.ts';
+import type { SetupDraft } from '@/screens/setup/setupFlow.ts';
 import { switchUnits } from '@/screens/setup/setupFlow.ts';
 
 const TODAY = '2026-11-30';
@@ -21,9 +30,13 @@ const current: Profile = {
   createdAt: '2026-11-01T15:00:00.000Z',
 };
 
+/** The body-only save (Stage 1), with the dial left where the profile has it. */
+const savePlan = (draft: SetupDraft, profile: Profile, d: PlanDeps) => savePlanWithPace(draft, paceDraftFromProfile(profile), profile, d);
+
 function deps(over: Partial<PlanDeps> = {}) {
   const saved: Profile[] = [];
   const cached: Profile[] = [];
+  const events: [string, unknown][] = [];
   const d: PlanDeps = {
     today: TODAY,
     userId: 'user-1',
@@ -34,9 +47,12 @@ function deps(over: Partial<PlanDeps> = {}) {
     cacheProfile: async (p) => {
       cached.push(p);
     },
+    track: (event, props) => {
+      events.push([event, props]);
+    },
     ...over,
   };
-  return { d, saved, cached };
+  return { d, saved, cached, events };
 }
 
 describe('the Plan editor', () => {
@@ -107,5 +123,76 @@ describe('the Plan editor', () => {
     });
     expect(await savePlan({ ...draftFromProfile(current), weight: '170' }, current, d)).toEqual({ status: 'failed' });
     expect(cached).toHaveLength(0);
+  });
+});
+
+describe('the Pace Dial in the Plan editor', () => {
+  const lose = draftFromProfile(current);
+
+  it('is hidden for Maintain and while pregnant or breastfeeding', () => {
+    expect(paceSection({ ...current, goal: 'maintain' }, { target: '', pace: 'steady' }, 'imperial', TODAY)).toEqual({ kind: 'hidden' });
+    expect(paceSection({ ...current, goal: 'gain', pregnantOrBreastfeeding: true }, { target: '', pace: 'steady' }, 'imperial', TODAY)).toEqual({
+      kind: 'hidden',
+    });
+  });
+
+  it('offers a neutral line, not a dial, when no target fits', () => {
+    expect(paceSection({ ...current, weightKg: 50 }, { target: '', pace: 'steady' }, 'imperial', TODAY)).toEqual({ kind: 'no_range' });
+  });
+
+  it('checks the target against the limits in the user units, and works out the window', () => {
+    const open = paceSection(current, { target: '140', pace: 'steady' }, 'imperial', TODAY);
+    if (open.kind !== 'open') throw new Error(open.kind);
+    expect(open.range).toEqual({ min: 112, max: 153 });
+    expect(open.target).toBe('ok');
+    expect(open.selected).toMatchObject({ pace: 'steady', calories: 1590 });
+    expect(open.arrival).toMatchObject({ part: 'early', month: 4, year: 2027 }); // 6.4 kg at 400 a day: 124 days, Apr 3
+    const out = paceSection(current, { target: '160', pace: 'steady' }, 'imperial', TODAY);
+    expect(out).toMatchObject({ kind: 'open', target: 'out_of_range', arrival: null });
+  });
+
+  it('converts a typed target when the units switch', () => {
+    expect(switchTargetUnits('140', 'imperial', 'metric')).toBe('63.5');
+    expect(switchTargetUnits('63.5', 'metric', 'imperial')).toBe('140');
+  });
+
+  it('saves a first target and pace, and says so', async () => {
+    const { d, saved, events } = deps();
+    const result = await savePlanWithPace(lose, { target: '140', pace: 'fast' }, current, d);
+    if (result.status !== 'saved') throw new Error(result.status);
+    expect(saved[0]).toMatchObject({ targetWeightKg: 63.5, pace: 'fast' });
+    expect(result.after.calories).toBe(1390);
+    expect(events).toEqual([['target_weight_set', undefined], ['pace_set', { pace: 'fast' }]]);
+  });
+
+  it('reports a pace change on an existing plan', async () => {
+    const planned = { ...current, targetWeightKg: 63.5, pace: 'fast' as const };
+    const { d, events } = deps();
+    await savePlanWithPace(draftFromProfile(planned), { target: '140', pace: 'relaxed' }, planned, d);
+    expect(events).toEqual([['pace_changed', { from: 'fast', to: 'relaxed' }]]);
+  });
+
+  it('will not save a target out of range', async () => {
+    const { d, saved } = deps();
+    expect(await savePlanWithPace(lose, { target: '160', pace: 'steady' }, current, d)).toEqual({ status: 'invalid' });
+    expect(saved).toHaveLength(0);
+  });
+
+  it('switches to Maintain, calmly, when a new weight reaches the target', async () => {
+    const planned = { ...current, targetWeightKg: 63.5, pace: 'fast' as const };
+    const { d, saved, events } = deps();
+    const result = await savePlanWithPace({ ...draftFromProfile(planned), weight: '139' }, paceDraftFromProfile(planned), planned, d);
+    if (result.status !== 'saved') throw new Error(result.status);
+    expect(result.change).toBe('target_reached');
+    expect(saved[0]).toMatchObject({ goal: 'maintain', targetWeightKg: null, pace: 'steady' });
+    expect(result.after.mode).toBe('max');
+    expect(events).toEqual([['target_reached', undefined]]);
+  });
+
+  it('clears the target and pace when pregnancy is turned on', async () => {
+    const planned = { ...current, goal: 'gain' as const, targetWeightKg: 75, pace: 'fast' as const };
+    const { d, saved } = deps();
+    await savePlanWithPace({ ...draftFromProfile(planned), pregnantOrBreastfeeding: true }, paceDraftFromProfile(planned), planned, d);
+    expect(saved[0]).toMatchObject({ pregnantOrBreastfeeding: true, targetWeightKg: null, pace: 'steady' });
   });
 });

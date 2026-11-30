@@ -9,6 +9,9 @@ export type UnitPreference = 'imperial' | 'metric';
 /** A calendar day, 'YYYY-MM-DD', in the device's current timezone. */
 export type LocalDate = string;
 
+/** How fast Lose or Gain moves (Stage 2's Pace Dial). Steady is the Stage 1 number. */
+export type Pace = 'relaxed' | 'steady' | 'fast';
+
 export interface BodyProfile {
   goal: Goal;
   sex: Sex;
@@ -16,6 +19,8 @@ export interface BodyProfile {
   heightCm: number;
   weightKg: number;
   pregnantOrBreastfeeding: boolean;
+  /** Missing means steady. Ignored where the dial is hidden (Maintain, pregnant or breastfeeding). */
+  pace?: Pace;
 }
 
 /** 'idea' is reserved for the Meal ideas deck (later). */

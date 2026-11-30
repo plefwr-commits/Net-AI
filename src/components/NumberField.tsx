@@ -16,6 +16,8 @@ export interface NumberFieldProps {
   decimal?: boolean;
   width?: 'narrow' | 'year' | 'fill';
   testID?: string;
+  /** The field lost focus (typing finished). */
+  onDone?: () => void;
 }
 
 export function NumberField({
@@ -28,6 +30,7 @@ export function NumberField({
   decimal = false,
   width = 'fill',
   testID,
+  onDone,
 }: NumberFieldProps) {
   const [focused, setFocused] = useState(false);
   const widthStyle = width === 'narrow' ? styles.narrow : width === 'year' ? styles.year : styles.fill;
@@ -46,7 +49,10 @@ export function NumberField({
         inputMode={decimal ? 'decimal' : 'numeric'}
         maxLength={maxLength}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false);
+          onDone?.();
+        }}
         style={styles.input}
       />
       {suffix ? (

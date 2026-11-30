@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
+import { paceApplies } from '@core/pace.ts';
 import type { UnitPreference } from '@core/types.ts';
 
 import { useSession } from '@/auth/session.ts';
@@ -21,6 +22,7 @@ import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
+import { formatTarget } from '@/settings/plan.ts';
 import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -144,6 +146,14 @@ export function SettingsScreen() {
           </AppText>
           <AppText>{targets.mode === 'max' ? copy.settings.maxLine(targets.calories) : copy.settings.targetLine(targets.calories)}</AppText>
           <AppText>{copy.settings.proteinLine(targets.proteinG)}</AppText>
+          {paceApplies(profile) && profile.targetWeightKg !== null ? (
+            <>
+              <AppText testID="summary-target">
+                {copy.pace.summaryTarget(formatTarget(profile.targetWeightKg, profile.unitPreference), profile.unitPreference === 'imperial' ? copy.setup.unitLb : copy.setup.unitKg)}
+              </AppText>
+              <AppText>{copy.pace.summaryPace(copy.pace.names[profile.pace])}</AppText>
+            </>
+          ) : null}
           <TextLink inline testID="edit-plan" label={copy.settings.editPlan} onPress={() => router.push('/settings/plan')} />
         </View>
       </View>

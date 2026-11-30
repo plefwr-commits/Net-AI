@@ -1,6 +1,7 @@
 // The daily calorie max (Lose, Maintain) or target (Gain), and the protein target.
 
 import { ageOn, isGoalAvailable } from './eligibility.ts';
+import { DEFAULT_PACE, paceAdjustmentKcal, paceApplies } from './pace.ts';
 import type { BodyProfile, Goal, LocalDate, Sex } from './types.ts';
 
 /**
@@ -9,6 +10,7 @@ import type { BodyProfile, Goal, LocalDate, Sex } from './types.ts';
  */
 export const ACTIVITY_FACTOR = 1.4;
 
+/** The Stage 1 numbers: Steady on the Pace Dial, and what hidden users always get. */
 export const GOAL_ADJUSTMENT_KCAL: Record<Goal, number> = {
   lose: -400,
   maintain: 0,
@@ -62,6 +64,8 @@ export interface Targets {
   /** True when the safe floor raised the number. */
   floorApplied: boolean;
   bmr: number;
+  /** Maintain's calories for this body (before the floor), to measure the planned daily change. */
+  maintainCalories: number;
 }
 
 export function caloriesMode(goal: Goal): Targets['mode'] {
@@ -78,7 +82,12 @@ export function computeTargets(profile: BodyProfile, today: LocalDate): Targets 
     heightCm: profile.heightCm,
     ageYears: ageOn(profile.birthDate, today),
   });
-  const beforeFloor = roundTo(bmr * ACTIVITY_FACTOR + GOAL_ADJUSTMENT_KCAL[profile.goal], CALORIE_ROUNDING);
+  // Hidden users (Maintain, pregnant or breastfeeding) keep the Stage 1 number exactly.
+  const adjustment = paceApplies(profile)
+    ? paceAdjustmentKcal(profile.goal, profile.pace ?? DEFAULT_PACE, profile.weightKg)
+    : GOAL_ADJUSTMENT_KCAL[profile.goal];
+  const maintain = bmr * ACTIVITY_FACTOR;
+  const beforeFloor = roundTo(maintain + adjustment, CALORIE_ROUNDING);
   const floor = safeFloorKcal(profile.sex);
   return {
     mode: caloriesMode(profile.goal),
@@ -86,5 +95,6 @@ export function computeTargets(profile: BodyProfile, today: LocalDate): Targets 
     proteinG: Math.round(profile.weightKg * PROTEIN_G_PER_KG[profile.goal]),
     floorApplied: beforeFloor < floor,
     bmr,
+    maintainCalories: roundTo(maintain, CALORIE_ROUNDING),
   };
 }

@@ -14,6 +14,8 @@ export interface AppOpenState {
   openId: number;
   /** A full-screen moment has already shown during this open. */
   momentShown: boolean;
+  /** pace_card_shown was already sent during this open. */
+  paceCardCounted?: boolean;
 }
 
 export const appOpenStore = createStore<AppOpenState>({ openId: 1, momentShown: false });

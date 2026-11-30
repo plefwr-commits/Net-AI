@@ -79,6 +79,10 @@ export const copy = {
     streak_30: { title: '30-day streak', body: 'A month of showing up for yourself.' },
   } satisfies Record<MilestoneKey, { title: string; body: string }>,
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const,
+  monthsLong: [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ] as const,
   recap: {
     title: 'Your week',
     proteinDays: 'Protein days hit',
@@ -286,6 +290,27 @@ export const copy = {
     haveAccount: 'I already have an account',
     signUpLink: 'Sign up free',
   },
+  pace: {
+    sectionTitle: 'Target weight and pace',
+    targetLabel: 'Target weight',
+    placeholders: { imperial: '150', metric: '68' },
+    pickBetween: (min: string, max: string, unit: string) => `Pick a target between ${min} and ${max} ${unit}.`,
+    noTarget: "A target weight isn't available at your current weight and height.",
+    enterTarget: 'Enter a target weight, then choose a pace.',
+    paceLabel: 'Pace',
+    names: { relaxed: 'Relaxed', steady: 'Steady', fast: 'Fast' },
+    recommended: 'Recommended',
+    calUnit: 'cal a day',
+    arrives: (when: string) => `Arrives around ${when}`,
+    estimate: 'Estimate. Real progress is rarely a straight line.',
+    floorSetsPace: 'Your safe floor sets the pace here.',
+    reached: "You're at your target weight. Your max now holds you here.",
+    card: 'Set your target weight and pace.',
+    cardAction: 'Set it',
+    cardDismiss: 'Not now',
+    summaryTarget: (weight: string, unit: string) => `Target weight: ${weight} ${unit}`,
+    summaryPace: (name: string) => `Pace: ${name}`,
+  },
   common: {
     tryAgain: 'Try again',
   },
@@ -315,3 +340,10 @@ export function reminderLine(messageIndex: number): string {
 }
 
 export type Copy = typeof copy;
+
+/** "mid-March", "early April", "late January 2028" (the year only when it isn't this one). */
+export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year: number, thisYear: number): string {
+  const name = copy.monthsLong[month - 1];
+  const base = part === 'mid' ? `mid-${name}` : `${part} ${name}`;
+  return year === thisYear ? base : `${base} ${year}`;
+}

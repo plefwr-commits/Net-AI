@@ -9,7 +9,10 @@ import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
-import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { router } from 'expo-router';
+
+import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
+import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -20,6 +23,7 @@ jest.mock('@/lib/supabase.ts', () => {
   return { getSupabase: () => ({ rpc }) };
 });
 jest.mock('@/home/whatFitsApi.ts', () => ({ requestWhatFits: jest.fn() }));
+jest.mock('@/profile/profileApi.ts', () => ({ saveProfile: jest.fn(async (_id: string, p: unknown) => p), fetchProfile: jest.fn() }));
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
 
 const rpc = getSupabase().rpc as unknown as jest.Mock;
@@ -248,5 +252,46 @@ describe('Home', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(screen.getByTestId('moment-title').props.children).toBe('Your week');
+  });
+});
+
+describe('Pace card', () => {
+  // Logs on three days (the recap for last week is already seen).
+  const threeDays = () => [
+    meal({ loggedAt: '2026-11-28T18:00:00.000Z' }),
+    meal({ loggedAt: '2026-11-29T18:00:00.000Z' }),
+    meal({ loggedAt: '2026-11-30T15:00:00.000Z' }),
+  ];
+  const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
+
+  it('appears once there are 3 days with a log, and "Not now" puts it away for good', async () => {
+    await renderHome(snapshotJson({ meals: threeDays(), ...seen }));
+    expect(screen.getByTestId('pace-card')).toBeTruthy();
+    expect(text()).toContain('Set your target weight and pace.');
+    expect(track).toHaveBeenCalledWith('pace_card_shown');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1); // still only What fits next
+    await fireEvent.press(screen.getByTestId('pace-card-dismiss'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(track).toHaveBeenCalledWith('pace_card_dismissed');
+    expect(saveProfile).toHaveBeenCalledWith('user-1', expect.objectContaining({ paceCardDismissed: true }));
+    expect(profileStore.get()?.paceCardDismissed).toBe(true);
+    expect(screen.queryByTestId('pace-card')).toBeNull();
+  });
+
+  it('opens the Plan screen', async () => {
+    await renderHome(snapshotJson({ meals: threeDays(), ...seen }));
+    await fireEvent.press(screen.getByTestId('pace-card-open'));
+    expect(router.push).toHaveBeenCalledWith('/settings/plan');
+  });
+
+  it('never shows before the 3rd day, for Maintain, or once a target is set', async () => {
+    await renderHome(snapshotJson({ meals: threeDays().slice(1), ...seen }));
+    expect(screen.queryByTestId('pace-card')).toBeNull();
+    await act(async () => cacheProfile({ ...profile, goal: 'maintain' }));
+    expect(screen.queryByTestId('pace-card')).toBeNull();
+    await act(async () => cacheProfile({ ...profile, targetWeightKg: 63.5 }));
+    expect(screen.queryByTestId('pace-card')).toBeNull();
   });
 });

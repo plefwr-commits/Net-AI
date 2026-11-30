@@ -3,12 +3,12 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { BodyProfile, LocalDate, UnitPreference } from '@core/types.ts';
+import type { BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
 
 import { currentUserId } from '@/auth/session.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
-export type Pace = 'relaxed' | 'steady' | 'fast';
+export type { Pace } from '@core/types.ts';
 
 export interface Profile extends BodyProfile {
   unitPreference: UnitPreference;
