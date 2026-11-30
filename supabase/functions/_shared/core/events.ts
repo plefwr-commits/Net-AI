@@ -33,6 +33,11 @@ export const ANALYTICS_EVENTS = [
   'checkin_dismissed',
   'coach_line_shown',
   'reminder_slot_detected',
+  // Stage 3
+  'activity_level_set',
+  'workout_logged',
+  'workout_deleted',
+  'burn_share_changed',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

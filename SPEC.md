@@ -47,8 +47,10 @@ US English in all app copy (fiber, color).
 - Protein is the win: "38g to go". Protein target = 1.6 g/kg for Lose and Gain,
   1.2 g/kg for Maintain.
 - Calorie formula: Mifflin-St Jeor BMR x 1.4 activity factor, then the goal
-  adjustment, then the safe floor. The fixed 1.4 factor is temporary (an
-  activity level picker comes later), so it is one named constant.
+  adjustment, then the safe floor.
+  - **Changed in Stage 3:** the factor comes from the activity level picker
+    (1.2, 1.4, 1.6 or 1.8; 1.4 is the default and what pregnant or breastfeeding
+    users always get). See STAGE3.md.
   - **Changed in Stage 2:** the Lose and Gain adjustment comes from the user's
     pace (Relaxed, Steady, Fast). Steady is the default and equals the Stage 1
     numbers: Lose minus 400 kcal, Gain plus 300 kcal. Maintain is 0. Lose is also

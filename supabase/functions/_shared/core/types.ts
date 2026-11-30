@@ -12,6 +12,9 @@ export type LocalDate = string;
 /** How fast Lose or Gain moves (Stage 2's Pace Dial). Steady is the Stage 1 number. */
 export type Pace = 'relaxed' | 'steady' | 'fast';
 
+/** Daily life, not counting logged workouts (Stage 3). Some walking ('light') is the Stage 1 factor. */
+export type ActivityLevel = 'sitting' | 'light' | 'active' | 'very_active';
+
 export interface BodyProfile {
   goal: Goal;
   sex: Sex;
@@ -21,6 +24,8 @@ export interface BodyProfile {
   pregnantOrBreastfeeding: boolean;
   /** Missing means steady. Ignored where the dial is hidden (Maintain, pregnant or breastfeeding). */
   pace?: Pace;
+  /** Missing means Some walking. Ignored while pregnant or breastfeeding. */
+  activityLevel?: ActivityLevel;
 }
 
 /** 'idea' is reserved for the Meal ideas deck (later). */

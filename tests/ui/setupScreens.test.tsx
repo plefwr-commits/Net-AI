@@ -109,6 +109,26 @@ describe('Setup step 2', () => {
     await fireEvent.press(screen.getByTestId('sex-male'));
     expect(screen.queryByTestId('pregnant')).toBeNull();
   });
+
+  it('asks how active a normal day is, preset to Some walking, and saves the pick', async () => {
+    await render(<AboutYouStep />);
+    await fillAboutYou('1996');
+    expect(screen.getByTestId('activity-light').props.accessibilityState).toEqual({ selected: true });
+    await fireEvent.press(screen.getByTestId('activity-active'));
+    expect(screen.getByTestId('activity-active').props.accessibilityState).toEqual({ selected: true });
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1); // level cards are not amber buttons
+    await fireEvent.press(screen.getByTestId('about-continue'));
+    expect(saveProfile).toHaveBeenCalledWith('guest-1', expect.objectContaining({ activityLevel: 'active' }));
+    expect(track).toHaveBeenCalledWith('activity_level_set', { level: 'active' });
+  });
+
+  it('hides the activity level while pregnant or breastfeeding', async () => {
+    await render(<AboutYouStep />);
+    await fillAboutYou('1996');
+    expect(screen.getByTestId('activity')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('pregnant'));
+    expect(screen.queryByTestId('activity')).toBeNull();
+  });
 });
 
 describe('Setup step 3: the reveal', () => {
@@ -124,6 +144,8 @@ describe('Setup step 3: the reveal', () => {
     targetWeightKg: null,
     pace: 'steady',
     paceCardDismissed: false,
+    activityLevel: 'light',
+    burnShare: 50,
     createdAt: '2026-11-30T15:00:00Z',
   };
 

@@ -28,6 +28,7 @@ export function draftFromProfile(profile: Profile, unit = profile.unitPreference
     birthDay: day,
     birthYear: year,
     pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+    activity: profile.activityLevel,
   };
   if (unit === 'metric') {
     draft.weight = String(roundTenth(profile.weightKg));
@@ -75,6 +76,7 @@ export function planFromDraft(draft: SetupDraft, current: Profile, today: LocalD
     heightCm: sameHeight ? current.heightCm : parsed.heightCm,
     pregnantOrBreastfeeding: parsed.pregnantOrBreastfeeding,
     unitPreference: draft.unit,
+    activityLevel: draft.activity,
   };
   return validateProfile(profile, today).length === 0 ? { status: 'ok', profile } : { status: 'invalid' };
 }
@@ -90,7 +92,8 @@ export function isUnchanged(a: Profile, b: Profile): boolean {
     a.pregnantOrBreastfeeding === b.pregnantOrBreastfeeding &&
     a.unitPreference === b.unitPreference &&
     a.targetWeightKg === b.targetWeightKg &&
-    a.pace === b.pace
+    a.pace === b.pace &&
+    a.activityLevel === b.activityLevel
   );
 }
 
@@ -228,6 +231,9 @@ export async function savePlan(draft: SetupDraft, paceDraft: PaceDraft, current:
     return { status: 'failed' };
   }
   if (change === 'target_reached') deps.track('target_reached');
+  if (saved.activityLevel !== current.activityLevel && !saved.pregnantOrBreastfeeding) {
+    deps.track('activity_level_set', { level: saved.activityLevel });
+  }
   if (saved.targetWeightKg !== null) {
     if (saved.targetWeightKg !== current.targetWeightKg) deps.track('target_weight_set');
     if (current.targetWeightKg === null) deps.track('pace_set', { pace: saved.pace });

@@ -66,7 +66,10 @@ describe('Setup: age check before any record', () => {
     const result = await completeAboutYou(filled({ birthMonth: '11', birthDay: '30', birthYear: '2008' }), deps);
     expect(result.status).toBe('done');
     expect(calls).toEqual(['ensureGuest', 'saveProfile', 'cacheProfile']);
-    expect(events).toEqual([['setup_done', { goal: 'lose', unit: 'imperial' }]]);
+    expect(events).toEqual([
+      ['setup_done', { goal: 'lose', unit: 'imperial' }],
+      ['activity_level_set', { level: 'light' }],
+    ]);
   });
 
   it('keeps Continue enabled for under 18 so the block screen can show', () => {
@@ -131,6 +134,25 @@ describe('Setup: pregnancy', () => {
     const { deps } = fakeDeps();
     const result = await completeAboutYou(filled({ pregnantOrBreastfeeding: true, goal: 'gain' }), deps);
     expect(result.status === 'done' && result.profile).toMatchObject({ goal: 'gain', pregnantOrBreastfeeding: true });
+  });
+});
+
+describe('Setup: activity level', () => {
+  it('starts at Some walking (the Stage 1 number) and saves the level picked', async () => {
+    expect(emptyDraft.activity).toBe('light');
+    const { deps, events } = fakeDeps();
+    const result = await completeAboutYou(filled({ activity: 'very_active' }), deps);
+    expect(result.status === 'done' && result.profile.activityLevel).toBe('very_active');
+    expect(result.status === 'done' && result.targets.calories).toBe(
+      computeTargets({ ...(result.status === 'done' ? result.profile : ({} as never)), activityLevel: 'very_active' }, TODAY).calories,
+    );
+    expect(events).toContainEqual(['activity_level_set', { level: 'very_active' }]);
+  });
+
+  it('is not tracked while pregnant or breastfeeding (the picker is hidden for them)', async () => {
+    const { deps, events } = fakeDeps();
+    await completeAboutYou(filled({ pregnantOrBreastfeeding: true, goal: 'maintain' }), deps);
+    expect(events.map(([e]) => e)).toEqual(['setup_done']);
   });
 });
 

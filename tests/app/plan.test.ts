@@ -7,6 +7,7 @@ import {
   paceSection,
   planFromDraft,
   type PlanDeps,
+  isUnchanged,
   savePlan as savePlanWithPace,
   switchTargetUnits,
 } from '@/settings/plan.ts';
@@ -27,6 +28,8 @@ const current: Profile = {
   targetWeightKg: null,
   pace: 'steady',
   paceCardDismissed: false,
+  activityLevel: 'light',
+  burnShare: 50,
   createdAt: '2026-11-01T15:00:00.000Z',
 };
 
@@ -89,6 +92,20 @@ describe('the Plan editor', () => {
     if (result.status !== 'saved') throw new Error(result.status);
     expect(result.before.mode).toBe('max');
     expect(result.after.mode).toBe('target');
+  });
+
+  it('saves a new activity level, raises the max to match, and tracks it once', async () => {
+    const { d, saved, events } = deps();
+    const draft = draftFromProfile(current);
+    expect(draft.activity).toBe('light');
+    const result = await savePlan({ ...draft, activity: 'active' }, current, d);
+    if (result.status !== 'saved') throw new Error(result.status);
+    expect(saved[0].activityLevel).toBe('active');
+    expect(result.after.calories).toBeGreaterThan(result.before.calories);
+    expect(events).toEqual([['activity_level_set', { level: 'active' }]]);
+    // Picking the same level again is no change.
+    expect(isUnchanged({ ...current, activityLevel: 'active' }, { ...current, activityLevel: 'active' })).toBe(true);
+    expect(isUnchanged({ ...current, activityLevel: 'active' }, current)).toBe(false);
   });
 
   it('keeps the age rule: a birth date under 18 is not saved', async () => {

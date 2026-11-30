@@ -8,6 +8,7 @@
 import type { CoachPick } from '@core/coach.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { SlotName } from '@core/mealSlots.ts';
+import type { ActivityLevel } from '@core/types.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -141,6 +142,14 @@ export const copy = {
     unitIn: 'in',
     unitCm: 'cm',
     placeholders: { weightLb: '160', weightKg: '72', heightFt: '5', heightIn: '7', heightCm: '170' },
+    activityLabel: 'How active is a normal day?',
+    activityHint: 'Not counting workouts. Those get added on the days you do them.',
+    activityLevels: {
+      sitting: { label: 'Mostly sitting', detail: 'Desk work, little walking' },
+      light: { label: 'Some walking', detail: 'On your feet now and then' },
+      active: { label: 'On my feet a lot', detail: 'Retail, nursing, lots of walking' },
+      very_active: { label: 'Hard physical work', detail: 'Building, farm work, lifting all day' },
+    } as Record<ActivityLevel, { label: string; detail: string }>,
     pregnancyQuestion: 'Pregnant or breastfeeding?',
     pregnancyDoctorLine: 'Your needs change right now. Check them with your doctor.',
     pregnancyPickAnother: 'Lose is not available while pregnant or breastfeeding. Pick Maintain or Gain.',

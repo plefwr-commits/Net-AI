@@ -33,7 +33,7 @@ export async function authenticate(req: Request): Promise<Caller | null> {
 export async function loadProfile(userId: string): Promise<BodyProfile | null> {
   const { data, error } = await adminClient()
     .from('profiles')
-    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace')
+    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace, activity_level')
     .eq('id', userId)
     .maybeSingle();
   if (error || !data) return null;
@@ -46,6 +46,7 @@ export async function loadProfile(userId: string): Promise<BodyProfile | null> {
     pregnantOrBreastfeeding: data.pregnant_or_breastfeeding,
     // The Pace Dial moves the max, so What fits next works from the same number as Home.
     pace: data.pace,
+    activityLevel: data.activity_level,
   };
 }
 

@@ -3,7 +3,9 @@
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-import type { BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
+import { DEFAULT_ACTIVITY, isActivityLevel } from '@core/activity.ts';
+import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
+import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
 
 import { currentUserId } from '@/auth/session.ts';
 import { createStore, useStore } from '@/state/store.ts';
@@ -16,6 +18,9 @@ export interface Profile extends BodyProfile {
   targetWeightKg: number | null;
   pace: Pace;
   paceCardDismissed: boolean;
+  activityLevel: ActivityLevel;
+  /** Percent of logged workout burn added to the day's max (0 to 100). */
+  burnShare: number;
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
 }
@@ -33,8 +38,11 @@ export interface ProfileRow {
   target_weight_kg: number | string | null;
   pace: Pace;
   pace_card_dismissed: boolean;
+  activity_level?: ActivityLevel;
+  burn_share?: number;
   created_at?: string | null;
 }
+
 
 export function rowToProfile(row: ProfileRow): Profile {
   return {
@@ -49,7 +57,18 @@ export function rowToProfile(row: ProfileRow): Profile {
     targetWeightKg: row.target_weight_kg === null ? null : Number(row.target_weight_kg),
     pace: row.pace,
     paceCardDismissed: row.pace_card_dismissed,
+    activityLevel: isActivityLevel(row.activity_level) ? row.activity_level : DEFAULT_ACTIVITY,
+    burnShare: typeof row.burn_share === 'number' ? row.burn_share : DEFAULT_BURN_SHARE,
     createdAt: row.created_at ?? null,
+  };
+}
+
+/** Fills fields a profile cached by an older version of the app doesn't have. */
+export function withProfileDefaults(p: Profile): Profile {
+  return {
+    ...p,
+    activityLevel: isActivityLevel(p.activityLevel) ? p.activityLevel : DEFAULT_ACTIVITY,
+    burnShare: typeof p.burnShare === 'number' ? p.burnShare : DEFAULT_BURN_SHARE,
   };
 }
 
@@ -68,6 +87,8 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     target_weight_kg: p.targetWeightKg,
     pace: p.pace,
     pace_card_dismissed: p.paceCardDismissed,
+    activity_level: p.activityLevel,
+    burn_share: p.burnShare,
   };
 }
 
@@ -98,7 +119,7 @@ export async function cacheProfile(profile: Profile): Promise<void> {
 export async function loadCachedProfile(userId: string): Promise<Profile | null> {
   try {
     const raw = await AsyncStorage.getItem(cacheKey(userId));
-    const profile = raw ? (JSON.parse(raw) as Profile) : null;
+    const profile = raw ? withProfileDefaults(JSON.parse(raw) as Profile) : null;
     if (profile) profileStore.set(profile);
     return profile;
   } catch {

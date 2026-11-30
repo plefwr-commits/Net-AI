@@ -3,12 +3,15 @@
 
 import { StyleSheet, View } from 'react-native';
 
+import { ACTIVITY_LEVELS } from '@core/activity.ts';
 import { pregnancyQuestionApplies } from '@core/eligibility.ts';
-import type { LocalDate, Sex, UnitPreference } from '@core/types.ts';
+import type { ActivityLevel, LocalDate, Sex, UnitPreference } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton } from '@/components/Buttons.tsx';
+import { type IconName } from '@/components/Icon.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
+import { OptionCard } from '@/components/OptionCard.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -18,6 +21,12 @@ import { INPUT_LIMITS, needsGoalChange, parseDraft, type SetupDraft, switchUnits
 
 const SEXES: Sex[] = ['female', 'male', 'prefer_not_to_say'];
 const UNITS: UnitPreference[] = ['imperial', 'metric'];
+const ACTIVITY_ICON: Record<ActivityLevel, IconName> = {
+  sitting: 'desktop-outline',
+  light: 'walk-outline',
+  active: 'footsteps-outline',
+  very_active: 'construct-outline',
+};
 
 export interface BodyFieldsProps {
   draft: SetupDraft;
@@ -197,6 +206,29 @@ export function BodyFields({ draft, today, onChange }: BodyFieldsProps) {
           </AppText>
         ) : null}
       </View>
+
+      {/* Hidden while pregnant or breastfeeding: their number keeps the Stage 1 factor. */}
+      {draft.pregnantOrBreastfeeding && askPregnancy ? null : (
+        <View style={styles.group} testID="activity">
+          <AppText variant="small" weight="semibold">
+            {copy.setup.activityLabel}
+          </AppText>
+          <AppText variant="caption" tone="muted">
+            {copy.setup.activityHint}
+          </AppText>
+          {ACTIVITY_LEVELS.map((level) => (
+            <OptionCard
+              key={level}
+              testID={`activity-${level}`}
+              icon={ACTIVITY_ICON[level]}
+              title={copy.setup.activityLevels[level].label}
+              detail={copy.setup.activityLevels[level].detail}
+              selected={draft.activity === level}
+              onPress={() => patch({ activity: level })}
+            />
+          ))}
+        </View>
+      )}
     </>
   );
 }

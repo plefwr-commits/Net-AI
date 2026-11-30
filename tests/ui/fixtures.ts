@@ -18,6 +18,8 @@ export const profile: Profile = {
   targetWeightKg: null,
   pace: 'steady',
   paceCardDismissed: false,
+  activityLevel: 'light',
+  burnShare: 50,
   createdAt: '2026-11-01T15:00:00.000Z',
 }; // max 1,590, protein 112g
 

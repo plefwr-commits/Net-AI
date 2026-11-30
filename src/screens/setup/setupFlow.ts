@@ -7,7 +7,9 @@
 
 import { checkAge, isGoalAvailable, pregnancyQuestionApplies, validateProfile } from '@core/eligibility.ts';
 import { computeTargets, type Targets } from '@core/nutrition.ts';
-import type { Goal, LocalDate, Sex, UnitPreference } from '@core/types.ts';
+import { DEFAULT_ACTIVITY } from '@core/activity.ts';
+import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
+import type { ActivityLevel, Goal, LocalDate, Sex, UnitPreference } from '@core/types.ts';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg, roundTenth } from '@core/units.ts';
 import { isValidLocalDate } from '@core/days.ts';
 
@@ -28,6 +30,8 @@ export interface SetupDraft {
   heightIn: string;
   heightCm: string;
   pregnantOrBreastfeeding: boolean;
+  /** Daily life, not counting workouts. Preset to Some walking. */
+  activity: ActivityLevel;
 }
 
 export const emptyDraft: SetupDraft = {
@@ -42,6 +46,7 @@ export const emptyDraft: SetupDraft = {
   heightIn: '',
   heightCm: '',
   pregnantOrBreastfeeding: false,
+  activity: DEFAULT_ACTIVITY,
 };
 
 /** Input ranges in each unit, matching BODY_LIMITS (30-350 kg, 100-250 cm). */
@@ -136,6 +141,8 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     targetWeightKg: null,
     pace: 'steady',
     paceCardDismissed: false,
+    activityLevel: draft.activity,
+    burnShare: DEFAULT_BURN_SHARE,
     createdAt: null,
   };
   return validateProfile(profile, today).length === 0 ? profile : null;
@@ -178,6 +185,7 @@ export async function completeAboutYou(draft: SetupDraft, deps: SetupDeps): Prom
     const saved = await deps.saveProfile(userId, profile);
     await deps.cacheProfile(saved);
     deps.track('setup_done', { goal: saved.goal, unit: saved.unitPreference });
+    if (!saved.pregnantOrBreastfeeding) deps.track('activity_level_set', { level: saved.activityLevel });
     return { status: 'done', profile: saved, targets: computeTargets(saved, deps.today) };
   } catch {
     return { status: 'failed' };

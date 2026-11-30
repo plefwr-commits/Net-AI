@@ -1,13 +1,11 @@
 // The daily calorie max (Lose, Maintain) or target (Gain), and the protein target.
 
+import { activityFactor } from './activity.ts';
 import { ageOn, isGoalAvailable } from './eligibility.ts';
 import { DEFAULT_PACE, paceAdjustmentKcal, paceApplies } from './pace.ts';
 import type { BodyProfile, Goal, LocalDate, Sex } from './types.ts';
 
-/**
- * Fixed for Stage 1. An activity level picker replaces this later; keep every
- * use going through this one constant.
- */
+/** Stage 1's fixed factor; now Some walking on the activity level picker (activity.ts). */
 export const ACTIVITY_FACTOR = 1.4;
 
 /** The Stage 1 numbers: Steady on the Pace Dial, and what hidden users always get. */
@@ -86,7 +84,7 @@ export function computeTargets(profile: BodyProfile, today: LocalDate): Targets 
   const adjustment = paceApplies(profile)
     ? paceAdjustmentKcal(profile.goal, profile.pace ?? DEFAULT_PACE, profile.weightKg)
     : GOAL_ADJUSTMENT_KCAL[profile.goal];
-  const maintain = bmr * ACTIVITY_FACTOR;
+  const maintain = bmr * activityFactor(profile);
   const beforeFloor = roundTo(maintain + adjustment, CALORIE_ROUNDING);
   const floor = safeFloorKcal(profile.sex);
   return {

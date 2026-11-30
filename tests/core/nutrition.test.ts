@@ -5,6 +5,7 @@ import {
   mifflinStJeorBmr,
   SAFE_FLOOR_KCAL,
 } from '@core/nutrition.ts';
+import { ACTIVITY_FACTORS, activityApplies } from '@core/activity.ts';
 import type { BodyProfile } from '@core/types.ts';
 
 const TODAY = '2026-11-30';
@@ -54,6 +55,32 @@ describe('daily max (Lose and Maintain)', () => {
     const before = computeTargets(body({ birthDate: '1996-12-01' }), TODAY); // still 29
     const after = computeTargets(body({ birthDate: '1996-11-30' }), TODAY); // 30 today
     expect(before.bmr - after.bmr).toBeCloseTo(5);
+  });
+});
+
+describe('activity level (Stage 3)', () => {
+  it('scales Maintain by the level: 1.2, 1.4 (Some walking, the default), 1.6, 1.8', () => {
+    const maintain = (activityLevel?: BodyProfile['activityLevel']) =>
+      computeTargets(body({ goal: 'maintain', activityLevel }), TODAY).calories;
+    // female BMR 1420.25
+    expect(maintain('sitting')).toBe(1700); // 1704.3
+    expect(maintain('light')).toBe(1990); // 1988.35
+    expect(maintain(undefined)).toBe(1990); // missing: Some walking, so old profiles keep their numbers
+    expect(maintain('active')).toBe(2270); // 2272.4
+    expect(maintain('very_active')).toBe(2560); // 2556.45
+    expect(ACTIVITY_FACTORS).toEqual({ sitting: 1.2, light: 1.4, active: 1.6, very_active: 1.8 });
+  });
+
+  it('keeps 1.4 while pregnant or breastfeeding, whatever level is stored', () => {
+    const p = body({ goal: 'maintain', pregnantOrBreastfeeding: true });
+    expect(computeTargets({ ...p, activityLevel: 'sitting' }, TODAY).calories).toBe(1990);
+    expect(computeTargets({ ...p, activityLevel: 'very_active' }, TODAY).calories).toBe(1990);
+    expect(activityApplies(p)).toBe(false);
+  });
+
+  it('still applies the safe floor after the factor', () => {
+    const small = body({ weightKg: 45, heightCm: 150, birthDate: '1960-01-01', activityLevel: 'sitting' });
+    expect(computeTargets(small, TODAY)).toMatchObject({ calories: 1200, floorApplied: true });
   });
 });
 
