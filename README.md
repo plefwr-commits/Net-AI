@@ -102,5 +102,5 @@ These are set in the Supabase dashboard, not in code:
   Google and the email link come back to the app there.
 - **Edge Functions:** deploy `delete-account` and `claim-guest` with the others.
 
-The iOS bundle ID still needs choosing; Sign in with Apple and the development build both
-need it.
+The iOS bundle ID (and Android package) is `app.netai.nutrition`. Add it as a client ID for
+Apple sign-in.

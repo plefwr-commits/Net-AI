@@ -17,7 +17,11 @@ const config: ExpoConfig = {
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
   ios: {
+    bundleIdentifier: 'app.netai.nutrition',
     usesAppleSignIn: true,
+  },
+  android: {
+    package: 'app.netai.nutrition',
   },
   plugins: [
     'expo-router',
