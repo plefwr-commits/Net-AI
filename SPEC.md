@@ -328,3 +328,13 @@ deck, activity level picker, Near Me.
   without one simply run alone.
 - Text search runs as a Postgres function over the foods table (no Edge Function).
 - Work happens on the `stage-1` branch.
+- Settings saves units and the reminder switch as soon as they change (the old
+  value comes back if the save fails). The Plan editor saves with "Save my plan"
+  and then shows the new numbers, counting over from the old ones.
+- Plan editor and age: a birth date under 18 can't be saved (the adult line
+  shows); nothing else changes.
+- Guests have no Sign out (an anonymous account can't be signed back into).
+  Sign out sends unsaved meals first; any it can't send stay on the phone for
+  that account's next sign-in. Delete account is offered to guests too.
+- Delete account runs in an Edge Function: it hard-deletes the auth user (every
+  table cascades), then writes the anonymous account_deleted event.

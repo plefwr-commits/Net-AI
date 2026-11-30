@@ -10,6 +10,8 @@ export interface SessionState {
   status: 'loading' | 'none' | 'ready';
   userId: string | null;
   isGuest: boolean;
+  /** The signed-in account's email, when it has one (shown in Settings). */
+  email?: string | null;
 }
 
 export const sessionStore = createStore<SessionState>({ status: 'loading', userId: null, isGuest: false });
@@ -24,7 +26,7 @@ export function useSession(): SessionState {
 
 function fromSession(session: Session | null): SessionState {
   if (!session) return { status: 'none', userId: null, isGuest: false };
-  return { status: 'ready', userId: session.user.id, isGuest: session.user.is_anonymous === true };
+  return { status: 'ready', userId: session.user.id, isGuest: session.user.is_anonymous === true, email: session.user.email ?? null };
 }
 
 let listening = false;

@@ -13,7 +13,8 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Tokens, calculation, habit and AI-limit logic, with tests | Done |
 | Stage 2 database changes, 2am app day, new moment order | Done |
 | Setup, Home, Log food, Swap It | Done |
-| Settings and sign-in | In progress |
+| Settings | Done |
+| Sign-in (Apple, Google, email) and guest sign-up | In progress |
 | Reminders, milestones and weekly recap screens | To do (logic done) |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | To do |
 

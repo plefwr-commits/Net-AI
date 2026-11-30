@@ -1,0 +1,54 @@
+// Sign out and Delete account, and clearing the user's data from the phone.
+
+import { analytics } from '@/analytics/index.ts';
+import { currentUserId } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
+import { clearCachedHome } from '@/home/homeData.ts';
+import { getSupabase } from '@/lib/supabase.ts';
+import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { momentStore } from '@/moments/momentStore.ts';
+import { forgetOutbox, getOutbox } from '@/offline/index.ts';
+import { clearCachedProfile } from '@/profile/profile.ts';
+import { resetDraft } from '@/screens/setup/draftStore.ts';
+
+async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
+  await clearCachedProfile(userId);
+  await clearCachedHome(userId);
+  if (userId) await forgetOutbox(userId, { erase: options.eraseOutbox });
+  momentStore.set(null);
+  lastLogStore.set(null);
+  momentTriggerStore.set(null);
+  resetDraft();
+  // Back to the start: Setup, or sign in again.
+  bootStore.set({ ready: true, hasProfile: false });
+}
+
+/**
+ * Signs out of this phone. Unsaved meals are sent first if possible; any that
+ * can't be stay on the phone and send at the next sign-in.
+ */
+export async function signOut(): Promise<void> {
+  const userId = currentUserId();
+  await Promise.allSettled([getOutbox()?.flush(), analytics().flush()]);
+  try {
+    await getSupabase().auth.signOut();
+  } catch {
+    await getSupabase().auth.signOut({ scope: 'local' });
+  }
+  await clearLocalUserData(userId, { eraseOutbox: false });
+}
+
+/** Permanently deletes the account and everything in it, then clears the phone. */
+export async function deleteAccount(): Promise<'deleted' | 'failed'> {
+  const userId = currentUserId();
+  try {
+    const { data, error } = await getSupabase().functions.invoke('delete-account', { body: {} });
+    if (error || data?.status !== 'deleted') return 'failed';
+  } catch {
+    return 'failed';
+  }
+  // The user no longer exists on the server, so only the local session is cleared.
+  await getSupabase().auth.signOut({ scope: 'local' });
+  await clearLocalUserData(userId, { eraseOutbox: true });
+  return 'deleted';
+}

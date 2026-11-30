@@ -5,7 +5,8 @@ import type { ExpoConfig } from 'expo/config';
 // color.background.
 const BACKGROUND = '#0F2D21';
 
-// Filled in during the Setup step (bundle ids, Apple sign-in, notifications, camera).
+// Bundle ids are still to come (see README). Reminders are local notifications
+// only, so the push entitlement is left off.
 const config: ExpoConfig = {
   name: 'Net AI',
   slug: 'net-ai',
@@ -15,6 +16,9 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'dark',
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
+  ios: {
+    usesAppleSignIn: true,
+  },
   plugins: [
     'expo-router',
     'expo-localization',
@@ -27,6 +31,9 @@ const config: ExpoConfig = {
         barcodeScannerEnabled: true,
       },
     ],
+    'expo-web-browser',
+    'expo-apple-authentication',
+    ['expo-notifications', { enableRemoteNotifications: false }],
   ],
 };
 

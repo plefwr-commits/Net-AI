@@ -84,3 +84,15 @@ async function fetchHome(): Promise<void> {
     homeDataStore.set((prev) => ({ ...prev, status: 'error', loads: prev.loads + 1 }));
   }
 }
+
+/** Forgets Home's data for a user who signed out or deleted their account. */
+export async function clearCachedHome(userId: string | null): Promise<void> {
+  homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+  shownNudgeStore.set(null);
+  if (!userId) return;
+  try {
+    await AsyncStorage.removeItem(cacheKey(userId));
+  } catch {
+    // ignore
+  }
+}

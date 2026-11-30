@@ -98,3 +98,19 @@ export function recipeStore() {
     },
   };
 }
+
+export function accountAdmin() {
+  return {
+    /** A hard delete, so the ON DELETE CASCADE removes every row of theirs. */
+    async deleteUser(userId: string): Promise<void> {
+      const { error } = await adminClient().auth.admin.deleteUser(userId);
+      if (error) throw new Error(error.message);
+    },
+    async recordDeleted(): Promise<void> {
+      const { error } = await adminClient()
+        .from('events')
+        .insert({ user_id: null, event: 'account_deleted', props: {}, occurred_at: new Date().toISOString() });
+      if (error) throw new Error(error.message);
+    },
+  };
+}

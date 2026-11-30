@@ -1,0 +1,27 @@
+// Units and the reminder switch: saved as soon as they change. The phone shows
+// the new value at once and puts the old one back if the save fails.
+
+import { currentUserId } from '@/auth/session.ts';
+import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
+import { saveProfile } from '@/profile/profileApi.ts';
+
+export type PreferencePatch = Partial<Pick<Profile, 'unitPreference' | 'reminderEnabled'>>;
+
+export async function savePreferences(patch: PreferencePatch): Promise<boolean> {
+  const before = profileStore.get();
+  const userId = currentUserId();
+  if (!before || !userId) return false;
+  const next: Profile = { ...before, ...patch };
+  await cacheProfile(next);
+  try {
+    await cacheProfile(await saveProfile(userId, next));
+    return true;
+  } catch {
+    // Put back only what this save changed.
+    const restore: PreferencePatch = {};
+    if ('unitPreference' in patch) restore.unitPreference = before.unitPreference;
+    if ('reminderEnabled' in patch) restore.reminderEnabled = before.reminderEnabled;
+    await cacheProfile({ ...(profileStore.get() ?? before), ...restore });
+    return false;
+  }
+}

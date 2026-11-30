@@ -58,7 +58,14 @@ export function SecondaryButton({ label, onPress, disabled = false, testID }: Bu
   );
 }
 
-export function TextLink({ label, onPress, disabled = false, testID }: ButtonProps) {
+export interface TextLinkProps extends ButtonProps {
+  /** Sits in a line of left-aligned content instead of centered on its own. */
+  inline?: boolean;
+  /** 'muted' for quiet, rarely used actions (Delete account). */
+  tone?: 'accent' | 'muted';
+}
+
+export function TextLink({ label, onPress, disabled = false, testID, inline = false, tone = 'accent' }: TextLinkProps) {
   return (
     <Pressable
       testID={testID}
@@ -67,9 +74,9 @@ export function TextLink({ label, onPress, disabled = false, testID }: ButtonPro
       disabled={disabled}
       onPress={onPress}
       hitSlop={size.hitSlop}
-      style={({ pressed }) => [styles.link, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      style={({ pressed }) => [styles.link, inline ? styles.linkInline : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
-      <AppText variant="body" weight="medium" tone={disabled ? 'muted' : 'accent'} align="center">
+      <AppText variant="body" weight="medium" tone={disabled ? 'muted' : tone} align={inline ? 'left' : 'center'}>
         {label}
       </AppText>
     </Pressable>
@@ -99,4 +106,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
+  linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0 },
 });

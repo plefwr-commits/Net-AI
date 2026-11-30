@@ -82,6 +82,25 @@ export function useOutboxOps(): readonly LocalOp[] {
   return useSyncExternalStore(subscribeVersion, opsSnapshot, opsSnapshot);
 }
 
+/**
+ * Lets go of a user's outbox when they sign out or delete their account. On
+ * sign out the stored changes stay on the phone and send at their next sign-in;
+ * after a delete they are erased (the server copy is already gone).
+ */
+export async function forgetOutbox(userId: string, options: { erase: boolean }): Promise<void> {
+  if (current?.userId === userId) {
+    current = null;
+    bump();
+  }
+  if (options.erase) {
+    try {
+      await AsyncStorage.removeItem(`${OUTBOX_KEY}/${userId}`);
+    } catch {
+      // ignore
+    }
+  }
+}
+
 /** For tests. */
 export function setOutboxForTests(userId: string | null, outbox: Outbox | null): void {
   current = userId && outbox ? { userId, outbox, ready: Promise.resolve() } : null;
