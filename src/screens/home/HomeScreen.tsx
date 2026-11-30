@@ -41,7 +41,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { deleteMeal, editServings, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { MomentHost } from '@/moments/MomentHost.tsx';
-import { momentStore } from '@/moments/momentStore.ts';
+import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
@@ -94,7 +94,9 @@ export function HomeScreen() {
     () => mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone),
     [data.server, ops, timeZone],
   );
-  const habit = profile ? toHabitSnapshot(profile, merged) : null;
+  // The app day Setup finished, in today's time zone (no check-in that day).
+  const signupDay = profile?.createdAt ? toAppDay(profile.createdAt, timeZone).date : null;
+  const habit = profile ? toHabitSnapshot(profile, merged, signupDay) : null;
   const state: HomeState | null = habit
     ? computeHomeState(habit, appTime, { trigger: 'meal_changed', alreadyShownThisOpen: true })
     : null;
@@ -115,9 +117,9 @@ export function HomeScreen() {
     };
   }, [open.openId]);
 
-  function show(next: Moment, recap: WeeklyRecap | null) {
+  function show(next: Moment, recap: WeeklyRecap | null, checkin: ShownCheckin | null = null) {
     markMomentShown();
-    momentStore.set({ moment: next, recap });
+    momentStore.set({ moment: next, recap, checkin });
     const box = getOutbox();
     switch (next.type) {
       case 'milestone':
@@ -133,6 +135,11 @@ export function HomeScreen() {
         track('recap_viewed');
         break;
       case 'checkin':
+        // Saying "ran light" here stands in for the Stage 1 "Yesterday" nudge, which then never shows.
+        if (checkin?.content.yesterday.kind === 'light') {
+          box?.enqueue({ kind: 'moment_seen', momentKind: 'underfueled_nudge', periodKey: addDays(next.date, -1) });
+        }
+        track('checkin_shown', { line: checkin?.content.yesterday.kind ?? 'fresh' });
         break;
     }
   }
@@ -141,7 +148,14 @@ export function HomeScreen() {
   const evaluateMoment = useEffectEvent((trigger: 'app_open' | 'meal_logged') => {
     if (!habit) return;
     const result = computeHomeState(habit, appTime, { trigger, alreadyShownThisOpen: appOpenStore.get().momentShown });
-    if (result.moment) show(result.moment, result.recap);
+    // The morning's first open uses the check-in up, shown or not.
+    if (trigger === 'app_open' && result.checkinDue) {
+      getOutbox()?.enqueue({ kind: 'moment_seen', momentKind: 'checkin', periodKey: appTime.date });
+    }
+    const checkin: ShownCheckin | null = result.checkin
+      ? { content: result.checkin, targets: result.targets, streak: result.streak.current }
+      : null;
+    if (result.moment) show(result.moment, result.recap, checkin);
   });
 
   // App open: at most one full-screen moment, once the open's request is back.
@@ -407,7 +421,18 @@ export function HomeScreen() {
       {editing ? (
         <PortionSheet meal={editing} onPick={(servings) => editServings(editing.id, servings)} onClose={() => setEditingId(null)} />
       ) : null}
-      {moment ? <MomentHost moment={moment.moment} recap={moment.recap} onClose={() => momentStore.set(null)} /> : null}
+      {moment ? (
+        <MomentHost
+          moment={moment.moment}
+          recap={moment.recap}
+          checkin={moment.checkin ?? null}
+          onClose={() => momentStore.set(null)}
+          onLogBreakfast={() => {
+            momentStore.set(null);
+            router.push('/log');
+          }}
+        />
+      ) : null}
     </View>
   );
 }

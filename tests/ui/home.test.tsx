@@ -295,3 +295,78 @@ describe('Pace card', () => {
     expect(screen.queryByTestId('pace-card')).toBeNull();
   });
 });
+
+describe('Morning check-in', () => {
+  // Monday Nov 30, 8am in Chicago. Last week's recap is already seen, so the check-in has the slot.
+  const MORNING = new Date('2026-11-30T14:00:00Z');
+  const recapSeen = { kind: 'weekly_recap', period_key: '2026-11-23' };
+  const sent = () => [...server.received];
+  const seenOps = () =>
+    sent().flatMap((op) => (op.kind === 'moment_seen' ? [`${op.momentKind}:${op.periodKey}`] : []));
+
+  async function flush() {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+  }
+
+  it('greets the first morning open with yesterday, today and the streak, and opens Log food', async () => {
+    jest.setSystemTime(MORNING);
+    // Yesterday (Nov 29): protein hit with 120g.
+    const yesterday = [1, 2, 3, 4].map((i) => meal({ loggedAt: `2026-11-29T1${i}:00:00.000Z` }));
+    await renderHome(snapshotJson({ meals: yesterday, milestones: ['first_meal', 'first_protein_hit'], momentsSeen: [recapSeen] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('Yesterday: protein hit, 120g.');
+    expect(text()).toContain('Good morning');
+    expect(text()).toContain('1,590 | Your max');
+    expect(text()).toContain('112g | protein');
+    expect(track).toHaveBeenCalledWith('checkin_shown', { line: 'protein' });
+    await flush();
+    expect(seenOps()).toContain('checkin:2026-11-30');
+    await fireEvent.press(screen.getByTestId('checkin-log'));
+    expect(track).toHaveBeenCalledWith('checkin_log_tapped');
+    expect(router.push).toHaveBeenCalledWith('/log');
+    expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it('closes on "Not now", and never mentions calories under the max, weight or anything missed', async () => {
+    jest.setSystemTime(MORNING);
+    await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('New day, fresh start.');
+    const shown = text().slice(text().indexOf('Good morning'));
+    expect(shown).not.toMatch(/\b(under|weight|missed|only|left|remaining)\b/i);
+    await fireEvent.press(screen.getByTestId('checkin-not-now'));
+    expect(track).toHaveBeenCalledWith('checkin_dismissed');
+    expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it('says "ran light" in place of the Yesterday nudge, which then never shows', async () => {
+    jest.setSystemTime(MORNING);
+    const light = [meal({ loggedAt: '2026-11-29T14:00:00.000Z', caloriesPerServing: 400 }), meal({ loggedAt: '2026-11-29T19:00:00.000Z', caloriesPerServing: 400 })];
+    await renderHome(snapshotJson({ meals: light, milestones: ['first_meal'], momentsSeen: [recapSeen] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('Yesterday ran light. A protein-rich breakfast would help.');
+    expect(screen.queryByTestId('nudge-card')).toBeNull();
+    await flush();
+    expect(seenOps()).toEqual(expect.arrayContaining(['checkin:2026-11-30', 'underfueled_nudge:2026-11-29']));
+    await fireEvent.press(screen.getByTestId('checkin-not-now'));
+    expect(screen.queryByTestId('nudge-card')).toBeNull();
+  });
+
+  it('gives way to a milestone, and that morning it does not come back', async () => {
+    jest.setSystemTime(MORNING);
+    await renderHome(snapshotJson({ meals: [meal({ loggedAt: '2026-11-29T14:00:00.000Z' })], momentsSeen: [recapSeen] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
+    await flush();
+    expect(seenOps()).toContain('checkin:2026-11-30');
+    await fireEvent.press(screen.getByTestId('moment'));
+    await act(async () => {
+      appOpenStore.set({ openId: 2, momentShown: false });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.queryByTestId('checkin-log')).toBeNull();
+  });
+
+  it('does not come after 11am', async () => {
+    await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen] })); // noon
+    expect(screen.queryByTestId('checkin-log')).toBeNull();
+  });
+});

@@ -2,6 +2,7 @@
 // runs this on the server for the single Home request, and the app runs it
 // again after each optimistic change so the orb, ring and streak never wait.
 
+import { checkinDue, yesterdayLine, type YesterdayLine } from './checkin.ts';
 import { addDays, type LocalDateTime } from './days.ts';
 import { type MilestoneKey, milestoneStats, nextMilestone } from './milestones.ts';
 import { type Moment, type MomentTrigger, pickMoment } from './moments.ts';
@@ -31,6 +32,16 @@ export interface HabitSnapshot {
   proteinWinDays: readonly LocalDate[];
   recapWeeks: readonly LocalDate[];
   nudgeDays: readonly LocalDate[];
+  /** App days whose morning check-in is used up. */
+  checkinDays?: readonly LocalDate[];
+  /** The app day Setup finished (no check-in that day); null if unknown. */
+  signupDay?: LocalDate | null;
+}
+
+/** What the morning check-in says. */
+export interface CheckinContent {
+  date: LocalDate;
+  yesterday: YesterdayLine;
 }
 
 export interface HomeState {
@@ -46,6 +57,10 @@ export interface HomeState {
   moment: Moment | null;
   /** Filled in when `moment` is the weekly recap. */
   recap: WeeklyRecap | null;
+  /** This app day's check-in is still to be used (Home uses it up on this open, shown or not). */
+  checkinDue: boolean;
+  /** Filled in when `moment` is the check-in. */
+  checkin: CheckinContent | null;
 }
 
 export function emptyDay(date: LocalDate): DayTotals {
@@ -83,16 +98,26 @@ export function computeHomeState(
     celebratedDays: new Set(snapshot.proteinWinDays),
   });
   const recapWeekStart = recapToShow(now, new Set(snapshot.recapWeeks));
+  const due = checkinDue({ now, signupDay: snapshot.signupDay ?? null, usedDays: snapshot.checkinDays ?? [] });
 
   const moment = pickMoment(
     {
       milestone: pendingMilestone,
       recapWeekStart,
-      checkinDate: null,
+      checkinDate: due ? todayDate : null,
       proteinWinDate: proteinWin ? todayDate : null,
     },
     context,
   );
+  const floorKcal = safeFloorKcal(snapshot.profile.sex);
+  const yesterdayDate = addDays(todayDate, -1);
+  const nudge = underfueledNudge({
+    now,
+    today: byDate.get(todayDate),
+    yesterday: byDate.get(yesterdayDate),
+    floorKcal,
+    seen: new Set(snapshot.nudgeDays),
+  });
 
   return {
     targets,
@@ -103,13 +128,8 @@ export function computeHomeState(
     proteinRingFill: proteinRingFill(targets.proteinG, today.proteinG),
     streak,
     swapCount: snapshot.swapCount,
-    nudge: underfueledNudge({
-      now,
-      today: byDate.get(todayDate),
-      yesterday: byDate.get(addDays(todayDate, -1)),
-      floorKcal: safeFloorKcal(snapshot.profile.sex),
-      seen: new Set(snapshot.nudgeDays),
-    }),
+    // While this morning's check-in is still to come, it carries the "Yesterday" nudge.
+    nudge: due && nudge?.when === 'yesterday' ? null : nudge,
     moment,
     recap:
       moment?.type === 'weekly_recap'
@@ -119,6 +139,20 @@ export function computeHomeState(
             proteinTargetG: targets.proteinG,
             currentStreak: streak.current,
           })
+        : null,
+    checkinDue: due,
+    checkin:
+      moment?.type === 'checkin'
+        ? {
+            date: todayDate,
+            yesterday: yesterdayLine({
+              yesterday: byDate.get(yesterdayDate),
+              proteinTargetG: targets.proteinG,
+              floorKcal,
+              lightAlreadySaid: snapshot.nudgeDays.includes(yesterdayDate),
+              currentStreak: streak.current,
+            }),
+          }
         : null,
   };
 }

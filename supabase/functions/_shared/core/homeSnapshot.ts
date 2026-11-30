@@ -149,9 +149,11 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
 }
 
 /** The HabitSnapshot computeHomeState needs, from merged data. */
-export function toHabitSnapshot(profile: BodyProfile, merged: MergedHome): HabitSnapshot {
+export function toHabitSnapshot(profile: BodyProfile, merged: MergedHome, signupDay: LocalDate | null = null): HabitSnapshot {
   return {
     profile,
+    checkinDays: [...(merged.momentsSeen.get('checkin') ?? [])],
+    signupDay,
     days: merged.days,
     swapCount: merged.swapCount,
     milestonesShown: [...merged.milestonesShown],

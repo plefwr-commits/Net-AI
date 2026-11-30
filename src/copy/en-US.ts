@@ -302,6 +302,19 @@ export const copy = {
     haveAccount: 'I already have an account',
     signUpLink: 'Sign up free',
   },
+  checkin: {
+    eyebrow: 'Good morning',
+    light: 'Yesterday ran light. A protein-rich breakfast would help.',
+    protein: (grams: number) => `Yesterday: protein hit, ${formatGrams(grams)}.`,
+    meals: (meals: number, streak: number) =>
+      `Yesterday: ${meals === 1 ? '1 meal' : `${formatNumber(meals)} meals`} logged. Streak at ${formatNumber(streak)}.`,
+    fresh: 'New day, fresh start.',
+    today: 'Today',
+    proteinLabel: 'protein',
+    streakLabel: 'day streak',
+    logBreakfast: 'Log breakfast',
+    notNow: 'Not now',
+  },
   pace: {
     sectionTitle: 'Target weight and pace',
     targetLabel: 'Target weight',
