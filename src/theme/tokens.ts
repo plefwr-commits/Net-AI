@@ -33,6 +33,10 @@ export const opacity = {
   /** Backdrop behind full-screen moments. */
   scrim: 0.96,
   pressed: 0.8,
+  /** The orb's mint fill, soft enough for cream text to read on top. */
+  orbFill: 0.42,
+  full: 1,
+  none: 0,
 } as const;
 
 export function withOpacity(hex: string, alpha: number): string {
@@ -67,6 +71,8 @@ export const color = {
 
   /** The orb is mint at every fill level, including full. It has no other tone. */
   orbFill: palette.mint,
+  orbFillSoft: withOpacity(palette.mint, opacity.orbFill),
+  orbEdge: palette.mint,
   orbFillDeep: palette.mintDeep,
   orbTrack: withOpacity(palette.mint, opacity.track),
   ringFill: palette.mint,
@@ -134,6 +140,8 @@ export const radius = {
 
 export const size = {
   orb: 240,
+  orbReveal: 260,
+  orbRippleScale: 1.12,
   proteinRing: 96,
   proteinRingStroke: 10,
   flame: 28,
@@ -146,6 +154,15 @@ export const size = {
   iconLg: 32,
   borderWidth: 1.5,
   swapCard: 320,
+  optionCardMinHeight: 76,
+  segmentHeight: 44,
+  toggleWidth: 52,
+  toggleHeight: 32,
+  toggleKnob: 26,
+  toggleKnobInset: 3,
+  fieldNarrow: 72,
+  fieldYear: 96,
+  contentMaxWidth: 560,
 } as const;
 
 /** Milliseconds. */
@@ -161,6 +178,10 @@ export const duration = {
   proteinBurst: 1400,
   swapCounterTick: 500,
   revealFill: 1600,
+  /** The reveal waits this long before the orb starts filling. */
+  revealDelay: 250,
+  /** Stagger between parts that appear in sequence. */
+  stagger: 150,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

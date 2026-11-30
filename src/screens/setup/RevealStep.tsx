@@ -1,0 +1,107 @@
+// Setup step 3: the reveal. The orb fills while the number counts up to the
+// max (or target, for Gain), then the protein target and one line on why, with
+// the estimates line underneath.
+
+import { Redirect, router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { computeTargets } from '@core/nutrition.ts';
+
+import { useSession } from '@/auth/session.ts';
+import { AppText } from '@/components/AppText.tsx';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
+import { Orb } from '@/components/Orb.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { appNow } from '@/lib/time.ts';
+import { useProfile } from '@/profile/profile.ts';
+import { duration, size, spacing } from '@/theme/tokens.ts';
+
+import { resetDraft } from './draftStore.ts';
+
+export function RevealStep() {
+  const profile = useProfile();
+  const session = useSession();
+  if (!profile) return <Redirect href="/setup/goal" />;
+
+  const targets = computeTargets(profile, appNow().date);
+  const why = targets.floorApplied
+    ? copy.setup.revealWhyFloor
+    : targets.mode === 'target'
+      ? copy.setup.revealWhyGain
+      : copy.setup.revealWhy;
+  const afterFill = duration.revealDelay + duration.revealFill;
+
+  return (
+    <Screen
+      footer={
+        <>
+          <PrimaryButton
+            testID="start-logging"
+            label={copy.setup.startLogging}
+            onPress={() => {
+              resetDraft();
+              router.replace('/home');
+            }}
+          />
+          {session.isGuest ? (
+            <TextLink
+              testID="try-photo-scan"
+              label={copy.setup.tryPhotoScan}
+              onPress={() => {
+                resetDraft();
+                router.replace({ pathname: '/log', params: { mode: 'photo' } });
+              }}
+            />
+          ) : null}
+        </>
+      }
+    >
+      <AppText variant="caption" tone="muted">
+        {copy.setup.stepCount(3)}
+      </AppText>
+      <View style={styles.orb}>
+        <Orb fill={1} fillFromEmpty diameter={size.orbReveal} fillDelayMs={duration.revealDelay} fillDurationMs={duration.revealFill}>
+          <AppText variant="small" tone="muted" align="center">
+            {targets.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
+          </AppText>
+          <RollingNumber
+            testID="reveal-calories"
+            value={targets.calories}
+            from={0}
+            delayMs={duration.revealDelay}
+            durationMs={duration.revealFill}
+            variant="display"
+            weight="bold"
+            align="center"
+          />
+          <AppText variant="small" tone="muted" align="center">
+            {copy.setup.revealCaloriesUnit}
+          </AppText>
+        </Orb>
+      </View>
+      <FadeIn delayMs={afterFill}>
+        <View style={styles.details}>
+          <AppText variant="title" weight="semibold" align="center" testID="reveal-protein">
+            {copy.setup.revealProtein(targets.proteinG)}
+          </AppText>
+          <AppText tone="muted" align="center">
+            {why}
+          </AppText>
+        </View>
+      </FadeIn>
+      <FadeIn delayMs={afterFill + duration.stagger}>
+        <AppText variant="caption" tone="muted" align="center">
+          {copy.setup.estimatesLine}
+        </AppText>
+      </FadeIn>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  orb: { alignItems: 'center', paddingVertical: spacing.lg },
+  details: { gap: spacing.sm },
+});

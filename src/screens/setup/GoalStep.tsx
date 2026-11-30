@@ -1,0 +1,60 @@
+// Setup step 1: what the user wants to do. The word "goal" is never shown.
+
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import type { Goal } from '@core/types.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
+import { OptionCard } from '@/components/OptionCard.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { spacing } from '@/theme/tokens.ts';
+
+import { updateDraft, useSetupDraft } from './draftStore.ts';
+
+const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
+
+export function GoalStep() {
+  const draft = useSetupDraft();
+  return (
+    <Screen
+      footer={
+        <PrimaryButton
+          testID="goal-continue"
+          label={copy.setup.continue}
+          disabled={draft.goal === null}
+          onPress={() => router.push('/setup/about-you')}
+        />
+      }
+    >
+      <View style={styles.header}>
+        <AppText variant="caption" tone="muted">
+          {copy.setup.stepCount(1)}
+        </AppText>
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
+          {copy.setup.goalTitle}
+        </AppText>
+        <AppText tone="muted">{copy.setup.goalSubtitle}</AppText>
+      </View>
+      <View style={styles.options} accessibilityRole="radiogroup">
+        {GOALS.map((goal) => (
+          <OptionCard
+            key={goal}
+            testID={`goal-${goal}`}
+            title={copy.setup.goals[goal].label}
+            detail={copy.setup.goals[goal].detail}
+            selected={draft.goal === goal}
+            onPress={() => updateDraft({ goal })}
+          />
+        ))}
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.sm },
+  options: { gap: spacing.md },
+});

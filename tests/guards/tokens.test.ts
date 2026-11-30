@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import { color, fontSize, opacity, palette, withOpacity } from '@/theme/tokens.ts';
 
 function parse(value: string): { r: number; g: number; b: number } {
@@ -65,5 +68,10 @@ describe('design tokens', () => {
 
   it('never sets text below 13px', () => {
     for (const size of Object.values(fontSize)) expect(size).toBeGreaterThanOrEqual(13);
+  });
+
+  it('keeps the app config background equal to the token', () => {
+    const appConfig = fs.readFileSync(path.join(process.cwd(), 'app.config.ts'), 'utf8');
+    expect(/const BACKGROUND = '(#[0-9A-Fa-f]{6})'/.exec(appConfig)?.[1]).toBe(color.background);
   });
 });

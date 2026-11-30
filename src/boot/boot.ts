@@ -1,0 +1,51 @@
+// App start: restore the session, the cached profile and unsent analytics,
+// then decide where to go. The profile is read from the device first so the
+// app opens instantly; the server copy is fetched only when there is none.
+
+import { analytics } from '@/analytics/index.ts';
+import { restoreSession } from '@/auth/session.ts';
+import { isBackendConfigured } from '@/config.ts';
+import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
+import { fetchProfile } from '@/profile/profileApi.ts';
+import { createStore } from '@/state/store.ts';
+
+import { startAppOpenTracking } from './appOpen.ts';
+
+export interface BootState {
+  ready: boolean;
+  hasProfile: boolean;
+}
+
+export const bootStore = createStore<BootState>({ ready: false, hasProfile: false });
+
+let started: Promise<void> | null = null;
+
+export function startBoot(): Promise<void> {
+  if (!started) started = boot();
+  return started;
+}
+
+async function boot(): Promise<void> {
+  startAppOpenTracking();
+  await analytics().restore();
+  if (!isBackendConfigured()) {
+    bootStore.set({ ready: true, hasProfile: false });
+    return;
+  }
+  let hasProfile = false;
+  try {
+    const session = await restoreSession();
+    if (session.status === 'ready' && session.userId) {
+      let profile = await loadCachedProfile(session.userId);
+      if (!profile) {
+        profile = await fetchProfile(session.userId).catch(() => null);
+        if (profile) await cacheProfile(profile);
+      }
+      hasProfile = profile !== null;
+    }
+  } catch {
+    hasProfile = false;
+  }
+  bootStore.set({ ready: true, hasProfile });
+  void analytics().flush();
+}
