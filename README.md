@@ -1,1 +1,81 @@
-# Net-AI
+# Net AI
+
+A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS development build, Supabase
+(auth, Postgres, Edge Functions) and Claude, which is called only from Edge Functions.
+
+## Status
+
+Stage 1 in progress.
+
+| Step | State |
+| --- | --- |
+| Folder structure and database tables | Approved |
+| Tokens, calculation, habit and AI-limit logic, with tests | Done |
+| Setup | Next |
+| Home, Log food, Swap It, Settings | To do |
+| Reminders, milestones and weekly recap screens | To do (logic done) |
+
+## Layout
+
+```
+src/
+  theme/tokens.ts        every color, opacity, size, spacing value and duration
+  copy/en-US.ts          every string the app shows
+supabase/
+  migrations/            tables, row-level security, triggers and SQL functions
+  functions/
+    _shared/core/        pure TypeScript rules shared by the app, the Edge Functions and the tests
+    _shared/claude.ts    the only Claude call: structured JSON, validate, retry once, then fall back
+    _shared/aiGate.ts    reserve an AI action, release it if the call fails
+    _shared/prompts.ts   prompts for photo scan, What fits next, Swap It and recipes
+scripts/latency.ts       measures real Claude latency on the configured models
+tests/                   core, edge, db (real migrations in PGlite) and guards (copy, tokens, sync)
+```
+
+The app imports the shared rules through the `@core/*` alias. Files in `_shared/core` use explicit
+`.ts` imports and no dependencies, so Metro, Deno and Jest load the same files.
+
+## Commands
+
+```bash
+npm install
+```
+
+```bash
+npm run check
+```
+
+That runs the TypeScript check, the Deno check of the Edge Function code, and every test. To run
+parts of it:
+
+```bash
+npm test
+```
+
+```bash
+npm run typecheck
+```
+
+```bash
+npm run typecheck:functions
+```
+
+### Measuring Claude latency
+
+Uses your own API key and spends real credit. Pass a JPEG of at most 1024 px for the photo scan.
+
+```bash
+ANTHROPIC_API_KEY=your-key npm run latency -- --photo ./meal.jpg --runs 5
+```
+
+It reports p50, p90 and max for each call, against the targets (What fits next 4 s, swap 5 s,
+recipe 5 s). Override the models with `CLAUDE_MODEL_VISION` and `CLAUDE_MODEL_TEXT`.
+
+## Models
+
+| Variable | Used for | Default |
+| --- | --- | --- |
+| `CLAUDE_MODEL_VISION` | Photo scan | `claude-sonnet-5-5` |
+| `CLAUDE_MODEL_TEXT` | What fits next, Swap It, recipes | `claude-haiku-5-5` |
+
+Both are Supabase secrets, with the API key, and never reach the phone.

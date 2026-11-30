@@ -1,0 +1,26 @@
+-- Just enough of Supabase for the migrations to run in PGlite: the auth schema,
+-- auth.uid(), the API roles and Supabase's default privileges.
+
+create schema auth;
+create schema extensions;
+
+create role anon nologin;
+create role authenticated nologin;
+create role service_role nologin bypassrls;
+
+create table auth.users (
+  id uuid primary key,
+  email text,
+  is_anonymous boolean not null default false
+);
+
+create function auth.uid() returns uuid language sql stable as $$
+  select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
+$$;
+
+grant usage on schema public, auth, extensions to anon, authenticated, service_role;
+grant execute on function auth.uid() to anon, authenticated, service_role;
+
+alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+alter default privileges in schema public grant all on functions to anon, authenticated, service_role;

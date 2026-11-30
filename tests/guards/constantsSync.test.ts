@@ -1,0 +1,43 @@
+// The SQL constraints and the TypeScript rules describe the same things.
+// These checks fail if one side changes without the other.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { BODY_LIMITS } from '@core/eligibility.ts';
+import { ANALYTICS_EVENTS } from '@core/events.ts';
+import { MILESTONE_KEYS } from '@core/milestones.ts';
+import { MEAL_SOURCES } from '@core/types.ts';
+
+const tables = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261130000100_tables.sql'), 'utf8');
+
+function sqlList(column: string): string[] {
+  const m = new RegExp(`${column} text not null check \\(${column} in \\(([^)]*)\\)`, 's').exec(tables);
+  if (!m) throw new Error(`No CHECK list for ${column}`);
+  return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+}
+
+function sqlBetween(column: string): [number, number] {
+  const m = new RegExp(`${column} numeric\\([^)]*\\) not null check \\(${column} between (\\d+) and (\\d+)\\)`).exec(tables);
+  if (!m) throw new Error(`No range for ${column}`);
+  return [Number(m[1]), Number(m[2])];
+}
+
+describe('SQL and TypeScript agree', () => {
+  it('on milestone keys', () => {
+    expect(sqlList('milestone_key')).toEqual([...MILESTONE_KEYS]);
+  });
+
+  it('on analytics events', () => {
+    expect(sqlList('event')).toEqual([...ANALYTICS_EVENTS]);
+  });
+
+  it('on meal sources', () => {
+    expect(sqlList('source')).toEqual([...MEAL_SOURCES]);
+  });
+
+  it('on body limits', () => {
+    expect(sqlBetween('height_cm')).toEqual([BODY_LIMITS.heightCm.min, BODY_LIMITS.heightCm.max]);
+    expect(sqlBetween('weight_kg')).toEqual([BODY_LIMITS.weightKg.min, BODY_LIMITS.weightKg.max]);
+  });
+});

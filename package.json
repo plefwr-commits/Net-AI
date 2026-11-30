@@ -1,0 +1,36 @@
+{
+  "name": "net-ai",
+  "version": "1.0.0",
+  "main": "expo-router/entry",
+  "dependencies": {
+    "expo": "~58.1.0",
+    "expo-router": "~58.0.33",
+    "expo-status-bar": "~58.0.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "react-native": "0.88.1"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@electric-sql/pglite": "^0.6.1",
+    "@types/jest": "^30.0.0",
+    "@types/react": "~19.3.0",
+    "babel-preset-expo": "~58.0.27",
+    "deno": "^2.9.6",
+    "jest": "^30.5.2",
+    "jest-expo": "~58.0.16",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  },
+  "scripts": {
+    "start": "expo start --dev-client",
+    "ios": "expo run:ios",
+    "android": "expo run:android",
+    "test": "NODE_OPTIONS=--experimental-vm-modules jest",
+    "typecheck": "tsc --noEmit",
+    "latency": "tsx scripts/latency.ts",
+    "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts",
+    "check": "npm run typecheck && npm run typecheck:functions && npm test"
+  },
+  "private": true
+}

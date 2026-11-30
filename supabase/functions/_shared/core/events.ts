@@ -1,0 +1,25 @@
+// Analytics events. The app sends them through track(event, props); some are
+// written by Edge Functions. The events table CHECK constraint lists the same
+// names (a test keeps them in sync).
+
+export const ANALYTICS_EVENTS = [
+  'setup_done',
+  'setup_blocked_age',
+  'meal_logged',
+  'what_fits_opened',
+  'swap_opened',
+  'swap_made',
+  'protein_target_hit',
+  'milestone_shown',
+  'streak_freeze_used',
+  'recap_viewed',
+  'reminder_scheduled',
+  'reminder_opened',
+  'ai_limit_hit',
+  'guest_scan_used',
+  'signup_done',
+  'underfueled_nudge_shown',
+  'account_deleted',
+] as const;
+
+export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
