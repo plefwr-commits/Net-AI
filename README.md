@@ -15,8 +15,8 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Setup, Home, Log food, Swap It | Done |
 | Settings | Done |
 | Sign-in (Apple, Google, email) and guest sign-up | Done |
-| Reminders, and checking milestones and the weekly recap end to end | In progress |
-| Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | To do |
+| Reminders, and checking milestones and the weekly recap end to end | Done |
+| Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | In progress |
 
 ## Layout
 

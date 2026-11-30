@@ -3,7 +3,7 @@
 
 import { Redirect, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
@@ -20,6 +20,7 @@ import { copy } from '@/copy/en-US.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
 import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -38,14 +39,42 @@ export function SettingsScreen() {
   const [deleting, setDeleting] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [remindersBlocked, setRemindersBlocked] = useState(false);
+  const remindersOn = profile?.reminderEnabled === true;
+
+  // Reminders are on here but the phone blocks them: say so.
+  useEffect(() => {
+    if (!remindersOn) return;
+    let active = true;
+    void expoNotifier
+      .permission()
+      .then((p) => {
+        if (active) setRemindersBlocked(p === 'denied');
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [remindersOn]);
 
   if (!profile) return <Redirect href="/" />;
   const targets = computeTargets(profile, appNow().date);
   const isGuest = session.isGuest;
 
-  async function save(patch: Parameters<typeof savePreferences>[0]) {
+  async function save(patch: Parameters<typeof savePreferences>[0]): Promise<boolean> {
     setSaveFailed(false);
-    if (!(await savePreferences(patch))) setSaveFailed(true);
+    const ok = await savePreferences(patch);
+    if (!ok) setSaveFailed(true);
+    return ok;
+  }
+
+  async function setReminders(on: boolean) {
+    if (!(await save({ reminderEnabled: on }))) return;
+    if (on) setRemindersBlocked((await turnOnReminders()) === 'blocked');
+    else {
+      setRemindersBlocked(false);
+      void resyncReminders();
+    }
   }
 
   async function onDelete() {
@@ -139,8 +168,16 @@ export function SettingsScreen() {
           label={copy.settings.reminderLabel}
           detail={copy.settings.reminderDetail}
           value={profile.reminderEnabled}
-          onChange={(reminderEnabled) => void save({ reminderEnabled })}
+          onChange={(on) => void setReminders(on)}
         />
+        {remindersOn && remindersBlocked ? (
+          <View style={styles.group}>
+            <AppText variant="small" tone="muted" testID="reminders-blocked">
+              {copy.settings.remindersBlocked}
+            </AppText>
+            <TextLink inline testID="open-phone-settings" label={copy.settings.openPhoneSettings} onPress={openPhoneSettings} />
+          </View>
+        ) : null}
         {saveFailed ? (
           <AppText variant="small" tone="muted" testID="save-failed">
             {copy.settings.saveFailed}

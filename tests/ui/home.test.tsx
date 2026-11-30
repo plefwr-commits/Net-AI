@@ -4,6 +4,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { homeDataStore, shownNudgeStore } from '@/home/homeData.ts';
 import { momentStore } from '@/moments/momentStore.ts';
+import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
@@ -188,6 +189,51 @@ describe('Home', () => {
     expect(screen.getByTestId('nudge-card')).toBeTruthy();
     expect(text()).toContain('Today ran light. A protein-rich snack would help you recover.');
     expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it('plays the protein win when a log crosses the target, once', async () => {
+    // 90g so far today; the first-time milestones are already behind them.
+    const today = [1, 2, 3].map((i) => meal({ loggedAt: `2026-11-30T1${i}:00:00.000Z` }));
+    await renderHome(
+      snapshotJson({
+        meals: today,
+        milestones: ['first_meal', 'first_protein_hit'],
+        momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }],
+      }),
+    );
+    expect(screen.queryByTestId('moment')).toBeNull();
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Protein shake', portion: '1 shake', kind: 'snack', calories: 220, protein_g: 30 },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    expect(screen.getByTestId('moment-title').props.children).toBe('Protein hit. Strong day.');
+    expect(track).toHaveBeenCalledWith('protein_target_hit');
+    await fireEvent.press(screen.getByTestId('moment'));
+    expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it("shows last week's recap with its four numbers, and never calories or weight", async () => {
+    const lastWeek = [
+      meal({ loggedAt: '2026-11-23T18:00:00.000Z', proteinGPerServing: 60, proteinGAtLog: 60 }),
+      meal({ loggedAt: '2026-11-23T19:00:00.000Z', proteinGPerServing: 60, proteinGAtLog: 60 }),
+      meal({ loggedAt: '2026-11-25T18:00:00.000Z', proteinGPerServing: 120, proteinGAtLog: 120 }),
+      meal({ loggedAt: '2026-11-27T18:00:00.000Z', source: 'swap', swapId: '30000000-0000-4000-8000-000000000001', swapOption: 1, countsAsSwap: true }),
+    ];
+    await renderHome(snapshotJson({ meals: lastWeek, milestones: ['first_meal', 'first_protein_hit', 'first_swap'] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('Your week');
+    const shown = text();
+    expect(shown).toContain('Nov 23 to Nov 29');
+    // Each number sits above its label.
+    expect(shown).toContain('2 | Protein days hit');
+    expect(shown).toContain('4 | Meals logged');
+    expect(shown).toContain('1 | Swaps made');
+    expect(shown).toContain('Current streak');
+    const moment = shown.slice(shown.indexOf('Your week'));
+    expect(moment).not.toMatch(/\b(cal|calories|weight|under|max)\b/i);
+    expect(track).toHaveBeenCalledWith('recap_viewed');
   });
 
   it('shows one full-screen moment per open, milestone before recap', async () => {

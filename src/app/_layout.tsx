@@ -9,11 +9,13 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startBoot } from '@/boot/boot.ts';
+import { startReminders } from '@/reminders/index.ts';
 import { color } from '@/theme/tokens.ts';
 
 export default function RootLayout() {
   useEffect(() => {
     void startBoot();
+    startReminders();
   }, []);
   return (
     <GestureHandlerRootView style={styles.root}>

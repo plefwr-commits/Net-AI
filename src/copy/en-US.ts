@@ -236,6 +236,8 @@ export const copy = {
     preferencesSection: 'Preferences',
     reminderLabel: 'Meal reminder',
     reminderDetail: "A nudge to log at lunchtime, on days you haven't logged yet.",
+    remindersBlocked: "Notifications are off for Net AI. Turn them on in your phone's settings to get reminders.",
+    openPhoneSettings: 'Open phone settings',
     accountSection: 'Account',
     guestLine: "You're using Net AI as a guest. Sign up free to keep your meals safe and get 40 AI actions a day.",
     signUp: 'Sign up free',

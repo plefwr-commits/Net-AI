@@ -1,36 +1,17 @@
-// Daily reminder plan. At most one push per day, never mentioning calories.
+// Daily reminder plan, never mentioning calories. Until Stage 2's meal slots
+// exist there is one reminder a day, at 12:30pm.
 //
-// - Time = median time of the first log over the last 7 days (12:30pm until
-//   there is data).
 // - Every app open schedules the next 7 days. Logging a meal cancels that
 //   day's reminder. Not opening for 7 days lets reminders run out on purpose.
 
 import { addDays, dayNumber } from './days.ts';
-import type { DayTotals, LocalDate } from './types.ts';
+import type { LocalDate } from './types.ts';
 
 export const DEFAULT_REMINDER_MINUTES = 12 * 60 + 30;
-export const REMINDER_LOOKBACK_DAYS = 7;
 export const REMINDER_DAYS_AHEAD = 7;
 /** Number of rotating reminder lines in the copy file. */
 export const REMINDER_MESSAGE_COUNT = 3;
 export const REMINDER_ID_PREFIX = 'net-ai-reminder-';
-
-export function median(values: readonly number[]): number | null {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
-}
-
-/** Median first-log time over the 7 days before today. */
-export function reminderMinutes(days: readonly DayTotals[], today: LocalDate): number {
-  const from = addDays(today, -REMINDER_LOOKBACK_DAYS);
-  const firstLogs = days
-    .filter((d) => d.date >= from && d.date < today && d.firstLogMinutes !== null)
-    .map((d) => d.firstLogMinutes as number);
-  const m = median(firstLogs);
-  return m === null ? DEFAULT_REMINDER_MINUTES : Math.round(m);
-}
 
 export function reminderIdFor(date: LocalDate): string {
   return `${REMINDER_ID_PREFIX}${date}`;

@@ -8,6 +8,7 @@ import { config } from '@/config.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
@@ -24,6 +25,12 @@ jest.mock('@/lib/supabase.ts', () => {
 jest.mock('@/profile/profileApi.ts', () => ({ saveProfile: jest.fn(), fetchProfile: jest.fn() }));
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(async () => {}), restore: jest.fn() }) }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
+jest.mock('@/reminders/index.ts', () => ({
+  expoNotifier: { permission: jest.fn(async () => 'granted') },
+  turnOnReminders: jest.fn(async () => 'on'),
+  resyncReminders: jest.fn(async () => 0),
+  openPhoneSettings: jest.fn(),
+}));
 
 const supabase = getSupabase() as unknown as { functions: { invoke: jest.Mock }; auth: { signOut: jest.Mock } };
 const save = saveProfile as jest.Mock;
@@ -79,6 +86,26 @@ describe('Settings', () => {
     await fireEvent.press(screen.getByTestId('reminder-toggle'));
     await flush();
     expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ reminderEnabled: false, unitPreference: 'metric' }));
+  });
+
+  it('turns reminders off and back on, asking the phone when needed', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('reminder-toggle'));
+    await flush();
+    expect(resyncReminders).toHaveBeenCalled(); // switched off: cancels them
+    await fireEvent.press(screen.getByTestId('reminder-toggle'));
+    await flush();
+    expect(turnOnReminders).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('reminders-blocked')).toBeNull();
+  });
+
+  it("says when the phone blocks notifications, with a way to its settings", async () => {
+    (expoNotifier.permission as jest.Mock).mockResolvedValueOnce('denied');
+    await render(<SettingsScreen />);
+    await flush();
+    expect(screen.getByTestId('reminders-blocked')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('open-phone-settings'));
+    expect(openPhoneSettings).toHaveBeenCalled();
   });
 
   it('puts the old value back if a save fails', async () => {

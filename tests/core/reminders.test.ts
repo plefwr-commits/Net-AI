@@ -1,34 +1,10 @@
-import { emptyDay } from '@core/homeState.ts';
-import {
-  DEFAULT_REMINDER_MINUTES,
-  median,
-  messageIndexFor,
-  planReminders,
-  reminderIdFor,
-  reminderMinutes,
-  reminderToCancelOnLog,
-} from '@core/reminders.ts';
+import { DEFAULT_REMINDER_MINUTES, messageIndexFor, planReminders, reminderIdFor, reminderToCancelOnLog } from '@core/reminders.ts';
 import { reminderLine } from '@/copy/en-US.ts';
 
 const TODAY = '2026-11-30';
-const firstLog = (date: string, minutes: number) => ({ ...emptyDay(date), mealCount: 1, firstLogMinutes: minutes });
-
 describe('reminder time', () => {
-  it('defaults to 12:30pm until there is data', () => {
+  it('is 12:30pm until meal slots exist (Stage 2)', () => {
     expect(DEFAULT_REMINDER_MINUTES).toBe(750);
-    expect(reminderMinutes([], TODAY)).toBe(750);
-  });
-
-  it('is the median first-log time over the last 7 days', () => {
-    expect(median([480, 720, 600])).toBe(600);
-    expect(median([480, 600])).toBe(540);
-    const days = [firstLog('2026-11-27', 480), firstLog('2026-11-28', 720), firstLog('2026-11-29', 600)];
-    expect(reminderMinutes(days, TODAY)).toBe(600);
-  });
-
-  it('ignores days older than 7 days, and today', () => {
-    const days = [firstLog('2026-11-22', 60), firstLog('2026-11-23', 700), firstLog(TODAY, 300)];
-    expect(reminderMinutes(days, TODAY)).toBe(700);
   });
 });
 

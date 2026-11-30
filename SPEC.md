@@ -350,3 +350,11 @@ deck, activity level picker, Near Me.
 - signup_done is sent when a guest signs up, with the method and whether they
   were converted in place or moved to an existing account. A returning sign-in
   sends nothing.
+- Reminders resync on start, each app open, each Home load, each log and the
+  Settings switch, changing only what differs from the 7-day plan.
+  reminder_scheduled is sent only when new reminders were scheduled, with how
+  many. Tapping a reminder opens Log food (reminder_opened).
+- The notification prompt comes 1.5 seconds after the first logged meal (so the
+  log's reaction plays first) and is asked once per phone. If the phone blocks
+  notifications while reminders are on, Settings says so and links to the
+  phone's settings.
