@@ -23,7 +23,7 @@ import { underfueledNudge, type UnderfueledNudge } from './underfueled.ts';
 
 export interface HabitSnapshot {
   profile: BodyProfile;
-  /** Every day with at least one meal, bucketed in the device's current timezone. */
+  /** Every app day with at least one meal, bucketed in the device's current timezone. */
   days: readonly DayTotals[];
   /** Swaps chosen and logged (meal not deleted). */
   swapCount: number;
@@ -52,6 +52,7 @@ export function emptyDay(date: LocalDate): DayTotals {
   return { date, mealCount: 0, calories: 0, proteinG: 0, rewardProteinG: 0, swapsMade: 0, firstLogMinutes: null };
 }
 
+/** `now` is an app-day time (toAppDay): the day starts at 2am local. */
 export function computeHomeState(
   snapshot: HabitSnapshot,
   now: LocalDateTime,
@@ -84,7 +85,12 @@ export function computeHomeState(
   const recapWeekStart = recapToShow(now, new Set(snapshot.recapWeeks));
 
   const moment = pickMoment(
-    { milestone: pendingMilestone, proteinWinDate: proteinWin ? todayDate : null, recapWeekStart },
+    {
+      milestone: pendingMilestone,
+      recapWeekStart,
+      checkinDate: null,
+      proteinWinDate: proteinWin ? todayDate : null,
+    },
     context,
   );
 

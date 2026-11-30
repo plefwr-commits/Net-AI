@@ -311,6 +311,7 @@ describe('Delete account', () => {
         await tx.query(`insert into public.milestones (user_id, milestone_key) values ($1, 'first_meal')`, [user]);
         await tx.query(`insert into public.moments_seen (user_id, kind, period_key) values ($1, 'protein_win', '2026-11-30')`, [user]);
         await tx.query(`insert into public.events (user_id, event, occurred_at) values ($1, 'setup_done', now())`, [user]);
+        await tx.query(`insert into public.coach_shown (user_id, date, template_key) values ($1, '2026-11-30', 'swaps')`, [user]);
       });
       await as(db, 'service_role', null, async (tx) => {
         await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'user_daily', 40)`, [user]);
@@ -334,7 +335,7 @@ describe('Delete account', () => {
     };
 
     expect(tables.map((t) => t.table_name).sort()).toEqual([
-      'ai_usage', 'events', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
+      'ai_usage', 'coach_shown', 'events', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
     ]);
     expect(await countFor(id)).toBeGreaterThan(0);
     await db.query('delete from auth.users where id = $1', [id]);

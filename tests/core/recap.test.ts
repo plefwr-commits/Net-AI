@@ -11,9 +11,11 @@ describe('weekly recap window', () => {
     expect(recapWeekFor(at('2026-11-29', 18, 0))).toBe('2026-11-23');
   });
 
-  it('stays open all of Monday and still covers the week that just ended', () => {
-    expect(recapWeekFor(at('2026-11-30', 0, 0))).toBe('2026-11-23');
+  it("stays open all of Monday's app day and still covers the week that just ended", () => {
+    expect(recapWeekFor(at('2026-11-30', 2, 0))).toBe('2026-11-23');
     expect(recapWeekFor(at('2026-11-30', 23, 59))).toBe('2026-11-23');
+    // 1:59am Tuesday is still Monday's app day.
+    expect(recapWeekFor(at('2026-11-30', 25, 59))).toBe('2026-11-23');
   });
 
   it('closes on Tuesday: a week that was not opened in time is skipped', () => {

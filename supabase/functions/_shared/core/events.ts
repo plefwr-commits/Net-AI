@@ -20,6 +20,19 @@ export const ANALYTICS_EVENTS = [
   'signup_done',
   'underfueled_nudge_shown',
   'account_deleted',
+  // Stage 2
+  'pace_card_shown',
+  'pace_card_dismissed',
+  'pace_set',
+  'pace_changed',
+  'target_weight_set',
+  'target_weight_rejected',
+  'target_reached',
+  'checkin_shown',
+  'checkin_log_tapped',
+  'checkin_dismissed',
+  'coach_line_shown',
+  'reminder_slot_detected',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

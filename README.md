@@ -5,15 +5,16 @@ A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS develo
 
 ## Status
 
-Stage 1 in progress.
+The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STAGE2.md).
 
 | Step | State |
 | --- | --- |
-| Folder structure and database tables | Approved |
+| Stage 1 folder structure and database tables | Approved |
 | Tokens, calculation, habit and AI-limit logic, with tests | Done |
-| Setup | Next |
-| Home, Log food, Swap It, Settings | To do |
+| Stage 2 database changes, 2am app day, new moment order | Done |
+| Setup, Home, Log food, Swap It, Settings | In progress |
 | Reminders, milestones and weekly recap screens | To do (logic done) |
+| Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | To do |
 
 ## Layout
 

@@ -9,12 +9,20 @@ import { ANALYTICS_EVENTS } from '@core/events.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { MEAL_SOURCES } from '@core/types.ts';
 
-const tables = fs.readFileSync(path.join(process.cwd(), 'supabase/migrations/20261130000100_tables.sql'), 'utf8');
+import { migrationFiles } from '../db/pg.ts';
 
+const root = process.cwd();
+const tables = fs.readFileSync(path.join(root, 'supabase/migrations/20261130000100_tables.sql'), 'utf8');
+const allMigrations = migrationFiles()
+  .map((f) => fs.readFileSync(path.join(root, f), 'utf8'))
+  .join('\n');
+
+/** The latest CHECK list for a column, across every migration in order. */
 function sqlList(column: string): string[] {
-  const m = new RegExp(`${column} text not null check \\(${column} in \\(([^)]*)\\)`, 's').exec(tables);
-  if (!m) throw new Error(`No CHECK list for ${column}`);
-  return [...m[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
+  const matches = [...allMigrations.matchAll(new RegExp(`check \\(${column} in \\(([^)]*)\\)`, 'g'))];
+  const last = matches.at(-1);
+  if (!last) throw new Error(`No CHECK list for ${column}`);
+  return [...last[1].matchAll(/'([^']+)'/g)].map((x) => x[1]);
 }
 
 function sqlBetween(column: string): [number, number] {
