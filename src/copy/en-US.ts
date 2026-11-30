@@ -5,6 +5,7 @@
 // - No em dashes and no emoji.
 // - Never praise eating less.
 
+import type { CoachPick } from '@core/coach.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
@@ -302,6 +303,27 @@ export const copy = {
     haveAccount: 'I already have an account',
     signUpLink: 'Sign up free',
   },
+  coach: {
+    eyebrow: 'Coach',
+    protein_days: (n: number, d: number) => `You hit protein ${formatNumber(n)} of the last ${formatNumber(d)} days.`,
+    best_protein_meal: (meal: string, grams: number) => `Your strongest protein meal this week: ${meal}, ${formatGrams(grams)}.`,
+    lunch_rhythm: (time: string) => `You usually log lunch around ${time}. Nice rhythm.`,
+    swaps: (n: number) => `${n === 1 ? '1 swap' : `${formatNumber(n)} swaps`} made so far. Every one counted.`,
+    streak: (n: number) => `${formatNumber(n)} days logged in a row. Keep it lit.`,
+    protein_breakfast: (n: number) => `Breakfast with 25g+ protein showed up ${formatNumber(n)} times this week.`,
+    total_meals: (n: number) => `You've logged ${formatNumber(n)} meals in total.`,
+    top_protein_food: (food: string) => `Most of your protein comes from ${food}. Solid pick.`,
+    sources: {
+      protein_days: (d: number) => `From your last ${formatNumber(d)} days.`,
+      best_protein_meal: "From this week's meals.",
+      lunch_rhythm: 'From your last 7 days.',
+      swaps: 'From all your swaps.',
+      streak: 'From your logging streak.',
+      protein_breakfast: "From this week's breakfasts.",
+      total_meals: "From everything you've logged.",
+      top_protein_food: 'From your last 30 days.',
+    },
+  },
   checkin: {
     eyebrow: 'Good morning',
     light: 'Yesterday ran light. A protein-rich breakfast would help.',
@@ -371,4 +393,35 @@ export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year:
   const name = copy.monthsLong[month - 1];
   const base = part === 'mid' ? `mid-${name}` : `${part} ${name}`;
   return year === thisYear ? base : `${base} ${year}`;
+}
+
+/** "12:30pm", "1pm": wall-clock minutes after midnight. */
+export function formatClock(minutes: number): string {
+  const h24 = Math.floor(minutes / 60) % 24;
+  const m = minutes % 60;
+  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+  return `${h12}${m === 0 ? '' : `:${String(m).padStart(2, '0')}`}${h24 < 12 ? 'am' : 'pm'}`;
+}
+
+/** A coach pick as its line and its source line. */
+export function coachText(pick: CoachPick): { line: string; source: string } {
+  const c = copy.coach;
+  switch (pick.key) {
+    case 'protein_days':
+      return { line: c.protein_days(pick.n, pick.d), source: c.sources.protein_days(pick.d) };
+    case 'best_protein_meal':
+      return { line: c.best_protein_meal(pick.meal, pick.grams), source: c.sources.best_protein_meal };
+    case 'lunch_rhythm':
+      return { line: c.lunch_rhythm(formatClock(pick.minutes)), source: c.sources.lunch_rhythm };
+    case 'swaps':
+      return { line: c.swaps(pick.n), source: c.sources.swaps };
+    case 'streak':
+      return { line: c.streak(pick.n), source: c.sources.streak };
+    case 'protein_breakfast':
+      return { line: c.protein_breakfast(pick.n), source: c.sources.protein_breakfast };
+    case 'total_meals':
+      return { line: c.total_meals(pick.n), source: c.sources.total_meals };
+    case 'top_protein_food':
+      return { line: c.top_protein_food(pick.food), source: c.sources.top_protein_food };
+  }
 }

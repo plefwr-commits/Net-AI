@@ -48,6 +48,7 @@ export function snapshotJson(over: {
   milestones?: string[];
   momentsSeen?: { kind: string; period_key: string }[];
   profile?: Profile;
+  coachShown?: { date: string; template_key: string }[];
 } = {}) {
   const p = over.profile ?? profile;
   return {
@@ -91,7 +92,7 @@ export function snapshotJson(over: {
     milestones: over.milestones ?? [],
     moments_seen: over.momentsSeen ?? [],
     freezes: [],
-    coach_shown: [],
+    coach_shown: over.coachShown ?? [],
   };
 }
 

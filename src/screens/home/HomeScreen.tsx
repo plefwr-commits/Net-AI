@@ -18,6 +18,7 @@ import type { Moment } from '@core/moments.ts';
 import { safeFloorKcal } from '@core/nutrition.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
+import { chooseCoach } from '@core/coach.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -51,6 +52,7 @@ import { savePreferences } from '@/settings/preferences.ts';
 
 import { MealRow } from './MealRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
+import { CoachLine } from './CoachLine.tsx';
 import { PaceCard } from './PaceCard.tsx';
 import { StatTile } from './StatTile.tsx';
 import { PortionSheet } from './PortionSheet.tsx';
@@ -232,6 +234,31 @@ export function HomeScreen() {
     track('pace_card_shown');
   }, [showPaceCard, open.openId]);
 
+  // The coach line: chosen once per app day from the user's own logs, then kept.
+  const coach =
+    state && habit
+      ? chooseCoach({
+          today: appTime.date,
+          timeZone,
+          days: merged.days,
+          meals: [...merged.meals.values()],
+          proteinTargetG: state.targets.proteinG,
+          swapCount: state.swapCount,
+          shown: merged.coachShown,
+        })
+      : null;
+  const recordCoach = useEffectEvent(() => {
+    if (!coach?.record || merged.coachShown.has(appTime.date)) return;
+    getOutbox()?.enqueue({ kind: 'coach_shown', date: appTime.date, templateKey: coach.pick.key });
+    track('coach_line_shown', { template: coach.pick.key });
+  });
+  // Only from the day's real data (the open's request is back), never from a stale cache.
+  const coachToRecord = coach?.record && serverReady ? coach.pick.key : null;
+  const today = appTime.date;
+  useEffect(() => {
+    if (coachToRecord) recordCoach();
+  }, [coachToRecord, today]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -358,6 +385,8 @@ export function HomeScreen() {
             {proteinLine(state.protein)}
           </AppText>
         </View>
+
+        {coach ? <CoachLine pick={coach.pick} /> : null}
 
         <View style={styles.row}>
           <StatTile

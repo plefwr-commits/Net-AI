@@ -370,3 +370,34 @@ describe('Morning check-in', () => {
     expect(screen.queryByTestId('checkin-log')).toBeNull();
   });
 });
+
+describe('Coach line', () => {
+  const threeDays = () => ['2026-11-28', '2026-11-29', '2026-11-30'].map((d) => meal({ loggedAt: `${d}T15:00:00.000Z` }));
+  const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
+  const coachOps = () => server.received.filter((op) => op.kind === 'coach_shown');
+
+  it('shows one true line from the logs, with where it came from, and records it once', async () => {
+    await renderHome(snapshotJson({ meals: threeDays(), ...seen }));
+    expect(screen.getByTestId('coach-line').props.children).toBe('3 days logged in a row. Keep it lit.');
+    expect(screen.getByTestId('coach-source').props.children).toBe('From your logging streak.');
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(coachOps()).toEqual([expect.objectContaining({ kind: 'coach_shown', date: '2026-11-30', templateKey: 'streak' })]);
+    expect(track).toHaveBeenCalledWith('coach_line_shown', { template: 'streak' });
+  });
+
+  it("keeps today's line without recording it again", async () => {
+    await renderHome(snapshotJson({ meals: threeDays(), ...seen, coachShown: [{ date: '2026-11-30', template_key: 'streak' }] }));
+    expect(screen.getByTestId('coach-line')).toBeTruthy();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(coachOps()).toEqual([]);
+  });
+
+  it('says nothing before 3 days with logs', async () => {
+    await renderHome(snapshotJson({ meals: threeDays().slice(1), ...seen }));
+    expect(screen.queryByTestId('coach-line')).toBeNull();
+  });
+});
