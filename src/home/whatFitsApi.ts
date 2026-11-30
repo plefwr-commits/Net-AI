@@ -1,0 +1,27 @@
+// What fits next? One Edge Function call. Failures come back as a fallback so
+// the card can offer "Try again".
+
+import type { WhatFitsResult } from '@core/aiSchemas.ts';
+import type { AiLimitScope } from '@core/aiLimits.ts';
+
+import { getSupabase } from '@/lib/supabase.ts';
+import { deviceTimeZone } from '@/lib/time.ts';
+
+export type WhatFitsResponse =
+  | { status: 'ok'; suggestion: WhatFitsResult; atMax: boolean }
+  | { status: 'limit'; scope: AiLimitScope }
+  | { status: 'fallback' };
+
+export async function requestWhatFits(eaten: { kcal: number; proteinG: number }): Promise<WhatFitsResponse> {
+  try {
+    const { data, error } = await getSupabase().functions.invoke('what-fits', {
+      body: { tz: deviceTimeZone(), eaten_kcal: eaten.kcal, eaten_protein_g: eaten.proteinG },
+    });
+    if (error || !data) return { status: 'fallback' };
+    if (data.status === 'ok') return { status: 'ok', suggestion: data.suggestion as WhatFitsResult, atMax: data.at_max === true };
+    if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };
+    return { status: 'fallback' };
+  } catch {
+    return { status: 'fallback' };
+  }
+}

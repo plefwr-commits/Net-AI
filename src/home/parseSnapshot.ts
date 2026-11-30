@@ -1,0 +1,69 @@
+// Turns the home_snapshot JSON into typed data. Timestamps are normalized to
+// ISO "Z" form so the phone and the server compare them the same way.
+
+import type { CoachTemplateKey, MomentSeenKind, ServerSnapshot } from '@core/homeSnapshot.ts';
+import type { MealRecord } from '@core/meals.ts';
+import type { MilestoneKey } from '@core/milestones.ts';
+import type { DayTotals, MealSource } from '@core/types.ts';
+
+import type { ProfileRow } from '@/profile/profile.ts';
+
+type Json = Record<string, unknown>;
+
+const iso = (value: unknown): string => new Date(String(value)).toISOString();
+const num = (value: unknown): number => Number(value ?? 0);
+
+export interface ParsedSnapshot {
+  server: ServerSnapshot;
+  profileRow: ProfileRow | null;
+}
+
+export function parseMeal(row: Json): MealRecord {
+  return {
+    id: String(row.id),
+    foodName: String(row.food_name),
+    portion: String(row.portion),
+    servings: num(row.servings),
+    caloriesPerServing: num(row.calories_per_serving),
+    proteinGPerServing: num(row.protein_g_per_serving),
+    proteinGAtLog: num(row.protein_g_at_log),
+    isEstimate: row.is_estimate === true,
+    source: row.source as MealSource,
+    swapId: (row.swap_id as string | null) ?? null,
+    swapOption: row.swap_option === null || row.swap_option === undefined ? null : num(row.swap_option),
+    countsAsSwap: row.counts_as_swap === true,
+    loggedAt: iso(row.logged_at),
+    timezone: String(row.timezone),
+  };
+}
+
+function parseDay(row: Json): DayTotals {
+  return {
+    date: String(row.date),
+    mealCount: num(row.meal_count),
+    calories: num(row.calories),
+    proteinG: num(row.protein_g),
+    rewardProteinG: num(row.reward_protein_g),
+    swapsMade: num(row.swaps_made),
+    firstLogMinutes: row.first_log_minutes === null || row.first_log_minutes === undefined ? null : num(row.first_log_minutes),
+  };
+}
+
+const list = (value: unknown): Json[] => (Array.isArray(value) ? (value as Json[]) : []);
+
+export function parseSnapshot(json: Json): ParsedSnapshot {
+  return {
+    profileRow: (json.profile as ProfileRow | null) ?? null,
+    server: {
+      serverTime: iso(json.server_time),
+      recentFrom: iso(json.recent_from),
+      days: list(json.days).map(parseDay),
+      recentMeals: list(json.recent_meals).map(parseMeal),
+      swapCountBefore: num(json.swap_count_before),
+      milestones: list(json.milestones).map((k) => String(k) as MilestoneKey),
+      momentsSeen: list(json.moments_seen).map((m) => ({ kind: m.kind as MomentSeenKind, periodKey: String(m.period_key) })),
+      freezes: list(json.freezes).map((f) => ({ weekStart: String(f.week_start), usedOn: String(f.used_on) })),
+      coachShown: list(json.coach_shown).map((c) => ({ date: String(c.date), templateKey: c.template_key as CoachTemplateKey })),
+    },
+  };
+}

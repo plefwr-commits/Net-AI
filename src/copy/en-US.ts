@@ -19,6 +19,16 @@ export function formatGrams(g: number): string {
   return `${formatNumber(g)}g`;
 }
 
+/** 0.5 -> "1/2", 1.5 -> "1 1/2", 2 -> "2". Servings are quarter steps. */
+export function formatServings(servings: number): string {
+  const whole = Math.floor(servings);
+  const quarters = Math.round((servings - whole) * 4);
+  if (quarters === 4) return String(whole + 1);
+  const fraction = ['', '1/4', '1/2', '3/4'][quarters] ?? '';
+  if (!fraction) return String(whole);
+  return whole === 0 ? fraction : `${whole} ${fraction}`;
+}
+
 export const copy = {
   calories: {
     maxLabel: 'Your max',
@@ -29,21 +39,30 @@ export const copy = {
     toTarget: (kcal: number) => `${formatNumber(kcal)} to your target`,
     targetReached: 'Target reached.',
     kcal: (kcal: number) => `${formatNumber(kcal)} cal`,
+    // The orb shows the number large and these words under it; together they
+    // read exactly as the full lines above.
+    underLabel: 'under your max',
+    overLabel: 'over your max',
+    overAfter: 'Tomorrow resets.',
+    toTargetLabel: 'to your target',
   },
   protein: {
     toGo: (grams: number) => `${formatGrams(grams)} to go`,
     hit: 'Protein hit',
+    ringOf: (targetG: number) => `of ${formatGrams(targetG)}`,
     winLine: 'Protein hit. Strong day.',
     gainLead: (grams: number) => `+${formatGrams(grams)} protein`,
   },
   streak: {
     days: (n: number) => (n === 1 ? '1 day' : `${formatNumber(n)} days`),
     freezeUsed: 'Freeze used',
+    unit: 'day streak',
     restart: 'Fresh start. Log one meal to light it again.',
     firstLight: 'Log one meal to light your streak.',
   },
   swaps: {
     counter: (n: number) => (n === 1 ? '1 swap made' : `${formatNumber(n)} swaps made`),
+    label: (n: number) => (n === 1 ? 'swap made' : 'swaps made'),
   },
   nudge: {
     today: 'Today ran light. A protein-rich snack would help you recover.',
@@ -59,6 +78,7 @@ export const copy = {
     streak_7: { title: '7-day streak', body: 'A full week of logging.' },
     streak_30: { title: '30-day streak', body: 'A month of showing up for yourself.' },
   } satisfies Record<MilestoneKey, { title: string; body: string }>,
+  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const,
   recap: {
     title: 'Your week',
     proteinDays: 'Protein days hit',
@@ -68,6 +88,8 @@ export const copy = {
   },
   moments: {
     tapToClose: 'Tap to close',
+    milestoneEyebrow: 'Milestone',
+    recapRange: (from: string, to: string) => `${from} to ${to}`,
   },
   reminders: [
     'Time to log? Snap your meal.',
@@ -129,13 +151,35 @@ export const copy = {
   },
   log: {
     estimate: 'Estimate. Adjust if needed.',
+    saving: 'Saving',
     stillSaving: 'Still saving',
     saveFailed: 'Not saved yet',
     retry: 'Retry',
   },
   whatFits: {
+    button: 'What fits next?',
+    finding: 'Finding what fits',
     atMax: "At your max. If you're still hungry, this fits best.",
+    logIt: 'Log it',
+    close: 'Close',
+    noneRightNow: "Couldn't find one right now.",
     tryAgain: 'Try again',
+  },
+  home: {
+    today: 'Today',
+    settings: 'Settings',
+    logFood: 'Log food',
+    swapIt: 'Swap It',
+    mealsTitle: "Today's meals",
+    noMealsYet: 'Nothing logged yet today.',
+    proteinLabel: 'Protein',
+    edit: 'Edit',
+    delete: 'Delete',
+    editPortionTitle: 'Portion',
+    done: 'Done',
+    servings: (servings: number, portion: string) => (servings === 1 ? portion : `${formatServings(servings)} x ${portion}`),
+    mealNumbers: (kcal: number, protein: number) => `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein`,
+    loading: 'Loading',
   },
   swap: {
     logOriginal: 'Just log the original',

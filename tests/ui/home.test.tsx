@@ -1,0 +1,203 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+
+import { sessionStore } from '@/auth/session.ts';
+import { appOpenStore } from '@/boot/appOpen.ts';
+import { homeDataStore } from '@/home/homeData.ts';
+import { requestWhatFits } from '@/home/whatFitsApi.ts';
+import { getSupabase } from '@/lib/supabase.ts';
+import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { setOutboxForTests } from '@/offline/index.ts';
+import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
+
+import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
+import { allText, countPrimaryButtons } from './helpers.ts';
+
+jest.mock('@/lib/supabase.ts', () => {
+  const rpc = jest.fn();
+  return { getSupabase: () => ({ rpc }) };
+});
+jest.mock('@/home/whatFitsApi.ts', () => ({ requestWhatFits: jest.fn() }));
+jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
+
+const rpc = getSupabase().rpc as unknown as jest.Mock;
+const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
+
+let server: SwitchableServer;
+
+async function renderHome(snapshot: ReturnType<typeof snapshotJson>, who: Profile = profile) {
+  rpc.mockResolvedValue({ data: snapshot, error: null });
+  await cacheProfile(who);
+  await render(<HomeScreen />);
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+const text = () => allText(screen.toJSON()).join(' | ');
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  // 12pm in Chicago, Monday 2026-11-30. Only the clock is faked.
+  jest.useFakeTimers({
+    now: new Date('2026-11-30T18:00:00Z'),
+    doNotFake: [
+      'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame',
+      'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval',
+      'clearInterval', 'setTimeout', 'clearTimeout',
+    ],
+  });
+  sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
+  server = new SwitchableServer();
+  setOutboxForTests('user-1', testOutbox(server));
+  homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+  appOpenStore.set({ openId: 1, momentShown: false });
+  momentTriggerStore.set(null);
+  lastLogStore.set(null);
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+});
+
+describe('Home', () => {
+  it('loads with one request, with one amber button and no banned words', async () => {
+    // Monday 12pm is inside the recap window: mark it seen so this test is only about the request.
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    expect(rpc).toHaveBeenCalledTimes(1);
+    expect(rpc).toHaveBeenCalledWith('home_snapshot', { p_tz: 'America/Chicago' });
+    expect(text()).toContain('1,590');
+    expect(text()).toContain('under your max');
+    expect(text()).toContain('112g to go');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
+  it('updates the orb, ring and streak the instant a meal is logged, then shows the first-meal milestone', async () => {
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    expect(screen.getByTestId('what-fits-protein')).toBeTruthy();
+    expect(text()).toContain('+30g protein');
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    // No waiting on the network: the numbers already reflect the meal.
+    expect(text()).toContain('1,370');
+    expect(text()).toContain('82g to go');
+    expect(screen.getByTestId('streak').props.accessibilityLabel).toContain('1 day');
+    expect(text()).toContain('Greek yogurt bowl');
+    expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
+  });
+
+  it('shows over the max as a neutral fact, with a full orb', async () => {
+    await renderHome(
+      snapshotJson({
+        meals: [meal({ caloriesPerServing: 1710, proteinGPerServing: 74, proteinGAtLog: 74 })],
+        milestones: ['first_meal'],
+        momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }],
+      }),
+    );
+    expect(screen.getByTestId('calorie-status').props.accessibilityLabel).toBe('120 over your max. Tomorrow resets.');
+    expect(text()).toContain('Tomorrow resets.');
+  });
+
+  it('shows a Gain user a target, never "under"', async () => {
+    await renderHome(
+      snapshotJson({ profile: { ...profile, goal: 'gain' }, momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }),
+      { ...profile, goal: 'gain' },
+    );
+    expect(screen.getByTestId('calorie-status').props.accessibilityLabel).toBe('2,290 to your target');
+    expect(text()).not.toMatch(/under/i);
+  });
+
+  it('deletes a meal and updates Home at once', async () => {
+    const m = meal({ caloriesPerServing: 400 });
+    await renderHome(snapshotJson({ meals: [m], milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    expect(text()).toContain('1,190');
+    await fireEvent.press(screen.getByTestId(`meal-delete-${m.id}`));
+    expect(screen.queryByTestId(`meal-${m.id}`)).toBeNull();
+    expect(text()).toContain('1,590');
+  });
+
+  it('edits a portion without any celebration', async () => {
+    const m = meal({ caloriesPerServing: 400, proteinGPerServing: 60, proteinGAtLog: 60 });
+    await renderHome(snapshotJson({ meals: [m], milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    await fireEvent.press(screen.getByTestId(`meal-edit-${m.id}`));
+    await fireEvent.press(screen.getByTestId('servings-2'));
+    // 120g now clears the 112g target, but an edit never celebrates.
+    expect(text()).toContain('Protein hit');
+    expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it('says "Still saving" after 3 seconds, and offers Retry when a save fails, without losing the meal', async () => {
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    server.hang = true;
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Turkey wrap', portion: '1 wrap', kind: 'meal', calories: 400, protein_g: 32 },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    await fireEvent.press(screen.getByTestId('moment')); // close the first-meal milestone
+    expect(text()).not.toContain('Still saving');
+
+    // 3 seconds later the save is still out: say so, never block.
+    await act(async () => {
+      jest.setSystemTime(new Date('2026-11-30T18:00:04Z'));
+      await new Promise((resolve) => setTimeout(resolve, 1100));
+    });
+    expect(text()).toContain('Still saving');
+    expect(text()).toContain('Turkey wrap');
+
+    // The save fails: the meal stays, with a Retry link.
+    server.hang = false;
+    server.online = false;
+    await act(async () => {
+      server.failHanging();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(text()).toContain('Not saved yet');
+    expect(text()).toContain('Turkey wrap');
+
+    server.online = true;
+    await fireEvent.press(screen.getByText('Retry'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+    expect(server.received.some((op) => op.kind === 'meal_insert')).toBe(true);
+    expect(text()).not.toMatch(/Not saved yet|Still saving/);
+    expect(text()).toContain('Turkey wrap');
+  });
+
+  it('shows the under-fueled nudge inline after 8pm', async () => {
+    jest.setSystemTime(new Date('2026-12-01T02:30:00Z')); // 8:30pm in Chicago
+    await renderHome(
+      snapshotJson({
+        meals: [meal({ caloriesPerServing: 300 }), meal({ caloriesPerServing: 400, loggedAt: '2026-11-30T23:00:00.000Z' })],
+        milestones: ['first_meal'],
+        momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }],
+      }),
+    );
+    expect(screen.getByTestId('nudge-card')).toBeTruthy();
+    expect(text()).toContain('Today ran light. A protein-rich snack would help you recover.');
+    expect(screen.queryByTestId('moment')).toBeNull();
+  });
+
+  it('shows one full-screen moment per open, milestone before recap', async () => {
+    // A milestone and the Monday recap are both due.
+    await renderHome(snapshotJson({ meals: [meal({ loggedAt: '2026-11-25T18:00:00.000Z' })] }));
+    expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
+    await fireEvent.press(screen.getByTestId('moment'));
+    expect(screen.queryByTestId('moment')).toBeNull();
+    // Same open: nothing else. Next open: the recap.
+    await act(async () => {
+      appOpenStore.set({ openId: 2, momentShown: false });
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByTestId('moment-title').props.children).toBe('Your week');
+  });
+});

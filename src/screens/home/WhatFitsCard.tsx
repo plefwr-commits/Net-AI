@@ -1,0 +1,92 @@
+// The result of "What fits next?": one suggestion, protein first, calories
+// second, logged in one tap.
+
+import { StyleSheet, View } from 'react-native';
+
+import type { WhatFitsResult } from '@core/aiSchemas.ts';
+import { limitMessageKey, type AiLimitScope } from '@core/aiLimits.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
+
+export type WhatFitsState =
+  | { kind: 'idle' }
+  | { kind: 'loading' }
+  | { kind: 'result'; suggestion: WhatFitsResult; atMax: boolean }
+  | { kind: 'fallback' }
+  | { kind: 'limit'; scope: AiLimitScope };
+
+export interface WhatFitsCardProps {
+  state: WhatFitsState;
+  onLog: (suggestion: WhatFitsResult) => void;
+  onRetry: () => void;
+  onClose: () => void;
+}
+
+export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardProps) {
+  if (state.kind === 'idle') return null;
+  return (
+    <View style={styles.card} testID="what-fits-card">
+      {state.kind === 'loading' ? (
+        <AppText tone="muted" align="center">
+          {copy.whatFits.finding}
+        </AppText>
+      ) : null}
+      {state.kind === 'result' ? (
+        <>
+          <AppText variant="title" weight="bold" tone="accent" testID="what-fits-protein">
+            {copy.protein.gainLead(Math.round(state.suggestion.protein_g))}
+          </AppText>
+          <AppText variant="bodyLarge" weight="semibold">
+            {state.suggestion.name}
+          </AppText>
+          <AppText variant="small" tone="muted">
+            {`${state.suggestion.portion}, ${copy.calories.kcal(state.suggestion.calories)}`}
+          </AppText>
+          {state.atMax ? (
+            <AppText variant="small" testID="what-fits-at-max">
+              {copy.whatFits.atMax}
+            </AppText>
+          ) : null}
+          <View style={styles.actions}>
+            <View style={styles.flex}>
+              <SecondaryButton testID="what-fits-log" label={copy.whatFits.logIt} onPress={() => onLog(state.suggestion)} />
+            </View>
+            <TextLink label={copy.whatFits.close} onPress={onClose} />
+          </View>
+        </>
+      ) : null}
+      {state.kind === 'fallback' ? (
+        <>
+          <AppText tone="muted" align="center">
+            {copy.whatFits.noneRightNow}
+          </AppText>
+          <TextLink testID="what-fits-retry" label={copy.whatFits.tryAgain} onPress={onRetry} />
+        </>
+      ) : null}
+      {state.kind === 'limit' ? (
+        <>
+          <AppText align="center" testID="what-fits-limit">
+            {copy.ai[limitMessageKey(state.scope)]}
+          </AppText>
+          <TextLink label={copy.whatFits.close} onPress={onClose} />
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: {
+    backgroundColor: color.surface,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    padding: spacing.lg,
+    gap: spacing.xs,
+  },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm },
+  flex: { flex: 1 },
+});

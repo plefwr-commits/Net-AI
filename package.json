@@ -45,7 +45,7 @@
     "test": "NODE_OPTIONS=--experimental-vm-modules jest",
     "typecheck": "tsc --noEmit",
     "latency": "tsx scripts/latency.ts",
-    "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts",
+    "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts */index.ts",
     "check": "npm run typecheck && npm run typecheck:functions && npm test"
   },
   "private": true

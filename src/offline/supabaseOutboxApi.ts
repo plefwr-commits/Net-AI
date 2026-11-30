@@ -1,0 +1,91 @@
+// Saves outbox ops with Supabase. Every write is idempotent: meals are inserted
+// with their phone-made id and duplicates are ignored, "shown" records ignore
+// duplicates, edits set a value and deletes of a missing row do nothing.
+
+import type { SupabaseClient } from '@supabase/supabase-js';
+
+import type { MealRecord } from '@core/meals.ts';
+
+import { type OutboxApi, type OutboxOp, OutboxRejectedError } from './outbox.ts';
+
+export function mealToRow(meal: MealRecord, userId: string) {
+  return {
+    id: meal.id,
+    user_id: userId,
+    food_name: meal.foodName,
+    portion: meal.portion,
+    servings: meal.servings,
+    calories_per_serving: meal.caloriesPerServing,
+    protein_g_per_serving: meal.proteinGPerServing,
+    is_estimate: meal.isEstimate,
+    source: meal.source,
+    swap_id: meal.swapId,
+    swap_option: meal.swapOption,
+    logged_at: meal.loggedAt,
+    timezone: meal.timezone,
+  };
+}
+
+interface WriteResult {
+  error: { message: string; code?: string } | null;
+  status?: number;
+}
+
+/** 4xx data and constraint errors can never succeed; network, auth and 5xx can. */
+export function isRetryable(result: WriteResult): boolean {
+  const status = result.status ?? 0;
+  if (status === 0 || status >= 500 || status === 401 || status === 408 || status === 429) return true;
+  const code = result.error?.code ?? '';
+  return !(code.startsWith('22') || code.startsWith('23') || code === '42501' || status === 400 || status === 409);
+}
+
+export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => string | null): OutboxApi {
+  return {
+    async apply(op: OutboxOp) {
+      const uid = userId();
+      if (!uid) throw new Error('No user yet');
+      const db = client();
+      let result: WriteResult;
+      switch (op.kind) {
+        case 'meal_insert':
+          result = await db.from('meals').upsert(mealToRow(op.meal, uid), { onConflict: 'id', ignoreDuplicates: true });
+          break;
+        case 'meal_update':
+          result = await db.from('meals').update({ servings: op.servings }).eq('id', op.mealId);
+          break;
+        case 'meal_delete':
+          result = await db.from('meals').delete().eq('id', op.mealId);
+          break;
+        case 'milestone_shown':
+          result = await db
+            .from('milestones')
+            .upsert({ user_id: uid, milestone_key: op.key }, { onConflict: 'user_id,milestone_key', ignoreDuplicates: true });
+          break;
+        case 'moment_seen':
+          result = await db
+            .from('moments_seen')
+            .upsert(
+              { user_id: uid, kind: op.momentKind, period_key: op.periodKey },
+              { onConflict: 'user_id,kind,period_key', ignoreDuplicates: true },
+            );
+          break;
+        case 'coach_shown':
+          result = await db
+            .from('coach_shown')
+            .upsert({ user_id: uid, date: op.date, template_key: op.templateKey }, { onConflict: 'user_id,date', ignoreDuplicates: true });
+          break;
+        case 'freeze_used':
+          result = await db
+            .from('streak_freezes')
+            .upsert(
+              { user_id: uid, week_start: op.weekStart, used_on: op.usedOn },
+              { onConflict: 'user_id,week_start', ignoreDuplicates: true },
+            );
+          break;
+      }
+      if (!result.error) return;
+      if (isRetryable(result)) throw new Error(result.error.message);
+      throw new OutboxRejectedError(result.error.message);
+    },
+  };
+}

@@ -163,6 +163,14 @@ export const size = {
   fieldNarrow: 72,
   fieldYear: 96,
   contentMaxWidth: 560,
+  proteinWinRing: 200,
+  proteinWinRingStroke: 16,
+  burstScale: 1.6,
+  mealActionWidth: 88,
+  /** How far a meal row must be dragged before it opens. */
+  swipeOpenThreshold: 48,
+  swipeStartSlop: 10,
+  sheetMaxWidth: 560,
 } as const;
 
 /** Milliseconds. */
@@ -180,6 +188,7 @@ export const duration = {
   revealFill: 1600,
   /** The reveal waits this long before the orb starts filling. */
   revealDelay: 250,
+  swipeSnap: 180,
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
 } as const;
