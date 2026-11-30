@@ -199,7 +199,14 @@ export function SwapScreen() {
         </View>
       ) : null}
 
-      {state.kind === 'limit' ? <AppText testID="swap-limit">{copy.ai[limitMessageKey(state.scope)]}</AppText> : null}
+      {state.kind === 'limit' ? (
+        <View style={styles.row}>
+          <AppText testID="swap-limit">{copy.ai[limitMessageKey(state.scope)]}</AppText>
+          {state.scope === 'guest_lifetime' ? (
+            <TextLink testID="swap-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
+          ) : null}
+        </View>
+      ) : null}
     </Screen>
   );
 }

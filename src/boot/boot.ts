@@ -3,6 +3,7 @@
 // app opens instantly; the server copy is fetched only when there is none.
 
 import { analytics } from '@/analytics/index.ts';
+import { retryPendingClaim } from '@/auth/pendingClaim.ts';
 import { restoreSession } from '@/auth/session.ts';
 import { isBackendConfigured } from '@/config.ts';
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -43,6 +44,8 @@ async function boot(): Promise<void> {
         if (profile) await cacheProfile(profile);
       }
       hasProfile = profile !== null;
+      // A guest-to-account move that couldn't finish last time.
+      if (!session.isGuest) void retryPendingClaim();
     }
   } catch {
     hasProfile = false;

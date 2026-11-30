@@ -114,3 +114,26 @@ export function accountAdmin() {
     },
   };
 }
+
+/**
+ * Exchanges a guest's refresh token on a throwaway client to learn who it
+ * belongs to. Null for a token auth rejects; throws if auth can't be reached.
+ */
+export async function guestFromRefreshToken(token: string): Promise<{ userId: string; isAnonymous: boolean; refreshToken: string } | null> {
+  const temp = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_ANON_KEY') ?? '', {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data, error } = await temp.auth.refreshSession({ refresh_token: token });
+  if (error) {
+    const status = (error as { status?: number }).status ?? 0;
+    if (status >= 400 && status < 500) return null;
+    throw error;
+  }
+  if (!data.user || !data.session) return null;
+  return { userId: data.user.id, isAnonymous: data.user.is_anonymous === true, refreshToken: data.session.refresh_token };
+}
+
+export async function claimGuestRows(guestId: string, userId: string): Promise<void> {
+  const { error } = await adminClient().rpc('claim_guest', { p_guest: guestId, p_user: userId });
+  if (error) throw new Error(error.message);
+}

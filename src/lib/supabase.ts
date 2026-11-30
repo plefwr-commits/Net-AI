@@ -18,6 +18,8 @@ export function getSupabase(): SupabaseClient {
       autoRefreshToken: true,
       persistSession: true,
       detectSessionInUrl: false,
+      // Sign-in links and Google come back with a one-time code (PKCE).
+      flowType: 'pkce',
     },
   });
   if (!appStateHooked) {

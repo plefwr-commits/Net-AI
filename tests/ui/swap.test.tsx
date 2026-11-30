@@ -189,6 +189,18 @@ describe('Swap It', () => {
     expect(screen.getByTestId('swap-limit').props.children).toBe("You've hit today's AI limit. Search and barcode still work.");
   });
 
+  it('offers a guest who used their 3 AI actions a way to sign up', async () => {
+    sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true });
+    (requestSwap as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'guest_lifetime' });
+    await render(<SwapScreen />);
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'pizza');
+    await fireEvent.press(screen.getByTestId('swap-button'));
+    await wait(0);
+    expect(screen.getByTestId('swap-limit').props.children).toBe('Sign up free to keep scanning.');
+    await fireEvent.press(screen.getByTestId('swap-sign-up'));
+    expect(router.push).toHaveBeenCalledWith('/sign-in');
+  });
+
   it('never uses the banned words', async () => {
     (requestRecipe as jest.Mock).mockResolvedValue({ status: 'ok', recipe });
     await cravingToCards();

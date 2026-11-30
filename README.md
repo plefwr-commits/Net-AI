@@ -14,8 +14,8 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Stage 2 database changes, 2am app day, new moment order | Done |
 | Setup, Home, Log food, Swap It | Done |
 | Settings | Done |
-| Sign-in (Apple, Google, email) and guest sign-up | In progress |
-| Reminders, milestones and weekly recap screens | To do (logic done) |
+| Sign-in (Apple, Google, email) and guest sign-up | Done |
+| Reminders, and checking milestones and the weekly recap end to end | In progress |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | To do |
 
 ## Layout
@@ -86,3 +86,20 @@ recipe 5 s). Override the models with `CLAUDE_MODEL_VISION` and `CLAUDE_MODEL_TE
 | `CLAUDE_MODEL_TEXT` | What fits next, Swap It, recipes | `claude-haiku-5-5` |
 
 Both are Supabase secrets, with the API key, and never reach the phone.
+
+## Supabase settings sign-in needs
+
+These are set in the Supabase dashboard, not in code:
+
+- **Authentication, Sign In / Providers:** turn on anonymous sign-ins (guests), Email (the
+  magic link), Google (its web client ID and secret) and Apple (add the app's iOS bundle ID
+  as a client ID, for native Sign in with Apple).
+- **Authentication, Sign In / Providers, User Signups:** turn on manual linking. A guest
+  signs up by linking Apple, Google or an email to their own user, so nothing they logged
+  moves.
+- **Authentication, URL Configuration:** add `netai://auth/callback` to the redirect URLs.
+  Google and the email link come back to the app there.
+- **Edge Functions:** deploy `delete-account` and `claim-guest` with the others.
+
+The iOS bundle ID still needs choosing; Sign in with Apple and the development build both
+need it.

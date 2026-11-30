@@ -101,6 +101,26 @@ export async function forgetOutbox(userId: string, options: { erase: boolean }):
   }
 }
 
+/**
+ * Takes the changes a user's stored outbox still holds, removing them from the
+ * phone. A guest who signs in to an existing account hands these over.
+ */
+export async function takeStoredOps(userId: string): Promise<LocalOp[]> {
+  const key = `${OUTBOX_KEY}/${userId}`;
+  try {
+    const raw = await AsyncStorage.getItem(key);
+    await AsyncStorage.removeItem(key);
+    if (!raw) return [];
+    const stored = JSON.parse(raw) as { pending?: { op: LocalOp & { opId?: string; createdAt?: number } }[] };
+    return (stored.pending ?? []).map(({ op }) => {
+      const { opId: _opId, createdAt: _createdAt, ...local } = op;
+      return local as LocalOp;
+    });
+  } catch {
+    return [];
+  }
+}
+
 /** For tests. */
 export function setOutboxForTests(userId: string | null, outbox: Outbox | null): void {
   current = userId && outbox ? { userId, outbox, ready: Promise.resolve() } : null;

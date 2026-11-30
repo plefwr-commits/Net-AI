@@ -338,3 +338,15 @@ deck, activity level picker, Near Me.
   that account's next sign-in. Delete account is offered to guests too.
 - Delete account runs in an Edge Function: it hard-deletes the auth user (every
   table cascades), then writes the anonymous account_deleted event.
+- Sign-in: a guest signs up by linking Apple, Google or an email to their own
+  user (nothing moves). If that identity already has an account, they sign in to
+  it and the guest's rows move over (claim-guest). The account keeps its own
+  profile and anything it already has; guest AI use is added to it. A move that
+  can't finish is retried on the next app open.
+- Setup step 1 has "I already have an account" for returning users. Only an
+  existing Net AI account can be signed in to there: an account that sign-in
+  just made has no profile and is deleted at once, since the age check comes
+  before any account exists. Email links from there never make an account.
+- signup_done is sent when a guest signs up, with the method and whether they
+  were converted in place or moved to an existing account. A returning sign-in
+  sends nothing.

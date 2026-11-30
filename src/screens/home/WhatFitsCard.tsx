@@ -1,6 +1,7 @@
 // The result of "What fits next?": one suggestion, protein first, calories
 // second, logged in one tap.
 
+import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import type { WhatFitsResult } from '@core/aiSchemas.ts';
@@ -71,6 +72,9 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
           <AppText align="center" testID="what-fits-limit">
             {copy.ai[limitMessageKey(state.scope)]}
           </AppText>
+          {state.scope === 'guest_lifetime' ? (
+            <TextLink testID="what-fits-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
+          ) : null}
           <TextLink label={copy.whatFits.close} onPress={onClose} />
         </>
       ) : null}

@@ -6,7 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import type { Goal } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton } from '@/components/Buttons.tsx';
+import { useSession } from '@/auth/session.ts';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -18,15 +19,21 @@ const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
 
 export function GoalStep() {
   const draft = useSetupDraft();
+  const session = useSession();
   return (
     <Screen
       footer={
-        <PrimaryButton
-          testID="goal-continue"
-          label={copy.setup.continue}
-          disabled={draft.goal === null}
-          onPress={() => router.push('/setup/about-you')}
-        />
+        <>
+          <PrimaryButton
+            testID="goal-continue"
+            label={copy.setup.continue}
+            disabled={draft.goal === null}
+            onPress={() => router.push('/setup/about-you')}
+          />
+          {session.status === 'ready' ? null : (
+            <TextLink testID="have-account" label={copy.signIn.haveAccount} onPress={() => router.push('/sign-in')} />
+          )}
+        </>
       }
     >
       <View style={styles.header}>

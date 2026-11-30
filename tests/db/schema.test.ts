@@ -358,6 +358,92 @@ describe('Delete account', () => {
   });
 });
 
+describe('Guest signs in to an existing account (claim_guest)', () => {
+  async function seedGuest(guest: string) {
+    await as(db, 'authenticated', guest, (tx) => insertProfile(tx, guest, { goal: 'gain' }));
+    const swapId = await createSwap(guest);
+    const mealIds = await as(db, 'authenticated', guest, async (tx) => {
+      const plain = await insertMeal(tx, guest, { kcal: 300 });
+      const swapMeal = await insertMeal(tx, guest, { source: 'swap', swapId, swapOption: 1, kcal: 420, protein: 48 });
+      await tx.query(`insert into public.milestones (user_id, milestone_key, shown_at) values ($1, 'first_meal', '2026-11-29T12:00:00Z')`, [guest]);
+      await tx.query(`insert into public.milestones (user_id, milestone_key) values ($1, 'first_swap')`, [guest]);
+      await tx.query(`insert into public.moments_seen (user_id, kind, period_key) values ($1, 'protein_win', '2026-11-30')`, [guest]);
+      await tx.query(`insert into public.events (user_id, event, occurred_at) values ($1, 'setup_done', now())`, [guest]);
+      await tx.query(`insert into public.coach_shown (user_id, date, template_key) values ($1, '2026-11-30', 'swaps')`, [guest]);
+      return { plain, swapMeal };
+    });
+    await as(db, 'service_role', null, async (tx) => {
+      for (let i = 0; i < 2; i++) await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'guest_lifetime', 3)`, [guest]);
+      await tx.query(`insert into public.streak_freezes (user_id, week_start, used_on) values ($1, '2026-11-23', '2026-11-25')`, [guest]);
+    });
+    return { swapId, ...mealIds };
+  }
+
+  const claim = (guest: string, user: string) =>
+    as(db, 'service_role', null, (tx) => tx.query('select public.claim_guest($1, $2)', [guest, user]));
+
+  it('moves the guest rows, keeps what the account already has, and adds up AI use', async () => {
+    const guest = await addUser(true);
+    const user = await addUser();
+    const { swapId, plain, swapMeal } = await seedGuest(guest);
+    await as(db, 'authenticated', user, async (tx) => {
+      await insertProfile(tx, user, { goal: 'lose' });
+      await tx.query(`insert into public.milestones (user_id, milestone_key, shown_at) values ($1, 'first_meal', '2026-01-01T12:00:00Z')`, [user]);
+    });
+    await as(db, 'service_role', null, async (tx) => {
+      for (let i = 0; i < 5; i++) await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'user_daily', 40)`, [user]);
+    });
+
+    await claim(guest, user);
+
+    const one = async <T,>(sql: string, params: unknown[]) => (await db.query<T>(sql, params)).rows;
+    expect(await one<{ goal: string }>('select goal from public.profiles where id = $1', [user])).toEqual([{ goal: 'lose' }]);
+    const meals = await one<{ id: string; protein_g_at_log: string; swap_id: string | null }>(
+      'select id, protein_g_at_log, swap_id from public.meals where user_id = $1 order by calories_per_serving',
+      [user],
+    );
+    expect(meals.map((m) => m.id)).toEqual([plain, swapMeal]);
+    expect(meals[1]).toMatchObject({ swap_id: swapId, protein_g_at_log: '48.0' }); // moving never touches protein at log
+    expect(await one('select user_id, meal_id, chosen_option from public.swaps where id = $1', [swapId])).toEqual([
+      { user_id: user, meal_id: swapMeal, chosen_option: 1 },
+    ]);
+    const milestones = await one<{ milestone_key: string; shown_at: Date }>(
+      'select milestone_key, shown_at from public.milestones where user_id = $1 order by milestone_key',
+      [user],
+    );
+    expect(milestones.map((m) => m.milestone_key)).toEqual(['first_meal', 'first_swap']);
+    expect(milestones[0].shown_at.toISOString()).toBe('2026-01-01T12:00:00.000Z'); // the account's own, never shown twice
+    expect(await one('select count from public.ai_usage where user_id = $1', [user])).toEqual([{ count: 7 }]);
+    for (const table of ['moments_seen', 'streak_freezes', 'coach_shown', 'events']) {
+      const rows = await one<{ n: number }>(`select count(*)::int as n from public.${table} where user_id = $1`, [user]);
+      expect([table, rows[0].n]).toEqual([table, 1]);
+    }
+
+    // Deleting the guest user afterwards removes nothing the account now owns.
+    await db.query('delete from auth.users where id = $1', [guest]);
+    expect(await one<{ n: number }>('select count(*)::int as n from public.meals where user_id = $1', [user])).toEqual([{ n: 2 }]);
+    expect(await one<{ n: number }>('select count(*)::int as n from public.profiles where id = $1', [guest])).toEqual([{ n: 0 }]);
+  });
+
+  it("uses the guest's profile only when the account has none", async () => {
+    const guest = await addUser(true);
+    const user = await addUser();
+    await seedGuest(guest);
+    await claim(guest, user);
+    const { rows } = await db.query<{ goal: string; weight_kg: string }>('select goal, weight_kg from public.profiles where id = $1', [user]);
+    expect(rows).toEqual([{ goal: 'gain', weight_kg: '70.0' }]);
+  });
+
+  it('is out of reach of the app, and refuses to merge a user into itself', async () => {
+    const guest = await addUser(true);
+    const user = await addUser();
+    await expect(as(db, 'authenticated', user, (tx) => tx.query('select public.claim_guest($1, $2)', [guest, user]))).rejects.toThrow(
+      /permission denied/,
+    );
+    await expect(claim(user, user)).rejects.toThrow(/same user/);
+  });
+});
+
 describe('food search (USDA foods)', () => {
   const searchAs = async (q: string) => {
     const user = await addUser();
