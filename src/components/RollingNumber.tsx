@@ -31,19 +31,25 @@ export function RollingNumber({
   ...textProps
 }: RollingNumberProps) {
   const reduceMotion = useReduceMotion();
+  const instant = reduceMotion || durationMs <= 0;
   const [shown, setShown] = useState(from ?? value);
   const current = useRef(from ?? value);
 
   useEffect(() => {
-    if (reduceMotion || durationMs <= 0) {
+    if (instant) {
       current.current = value;
-      setShown(value);
       return;
     }
     const start = current.current;
     const delta = value - start;
-    if (delta === 0) return;
     let frame: ReturnType<typeof requestAnimationFrame> | null = null;
+    if (delta === 0) {
+      // Already there (Reduce Motion was on): just line the count up with it.
+      frame = requestAnimationFrame(() => setShown(value));
+      return () => {
+        if (frame !== null) cancelAnimationFrame(frame);
+      };
+    }
     let began: number | null = null;
     const step = () => {
       const time = performance.now();
@@ -58,7 +64,7 @@ export function RollingNumber({
     return () => {
       if (frame !== null) cancelAnimationFrame(frame);
     };
-  }, [value, reduceMotion, durationMs, delayMs]);
+  }, [value, instant, durationMs, delayMs]);
 
-  return <AppText {...textProps}>{format(Math.round(shown))}</AppText>;
+  return <AppText {...textProps}>{format(Math.round(instant ? value : shown))}</AppText>;
 }

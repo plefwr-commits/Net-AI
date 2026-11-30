@@ -173,6 +173,10 @@ export const size = {
   sheetMaxWidth: 560,
   cameraHeight: 340,
   scannerHeight: 220,
+  recipeCardHeight: 260,
+  pageDot: 8,
+  /** Perspective for the card flip. */
+  flipPerspective: 900,
 } as const;
 
 /** Milliseconds. */
@@ -191,6 +195,8 @@ export const duration = {
   /** The reveal waits this long before the orb starts filling. */
   revealDelay: 250,
   swipeSnap: 180,
+  /** How often a paging scroll reports its position. */
+  scrollThrottle: 32,
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
 } as const;

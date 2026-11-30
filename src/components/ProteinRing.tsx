@@ -1,6 +1,6 @@
 // The protein ring: fills toward today's protein target. Protein is the win.
 
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -22,7 +22,7 @@ export interface ProteinRingProps {
 export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.proteinRingStroke, children, testID }: ProteinRingProps) {
   const reduceMotion = useReduceMotion();
   const target = Math.min(Math.max(fill, 0), 1);
-  const progress = useRef(new Animated.Value(target)).current;
+  const [progress] = useState(() => new Animated.Value(target));
   const radius = (diameter - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
 

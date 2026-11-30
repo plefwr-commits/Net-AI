@@ -5,7 +5,7 @@
 // - Em dashes and emoji are cleaned up automatically, never retried:
 //   an em dash becomes a comma, emoji are removed.
 
-const BANNED_AI_PHRASES: ReadonlyArray<{ label: string; pattern: RegExp }> = [
+const BANNED_AI_PHRASES: readonly { label: string; pattern: RegExp }[] = [
   { label: 'guilt-free', pattern: /guilt[\s\-\u2010\u2011]*free/i },
   { label: 'cheat', pattern: /\bcheat/i },
   { label: 'bad food', pattern: /\bbad[\s\-]+foods?\b/i },

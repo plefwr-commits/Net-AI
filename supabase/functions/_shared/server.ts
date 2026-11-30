@@ -70,3 +70,31 @@ export function serverTrack(caller: Caller): ServerTrack {
       .insert({ user_id: caller.userId, event, props, occurred_at: new Date().toISOString() });
   };
 }
+
+export function swapStore() {
+  return {
+    async insertSwap(userId: string, craving: string, result: { original: unknown; options: unknown }): Promise<string> {
+      const { data, error } = await adminClient()
+        .from('swaps')
+        .insert({ user_id: userId, craving, original: result.original, options: result.options })
+        .select('id')
+        .single();
+      if (error || !data) throw new Error(error?.message ?? 'swap not saved');
+      return data.id as string;
+    },
+  };
+}
+
+export function recipeStore() {
+  return {
+    async loadSwap(swapId: string) {
+      const { data, error } = await adminClient().from('swaps').select('user_id, options, recipes').eq('id', swapId).maybeSingle();
+      if (error || !data) return null;
+      return { userId: data.user_id as string, options: data.options, recipes: (data.recipes ?? {}) as Record<string, never> };
+    },
+    async saveRecipe(swapId: string, option: number, recipe: unknown) {
+      const { error } = await adminClient().rpc('cache_swap_recipe', { p_swap: swapId, p_option: option, p_recipe: recipe });
+      if (error) throw new Error(error.message);
+    },
+  };
+}

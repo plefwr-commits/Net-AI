@@ -7,7 +7,7 @@ export interface FoodRow {
   kcalPer100g: number;
   proteinGPer100g: number;
   /** Household portions, default first, then "100 g". */
-  portions: Array<{ label: string; grams: number }>;
+  portions: { label: string; grams: number }[];
   /** Lower sorts first in search: everyday foods, whole foods, prepared, then restaurant and branded. */
   searchRank: number;
   /** What search matches against: the name, the USDA name and everyday words. */
@@ -121,8 +121,8 @@ export function parseCsvLine(line: string): string[] {
   return out;
 }
 
-export function rowsToObjects(lines: Iterable<string>): Array<Record<string, string>> {
-  const out: Array<Record<string, string>> = [];
+export function rowsToObjects(lines: Iterable<string>): Record<string, string>[] {
+  const out: Record<string, string>[] = [];
   let header: string[] | null = null;
   for (const line of lines) {
     if (!line.trim()) continue;
@@ -156,13 +156,13 @@ export function portionLabel(row: Record<string, string>, unitNames: ReadonlyMap
 }
 
 export function buildFoods(input: {
-  foods: Array<Record<string, string>>;
+  foods: Record<string, string>[];
   /** fdc_id -> nutrient_id -> amount per 100 g */
   nutrients: ReadonlyMap<string, ReadonlyMap<string, number>>;
-  portions: Array<Record<string, string>>;
+  portions: Record<string, string>[];
   unitNames: ReadonlyMap<string, string>;
 }): FoodRow[] {
-  const portionsByFood = new Map<string, Array<{ seq: number; label: string; grams: number }>>();
+  const portionsByFood = new Map<string, { seq: number; label: string; grams: number }[]>();
   for (const p of input.portions) {
     const label = portionLabel(p, input.unitNames);
     if (!label) continue;

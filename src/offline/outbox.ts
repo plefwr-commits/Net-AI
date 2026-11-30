@@ -22,7 +22,7 @@ export interface OutboxEntry {
 
 interface StoredOutbox {
   pending: OutboxEntry[];
-  confirmed: Array<{ op: OutboxOp; confirmedAt: number }>;
+  confirmed: { op: OutboxOp; confirmedAt: number }[];
 }
 
 export class OutboxRejectedError extends Error {}
@@ -84,7 +84,7 @@ export function createOutbox(deps: {
   const now = deps.now ?? (() => Date.now());
   const schedule = deps.schedule ?? ((fn, ms) => setTimeout(fn, ms));
   let pending: OutboxEntry[] = [];
-  let confirmed: Array<{ op: OutboxOp; confirmedAt: number }> = [];
+  let confirmed: { op: OutboxOp; confirmedAt: number }[] = [];
   let inFlight: string | null = null;
   let flushing: Promise<void> | null = null;
   let timerAt: number | null = null;

@@ -2,7 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { sessionStore } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
-import { homeDataStore } from '@/home/homeData.ts';
+import { homeDataStore, shownNudgeStore } from '@/home/homeData.ts';
+import { momentStore } from '@/moments/momentStore.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
@@ -51,6 +52,8 @@ beforeEach(() => {
   server = new SwitchableServer();
   setOutboxForTests('user-1', testOutbox(server));
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+  shownNudgeStore.set(null);
+  momentStore.set(null);
   appOpenStore.set({ openId: 1, momentShown: false });
   momentTriggerStore.set(null);
   lastLogStore.set(null);

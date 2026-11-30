@@ -7,6 +7,8 @@ import { randomUUID } from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
 import { AppState } from 'react-native';
 
+import type { LocalOp } from '@core/homeSnapshot.ts';
+
 import { currentUserId } from '@/auth/session.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 
@@ -61,16 +63,23 @@ function hookConnectivity() {
   });
 }
 
-/** Re-renders when anything in the outbox changes. */
-export function useOutboxVersion(): number {
-  return useSyncExternalStore(
-    (listener) => {
-      versionListeners.add(listener);
-      return () => versionListeners.delete(listener);
-    },
-    () => version,
-    () => version,
-  );
+function subscribeVersion(listener: () => void): () => void {
+  versionListeners.add(listener);
+  return () => {
+    versionListeners.delete(listener);
+  };
+}
+
+let opsCache: { version: number; ops: readonly LocalOp[] } = { version: -1, ops: [] };
+
+function opsSnapshot(): readonly LocalOp[] {
+  if (opsCache.version !== version) opsCache = { version, ops: current?.outbox.ops() ?? [] };
+  return opsCache.ops;
+}
+
+/** The outbox's unconfirmed changes. A new array only when the outbox changes, so it re-renders exactly then. */
+export function useOutboxOps(): readonly LocalOp[] {
+  return useSyncExternalStore(subscribeVersion, opsSnapshot, opsSnapshot);
 }
 
 /** For tests. */

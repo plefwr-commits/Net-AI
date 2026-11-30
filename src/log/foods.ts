@@ -24,7 +24,7 @@ export interface FoodSearchResult {
   name: string;
   kcalPer100g: number;
   proteinGPer100g: number;
-  portions: Array<{ label: string; grams: number }>;
+  portions: { label: string; grams: number }[];
 }
 
 export function fromPhotoGuess(guess: PhotoGuess): ConfirmItem {

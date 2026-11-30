@@ -5,6 +5,7 @@
 import { analytics } from '@/analytics/index.ts';
 import { restoreSession } from '@/auth/session.ts';
 import { isBackendConfigured } from '@/config.ts';
+import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
 import { fetchProfile } from '@/profile/profileApi.ts';
 import { createStore } from '@/state/store.ts';
@@ -27,7 +28,7 @@ export function startBoot(): Promise<void> {
 
 async function boot(): Promise<void> {
   startAppOpenTracking();
-  await analytics().restore();
+  await Promise.all([analytics().restore(), primeReduceMotion()]);
   if (!isBackendConfigured()) {
     bootStore.set({ ready: true, hasProfile: false });
     return;

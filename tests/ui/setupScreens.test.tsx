@@ -1,6 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { AccessibilityInfo } from 'react-native';
 
 import { ensureGuest, sessionStore } from '@/auth/session.ts';
 import { cacheProfile, profileStore, type Profile } from '@/profile/profile.ts';
@@ -12,7 +11,7 @@ import { RevealStep } from '@/screens/setup/RevealStep.tsx';
 import { emptyDraft } from '@/screens/setup/setupFlow.ts';
 import { track } from '@/analytics/index.ts';
 
-import { allText, countPrimaryButtons, isDisabled } from './helpers.ts';
+import { allText, countPrimaryButtons, isDisabled, setReduceMotion } from './helpers.ts';
 
 jest.mock('@/auth/session.ts', () => {
   const actual = jest.requireActual('@/auth/session.ts');
@@ -129,7 +128,7 @@ describe('Setup step 3: the reveal', () => {
   };
 
   it('counts up to the max while the orb fills, then shows protein, why and the estimates line', async () => {
-    jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(false);
+    await setReduceMotion(false);
     await cacheProfile(profile);
     await render(<RevealStep />);
     expect(screen.queryByText('1,590')).toBeNull();

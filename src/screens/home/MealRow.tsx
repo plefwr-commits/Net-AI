@@ -2,7 +2,7 @@
 // accessibility actions). Shows "Still saving" after 3 seconds and a Retry
 // link if a save failed; the meal never disappears while it waits.
 
-import { useMemo, useRef } from 'react';
+import { useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
 import { mealCalories, mealProtein, type MealRecord } from '@core/meals.ts';
@@ -21,32 +21,33 @@ export interface MealRowProps {
   onRetry: () => void;
 }
 
-export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProps) {
-  const translate = useRef(new Animated.Value(0)).current;
-  const isOpen = useRef(false);
-  const actionsWidth = size.mealActionWidth * 2;
+const ACTIONS_WIDTH = size.mealActionWidth * 2;
 
+/** The row's swipe: its offset, the gesture, and a snap open or shut. */
+function createSwipe() {
+  const translate = new Animated.Value(0);
+  let isOpen = false;
   const snap = (open: boolean) => {
-    isOpen.current = open;
-    Animated.timing(translate, { toValue: open ? -actionsWidth : 0, duration: duration.swipeSnap, useNativeDriver: true }).start();
+    isOpen = open;
+    Animated.timing(translate, { toValue: open ? -ACTIONS_WIDTH : 0, duration: duration.swipeSnap, useNativeDriver: true }).start();
   };
+  const responder = PanResponder.create({
+    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > size.swipeStartSlop && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderMove: (_e, g) => {
+      const base = isOpen ? -ACTIONS_WIDTH : 0;
+      translate.setValue(Math.min(0, Math.max(-ACTIONS_WIDTH, base + g.dx)));
+    },
+    onPanResponderRelease: (_e, g) => {
+      const base = isOpen ? -ACTIONS_WIDTH : 0;
+      snap(base + g.dx < -size.swipeOpenThreshold);
+    },
+    onPanResponderTerminate: () => snap(isOpen),
+  });
+  return { translate, responder, snap };
+}
 
-  const responder = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > size.swipeStartSlop && Math.abs(g.dx) > Math.abs(g.dy),
-        onPanResponderMove: (_e, g) => {
-          const base = isOpen.current ? -actionsWidth : 0;
-          translate.setValue(Math.min(0, Math.max(-actionsWidth, base + g.dx)));
-        },
-        onPanResponderRelease: (_e, g) => {
-          const base = isOpen.current ? -actionsWidth : 0;
-          snap(base + g.dx < -size.swipeOpenThreshold);
-        },
-        onPanResponderTerminate: () => snap(isOpen.current),
-      }),
-    [],
-  );
+export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProps) {
+  const [{ translate, responder, snap }] = useState(createSwipe);
 
   const act = (action: () => void) => () => {
     snap(false);

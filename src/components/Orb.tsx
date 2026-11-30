@@ -2,7 +2,7 @@
 // simply full, and still mint: there is no other tone. Each log can play a
 // ripple. With Reduce Motion on, it jumps to its final state.
 
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -34,8 +34,8 @@ export function Orb({
 }: OrbProps) {
   const reduceMotion = useReduceMotion();
   const target = Math.min(Math.max(fill, 0), 1);
-  const level = useRef(new Animated.Value(fillFromEmpty ? 0 : target)).current;
-  const ripple = useRef(new Animated.Value(0)).current;
+  const [level] = useState(() => new Animated.Value(fillFromEmpty && !reduceMotion ? 0 : target));
+  const [ripple] = useState(() => new Animated.Value(0));
   const firstRipple = useRef(true);
 
   useEffect(() => {

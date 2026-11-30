@@ -209,6 +209,20 @@ describe('swaps', () => {
       /row-level security/,
     );
   });
+
+  it('caches each card recipe on the swap, from the Edge Functions only', async () => {
+    const id = await addUser();
+    const swapId = await createSwap(id);
+    const cache = (tx: Transaction, option: number, recipe: object) =>
+      tx.query('select public.cache_swap_recipe($1, $2, $3)', [swapId, option, JSON.stringify(recipe)]);
+    await as(db, 'service_role', null, (tx) => cache(tx, 1, { ingredients: ['a'], steps: ['b'] }));
+    await as(db, 'service_role', null, (tx) => cache(tx, 0, { ingredients: ['c'], steps: ['d'] }));
+    await as(db, 'service_role', null, (tx) => cache(tx, 3, { ingredients: ['x'], steps: ['y'] })); // no such card
+    const { rows } = await db.query<{ recipes: Record<string, unknown> }>('select recipes from public.swaps where id = $1', [swapId]);
+    expect(rows[0].recipes).toEqual({ '0': { ingredients: ['c'], steps: ['d'] }, '1': { ingredients: ['a'], steps: ['b'] } });
+
+    await expect(as(db, 'authenticated', id, (tx) => cache(tx, 2, { ingredients: [], steps: [] }))).rejects.toThrow(/permission denied/);
+  });
 });
 
 describe('AI usage in SQL', () => {
@@ -348,7 +362,7 @@ describe('food search (USDA foods)', () => {
   const searchAs = async (q: string) => {
     const user = await addUser();
     const { rows } = await as(db, 'authenticated', user, (tx) =>
-      tx.query<{ name: string; kcal_per_100g: string; portions: Array<{ label: string; grams: number }> }>(
+      tx.query<{ name: string; kcal_per_100g: string; portions: { label: string; grams: number }[] }>(
         'select name, kcal_per_100g, portions from public.search_foods($1, 5)',
         [q],
       ),

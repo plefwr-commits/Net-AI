@@ -34,6 +34,8 @@
     "@types/react": "~19.3.0",
     "babel-preset-expo": "~58.0.27",
     "deno": "^2.9.6",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "~58.0.4",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16",
     "test-renderer": "^1.3.1",
@@ -48,7 +50,8 @@
     "typecheck": "tsc --noEmit",
     "latency": "tsx scripts/latency.ts",
     "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts */index.ts",
-    "check": "npm run typecheck && npm run typecheck:functions && npm test"
+    "check": "npm run lint && npm run typecheck && npm run typecheck:functions && npm test",
+    "lint": "expo lint --max-warnings 0"
   },
   "private": true
 }

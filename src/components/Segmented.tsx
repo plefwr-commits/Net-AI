@@ -5,7 +5,7 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { AppText } from './AppText.tsx';
 
 export interface SegmentedProps<T extends string> {
-  options: ReadonlyArray<{ value: T; label: string }>;
+  options: readonly { value: T; label: string }[];
   value: T | null;
   onChange: (value: T) => void;
   testID?: string;

@@ -12,7 +12,8 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Stage 1 folder structure and database tables | Approved |
 | Tokens, calculation, habit and AI-limit logic, with tests | Done |
 | Stage 2 database changes, 2am app day, new moment order | Done |
-| Setup, Home, Log food, Swap It, Settings | In progress |
+| Setup, Home, Log food, Swap It | Done |
+| Settings and sign-in | In progress |
 | Reminders, milestones and weekly recap screens | To do (logic done) |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | To do |
 
@@ -46,8 +47,12 @@ npm install
 npm run check
 ```
 
-That runs the TypeScript check, the Deno check of the Edge Function code, and every test. To run
-parts of it:
+That runs the linter, the TypeScript check, the Deno check of the Edge Function code, and every
+test. To run parts of it:
+
+```bash
+npm run lint
+```
 
 ```bash
 npm test

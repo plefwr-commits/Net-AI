@@ -104,7 +104,7 @@ async function main() {
     gain_line: '+20g protein, same cookies and cream hit',
   };
 
-  const results: Array<{ action: Action; model: string; runs: RunResult[] }> = [];
+  const results: { action: Action; model: string; runs: RunResult[] }[] = [];
 
   for (const action of ['photo_scan', 'what_fits', 'swap', 'swap_recipe'] as Action[]) {
     if (!only.has(action)) continue;

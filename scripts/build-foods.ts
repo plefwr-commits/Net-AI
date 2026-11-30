@@ -13,7 +13,7 @@ import { buildFoods, foodsToSql, NUTRIENT_ENERGY, NUTRIENT_PROTEIN, parseCsvLine
 
 const OUTPUT = 'supabase/migrations/20261201000300_foods_usda.sql';
 
-function readTable(dir: string, file: string): Array<Record<string, string>> {
+function readTable(dir: string, file: string): Record<string, string>[] {
   return rowsToObjects(fs.readFileSync(path.join(dir, file), 'utf8').split('\n'));
 }
 

@@ -1,7 +1,7 @@
 // Full-screen moments: a milestone, the weekly recap or the protein win (and,
 // in Stage 2, the morning check-in). One per app open; the user taps to close.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { addDays } from '@core/days.ts';
@@ -61,7 +61,7 @@ export function MomentHost({ moment, recap, onClose }: MomentHostProps) {
 /** The biggest celebration in the app: a ring burst and the line. */
 function ProteinWin() {
   const reduceMotion = useReduceMotion();
-  const burst = useRef(new Animated.Value(0)).current;
+  const [burst] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   useEffect(() => {
     if (reduceMotion) {
       burst.setValue(1);
@@ -93,7 +93,7 @@ function ProteinWin() {
 }
 
 function Recap({ recap }: { recap: WeeklyRecap }) {
-  const stats: Array<[string, string]> = [
+  const stats: [string, string][] = [
     [copy.recap.proteinDays, formatNumber(recap.proteinDaysHit)],
     [copy.recap.mealsLogged, formatNumber(recap.mealsLogged)],
     [copy.recap.swapsMade, formatNumber(recap.swapsMade)],

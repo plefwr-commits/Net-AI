@@ -16,7 +16,7 @@ class MemoryStorage {
 }
 
 function harness(userId: string | null = 'user-1') {
-  const sent: Array<{ batch: QueuedEvent[]; userId: string | null }> = [];
+  const sent: { batch: QueuedEvent[]; userId: string | null }[] = [];
   let failing = false;
   let currentUser = userId;
   const storage = new MemoryStorage();

@@ -17,7 +17,7 @@ const failed: StructuredResult<string> = { ok: false, failures: ['invalid_json',
 
 function harness() {
   const store = new MemoryUsageStore();
-  const events: Array<[string, Record<string, unknown>]> = [];
+  const events: [string, Record<string, unknown>][] = [];
   const run = (caller: AiCaller, result: StructuredResult<string> | Error = ok) =>
     runCountedAiAction({
       store,

@@ -7,7 +7,7 @@
 // rules in core/, so logging, editing and deleting update it instantly.
 
 import { Redirect, router } from 'expo-router';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { addDays, toAppDay, weekStart } from '@core/days.ts';
@@ -30,16 +30,17 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { StreakFlame } from '@/components/StreakFlame.tsx';
 import { calorieLine, copy, proteinLine } from '@/copy/en-US.ts';
-import { loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
+import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
+import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { deviceTimeZone } from '@/lib/time.ts';
 import { deleteMeal, editServings, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { MomentHost } from '@/moments/MomentHost.tsx';
-import { getOutbox, outboxReady, useOutboxVersion } from '@/offline/index.ts';
+import { momentStore } from '@/moments/momentStore.ts';
+import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { useStore } from '@/state/store.ts';
+import { createStore, useStore } from '@/state/store.ts';
 import { duration, spacing } from '@/theme/tokens.ts';
 
 import { MealRow } from './MealRow.tsx';
@@ -49,6 +50,8 @@ import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
 const reactedLogs = new Set<string>();
+/** Counts those reactions; each new count plays one orb ripple. */
+const logReactions = createStore(0);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
 /** Freezes older than this are history, not news. */
@@ -58,33 +61,30 @@ const CLOCK_TICK_MS = 1000;
 export function HomeScreen() {
   const profile = useProfile();
   const data = useHomeData();
-  const outboxVersion = useOutboxVersion();
+  const ops = useOutboxOps();
   const open = useAppOpen();
   const trigger = useStore(momentTriggerStore);
   const lastLog = useStore(lastLogStore);
   const nowMs = useNow(CLOCK_TICK_MS);
-  const timeZone = deviceTimeZone();
+  const timeZone = useTimeZone();
   const appTime = toAppDay(nowMs, timeZone);
   const outbox = getOutbox();
 
-  const [moment, setMoment] = useState<{ moment: Moment; recap: WeeklyRecap | null } | null>(null);
+  const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
-  const [shownNudge, setShownNudge] = useState<UnderfueledNudge | null>(null);
-  const [ripple, setRipple] = useState(0);
+  const shownNudge = useStore(shownNudgeStore);
+  const ripple = useStore(logReactions);
   const [loadedForOpen, setLoadedForOpen] = useState<number | null>(null);
 
   const merged = useMemo(
-    () => mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), outbox?.ops() ?? [], timeZone),
-    // outboxVersion changes whenever the outbox does
-    [data.server, outbox, outboxVersion, timeZone],
+    () => mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone),
+    [data.server, ops, timeZone],
   );
   const habit = profile ? toHabitSnapshot(profile, merged) : null;
   const state: HomeState | null = habit
     ? computeHomeState(habit, appTime, { trigger: 'meal_changed', alreadyShownThisOpen: true })
     : null;
-  const latest = useRef({ habit, appTime });
-  latest.current = { habit, appTime };
 
   // The one request: on first load and on each new app open.
   useEffect(() => {
@@ -104,7 +104,7 @@ export function HomeScreen() {
 
   function show(next: Moment, recap: WeeklyRecap | null) {
     markMomentShown();
-    setMoment({ moment: next, recap });
+    momentStore.set({ moment: next, recap });
     const box = getOutbox();
     switch (next.type) {
       case 'milestone':
@@ -124,37 +124,44 @@ export function HomeScreen() {
     }
   }
 
+  // Effects below react to one change each; these read the latest render's data.
+  const evaluateMoment = useEffectEvent((trigger: 'app_open' | 'meal_logged') => {
+    if (!habit) return;
+    const result = computeHomeState(habit, appTime, { trigger, alreadyShownThisOpen: appOpenStore.get().momentShown });
+    if (result.moment) show(result.moment, result.recap);
+  });
+
   // App open: at most one full-screen moment, once the open's request is back.
   const evaluatedOpen = useRef<number | null>(null);
+  const hasHabit = habit !== null;
   useEffect(() => {
-    const { habit: h, appTime: t } = latest.current;
-    if (!h || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId) return;
+    if (!hasHabit || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId) return;
     evaluatedOpen.current = open.openId;
-    const result = computeHomeState(h, t, { trigger: 'app_open', alreadyShownThisOpen: appOpenStore.get().momentShown });
-    if (result.moment) show(result.moment, result.recap);
-  }, [loadedForOpen, open.openId]);
+    evaluateMoment('app_open');
+  }, [hasHabit, loadedForOpen, open.openId]);
 
   // Right after a log (here or on another screen): milestone or protein win.
   useEffect(() => {
-    const { habit: h, appTime: t } = latest.current;
-    if (!trigger || !h) return;
+    if (!trigger || !hasHabit) return;
     momentTriggerStore.set(null);
-    const result = computeHomeState(h, t, { trigger: 'meal_logged', alreadyShownThisOpen: appOpenStore.get().momentShown });
-    if (result.moment) show(result.moment, result.recap);
-  }, [trigger]);
+    evaluateMoment('meal_logged');
+  }, [trigger, hasHabit]);
 
   // Every log gets an instant reaction: orb ripple, haptic, numbers counting.
-  useEffect(() => {
-    if (!lastLog || reactedLogs.has(lastLog.mealId)) return;
-    reactedLogs.add(lastLog.mealId);
-    setRipple((r) => r + 1);
+  const reactToLog = useEffectEvent((mealId: string) => {
+    if (reactedLogs.has(mealId)) return;
+    reactedLogs.add(mealId);
+    logReactions.set((n) => n + 1);
     playHaptic('log');
-  }, [lastLog]);
+  });
+  const lastLogId = lastLog?.mealId;
+  useEffect(() => {
+    if (lastLogId) reactToLog(lastLogId);
+  }, [lastLogId]);
 
   // Record a freeze the first time this phone sees it spent.
-  const freezeKey = state?.streak.freezesUsedOn.join(',') ?? '';
-  useEffect(() => {
-    if (!state || data.status !== 'ready' || !outbox) return;
+  const recordFreezes = useEffectEvent(() => {
+    if (!state || !outbox) return;
     const since = addDays(appTime.date, -FREEZE_RECORD_DAYS);
     for (const day of state.streak.freezesUsedOn) {
       const week = weekStart(day);
@@ -163,16 +170,25 @@ export function HomeScreen() {
       outbox.enqueue({ kind: 'freeze_used', weekStart: week, usedOn: day });
       track('streak_freeze_used');
     }
-  }, [freezeKey, data.status]);
+  });
+  const freezeKey = state?.streak.freezesUsedOn.join(',') ?? '';
+  const serverReady = data.status === 'ready';
+  useEffect(() => {
+    if (serverReady && freezeKey) recordFreezes();
+  }, [freezeKey, serverReady]);
 
   // The under-fueled nudge: recorded as seen the first time it shows.
-  const nudgeKey = state?.nudge ? `${state.nudge.day}:${state.nudge.when}` : '';
+  const markNudgeShown = useEffectEvent((nudge: UnderfueledNudge) => {
+    if (!outbox || shownNudgeStore.get()?.day === nudge.day) return;
+    shownNudgeStore.set(nudge);
+    outbox.enqueue({ kind: 'moment_seen', momentKind: 'underfueled_nudge', periodKey: nudge.day });
+    track('underfueled_nudge_shown', { when: nudge.when });
+  });
+  const nudgeDay = state?.nudge?.day;
+  const nudgeWhen = state?.nudge?.when;
   useEffect(() => {
-    if (!state?.nudge || !outbox || shownNudge?.day === state.nudge.day) return;
-    setShownNudge(state.nudge);
-    outbox.enqueue({ kind: 'moment_seen', momentKind: 'underfueled_nudge', periodKey: state.nudge.day });
-    track('underfueled_nudge_shown', { when: state.nudge.when });
-  }, [nudgeKey]);
+    if (nudgeDay && nudgeWhen) markNudgeShown({ day: nudgeDay, when: nudgeWhen });
+  }, [nudgeDay, nudgeWhen]);
 
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
@@ -319,7 +335,7 @@ export function HomeScreen() {
       {editing ? (
         <PortionSheet meal={editing} onPick={(servings) => editServings(editing.id, servings)} onClose={() => setEditingId(null)} />
       ) : null}
-      {moment ? <MomentHost moment={moment.moment} recap={moment.recap} onClose={() => setMoment(null)} /> : null}
+      {moment ? <MomentHost moment={moment.moment} recap={moment.recap} onClose={() => momentStore.set(null)} /> : null}
     </View>
   );
 }

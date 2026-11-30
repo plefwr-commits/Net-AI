@@ -31,7 +31,7 @@ const filled = (over: Partial<SetupDraft> = {}): SetupDraft => ({
 
 function fakeDeps() {
   const calls: string[] = [];
-  const events: Array<[string, unknown]> = [];
+  const events: [string, unknown][] = [];
   const deps: SetupDeps = {
     today: TODAY,
     ensureGuest: async () => {

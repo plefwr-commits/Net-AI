@@ -46,7 +46,7 @@ export function meal(over: Partial<MealRecord> = {}): MealRecord {
 export function snapshotJson(over: {
   meals?: MealRecord[];
   milestones?: string[];
-  momentsSeen?: Array<{ kind: string; period_key: string }>;
+  momentsSeen?: { kind: string; period_key: string }[];
   profile?: Profile;
 } = {}) {
   const p = over.profile ?? profile;
@@ -100,7 +100,7 @@ export class SwitchableServer implements OutboxApi {
   /** Requests hang (like a slow or dropped connection) until released. */
   hang = false;
   received: OutboxOp[] = [];
-  private hanging: Array<{ op: OutboxOp; resolve: () => void; reject: (e: Error) => void }> = [];
+  private hanging: { op: OutboxOp; resolve: () => void; reject: (e: Error) => void }[] = [];
 
   async apply(op: OutboxOp) {
     if (this.hang) {

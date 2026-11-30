@@ -16,12 +16,13 @@ const mockCamera: { props: Record<string, unknown> | null } = { props: null };
 jest.mock('expo-camera', () => {
   const React = require('react');
   const { View } = require('react-native');
-  const CameraView = React.forwardRef((props: Record<string, unknown>, ref: unknown) => {
+  const CameraView = React.forwardRef(function CameraView(props: Record<string, unknown>, ref: unknown) {
     React.useImperativeHandle(ref, () => ({
       takePictureAsync: async () => ({ uri: 'file:///photo.jpg', width: 4032, height: 3024 }),
     }));
+    const ready = React.useEffectEvent(() => (props.onCameraReady as (() => void) | undefined)?.());
     React.useEffect(() => {
-      (props.onCameraReady as (() => void) | undefined)?.();
+      ready();
     }, []);
     mockCamera.props = props;
     return React.createElement(View, { testID: 'camera' });

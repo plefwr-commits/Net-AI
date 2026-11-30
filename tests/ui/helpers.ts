@@ -1,10 +1,17 @@
 // Helpers for screen tests.
 
-import { StyleSheet } from 'react-native';
+import { AccessibilityInfo, StyleSheet } from 'react-native';
 
+import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color } from '@/theme/tokens.ts';
 
-type JsonNode = { type: string; props: Record<string, unknown>; children: Array<JsonNode | string> | null };
+/** Sets the phone's Reduce Motion setting, the way boot reads it. */
+export async function setReduceMotion(on: boolean): Promise<void> {
+  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(on);
+  await primeReduceMotion();
+}
+
+type JsonNode = { type: string; props: Record<string, unknown>; children: (JsonNode | string)[] | null };
 
 function walk(node: JsonNode | JsonNode[] | string | null, visit: (n: JsonNode) => void): void {
   if (!node || typeof node === 'string') return;

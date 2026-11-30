@@ -10,6 +10,7 @@ import { getOutbox } from '@/offline/index.ts';
 import { cacheProfile, rowToProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
 import type { ServerSnapshot } from '@core/homeSnapshot.ts';
+import type { UnderfueledNudge } from '@core/underfueled.ts';
 
 import { parseSnapshot } from './parseSnapshot.ts';
 
@@ -25,6 +26,13 @@ export const homeDataStore = createStore<HomeDataState>({ server: null, status: 
 export function useHomeData(): HomeDataState {
   return useStore(homeDataStore);
 }
+
+/**
+ * The under-fueled nudge Home last showed. Once shown it is marked seen, so the
+ * rules stop returning it; this keeps it up (while the day is still
+ * under-fueled) when Home re-renders or the user comes back from another screen.
+ */
+export const shownNudgeStore = createStore<UnderfueledNudge | null>(null);
 
 const CACHE_KEY = 'net-ai/home-snapshot/v1';
 const cacheKey = (userId: string) => `${CACHE_KEY}/${userId}`;

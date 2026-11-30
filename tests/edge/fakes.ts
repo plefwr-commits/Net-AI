@@ -44,7 +44,7 @@ export type FakeReply =
 /** Replays scripted replies, one per call, and records every request. */
 export class ScriptedClaude implements ClaudeMessagesApi {
   requests: MessageCreateParamsNonStreaming[] = [];
-  options: Array<{ timeout?: number; maxRetries?: number } | undefined> = [];
+  options: ({ timeout?: number; maxRetries?: number } | undefined)[] = [];
 
   constructor(private replies: FakeReply[]) {}
 

@@ -2,8 +2,8 @@
 // final state and nothing updates after a test ends. Tests that check an
 // animation turn it off themselves.
 
-import { AccessibilityInfo } from 'react-native';
+import { setReduceMotion } from './helpers.ts';
 
-beforeEach(() => {
-  jest.spyOn(AccessibilityInfo, 'isReduceMotionEnabled').mockResolvedValue(true);
+beforeEach(async () => {
+  await setReduceMotion(true);
 });

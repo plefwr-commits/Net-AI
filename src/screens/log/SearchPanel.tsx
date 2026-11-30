@@ -1,6 +1,6 @@
 // Text search over the foods table. Unlimited (not an AI action).
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -10,30 +10,29 @@ import type { FoodSearchResult } from '@/log/foods.ts';
 import { color, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const DEBOUNCE_MS = 250;
+const MIN_QUERY = 2;
 
 export function SearchPanel({ onPick, autoFocus = false, initialQuery = '' }: { onPick: (food: FoodSearchResult) => void; autoFocus?: boolean; initialQuery?: string }) {
   const [query, setQuery] = useState(initialQuery);
-  const [results, setResults] = useState<FoodSearchResult[]>([]);
-  const [status, setStatus] = useState<'idle' | 'searching' | 'done'>('idle');
-  const latest = useRef(0);
+  // The latest answer and the words it answers. Results stay up while the next search runs.
+  const [answer, setAnswer] = useState<{ q: string; foods: FoodSearchResult[] } | null>(null);
+  const q = query.trim();
+  const active = q.length >= MIN_QUERY;
+  const results = active ? (answer?.foods ?? []) : [];
+  const status: 'idle' | 'searching' | 'done' = !active ? 'idle' : answer?.q === q ? 'done' : 'searching';
 
   useEffect(() => {
-    const q = query.trim();
-    if (q.length < 2) {
-      setResults([]);
-      setStatus('idle');
-      return;
-    }
-    const ticket = ++latest.current;
-    setStatus('searching');
+    if (q.length < MIN_QUERY) return;
+    let stale = false;
     const timer = setTimeout(async () => {
-      const found = await searchFoods(q);
-      if (ticket !== latest.current) return; // a newer search is on its way
-      setResults(found);
-      setStatus('done');
+      const foods = await searchFoods(q);
+      if (!stale) setAnswer({ q, foods }); // a newer search replaces this one
     }, DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [query]);
+    return () => {
+      stale = true;
+      clearTimeout(timer);
+    };
+  }, [q]);
 
   return (
     <View style={styles.wrap}>

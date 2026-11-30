@@ -41,9 +41,9 @@ export interface ServerSnapshot {
   /** Chosen, logged swaps whose meal is older than recentFrom. */
   swapCountBefore: number;
   milestones: MilestoneKey[];
-  momentsSeen: Array<{ kind: MomentSeenKind; periodKey: LocalDate }>;
-  freezes: Array<{ weekStart: LocalDate; usedOn: LocalDate }>;
-  coachShown: Array<{ date: LocalDate; templateKey: CoachTemplateKey }>;
+  momentsSeen: { kind: MomentSeenKind; periodKey: LocalDate }[];
+  freezes: { weekStart: LocalDate; usedOn: LocalDate }[];
+  coachShown: { date: LocalDate; templateKey: CoachTemplateKey }[];
 }
 
 export type LocalOp =
