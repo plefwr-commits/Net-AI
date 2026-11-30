@@ -1,8 +1,11 @@
-// Stage 3 database changes: activity level and the new events.
+// Stage 3 database changes: activity level, workouts, and the new events.
 
 import type { PGlite } from '@electric-sql/pglite';
 
-import { as, freshDb, newUserId } from './pg.ts';
+import { parseSnapshot } from '@/home/parseSnapshot.ts';
+import { workoutToRow } from '@/offline/supabaseOutboxApi.ts';
+
+import { as, freshDb, newMealId, newUserId } from './pg.ts';
 
 let db: PGlite;
 
@@ -54,5 +57,82 @@ describe('events: Stage 3', () => {
         tx.query(`insert into public.events (user_id, event, props, occurred_at) values ($1, $2, '{}', now())`, [id, event]),
       );
     }
+  });
+});
+
+function workout(over: Partial<ReturnType<typeof workoutToRow>> & { userId: string }) {
+  const { userId, ...rest } = over;
+  return {
+    ...workoutToRow(
+      {
+        id: newMealId(),
+        date: '2026-12-02',
+        activity: 'run',
+        intensity: 'moderate',
+        minutes: 30,
+        burnLow: 250,
+        burnHigh: 370,
+        burnLogged: 310,
+        loggedAt: '2026-12-02T13:00:00.000Z',
+      },
+      userId,
+    ),
+    ...rest,
+  };
+}
+
+async function insertWorkout(asUser: string, row: Record<string, unknown>) {
+  const cols = Object.keys(row);
+  return as(db, 'authenticated', asUser, (tx) =>
+    tx.query(`insert into public.workouts (${cols.join(', ')}) values (${cols.map((_, i) => `$${i + 1}`).join(', ')})`, Object.values(row)),
+  );
+}
+
+const removeWorkout = (asUser: string, id: string) =>
+  as(db, 'authenticated', asUser, (tx) => tx.query('DELETE FROM public.workouts WHERE id = $1', [id]));
+const visibleWorkouts = (asUser: string) => as(db, 'authenticated', asUser, (tx) => tx.query('select id from public.workouts'));
+
+describe('workouts', () => {
+  it("a user logs and removes their own, and never sees or touches anyone else's", async () => {
+    const me = await userWithProfile();
+    const other = await userWithProfile();
+    const mine = workout({ userId: me });
+    await insertWorkout(me, mine);
+    await expect(insertWorkout(me, workout({ userId: other }))).rejects.toThrow(/row-level security/);
+    expect((await visibleWorkouts(other)).rows).toEqual([]);
+    await removeWorkout(other, mine.id);
+    expect((await visibleWorkouts(me)).rows).toHaveLength(1);
+    await removeWorkout(me, mine.id);
+    expect((await visibleWorkouts(me)).rows).toEqual([]);
+  });
+
+  it('cannot be edited, and keeps to the activity, effort, minutes and burn rules', async () => {
+    const me = await userWithProfile();
+    const row = workout({ userId: me });
+    await insertWorkout(me, row);
+    await expect(
+      as(db, 'authenticated', me, (tx) => tx.query('update public.workouts set burn_logged = 5000 where id = $1', [row.id])),
+    ).rejects.toThrow(/permission denied/);
+    await expect(insertWorkout(me, { ...workout({ userId: me }), activity: 'skydiving' })).rejects.toThrow(/workouts_activity_check/);
+    await expect(insertWorkout(me, { ...workout({ userId: me }), intensity: 'extreme' })).rejects.toThrow(/intensity_check/);
+    await expect(insertWorkout(me, workout({ userId: me, duration_min: 400 }))).rejects.toThrow(/workouts_minutes_range/);
+    await expect(insertWorkout(me, workout({ userId: me, burn_logged: 500 }))).rejects.toThrow(/workouts_burn_order/);
+  });
+
+  it("comes back in Home's one request, with the profile's burn share", async () => {
+    const me = await userWithProfile();
+    // Today's app day in UTC (the day starts at 2am).
+    const today = new Date(Date.now() - 2 * 3600_000).toISOString().slice(0, 10);
+    const row = workout({ userId: me, date: today });
+    await insertWorkout(me, row);
+    const { rows } = await as(db, 'authenticated', me, (tx) =>
+      tx.query<{ s: Record<string, unknown> }>(`select public.home_snapshot('UTC') as s`),
+    );
+    const parsed = parseSnapshot(rows[0].s);
+    expect(parsed.server.recentWorkouts).toEqual([
+      expect.objectContaining({ id: row.id, date: today, activity: 'run', intensity: 'moderate', minutes: 30, burnLow: 250, burnHigh: 370, burnLogged: 310 }),
+    ]);
+    expect(parsed.profileRow?.burn_share).toBe(50);
+    expect(parsed.profileRow?.activity_level).toBe('light');
   });
 });

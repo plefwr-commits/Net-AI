@@ -3,7 +3,7 @@
 // link if a save failed; the meal never disappears while it waits.
 
 import { useState } from 'react';
-import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { mealCalories, mealProtein, type MealRecord } from '@core/meals.ts';
 import type { MealSource } from '@core/types.ts';
@@ -11,9 +11,10 @@ import type { MealSource } from '@core/types.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { createSwipe } from '@/components/swipe.ts';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import type { MealSaveStatus } from '@/offline/outbox.ts';
-import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface MealRowProps {
   meal: MealRecord;
@@ -25,31 +26,8 @@ export interface MealRowProps {
 
 const ACTIONS_WIDTH = size.mealActionWidth * 2;
 
-/** The row's swipe: its offset, the gesture, and a snap open or shut. */
-function createSwipe() {
-  const translate = new Animated.Value(0);
-  let isOpen = false;
-  const snap = (open: boolean) => {
-    isOpen = open;
-    Animated.timing(translate, { toValue: open ? -ACTIONS_WIDTH : 0, duration: duration.swipeSnap, useNativeDriver: true }).start();
-  };
-  const responder = PanResponder.create({
-    onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) > size.swipeStartSlop && Math.abs(g.dx) > Math.abs(g.dy),
-    onPanResponderMove: (_e, g) => {
-      const base = isOpen ? -ACTIONS_WIDTH : 0;
-      translate.setValue(Math.min(0, Math.max(-ACTIONS_WIDTH, base + g.dx)));
-    },
-    onPanResponderRelease: (_e, g) => {
-      const base = isOpen ? -ACTIONS_WIDTH : 0;
-      snap(base + g.dx < -size.swipeOpenThreshold);
-    },
-    onPanResponderTerminate: () => snap(isOpen),
-  });
-  return { translate, responder, snap };
-}
-
 export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProps) {
-  const [{ translate, responder, snap }] = useState(createSwipe);
+  const [{ translate, responder, snap }] = useState(() => createSwipe(ACTIONS_WIDTH));
 
   const act = (action: () => void) => () => {
     snap(false);

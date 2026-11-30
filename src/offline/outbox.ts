@@ -44,6 +44,7 @@ export const RETRY_DELAYS_MS = [1000, 2000, 5000, 15_000, 30_000, 60_000, 300_00
 
 export type MealSaveStatus = 'saved' | 'saving' | 'still_saving' | 'failed';
 
+/** The meal or workout row an op writes (ids are UUIDs, so they never collide). */
 function mealIdOf(op: LocalOp): string | null {
   switch (op.kind) {
     case 'meal_insert':
@@ -51,6 +52,10 @@ function mealIdOf(op: LocalOp): string | null {
     case 'meal_update':
     case 'meal_delete':
       return op.mealId;
+    case 'workout_insert':
+      return op.workout.id;
+    case 'workout_delete':
+      return op.workoutId;
     default:
       return null;
   }
@@ -153,11 +158,12 @@ export function createOutbox(deps: {
     enqueue(local) {
       const op: OutboxOp = { ...local, opId: deps.newId(), createdAt: now() } as OutboxOp;
       const idle = (e: OutboxEntry) => e.op.opId !== inFlight;
-      if (op.kind === 'meal_delete') {
-        // A meal that never reached the server just disappears with its edits.
-        const insert = pending.find((e) => e.op.kind === 'meal_insert' && e.op.meal.id === op.mealId);
+      if (op.kind === 'meal_delete' || op.kind === 'workout_delete') {
+        // A meal or workout that never reached the server just disappears with its edits.
+        const rowId = mealIdOf(op);
+        const insert = pending.find((e) => (e.op.kind === 'meal_insert' || e.op.kind === 'workout_insert') && mealIdOf(e.op) === rowId);
         if (insert && idle(insert)) {
-          pending = pending.filter((e) => mealIdOf(e.op) !== op.mealId || !idle(e));
+          pending = pending.filter((e) => mealIdOf(e.op) !== rowId || !idle(e));
           void persist();
           notify();
           return op;
@@ -203,7 +209,7 @@ export function createOutbox(deps: {
     },
     pending: () => pending,
     mealStatus(mealId, nowMs = now()) {
-      const entries = pending.filter((e) => mealIdOf(e.op) === mealId && e.op.kind !== 'meal_delete');
+      const entries = pending.filter((e) => mealIdOf(e.op) === mealId && e.op.kind !== 'meal_delete' && e.op.kind !== 'workout_delete');
       if (entries.length === 0) return 'saved';
       if (entries.some((e) => e.failure !== null)) return 'failed';
       const oldest = Math.min(...entries.map((e) => e.op.createdAt));

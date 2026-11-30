@@ -5,6 +5,7 @@ import type { CoachTemplateKey, MomentSeenKind, ServerSnapshot } from '@core/hom
 import type { MealRecord } from '@core/meals.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { DayTotals, MealSource } from '@core/types.ts';
+import { isIntensity, isWorkoutActivity, type WorkoutRecord } from '@core/workouts.ts';
 
 import type { ProfileRow } from '@/profile/profile.ts';
 
@@ -37,6 +38,20 @@ export function parseMeal(row: Json): MealRecord {
   };
 }
 
+export function parseWorkout(row: Json): WorkoutRecord {
+  return {
+    id: String(row.id),
+    date: String(row.date),
+    activity: isWorkoutActivity(row.activity) ? row.activity : 'other',
+    intensity: isIntensity(row.intensity) ? row.intensity : 'moderate',
+    minutes: num(row.duration_min),
+    burnLow: num(row.burn_low),
+    burnHigh: num(row.burn_high),
+    burnLogged: num(row.burn_logged),
+    loggedAt: iso(row.logged_at),
+  };
+}
+
 function parseDay(row: Json): DayTotals {
   return {
     date: String(row.date),
@@ -64,6 +79,7 @@ export function parseSnapshot(json: Json): ParsedSnapshot {
       momentsSeen: list(json.moments_seen).map((m) => ({ kind: m.kind as MomentSeenKind, periodKey: String(m.period_key) })),
       freezes: list(json.freezes).map((f) => ({ weekStart: String(f.week_start), usedOn: String(f.used_on) })),
       coachShown: list(json.coach_shown).map((c) => ({ date: String(c.date), templateKey: c.template_key as CoachTemplateKey })),
+      recentWorkouts: list(json.recent_workouts).map(parseWorkout),
     },
   };
 }

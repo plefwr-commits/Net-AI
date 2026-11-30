@@ -21,6 +21,7 @@ import {
 import { computeStreak, type StreakResult } from './streak.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
 import { underfueledNudge, type UnderfueledNudge } from './underfueled.ts';
+import { burnOnDay, DEFAULT_BURN_SHARE, workoutBonusKcal, type WorkoutRecord } from './workouts.ts';
 
 export interface HabitSnapshot {
   profile: BodyProfile;
@@ -36,6 +37,8 @@ export interface HabitSnapshot {
   checkinDays?: readonly LocalDate[];
   /** The app day Setup finished (no check-in that day); null if unknown. */
   signupDay?: LocalDate | null;
+  /** Logged workouts (Stage 3); today's add to today's max. */
+  workouts?: readonly Pick<WorkoutRecord, 'date' | 'burnLogged'>[];
 }
 
 /** What the morning check-in says. */
@@ -45,7 +48,10 @@ export interface CheckinContent {
 }
 
 export interface HomeState {
+  /** Today's numbers, with today's workout bonus already added to the calories. */
   targets: Targets;
+  /** Calories today's workouts added to the max (or target). */
+  workoutBonus: number;
   today: DayTotals;
   calorie: CalorieState;
   orb: OrbState;
@@ -74,7 +80,12 @@ export function computeHomeState(
   context: { trigger: MomentTrigger; alreadyShownThisOpen: boolean },
 ): HomeState {
   const todayDate = now.date;
-  const targets = computeTargets(snapshot.profile, todayDate);
+  const base = computeTargets(snapshot.profile, todayDate);
+  const workoutBonus = workoutBonusKcal(
+    burnOnDay(snapshot.workouts ?? [], todayDate),
+    snapshot.profile.burnShare ?? DEFAULT_BURN_SHARE,
+  );
+  const targets: Targets = workoutBonus > 0 ? { ...base, calories: base.calories + workoutBonus } : base;
   const byDate = new Map(snapshot.days.map((d) => [d.date, d]));
   const today = byDate.get(todayDate) ?? emptyDay(todayDate);
   const streak = computeStreak(
@@ -121,6 +132,7 @@ export function computeHomeState(
 
   return {
     targets,
+    workoutBonus,
     today,
     calorie: calorieState(targets.mode, targets.calories, today.calories),
     orb: orbState(targets.calories, today.calories),

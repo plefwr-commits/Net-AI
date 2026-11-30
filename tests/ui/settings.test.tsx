@@ -103,6 +103,22 @@ describe('Settings', () => {
     expect(screen.queryByTestId('reminders-blocked')).toBeNull();
   });
 
+  it('sets how much workouts add to the max (Off, Half, All), saved at once and tracked', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('burn-share-50').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    await fireEvent.press(screen.getByTestId('burn-share-100'));
+    await flush();
+    expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ burnShare: 100 }));
+    expect(profileStore.get()?.burnShare).toBe(100);
+    expect(track).toHaveBeenCalledWith('burn_share_changed', { from: 50, to: 100 });
+
+    save.mockRejectedValueOnce(new Error('offline'));
+    await fireEvent.press(screen.getByTestId('burn-share-0'));
+    await flush();
+    expect(profileStore.get()?.burnShare).toBe(100); // put back
+    expect(track).not.toHaveBeenCalledWith('burn_share_changed', { from: 100, to: 0 });
+  });
+
   it('lists each meal slot with its own switch, kept on the phone by slot name', async () => {
     await render(<SettingsScreen />);
     expect(screen.queryByTestId('reminder-slots')).toBeNull(); // no slots yet: the 12:30pm default

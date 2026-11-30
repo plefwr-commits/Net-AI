@@ -15,6 +15,7 @@ import type { HabitSnapshot } from './homeState.ts';
 import { daysFromMeals, type MealRecord } from './meals.ts';
 import type { MilestoneKey } from './milestones.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
+import type { WorkoutRecord } from './workouts.ts';
 
 export type MomentSeenKind = 'protein_win' | 'weekly_recap' | 'underfueled_nudge' | 'checkin';
 
@@ -44,6 +45,8 @@ export interface ServerSnapshot {
   momentsSeen: { kind: MomentSeenKind; periodKey: LocalDate }[];
   freezes: { weekStart: LocalDate; usedOn: LocalDate }[];
   coachShown: { date: LocalDate; templateKey: CoachTemplateKey }[];
+  /** Workouts from the last 35 days (Stage 3). Missing in snapshots cached by older builds. */
+  recentWorkouts?: WorkoutRecord[];
 }
 
 export type LocalOp =
@@ -53,7 +56,9 @@ export type LocalOp =
   | { kind: 'milestone_shown'; key: MilestoneKey }
   | { kind: 'moment_seen'; momentKind: MomentSeenKind; periodKey: LocalDate }
   | { kind: 'coach_shown'; date: LocalDate; templateKey: CoachTemplateKey }
-  | { kind: 'freeze_used'; weekStart: LocalDate; usedOn: LocalDate };
+  | { kind: 'freeze_used'; weekStart: LocalDate; usedOn: LocalDate }
+  | { kind: 'workout_insert'; workout: WorkoutRecord }
+  | { kind: 'workout_delete'; workoutId: string };
 
 export interface MergedHome {
   meals: Map<string, MealRecord>;
@@ -63,6 +68,7 @@ export interface MergedHome {
   momentsSeen: Map<MomentSeenKind, Set<LocalDate>>;
   freezeWeeks: Set<LocalDate>;
   coachShown: Map<LocalDate, CoachTemplateKey>;
+  workouts: Map<string, WorkoutRecord>;
 }
 
 export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
@@ -76,6 +82,7 @@ export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
     momentsSeen: [],
     freezes: [],
     coachShown: [],
+    recentWorkouts: [],
   };
 }
 
@@ -94,6 +101,7 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   for (const m of server.momentsSeen) seen(m.kind).add(m.periodKey);
   const freezeWeeks = new Set(server.freezes.map((f) => f.weekStart));
   const coachShown = new Map(server.coachShown.map((c) => [c.date, c.templateKey]));
+  const workouts = new Map((server.recentWorkouts ?? []).map((w) => [w.id, w]));
 
   for (const op of ops) {
     switch (op.kind) {
@@ -120,6 +128,12 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
       case 'freeze_used':
         freezeWeeks.add(op.weekStart);
         break;
+      case 'workout_insert':
+        if (!workouts.has(op.workout.id)) workouts.set(op.workout.id, op.workout);
+        break;
+      case 'workout_delete':
+        workouts.delete(op.workoutId);
+        break;
     }
   }
 
@@ -145,6 +159,7 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
     momentsSeen,
     freezeWeeks,
     coachShown,
+    workouts,
   };
 }
 
@@ -160,5 +175,6 @@ export function toHabitSnapshot(profile: BodyProfile, merged: MergedHome, signup
     proteinWinDays: [...(merged.momentsSeen.get('protein_win') ?? [])],
     recapWeeks: [...(merged.momentsSeen.get('weekly_recap') ?? [])],
     nudgeDays: [...(merged.momentsSeen.get('underfueled_nudge') ?? [])],
+    workouts: [...merged.workouts.values()],
   };
 }

@@ -50,6 +50,17 @@ describe('What fits next? (Edge Function)', () => {
     expect(prompt).toContain('about 590 calories');
   });
 
+  it("counts today's workout bonus as room, as Home shows it, within a ceiling", async () => {
+    const { call, claude } = harness([{ text: suggestion(220) }]);
+    const res = await call({ tz: 'America/Chicago', eaten_kcal: 1700, eaten_protein_g: 60, workout_bonus_kcal: 160 });
+    expect(res.body.at_max).toBe(false); // 1,590 + 160 = 1,750
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('about 50 calories');
+
+    const silly = harness([{ text: suggestion(220) }]);
+    await silly.call({ tz: 'America/Chicago', eaten_kcal: 0, eaten_protein_g: 0, workout_bonus_kcal: 99_999 });
+    expect(JSON.stringify(silly.claude.requests[0].messages)).toContain('about 4590 calories'); // capped at +3,000
+  });
+
   it('retries a suggestion that does not fit the max, then falls back', async () => {
     const { call, usage } = harness([{ text: suggestion(900) }, { text: suggestion(800) }]);
     const res = await call({ tz: 'America/Chicago', eaten_kcal: 1000, eaten_protein_g: 60 });

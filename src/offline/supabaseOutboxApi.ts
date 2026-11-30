@@ -1,10 +1,11 @@
-// Saves outbox ops with Supabase. Every write is idempotent: meals are inserted
+// Saves outbox ops with Supabase. Every write is idempotent: meals and workouts are inserted
 // with their phone-made id and duplicates are ignored, "shown" records ignore
 // duplicates, edits set a value and deletes of a missing row do nothing.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { MealRecord } from '@core/meals.ts';
+import type { WorkoutRecord } from '@core/workouts.ts';
 
 import { type OutboxApi, type OutboxOp, OutboxRejectedError } from './outbox.ts';
 
@@ -23,6 +24,21 @@ export function mealToRow(meal: MealRecord, userId: string) {
     swap_option: meal.swapOption,
     logged_at: meal.loggedAt,
     timezone: meal.timezone,
+  };
+}
+
+export function workoutToRow(workout: WorkoutRecord, userId: string) {
+  return {
+    id: workout.id,
+    user_id: userId,
+    date: workout.date,
+    activity: workout.activity,
+    intensity: workout.intensity,
+    duration_min: workout.minutes,
+    burn_low: workout.burnLow,
+    burn_high: workout.burnHigh,
+    burn_logged: workout.burnLogged,
+    logged_at: workout.loggedAt,
   };
 }
 
@@ -81,6 +97,12 @@ export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => st
               { user_id: uid, week_start: op.weekStart, used_on: op.usedOn },
               { onConflict: 'user_id,week_start', ignoreDuplicates: true },
             );
+          break;
+        case 'workout_insert':
+          result = await db.from('workouts').upsert(workoutToRow(op.workout, uid), { onConflict: 'id', ignoreDuplicates: true });
+          break;
+        case 'workout_delete':
+          result = await db.from('workouts').delete().eq('id', op.workoutId);
           break;
       }
       if (!result.error) return;

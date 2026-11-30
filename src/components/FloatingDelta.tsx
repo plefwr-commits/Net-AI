@@ -13,7 +13,8 @@ export interface Delta {
   /** Changes every log, so each one plays. */
   key: string;
   calories: string;
-  protein: string;
+  /** Missing for a workout, which only adds room. */
+  protein?: string;
 }
 
 export function FloatingDelta({ delta }: { delta: Delta | null }) {
@@ -41,11 +42,13 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
             {delta.calories}
           </AppText>
         </View>
-        <View style={[styles.chip, { borderColor: color.protein }]}>
-          <AppText variant="small" weight="extrabold" tone="protein">
-            {delta.protein}
-          </AppText>
-        </View>
+        {delta.protein ? (
+          <View style={[styles.chip, { borderColor: color.protein }]}>
+            <AppText variant="small" weight="extrabold" tone="protein">
+              {delta.protein}
+            </AppText>
+          </View>
+        ) : null}
       </Animated.View>
     </View>
   );

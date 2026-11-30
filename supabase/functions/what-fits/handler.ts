@@ -28,6 +28,8 @@ export interface WhatFitsDeps {
 
 /** A suggestion over this much room isn't one that "fits". */
 const FIT_TOLERANCE_KCAL = 25;
+/** A ceiling on the workout bonus the phone can claim. */
+const MAX_WORKOUT_BONUS_KCAL = 3000;
 /** Below this much room, the suggestion is a light option rather than a fit. */
 const MIN_ROOM_FOR_FIT_KCAL = 150;
 
@@ -42,7 +44,10 @@ export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<
   const profile = await deps.loadProfile(caller.userId);
   if (!profile) return json({ error: 'no_profile' }, 409);
 
-  const targets = computeTargets(profile, ctx.now.date);
+  // Today's workouts add to the max; the phone sends what it shows (Stage 3).
+  const bonus = clampNumber(body.workout_bonus_kcal, 0, MAX_WORKOUT_BONUS_KCAL, 0);
+  const base = computeTargets(profile, ctx.now.date);
+  const targets = { ...base, calories: base.calories + Math.round(bonus) };
   const eatenKcal = clampNumber(body.eaten_kcal, 0, 30_000, 0);
   const eatenProtein = clampNumber(body.eaten_protein_g, 0, 2_000, 0);
   const atOrOverMax = isAtOrOverMax(targets.mode, targets.calories, eatenKcal);

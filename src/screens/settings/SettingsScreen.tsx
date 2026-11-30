@@ -9,8 +9,10 @@ import { StyleSheet, View } from 'react-native';
 import { slotKeys } from '@core/mealSlots.ts';
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
+import { BURN_SHARE_OPTIONS, DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { Goal, UnitPreference } from '@core/types.ts';
 
+import { track } from '@/analytics/index.ts';
 import { currentUserId, useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
@@ -76,6 +78,13 @@ export function SettingsScreen() {
     const ok = await savePreferences(patch);
     if (!ok) setSaveFailed(true);
     return ok;
+  }
+
+  async function setBurnShare(next: number) {
+    if (!profile) return;
+    const from = profile.burnShare ?? DEFAULT_BURN_SHARE;
+    if (next === from) return;
+    if (await save({ burnShare: next })) track('burn_share_changed', { from, to: next });
   }
 
   async function setReminders(on: boolean) {
@@ -202,6 +211,20 @@ export function SettingsScreen() {
             value={profile.unitPreference}
             onChange={(unitPreference) => void save({ unitPreference })}
           />
+        </View>
+        <View style={styles.units}>
+          <AppText variant="small" weight="semibold">
+            {copy.settings.burnShareLabel}
+          </AppText>
+          <Segmented
+            testID="burn-share"
+            options={BURN_SHARE_OPTIONS.map((v) => ({ value: String(v), label: copy.settings.burnShareOptions[v] }))}
+            value={String(BURN_SHARE_OPTIONS.find((v) => v === profile.burnShare) ?? DEFAULT_BURN_SHARE)}
+            onChange={(v) => void setBurnShare(Number(v))}
+          />
+          <AppText variant="caption" tone="muted">
+            {copy.settings.burnShareDetail}
+          </AppText>
         </View>
         <Toggle
           testID="reminder-toggle"

@@ -9,6 +9,7 @@ import type { CoachPick } from '@core/coach.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
+import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -228,6 +229,56 @@ export const copy = {
     deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
     dateLine: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
   },
+  workout: {
+    title: 'Log a workout',
+    subtitleShare: (share: number, mode: 'max' | 'target') =>
+      share >= 100
+        ? `What it burns is added to today's ${mode}.`
+        : share <= 0
+          ? `Workouts aren't added to your ${mode}. You can change that in Settings.`
+          : `Half of what it burns is added to today's ${mode}.`,
+    activityLabel: 'What did you do?',
+    activities: {
+      walk: 'Walk',
+      run: 'Run',
+      bike: 'Bike',
+      strength: 'Strength',
+      swim: 'Swim',
+      yoga: 'Yoga',
+      hiit: 'HIIT',
+      sports: 'Sports',
+      dance: 'Dance',
+      hike: 'Hike',
+      other: 'Other',
+    } as Record<WorkoutActivity, string>,
+    minutesLabel: 'How long?',
+    minutesUnit: 'min',
+    minutesHint: (min: number, max: number) => `Enter ${min} to ${max} minutes.`,
+    intensityLabel: 'How hard?',
+    intensities: { easy: 'Easy', moderate: 'Moderate', hard: 'Hard' } as Record<Intensity, string>,
+    intensityHints: {
+      easy: 'You could chat the whole time.',
+      moderate: 'Breathing harder, but you could still talk.',
+      hard: 'Hard to say more than a few words.',
+    } as Record<Intensity, string>,
+    estimate: (low: number, high: number) => `About ${formatNumber(low)} to ${formatNumber(high)} cal`,
+    estimateCaption: 'Estimated from the activity, time and your weight.',
+    adds: (kcal: number, mode: 'max' | 'target') => `+${formatNumber(kcal)} cal to today's ${mode}`,
+    log: 'Log workout',
+    back: 'Back',
+  },
+  workouts: {
+    title: "Today's workouts",
+    add: 'Add',
+    addLabel: 'Log a workout',
+    emptyShare: "Moved today? Log it and it adds to today's max.",
+    emptyOff: 'Moved today? Log it to keep track.',
+    row: (activity: string, minutes: number) => `${activity}, ${minutes} min`,
+    burn: (kcal: number) => `about ${formatNumber(kcal)} cal`,
+    added: (kcal: number) => `+${formatNumber(kcal)}`,
+    fromWorkouts: (kcal: number) => `+${formatNumber(kcal)} cal from workouts`,
+    delta: (kcal: number) => `+${formatNumber(kcal)} cal room`,
+  },
   swap: {
     title: 'Swap It',
     prompt: 'What are you craving?',
@@ -261,6 +312,9 @@ export const copy = {
     proteinCaption: 'protein a day',
     editPlan: 'Edit plan',
     preferencesSection: 'Preferences',
+    burnShareLabel: 'Workouts add to your max',
+    burnShareDetail: 'Burn estimates run high, so Half is a safe middle.',
+    burnShareOptions: { 0: 'Off', 50: 'Half', 100: 'All' } as Record<number, string>,
     reminderLabel: 'Meal reminder',
     reminderDetail: "A nudge to log around the times you usually eat, unless you already have.",
     slotNames: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<SlotName, string>,

@@ -26,6 +26,8 @@ export interface BodyProfile {
   pace?: Pace;
   /** Missing means Some walking. Ignored while pregnant or breastfeeding. */
   activityLevel?: ActivityLevel;
+  /** Percent of logged workout burn added to the day's max. Missing means 50. */
+  burnShare?: number;
 }
 
 /** 'idea' is reserved for the Meal ideas deck (later). */

@@ -170,6 +170,34 @@ describe('outbox', () => {
     expect(server.received).toHaveLength(0);
   });
 
+  it('saves workouts the same way, and drops one deleted before it reached the server', async () => {
+    const { outbox, server } = setup();
+    const w = {
+      id: 'workout-1',
+      date: '2026-11-30',
+      activity: 'run' as const,
+      intensity: 'moderate' as const,
+      minutes: 30,
+      burnLow: 250,
+      burnHigh: 370,
+      burnLogged: 310,
+      loggedAt: '2026-11-30T15:00:00.000Z',
+    };
+    server.online = false;
+    outbox.enqueue({ kind: 'workout_insert', workout: w });
+    await settle(outbox);
+    expect(outbox.mealStatus(w.id)).toBe('failed');
+    outbox.enqueue({ kind: 'workout_delete', workoutId: w.id });
+    expect(outbox.pending()).toHaveLength(0);
+
+    server.online = true;
+    outbox.enqueue({ kind: 'workout_insert', workout: { ...w, id: 'workout-2' } });
+    await settle(outbox);
+    outbox.enqueue({ kind: 'workout_delete', workoutId: 'workout-2' });
+    await settle(outbox);
+    expect(server.received.map((o) => o.kind)).toEqual(['workout_insert', 'workout_delete']);
+  });
+
   it('keeps only the latest waiting portion edit', async () => {
     const { outbox, server } = setup();
     server.online = false;

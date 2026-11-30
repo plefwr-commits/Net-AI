@@ -22,6 +22,7 @@ import { chooseCoach } from '@core/coach.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
+import { DEFAULT_BURN_SHARE, workoutBonusKcal } from '@core/workouts.ts';
 
 import { track } from '@/analytics/index.ts';
 import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
@@ -50,7 +51,10 @@ import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { savePreferences } from '@/settings/preferences.ts';
 
+import { deleteWorkout, lastWorkoutStore } from '@/workouts/workoutActions.ts';
+
 import { MealRow } from './MealRow.tsx';
+import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { PaceCard } from './PaceCard.tsx';
@@ -62,7 +66,7 @@ import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
 const reactedLogs = new Set<string>();
 /** Counts those reactions; each new count pulses the rings. */
 const logReactions = createStore(0);
-/** The meal behind the latest reaction (its numbers float up off the rings). */
+/** The meal or workout behind the latest reaction (its numbers float up off the rings). */
 const reactedMealStore = createStore<string | null>(null);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
@@ -79,6 +83,7 @@ export function HomeScreen() {
   const open = useAppOpen();
   const trigger = useStore(momentTriggerStore);
   const lastLog = useStore(lastLogStore);
+  const lastWorkout = useStore(lastWorkoutStore);
   const nowMs = useNow(CLOCK_TICK_MS);
   const timeZone = useTimeZone();
   const appTime = toAppDay(nowMs, timeZone);
@@ -188,6 +193,11 @@ export function HomeScreen() {
   useEffect(() => {
     if (lastLogId) reactToLog(lastLogId);
   }, [lastLogId]);
+  // A workout gets the same pulse; its chip says how much room it added.
+  const lastWorkoutId = lastWorkout?.workoutId;
+  useEffect(() => {
+    if (lastWorkoutId) reactToLog(lastWorkoutId);
+  }, [lastWorkoutId]);
 
   // Record a freeze the first time this phone sees it spent.
   const recordFreezes = useEffectEvent(() => {
@@ -266,12 +276,20 @@ export function HomeScreen() {
   const nudge =
     state.nudge ?? (shownNudge && isUnderfueled(dayOf(shownNudge.day), floor) ? shownNudge : null);
   const todayMeals = mealsOnDay(merged.meals.values(), appTime.date, timeZone);
+  const burnShare = profile.burnShare ?? DEFAULT_BURN_SHARE;
+  const todayWorkouts = [...merged.workouts.values()]
+    .filter((w) => w.date === appTime.date)
+    .sort((a, b) => a.loggedAt.localeCompare(b.loggedAt));
   const editing = editingId ? merged.meals.get(editingId) ?? null : null;
 
   async function onWhatFits() {
     track('what_fits_opened');
     setWhatFits({ kind: 'loading' });
-    const response = await requestWhatFits({ kcal: state!.today.calories, proteinG: state!.today.proteinG });
+    const response = await requestWhatFits({
+      kcal: state!.today.calories,
+      proteinG: state!.today.proteinG,
+      workoutBonusKcal: state!.workoutBonus,
+    });
     if (response.status === 'ok') setWhatFits({ kind: 'result', suggestion: response.suggestion, atMax: response.atMax });
     else if (response.status === 'limit') setWhatFits({ kind: 'limit', scope: response.scope });
     else setWhatFits({ kind: 'fallback' });
@@ -279,13 +297,17 @@ export function HomeScreen() {
 
   // The meal this phone just reacted to, for the floating "+cal / +protein" chips.
   const reacted = reactedMealId ? merged.meals.get(reactedMealId) : undefined;
+  const reactedWorkout = reactedMealId ? merged.workouts.get(reactedMealId) : undefined;
+  const workoutAdded = reactedWorkout ? workoutBonusKcal(reactedWorkout.burnLogged, burnShare) : 0;
   const delta: Delta | null = reacted
     ? {
         key: `${reacted.id}-${ripple}`,
         calories: copy.home.deltaCalories(mealCalories(reacted)),
         protein: copy.home.deltaProtein(mealProtein(reacted)),
       }
-    : null;
+    : reactedWorkout && workoutAdded > 0
+      ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
+      : null;
   const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
   const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
   const streakLit = state.streak.current > 0;
@@ -381,6 +403,14 @@ export function HomeScreen() {
               </AppText>
             </View>
           </View>
+          {state.workoutBonus > 0 ? (
+            <View style={styles.bonus} testID="workout-bonus">
+              <Icon name="flame" tint={color.workout} />
+              <AppText variant="small" weight="extrabold" tone="energy">
+                {copy.workouts.fromWorkouts(state.workoutBonus)}
+              </AppText>
+            </View>
+          ) : null}
           <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
             {proteinLine(state.protein)}
           </AppText>
@@ -442,6 +472,34 @@ export function HomeScreen() {
                 onDelete={() => deleteMeal(meal.id)}
                 onRetry={() => void getOutbox()?.retry()}
               />
+            ))
+          )}
+        </View>
+
+        <View style={styles.meals}>
+          <View style={styles.sectionHeader}>
+            <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+              {copy.workouts.title}
+            </AppText>
+            <Pressable
+              testID="add-workout"
+              accessibilityRole="button"
+              accessibilityLabel={copy.workouts.addLabel}
+              hitSlop={size.hitSlop}
+              onPress={() => router.push('/workout')}
+              style={styles.addChip}
+            >
+              <Icon name="add" tint={color.workout} />
+              <AppText variant="small" weight="extrabold" tone="energy">
+                {copy.workouts.add}
+              </AppText>
+            </Pressable>
+          </View>
+          {todayWorkouts.length === 0 ? (
+            <AppText tone="muted">{burnShare > 0 ? copy.workouts.emptyShare : copy.workouts.emptyOff}</AppText>
+          ) : (
+            todayWorkouts.map((w) => (
+              <WorkoutRow key={w.id} workout={w} added={workoutBonusKcal(w.burnLogged, burnShare)} onDelete={() => deleteWorkout(w.id)} />
             ))
           )}
         </View>
@@ -528,6 +586,27 @@ const styles = StyleSheet.create({
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dot: { width: size.pageDot, height: size.pageDot, borderRadius: radius.pill },
   meals: { gap: spacing.md },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  addChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.workoutSoft,
+    backgroundColor: color.glass,
+    paddingHorizontal: spacing.md,
+    minHeight: size.touchMin,
+  },
+  bonus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    backgroundColor: color.workoutSoft,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
   row: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
 });

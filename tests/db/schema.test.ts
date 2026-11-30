@@ -330,7 +330,11 @@ describe('Delete account', () => {
       await as(db, 'service_role', null, async (tx) => {
         await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'user_daily', 40)`, [user]);
         await tx.query(`insert into public.streak_freezes (user_id, week_start, used_on) values ($1, '2026-11-23', '2026-11-25')`, [user]);
-        await tx.query(`insert into public.workouts (user_id, date, activity) values ($1, '2026-11-30', 'Run')`, [user]);
+        await tx.query(
+          `insert into public.workouts (user_id, date, activity, duration_min, burn_low, burn_high, burn_logged)
+           values ($1, '2026-11-30', 'run', 30, 250, 370, 310)`,
+          [user],
+        );
       });
     }
 

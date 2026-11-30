@@ -15,7 +15,7 @@ import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
 
-import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
+import { meal, profile, snapshotJson, SwitchableServer, testOutbox, workout } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
@@ -399,5 +399,51 @@ describe('Coach line', () => {
   it('says nothing before 3 days with logs', async () => {
     await renderHome(snapshotJson({ meals: threeDays().slice(1), ...seen }));
     expect(screen.queryByTestId('coach-line')).toBeNull();
+  });
+});
+
+describe('Home: workouts (Stage 3)', () => {
+  const seen = { momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }], milestones: ['first_meal'] };
+
+  it("adds half of today's workout burn to the max, says so, and lists the workout", async () => {
+    await renderHome(snapshotJson({ ...seen, workouts: [workout(), workout({ date: '2026-11-29', burnLogged: 900, burnHigh: 1000 })] }));
+    expect(text()).toContain('1,750'); // 1,590 + half of 310 (rounded to 160)
+    expect(screen.getByTestId('workout-bonus')).toBeTruthy();
+    expect(text()).toContain('+160 cal from workouts');
+    expect(text()).toContain('Run, 30 min');
+    expect(text()).toContain('Moderate, about 310 cal');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
+  it('takes a deleted workout back off the max at once', async () => {
+    const w = workout();
+    await renderHome(snapshotJson({ ...seen, workouts: [w] }));
+    await fireEvent.press(screen.getByTestId(`workout-delete-${w.id}`));
+    expect(text()).toContain('1,590');
+    expect(screen.queryByTestId('workout-bonus')).toBeNull();
+    expect(track).toHaveBeenCalledWith('workout_deleted');
+  });
+
+  it('opens the workout screen from Add, and invites a first log with no workouts yet', async () => {
+    await renderHome(snapshotJson(seen));
+    expect(text()).toContain("Moved today? Log it and it adds to today's max.");
+    await fireEvent.press(screen.getByTestId('add-workout'));
+    expect(router.push).toHaveBeenCalledWith('/workout');
+  });
+
+  it('adds nothing with the share off, but still lists the workout', async () => {
+    const off = { ...profile, burnShare: 0 };
+    await renderHome(snapshotJson({ ...seen, profile: off, workouts: [workout()] }), off);
+    expect(text()).toContain('1,590');
+    expect(screen.queryByTestId('workout-bonus')).toBeNull();
+    expect(text()).toContain('Run, 30 min');
+  });
+
+  it("sends today's workout bonus with What fits next", async () => {
+    await renderHome(snapshotJson({ ...seen, workouts: [workout()] }));
+    (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'fallback' });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    expect(requestWhatFits).toHaveBeenCalledWith({ kcal: 0, proteinG: 0, workoutBonusKcal: 160 });
   });
 });

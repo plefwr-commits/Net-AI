@@ -2,6 +2,7 @@
 // and an outbox whose server can be switched off.
 
 import type { MealRecord } from '@core/meals.ts';
+import type { WorkoutRecord } from '@core/workouts.ts';
 
 import { createOutbox, type OutboxApi, type OutboxOp } from '@/offline/outbox.ts';
 import type { Profile } from '@/profile/profile.ts';
@@ -51,6 +52,7 @@ export function snapshotJson(over: {
   momentsSeen?: { kind: string; period_key: string }[];
   profile?: Profile;
   coachShown?: { date: string; template_key: string }[];
+  workouts?: WorkoutRecord[];
 } = {}) {
   const p = over.profile ?? profile;
   return {
@@ -71,6 +73,8 @@ export function snapshotJson(over: {
       target_weight_kg: p.targetWeightKg,
       pace: p.pace,
       pace_card_dismissed: p.paceCardDismissed,
+      activity_level: p.activityLevel,
+      burn_share: p.burnShare,
       created_at: p.createdAt,
     },
     days: [],
@@ -95,6 +99,34 @@ export function snapshotJson(over: {
     moments_seen: over.momentsSeen ?? [],
     freezes: [],
     coach_shown: over.coachShown ?? [],
+    recent_workouts: (over.workouts ?? []).map((w) => ({
+      id: w.id,
+      date: w.date,
+      activity: w.activity,
+      intensity: w.intensity,
+      duration_min: w.minutes,
+      burn_low: w.burnLow,
+      burn_high: w.burnHigh,
+      burn_logged: w.burnLogged,
+      logged_at: w.loggedAt,
+    })),
+  };
+}
+
+let w = 0;
+export function workout(over: Partial<WorkoutRecord> = {}): WorkoutRecord {
+  w += 1;
+  return {
+    id: `30000000-0000-4000-8000-${String(w).padStart(12, '0')}`,
+    date: '2026-11-30',
+    activity: 'run',
+    intensity: 'moderate',
+    minutes: 30,
+    burnLow: 250,
+    burnHigh: 370,
+    burnLogged: 310,
+    loggedAt: '2026-11-30T16:00:00.000Z',
+    ...over,
   };
 }
 

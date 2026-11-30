@@ -68,3 +68,15 @@ Near Me needs a places service and the user's location. It waits for a decision 
 the provider.
 
 ## Decisions made while building
+
+- Activity level is hidden while pregnant or breastfeeding and their factor stays
+  1.4 whatever is stored; it is shown again (with the stored level) if that answer
+  changes.
+- A workout belongs to the app day it was logged on (stored as `date`), so a time
+  zone change never moves it to another day.
+- The bonus is rounded to 10 on the day's total; each row's "+N" is that workout's
+  own share, rounded the same way, so the rows can differ from the total by 10.
+- What fits next uses the bonus the phone shows (sent with the request, capped at
+  3,000 on the server), the same way it already uses what the phone has eaten.
+- Workouts can't be edited: delete and log again. Logging one pulses the rings and
+  floats "+N cal room" (nothing floats when the share is Off).

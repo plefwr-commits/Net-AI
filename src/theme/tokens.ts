@@ -97,6 +97,9 @@ export const color = {
   /** Swaps. */
   swap: palette.aqua,
   swapSoft: withOpacity(palette.aqua, opacity.soft),
+  /** Workouts add room, so they glow in the energy colors. */
+  workout: palette.lime,
+  workoutSoft: withOpacity(palette.lime, opacity.soft),
   flameLit: palette.orange,
   flameTip: palette.gold,
   flameUnlit: withOpacity(palette.snow, opacity.muted),
@@ -255,6 +258,9 @@ export const size = {
   glowBlur: 28,
   pressScale: 0.96,
   ambientHeight: 420,
+  /** Workout screen: an activity tile, and each minutes chip. */
+  activityTile: 88,
+  minutesChip: 56,
 } as const;
 
 /** Milliseconds. */
@@ -297,6 +303,8 @@ export const haptic = {
   cardFlip: 'selection',
   /** Each Pace Dial position. Fast gets nothing extra. */
   paceTick: 'selection',
+  /** Picking a workout activity. */
+  select: 'selection',
 } as const;
 
 export const tokens = {
