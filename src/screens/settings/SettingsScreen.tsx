@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
-import type { UnitPreference } from '@core/types.ts';
+import type { Goal, UnitPreference } from '@core/types.ts';
 
 import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -16,8 +16,11 @@ import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.t
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
+import { Card } from '@/components/Card.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
+import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
-import { copy } from '@/copy/en-US.ts';
+import { copy, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
@@ -27,6 +30,7 @@ import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 const UNITS: UnitPreference[] = ['imperial', 'metric'];
+const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pause', gain: 'trending-up' };
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -115,7 +119,7 @@ export function SettingsScreen() {
           </>
         }
       >
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.settings.deleteTitle}
         </AppText>
         <AppText tone="muted">{copy.settings.deleteBody}</AppText>
@@ -132,20 +136,39 @@ export function SettingsScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
+      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.settings.title}
       </AppText>
 
       <View style={styles.section}>
-        <AppText variant="small" weight="semibold" tone="muted">
-          {copy.settings.planSection}
-        </AppText>
-        <View style={styles.card} testID="plan-summary">
-          <AppText variant="bodyLarge" weight="semibold">
-            {copy.setup.goals[profile.goal].label}
-          </AppText>
-          <AppText>{targets.mode === 'max' ? copy.settings.maxLine(targets.calories) : copy.settings.targetLine(targets.calories)}</AppText>
-          <AppText>{copy.settings.proteinLine(targets.proteinG)}</AppText>
+        <SectionLabel>{copy.settings.planSection}</SectionLabel>
+        <Card testID="plan-summary" accent={color.accentSoft}>
+          <View style={styles.planTop}>
+            <View style={styles.goalIcon}>
+              <Icon name={GOAL_ICON[profile.goal]} tint={color.accent} />
+            </View>
+            <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+              {copy.setup.goals[profile.goal].label}
+            </AppText>
+          </View>
+          <View style={styles.planStats}>
+            <View style={styles.flex}>
+              <AppText variant="headline" weight="extrabold" tone="energy">
+                {formatNumber(targets.calories)}
+              </AppText>
+              <AppText variant="small" weight="semibold" tone="muted">
+                {targets.mode === 'max' ? copy.settings.maxCaption : copy.settings.targetCaption}
+              </AppText>
+            </View>
+            <View style={styles.flex}>
+              <AppText variant="headline" weight="extrabold" tone="protein">
+                {formatGrams(targets.proteinG)}
+              </AppText>
+              <AppText variant="small" weight="semibold" tone="muted">
+                {copy.settings.proteinCaption}
+              </AppText>
+            </View>
+          </View>
           {paceApplies(profile) && profile.targetWeightKg !== null ? (
             <>
               <AppText testID="summary-target">
@@ -155,13 +178,11 @@ export function SettingsScreen() {
             </>
           ) : null}
           <TextLink inline testID="edit-plan" label={copy.settings.editPlan} onPress={() => router.push('/settings/plan')} />
-        </View>
+        </Card>
       </View>
 
       <View style={styles.section}>
-        <AppText variant="small" weight="semibold" tone="muted">
-          {copy.settings.preferencesSection}
-        </AppText>
+        <SectionLabel>{copy.settings.preferencesSection}</SectionLabel>
         <View style={styles.units}>
           <AppText variant="small" weight="semibold">
             {copy.setup.unitsLabel}
@@ -196,9 +217,7 @@ export function SettingsScreen() {
       </View>
 
       <View style={styles.section}>
-        <AppText variant="small" weight="semibold" tone="muted">
-          {copy.settings.accountSection}
-        </AppText>
+        <SectionLabel>{copy.settings.accountSection}</SectionLabel>
         {isGuest ? (
           <AppText>{copy.settings.guestLine}</AppText>
         ) : (
@@ -218,13 +237,8 @@ const styles = StyleSheet.create({
   section: { gap: spacing.md },
   group: { gap: spacing.sm, alignItems: 'flex-start' },
   units: { gap: spacing.sm },
-  card: {
-    backgroundColor: color.surface,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    padding: spacing.lg,
-    gap: spacing.xs,
-    alignItems: 'flex-start',
-  },
+  planTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  goalIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  planStats: { flexDirection: 'row', gap: spacing.lg, paddingVertical: spacing.sm },
+  flex: { flex: 1 },
 });

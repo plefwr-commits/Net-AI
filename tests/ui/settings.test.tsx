@@ -57,8 +57,8 @@ describe('Settings', () => {
   it('shows the plan with its numbers, and the account, with no amber button for a signed-in user', async () => {
     await render(<SettingsScreen />);
     expect(text()).toContain('Lose weight');
-    expect(text()).toContain('Max: 1,590 cal a day');
-    expect(text()).toContain('Protein: 112g a day');
+    expect(text()).toContain('1,590 | cal max a day');
+    expect(text()).toContain('112g | protein a day');
     expect(text()).toContain('Signed in as sam@example.com');
     expect(countPrimaryButtons(screen.toJSON())).toBe(0);
     expect(text()).not.toMatch(BANNED);
@@ -76,7 +76,7 @@ describe('Settings', () => {
   it('says "Target" for Gain', async () => {
     await cacheProfile({ ...profile, goal: 'gain' });
     await render(<SettingsScreen />);
-    expect(text()).toContain('Target: 2,290 cal a day');
+    expect(text()).toContain('2,290 | cal target a day');
   });
 
   it('saves units and the reminder switch at once', async () => {
@@ -314,6 +314,6 @@ describe('Pace Dial', () => {
     await render(<SettingsScreen />);
     expect(screen.getByTestId('summary-target').props.children).toBe('Target weight: 140 lb');
     expect(text()).toContain('Pace: Relaxed');
-    expect(text()).toContain('Max: 1,740 cal a day');
+    expect(text()).toContain('1,740 | cal max a day');
   });
 });

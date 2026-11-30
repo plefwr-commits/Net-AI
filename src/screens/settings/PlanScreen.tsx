@@ -14,7 +14,7 @@ import { currentUserId } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
-import { Orb } from '@/components/Orb.tsx';
+import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { PaceDial } from '@/components/PaceDial.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -117,7 +117,7 @@ export function PlanScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.plan.title}
         </AppText>
         <AppText tone="muted">{copy.plan.subtitle}</AppText>
@@ -216,20 +216,20 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
   const { before, after } = result;
   return (
     <Screen footer={<PrimaryButton testID="plan-done" label={copy.plan.done} onPress={goBack} />}>
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
+      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.plan.savedTitle}
       </AppText>
       {result.change === 'target_reached' ? (
         <AppText testID="target-reached">{copy.pace.reached}</AppText>
       ) : null}
       <View style={styles.reveal} accessible testID="plan-new-numbers">
-        <Orb fill={1}>
-          <RollingNumber testID="plan-calories" value={after.calories} from={before.calories} durationMs={duration.countUp} variant="display" weight="bold" align="center" />
+        <EnergyRings energy={1} protein={1}>
+          <RollingNumber testID="plan-calories" value={after.calories} from={before.calories} durationMs={duration.countUp} variant="display" weight="extrabold" align="center" />
           <AppText variant="small" tone="muted" align="center">
             {after.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
           </AppText>
-        </Orb>
-        <AppText variant="bodyLarge" weight="semibold" align="center">
+        </EnergyRings>
+        <AppText variant="title" weight="extrabold" tone="protein" align="center">
           {copy.setup.revealProtein(after.proteinG)}
         </AppText>
         <AppText tone="muted" align="center">

@@ -3,7 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 // Expo loads this file on its own and can't import src/theme/tokens.ts, so the
 // background is repeated here; tests/guards/tokens.test.ts keeps it equal to
 // color.background.
-const BACKGROUND = '#0F2D21';
+const BACKGROUND = '#07130E';
 
 // Bundle ids are still to come (see README). Reminders are local notifications
 // only, so the push entitlement is left off.

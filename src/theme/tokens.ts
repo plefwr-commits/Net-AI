@@ -1,40 +1,50 @@
-// THE design tokens. Every color, opacity, size, spacing value and duration in
-// the app lives here; components read tokens and never raw values.
+// THE design tokens. Every color, gradient, font, size, spacing value and
+// duration in the app lives here; components read tokens and never raw values.
 //
-// Rules this file enforces (see tests/guards/tokens.test.ts):
-// - Dark forest green background, cream text, mint accents, amber primary.
-// - No grey anywhere and no purple. No red or warning colors at all.
-// - Disabled states and placeholder text are cream at 50% opacity.
+// The look: a deep ink-green night with things that glow. Energy (calories) is
+// a lime-to-mint gradient, protein is orange-to-gold (protein is the win),
+// swaps are aqua. Rules this file enforces (see tests/guards/tokens.test.ts):
+// - Every neutral is tinted green: no grey anywhere, and no purple.
+// - No red or warning colors at all. Over the max, the energy ring stays the
+//   same color: it is simply full.
+// - Disabled states and placeholder text are the text color at 50% opacity.
 // - Text is 13px minimum.
 
 /** Base palette. Only this file may contain hex values. */
 export const palette = {
-  forest950: '#0A2219',
-  forest900: '#0F2D21',
-  forest800: '#153A2B',
-  forest700: '#1D4A37',
-  forest600: '#275C45',
-  cream: '#F4EEDC',
-  mint: '#8EE6BE',
-  mintDeep: '#5FCB9C',
-  amber: '#F4B23E',
-  amberPressed: '#DE9C27',
+  ink950: '#040B08',
+  ink900: '#07130E',
+  ink850: '#0B1B14',
+  ink800: '#10241B',
+  ink700: '#173326',
+  ink600: '#21473A',
+  snow: '#F4FBF1',
+  lime: '#C6F432',
+  limePressed: '#ADD91F',
+  mint: '#2EF0A0',
+  aqua: '#38D6F5',
+  orange: '#FF9E3D',
+  gold: '#FFD447',
 } as const;
 
 export const opacity = {
   /** Disabled states and placeholder text. */
   muted: 0.5,
   /** Hairline borders and outlines. */
-  hairline: 0.35,
-  /** Ring and orb tracks. */
-  track: 0.16,
-  /** Ripples and soft highlights. */
-  soft: 0.28,
+  hairline: 0.22,
+  /** Ring tracks. */
+  track: 0.12,
+  /** Ripples, glows and soft highlights. */
+  soft: 0.26,
+  /** Glass surfaces over the background glow. */
+  glass: 0.72,
   /** Backdrop behind full-screen moments. */
-  scrim: 0.96,
-  pressed: 0.8,
-  /** The orb's mint fill, soft enough for cream text to read on top. */
+  scrim: 0.97,
+  pressed: 0.85,
+  /** The orb's fill, soft enough for text to read on top. */
   orbFill: 0.42,
+  /** The background glow at the top of each screen. */
+  ambient: 0.16,
   full: 1,
   none: 0,
 } as const;
@@ -48,40 +58,79 @@ export function withOpacity(hex: string, alpha: number): string {
 }
 
 export const color = {
-  background: palette.forest900,
-  backgroundDeep: palette.forest950,
-  surface: palette.forest800,
-  surfaceRaised: palette.forest700,
-  surfaceHigh: palette.forest600,
+  background: palette.ink900,
+  backgroundDeep: palette.ink950,
+  surface: palette.ink800,
+  surfaceRaised: palette.ink700,
+  surfaceHigh: palette.ink600,
+  glass: withOpacity(palette.ink800, opacity.glass),
 
-  text: palette.cream,
-  /** Cream at 50%: disabled states and placeholder text. */
-  textMuted: withOpacity(palette.cream, opacity.muted),
+  text: palette.snow,
+  /** Text at 50%: disabled states and placeholder text. */
+  textMuted: withOpacity(palette.snow, opacity.muted),
 
   accent: palette.mint,
-  accentDeep: palette.mintDeep,
+  accentDeep: palette.lime,
   accentSoft: withOpacity(palette.mint, opacity.soft),
   border: withOpacity(palette.mint, opacity.hairline),
 
-  /** The one amber primary button per screen. */
-  primary: palette.amber,
-  primaryPressed: palette.amberPressed,
-  onPrimary: palette.forest950,
-  primaryDisabled: withOpacity(palette.cream, opacity.muted),
+  /** The one primary button per screen (drawn as the energy gradient on this base). */
+  primary: palette.lime,
+  primaryPressed: palette.limePressed,
+  onPrimary: palette.ink950,
+  primaryDisabled: withOpacity(palette.lime, opacity.hairline),
 
-  /** The orb is mint at every fill level, including full. It has no other tone. */
+  /** Energy (calories): the same color at every fill level, including full. */
   orbFill: palette.mint,
   orbFillSoft: withOpacity(palette.mint, opacity.orbFill),
-  orbEdge: palette.mint,
-  orbFillDeep: palette.mintDeep,
+  orbEdge: palette.lime,
+  orbFillDeep: palette.lime,
   orbTrack: withOpacity(palette.mint, opacity.track),
-  ringFill: palette.mint,
-  ringTrack: withOpacity(palette.mint, opacity.track),
-  flameLit: palette.mint,
-  flameUnlit: withOpacity(palette.cream, opacity.muted),
+  energy: palette.lime,
+  energyEnd: palette.mint,
+  /** Protein: the win. */
+  ringFill: palette.orange,
+  ringFillEnd: palette.gold,
+  ringTrack: withOpacity(palette.orange, opacity.track),
+  protein: palette.orange,
+  proteinSoft: withOpacity(palette.orange, opacity.soft),
+  /** Swaps. */
+  swap: palette.aqua,
+  swapSoft: withOpacity(palette.aqua, opacity.soft),
+  flameLit: palette.orange,
+  flameTip: palette.gold,
+  flameUnlit: withOpacity(palette.snow, opacity.muted),
+  gold: palette.gold,
 
-  scrim: withOpacity(palette.forest950, opacity.scrim),
-  shadow: palette.forest950,
+  ambientEnergy: withOpacity(palette.mint, opacity.ambient),
+  ambientProtein: withOpacity(palette.orange, opacity.ambient),
+  scrim: withOpacity(palette.ink950, opacity.scrim),
+  shadow: palette.ink950,
+} as const;
+
+/** Two-stop gradients, start to end. */
+export const gradient = {
+  energy: [palette.lime, palette.mint],
+  protein: [palette.orange, palette.gold],
+  swap: [palette.aqua, palette.mint],
+  flame: [palette.orange, palette.gold],
+  primary: [palette.lime, palette.mint],
+  card: [palette.ink700, palette.ink800],
+  border: [withOpacity(palette.mint, opacity.soft), withOpacity(palette.aqua, opacity.track)],
+  /** The band of light that sweeps across a badge. */
+  shine: [withOpacity(palette.snow, opacity.none), withOpacity(palette.snow, opacity.muted), withOpacity(palette.snow, opacity.none)],
+} as const;
+
+/** Confetti and spark colors: the energy, protein and swap families only. */
+export const celebration = [palette.lime, palette.mint, palette.aqua, palette.orange, palette.gold, palette.snow] as const;
+
+/** Plus Jakarta Sans, one family per weight (loaded in the root layout). */
+export const fontFamily = {
+  regular: 'PlusJakartaSans_400Regular',
+  medium: 'PlusJakartaSans_500Medium',
+  semibold: 'PlusJakartaSans_600SemiBold',
+  bold: 'PlusJakartaSans_700Bold',
+  extrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export const fontSize = {
@@ -90,21 +139,21 @@ export const fontSize = {
   small: 14,
   body: 16,
   bodyLarge: 18,
-  title: 22,
-  headline: 28,
-  display: 40,
-  hero: 56,
+  title: 24,
+  headline: 32,
+  display: 48,
+  hero: 64,
 } as const;
 
 export const lineHeight = {
   caption: 18,
   small: 20,
-  body: 22,
+  body: 23,
   bodyLarge: 26,
-  title: 28,
-  headline: 34,
-  display: 46,
-  hero: 62,
+  title: 30,
+  headline: 38,
+  display: 54,
+  hero: 70,
 } as const;
 
 export const fontWeight = {
@@ -112,6 +161,14 @@ export const fontWeight = {
   medium: '500',
   semibold: '600',
   bold: '700',
+  extrabold: '800',
+} as const;
+
+/** Big numbers are drawn a little tighter. */
+export const letterSpacing = {
+  tight: -1,
+  normal: 0,
+  label: 0.6,
 } as const;
 
 export const spacing = {
@@ -128,17 +185,22 @@ export const spacing = {
 } as const;
 
 /** Side gutter for every screen. */
-export const gutter = spacing.xl;
+export const gutter = spacing.xl - spacing.xs;
 
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 20,
-  xl: 28,
+  sm: 10,
+  md: 16,
+  lg: 24,
+  xl: 32,
   pill: 999,
 } as const;
 
 export const size = {
+  /** Home's rings: energy outside, protein inside. */
+  rings: 268,
+  ringsStroke: 20,
+  ringsGap: 10,
+  ringTip: 10,
   orb: 240,
   orbReveal: 260,
   orbRippleScale: 1.12,
@@ -182,6 +244,17 @@ export const size = {
   paceGlow: 40,
   /** Perspective for the card flip. */
   flipPerspective: 900,
+  statIcon: 36,
+  badge: 132,
+  badgeIcon: 56,
+  confetti: 9,
+  confettiSpread: 300,
+  confettiRise: 340,
+  floatRise: 64,
+  sourceDot: 40,
+  glowBlur: 28,
+  pressScale: 0.96,
+  ambientHeight: 420,
 } as const;
 
 /** Milliseconds. */
@@ -206,6 +279,13 @@ export const duration = {
   paceSnap: 160,
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
+  ringSweep: 1100,
+  confetti: 1800,
+  float: 1200,
+  flicker: 1300,
+  shine: 1500,
+  pressIn: 90,
+  pop: 420,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */
@@ -219,5 +299,22 @@ export const haptic = {
   paceTick: 'selection',
 } as const;
 
-export const tokens = { palette, opacity, color, fontSize, lineHeight, fontWeight, spacing, gutter, radius, size, duration, haptic };
+export const tokens = {
+  palette,
+  opacity,
+  color,
+  gradient,
+  celebration,
+  fontFamily,
+  fontSize,
+  lineHeight,
+  fontWeight,
+  letterSpacing,
+  spacing,
+  gutter,
+  radius,
+  size,
+  duration,
+  haptic,
+};
 export default tokens;

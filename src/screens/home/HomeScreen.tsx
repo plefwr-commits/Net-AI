@@ -8,12 +8,12 @@
 
 import { Redirect, router } from 'expo-router';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { addDays, toAppDay, weekStart } from '@core/days.ts';
+import { addDays, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
 import { computeHomeState, type HomeState } from '@core/homeState.ts';
 import { emptyServerSnapshot, mergeLocal, toHabitSnapshot } from '@core/homeSnapshot.ts';
-import { mealsOnDay } from '@core/meals.ts';
+import { mealCalories, mealProtein, mealsOnDay } from '@core/meals.ts';
 import type { Moment } from '@core/moments.ts';
 import { safeFloorKcal } from '@core/nutrition.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
@@ -25,12 +25,14 @@ import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
 import { track } from '@/analytics/index.ts';
 import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
-import { Orb } from '@/components/Orb.tsx';
-import { ProteinRing } from '@/components/ProteinRing.tsx';
+import { PrimaryButton, SecondaryButton } from '@/components/Buttons.tsx';
+import { EnergyRings } from '@/components/EnergyRings.tsx';
+import { type Delta, FloatingDelta } from '@/components/FloatingDelta.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { StreakFlame } from '@/components/StreakFlame.tsx';
+import { FlameIcon } from '@/components/StreakFlame.tsx';
 import { calorieLine, copy, proteinLine } from '@/copy/en-US.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
@@ -43,20 +45,23 @@ import { momentStore } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { duration, spacing } from '@/theme/tokens.ts';
+import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { savePreferences } from '@/settings/preferences.ts';
 
 import { MealRow } from './MealRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { PaceCard } from './PaceCard.tsx';
+import { StatTile } from './StatTile.tsx';
 import { PortionSheet } from './PortionSheet.tsx';
 import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
 const reactedLogs = new Set<string>();
-/** Counts those reactions; each new count plays one orb ripple. */
+/** Counts those reactions; each new count pulses the rings. */
 const logReactions = createStore(0);
+/** The meal behind the latest reaction (its numbers float up off the rings). */
+const reactedMealStore = createStore<string | null>(null);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
 /** The Pace Dial card appears after this many days with a log. */
@@ -82,6 +87,7 @@ export function HomeScreen() {
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
+  const reactedMealId = useStore(reactedMealStore);
   const [loadedForOpen, setLoadedForOpen] = useState<number | null>(null);
 
   const merged = useMemo(
@@ -158,6 +164,7 @@ export function HomeScreen() {
   const reactToLog = useEffectEvent((mealId: string) => {
     if (reactedLogs.has(mealId)) return;
     reactedLogs.add(mealId);
+    reactedMealStore.set(mealId);
     logReactions.set((n) => n + 1);
     playHaptic('log');
   });
@@ -229,6 +236,19 @@ export function HomeScreen() {
     else setWhatFits({ kind: 'fallback' });
   }
 
+  // The meal this phone just reacted to, for the floating "+cal / +protein" chips.
+  const reacted = reactedMealId ? merged.meals.get(reactedMealId) : undefined;
+  const delta: Delta | null = reacted
+    ? {
+        key: `${reacted.id}-${ripple}`,
+        calories: copy.home.deltaCalories(mealCalories(reacted)),
+        protein: copy.home.deltaProtein(mealProtein(reacted)),
+      }
+    : null;
+  const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
+  const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
+  const streakLit = state.streak.current > 0;
+
   return (
     <View style={styles.root}>
       <Screen
@@ -257,76 +277,100 @@ export function HomeScreen() {
               busy={whatFits.kind === 'loading'}
               busyLabel={copy.whatFits.finding}
               onPress={onWhatFits}
+              leading={<Icon name="sparkles" tint={color.onPrimary} />}
             />
             <View style={styles.row}>
               <View style={styles.flex}>
-                <SecondaryButton testID="log-food" label={copy.home.logFood} onPress={() => router.push('/log')} />
+                <SecondaryButton testID="log-food" label={copy.home.logFood} leading={<Icon name="camera" tint={color.accent} />} onPress={() => router.push('/log')} />
               </View>
               <View style={styles.flex}>
-                <SecondaryButton testID="swap-it" label={copy.home.swapIt} onPress={() => router.push('/swap')} />
+                <SecondaryButton testID="swap-it" label={copy.home.swapIt} leading={<Icon name="swap-horizontal" tint={color.accent} />} onPress={() => router.push('/swap')} />
               </View>
             </View>
           </>
         }
       >
         <View style={styles.header}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
-            {copy.home.today}
-          </AppText>
-          <TextLink label={copy.home.settings} onPress={() => router.push('/settings')} testID="open-settings" />
+          <View style={styles.flex}>
+            <AppText variant="small" weight="semibold" tone="muted">
+              {dateLine}
+            </AppText>
+            <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+              {copy.home.today}
+            </AppText>
+          </View>
+          <Pressable
+            testID="open-settings"
+            accessibilityRole="button"
+            accessibilityLabel={copy.home.settings}
+            hitSlop={size.hitSlop}
+            onPress={() => router.push('/settings')}
+            style={styles.iconButton}
+          >
+            <Icon name="settings-outline" tint={color.text} />
+          </Pressable>
         </View>
 
-        <View style={styles.orb} accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
-          <Orb fill={state.orb.fill} rippleKey={ripple}>
-            <OrbLabel calorie={state.calorie} />
-          </Orb>
+        <View style={styles.hero}>
+          <View accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
+            <Pulse beat={ripple}>
+              <EnergyRings energy={state.orb.fill} protein={state.proteinRingFill}>
+                <OrbLabel calorie={state.calorie} />
+              </EnergyRings>
+            </Pulse>
+            <FloatingDelta delta={delta} />
+          </View>
           {state.calorie.kind === 'over' ? (
             <AppText tone="muted" align="center">
               {copy.calories.overAfter}
             </AppText>
           ) : null}
-        </View>
-
-        <View style={styles.stats}>
-          <View style={styles.protein} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
-            <ProteinRing fill={state.proteinRingFill}>
-              <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="title" weight="bold" align="center" />
-              <AppText variant="caption" tone="muted" align="center">
+          <View style={styles.legend}>
+            <View style={styles.legendItem}>
+              <View style={[styles.dot, { backgroundColor: color.energyEnd }]} />
+              <AppText variant="small" weight="semibold" tone="muted">
+                {copy.home.energyLegend}
+              </AppText>
+            </View>
+            <View style={styles.legendItem} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
+              <View style={[styles.dot, { backgroundColor: color.protein }]} />
+              <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
+              <AppText variant="small" weight="semibold" tone="muted">
                 {copy.protein.ringOf(state.targets.proteinG)}
               </AppText>
-            </ProteinRing>
-            <View style={styles.proteinText}>
-              <AppText variant="small" tone="muted">
-                {copy.home.proteinLabel}
-              </AppText>
-              <AppText variant="bodyLarge" weight="semibold">
-                {proteinLine(state.protein)}
-              </AppText>
             </View>
           </View>
-          <View style={styles.side}>
-            <StreakFlame
-              testID="streak"
-              count={state.streak.current}
-              lit={state.streak.current > 0}
-              label={copy.streak.days(state.streak.current)}
-              note={
-                state.streak.freezeUsedYesterday
-                  ? copy.streak.freezeUsed
-                  : state.streak.status === 'ended'
-                    ? copy.streak.restart
-                    : state.streak.status === 'none'
-                      ? copy.streak.firstLight
-                      : copy.streak.unit
-              }
-            />
-            <View style={styles.swaps} accessible accessibilityLabel={copy.swaps.counter(state.swapCount)} testID="swap-counter">
-              <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="bold" />
-              <AppText variant="small" tone="muted">
-                {copy.swaps.label(state.swapCount)}
-              </AppText>
-            </View>
-          </View>
+          <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
+            {proteinLine(state.protein)}
+          </AppText>
+        </View>
+
+        <View style={styles.row}>
+          <StatTile
+            testID="streak"
+            accent={streakLit ? color.protein : color.border}
+            label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
+            icon={<FlameIcon lit={streakLit} />}
+          >
+            <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
+              {String(state.streak.current)}
+            </AppText>
+            <AppText variant="caption" weight="semibold" tone="muted">
+              {state.streak.freezeUsedYesterday
+                ? copy.streak.freezeUsed
+                : state.streak.status === 'ended'
+                  ? copy.streak.restart
+                  : state.streak.status === 'none'
+                    ? copy.streak.firstLight
+                    : copy.streak.unit}
+            </AppText>
+          </StatTile>
+          <StatTile testID="swap-counter" accent={color.swapSoft} label={copy.swaps.counter(state.swapCount)} icon={<Icon name="swap-horizontal" tint={color.swap} big />}>
+            <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="extrabold" />
+            <AppText variant="caption" weight="semibold" tone="muted">
+              {copy.swaps.label(state.swapCount)}
+            </AppText>
+          </StatTile>
         </View>
 
         {showPaceCard ? (
@@ -339,9 +383,8 @@ export function HomeScreen() {
         ) : null}
         {nudge ? <NudgeCard nudge={nudge} /> : null}
 
-
         <View style={styles.meals}>
-          <AppText variant="small" weight="semibold" tone="muted">
+          <AppText variant="bodyLarge" weight="extrabold">
             {copy.home.mealsTitle}
           </AppText>
           {todayMeals.length === 0 ? (
@@ -370,44 +413,43 @@ export function HomeScreen() {
 }
 
 function OrbLabel({ calorie }: { calorie: CalorieState }) {
-  const big = (value: number) => <RollingNumber testID="orb-number" value={value} variant="display" weight="bold" align="center" />;
+  const big = (value: number) => <RollingNumber testID="orb-number" value={value} variant="display" weight="extrabold" align="center" />;
+  const label = (text: string) => (
+    <AppText variant="small" weight="semibold" tone="muted" align="center">
+      {text}
+    </AppText>
+  );
   switch (calorie.kind) {
     case 'under':
       return (
         <>
           {big(calorie.kcal)}
-          <AppText variant="small" tone="muted" align="center">
-            {copy.calories.underLabel}
-          </AppText>
+          {label(copy.calories.underLabel)}
         </>
       );
     case 'over':
       return (
         <>
           {big(calorie.kcal)}
-          <AppText variant="small" tone="muted" align="center">
-            {copy.calories.overLabel}
-          </AppText>
+          {label(copy.calories.overLabel)}
         </>
       );
     case 'to_target':
       return (
         <>
           {big(calorie.kcal)}
-          <AppText variant="small" tone="muted" align="center">
-            {copy.calories.toTargetLabel}
-          </AppText>
+          {label(copy.calories.toTargetLabel)}
         </>
       );
     case 'at_max':
       return (
-        <AppText variant="title" weight="bold" align="center">
+        <AppText variant="title" weight="extrabold" align="center">
           {copy.calories.atMax}
         </AppText>
       );
     case 'target_reached':
       return (
-        <AppText variant="title" weight="bold" align="center">
+        <AppText variant="title" weight="extrabold" align="center">
           {copy.calories.targetReached}
         </AppText>
       );
@@ -416,14 +458,22 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  orb: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm },
-  stats: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.lg },
-  protein: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flex: 1 },
-  proteinText: { flex: 1, gap: spacing.xxs },
-  side: { gap: spacing.md, alignItems: 'flex-start' },
-  swaps: { gap: spacing.xxs },
-  meals: { gap: spacing.sm },
-  row: { flexDirection: 'row', gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  iconButton: {
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.glass,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  hero: { alignItems: 'center', gap: spacing.md },
+  legend: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
+  legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  dot: { width: size.pageDot, height: size.pageDot, borderRadius: radius.pill },
+  meals: { gap: spacing.md },
+  row: { flexDirection: 'row', gap: spacing.md },
   flex: { flex: 1 },
 });

@@ -1,22 +1,29 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { color, fontSize, fontWeight, lineHeight } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, letterSpacing, lineHeight } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
-export type TextTone = 'default' | 'muted' | 'accent' | 'onPrimary';
+export type TextTone = 'default' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold';
 
 const toneColor: Record<TextTone, string> = {
   default: color.text,
   muted: color.textMuted,
   accent: color.accent,
   onPrimary: color.onPrimary,
+  protein: color.protein,
+  swap: color.swap,
+  energy: color.energy,
+  gold: color.gold,
 };
+
+/** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */
+const TIGHT = new Set<TextVariant>(['headline', 'display', 'hero']);
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
   tone?: TextTone;
-  weight?: keyof typeof fontWeight;
+  weight?: keyof typeof fontFamily;
   align?: 'left' | 'center' | 'right';
   children: ReactNode;
 }
@@ -27,7 +34,13 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
       {...rest}
       style={[
         styles.base,
-        { fontSize: fontSize[variant], lineHeight: lineHeight[variant], color: toneColor[tone], fontWeight: fontWeight[weight] },
+        {
+          fontSize: fontSize[variant],
+          lineHeight: lineHeight[variant],
+          color: toneColor[tone],
+          fontFamily: fontFamily[weight],
+          letterSpacing: TIGHT.has(variant) ? letterSpacing.tight : letterSpacing.normal,
+        },
         align ? { textAlign: align } : null,
         style,
       ]}
@@ -38,5 +51,5 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
 }
 
 const styles = StyleSheet.create({
-  base: { includeFontPadding: false },
+  base: { includeFontPadding: false, fontVariant: ['tabular-nums'] },
 });

@@ -1,0 +1,128 @@
+// Home's centerpiece: two rings that close as the day fills. Energy (calories)
+// on the outside in lime to mint, protein inside in orange to gold. A bright
+// tip rides the end of each ring. Over the max the energy ring is simply full,
+// in the same colors: there is no warning tone. With Reduce Motion the rings
+// jump to their final state.
+
+import { type ReactNode, useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { color, duration, gradient, opacity, size } from '@/theme/tokens.ts';
+
+const AnimatedCircle = Animated.createAnimatedComponent(Circle);
+const clamp01 = (n: number) => Math.min(Math.max(n, 0), 1);
+
+/** One ring's sweep: the arc length (JS) and the tip's turn (native), moving together. */
+function useSweep(fill: number, fromEmpty: boolean, delayMs: number) {
+  const reduceMotion = useReduceMotion();
+  const target = clamp01(fill);
+  const [progress] = useState(() => new Animated.Value(fromEmpty && !reduceMotion ? 0 : target));
+  const [spin] = useState(() => new Animated.Value(fromEmpty && !reduceMotion ? 0 : target));
+  useEffect(() => {
+    if (reduceMotion) {
+      progress.setValue(target);
+      spin.setValue(target);
+      return;
+    }
+    const config = { toValue: target, duration: duration.ringSweep, delay: delayMs, easing: Easing.out(Easing.cubic) };
+    const sweep = Animated.parallel([
+      Animated.timing(progress, { ...config, useNativeDriver: false }),
+      Animated.timing(spin, { ...config, useNativeDriver: true }),
+    ]);
+    sweep.start();
+    return () => sweep.stop();
+  }, [target, reduceMotion, delayMs, progress, spin]);
+  return { progress, spin };
+}
+
+function Arc({ progress, radius, stroke, center, gradientId, track }: { progress: Animated.Value; radius: number; stroke: number; center: number; gradientId: string; track: string }) {
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = progress.interpolate({ inputRange: [0, 1], outputRange: [circumference, 0] });
+  return (
+    <>
+      <Circle cx={center} cy={center} r={radius} stroke={track} strokeWidth={stroke} fill="none" />
+      <AnimatedCircle
+        cx={center}
+        cy={center}
+        r={radius}
+        stroke={`url(#${gradientId})`}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        fill="none"
+        strokeDasharray={`${circumference} ${circumference}`}
+        strokeDashoffset={dashOffset}
+        transform={`rotate(-90 ${center} ${center})`}
+      />
+    </>
+  );
+}
+
+/** The bright tip turns with the ring's end; rotating keeps it on the arc. */
+function Tip({ spin, radius, center, tint }: { spin: Animated.Value; radius: number; center: number; tint: string }) {
+  const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
+  const fade = spin.interpolate({ inputRange: [0, 0.02, 1], outputRange: [opacity.none, opacity.full, opacity.full] });
+  return (
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, transform: [{ rotate }] }]}>
+      <View style={[styles.tip, { top: center - radius - size.ringTip / 2, left: center - size.ringTip / 2, shadowColor: tint }]} />
+    </Animated.View>
+  );
+}
+
+export interface EnergyRingsProps {
+  /** Calories so far over the max (or target), 0..1 (more than 1 shows full). */
+  energy: number;
+  /** Protein so far over the target, 0..1. */
+  protein: number;
+  diameter?: number;
+  /** Fill from empty on first show (the Setup reveal). */
+  fromEmpty?: boolean;
+  delayMs?: number;
+  children?: ReactNode;
+  testID?: string;
+}
+
+export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty = false, delayMs = 0, children, testID }: EnergyRingsProps) {
+  const stroke = size.ringsStroke;
+  const center = diameter / 2;
+  const outer = (diameter - stroke) / 2;
+  const inner = outer - stroke - size.ringsGap;
+  const energySweep = useSweep(energy, fromEmpty, delayMs);
+  const proteinSweep = useSweep(protein, fromEmpty, delayMs + duration.stagger);
+  return (
+    <View style={{ width: diameter, height: diameter }} testID={testID} accessibilityRole="image">
+      <Svg width={diameter} height={diameter} style={StyleSheet.absoluteFill}>
+        <Defs>
+          <LinearGradient id="energyGrad" x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor={gradient.energy[0]} />
+            <Stop offset="1" stopColor={gradient.energy[1]} />
+          </LinearGradient>
+          <LinearGradient id="proteinGrad" x1="1" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={gradient.protein[0]} />
+            <Stop offset="1" stopColor={gradient.protein[1]} />
+          </LinearGradient>
+        </Defs>
+        <Arc progress={energySweep.progress} radius={outer} stroke={stroke} center={center} gradientId="energyGrad" track={color.orbTrack} />
+        <Arc progress={proteinSweep.progress} radius={inner} stroke={stroke} center={center} gradientId="proteinGrad" track={color.ringTrack} />
+      </Svg>
+      <Tip spin={energySweep.spin} radius={outer} center={center} tint={color.energyEnd} />
+      <Tip spin={proteinSweep.spin} radius={inner} center={center} tint={color.gold} />
+      <View style={styles.center}>{children}</View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  tip: {
+    position: 'absolute',
+    width: size.ringTip,
+    height: size.ringTip,
+    borderRadius: size.ringTip,
+    backgroundColor: color.text,
+    shadowOpacity: opacity.full,
+    shadowRadius: size.ringTip,
+    shadowOffset: { width: 0, height: 0 },
+  },
+});

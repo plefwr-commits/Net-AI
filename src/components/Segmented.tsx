@@ -3,9 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
+import { Icon, type IconName } from './Icon.tsx';
 
 export interface SegmentedProps<T extends string> {
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; icon?: IconName }[];
   value: T | null;
   onChange: (value: T) => void;
   testID?: string;
@@ -28,7 +29,8 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
               { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface },
             ]}
           >
-            <AppText variant="small" weight={selected ? 'semibold' : 'medium'} tone={selected ? 'default' : 'muted'} align="center">
+            {option.icon ? <Icon name={option.icon} tint={selected ? color.accent : color.textMuted} /> : null}
+            <AppText variant="small" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'} align="center">
               {option.label}
             </AppText>
           </Pressable>

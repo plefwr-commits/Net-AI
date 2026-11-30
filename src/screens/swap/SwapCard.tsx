@@ -2,15 +2,17 @@
 // simply there. Name, then the gain line, then calories and protein.
 
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import type { SwapOption } from '@core/aiSchemas.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const FACE_DOWN = '90deg';
 const FACE_UP = '0deg';
@@ -50,15 +52,33 @@ export function SwapCard({ option, index, onPress }: { option: SwapOption; index
         onPress={onPress}
         style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
-        <AppText variant="bodyLarge" weight="semibold">
-          {option.name}
-        </AppText>
-        <AppText variant="body" weight="semibold" tone="accent">
+        <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <View style={styles.top}>
+          <View style={styles.number}>
+            <AppText variant="small" weight="extrabold" tone="swap">
+              {String(index + 1)}
+            </AppText>
+          </View>
+          <AppText variant="bodyLarge" weight="extrabold" style={styles.name}>
+            {option.name}
+          </AppText>
+          <Icon name="chevron-forward" tint={color.swap} />
+        </View>
+        <AppText variant="body" weight="bold" tone="swap">
           {option.gain_line}
         </AppText>
-        <AppText variant="small" tone="muted">
-          {copy.swap.cardNumbers(option.calories, option.protein_g)}
-        </AppText>
+        <View style={styles.chips}>
+          <View style={[styles.chip, { backgroundColor: color.proteinSoft }]}>
+            <AppText variant="small" weight="extrabold" tone="protein">
+              {copy.swap.proteinChip(option.protein_g)}
+            </AppText>
+          </View>
+          <View style={[styles.chip, { backgroundColor: color.accentSoft }]}>
+            <AppText variant="small" weight="bold">
+              {copy.swap.caloriesChip(option.calories)}
+            </AppText>
+          </View>
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -66,11 +86,24 @@ export function SwapCard({ option, index, onPress }: { option: SwapOption; index
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: color.surface,
     borderRadius: radius.lg,
     borderWidth: size.borderWidth,
-    borderColor: color.border,
+    borderColor: color.swapSoft,
+    backgroundColor: color.surface,
     padding: spacing.lg,
-    gap: spacing.xs,
+    gap: spacing.sm,
+    overflow: 'hidden',
   },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  name: { flex: 1 },
+  number: {
+    width: size.iconLg,
+    height: size.iconLg,
+    borderRadius: radius.pill,
+    backgroundColor: color.swapSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chips: { flexDirection: 'row', gap: spacing.sm },
+  chip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
 });

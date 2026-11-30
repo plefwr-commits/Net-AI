@@ -1,0 +1,65 @@
+// After a log: "+420 cal" and "+48g protein" chips float up off the rings and
+// fade, so every log feels like it landed. Skipped with Reduce Motion.
+
+import { useEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
+
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { AppText } from './AppText.tsx';
+
+export interface Delta {
+  /** Changes every log, so each one plays. */
+  key: string;
+  calories: string;
+  protein: string;
+}
+
+export function FloatingDelta({ delta }: { delta: Delta | null }) {
+  const reduceMotion = useReduceMotion();
+  const [t] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    if (!delta || reduceMotion) return;
+    t.setValue(0);
+    const rise = Animated.timing(t, { toValue: 1, duration: duration.float, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    rise.start();
+    return () => rise.stop();
+  }, [delta, reduceMotion, t]);
+
+  if (!delta || reduceMotion) return null;
+  const translateY = t.interpolate({ inputRange: [0, 1], outputRange: [0, -size.floatRise] });
+  const scale = t.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0.6, 1.08, 1] });
+  const fade = t.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
+
+  return (
+    <View pointerEvents="none" style={styles.wrap}>
+      <Animated.View style={[styles.row, { opacity: fade, transform: [{ translateY }, { scale }] }]}>
+        <View style={[styles.chip, { borderColor: color.energyEnd }]}>
+          <AppText variant="small" weight="extrabold" tone="energy">
+            {delta.calories}
+          </AppText>
+        </View>
+        <View style={[styles.chip, { borderColor: color.protein }]}>
+          <AppText variant="small" weight="extrabold" tone="protein">
+            {delta.protein}
+          </AppText>
+        </View>
+      </Animated.View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  // Starts near the top of the rings and rises out past them, clear of the big number.
+  wrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-start', paddingTop: spacing.xl },
+  row: { flexDirection: 'row', gap: spacing.sm },
+  chip: {
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    backgroundColor: color.glass,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+});

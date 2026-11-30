@@ -11,7 +11,8 @@ import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
-import { Orb } from '@/components/Orb.tsx';
+import { Confetti } from '@/components/Confetti.tsx';
+import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -63,7 +64,8 @@ export function RevealStep() {
         {copy.setup.stepCount(3)}
       </AppText>
       <View style={styles.orb}>
-        <Orb fill={1} fillFromEmpty diameter={size.orbReveal} fillDelayMs={duration.revealDelay} fillDurationMs={duration.revealFill}>
+        <Confetti delayMs={duration.revealDelay + duration.ringSweep} />
+        <EnergyRings energy={1} protein={1} fromEmpty diameter={size.rings} delayMs={duration.revealDelay}>
           <AppText variant="small" tone="muted" align="center">
             {targets.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
           </AppText>
@@ -74,17 +76,17 @@ export function RevealStep() {
             delayMs={duration.revealDelay}
             durationMs={duration.revealFill}
             variant="display"
-            weight="bold"
+            weight="extrabold"
             align="center"
           />
           <AppText variant="small" tone="muted" align="center">
             {copy.setup.revealCaloriesUnit}
           </AppText>
-        </Orb>
+        </EnergyRings>
       </View>
       <FadeIn delayMs={afterFill}>
         <View style={styles.details}>
-          <AppText variant="title" weight="semibold" align="center" testID="reveal-protein">
+          <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="reveal-protein">
             {copy.setup.revealProtein(targets.proteinG)}
           </AppText>
           <AppText tone="muted" align="center">

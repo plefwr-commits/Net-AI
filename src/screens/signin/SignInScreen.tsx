@@ -57,7 +57,7 @@ export function SignInScreen() {
   if (flow.status === 'email_sent') {
     return (
       <Screen footer={<TextLink label={copy.signIn.back} onPress={leave} />}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.signIn.checkEmailTitle}
         </AppText>
         <AppText tone="muted" testID="check-email">
@@ -88,7 +88,7 @@ export function SignInScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle}
         </AppText>
         <AppText tone="muted">{signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle}</AppText>

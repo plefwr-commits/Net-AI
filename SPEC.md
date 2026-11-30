@@ -160,11 +160,24 @@ US English in all app copy (fiber, color).
 
 ## Design
 
-- Dark forest green background, cream text, mint accents.
-- ONE amber primary button per screen. Every other action is a secondary style
-  (mint outline or text link).
-- No grey anywhere. Disabled states and placeholder text use cream at 50%
-  opacity, defined as a token.
+**Changed (Nov 30, at the user's request for a bolder, more rewarding look).**
+
+- A deep ink-green night with things that glow. Energy (calories) is a lime to
+  mint gradient, protein is orange to gold (protein is the win), swaps are aqua.
+  Text is a warm near-white. Typeface: Plus Jakarta Sans.
+- Home's centerpiece is two rings that close as the day fills: energy outside,
+  protein inside. Over the max the energy ring is simply full, in the same
+  colors: there is never a warning tone.
+- Rewards go only to logging, protein, swaps and streaks: rings pulse and
+  "+cal / +protein" chips float up on every log, the streak flame flickers,
+  milestones unlock a shining badge with confetti, the protein win closes a
+  glowing ring with confetti. Nothing celebrates eating less, and reaching a
+  target weight stays calm (no confetti).
+- ONE primary button per screen (the energy-gradient pill). Every other action
+  is a secondary style (glass with a mint edge) or a text link.
+- No grey anywhere (every neutral is tinted green). Disabled states and
+  placeholder text use the text color at 50% opacity, defined as a token.
+- Every animation respects Reduce Motion and shows its final state instantly.
 - No purple, no emoji icons, no em dashes in copy.
 - Text 13px minimum.
 - All colors, opacities, sizes and spacing live in one tokens file
@@ -247,7 +260,7 @@ and the weekly recap when their rules say so. Today's meals are listed; swipe a
 meal to edit its portion or delete it. Deleting updates the orb, ring and streak
 optimistically and goes through the outbox like logging.
 
-"What fits next?" is the amber button. It returns ONE suggestion (a snack or
+"What fits next?" is the primary button. It returns ONE suggestion (a snack or
 meal) that fits what's open in the max and helps close the protein gap. For Gain
 users it helps reach the target. Lead with the protein ("+30g protein"),
 calories second. One tap logs it. If the user is already at or over their max,

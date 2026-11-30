@@ -8,9 +8,11 @@ import type { WhatFitsResult } from '@core/aiSchemas.ts';
 import { limitMessageKey, type AiLimitScope } from '@core/aiLimits.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { Card } from '@/components/Card.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, letterSpacing, spacing } from '@/theme/tokens.ts';
 
 export type WhatFitsState =
   | { kind: 'idle' }
@@ -29,7 +31,7 @@ export interface WhatFitsCardProps {
 export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardProps) {
   if (state.kind === 'idle') return null;
   return (
-    <View style={styles.card} testID="what-fits-card">
+    <Card testID="what-fits-card" accent={color.protein}>
       {state.kind === 'loading' ? (
         <AppText tone="muted" align="center">
           {copy.whatFits.finding}
@@ -37,10 +39,16 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
       ) : null}
       {state.kind === 'result' ? (
         <>
-          <AppText variant="title" weight="bold" tone="accent" testID="what-fits-protein">
+          <View style={styles.lead}>
+            <Icon name="sparkles" tint={color.gold} />
+            <AppText variant="small" weight="extrabold" tone="gold" style={styles.eyebrow}>
+              {copy.whatFits.button}
+            </AppText>
+          </View>
+          <AppText variant="headline" weight="extrabold" tone="protein" testID="what-fits-protein">
             {copy.protein.gainLead(Math.round(state.suggestion.protein_g))}
           </AppText>
-          <AppText variant="bodyLarge" weight="semibold">
+          <AppText variant="bodyLarge" weight="bold">
             {state.suggestion.name}
           </AppText>
           <AppText variant="small" tone="muted">
@@ -78,19 +86,13 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
           <TextLink label={copy.whatFits.close} onPress={onClose} />
         </>
       ) : null}
-    </View>
+    </Card>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: color.surface,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    padding: spacing.lg,
-    gap: spacing.xs,
-  },
+  lead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm },
   flex: { flex: 1 },
 });

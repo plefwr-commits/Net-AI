@@ -8,6 +8,7 @@ import type { Goal } from '@core/types.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { useSession } from '@/auth/session.ts';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import type { IconName } from '@/components/Icon.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -16,6 +17,7 @@ import { spacing } from '@/theme/tokens.ts';
 import { updateDraft, useSetupDraft } from './draftStore.ts';
 
 const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
+const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pause', gain: 'trending-up' };
 
 export function GoalStep() {
   const draft = useSetupDraft();
@@ -40,7 +42,7 @@ export function GoalStep() {
         <AppText variant="caption" tone="muted">
           {copy.setup.stepCount(1)}
         </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.setup.goalTitle}
         </AppText>
         <AppText tone="muted">{copy.setup.goalSubtitle}</AppText>
@@ -53,6 +55,7 @@ export function GoalStep() {
             title={copy.setup.goals[goal].label}
             detail={copy.setup.goals[goal].detail}
             selected={draft.goal === goal}
+            icon={GOAL_ICON[goal]}
             onPress={() => updateDraft({ goal })}
           />
         ))}

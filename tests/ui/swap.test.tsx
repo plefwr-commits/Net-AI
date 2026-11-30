@@ -81,7 +81,7 @@ describe('Swap It', () => {
     for (const i of [0, 1, 2]) expect(screen.getByTestId(`swap-card-${i}`)).toBeTruthy();
     expect(text()).toContain('Oreo protein shake');
     expect(text()).toContain('+30g protein, same cookies and cream');
-    expect(text()).toContain('420 cal, 48g protein');
+    expect(text()).toContain('48g protein | 420 cal'); // the protein chip leads
     expect(requestRecipe).not.toHaveBeenCalled();
   });
 

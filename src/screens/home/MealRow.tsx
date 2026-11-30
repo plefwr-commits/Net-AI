@@ -6,10 +6,12 @@ import { useState } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, View } from 'react-native';
 
 import { mealCalories, mealProtein, type MealRecord } from '@core/meals.ts';
+import type { MealSource } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
-import { copy } from '@/copy/en-US.ts';
+import { Icon, type IconName } from '@/components/Icon.tsx';
+import { copy, formatGrams } from '@/copy/en-US.ts';
 import type { MealSaveStatus } from '@/offline/outbox.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -82,15 +84,25 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProp
           if (event.nativeEvent.actionName === 'delete') onDelete();
         }}
       >
+        <View style={[styles.source, { backgroundColor: SOURCE[meal.source].soft }]}>
+          <Icon name={SOURCE[meal.source].icon} tint={SOURCE[meal.source].tint} />
+        </View>
         <View style={styles.text}>
-          <AppText variant="body" weight="semibold" numberOfLines={1}>
+          <AppText variant="body" weight="bold" numberOfLines={1}>
             {meal.foodName}
           </AppText>
           <AppText variant="small" tone="muted" numberOfLines={1}>
             {copy.home.servings(meal.servings, meal.portion)}
           </AppText>
-          <AppText variant="small" tone="muted">
-            {copy.home.mealNumbers(mealCalories(meal), mealProtein(meal))}
+        </View>
+        <View style={styles.numbers}>
+          <View style={styles.proteinChip}>
+            <AppText variant="small" weight="extrabold" tone="protein">
+              {formatGrams(mealProtein(meal))}
+            </AppText>
+          </View>
+          <AppText variant="caption" weight="semibold" tone="muted">
+            {copy.home.mealCalories(mealCalories(meal))}
           </AppText>
         </View>
         {status === 'still_saving' ? (
@@ -111,8 +123,18 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProp
   );
 }
 
+/** Where a meal came from: its icon and color. */
+const SOURCE: Record<MealSource, { icon: IconName; tint: string; soft: string }> = {
+  photo: { icon: 'camera', tint: color.energyEnd, soft: color.accentSoft },
+  search: { icon: 'search', tint: color.energyEnd, soft: color.accentSoft },
+  barcode: { icon: 'barcode-outline', tint: color.energyEnd, soft: color.accentSoft },
+  swap: { icon: 'swap-horizontal', tint: color.swap, soft: color.swapSoft },
+  what_fits: { icon: 'sparkles', tint: color.gold, soft: color.proteinSoft },
+  idea: { icon: 'bulb-outline', tint: color.gold, soft: color.proteinSoft },
+};
+
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
+  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised, borderWidth: size.borderWidth, borderColor: color.border },
   actions: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end' },
   action: { width: size.mealActionWidth, alignItems: 'center', justifyContent: 'center' },
   edit: { backgroundColor: color.surfaceRaised },
@@ -121,10 +143,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingHorizontal: spacing.lg,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.md,
     backgroundColor: color.surface,
   },
+  source: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xxs },
+  numbers: { alignItems: 'flex-end', gap: spacing.xxs },
+  proteinChip: { borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   failed: { alignItems: 'flex-end' },
 });

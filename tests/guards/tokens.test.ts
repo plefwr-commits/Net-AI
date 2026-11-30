@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { color, fontSize, opacity, palette, withOpacity } from '@/theme/tokens.ts';
+import { celebration, color, fontSize, gradient, opacity, palette, withOpacity } from '@/theme/tokens.ts';
 
 function parse(value: string): { r: number; g: number; b: number } {
   if (value.startsWith('#')) {
@@ -28,7 +28,7 @@ function hsl({ r, g, b }: { r: number; g: number; b: number }) {
   return { h: (h * 60 + 360) % 360, s, l };
 }
 
-const allColors = [...Object.values(palette), ...Object.values(color)];
+const allColors = [...Object.values(palette), ...Object.values(color), ...Object.values(gradient).flat(), ...celebration];
 
 describe('design tokens', () => {
   it('has no grey anywhere', () => {
@@ -45,24 +45,28 @@ describe('design tokens', () => {
     expect(names).not.toMatch(/red|error|danger|warn|grey|gray|purple/i);
   });
 
-  it('uses the forest, cream, mint and amber roles', () => {
-    expect(color.background).toBe(palette.forest900);
-    expect(color.text).toBe(palette.cream);
-    expect(color.accent).toBe(palette.mint);
-    expect(color.primary).toBe(palette.amber);
-    expect(hsl(parse(color.background)).l).toBeLessThan(0.2);
+  it('is a dark green-tinted night with light text', () => {
+    expect(color.background).toBe(palette.ink900);
+    expect(color.text).toBe(palette.snow);
+    expect(hsl(parse(color.background)).l).toBeLessThan(0.1);
     expect(hsl(parse(color.background)).h).toBeGreaterThan(120);
     expect(hsl(parse(color.background)).h).toBeLessThan(170);
+    expect(hsl(parse(color.text)).l).toBeGreaterThan(0.9);
   });
 
-  it('makes disabled and placeholder text cream at 50%', () => {
+  it('gives energy, protein and swaps their own gradients', () => {
+    expect(gradient.energy).toEqual([color.energy, color.energyEnd]);
+    expect(gradient.protein).toEqual([color.ringFill, color.ringFillEnd]);
+    expect(gradient.primary[0]).toBe(color.primary);
+  });
+
+  it('makes disabled and placeholder text the text color at 50%', () => {
     expect(opacity.muted).toBe(0.5);
-    expect(color.textMuted).toBe(withOpacity(palette.cream, 0.5));
-    expect(color.primaryDisabled).toBe(color.textMuted);
+    expect(color.textMuted).toBe(withOpacity(palette.snow, 0.5));
   });
 
-  it('keeps the orb mint at every level: there is no over-max color', () => {
-    expect(color.orbFill).toBe(palette.mint);
+  it('keeps energy one color at every level: there is no over-max color', () => {
+    expect(color.orbFill).toBe(color.energyEnd);
     expect(Object.keys(color).filter((k) => /over|alert/i.test(k))).toEqual([]);
   });
 

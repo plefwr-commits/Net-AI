@@ -85,6 +85,7 @@ export function SwapScreen() {
     const option = state.options[recipe.option];
     return (
       <Screen
+        glow="swap"
         footer={
           <>
             <PrimaryButton
@@ -137,6 +138,7 @@ export function SwapScreen() {
 
   return (
     <Screen
+      glow="swap"
       footer={
         <>
           {cardsForTyped ? (
@@ -155,7 +157,7 @@ export function SwapScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
+      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.swap.title}
       </AppText>
       <AppText tone="muted">{copy.swap.prompt}</AppText>

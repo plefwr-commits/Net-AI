@@ -67,7 +67,7 @@ export function AboutYouStep() {
         <AppText variant="caption" tone="muted">
           {copy.setup.stepCount(2)}
         </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.setup.aboutTitle}
         </AppText>
         <AppText tone="muted">{copy.setup.aboutSubtitle}</AppText>

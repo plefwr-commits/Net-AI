@@ -4,20 +4,25 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { color, gutter, size, spacing } from '@/theme/tokens.ts';
 
+import { Ambient, type AmbientTone } from './Ambient.tsx';
+
 export interface ScreenProps {
   children: ReactNode;
-  /** Pinned under the scrolling content (where the one amber button lives). */
+  /** Pinned under the scrolling content (where the one primary button lives). */
   footer?: ReactNode;
   scroll?: boolean;
   center?: boolean;
+  /** The color of the glow behind the top of the screen. */
+  glow?: AmbientTone;
 }
 
-export function Screen({ children, footer, scroll = true, center = false }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, glow = 'energy' }: ScreenProps) {
   const body = (
     <View style={[styles.content, center ? styles.center : null]}>{children}</View>
   );
   return (
     <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+      <Ambient tone={glow} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (
           <ScrollView
@@ -47,9 +52,9 @@ const styles = StyleSheet.create({
     maxWidth: size.contentMaxWidth,
     alignSelf: 'center',
     paddingHorizontal: gutter,
-    paddingTop: spacing.xl,
+    paddingTop: spacing.lg,
     paddingBottom: spacing.xl,
-    gap: spacing.lg,
+    gap: spacing.xl,
   },
   center: { justifyContent: 'center' },
   footer: {

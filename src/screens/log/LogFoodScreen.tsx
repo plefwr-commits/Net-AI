@@ -10,6 +10,7 @@ import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import type { IconName } from '@/components/Icon.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
@@ -23,6 +24,7 @@ import { SearchPanel } from './SearchPanel.tsx';
 
 export type LogMode = 'photo' | 'search' | 'barcode';
 const MODES: LogMode[] = ['photo', 'search', 'barcode'];
+const MODE_ICON: Record<(typeof MODES)[number], IconName> = { photo: 'camera', search: 'search', barcode: 'barcode-outline' };
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -84,13 +86,13 @@ export function LogFoodScreen() {
   return (
     <Screen footer={<TextLink label={copy.log.back} onPress={goHome} />}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
           {copy.log.title}
         </AppText>
       </View>
       <Segmented
         testID="log-mode"
-        options={MODES.map((m) => ({ value: m, label: copy.log.modes[m] }))}
+        options={MODES.map((m) => ({ value: m, label: copy.log.modes[m], icon: MODE_ICON[m] }))}
         value={mode}
         onChange={setMode}
       />

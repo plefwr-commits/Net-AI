@@ -79,6 +79,8 @@ export const copy = {
     streak_30: { title: '30-day streak', body: 'A month of showing up for yourself.' },
   } satisfies Record<MilestoneKey, { title: string; body: string }>,
   months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const,
+  /** Monday first, matching isoWeekday 1..7. */
+  weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const,
   monthsLong: [
     'January', 'February', 'March', 'April', 'May', 'June',
     'July', 'August', 'September', 'October', 'November', 'December',
@@ -92,7 +94,7 @@ export const copy = {
   },
   moments: {
     tapToClose: 'Tap to close',
-    milestoneEyebrow: 'Milestone',
+    milestoneEyebrow: 'Milestone unlocked',
     recapRange: (from: string, to: string) => `${from} to ${to}`,
   },
   reminders: [
@@ -209,6 +211,11 @@ export const copy = {
     servings: (servings: number, portion: string) => (servings === 1 ? portion : `${formatServings(servings)} x ${portion}`),
     mealNumbers: (kcal: number, protein: number) => `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein`,
     loading: 'Loading',
+    energyLegend: 'Energy',
+    mealCalories: (kcal: number) => `${formatNumber(kcal)} cal`,
+    deltaCalories: (kcal: number) => `+${formatNumber(kcal)} cal`,
+    deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
+    dateLine: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
   },
   swap: {
     title: 'Swap It',
@@ -228,6 +235,8 @@ export const copy = {
     logIt: 'Log it',
     back: 'Back',
     cardNumbers: (kcal: number, protein: number) => `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein`,
+    proteinChip: (protein: number) => `${formatGrams(protein)} protein`,
+    caloriesChip: (kcal: number) => `${formatNumber(kcal)} cal`,
   },
   settings: {
     title: 'Settings',
@@ -236,6 +245,9 @@ export const copy = {
     maxLine: (kcal: number) => `Max: ${formatNumber(kcal)} cal a day`,
     targetLine: (kcal: number) => `Target: ${formatNumber(kcal)} cal a day`,
     proteinLine: (grams: number) => `Protein: ${formatGrams(grams)} a day`,
+    maxCaption: 'cal max a day',
+    targetCaption: 'cal target a day',
+    proteinCaption: 'protein a day',
     editPlan: 'Edit plan',
     preferencesSection: 'Preferences',
     reminderLabel: 'Meal reminder',
