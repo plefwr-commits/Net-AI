@@ -9,6 +9,7 @@ import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { forgetOutbox, getOutbox } from '@/offline/index.ts';
 import { clearCachedProfile } from '@/profile/profile.ts';
+import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
 import { resetDraft } from '@/screens/setup/draftStore.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -19,6 +20,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   lastLogStore.set(null);
   momentTriggerStore.set(null);
   resetDraft();
+  resetSlotPrefs();
   // Back to the start: Setup, or sign in again.
   bootStore.set({ ready: true, hasProfile: false });
 }

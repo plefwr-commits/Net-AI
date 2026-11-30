@@ -1,6 +1,7 @@
 // Wires reminders into the app: expo-notifications, the stores they read, and
 // the moments that resync them (start, each app open, each Home load, each log,
-// the Settings switch). Tapping a reminder opens Log food.
+// the Settings switches). Meal slots come from Home's meals plus the ones still
+// waiting to send, so no new request. Tapping a reminder opens Log food.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -9,10 +10,11 @@ import { router } from 'expo-router';
 import { Linking, Platform } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
-import { emptyServerSnapshot, mergeLocal } from '@core/homeSnapshot.ts';
-import { mealsOnDay } from '@core/meals.ts';
+import { mergeLocal } from '@core/homeSnapshot.ts';
+import { detectSlots } from '@core/mealSlots.ts';
 
 import { track } from '@/analytics/index.ts';
+import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -24,13 +26,13 @@ import { profileStore } from '@/profile/profile.ts';
 
 import {
   askAfterFirstMeal,
-  cancelTodaysReminder,
   type NotificationPermission,
   type Notifier,
   reminderDateFromId,
   type ReminderDeps,
   syncReminders,
 } from './reminders.ts';
+import { loadSlotPrefs, rememberedSlots, rememberSlots, slotsOffStore } from './slotPrefs.ts';
 
 const CHANNEL_ID = 'reminders';
 const ASKED_KEY = 'net-ai/reminders/asked/v1';
@@ -76,20 +78,34 @@ export const expoNotifier: Notifier = {
   },
 };
 
-function loggedToday(): boolean {
-  const timeZone = deviceTimeZone();
-  const server = homeDataStore.get().server ?? emptyServerSnapshot(new Date(0).toISOString());
-  const merged = mergeLocal(server, getOutbox()?.ops() ?? [], timeZone);
-  return mealsOnDay(merged.meals.values(), toAppDay(Date.now(), timeZone).date, timeZone).length > 0;
+/** Home's meals with the ones still waiting to send; null before any snapshot (cached or fresh) is loaded. */
+function knownMeals(timeZone: string) {
+  const server = homeDataStore.get().server;
+  if (!server) return null;
+  return [...mergeLocal(server, getOutbox()?.ops() ?? [], timeZone).meals.values()];
 }
 
 function deps(): ReminderDeps {
+  const userId = currentUserId();
+  const timeZone = deviceTimeZone();
   return {
     notifier: expoNotifier,
     now: () => Date.now(),
-    timeZone: deviceTimeZone,
+    timeZone: () => timeZone,
     enabled: () => profileStore.get()?.reminderEnabled === true,
-    loggedToday,
+    todayLogMinutes: () => {
+      const today = toAppDay(Date.now(), timeZone).date;
+      return (knownMeals(timeZone) ?? [])
+        .map((m) => toAppDay(m.loggedAt, timeZone))
+        .filter((at) => at.date === today)
+        .map((at) => at.minutes);
+    },
+    detectedSlots: () => {
+      const meals = knownMeals(timeZone);
+      return meals ? detectSlots(meals, toAppDay(Date.now(), timeZone).date, timeZone) : null;
+    },
+    slotMemory: { get: () => rememberedSlots(userId), set: (slots) => rememberSlots(userId, slots) },
+    slotEnabled: (key) => !slotsOffStore.get().includes(key),
     messages: copy.reminders,
     track: (event, props) => track(event, props),
   };
@@ -98,7 +114,12 @@ function deps(): ReminderDeps {
 let queue: Promise<unknown> = Promise.resolve();
 /** Syncs one at a time, in order. */
 export function resyncReminders(): Promise<unknown> {
-  queue = queue.then(() => syncReminders(deps())).catch(() => 0);
+  queue = queue
+    .then(async () => {
+      await loadSlotPrefs(currentUserId());
+      return syncReminders(deps());
+    })
+    .catch(() => null);
   return queue;
 }
 
@@ -162,7 +183,8 @@ export function startReminders(): void {
     void resyncReminders();
   });
   onMealLogged(() => {
-    void cancelTodaysReminder(deps()).catch(() => {});
+    // The log covers today's reminder for its slot (or the 12:30pm one).
+    void resyncReminders();
     setTimeout(() => {
       void askAfterFirstMeal(deps(), asked)
         .then((granted) => (granted ? resyncReminders() : null))

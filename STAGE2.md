@@ -212,7 +212,13 @@ Workout burn, Meal ideas deck, activity level picker, Near Me.
   by number of logs, then earliest. Spacing is measured between window starts.
 - Slot names by window start: Breakfast before 10:30am, Lunch 10:30am to 2:59pm,
   Dinner 5pm to 9:59pm, otherwise Snack. Per-slot toggles are stored on the device,
-  keyed by slot name.
+  keyed by slot name (a second slot with the same name, such as two snacks, is
+  "snack-2"). All slot toggles off means no reminders, not the 12:30pm default.
+- Slots are found from the last 7 full app days (not today), from Home's meals
+  plus meals still waiting to send. The last slots found are kept on the device,
+  so a cold start before Home's data loads keeps the same reminder times.
+  reminder_slot_detected (count, slot names, window starts) fires when a new,
+  non-empty set of slots is found.
 - "Most of your protein comes from {food}" means the biggest single source, over
   the last 30 days, matched by food name ignoring case.
 - No valid target range (Lose with BMI already under 18.5, Gain over 30): no dial,

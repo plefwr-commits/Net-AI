@@ -6,11 +6,12 @@ import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { slotKeys } from '@core/mealSlots.ts';
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
 import type { Goal, UnitPreference } from '@core/types.ts';
 
-import { useSession } from '@/auth/session.ts';
+import { currentUserId, useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -20,11 +21,12 @@ import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
-import { copy, formatGrams, formatNumber } from '@/copy/en-US.ts';
+import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
+import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { formatTarget } from '@/settings/plan.ts';
 import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
@@ -47,6 +49,8 @@ export function SettingsScreen() {
   const [signingOut, setSigningOut] = useState(false);
   const [remindersBlocked, setRemindersBlocked] = useState(false);
   const remindersOn = profile?.reminderEnabled === true;
+  const slots = useReminderSlots();
+  const slotsOff = useSlotsOff();
 
   // Reminders are on here but the phone blocks them: say so.
   useEffect(() => {
@@ -81,6 +85,11 @@ export function SettingsScreen() {
       setRemindersBlocked(false);
       void resyncReminders();
     }
+  }
+
+  async function setSlot(key: string, on: boolean) {
+    await setSlotReminder(currentUserId(), key, on);
+    void resyncReminders();
   }
 
   async function onDelete() {
@@ -201,6 +210,22 @@ export function SettingsScreen() {
           value={profile.reminderEnabled}
           onChange={(on) => void setReminders(on)}
         />
+        {remindersOn && slots.length > 0 ? (
+          <View style={styles.slots} testID="reminder-slots">
+            <AppText variant="caption" tone="muted">
+              {copy.settings.slotsCaption}
+            </AppText>
+            {slotKeys(slots).map((key, i) => (
+              <Toggle
+                key={key}
+                testID={`slot-toggle-${key}`}
+                label={copy.settings.slotToggle(copy.settings.slotNames[slots[i].name], formatClock(slots[i].start))}
+                value={!slotsOff.includes(key)}
+                onChange={(on) => void setSlot(key, on)}
+              />
+            ))}
+          </View>
+        ) : null}
         {remindersOn && remindersBlocked ? (
           <View style={styles.group}>
             <AppText variant="small" tone="muted" testID="reminders-blocked">
@@ -237,6 +262,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing.md },
   group: { gap: spacing.sm, alignItems: 'flex-start' },
   units: { gap: spacing.sm },
+  slots: { gap: spacing.xs, paddingLeft: spacing.md, borderLeftWidth: size.borderWidth, borderLeftColor: color.accentSoft, borderRadius: radius.sm },
   planTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   goalIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
   planStats: { flexDirection: 'row', gap: spacing.lg, paddingVertical: spacing.sm },

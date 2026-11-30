@@ -2,13 +2,15 @@
 //
 // Every sync makes the scheduled reminders match the plan for the next 7 days:
 // it schedules what's missing and cancels what's no longer wanted, so nothing
-// changes (and nothing is tracked) when the plan hasn't. Until Stage 2's meal
-// slots exist there is one reminder a day at 12:30pm, skipped once a meal is
-// logged that day. If the app isn't opened for 7 days, reminders run out.
+// changes (and nothing is tracked) when the plan hasn't. Reminders come at the
+// start of the user's meal slots (up to 2 a day), each skipped once a meal is
+// logged near it; until slots are found, one a day at 12:30pm. If the app isn't
+// opened for 7 days, reminders run out.
 
 import { localTimeToInstant, toAppDay } from '@core/days.ts';
-import { DEFAULT_REMINDER_MINUTES, planReminders, REMINDER_ID_PREFIX, reminderIdFor } from '@core/reminders.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
+import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
+import { planReminders, REMINDER_ID_PREFIX } from '@core/reminders.ts';
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
@@ -29,24 +31,61 @@ export interface ReminderDeps {
   timeZone(): string;
   /** The Settings switch. */
   enabled(): boolean;
-  /** A meal is logged on today's app day. */
-  loggedToday(): boolean;
+  /** App-day minutes of the meals logged today. */
+  todayLogMinutes(): number[];
+  /** The meal slots found in the user's logs; null while their logs aren't loaded. */
+  detectedSlots(): MealSlot[] | null;
+  /** The slots found last time, kept on the device (null: never looked). */
+  slotMemory: { get(): Promise<MealSlot[] | null>; set(slots: MealSlot[]): Promise<void> };
+  /** A slot's own Settings switch, by its key (see slotKeys). */
+  slotEnabled(key: string): boolean;
   messages: readonly string[];
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
-/** Makes the scheduled reminders match the plan. Returns how many are scheduled. */
-export async function syncReminders(deps: ReminderDeps): Promise<number> {
+export interface SyncResult {
+  /** Reminders in the plan for the next 7 days. */
+  scheduled: number;
+  /** The meal slots they follow ([]: the 12:30pm default). */
+  slots: MealSlot[];
+}
+
+/**
+ * The slots to follow: the ones found in the logs, or the remembered ones while
+ * the logs aren't loaded (so a cold start doesn't flip back to 12:30pm). A
+ * change is remembered, and a newly found set is tracked once.
+ */
+async function currentSlots(deps: ReminderDeps): Promise<MealSlot[]> {
+  const remembered = await deps.slotMemory.get();
+  const detected = deps.detectedSlots();
+  if (detected === null) return remembered ?? [];
+  if (!remembered || !sameSlots(remembered, detected)) {
+    await deps.slotMemory.set(detected);
+    if (detected.length > 0) {
+      deps.track('reminder_slot_detected', {
+        count: detected.length,
+        slots: detected.map((s) => s.name).join(','),
+        starts: detected.map((s) => s.start).join(','),
+      });
+    }
+  }
+  return detected;
+}
+
+/** Makes the scheduled reminders match the plan. */
+export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
+  const slots = await currentSlots(deps);
   const ours = (await deps.notifier.scheduled()).filter((id) => id.startsWith(REMINDER_ID_PREFIX));
   const allowed = deps.enabled() && (await deps.notifier.permission()) === 'granted';
   const now = toAppDay(deps.now(), deps.timeZone());
+  const keys = slotKeys(slots);
   const plan = allowed
     ? planReminders({
         enabled: true,
         today: now.date,
         nowMinutes: now.minutes,
-        reminderMinutes: DEFAULT_REMINDER_MINUTES,
-        loggedToday: deps.loggedToday(),
+        slotStarts: slots.length === 0 ? null : slots.filter((_, i) => deps.slotEnabled(keys[i])).map((s) => s.start),
+        todayLogMinutes: deps.todayLogMinutes(),
       })
     : [];
   const wanted = new Set(plan.map((r) => r.id));
@@ -62,12 +101,7 @@ export async function syncReminders(deps: ReminderDeps): Promise<number> {
     added += 1;
   }
   if (added > 0) deps.track('reminder_scheduled', { count: added });
-  return plan.length;
-}
-
-/** A meal was logged: today's reminder isn't needed. */
-export async function cancelTodaysReminder(deps: Pick<ReminderDeps, 'notifier' | 'now' | 'timeZone'>): Promise<void> {
-  await deps.notifier.cancel(reminderIdFor(toAppDay(deps.now(), deps.timeZone()).date));
+  return { scheduled: plan.length, slots };
 }
 
 /**
@@ -84,7 +118,7 @@ export async function askAfterFirstMeal(
   return deps.notifier.request();
 }
 
-/** The reminder a tapped notification was, if it was one of ours. */
+/** The app day of a tapped reminder, if it was one of ours ("...2026-12-02" or "...2026-12-02-750"). */
 export function reminderDateFromId(id: string): string | null {
-  return id.startsWith(REMINDER_ID_PREFIX) ? id.slice(REMINDER_ID_PREFIX.length) : null;
+  return id.startsWith(REMINDER_ID_PREFIX) ? id.slice(REMINDER_ID_PREFIX.length, REMINDER_ID_PREFIX.length + 10) : null;
 }

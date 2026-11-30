@@ -1,9 +1,10 @@
+import { localTimeToInstant } from '@core/days.ts';
+import type { MealSlot } from '@core/mealSlots.ts';
 import { reminderIdFor } from '@core/reminders.ts';
 
 import { copy } from '@/copy/en-US.ts';
 import {
   askAfterFirstMeal,
-  cancelTodaysReminder,
   type NotificationPermission,
   type Notifier,
   reminderDateFromId,
@@ -39,6 +40,11 @@ class FakeNotifier implements Notifier {
   }
 }
 
+function memory(initial: MealSlot[] | null = null) {
+  let value = initial;
+  return { get: async () => value, set: async (slots: MealSlot[]) => void (value = slots), peek: () => value };
+}
+
 function setup(nowIso: string, over: Partial<ReminderDeps> = {}) {
   const notifier = new FakeNotifier();
   const events: [string, unknown][] = [];
@@ -48,7 +54,10 @@ function setup(nowIso: string, over: Partial<ReminderDeps> = {}) {
     now: () => now,
     timeZone: () => TZ,
     enabled: () => true,
-    loggedToday: () => false,
+    todayLogMinutes: () => [],
+    detectedSlots: () => [],
+    slotMemory: memory(),
+    slotEnabled: () => true,
     messages: copy.reminders,
     track: (event, props) => events.push([event, props]),
     ...over,
@@ -56,13 +65,17 @@ function setup(nowIso: string, over: Partial<ReminderDeps> = {}) {
   return { deps, notifier, events, setNow: (iso: string) => (now = Date.parse(iso)) };
 }
 
+const BREAKFAST: MealSlot = { start: 8 * 60, name: 'breakfast', days: 6, logs: 7 };
+const DINNER: MealSlot = { start: 18 * 60, name: 'dinner', days: 5, logs: 5 };
+const reminderEvents = (events: [string, unknown][]) => events.filter(([e]) => e === 'reminder_slot_detected');
+
 describe('reminders', () => {
   it('schedules the next 7 days at 12:30pm local, rotating the three lines, never about calories', async () => {
     const { deps, notifier, events } = setup('2026-11-30T15:00:00Z'); // 9am in Chicago
-    expect(await syncReminders(deps)).toBe(7);
+    expect(await syncReminders(deps)).toEqual({ scheduled: 7, slots: [] });
     const items = [...notifier.items.entries()].sort(([a], [b]) => a.localeCompare(b));
     expect(items.map(([id]) => id)).toEqual(
-      ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map(reminderIdFor),
+      ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map((d) => reminderIdFor(d)),
     );
     expect(items[0][1].at.toISOString()).toBe('2026-11-30T18:30:00.000Z');
     expect(new Set(items.map(([, v]) => v.body))).toEqual(new Set(copy.reminders));
@@ -78,7 +91,7 @@ describe('reminders', () => {
   });
 
   it("drops today's reminder once a meal is logged today, or once 12:30pm has passed", async () => {
-    const logged = setup('2026-11-30T15:00:00Z', { loggedToday: () => true });
+    const logged = setup('2026-11-30T15:00:00Z', { todayLogMinutes: () => [8 * 60] });
     await syncReminders(logged.deps);
     expect(logged.notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
     expect(logged.notifier.items.size).toBe(6);
@@ -107,7 +120,7 @@ describe('reminders', () => {
 
     await syncReminders(deps);
     notifier.status = 'denied';
-    expect(await syncReminders(deps)).toBe(0);
+    expect((await syncReminders(deps)).scheduled).toBe(0);
     expect([...notifier.items.keys()]).toEqual(['someone-else']);
   });
 
@@ -118,16 +131,77 @@ describe('reminders', () => {
     expect(notifier.items.get(reminderIdFor('2027-03-14'))?.at.toISOString()).toBe('2027-03-14T17:30:00.000Z');
   });
 
-  it("logging cancels the reminder for the app day (before 2am, that's still yesterday)", async () => {
-    const { deps, notifier } = setup('2026-11-30T15:00:00Z');
-    await syncReminders(deps);
-    await cancelTodaysReminder(deps);
-    expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
-
-    const night = setup('2026-12-01T07:00:00Z'); // 1am on Dec 1 in Chicago: the Nov 30 app day
+  it("a log before 2am counts for the app day before (that's still yesterday)", async () => {
+    const night = setup('2026-12-01T07:00:00Z', { todayLogMinutes: () => [24 * 60 + 30] }); // 1am Dec 1 in Chicago
     await syncReminders(night.deps);
-    await cancelTodaysReminder(night.deps);
+    expect(night.notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
     expect(night.notifier.items.has(reminderIdFor('2026-12-01'))).toBe(true);
+  });
+});
+
+describe('meal-slot reminders', () => {
+  it('moves from 12:30pm to the slots once they are found: up to 2 a day, at the start of each window', async () => {
+    let slots: MealSlot[] = [];
+    const { deps, notifier } = setup('2026-11-30T12:00:00Z', { detectedSlots: () => slots }); // 6am
+    await syncReminders(deps);
+    expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(true);
+
+    slots = [BREAKFAST, DINNER];
+    expect(await syncReminders(deps)).toEqual({ scheduled: 14, slots });
+    expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
+    expect(notifier.items.get(reminderIdFor('2026-11-30', 480))?.at.toISOString()).toBe(
+      localTimeToInstant('2026-11-30', 480, TZ).toISOString(),
+    );
+    expect(notifier.items.get(reminderIdFor('2026-11-30', 1080))?.at.toISOString()).toBe('2026-12-01T00:00:00.000Z'); // 6pm
+    const perDay = new Map<string, number>();
+    for (const id of notifier.items.keys()) {
+      const date = reminderDateFromId(id) ?? '';
+      perDay.set(date, (perDay.get(date) ?? 0) + 1);
+    }
+    expect(Math.max(...perDay.values())).toBe(2);
+  });
+
+  it('tracks a newly found set of slots once, and remembers it', async () => {
+    const slotMemory = memory();
+    const { deps, events } = setup('2026-11-30T12:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER], slotMemory });
+    await syncReminders(deps);
+    await syncReminders(deps);
+    expect(reminderEvents(events)).toEqual([['reminder_slot_detected', { count: 2, slots: 'breakfast,dinner', starts: '480,1080' }]]);
+    expect(slotMemory.peek()).toEqual([BREAKFAST, DINNER]);
+  });
+
+  it("keeps the remembered slots while the logs aren't loaded, so a cold start doesn't flip back to 12:30pm", async () => {
+    const { deps, notifier, events } = setup('2026-11-30T12:00:00Z', { detectedSlots: () => null, slotMemory: memory([DINNER]) });
+    expect((await syncReminders(deps)).slots).toEqual([DINNER]);
+    expect(notifier.items.has(reminderIdFor('2026-11-30', 1080))).toBe(true);
+    expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
+    expect(reminderEvents(events)).toEqual([]);
+  });
+
+  it("a meal logged near a slot cancels that slot's reminder today", async () => {
+    let logs: number[] = [];
+    const { deps, notifier } = setup('2026-11-30T14:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER], todayLogMinutes: () => logs }); // 8am
+    await syncReminders(deps);
+    expect(notifier.items.has(reminderIdFor('2026-11-30', 1080))).toBe(true);
+    logs = [16 * 60 + 30]; // 4:30pm: inside the 2 hours before dinner's window
+    await syncReminders(deps);
+    expect(notifier.items.has(reminderIdFor('2026-11-30', 1080))).toBe(false);
+    expect(notifier.items.has(reminderIdFor('2026-12-01', 1080))).toBe(true);
+  });
+
+  it('honors each slot switch, and all slots off means no reminders (not the 12:30pm default)', async () => {
+    let off: string[] = ['breakfast'];
+    const { deps, notifier } = setup('2026-11-30T12:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER], slotEnabled: (key) => !off.includes(key) });
+    await syncReminders(deps);
+    expect([...notifier.items.keys()].every((id) => id.endsWith('-1080'))).toBe(true);
+    expect(notifier.items.size).toBe(7);
+    off = ['breakfast', 'dinner'];
+    await syncReminders(deps);
+    expect(notifier.items.size).toBe(0);
+  });
+
+  it('opens Log food from a tapped slot reminder too', () => {
+    expect(reminderDateFromId(reminderIdFor('2026-11-30', 1080))).toBe('2026-11-30');
   });
 });
 

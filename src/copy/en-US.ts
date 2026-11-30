@@ -7,6 +7,7 @@
 
 import type { CoachPick } from '@core/coach.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
+import type { SlotName } from '@core/mealSlots.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -252,7 +253,10 @@ export const copy = {
     editPlan: 'Edit plan',
     preferencesSection: 'Preferences',
     reminderLabel: 'Meal reminder',
-    reminderDetail: "A nudge to log at lunchtime, on days you haven't logged yet.",
+    reminderDetail: "A nudge to log around the times you usually eat, unless you already have.",
+    slotNames: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<SlotName, string>,
+    slotToggle: (name: string, time: string) => `${name}, around ${time}`,
+    slotsCaption: 'Your meal times',
     remindersBlocked: "Notifications are off for Net AI. Turn them on in your phone's settings to get reminders.",
     openPhoneSettings: 'Open phone settings',
     accountSection: 'Account',

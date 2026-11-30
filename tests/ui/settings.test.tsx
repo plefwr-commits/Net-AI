@@ -11,6 +11,7 @@ import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
+import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
@@ -51,6 +52,7 @@ beforeEach(async () => {
   bootStore.set({ ready: true, hasProfile: true });
   save.mockImplementation(async (_id: string, p: Profile) => ({ ...p }));
   await cacheProfile(profile); // Lose: max 1,590, protein 112g
+  resetSlotPrefs();
 });
 
 describe('Settings', () => {
@@ -99,6 +101,30 @@ describe('Settings', () => {
     await flush();
     expect(turnOnReminders).toHaveBeenCalledTimes(1);
     expect(screen.queryByTestId('reminders-blocked')).toBeNull();
+  });
+
+  it('lists each meal slot with its own switch, kept on the phone by slot name', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.queryByTestId('reminder-slots')).toBeNull(); // no slots yet: the 12:30pm default
+    await act(async () => {
+      reminderSlotsStore.set([
+        { start: 7 * 60 + 30, name: 'breakfast', days: 6, logs: 6 },
+        { start: 12 * 60 + 30, name: 'lunch', days: 5, logs: 5 },
+      ]);
+    });
+    expect(text()).toContain('Breakfast, around 7:30am');
+    expect(text()).toContain('Lunch, around 12:30pm');
+    await fireEvent.press(screen.getByTestId('slot-toggle-lunch'));
+    await flush();
+    expect(slotsOffStore.get()).toEqual(['lunch']);
+    expect(screen.getByTestId('slot-toggle-lunch').props.accessibilityState).toEqual({ checked: false });
+    expect(resyncReminders).toHaveBeenCalled();
+    expect(save).not.toHaveBeenCalled(); // device only: no new column or request
+
+    // With the main switch off, the slot switches are hidden.
+    await fireEvent.press(screen.getByTestId('reminder-toggle'));
+    await flush();
+    expect(screen.queryByTestId('reminder-slots')).toBeNull();
   });
 
   it("says when the phone blocks notifications, with a way to its settings", async () => {
