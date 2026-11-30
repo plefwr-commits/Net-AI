@@ -344,23 +344,45 @@ describe('Delete account', () => {
   });
 });
 
-describe('food search', () => {
-  it('finds foods by partial and fuzzy names', async () => {
-    await db.exec(`
-      insert into public.foods (id, name, kcal_per_100g, protein_g_per_100g, portions, data_source) values
-        (1, 'Bananas, raw', 89, 1.1, '[{"label": "1 medium", "grams": 118}]', 'test'),
-        (2, 'Chicken breast, roasted', 165, 31, '[{"label": "1 breast", "grams": 172}]', 'test'),
-        (3, 'Greek yogurt, plain, nonfat', 59, 10.2, '[{"label": "1 cup", "grams": 245}]', 'test');
-    `);
+describe('food search (USDA foods)', () => {
+  const searchAs = async (q: string) => {
     const user = await addUser();
-    const search = (q: string) =>
-      as(db, 'authenticated', user, (tx) => tx.query<{ name: string }>('select name from public.search_foods($1)', [q])).then((r) =>
-        r.rows.map((row) => row.name),
-      );
-    expect(await search('banana')).toEqual(['Bananas, raw']);
-    expect(await search('chiken breast')).toContain('Chicken breast, roasted');
-    expect(await search('yogurt')).toEqual(['Greek yogurt, plain, nonfat']);
-    expect(await search('y')).toEqual([]);
-    expect(await search('100%')).toEqual([]);
+    const { rows } = await as(db, 'authenticated', user, (tx) =>
+      tx.query<{ name: string; kcal_per_100g: string; portions: Array<{ label: string; grams: number }> }>(
+        'select name, kcal_per_100g, portions from public.search_foods($1, 5)',
+        [q],
+      ),
+    );
+    return rows;
+  };
+
+  it('loads the foods', async () => {
+    const { rows } = await db.query<{ n: number }>('select count(*)::int as n from public.foods');
+    expect(rows[0].n).toBeGreaterThan(7000);
+  });
+
+  it('puts everyday foods first, by the words people type', async () => {
+    expect((await searchAs('banana'))[0].name).toBe('Banana');
+    expect((await searchAs('chicken breast'))[0].name).toBe('Chicken breast, roasted');
+    expect((await searchAs('oatmeal'))[0].name).toBe('Oatmeal, cooked with water');
+    expect((await searchAs('hamburger'))[0].name).toBe('Ground beef, 85% lean, cooked');
+    expect((await searchAs('egg')).map((r) => r.name)).toEqual(expect.arrayContaining(['Egg, hard-boiled', 'Eggs, scrambled']));
+  });
+
+  it('forgives typos', async () => {
+    expect((await searchAs('brocoli'))[0].name).toMatch(/^Broccoli/);
+    expect((await searchAs('bannana'))[0].name).toBe('Banana');
+  });
+
+  it('returns household portions with grams, then 100 g', async () => {
+    const [banana] = await searchAs('banana');
+    expect(banana.portions[0]).toEqual(expect.objectContaining({ grams: expect.any(Number) }));
+    expect(banana.portions.at(-1)).toEqual({ label: '100 g', grams: 100 });
+    expect(Number(banana.kcal_per_100g)).toBeCloseTo(89, 0);
+  });
+
+  it('ignores one-letter and junk queries', async () => {
+    expect(await searchAs('y')).toEqual([]);
+    expect(await searchAs('qzxqzx')).toEqual([]);
   });
 });

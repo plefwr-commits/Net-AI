@@ -171,6 +171,8 @@ export const size = {
   swipeOpenThreshold: 48,
   swipeStartSlop: 10,
   sheetMaxWidth: 560,
+  cameraHeight: 340,
+  scannerHeight: 220,
 } as const;
 
 /** Milliseconds. */

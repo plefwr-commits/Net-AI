@@ -7,6 +7,11 @@ export const config = {
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
   /** The one place the privacy policy URL is set. */
   privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL ?? 'https://example.com/privacy',
+  /**
+   * Open Food Facts asks apps to identify themselves with a name, version and
+   * contact. Set EXPO_PUBLIC_OFF_USER_AGENT to e.g. "NetAI/1.0 (you@example.com)".
+   */
+  openFoodFactsUserAgent: process.env.EXPO_PUBLIC_OFF_USER_AGENT ?? 'NetAI/1.0',
 } as const;
 
 export function isBackendConfigured(): boolean {

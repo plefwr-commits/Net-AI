@@ -1,0 +1,191 @@
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
+
+import { sessionStore } from '@/auth/session.ts';
+import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
+import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { setOutboxForTests } from '@/offline/index.ts';
+import type { Outbox } from '@/offline/outbox.ts';
+import { LogFoodScreen } from '@/screens/log/LogFoodScreen.tsx';
+
+import { SwitchableServer, testOutbox } from './fixtures.ts';
+import { allText, countPrimaryButtons } from './helpers.ts';
+
+const mockCamera: { props: Record<string, unknown> | null } = { props: null };
+
+jest.mock('expo-camera', () => {
+  const React = require('react');
+  const { View } = require('react-native');
+  const CameraView = React.forwardRef((props: Record<string, unknown>, ref: unknown) => {
+    React.useImperativeHandle(ref, () => ({
+      takePictureAsync: async () => ({ uri: 'file:///photo.jpg', width: 4032, height: 3024 }),
+    }));
+    React.useEffect(() => {
+      (props.onCameraReady as (() => void) | undefined)?.();
+    }, []);
+    mockCamera.props = props;
+    return React.createElement(View, { testID: 'camera' });
+  });
+  return { CameraView, useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] };
+});
+jest.mock('@/log/api.ts', () => ({
+  searchFoods: jest.fn(),
+  scanPhoto: jest.fn(),
+  preparePhoto: jest.fn(async () => '/9j/resized'),
+  lookupBarcode: jest.fn(),
+}));
+jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
+
+let mockParams: Record<string, string> = {};
+jest.mock('expo-router', () => {
+  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) };
+  return { router, useRouter: () => router, useLocalSearchParams: () => mockParams, Redirect: () => null, Slot: () => null };
+});
+
+let outbox: Outbox;
+const text = () => allText(screen.toJSON()).join(' | ');
+const loggedMeals = () =>
+  outbox.ops().flatMap((op) => (op.kind === 'meal_insert' ? [op.meal] : []));
+
+const banana = {
+  id: 173944,
+  name: 'Banana',
+  kcalPer100g: 89,
+  proteinGPer100g: 1.1,
+  portions: [
+    { label: '1 medium', grams: 118 },
+    { label: '100 g', grams: 100 },
+  ],
+};
+
+beforeEach(() => {
+  jest.clearAllMocks();
+  mockParams = {};
+  mockCamera.props = null;
+  sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
+  outbox = testOutbox(new SwitchableServer());
+  setOutboxForTests('user-1', outbox);
+  lastLogStore.set(null);
+  momentTriggerStore.set(null);
+});
+
+async function wait(ms: number) {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  });
+}
+
+describe('Log food: search', () => {
+  it('finds a food, confirms the portion in one tap and logs it optimistically', async () => {
+    (searchFoods as jest.Mock).mockResolvedValue([banana]);
+    mockParams = { mode: 'search' };
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'banana');
+    await wait(300);
+    expect(searchFoods).toHaveBeenCalledWith('banana');
+    await fireEvent.press(screen.getByTestId('search-result-173944'));
+    expect(screen.getByTestId('confirm-meal')).toBeTruthy();
+    expect(screen.queryByTestId('confirm-estimate')).toBeNull(); // search data is not an AI estimate
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('confirm-servings-2'));
+    expect(text()).toContain('210 cal, 3g protein'); // protein shows in whole grams
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([
+      expect.objectContaining({ foodName: 'Banana', portion: '1 medium', servings: 2, caloriesPerServing: 105, source: 'search', isEstimate: false }),
+    ]);
+    expect(router.back).toHaveBeenCalled();
+    expect(lastLogStore.get()).not.toBeNull(); // Home plays the log reaction
+  });
+});
+
+describe('Log food: photo', () => {
+  it('resizes, scans and confirms a confident guess as an estimate', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      confident: true,
+      guesses: [{ food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 }],
+    });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(scanPhoto).toHaveBeenCalledWith('/9j/resized');
+    expect(screen.getByTestId('confirm-estimate')).toBeTruthy();
+    expect(text()).toContain('Estimate. Adjust if needed.');
+    expect(loggedMeals()).toHaveLength(0); // nothing is logged without the tap
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Chicken burrito bowl', source: 'photo', isEstimate: true })]);
+  });
+
+  it('shows the top 3 guesses and a search box when unsure, and logs nothing until a tap', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      confident: false,
+      guesses: [
+        { food_name: 'Chicken curry', portion: '1 bowl', calories: 520, protein_g: 32 },
+        { food_name: 'Lentil dal', portion: '1 bowl', calories: 380, protein_g: 18 },
+        { food_name: 'Butter chicken', portion: '1 bowl', calories: 610, protein_g: 35 },
+      ],
+    });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(screen.getByTestId('guess-0')).toBeTruthy();
+    expect(screen.getByTestId('guess-2')).toBeTruthy();
+    expect(screen.getByTestId('search-input')).toBeTruthy();
+    expect(loggedMeals()).toHaveLength(0);
+    await fireEvent.press(screen.getByTestId('guess-1'));
+    expect(text()).toContain('Lentil dal');
+    expect(loggedMeals()).toHaveLength(0);
+  });
+
+  it('falls back to a search box when the scan fails', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'fallback' });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(text()).toContain("Couldn't read that photo. Search for it instead.");
+    expect(screen.getByTestId('search-input')).toBeTruthy();
+  });
+
+  it('tells a guest who used their 3 scans to sign up, with search still there', async () => {
+    sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: true });
+    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'guest_lifetime' });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(screen.getByTestId('scan-limit').props.children).toBe('Sign up free to keep scanning.');
+    expect(screen.getByTestId('search-input')).toBeTruthy();
+  });
+});
+
+describe('Log food: barcode', () => {
+  it('looks up a scanned product and confirms it', async () => {
+    (lookupBarcode as jest.Mock).mockResolvedValue({
+      status: 'found',
+      food: { name: 'Protein bar', portion: '1 bar (60 g)', caloriesPerServing: 230, proteinGPerServing: 20 },
+    });
+    mockParams = { mode: 'barcode' };
+    await render(<LogFoodScreen />);
+    await act(async () => {
+      (mockCamera.props?.onBarcodeScanned as (r: { data: string; type: string }) => void)({ data: '012345678905', type: 'upc_a' });
+    });
+    await wait(0);
+    expect(lookupBarcode).toHaveBeenCalledWith('012345678905');
+    expect(text()).toContain('Protein bar');
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([expect.objectContaining({ source: 'barcode', caloriesPerServing: 230 })]);
+  });
+
+  it('falls back to search with the scanner still open when the product is not found', async () => {
+    (lookupBarcode as jest.Mock).mockResolvedValue({ status: 'not_found' });
+    mockParams = { mode: 'barcode' };
+    await render(<LogFoodScreen />);
+    await act(async () => {
+      (mockCamera.props?.onBarcodeScanned as (r: { data: string; type: string }) => void)({ data: '00000000', type: 'ean8' });
+    });
+    await wait(0);
+    expect(text()).toContain("We couldn't find that product. Search for it instead.");
+    expect(screen.getByTestId('search-input')).toBeTruthy();
+    expect(screen.getByTestId('camera')).toBeTruthy();
+  });
+});

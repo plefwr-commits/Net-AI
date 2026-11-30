@@ -12,7 +12,7 @@ module.exports = {
     {
       displayName: 'logic',
       testEnvironment: 'node',
-      testMatch: ['<rootDir>/tests/{core,edge,db,guards,app}/**/*.test.ts'],
+      testMatch: ['<rootDir>/tests/{core,edge,db,guards,app,scripts}/**/*.test.ts'],
       transform: { '^.+\\.[jt]sx?$': ['babel-jest', { presets: ['babel-preset-expo'] }] },
       moduleNameMapper,
     },

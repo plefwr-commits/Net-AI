@@ -15,7 +15,19 @@ const config: ExpoConfig = {
   userInterfaceStyle: 'dark',
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
-  plugins: ['expo-router', 'expo-localization'],
+  plugins: [
+    'expo-router',
+    'expo-localization',
+    [
+      'expo-camera',
+      {
+        cameraPermission: 'Net AI uses the camera to read your meals and barcodes.',
+        microphonePermission: false,
+        recordAudioAndroid: false,
+        barcodeScannerEnabled: true,
+      },
+    ],
+  ],
 };
 
 export default config;
