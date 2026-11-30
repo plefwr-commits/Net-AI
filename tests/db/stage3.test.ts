@@ -50,9 +50,12 @@ describe('profiles: activity level', () => {
 });
 
 describe('events: Stage 3', () => {
-  it('accepts the activity and workout events', async () => {
+  it('accepts the activity, workout and meal ideas events', async () => {
     const id = await userWithProfile();
-    for (const event of ['activity_level_set', 'workout_logged', 'workout_deleted', 'burn_share_changed']) {
+    for (const event of [
+      'activity_level_set', 'workout_logged', 'workout_deleted', 'burn_share_changed',
+      'meal_ideas_opened', 'meal_ideas_dealt', 'meal_idea_logged',
+    ]) {
       await as(db, 'authenticated', id, (tx) =>
         tx.query(`insert into public.events (user_id, event, props, occurred_at) values ($1, $2, '{}', now())`, [id, event]),
       );

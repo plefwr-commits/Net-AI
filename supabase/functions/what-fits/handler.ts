@@ -10,11 +10,10 @@ import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_sha
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { whatFitsSpec, type WhatFitsResult } from '../_shared/core/aiSchemas.ts';
-import { computeTargets } from '../_shared/core/nutrition.ts';
-import { isAtOrOverMax } from '../_shared/core/status.ts';
 import type { BodyProfile } from '../_shared/core/types.ts';
-import { clampNumber, json, preflight, readJson } from '../_shared/http.ts';
+import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, WHAT_FITS_SYSTEM, whatFitsContent } from '../_shared/prompts.ts';
+import { fitsRoom, roomFor } from '../_shared/room.ts';
 
 export interface WhatFitsDeps {
   authenticate(req: Request): Promise<Caller | null>;
@@ -25,13 +24,6 @@ export interface WhatFitsDeps {
   track: (caller: Caller) => ServerTrack;
   nowMs: () => number;
 }
-
-/** A suggestion over this much room isn't one that "fits". */
-const FIT_TOLERANCE_KCAL = 25;
-/** A ceiling on the workout bonus the phone can claim. */
-const MAX_WORKOUT_BONUS_KCAL = 3000;
-/** Below this much room, the suggestion is a light option rather than a fit. */
-const MIN_ROOM_FOR_FIT_KCAL = 150;
 
 export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<Response> {
   const early = preflight(req);
@@ -45,14 +37,8 @@ export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<
   if (!profile) return json({ error: 'no_profile' }, 409);
 
   // Today's workouts add to the max; the phone sends what it shows (Stage 3).
-  const bonus = clampNumber(body.workout_bonus_kcal, 0, MAX_WORKOUT_BONUS_KCAL, 0);
-  const base = computeTargets(profile, ctx.now.date);
-  const targets = { ...base, calories: base.calories + Math.round(bonus) };
-  const eatenKcal = clampNumber(body.eaten_kcal, 0, 30_000, 0);
-  const eatenProtein = clampNumber(body.eaten_protein_g, 0, 2_000, 0);
-  const atOrOverMax = isAtOrOverMax(targets.mode, targets.calories, eatenKcal);
-  const room = Math.max(0, targets.calories - eatenKcal);
-  const mustFit = targets.mode === 'max' && !atOrOverMax && room >= MIN_ROOM_FOR_FIT_KCAL;
+  const room = roomFor(profile, ctx.now.date, body);
+  const { targets, atOrOverMax } = room;
 
   const outcome = await runCountedAiAction({
     store: deps.usage,
@@ -65,13 +51,13 @@ export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<
         model: deps.model,
         spec: {
           ...whatFitsSpec,
-          check: (s: WhatFitsResult) => (mustFit && s.calories > room + FIT_TOLERANCE_KCAL ? 'does not fit the max' : null),
+          check: (s: WhatFitsResult) => (fitsRoom(room, s.calories) ? null : 'does not fit the max'),
         },
         system: WHAT_FITS_SYSTEM,
         content: whatFitsContent({
           mode: targets.mode,
-          calorieRoomKcal: room,
-          proteinGapG: Math.max(0, targets.proteinG - eatenProtein),
+          calorieRoomKcal: room.roomKcal,
+          proteinGapG: room.proteinGapG,
           atOrOverMax,
           localHour: Math.floor((ctx.now.minutes % (24 * 60)) / 60),
         }),

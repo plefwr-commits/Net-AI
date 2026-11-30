@@ -96,10 +96,42 @@ export function recipeContent(option: { name: string; portion: string; calories:
   ];
 }
 
+// ---------- Meal ideas deck (text model) ----------
+
+export const MEAL_IDEAS_SYSTEM = `${HOUSE_RULES}
+
+You deal a deck of FIVE different meal ideas for the meal named. Protein matters most: each idea
+should be rich in protein for its calories, with real, satisfying portions of everyday food. Make
+the five clearly different from each other (different main protein, cuisine or style), and mix quick
+ones with a little more effort. Each idea fits the calories described.
+- hook: one short line that leads with the protein and names the appeal, like
+  "42g protein, ready in 10 minutes" or "35g protein, crispy and spicy".
+- minutes: total time to make it (or 1 if it is ready to eat).
+- ingredients: short lines with amounts. steps: 1 to 6 short steps, one action each.`;
+
+export interface MealIdeasInput extends WhatFitsInput {
+  meal: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+}
+
+export function mealIdeasContent(input: MealIdeasInput): BetaContentBlockParam[] {
+  const lines: string[] = [`Meal: ${input.meal}.`, `Local time: ${input.localHour}:00.`, `Protein still to go today: ${Math.round(input.proteinGapG)} g.`];
+  if (input.mode === 'target') {
+    lines.push(`They are building up and want to reach a calorie target: about ${Math.round(input.calorieRoomKcal)} calories to go.`);
+    lines.push('Each idea helps them reach it.');
+  } else if (input.atOrOverMax) {
+    lines.push('They are at or past their calorie max for today but may still be hungry.');
+    lines.push('Every idea is light and protein-dense: high protein, low calories, filling.');
+  } else {
+    lines.push(`Each idea should fit in about ${Math.round(input.calorieRoomKcal)} calories.`);
+  }
+  return [{ type: 'text', text: lines.join('\n') }];
+}
+
 /** Output budgets and per-attempt timeouts (the targets are 4 s and 5 s end to end). */
 export const AI_CALL_LIMITS = {
   photo_scan: { maxTokens: 1500, timeoutMs: 12_000 },
   what_fits: { maxTokens: 600, timeoutMs: 6_000 },
   swap: { maxTokens: 1500, timeoutMs: 7_000 },
   swap_recipe: { maxTokens: 1500, timeoutMs: 7_000 },
+  meal_ideas: { maxTokens: 3000, timeoutMs: 12_000 },
 } as const;

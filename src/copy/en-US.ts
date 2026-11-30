@@ -10,6 +10,7 @@ import type { MilestoneKey } from '@core/milestones.ts';
 import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
 import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
+import type { MealKind } from '@core/aiSchemas.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -207,6 +208,35 @@ export const copy = {
     close: 'Close',
     noneRightNow: "Couldn't find one right now.",
     tryAgain: 'Try again',
+  },
+  ideas: {
+    title: 'Meal ideas',
+    subtitle: 'Five ideas that fit your day, protein first. Swipe right to log one, or skip to the next.',
+    mealLabel: 'Ideas for',
+    meals: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<MealKind, string>,
+    deal: 'Deal 5 ideas',
+    dealing: 'Shuffling the deck',
+    counter: (n: number, total: number) => `${n} of ${total}`,
+    minutes: (m: number) => (m <= 1 ? 'Ready to eat' : `${m} min`),
+    tapForRecipe: 'Tap for the recipe',
+    tapToFlipBack: 'Tap to flip back',
+    ingredients: 'Ingredients',
+    steps: 'Steps',
+    ingredientLine: (line: string) => `\u2022 ${line}`,
+    stepLine: (n: number, line: string) => `${n}. ${line}`,
+    logIt: 'Log this one',
+    skip: 'Skip',
+    stampLog: 'Log it',
+    stampSkip: 'Skip',
+    atMax: "At your max. If you're still hungry, these are light and protein-rich.",
+    done: "That's the deck.",
+    doneDetail: 'Deal again for five new ideas.',
+    dealAgain: 'Deal 5 more',
+    noneRightNow: "Couldn't deal ideas right now.",
+    tryAgain: 'Try again',
+    back: 'Back',
+    homeTitle: 'Meal ideas',
+    homeDetail: 'Five ideas that fit your day. Swipe to pick one.',
   },
   home: {
     today: 'Today',

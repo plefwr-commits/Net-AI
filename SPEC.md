@@ -325,8 +325,8 @@ and Delete account removes every row for that user.
 
 ## Later (do not build)
 
-Workout burn (net calories, burn_share of the burn added to the max), Meal ideas
-deck, activity level picker, Near Me.
+Near Me. (Workout burn, the Meal ideas deck and the activity level picker are built
+in Stage 3: see STAGE3.md.)
 
 ## Decisions made while building
 

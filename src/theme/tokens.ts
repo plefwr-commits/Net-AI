@@ -261,6 +261,13 @@ export const size = {
   /** Workout screen: an activity tile, and each minutes chip. */
   activityTile: 88,
   minutesChip: 56,
+  /** Meal ideas deck: the card, how far a drag must go to decide, where a decided card flies, its tilt, and the peeking card behind. */
+  ideaCard: 400,
+  ideaSwipeThreshold: 110,
+  ideaFlyDistance: 560,
+  ideaTiltDeg: 12,
+  ideaPeekOffset: 14,
+  ideaPeekScale: 0.94,
 } as const;
 
 /** Milliseconds. */
@@ -279,6 +286,8 @@ export const duration = {
   /** The reveal waits this long before the orb starts filling. */
   revealDelay: 250,
   swipeSnap: 180,
+  /** A decided meal idea flying off the deck. */
+  ideaFly: 260,
   /** How often a paging scroll reports its position. */
   scrollThrottle: 32,
   /** The Pace Dial's thumb settling onto a stop. */

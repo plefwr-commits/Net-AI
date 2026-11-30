@@ -38,6 +38,9 @@ export const ANALYTICS_EVENTS = [
   'workout_logged',
   'workout_deleted',
   'burn_share_changed',
+  'meal_ideas_opened',
+  'meal_ideas_dealt',
+  'meal_idea_logged',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -17,6 +17,11 @@ export async function primeReduceMotion(): Promise<boolean> {
   return latest;
 }
 
+/** The setting right now, for code outside a component (an animation started from a gesture). */
+export function reduceMotionNow(): boolean {
+  return latest ?? false;
+}
+
 export function useReduceMotion(): boolean {
   const [reduce, setReduce] = useState(latest ?? false);
   useEffect(() => {

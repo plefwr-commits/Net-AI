@@ -59,8 +59,24 @@ burn, the same day only; deleting a workout takes it back off; offline logging w
 
 ## 3. Meal ideas deck
 
-A swipeable deck of meal ideas that fit the day, protein first. Details are written
-when this part starts.
+- Home has a "Meal ideas" card (not an amber button; What fits next keeps Home's).
+- Pick the meal (Breakfast, Lunch, Dinner, Snack; preset from the time of day, using
+  the meal-slot names) and tap "Deal 5 ideas": one AI action deals five different
+  ideas, each with a protein-first hook ("42g protein, ready in 15 minutes"), a
+  portion, calories, protein, minutes, and its recipe. Swiping makes no more calls.
+- Every idea fits the day's room the same way What fits next does (eaten so far,
+  workouts included; light, protein-dense ideas at the max; Gain works toward the
+  target). A deck with an idea over the room is retried once, then falls back.
+- Swipe right (or "Log this one") logs it as a meal with source 'idea' and goes
+  back to Home for the log reaction. Swipe the other way (or "Skip") shows the
+  next card. Tap a card for its recipe. After the fifth: "That's the deck" and
+  "Deal 5 more". Reduce Motion: no fly-off, the next card is simply there.
+- Claude's banned words and the AI limits (guests 3 total, 40 a day) apply.
+- Analytics: meal_ideas_opened, meal_ideas_dealt (meal, count), meal_idea_logged
+  (meal, position).
+
+Done when: five distinct ideas that fit; logging one logs exactly that idea; skipping
+never logs; one AI action per deal.
 
 ## Not built yet
 
@@ -78,5 +94,6 @@ the provider.
   own share, rounded the same way, so the rows can differ from the total by 10.
 - What fits next uses the bonus the phone shows (sent with the request, capped at
   3,000 on the server), the same way it already uses what the phone has eaten.
+- The deck isn't stored: leaving the screen and coming back starts a new deal.
 - Workouts can't be edited: delete and log again. Logging one pulses the rings and
   floats "+N cal room" (nothing floats when the share is Off).

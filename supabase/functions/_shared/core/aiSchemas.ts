@@ -134,3 +134,53 @@ export const recipeSpec: AiResponseSpec<RecipeResult> = {
     steps: s.array(s.string({ minLength: 1, maxLength: 240 }), { minItems: 2, maxItems: 8 }),
   }),
 };
+
+// ---------- Meal ideas deck ----------
+
+export const MEAL_IDEA_COUNT = 5;
+export const MEAL_KINDS = ['breakfast', 'lunch', 'dinner', 'snack'] as const;
+export type MealKind = (typeof MEAL_KINDS)[number];
+
+export interface MealIdea {
+  name: string;
+  /** Leads with protein: "42g protein, ready in 10 minutes" */
+  hook: string;
+  portion: string;
+  calories: number;
+  protein_g: number;
+  minutes: number;
+  ingredients: string[];
+  steps: string[];
+}
+
+export interface MealIdeasResult {
+  ideas: MealIdea[];
+}
+
+/** The deck's shape; `fits` says whether an idea's calories fit the day (the server knows the room). */
+export function mealIdeasSpec(fits: (calories: number) => boolean = () => true): AiResponseSpec<MealIdeasResult> {
+  return {
+    name: 'meal_ideas',
+    schema: s.object({
+      ideas: s.array(
+        s.object({
+          name: foodName,
+          hook: s.string({ minLength: 1, maxLength: 80 }),
+          portion,
+          calories: s.integer({ min: 50, max: 2000 }),
+          protein_g: s.number({ min: 0, max: 200 }),
+          minutes: s.integer({ min: 1, max: 90 }),
+          ingredients: s.array(s.string({ minLength: 1, maxLength: 100 }), { minItems: 1, maxItems: 10 }),
+          steps: s.array(s.string({ minLength: 1, maxLength: 200 }), { minItems: 1, maxItems: 6 }),
+        }),
+        { minItems: MEAL_IDEA_COUNT, maxItems: MEAL_IDEA_COUNT },
+      ),
+    }),
+    check: (v) => {
+      const names = v.ideas.map((i) => i.name.trim().toLowerCase());
+      if (new Set(names).size !== names.length) return 'ideas are not distinct';
+      if (v.ideas.some((i) => !fits(i.calories))) return 'an idea does not fit the max';
+      return null;
+    },
+  };
+}

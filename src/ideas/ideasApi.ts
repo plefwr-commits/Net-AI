@@ -1,0 +1,38 @@
+// The Meal ideas deck: one Edge Function call deals five ideas with recipes.
+// Failures come back as a fallback so the screen can offer "Try again".
+
+import type { AiLimitScope } from '@core/aiLimits.ts';
+import type { MealIdea, MealKind } from '@core/aiSchemas.ts';
+
+import { getSupabase } from '@/lib/supabase.ts';
+import { deviceTimeZone } from '@/lib/time.ts';
+
+export type MealIdeasResponse =
+  | { status: 'ok'; ideas: MealIdea[]; atMax: boolean }
+  | { status: 'limit'; scope: AiLimitScope }
+  | { status: 'fallback' };
+
+export async function requestMealIdeas(input: {
+  meal: MealKind;
+  kcal: number;
+  proteinG: number;
+  workoutBonusKcal: number;
+}): Promise<MealIdeasResponse> {
+  try {
+    const { data, error } = await getSupabase().functions.invoke('meal-ideas', {
+      body: {
+        tz: deviceTimeZone(),
+        meal: input.meal,
+        eaten_kcal: input.kcal,
+        eaten_protein_g: input.proteinG,
+        workout_bonus_kcal: input.workoutBonusKcal,
+      },
+    });
+    if (error || !data) return { status: 'fallback' };
+    if (data.status === 'ok' && Array.isArray(data.ideas)) return { status: 'ok', ideas: data.ideas as MealIdea[], atMax: data.at_max === true };
+    if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };
+    return { status: 'fallback' };
+  } catch {
+    return { status: 'fallback' };
+  }
+}

@@ -53,6 +53,7 @@ import { savePreferences } from '@/settings/preferences.ts';
 
 import { deleteWorkout, lastWorkoutStore } from '@/workouts/workoutActions.ts';
 
+import { IdeasEntry } from './IdeasEntry.tsx';
 import { MealRow } from './MealRow.tsx';
 import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
@@ -445,6 +446,8 @@ export function HomeScreen() {
             </AppText>
           </StatTile>
         </View>
+
+        <IdeasEntry onPress={() => router.push('/ideas')} />
 
         {showPaceCard ? (
           <PaceCard

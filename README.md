@@ -18,6 +18,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Reminders, and checking milestones and the weekly recap end to end | Done |
 | Redesign: glowing rings, celebrations, one dark lime-and-mint look | Done |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | Done |
+| Stage 3: Activity level, Workout burn, Meal ideas deck | Done |
 
 ## Layout
 

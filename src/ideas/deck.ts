@@ -1,0 +1,121 @@
+// The Meal ideas deck's state, outside React so a swipe (which finishes in an
+// animation callback) and the buttons go through the same steps.
+
+import { router } from 'expo-router';
+import { Animated } from 'react-native';
+
+import type { AiLimitScope } from '@core/aiLimits.ts';
+import type { MealIdea, MealKind } from '@core/aiSchemas.ts';
+
+import { track } from '@/analytics/index.ts';
+import { reduceMotionNow } from '@/hooks/useReduceMotion.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { logMeal } from '@/meals/mealActions.ts';
+import { createStore } from '@/state/store.ts';
+import { duration, size } from '@/theme/tokens.ts';
+
+import { requestMealIdeas } from './ideasApi.ts';
+
+export type DeckState =
+  | { kind: 'pick' }
+  | { kind: 'loading'; meal: MealKind }
+  | { kind: 'deck'; meal: MealKind; ideas: MealIdea[]; index: number; atMax: boolean }
+  | { kind: 'done'; meal: MealKind }
+  | { kind: 'fallback'; meal: MealKind }
+  | { kind: 'limit'; scope: AiLimitScope };
+
+export const deckStore = createStore<DeckState>({ kind: 'pick' });
+
+/** The top card's drag. Reset to 0 for every new card. */
+export const deckDrag = new Animated.Value(0);
+
+/** A drag ends with the finger lifting on the card; that lift is not a tap. */
+const TAP_AFTER_DRAG_MS = 350;
+let lastDragAt = 0;
+
+export function noteDrag(): void {
+  lastDragAt = Date.now();
+}
+
+export function justDragged(): boolean {
+  return Date.now() - lastDragAt < TAP_AFTER_DRAG_MS;
+}
+
+export interface DayNumbers {
+  kcal: number;
+  proteinG: number;
+  workoutBonusKcal: number;
+}
+
+export async function deal(meal: MealKind, day: DayNumbers): Promise<void> {
+  if (deckStore.get().kind === 'loading') return;
+  deckStore.set({ kind: 'loading', meal });
+  deckDrag.setValue(0);
+  const result = await requestMealIdeas({ meal, ...day });
+  if (result.status === 'ok') {
+    deckStore.set({ kind: 'deck', meal, ideas: result.ideas, index: 0, atMax: result.atMax });
+    track('meal_ideas_dealt', { meal, count: result.ideas.length });
+  } else if (result.status === 'limit') {
+    deckStore.set({ kind: 'limit', scope: result.scope });
+  } else {
+    deckStore.set({ kind: 'fallback', meal });
+  }
+}
+
+function goHome() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/home');
+}
+
+/** Logs the top idea or moves past it. */
+export function decide(choice: 'log' | 'skip'): void {
+  const state = deckStore.get();
+  if (state.kind !== 'deck') return;
+  const idea = state.ideas[state.index];
+  deckDrag.setValue(0);
+  if (choice === 'log') {
+    const meal = logMeal({
+      foodName: idea.name,
+      portion: idea.portion,
+      servings: 1,
+      caloriesPerServing: idea.calories,
+      proteinGPerServing: idea.protein_g,
+      isEstimate: true,
+      source: 'idea',
+    });
+    if (!meal) return;
+    track('meal_idea_logged', { meal: state.meal, position: state.index + 1 });
+    deckStore.set({ kind: 'pick' });
+    goHome();
+    return;
+  }
+  playHaptic('cardFlip');
+  const next = state.index + 1;
+  deckStore.set(next < state.ideas.length ? { ...state, index: next } : { kind: 'done', meal: state.meal });
+}
+
+/** The card flies off the way it was decided, then the decision happens. Instant with Reduce Motion. */
+export function flyAway(choice: 'log' | 'skip'): void {
+  if (deckStore.get().kind !== 'deck') return;
+  if (reduceMotionNow()) {
+    decide(choice);
+    return;
+  }
+  Animated.timing(deckDrag, {
+    toValue: (choice === 'log' ? 1 : -1) * size.ideaFlyDistance,
+    duration: duration.ideaFly,
+    useNativeDriver: true,
+  }).start(({ finished }) => {
+    if (finished) decide(choice);
+  });
+}
+
+/** Puts a card that wasn't dragged far enough back in the middle. */
+export function settleBack(): void {
+  Animated.spring(deckDrag, { toValue: 0, useNativeDriver: true }).start();
+}
+
+export function resetDeck(): void {
+  deckDrag.setValue(0);
+  deckStore.set({ kind: 'pick' });
+}
