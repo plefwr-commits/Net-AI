@@ -9,6 +9,8 @@ import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from
 
 import { currentUserId } from '@/auth/session.ts';
 import { createStore, useStore } from '@/state/store.ts';
+import { DEFAULT_HOME_STYLE, DEFAULT_THEME, type HomeStyle, isHomeStyle, isThemeName } from '@/theme/look.ts';
+import type { ThemeName } from '@/theme/tokens.ts';
 
 export type { Pace } from '@core/types.ts';
 
@@ -21,6 +23,9 @@ export interface Profile extends BodyProfile {
   activityLevel: ActivityLevel;
   /** Percent of logged workout burn added to the day's max (0 to 100). */
   burnShare: number;
+  /** How Home shows the day (Stage 5). */
+  homeStyle: HomeStyle;
+  theme: ThemeName;
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
 }
@@ -40,6 +45,8 @@ export interface ProfileRow {
   pace_card_dismissed: boolean;
   activity_level?: ActivityLevel;
   burn_share?: number;
+  home_style?: HomeStyle;
+  theme?: ThemeName;
   created_at?: string | null;
 }
 
@@ -59,6 +66,8 @@ export function rowToProfile(row: ProfileRow): Profile {
     paceCardDismissed: row.pace_card_dismissed,
     activityLevel: isActivityLevel(row.activity_level) ? row.activity_level : DEFAULT_ACTIVITY,
     burnShare: typeof row.burn_share === 'number' ? row.burn_share : DEFAULT_BURN_SHARE,
+    homeStyle: isHomeStyle(row.home_style) ? row.home_style : DEFAULT_HOME_STYLE,
+    theme: isThemeName(row.theme) ? row.theme : DEFAULT_THEME,
     createdAt: row.created_at ?? null,
   };
 }
@@ -69,6 +78,8 @@ export function withProfileDefaults(p: Profile): Profile {
     ...p,
     activityLevel: isActivityLevel(p.activityLevel) ? p.activityLevel : DEFAULT_ACTIVITY,
     burnShare: typeof p.burnShare === 'number' ? p.burnShare : DEFAULT_BURN_SHARE,
+    homeStyle: isHomeStyle(p.homeStyle) ? p.homeStyle : DEFAULT_HOME_STYLE,
+    theme: isThemeName(p.theme) ? p.theme : DEFAULT_THEME,
   };
 }
 
@@ -89,6 +100,8 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     pace_card_dismissed: p.paceCardDismissed,
     activity_level: p.activityLevel,
     burn_share: p.burnShare,
+    home_style: p.homeStyle,
+    theme: p.theme,
   };
 }
 

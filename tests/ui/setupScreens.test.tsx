@@ -146,6 +146,8 @@ describe('Setup step 3: the reveal', () => {
     paceCardDismissed: false,
     activityLevel: 'light',
     burnShare: 50,
+    homeStyle: 'rings',
+    theme: 'lime',
     createdAt: '2026-11-30T15:00:00Z',
   };
 

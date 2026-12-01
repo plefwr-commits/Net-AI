@@ -30,6 +30,10 @@ import { deleteAccount, signOut } from '@/settings/account.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
 import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { formatTarget } from '@/settings/plan.ts';
+import type { HomeStyle } from '@/theme/look.ts';
+import type { ThemeName } from '@/theme/tokens.ts';
+
+import { LookPicker } from './LookPicker.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -78,6 +82,16 @@ export function SettingsScreen() {
     const ok = await savePreferences(patch);
     if (!ok) setSaveFailed(true);
     return ok;
+  }
+
+  async function setHomeStyle(next: HomeStyle) {
+    if (!profile || next === profile.homeStyle) return;
+    if (await save({ homeStyle: next })) track('home_style_set', { style: next });
+  }
+
+  async function setTheme(next: ThemeName) {
+    if (!profile || next === profile.theme) return;
+    if (await save({ theme: next })) track('theme_set', { theme: next });
   }
 
   async function setBurnShare(next: number) {
@@ -197,6 +211,11 @@ export function SettingsScreen() {
           ) : null}
           <TextLink inline testID="edit-plan" label={copy.settings.editPlan} onPress={() => router.push('/settings/plan')} />
         </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>{copy.settings.lookSection}</SectionLabel>
+        <LookPicker homeStyle={profile.homeStyle} theme={profile.theme} onStyle={(v) => void setHomeStyle(v)} onTheme={(v) => void setTheme(v)} />
       </View>
 
       <View style={styles.section}>

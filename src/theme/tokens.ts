@@ -23,6 +23,9 @@ export const palette = {
   limePressed: '#ADD91F',
   mint: '#2EF0A0',
   aqua: '#38D6F5',
+  /** Theme colors (Stage 5): the Ocean and Citrus looks. */
+  blue: '#4F8BFF',
+  citrus: '#EDF54A',
   orange: '#FF9E3D',
   gold: '#FFD447',
 } as const;
@@ -276,6 +279,13 @@ export const size = {
   progressCell: 30,
   /** A day orb in Home's week row, and the big one in its day sheet. */
   miniOrb: 38,
+  /** Home's liquid orb: the protein halo around it, and its waves and bubbles. */
+  haloStroke: 12,
+  haloGap: 10,
+  waveHeight: 14,
+  bubble: 8,
+  swatch: 44,
+  lookPreview: 132,
   dayOrb: 112,
   sheetSlide: 520,
 } as const;
@@ -298,6 +308,9 @@ export const duration = {
   swipeSnap: 180,
   /** The day sheet sliding up, and the day orbs filling in, one after another. */
   sheetIn: 280,
+  /** One pass of the orb's wave, and a bubble's rise. */
+  wave: 3600,
+  bubbleRise: 2800,
   dayOrbFill: 700,
   dayOrbStagger: 70,
   /** The progress chart's bars growing in, one after another. */
@@ -333,8 +346,23 @@ export const haptic = {
   select: 'selection',
 } as const;
 
+/**
+ * Home's color themes (Stage 5): the energy ring or orb's gradient and its
+ * glowing tip. Protein stays orange to gold in every theme, so it always reads
+ * as protein.
+ */
+export const themes = {
+  lime: { energy: [palette.lime, palette.mint], tip: palette.mint },
+  glacier: { energy: [palette.mint, palette.aqua], tip: palette.aqua },
+  ocean: { energy: [palette.aqua, palette.blue], tip: palette.aqua },
+  citrus: { energy: [palette.citrus, palette.lime], tip: palette.lime },
+} as const;
+export type ThemeName = keyof typeof themes;
+export type ThemeColors = (typeof themes)[ThemeName];
+
 export const tokens = {
   palette,
+  themes,
   opacity,
   color,
   gradient,

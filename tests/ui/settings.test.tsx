@@ -103,6 +103,21 @@ describe('Settings', () => {
     expect(screen.queryByTestId('reminders-blocked')).toBeNull();
   });
 
+  it('picks Home\'s look: rings or the orb, in a color theme, saved at once with a live preview', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('look-preview-rings-lime', { includeHiddenElements: true })).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('home-style-orb'));
+    await flush();
+    expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ homeStyle: 'orb' }));
+    expect(track).toHaveBeenCalledWith('home_style_set', { style: 'orb' });
+    await fireEvent.press(screen.getByTestId('theme-ocean'));
+    await flush();
+    expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ homeStyle: 'orb', theme: 'ocean' }));
+    expect(track).toHaveBeenCalledWith('theme_set', { theme: 'ocean' });
+    expect(screen.getByTestId('look-preview-orb-ocean', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByTestId('theme-ocean').props.accessibilityState).toEqual({ selected: true });
+  });
+
   it('sets how much workouts add to the max (Off, Half, All), saved at once and tracked', async () => {
     await render(<SettingsScreen />);
     expect(screen.getByTestId('burn-share-50').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));

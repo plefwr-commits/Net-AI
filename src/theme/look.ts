@@ -1,0 +1,19 @@
+// How Home shows the day (Stage 5): the two rings or the liquid orb, in one of
+// the color themes from tokens.ts.
+
+import { type ThemeName, themes } from './tokens.ts';
+
+export const HOME_STYLES = ['rings', 'orb'] as const;
+export type HomeStyle = (typeof HOME_STYLES)[number];
+export const DEFAULT_HOME_STYLE: HomeStyle = 'rings';
+
+export const THEME_NAMES = Object.keys(themes) as ThemeName[];
+export const DEFAULT_THEME: ThemeName = 'lime';
+
+export function isHomeStyle(value: unknown): value is HomeStyle {
+  return typeof value === 'string' && (HOME_STYLES as readonly string[]).includes(value);
+}
+
+export function isThemeName(value: unknown): value is ThemeName {
+  return typeof value === 'string' && value in themes;
+}

@@ -30,6 +30,7 @@ import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton } from '@/components/Buttons.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
+import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { type Delta, FloatingDelta } from '@/components/FloatingDelta.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Pulse } from '@/components/Pulse.tsx';
@@ -48,7 +49,7 @@ import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, radius, size, spacing, themes } from '@/theme/tokens.ts';
 
 import { savePreferences } from '@/settings/preferences.ts';
 
@@ -316,6 +317,7 @@ export function HomeScreen() {
     : reactedWorkout && workoutAdded > 0
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
       : null;
+  const look = themes[profile.theme] ?? themes.lime;
   const orbs = weekOrbs(merged.days, appTime.date, state.targets.proteinG);
   const proteinByDate = new Map(merged.days.map((d) => [d.date, Math.round(d.proteinG)]));
   const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
@@ -396,9 +398,15 @@ export function HomeScreen() {
         <View style={styles.hero}>
           <View accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
             <Pulse beat={ripple}>
-              <EnergyRings energy={state.orb.fill} protein={state.proteinRingFill}>
-                <OrbLabel calorie={state.calorie} />
-              </EnergyRings>
+              {profile.homeStyle === 'orb' ? (
+                <LiquidOrb testID="home-orb" energy={state.orb.fill} protein={state.proteinRingFill} theme={look}>
+                  <OrbLabel calorie={state.calorie} />
+                </LiquidOrb>
+              ) : (
+                <EnergyRings testID="home-rings" energy={state.orb.fill} protein={state.proteinRingFill} theme={look}>
+                  <OrbLabel calorie={state.calorie} />
+                </EnergyRings>
+              )}
             </Pulse>
             <FloatingDelta delta={delta} />
           </View>
@@ -409,7 +417,7 @@ export function HomeScreen() {
           ) : null}
           <View style={styles.legend}>
             <View style={styles.legendItem}>
-              <View style={[styles.dot, { backgroundColor: color.energyEnd }]} />
+              <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
               <AppText variant="small" weight="semibold" tone="muted">
                 {copy.home.energyLegend}
               </AppText>

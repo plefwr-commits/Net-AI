@@ -1,5 +1,5 @@
 // Home's centerpiece: two rings that close as the day fills. Energy (calories)
-// on the outside in lime to mint, protein inside in orange to gold. A bright
+// on the outside in the chosen theme (lime to mint by default), protein inside in orange to gold. A bright
 // tip rides the end of each ring. Over the max the energy ring is simply full,
 // in the same colors: there is no warning tone. With Reduce Motion the rings
 // jump to their final state.
@@ -9,7 +9,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, gradient, opacity, size } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const clamp01 = (n: number) => Math.min(Math.max(n, 0), 1);
@@ -79,11 +79,13 @@ export interface EnergyRingsProps {
   /** Fill from empty on first show (the Setup reveal). */
   fromEmpty?: boolean;
   delayMs?: number;
+  /** The energy ring's colors (a Stage 5 theme); lime to mint by default. */
+  theme?: ThemeColors;
   children?: ReactNode;
   testID?: string;
 }
 
-export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty = false, delayMs = 0, children, testID }: EnergyRingsProps) {
+export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty = false, delayMs = 0, theme = themes.lime, children, testID }: EnergyRingsProps) {
   const stroke = size.ringsStroke;
   const center = diameter / 2;
   const outer = (diameter - stroke) / 2;
@@ -95,8 +97,8 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
       <Svg width={diameter} height={diameter} style={StyleSheet.absoluteFill}>
         <Defs>
           <LinearGradient id="energyGrad" x1="0" y1="0" x2="1" y2="1">
-            <Stop offset="0" stopColor={gradient.energy[0]} />
-            <Stop offset="1" stopColor={gradient.energy[1]} />
+            <Stop offset="0" stopColor={theme.energy[0]} />
+            <Stop offset="1" stopColor={theme.energy[1]} />
           </LinearGradient>
           <LinearGradient id="proteinGrad" x1="1" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={gradient.protein[0]} />
@@ -106,7 +108,7 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
         <Arc progress={energySweep.progress} radius={outer} stroke={stroke} center={center} gradientId="energyGrad" track={color.orbTrack} />
         <Arc progress={proteinSweep.progress} radius={inner} stroke={stroke} center={center} gradientId="proteinGrad" track={color.ringTrack} />
       </Svg>
-      <Tip spin={energySweep.spin} radius={outer} center={center} tint={color.energyEnd} />
+      <Tip spin={energySweep.spin} radius={outer} center={center} tint={theme.tip} />
       <Tip spin={proteinSweep.spin} radius={inner} center={center} tint={color.gold} />
       <View style={styles.center}>{children}</View>
     </View>

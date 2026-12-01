@@ -21,6 +21,8 @@ export const profile: Profile = {
   paceCardDismissed: false,
   activityLevel: 'light',
   burnShare: 50,
+  homeStyle: 'rings',
+  theme: 'lime',
   createdAt: '2026-11-01T15:00:00.000Z',
 }; // max 1,590, protein 112g
 
@@ -75,6 +77,8 @@ export function snapshotJson(over: {
       pace_card_dismissed: p.paceCardDismissed,
       activity_level: p.activityLevel,
       burn_share: p.burnShare,
+      home_style: p.homeStyle,
+      theme: p.theme,
       created_at: p.createdAt,
     },
     days: [],

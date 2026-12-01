@@ -16,6 +16,7 @@ import { isValidLocalDate } from '@core/days.ts';
 import type { EventProps } from '@/analytics/track.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import type { Profile } from '@/profile/profile.ts';
+import { DEFAULT_HOME_STYLE, DEFAULT_THEME } from '@/theme/look.ts';
 
 export interface SetupDraft {
   goal: Goal | null;
@@ -143,6 +144,8 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     paceCardDismissed: false,
     activityLevel: draft.activity,
     burnShare: DEFAULT_BURN_SHARE,
+    homeStyle: DEFAULT_HOME_STYLE,
+    theme: DEFAULT_THEME,
     createdAt: null,
   };
   return validateProfile(profile, today).length === 0 ? profile : null;

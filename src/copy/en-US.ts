@@ -11,6 +11,9 @@ import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
 import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { MealKind } from '@core/aiSchemas.ts';
+
+import type { HomeStyle } from '@/theme/look.ts';
+import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -391,6 +394,11 @@ export const copy = {
     proteinCaption: 'protein a day',
     editPlan: 'Edit plan',
     preferencesSection: 'Preferences',
+    lookSection: 'Your look',
+    lookStyleLabel: 'Home shows your day as',
+    lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
+    lookThemeLabel: 'Colors',
+    lookThemes: { lime: 'Lime', glacier: 'Glacier', ocean: 'Ocean', citrus: 'Citrus' } as Record<ThemeName, string>,
     burnShareLabel: 'Workouts add to your max',
     burnShareDetail: 'Burn estimates run high, so Half is a safe middle.',
     burnShareOptions: { 0: 'Off', 50: 'Half', 100: 'All' } as Record<number, string>,

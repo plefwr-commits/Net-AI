@@ -1,4 +1,5 @@
-// Stage 4 database changes: a usual logged again is a meal with source 'recent'.
+// Stage 4 and 5 database changes: a usual logged again is a meal with source
+// 'recent'; Home's look (rings or orb, and a color theme) lives on the profile.
 
 import type { PGlite } from '@electric-sql/pglite';
 
@@ -50,5 +51,24 @@ describe('meals: source', () => {
     await insertMeal(id, 'recent');
     await insertMeal(id, 'idea');
     await expect(insertMeal(id, 'copied')).rejects.toThrow(/meals_source_check/);
+  });
+});
+
+describe('profiles: look (Stage 5)', () => {
+  it('defaults to the rings in lime, and only accepts the known looks', async () => {
+    const id = newUserId();
+    await db.query('insert into auth.users (id) values ($1)', [id]);
+    await as(db, 'authenticated', id, (tx) =>
+      tx.query(`insert into public.profiles (id, goal, sex, birth_date, height_cm, weight_kg) values ($1, 'lose', 'female', '1990-05-05', 165, 70)`, [id]),
+    );
+    const { rows } = await db.query<{ home_style: string; theme: string }>('select home_style, theme from public.profiles where id = $1', [id]);
+    expect(rows[0]).toEqual({ home_style: 'rings', theme: 'lime' });
+    await as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set home_style = 'orb', theme = 'ocean' where id = $1`, [id]));
+    await expect(
+      as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set theme = 'violet' where id = $1`, [id])),
+    ).rejects.toThrow(/theme_check/);
+    await expect(
+      as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set home_style = 'bars' where id = $1`, [id])),
+    ).rejects.toThrow(/home_style_check/);
   });
 });

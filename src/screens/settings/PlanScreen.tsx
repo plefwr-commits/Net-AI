@@ -15,6 +15,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
+import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { PaceDial } from '@/components/PaceDial.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -37,7 +38,7 @@ import {
   savePlan,
   switchTargetUnits,
 } from '@/settings/plan.ts';
-import { duration, spacing } from '@/theme/tokens.ts';
+import { duration, spacing, themes } from '@/theme/tokens.ts';
 
 const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
 
@@ -214,6 +215,8 @@ export function PlanScreen() {
 
 function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }> }) {
   const { before, after } = result;
+  const look = themes[result.profile.theme] ?? themes.lime;
+  const Visual = result.profile.homeStyle === 'orb' ? LiquidOrb : EnergyRings;
   return (
     <Screen footer={<PrimaryButton testID="plan-done" label={copy.plan.done} onPress={goBack} />}>
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
@@ -223,12 +226,12 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
         <AppText testID="target-reached">{copy.pace.reached}</AppText>
       ) : null}
       <View style={styles.reveal} accessible testID="plan-new-numbers">
-        <EnergyRings energy={1} protein={1}>
+        <Visual energy={1} protein={1} theme={look}>
           <RollingNumber testID="plan-calories" value={after.calories} from={before.calories} durationMs={duration.countUp} variant="display" weight="extrabold" align="center" />
           <AppText variant="small" tone="muted" align="center">
             {after.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
           </AppText>
-        </EnergyRings>
+        </Visual>
         <AppText variant="title" weight="extrabold" tone="protein" align="center">
           {copy.setup.revealProtein(after.proteinG)}
         </AppText>

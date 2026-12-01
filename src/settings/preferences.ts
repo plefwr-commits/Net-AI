@@ -5,7 +5,7 @@ import { currentUserId } from '@/auth/session.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 
-export type PreferencePatch = Partial<Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare'>>;
+export type PreferencePatch = Partial<Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare' | 'homeStyle' | 'theme'>>;
 
 export async function savePreferences(patch: PreferencePatch): Promise<boolean> {
   const before = profileStore.get();
@@ -23,6 +23,8 @@ export async function savePreferences(patch: PreferencePatch): Promise<boolean> 
     if ('reminderEnabled' in patch) restore.reminderEnabled = before.reminderEnabled;
     if ('paceCardDismissed' in patch) restore.paceCardDismissed = before.paceCardDismissed;
     if ('burnShare' in patch) restore.burnShare = before.burnShare;
+    if ('homeStyle' in patch) restore.homeStyle = before.homeStyle;
+    if ('theme' in patch) restore.theme = before.theme;
     await cacheProfile({ ...(profileStore.get() ?? before), ...restore });
     return false;
   }

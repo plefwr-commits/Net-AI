@@ -425,6 +425,21 @@ describe('Home: workouts (Stage 3)', () => {
     expect(track).toHaveBeenCalledWith('workout_deleted');
   });
 
+  it('shows the day as rings by default, or as the liquid orb when picked', async () => {
+    await renderHome(snapshotJson(seen));
+    expect(screen.getByTestId('home-rings')).toBeTruthy();
+    expect(screen.queryByTestId('home-orb')).toBeNull();
+  });
+
+  it('shows the liquid orb with the same numbers when the orb look is picked', async () => {
+    const orb = { ...profile, homeStyle: 'orb' as const, theme: 'ocean' as const };
+    await renderHome(snapshotJson({ ...seen, profile: orb }), orb);
+    expect(screen.getByTestId('home-orb')).toBeTruthy();
+    expect(screen.queryByTestId('home-rings')).toBeNull();
+    expect(text()).toContain('1,590');
+    expect(text()).toContain('112g to go');
+  });
+
   it("shows this week's day orbs, and a tap tells the story of that day", async () => {
     // Today is Monday 2026-11-30; Sunday (yesterday) is last week, so this week starts today.
     await renderHome(

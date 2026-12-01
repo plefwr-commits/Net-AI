@@ -26,7 +26,20 @@ protein, swaps, workouts and streaks. No new AI calls, no new request per screen
 
 ## 2. Orb or Rings, and color themes
 
-Written when this part starts.
+- Settings has "Your look" with a live preview. Home shows the day as:
+  - Rings (the default): the energy ring around the protein ring, as before.
+  - Orb: a glass orb that fills with glowing liquid toward the max (or target), with
+    a rolling wave and bubbles rising, and a thin protein halo closing around it.
+    With Reduce Motion the liquid is still. Over the max it is simply full, in the
+    same colors (no warning tone).
+- Colors: Lime (lime to mint, the default), Glacier (mint to aqua), Ocean (aqua to
+  blue) and Citrus (yellow to lime). They color the energy ring or the liquid and the
+  Energy dot. Protein stays orange to gold in every theme, so it always reads as
+  protein. No purple, no red (the token guard checks every color).
+- Saved on the profile (home_style, theme), so a new phone keeps the look. Saved at
+  once and put back if the save fails. The Plan editor's "new numbers" view uses it
+  too.
+- Analytics: home_style_set (style), theme_set (theme).
 
 ## 3. Levels
 
