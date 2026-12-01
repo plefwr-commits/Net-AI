@@ -21,7 +21,7 @@ import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
-import { levelFor, totalXp } from '@core/levels.ts';
+import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
 import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
@@ -65,7 +65,7 @@ import { color, duration, gradient, radius, size, spacing, type ThemeName, theme
 
 import { savePreferences } from '@/settings/preferences.ts';
 
-import { deleteWorkout, lastWorkoutStore } from '@/workouts/workoutActions.ts';
+import { deleteWorkout, lastWorkoutStore, newBestStore } from '@/workouts/workoutActions.ts';
 
 import { MealRow } from './MealRow.tsx';
 import { WorkoutRow } from './WorkoutRow.tsx';
@@ -132,6 +132,7 @@ export function HomeScreen() {
   const badgeQueue = useStore(badgeQueueStore);
   const questsCelebrate = useStore(questsCelebrateStore);
   const weekDone = useStore(weekDoneStore);
+  const newBest = useStore(newBestStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
@@ -311,9 +312,9 @@ export function HomeScreen() {
     if (coachToRecord) recordCoach();
   }, [coachToRecord, today]);
 
-  // Levels: XP from all the days Home knows. A rise after the first value is a
+  // Levels: XP from all the days Home knows (meals, protein, swaps and Power Ups). A rise after the first value is a
   // gain (the floating "+XP"); a new level is celebrated once, from real data.
-  const xp = totalXp(merged.days);
+  const xp = allXp(merged);
   const level = levelFor(xp).level;
   useEffect(() => {
     noteXp(xp);
@@ -325,7 +326,13 @@ export function HomeScreen() {
   // Badges: from all-time days, never taking back a tier already shown. New
   // tiers are celebrated one at a time (after any level-up), from real data.
   const badges = badgesFor(
-    badgeStats({ days: merged.days, proteinTargetG: state?.targets.proteinG ?? 0, swapCount: merged.swapCount, bestStreak: state?.streak.best ?? 0 }),
+    badgeStats({
+      days: merged.days,
+      proteinTargetG: state?.targets.proteinG ?? 0,
+      swapCount: merged.swapCount,
+      bestStreak: state?.streak.best ?? 0,
+      powerUps: merged.workoutDays.reduce((n, d) => n + d.count, 0),
+    }),
     keptBadges,
   );
   const badgesKey = badges.map((b) => b.tier).join('');
@@ -542,6 +549,7 @@ export function HomeScreen() {
         <PowerRow
           flips={state.swapCount}
           powerUpsThisWeek={[...merged.workouts.values()].filter((w) => w.date >= weekStart(appTime.date) && w.date <= appTime.date).length}
+          powerUpXp={copy.power.xp}
         />
 
         <QuestsCard
@@ -677,6 +685,16 @@ export function HomeScreen() {
           title={copy.weekChallenge.toastTitle}
           body={copy.weekChallenge.done}
           onDone={() => weekDoneStore.set(null)}
+        />
+      ) : !moment && !shownDay && newBest ? (
+        <CelebrationToast
+          key={`best-${newBest.workoutId}`}
+          testID="new-best"
+          icon="trophy"
+          sound="badge"
+          title={copy.moves.newBestTitle}
+          body={newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])).join(' ')}
+          onDone={() => newBestStore.set(null)}
         />
       ) : null}
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />

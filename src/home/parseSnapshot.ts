@@ -80,6 +80,7 @@ export function parseSnapshot(json: Json): ParsedSnapshot {
       freezes: list(json.freezes).map((f) => ({ weekStart: String(f.week_start), usedOn: String(f.used_on) })),
       coachShown: list(json.coach_shown).map((c) => ({ date: String(c.date), templateKey: c.template_key as CoachTemplateKey })),
       recentWorkouts: list(json.recent_workouts).map(parseWorkout),
+      workoutDays: list(json.workout_days).map((d) => ({ date: String(d.date), count: num(d.count), minutes: num(d.minutes), longest: num(d.longest) })),
     },
   };
 }

@@ -4,10 +4,13 @@
 // all-time day totals Home already has.
 //
 // A day is worth: 20 for logging at all, 10 per meal (up to 6), 1 per 5g of
-// protein (up to 200g), and 25 per swap. Each level asks for 50 more XP than
-// the one before: 100 to reach level 2, 150 more for level 3, and so on.
+// protein (up to 200g), and 25 per swap. Stage 10 adds 15 per Power Up (logged
+// workout, up to 2 a day; moves.ts). Each level asks for 50 more XP than the
+// one before: 100 to reach level 2, 150 more for level 3, and so on.
 
+import { workoutXp } from './moves.ts';
 import type { DayTotals } from './types.ts';
+import type { WorkoutDay } from './workouts.ts';
 
 export const XP = {
   day: 20,
@@ -33,6 +36,11 @@ export function dayXp(day: Pick<DayTotals, 'mealCount' | 'proteinG' | 'swapsMade
 
 export function totalXp(days: readonly Pick<DayTotals, 'mealCount' | 'proteinG' | 'swapsMade'>[]): number {
   return days.reduce((sum, d) => sum + dayXp(d), 0);
+}
+
+/** Everything that earns XP: the meal day totals and, since Stage 10, Power Ups. */
+export function allXp(input: { days: readonly Pick<DayTotals, 'mealCount' | 'proteinG' | 'swapsMade'>[]; workoutDays?: readonly Pick<WorkoutDay, 'count'>[] }): number {
+  return totalXp(input.days) + workoutXp(input.workoutDays ?? []);
 }
 
 /** XP needed to reach a level from zero (level 1 needs none). */

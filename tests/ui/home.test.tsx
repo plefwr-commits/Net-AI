@@ -8,7 +8,7 @@ import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { earlierLogStore, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
-import { resetQuestState } from '@/quests/questState.ts';
+import { resetQuestState, weekDoneStore } from '@/quests/questState.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
 import { createAudioPlayer } from 'expo-audio';
@@ -700,6 +700,24 @@ describe('Home: workouts (Stage 3)', () => {
     expect(router.push).toHaveBeenCalledWith('/swap');
     await fireEvent.press(screen.getByTestId('home-power'));
     expect(router.push).toHaveBeenCalledWith('/workout');
+  });
+
+  it('celebrates a personal best when a Power Up beats one, with +XP', async () => {
+    await renderHome(snapshotJson({ ...seen, workouts: [workout({ date: '2026-11-30', minutes: 30 })] }));
+    const { logWorkout, newBestStore } = jest.requireActual('@/workouts/workoutActions.ts');
+    await act(async () => {
+      // One celebration card at a time: clear anything an earlier card left queued.
+      levelUpStore.set(null);
+      badgeQueueStore.set([]);
+      weekDoneStore.set(null);
+      logWorkout({ activity: 'run', intensity: 'moderate', minutes: 50, weightKg: 70 });
+    });
+    expect(screen.getByTestId('new-best')).toBeTruthy();
+    expect(text()).toContain('New personal best!');
+    expect(text()).toContain('Longest Power Up yet: 50 min.');
+    expect(text()).toContain('+15 XP');
+    expect(track).toHaveBeenCalledWith('workout_logged', { activity: 'run', intensity: 'moderate', minutes: 50, best: 'longest,bestDayMinutes,bestWeekCount' });
+    newBestStore.set(null);
   });
 
   it('opens Your progress from the streak and swap tiles', async () => {

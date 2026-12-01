@@ -138,4 +138,22 @@ describe('workouts', () => {
     expect(parsed.profileRow?.burn_share).toBe(50);
     expect(parsed.profileRow?.activity_level).toBe('light');
   });
+
+  it('Stage 10: also returns per-day workout totals over all history, beyond the 35-day rows', async () => {
+    const me = await userWithProfile();
+    const today = new Date(Date.now() - 2 * 3600_000).toISOString().slice(0, 10);
+    const longAgo = new Date(Date.parse(today) - 90 * 86_400_000).toISOString().slice(0, 10);
+    await insertWorkout(me, workout({ userId: me, date: longAgo, duration_min: 60 }));
+    await insertWorkout(me, workout({ userId: me, date: longAgo, duration_min: 20 }));
+    await insertWorkout(me, workout({ userId: me, date: today, duration_min: 45 }));
+    const { rows } = await as(db, 'authenticated', me, (tx) =>
+      tx.query<{ s: Record<string, unknown> }>(`select public.home_snapshot('UTC') as s`),
+    );
+    const parsed = parseSnapshot(rows[0].s);
+    expect(parsed.server.recentWorkouts).toHaveLength(1);
+    expect(parsed.server.workoutDays).toEqual([
+      { date: longAgo, count: 2, minutes: 80, longest: 60 },
+      { date: today, count: 1, minutes: 45, longest: 45 },
+    ]);
+  });
 });

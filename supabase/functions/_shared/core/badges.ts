@@ -1,7 +1,8 @@
 // Stage 6's badge collection. Each badge has three tiers (bronze, silver, gold
 // in spirit; drawn orange, aqua and gold) earned by doing more of something
-// worth repeating: logging, protein, swaps, streaks, early starts. Built from
-// the all-time day totals Home already has. Nothing counts eating less.
+// worth repeating: logging, protein, swaps, streaks, early starts, and (Stage 10)
+// Power Ups. Built from the all-time day totals Home already has. Nothing
+// counts eating less.
 //
 // A badge tier, once earned, stays earned (the phone remembers the best tier
 // it has shown), so a later change, like a higher protein target, never takes
@@ -9,7 +10,7 @@
 
 import type { DayTotals } from './types.ts';
 
-export const BADGE_KEYS = ['logger', 'meals', 'protein', 'peak', 'swapper', 'streak', 'early'] as const;
+export const BADGE_KEYS = ['logger', 'meals', 'protein', 'peak', 'swapper', 'streak', 'early', 'mover'] as const;
 export type BadgeKey = (typeof BADGE_KEYS)[number];
 
 /** What each tier asks for, lowest first. */
@@ -21,6 +22,7 @@ export const BADGE_TIERS: Record<BadgeKey, readonly [number, number, number]> = 
   swapper: [1, 10, 50], // swaps made
   streak: [7, 30, 100], // best streak, in days
   early: [5, 20, 60], // days with a first log before 9am
+  mover: [5, 25, 100], // Power Ups (logged workouts)
 };
 
 export const EARLY_BEFORE_MINUTES = 9 * 60;
@@ -33,9 +35,17 @@ export interface BadgeStats {
   swaps: number;
   bestStreak: number;
   earlyDays: number;
+  powerUps: number;
 }
 
-export function badgeStats(input: { days: readonly DayTotals[]; proteinTargetG: number; swapCount: number; bestStreak: number }): BadgeStats {
+export function badgeStats(input: {
+  days: readonly DayTotals[];
+  proteinTargetG: number;
+  swapCount: number;
+  bestStreak: number;
+  /** All-time Power Ups (Stage 10). */
+  powerUps?: number;
+}): BadgeStats {
   const logged = input.days.filter((d) => d.mealCount > 0);
   return {
     daysLogged: logged.length,
@@ -45,6 +55,7 @@ export function badgeStats(input: { days: readonly DayTotals[]; proteinTargetG: 
     swaps: input.swapCount,
     bestStreak: input.bestStreak,
     earlyDays: logged.filter((d) => d.firstLogMinutes !== null && d.firstLogMinutes < EARLY_BEFORE_MINUTES).length,
+    powerUps: input.powerUps ?? 0,
   };
 }
 
@@ -56,6 +67,7 @@ const VALUE: Record<BadgeKey, keyof BadgeStats> = {
   swapper: 'swaps',
   streak: 'bestStreak',
   early: 'earlyDays',
+  mover: 'powerUps',
 };
 
 export interface Badge {

@@ -1,7 +1,8 @@
 // Your progress: the last 7 days and the last 4 weeks, from the data Home
 // already has (no request). Only what's worth repeating: days logged, protein,
 // swaps, streaks and milestones. Never calories, weight or "days under max".
-// Each day of the 4-week grid opens its day sheet (Stage 9).
+// Each day of the 4-week grid opens its day sheet (Stage 9). Your moves (Stage
+// 10) shows Power Up minutes, bests and your workouts to repeat.
 
 import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -9,9 +10,10 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { isoWeekday, toAppDay } from '@core/days.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
-import { levelFor, totalXp } from '@core/levels.ts';
+import { levelFor, allXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
+import { buildMoves, favoriteWorkouts } from '@core/moves.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -35,8 +37,10 @@ import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
 import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { logWorkout } from '@/workouts/workoutActions.ts';
 
 import { BadgeGrid } from './BadgeGrid.tsx';
+import { MovesCard } from './MovesCard.tsx';
 import { ShareSheet } from './ShareSheet.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
 
@@ -102,13 +106,14 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
     proteinTargetG: state.targets.proteinG,
   });
   const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
-  const level = levelFor(totalXp(merged.days));
+  const level = levelFor(allXp(merged));
   const badges = badgesFor(
     badgeStats({
       days: merged.days,
       proteinTargetG: state.targets.proteinG,
       swapCount: merged.swapCount,
       bestStreak: state.streak.best,
+      powerUps: merged.workoutDays.reduce((n, d) => n + d.count, 0),
     }),
     kept,
   );
@@ -184,6 +189,16 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             label={copy.progress.streak}
             value={copy.progress.streakValue(state.streak.current)}
             detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
+          />
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{copy.moves.title}</SectionLabel>
+          <MovesCard
+            moves={buildMoves(merged.workoutDays, today)}
+            favorites={favoriteWorkouts(merged.workouts.values())}
+            today={today}
+            onRepeat={(f) => logWorkout({ activity: f.activity, intensity: f.intensity, minutes: f.minutes, weightKg: profile.weightKg })}
           />
         </View>
 

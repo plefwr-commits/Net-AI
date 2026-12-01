@@ -18,6 +18,7 @@ const ICON: Record<BadgeKey, IconName> = {
   swapper: 'swap-horizontal',
   streak: 'flame',
   early: 'sunny',
+  mover: 'flash',
 };
 
 export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {

@@ -79,6 +79,28 @@ export function workoutBonusKcal(burnLogged: number, burnShare: number): number 
 }
 
 /** The total logged burn on one app day. */
+/** One app day's workouts, over all history (Stage 10): Power Up XP, bests and the Mover badge. */
+export interface WorkoutDay {
+  date: LocalDate;
+  count: number;
+  minutes: number;
+  /** The longest single workout that day, in minutes. */
+  longest: number;
+}
+
+/** Workout rows grouped into days. */
+export function workoutDaysFrom(workouts: Iterable<Pick<WorkoutRecord, 'date' | 'minutes'>>): WorkoutDay[] {
+  const byDate = new Map<LocalDate, WorkoutDay>();
+  for (const w of workouts) {
+    const day = byDate.get(w.date) ?? { date: w.date, count: 0, minutes: 0, longest: 0 };
+    day.count += 1;
+    day.minutes += w.minutes;
+    day.longest = Math.max(day.longest, w.minutes);
+    byDate.set(w.date, day);
+  }
+  return [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date));
+}
+
 export function burnOnDay(workouts: Iterable<Pick<WorkoutRecord, 'date' | 'burnLogged'>>, date: LocalDate): number {
   let total = 0;
   for (const w of workouts) if (w.date === date) total += w.burnLogged;

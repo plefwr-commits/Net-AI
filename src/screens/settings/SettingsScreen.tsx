@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { slotKeys } from '@core/mealSlots.ts';
-import { levelFor, totalXp } from '@core/levels.ts';
+import { levelFor, allXp } from '@core/levels.ts';
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
 import { BURN_SHARE_OPTIONS, DEFAULT_BURN_SHARE } from '@core/workouts.ts';
@@ -233,7 +233,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         <LookPicker
           homeStyle={profile.homeStyle}
           theme={profile.theme}
-          level={levelFor(totalXp(homeNow(profile, homeData.server, ops, timeZone).merged.days)).level}
+          level={levelFor(allXp(homeNow(profile, homeData.server, ops, timeZone).merged)).level}
           onStyle={(v) => void setHomeStyle(v)}
           onTheme={(v) => void setTheme(v)}
         />

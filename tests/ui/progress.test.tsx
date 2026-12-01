@@ -13,7 +13,8 @@ import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { ProgressScreen } from '@/screens/progress/ProgressScreen.tsx';
 
-import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
+import { meal, profile, SwitchableServer, testOutbox, workout } from './fixtures.ts';
+import { getOutbox } from '@/offline/index.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
@@ -177,5 +178,59 @@ describe('Share your progress', () => {
     expect(screen.getByTestId('cell-2026-11-29').props.accessibilityLabel).toBe('Sunday, November 29: logged');
     await fireEvent.press(screen.getByTestId('day-close'));
     expect(earlierLogStore.get()).toBeNull();
+  });
+
+  it('shows Your moves: minutes this week, the week streak, personal bests, never calories', async () => {
+    homeDataStore.set({
+      server: {
+        ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'),
+        recentFrom: '2026-10-28T18:00:00.000Z',
+        recentWorkouts: [
+          workout({ id: 'w-1', date: '2026-11-25', minutes: 30 }),
+          workout({ id: 'w-2', date: '2026-11-30', minutes: 30 }),
+          workout({ id: 'w-3', date: '2026-12-01', minutes: 45, activity: 'strength', intensity: 'hard' }),
+        ],
+        workoutDays: [{ date: '2026-09-01', count: 1, minutes: 40, longest: 40 }],
+      },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(screen.getByTestId('moves-minutes').props.children).toBe('75 min');
+    expect(screen.getByTestId('moves-vs-last').props.children).toBe('+45 min on last week');
+    expect(screen.getByTestId('moves-streak').props.accessibilityLabel).toBe('2-week streak');
+    expect(screen.getByTestId('moves-day-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 45 min');
+    // Bests: the 45-minute session this week is new; the 40 from September isn't the best anymore.
+    expect(text()).toContain('Personal bests');
+    expect(screen.getByTestId('best-longest-new')).toBeTruthy();
+    expect(text()).toContain('2 Power Ups'); // best week
+    expect(text()).toContain('Each Power Up: +15 (up to 2 a day)');
+    expect(screen.getByTestId('badge-mover').props.accessibilityLabel).toContain('Mover');
+    expect(text()).not.toMatch(BANNED);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+  });
+
+  it('logs one of your workouts again in one tap, and opens Power Up', async () => {
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentWorkouts: [workout({ id: 'w-1', date: '2026-11-30', minutes: 30 })] },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(text()).toContain('Run, 30 min');
+    await fireEvent.press(screen.getByTestId('repeat-run-30-moderate'));
+    expect(screen.getByTestId('repeat-run-30-moderate-done').props.children).toBe('Logged!');
+    const inserted = getOutbox()!.ops().filter((op) => op.kind === 'workout_insert');
+    expect(inserted).toEqual([expect.objectContaining({ workout: expect.objectContaining({ activity: 'run', minutes: 30, intensity: 'moderate', date: '2026-12-02' }) })]);
+    expect(screen.getByTestId('moves-minutes').props.children).toBe('60 min');
+    await fireEvent.press(screen.getByTestId('moves-power-up'));
+    expect(router.push).toHaveBeenCalledWith('/workout');
+  });
+
+  it('starts kind with no Power Ups yet', async () => {
+    homeDataStore.set({ server: emptyServerSnapshot('2026-12-02T17:00:00.000Z'), status: 'ready', loads: 1 });
+    await render(<ProgressScreen />);
+    expect(screen.getByTestId('moves-empty').props.children).toBe('Your first Power Up sets your first personal best.');
+    expect(screen.getByTestId('moves-streak').props.accessibilityLabel).toBe('Power Up this week to start a streak');
   });
 });

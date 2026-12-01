@@ -15,7 +15,7 @@ import type { HabitSnapshot } from './homeState.ts';
 import { daysFromMeals, type MealRecord } from './meals.ts';
 import type { MilestoneKey } from './milestones.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
-import type { WorkoutRecord } from './workouts.ts';
+import { type WorkoutDay, workoutDaysFrom, type WorkoutRecord } from './workouts.ts';
 
 export type MomentSeenKind = 'protein_win' | 'weekly_recap' | 'underfueled_nudge' | 'checkin';
 
@@ -47,7 +47,12 @@ export interface ServerSnapshot {
   coachShown: { date: LocalDate; templateKey: CoachTemplateKey }[];
   /** Workouts from the last 35 days (Stage 3). Missing in snapshots cached by older builds. */
   recentWorkouts?: WorkoutRecord[];
+  /** Per-day workout totals over all history (Stage 10). Missing in older caches. */
+  workoutDays?: WorkoutDay[];
 }
+
+/** recent_workouts covers app days from this many days before the server's today. */
+export const RECENT_WORKOUT_DAYS = 35;
 
 export type LocalOp =
   | { kind: 'meal_insert'; meal: MealRecord }
@@ -69,6 +74,8 @@ export interface MergedHome {
   freezeWeeks: Set<LocalDate>;
   coachShown: Map<LocalDate, CoachTemplateKey>;
   workouts: Map<string, WorkoutRecord>;
+  /** All-time workout days: the server's older ones plus the recent rows (with pending changes). */
+  workoutDays: WorkoutDay[];
 }
 
 export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
@@ -83,6 +90,7 @@ export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
     freezes: [],
     coachShown: [],
     recentWorkouts: [],
+    workoutDays: [],
   };
 }
 
@@ -147,6 +155,14 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   const olderDays = server.days.filter((d) => d.date < windowStart);
   const days = [...olderDays, ...recentDays];
 
+  // Workout days inside recent_workouts' window are rebuilt from rows (so a log or
+  // delete shows at once); older ones keep the server's totals.
+  const workoutWindow = addDays(toAppDay(server.serverTime, timeZone).date, -RECENT_WORKOUT_DAYS);
+  const workoutDays = [
+    ...(server.workoutDays ?? []).filter((d) => d.date < workoutWindow),
+    ...workoutDaysFrom([...workouts.values()].filter((w) => w.date >= workoutWindow)),
+  ];
+
   const recentFromMs = Date.parse(server.recentFrom);
   let swapsInWindow = 0;
   for (const m of meals.values()) if (m.countsAsSwap && Date.parse(m.loggedAt) >= recentFromMs) swapsInWindow += 1;
@@ -160,6 +176,7 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
     freezeWeeks,
     coachShown,
     workouts,
+    workoutDays,
   };
 }
 

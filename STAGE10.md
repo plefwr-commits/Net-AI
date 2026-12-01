@@ -37,7 +37,25 @@ respected, Progress never shows calories.
 
 ## 3. Your moves on Progress
 
-Written when this part starts.
+- Progress has a **Your moves** card (after the week's stats): this week's Power Up
+  minutes in big type, "+45 min on last week" when it's more (or a neutral "Last week:
+  105 min"), a glowing bar per day Monday to Sunday, and the **week streak**: weeks in
+  a row with a Power Up. It counts weeks, not days, so rest days never break it, and
+  this week never breaks it while it's still on.
+- **Personal bests** as trophy chips: longest session, biggest day (minutes) and best
+  week (Power Ups), each with a gold "New" tag when set this week. When a Power Up
+  beats an earlier best, Home celebrates it with a "New personal best!" card (after any
+  level, badge or week card; a first Power Up sets bests, it doesn't beat them).
+- **Your workouts**: what you do most (activity, minutes, effort) from the last 35 days,
+  most often first; one tap logs it again today ("Logged!"). A Power Up tile opens the
+  screen. Minutes and counts only: Progress never shows calories.
+- **XP**: each Power Up is +15 XP, for up to 2 a day (Progress's "How you earn XP"
+  says so, and Home's Power Up tile shows "+15 XP"); the floating +XP shows as for
+  meals. A new **Mover** badge: Power Up 5, 25 and 100 times.
+- Home's one request returns `workout_days` (count, minutes, longest per day over all
+  history; migration `20261208000100_stage10_workout_days.sql`, applied live), so XP,
+  bests and the badge never lose what falls out of the 35-day rows. Older cached
+  snapshots without it count only the recent rows until the next load.
 
 ## 4. Cook this, on Home
 
