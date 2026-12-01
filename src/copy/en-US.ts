@@ -192,6 +192,23 @@ export const copy = {
     workoutsTitle: 'Workouts',
     close: 'Close',
   },
+  levels: {
+    names: ['Sprout', 'Spark', 'Steady', 'Fueled', 'Strong', 'Charged', 'Powerhouse', 'Unstoppable', 'Legend'] as const,
+    badge: (level: number) => `Level ${level}`,
+    badgeLabel: (level: number, name: string, into: number, forNext: number) => `Level ${level}, ${name}. ${into} of ${forNext} XP to the next level.`,
+    xpGain: (n: number) => `+${n} XP`,
+    toNext: (into: number, forNext: number, next: number) => `${into} of ${forNext} XP to Level ${next}`,
+    total: (xp: number) => `${formatNumber(xp)} XP in all`,
+    levelUpTitle: (level: number) => `Level ${level}`,
+    levelUpBody: (name: string) => `You're ${name} now. Keep showing up.`,
+    howTitle: 'How you earn XP',
+    how: [
+      'Each day you log: +20',
+      'Each meal: +10 (up to 6 a day)',
+      'Every 5g of protein: +1 (up to 200g a day)',
+      'Each swap: +25',
+    ],
+  },
   progress: {
     title: 'Your progress',
     subtitle: 'The last 7 days, and the 4 weeks before today.',
@@ -550,6 +567,12 @@ export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year:
 }
 
 /** "12:30pm", "1pm": wall-clock minutes after midnight. */
+/** A level's name; past the last name, Legend 2, Legend 3, and so on. */
+export function levelName(level: number): string {
+  const names = copy.levels.names;
+  return level <= names.length ? names[level - 1] : `${names[names.length - 1]} ${level - names.length + 1}`;
+}
+
 export function formatClock(minutes: number): string {
   const h24 = Math.floor(minutes / 60) % 24;
   const m = minutes % 60;

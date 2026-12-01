@@ -20,6 +20,7 @@ import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
+import { levelFor, totalXp } from '@core/levels.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -30,6 +31,7 @@ import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton } from '@/components/Buttons.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
+import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { type Delta, FloatingDelta } from '@/components/FloatingDelta.tsx';
 import { Icon } from '@/components/Icon.tsx';
@@ -38,6 +40,8 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon } from '@/components/StreakFlame.tsx';
 import { calorieLine, copy, proteinLine } from '@/copy/en-US.ts';
+import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
+import { currentUserId } from '@/auth/session.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -61,6 +65,7 @@ import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheet } from './DaySheet.tsx';
+import { LevelUpToast } from './LevelUpToast.tsx';
 import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
 import { StatTile } from './StatTile.tsx';
@@ -82,6 +87,8 @@ const FREEZE_RECORD_DAYS = 14;
 /** The clock ticks each second for "Still saving"; everything else moves by the minute. */
 const CLOCK_TICK_MS = 1000;
 const MINUTE_MS = 60_000;
+/** How long after a log its "+XP" chip may still join the floating numbers. */
+const XP_CHIP_MS = 3000;
 
 export function HomeScreen() {
   const profile = useProfile();
@@ -100,6 +107,8 @@ export function HomeScreen() {
   const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [openDay, setOpenDay] = useState<string | null>(null);
+  const xpGain = useStore(xpGainStore);
+  const levelUp = useStore(levelUpStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
@@ -278,6 +287,17 @@ export function HomeScreen() {
     if (coachToRecord) recordCoach();
   }, [coachToRecord, today]);
 
+  // Levels: XP from all the days Home knows. A rise after the first value is a
+  // gain (the floating "+XP"); a new level is celebrated once, from real data.
+  const xp = totalXp(merged.days);
+  const level = levelFor(xp).level;
+  useEffect(() => {
+    noteXp(xp);
+  }, [xp]);
+  useEffect(() => {
+    if (serverReady) void noteLevel(currentUserId(), level);
+  }, [level, serverReady]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -313,6 +333,7 @@ export function HomeScreen() {
         key: `${reacted.id}-${ripple}`,
         calories: copy.home.deltaCalories(mealCalories(reacted)),
         protein: copy.home.deltaProtein(mealProtein(reacted)),
+        xp: xpGain && nowMs - xpGain.at < XP_CHIP_MS ? copy.levels.xpGain(xpGain.amount) : undefined,
       }
     : reactedWorkout && workoutAdded > 0
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
@@ -374,6 +395,7 @@ export function HomeScreen() {
               {copy.home.today}
             </AppText>
           </View>
+          <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
           <Pressable
             testID="open-settings"
             accessibilityRole="button"
@@ -543,6 +565,7 @@ export function HomeScreen() {
         </View>
       </Screen>
 
+      {levelUp !== null && !moment ? <LevelUpToast level={levelUp} onDone={() => levelUpStore.set(null)} /> : null}
       {openDay ? (
         <DaySheet
           story={dayStory({

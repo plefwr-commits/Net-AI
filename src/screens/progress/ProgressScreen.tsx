@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
+import { levelFor, totalXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
 
@@ -18,7 +19,8 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { FlameIcon } from '@/components/StreakFlame.tsx';
-import { copy, formatNumber } from '@/copy/en-US.ts';
+import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
+import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -75,6 +77,7 @@ export function ProgressScreen() {
   const today = toAppDay(nowMs, timeZone).date;
   const progress = buildProgress({ days: merged.days, today, proteinTargetG: state.targets.proteinG });
   const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
+  const level = levelFor(totalXp(merged.days));
   const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
 
   return (
@@ -85,6 +88,36 @@ export function ProgressScreen() {
         </AppText>
         <AppText tone="muted">{copy.progress.subtitle}</AppText>
       </View>
+
+      <Card style={styles.card}>
+        <View style={styles.levelRow} testID="progress-level">
+          <LevelBadge progress={level} />
+          <View style={styles.flex}>
+            <AppText variant="bodyLarge" weight="extrabold">
+              {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
+            </AppText>
+            <AppText variant="small" tone="muted">
+              {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.xpTrack}>
+          <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
+        </View>
+        <AppText variant="caption" weight="semibold" tone="muted">
+          {copy.levels.total(level.xp)}
+        </AppText>
+        <View style={styles.how}>
+          <AppText variant="small" weight="extrabold" tone="gold">
+            {copy.levels.howTitle}
+          </AppText>
+          {copy.levels.how.map((line) => (
+            <AppText key={line} variant="caption" tone="muted">
+              {line}
+            </AppText>
+          ))}
+        </View>
+      </Card>
 
       <View style={styles.grid2}>
         <Stat
@@ -178,6 +211,11 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   swatch: { width: size.pageDot * 2, height: size.pageDot * 2, borderRadius: radius.sm },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  levelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  flex: { flex: 1 },
+  xpTrack: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
+  xpFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.gold },
+  how: { gap: spacing.xxs },
   badge: {
     flexDirection: 'row',
     alignItems: 'center',

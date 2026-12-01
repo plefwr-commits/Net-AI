@@ -57,6 +57,10 @@ describe('Your progress', () => {
     expect(screen.getByTestId('best-day').props.children).toBe('Best protein day: Wednesday, 130g');
     expect(text()).toContain('Target 112g');
     expect(screen.getByTestId('earned-first_protein_hit')).toBeTruthy();
+    // 3 days: 20 + 10 each, plus 24 + 12 + 26 for protein = 152 XP, level 2.
+    expect(text()).toContain('Level 2: Spark');
+    expect(text()).toContain('52 of 150 XP to Level 3');
+    expect(text()).toContain('How you earn XP');
   });
 
   it('never shows calories, and has no amber button', async () => {

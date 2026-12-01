@@ -11,6 +11,9 @@ import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { router } from 'expo-router';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -62,6 +65,7 @@ beforeEach(() => {
   appOpenStore.set({ openId: 1, momentShown: false });
   momentTriggerStore.set(null);
   lastLogStore.set(null);
+  resetLevelState();
 });
 
 afterEach(() => {
@@ -423,6 +427,60 @@ describe('Home: workouts (Stage 3)', () => {
     expect(text()).toContain('1,590');
     expect(screen.queryByTestId('workout-bonus')).toBeNull();
     expect(track).toHaveBeenCalledWith('workout_deleted');
+  });
+
+  it('shows the level with its XP, and a log earns XP right away', async () => {
+    await renderHome(snapshotJson({ ...seen, meals: [meal({ proteinGPerServing: 120, proteinGAtLog: 120 })] }));
+    // 20 for the day, 10 for the meal, 24 for 120g of protein.
+    expect(screen.getByTestId('level-badge').props.accessibilityLabel).toBe('Level 1, Sprout. 54 of 100 XP to the next level.');
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    expect(xpGainStore.get()?.amount).toBe(16); // +10 for the meal, +6 for 30g
+    expect(screen.getByTestId('level-badge').props.accessibilityLabel).toBe('Level 1, Sprout. 70 of 100 XP to the next level.');
+  });
+
+  it('celebrates a new level once, and quietly records the level on first sight', async () => {
+    const big = Array.from({ length: 6 }, (_, i) =>
+      meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: `2026-11-29T1${i}:00:00.000Z` }),
+    ); // 120 XP: level 2
+    await AsyncStorage.setItem('net-ai/level-seen/v1/user-1', '1');
+    // The first-protein milestone is already seen, so no full-screen moment holds the card back.
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit'], meals: big }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByTestId('level-up')).toBeTruthy();
+    expect(text()).toContain("You're Spark now. Keep showing up.");
+    expect(track).toHaveBeenCalledWith('level_up', { level: 2 });
+    await fireEvent.press(screen.getByTestId('level-up'));
+    expect(levelUpStore.get()).toBeNull();
+    expect(await AsyncStorage.getItem('net-ai/level-seen/v1/user-1')).toBe('2');
+  });
+
+  it('waits for a full-screen moment to close before celebrating the level', async () => {
+    const big = Array.from({ length: 6 }, (_, i) =>
+      meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: `2026-11-29T1${i}:00:00.000Z` }),
+    );
+    await AsyncStorage.setItem('net-ai/level-seen/v1/user-1', '1');
+    await renderHome(snapshotJson({ ...seen, meals: big })); // the first protein hit is still to celebrate
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByTestId('moment')).toBeTruthy();
+    expect(screen.queryByTestId('level-up')).toBeNull();
+    await fireEvent.press(screen.getByTestId('moment'));
+    expect(screen.getByTestId('level-up')).toBeTruthy();
+  });
+
+  it('opens Your progress from the level badge', async () => {
+    await renderHome(snapshotJson(seen));
+    await fireEvent.press(screen.getByTestId('level-badge'));
+    expect(router.push).toHaveBeenCalledWith('/progress');
   });
 
   it('shows the day as rings by default, or as the liquid orb when picked', async () => {

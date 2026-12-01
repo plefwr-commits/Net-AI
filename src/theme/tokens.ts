@@ -285,6 +285,9 @@ export const size = {
   waveHeight: 14,
   bubble: 8,
   swatch: 44,
+  /** The level badge on Home (a ring of XP around the level number). */
+  levelBadge: 48,
+  levelStroke: 4,
   lookPreview: 132,
   dayOrb: 112,
   sheetSlide: 520,
@@ -310,6 +313,8 @@ export const duration = {
   sheetIn: 280,
   /** One pass of the orb's wave, and a bubble's rise. */
   wave: 3600,
+  /** How long the level-up card stays before it tucks away. */
+  levelUpHold: 3800,
   bubbleRise: 2800,
   dayOrbFill: 700,
   dayOrbStagger: 70,

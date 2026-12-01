@@ -15,6 +15,8 @@ export interface Delta {
   calories: string;
   /** Missing for a workout, which only adds room. */
   protein?: string;
+  /** "+38 XP" when the log earned XP (Stage 5). */
+  xp?: string;
 }
 
 export function FloatingDelta({ delta }: { delta: Delta | null }) {
@@ -46,6 +48,13 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
           <View style={[styles.chip, { borderColor: color.protein }]}>
             <AppText variant="small" weight="extrabold" tone="protein">
               {delta.protein}
+            </AppText>
+          </View>
+        ) : null}
+        {delta.xp ? (
+          <View style={[styles.chip, { borderColor: color.gold }]}>
+            <AppText variant="small" weight="extrabold" tone="gold">
+              {delta.xp}
             </AppText>
           </View>
         ) : null}

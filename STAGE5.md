@@ -43,4 +43,20 @@ protein, swaps, workouts and streaks. No new AI calls, no new request per screen
 
 ## 3. Levels
 
-Written when this part starts.
+- XP comes only from showing up: each day you log +20, each meal +10 (up to 6 a day),
+  every 5g of protein +1 (up to 200g a day), each swap +25. Calories and targets play
+  no part, so eating less is never worth more and changing the plan never takes XP
+  away. Built from the all-time day totals Home already has (no request, no table).
+- Levels: 100 XP to reach level 2, then each level asks for 50 more than the last.
+  Names: Sprout, Spark, Steady, Fueled, Strong, Charged, Powerhouse, Unstoppable,
+  Legend (then Legend 2, Legend 3...).
+- Home: a gold badge by Settings with the level number in a ring of XP toward the next
+  level (tap for Your progress). Each log floats "+N XP" with its calories and protein.
+- A new level is celebrated once: a card drops in with confetti and a haptic ("Level 4.
+  You're Fueled now. Keep showing up.") and tucks away after a few seconds. It waits
+  while a full-screen moment is up, so the one-moment-per-open rule holds. The level
+  last celebrated is kept on the phone per user; the first time a level is seen it is
+  recorded quietly (no celebration for old progress).
+- Your progress opens with the level card: XP toward the next level, XP in all, and
+  how XP is earned.
+- Analytics: level_up (level).
