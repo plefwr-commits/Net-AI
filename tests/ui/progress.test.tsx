@@ -1,4 +1,6 @@
-import { render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import * as Sharing from 'expo-sharing';
+import { captureRef } from 'react-native-view-shot';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
@@ -13,6 +15,8 @@ import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
+jest.mock('expo-sharing', () => ({ isAvailableAsync: jest.fn(async () => true), shareAsync: jest.fn(async () => {}) }));
+jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => 'file:///tmp/card.png') }));
 
 const text = () => allText(screen.toJSON()).join(' | ');
 const BANNED = /\b(left|remaining|budgets?|goals?|calories|cal|under your max)\b/i;
@@ -66,11 +70,11 @@ describe('Your progress', () => {
     expect(screen.getByTestId('badge-peak').props.accessibilityLabel).toBe('Protein peak, Bronze. Have a 150g protein day: 130 of 150');
   });
 
-  it('never shows calories, and has no amber button', async () => {
+  it('never shows calories, and its one amber button shares', async () => {
     homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentMeals: [on('2026-12-02', 40)] }, status: 'ready', loads: 1 });
     await render(<ProgressScreen />);
     expect(text()).not.toMatch(BANNED);
-    expect(countPrimaryButtons(screen.toJSON())).toBe(0);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });
 
   it('starts empty and kind, with nothing logged yet', async () => {
@@ -78,5 +82,48 @@ describe('Your progress', () => {
     expect(screen.getByTestId('best-day').props.children).toBe('Log a meal and your protein shows up here.');
     expect(screen.getByTestId('progress-days').props.accessibilityLabel).toBe('Days logged: 0 of 7');
     expect(screen.queryByTestId('earned-first_meal')).toBeNull();
+  });
+});
+
+describe('Share your progress', () => {
+  async function openShare() {
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentFrom: '2026-10-28T18:00:00.000Z', recentMeals: [on('2026-11-30', 120), on('2026-12-02', 130)] },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('open-share'));
+  }
+
+  it('shows the card as it will be shared: level, streak, protein days, badges and the week, never calories', async () => {
+    await openShare();
+    const card = allText(screen.getByTestId('share-card')).join(' | ');
+    expect(card).toContain('Level 2: Spark'); // 54 + 56 = 110 XP
+    expect(card).toContain('1 badge'); // Protein peak, Bronze
+    expect(card).toContain('1-day streak');
+    expect(card).toContain('2 protein days');
+    expect(card).not.toMatch(BANNED);
+  });
+
+  it('captures the card and opens the share sheet', async () => {
+    await openShare();
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('share-now'));
+    });
+    expect(captureRef).toHaveBeenCalledWith(expect.anything(), { format: 'png', quality: 1, result: 'tmpfile' });
+    expect(Sharing.shareAsync).toHaveBeenCalledWith('file:///tmp/card.png', expect.objectContaining({ mimeType: 'image/png' }));
+    expect(track).toHaveBeenCalledWith('progress_shared');
+  });
+
+  it('says so plainly where sharing is not available', async () => {
+    (Sharing.isAvailableAsync as jest.Mock).mockResolvedValueOnce(false);
+    await openShare();
+    await act(async () => {
+      await fireEvent.press(screen.getByTestId('share-now'));
+    });
+    expect(screen.getByTestId('share-result').props.children).toBe("Sharing isn't available here.");
+    expect(Sharing.shareAsync).not.toHaveBeenCalled();
   });
 });

@@ -293,6 +293,9 @@ export const size = {
   levelBadge: 48,
   levelStroke: 4,
   lookPreview: 132,
+  /** The share card's width, and its level medal. */
+  shareCard: 320,
+  shareMedal: 96,
   dayOrb: 112,
   sheetSlide: 520,
 } as const;

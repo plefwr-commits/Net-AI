@@ -17,7 +17,14 @@ less; no new AI calls; no new request per screen.
 
 ## 2. Share card
 
-Written when this part starts.
+- Your progress has one amber button, "Share your progress". It opens a sheet with the
+  card exactly as it will be shared: the level medal and name, the streak (with its
+  flame tier), this week's protein days, badges earned, and this week's day orbs, on the
+  app's dark green. Never calories or weight.
+- Share captures the card as a PNG (react-native-view-shot, the card's View kept with
+  collapsable={false} for Android) and opens the phone's share sheet (expo-sharing).
+  Where sharing isn't available (some browsers), it says so plainly.
+- Analytics: progress_shared.
 
 ## 3. This week's challenge
 

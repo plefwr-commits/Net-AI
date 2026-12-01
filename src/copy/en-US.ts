@@ -205,6 +205,21 @@ export const copy = {
     row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
     weekDot: 'All quests done',
   },
+  share: {
+    button: 'Share your progress',
+    title: 'Share your progress',
+    hint: 'This card is what gets shared. No calories, no weight.',
+    share: 'Share',
+    close: 'Close',
+    unavailable: "Sharing isn't available here.",
+    failed: "Couldn't share. Try again.",
+    brand: 'Net AI',
+    week: 'This week',
+    streak: (n: number) => (n === 1 ? '1-day streak' : `${n}-day streak`),
+    proteinDays: (n: number) => (n === 1 ? '1 protein day' : `${n} protein days`),
+    badges: (n: number) => (n === 1 ? '1 badge' : `${n} badges`),
+    tagline: 'Protein first. Every log counts.',
+  },
   badges: {
     title: 'Badges',
     names: {

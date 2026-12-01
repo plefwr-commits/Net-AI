@@ -52,6 +52,9 @@ export const ANALYTICS_EVENTS = [
   'quest_done',
   'quests_all_done',
   'badge_earned',
+  // Stage 7
+  'progress_shared',
+  'week_challenge_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

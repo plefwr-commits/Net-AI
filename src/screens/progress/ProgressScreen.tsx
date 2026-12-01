@@ -3,18 +3,19 @@
 // swaps, streaks and milestones. Never calories, weight or "days under max".
 
 import { Redirect, router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
+import { weekOrbs } from '@core/dayOrbs.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -33,10 +34,15 @@ import { useStore } from '@/state/store.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { BadgeGrid } from './BadgeGrid.tsx';
+import { ShareSheet } from './ShareSheet.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
 
 const MINUTE_MS = 60_000;
-const CELL: Record<GridState, string> = { none: color.surfaceRaised, logged: color.accentSoft, protein: color.protein };
+const CELL: Record<GridState, string> = {
+  none: color.surfaceRaised,
+  logged: color.accentSoft,
+  protein: color.protein,
+};
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -71,6 +77,7 @@ export function ProgressScreen() {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const kept = useStore(keptBadgesStore);
+  const [sharing, setSharing] = useState(false);
 
   useEffect(() => {
     track('progress_viewed');
@@ -80,140 +87,178 @@ export function ProgressScreen() {
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
-  const progress = buildProgress({ days: merged.days, today, proteinTargetG: state.targets.proteinG });
+  const progress = buildProgress({
+    days: merged.days,
+    today,
+    proteinTargetG: state.targets.proteinG,
+  });
   const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
   const level = levelFor(totalXp(merged.days));
   const badges = badgesFor(
-    badgeStats({ days: merged.days, proteinTargetG: state.targets.proteinG, swapCount: merged.swapCount, bestStreak: state.streak.best }),
+    badgeStats({
+      days: merged.days,
+      proteinTargetG: state.targets.proteinG,
+      swapCount: merged.swapCount,
+      bestStreak: state.streak.best,
+    }),
     kept,
   );
   const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
+  const orbs = weekOrbs(merged.days, today, state.targets.proteinG);
 
   return (
-    <Screen glow="protein" footer={<TextLink label={copy.progress.back} onPress={goBack} />}>
-      <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
-          {copy.progress.title}
-        </AppText>
-        <AppText tone="muted">{copy.progress.subtitle}</AppText>
-      </View>
+    <View style={styles.root}>
+      <Screen
+        glow="protein"
+        footer={
+          <>
+            <PrimaryButton
+              testID="open-share"
+              label={copy.share.button}
+              onPress={() => setSharing(true)}
+              leading={<Icon name="share-outline" tint={color.onPrimary} />}
+            />
+            <TextLink label={copy.progress.back} onPress={goBack} />
+          </>
+        }
+      >
+        <View style={styles.header}>
+          <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+            {copy.progress.title}
+          </AppText>
+          <AppText tone="muted">{copy.progress.subtitle}</AppText>
+        </View>
 
-      <Card style={styles.card}>
-        <View style={styles.levelRow} testID="progress-level">
-          <LevelBadge progress={level} />
-          <View style={styles.flex}>
-            <AppText variant="bodyLarge" weight="extrabold">
-              {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
-            </AppText>
-            <AppText variant="small" tone="muted">
-              {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
-            </AppText>
+        <Card style={styles.card}>
+          <View style={styles.levelRow} testID="progress-level">
+            <LevelBadge progress={level} />
+            <View style={styles.flex}>
+              <AppText variant="bodyLarge" weight="extrabold">
+                {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
+              </AppText>
+              <AppText variant="small" tone="muted">
+                {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
+              </AppText>
+            </View>
           </View>
-        </View>
-        <View style={styles.xpTrack}>
-          <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
-        </View>
-        <AppText variant="caption" weight="semibold" tone="muted">
-          {copy.levels.total(level.xp)}
-        </AppText>
-        <View style={styles.how}>
-          <AppText variant="small" weight="extrabold" tone="gold">
-            {copy.levels.howTitle}
+          <View style={styles.xpTrack}>
+            <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
+          </View>
+          <AppText variant="caption" weight="semibold" tone="muted">
+            {copy.levels.total(level.xp)}
           </AppText>
-          {copy.levels.how.map((line) => (
-            <AppText key={line} variant="caption" tone="muted">
-              {line}
+          <View style={styles.how}>
+            <AppText variant="small" weight="extrabold" tone="gold">
+              {copy.levels.howTitle}
             </AppText>
-          ))}
-        </View>
-      </Card>
-
-      <View style={styles.grid2}>
-        <Stat
-          testID="progress-days"
-          icon={icon('calendar', color.accent)}
-          label={copy.progress.daysLogged}
-          value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)}
-        />
-        <Stat testID="progress-protein" icon={icon('star', color.gold)} label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
-        <Stat testID="progress-swaps" icon={icon('swap-horizontal', color.swap)} label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
-        <Stat
-          testID="progress-streak"
-          icon={<FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />}
-          label={copy.progress.streak}
-          value={copy.progress.streakValue(state.streak.current)}
-          detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
-        />
-      </View>
-
-      <View style={styles.section}>
-        <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
-        <Card style={styles.card}>
-          <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
-          <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
-            {progress.bestDay
-              ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
-              : copy.progress.noProteinYet}
-          </AppText>
-        </Card>
-      </View>
-
-      <View style={styles.section}>
-        <SectionLabel>{copy.progress.gridTitle}</SectionLabel>
-        <Card style={styles.card}>
-          <View style={styles.weeks} testID="progress-grid">
-            {[0, 1, 2, 3].map((week) => (
-              <View key={week} style={styles.week}>
-                {progress.grid.slice(week * 7, week * 7 + 7).map((cell) => (
-                  <View
-                    key={cell.date}
-                    testID={`cell-${cell.date}`}
-                    style={[styles.cell, { backgroundColor: CELL[cell.state] }, cell.date === today ? styles.todayCell : null]}
-                  />
-                ))}
-              </View>
+            {copy.levels.how.map((line) => (
+              <AppText key={line} variant="caption" tone="muted">
+                {line}
+              </AppText>
             ))}
           </View>
-          <View style={styles.legend}>
-            <View style={[styles.swatch, { backgroundColor: CELL.logged }]} />
-            <AppText variant="caption" tone="muted">
-              {copy.progress.legendLogged}
-            </AppText>
-            <View style={[styles.swatch, { backgroundColor: CELL.protein }]} />
-            <AppText variant="caption" tone="muted">
-              {copy.progress.legendProtein}
-            </AppText>
-          </View>
         </Card>
-      </View>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.badges.title}</SectionLabel>
-        <Card style={styles.card}>
-          <BadgeGrid badges={badges} />
-        </Card>
-      </View>
+        <View style={styles.grid2}>
+          <Stat
+            testID="progress-days"
+            icon={icon('calendar', color.accent)}
+            label={copy.progress.daysLogged}
+            value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)}
+          />
+          <Stat testID="progress-protein" icon={icon('star', color.gold)} label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
+          <Stat testID="progress-swaps" icon={icon('swap-horizontal', color.swap)} label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
+          <Stat
+            testID="progress-streak"
+            icon={<FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />}
+            label={copy.progress.streak}
+            value={copy.progress.streakValue(state.streak.current)}
+            detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
+          />
+        </View>
 
-      {earned.length > 0 ? (
         <View style={styles.section}>
-          <SectionLabel>{copy.progress.milestonesTitle}</SectionLabel>
-          <View style={styles.badges}>
-            {earned.map((key) => (
-              <View key={key} style={styles.badge} testID={`earned-${key}`}>
-                <Icon name="medal" tint={color.gold} />
-                <AppText variant="small" weight="bold">
-                  {copy.milestones[key].title}
-                </AppText>
-              </View>
-            ))}
-          </View>
+          <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
+          <Card style={styles.card}>
+            <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
+            <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
+              {progress.bestDay
+                ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
+                : copy.progress.noProteinYet}
+            </AppText>
+          </Card>
         </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{copy.progress.gridTitle}</SectionLabel>
+          <Card style={styles.card}>
+            <View style={styles.weeks} testID="progress-grid">
+              {[0, 1, 2, 3].map((week) => (
+                <View key={week} style={styles.week}>
+                  {progress.grid.slice(week * 7, week * 7 + 7).map((cell) => (
+                    <View
+                      key={cell.date}
+                      testID={`cell-${cell.date}`}
+                      style={[styles.cell, { backgroundColor: CELL[cell.state] }, cell.date === today ? styles.todayCell : null]}
+                    />
+                  ))}
+                </View>
+              ))}
+            </View>
+            <View style={styles.legend}>
+              <View style={[styles.swatch, { backgroundColor: CELL.logged }]} />
+              <AppText variant="caption" tone="muted">
+                {copy.progress.legendLogged}
+              </AppText>
+              <View style={[styles.swatch, { backgroundColor: CELL.protein }]} />
+              <AppText variant="caption" tone="muted">
+                {copy.progress.legendProtein}
+              </AppText>
+            </View>
+          </Card>
+        </View>
+
+        <View style={styles.section}>
+          <SectionLabel>{copy.badges.title}</SectionLabel>
+          <Card style={styles.card}>
+            <BadgeGrid badges={badges} />
+          </Card>
+        </View>
+
+        {earned.length > 0 ? (
+          <View style={styles.section}>
+            <SectionLabel>{copy.progress.milestonesTitle}</SectionLabel>
+            <View style={styles.badges}>
+              {earned.map((key) => (
+                <View key={key} style={styles.badge} testID={`earned-${key}`}>
+                  <Icon name="medal" tint={color.gold} />
+                  <AppText variant="small" weight="bold">
+                    {copy.milestones[key].title}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </Screen>
+      {sharing ? (
+        <ShareSheet
+          card={{
+            level: level.level,
+            streak: state.streak.current,
+            proteinDays: orbs.filter((o) => o.hit).length,
+            badges: badges.filter((b) => b.tier > 0).length,
+            orbs,
+          }}
+          onClose={() => setSharing(false)}
+        />
       ) : null}
-    </Screen>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   header: { gap: spacing.sm },
   section: { gap: spacing.sm },
   grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
@@ -222,15 +267,33 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md },
   weeks: { gap: spacing.xs },
   week: { flexDirection: 'row', gap: spacing.xs },
-  cell: { flex: 1, aspectRatio: 1, maxHeight: size.progressCell * 2, borderRadius: radius.sm },
+  cell: {
+    flex: 1,
+    aspectRatio: 1,
+    maxHeight: size.progressCell * 2,
+    borderRadius: radius.sm,
+  },
   todayCell: { borderWidth: size.borderWidth, borderColor: color.text },
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  swatch: { width: size.pageDot * 2, height: size.pageDot * 2, borderRadius: radius.sm },
+  swatch: {
+    width: size.pageDot * 2,
+    height: size.pageDot * 2,
+    borderRadius: radius.sm,
+  },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   levelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-  xpTrack: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
-  xpFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.gold },
+  xpTrack: {
+    height: size.pageDot,
+    borderRadius: radius.pill,
+    backgroundColor: color.ringTrack,
+    overflow: 'hidden',
+  },
+  xpFill: {
+    height: '100%',
+    borderRadius: radius.pill,
+    backgroundColor: color.gold,
+  },
   how: { gap: spacing.xxs },
   badge: {
     flexDirection: 'row',
