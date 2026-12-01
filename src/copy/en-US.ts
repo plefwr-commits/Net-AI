@@ -201,6 +201,7 @@ export const copy = {
     close: 'Close',
     add: (weekday: string) => `Add a meal to ${weekday}`,
     added: 'Just added',
+    mealHint: 'Change the portion or delete it',
   },
   quests: {
     title: "Today's quests",
@@ -421,6 +422,8 @@ export const copy = {
     delete: 'Delete',
     editPortionTitle: 'Portion',
     done: 'Done',
+    deleteMeal: 'Delete this meal',
+    deleteConfirm: 'Tap again to delete it',
     servings: (servings: number, portion: string) => (servings === 1 ? portion : `${formatServings(servings)} x ${portion}`),
     mealNumbers: (kcal: number, protein: number) => `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein`,
     loading: 'Loading',

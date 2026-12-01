@@ -698,6 +698,7 @@ export function HomeScreen() {
           })}
           today={appTime.date}
           addedMealId={earlierLog?.day === shownDay ? earlierLog.mealId : null}
+          onEditMeal={setEditingId}
           onAdd={
             canLogEarlierDay(shownDay, appTime.date)
               ? () => {
@@ -714,7 +715,16 @@ export function HomeScreen() {
         />
       ) : null}
       {editing ? (
-        <PortionSheet meal={editing} onPick={(servings) => editServings(editing.id, servings)} onClose={() => setEditingId(null)} />
+        <PortionSheet
+          key={editing.id}
+          meal={editing}
+          onPick={(servings) => editServings(editing.id, servings)}
+          onDelete={() => {
+            deleteMeal(editing.id);
+            setEditingId(null);
+          }}
+          onClose={() => setEditingId(null)}
+        />
       ) : null}
       {moment ? (
         <MomentHost

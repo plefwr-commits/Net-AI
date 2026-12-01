@@ -2,7 +2,8 @@
 // (only ever what went well), and the meals, swaps and workouts. Slides up
 // from the bottom (instant with Reduce Motion). Tap outside or Close to leave.
 // An earlier day this week offers "Add a meal" for one that was forgotten
-// (Stage 8); the meal just added there is marked.
+// (Stage 8); the meal just added there is marked. A tapped meal can have its
+// portion changed or be deleted (Stage 9).
 
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -18,7 +19,7 @@ import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
 export function DaySheet({
@@ -27,6 +28,7 @@ export function DaySheet({
   onClose,
   onAdd,
   addedMealId = null,
+  onEditMeal,
 }: {
   story: DayStory;
   today: string;
@@ -34,6 +36,8 @@ export function DaySheet({
   /** Set for a day a forgotten meal can be added to. */
   onAdd?: () => void;
   addedMealId?: string | null;
+  /** A meal was tapped: change its portion or delete it. */
+  onEditMeal?: (mealId: string) => void;
 }) {
   const reduceMotion = useReduceMotion();
   const [slide] = useState(() => new Animated.Value(reduceMotion ? 0 : size.sheetSlide));
@@ -88,7 +92,16 @@ export function DaySheet({
                 {copy.days.mealsTitle}
               </AppText>
               {story.meals.map((m) => (
-                <View key={m.id} style={[styles.item, m.id === addedMealId && styles.added]} testID={m.id === addedMealId ? 'day-meal-added' : undefined}>
+                <Pressable
+                  key={m.id}
+                  disabled={!onEditMeal}
+                  onPress={() => onEditMeal?.(m.id)}
+                  accessibilityRole={onEditMeal ? 'button' : undefined}
+                  accessibilityLabel={`${m.foodName}, ${copy.home.mealNumbers(mealCalories(m), mealProtein(m))}`}
+                  accessibilityHint={onEditMeal ? copy.days.mealHint : undefined}
+                  style={({ pressed }) => [styles.item, m.id === addedMealId && styles.added, pressed && styles.pressed]}
+                  testID={`day-meal-${m.id}`}
+                >
                   <View style={styles.flex}>
                     <AppText variant="small" weight="bold" numberOfLines={1}>
                       {m.foodName}
@@ -105,7 +118,8 @@ export function DaySheet({
                   <AppText variant="caption" tone="muted">
                     {copy.home.mealCalories(mealCalories(m))}
                   </AppText>
-                </View>
+                  {onEditMeal ? <Icon name="chevron-forward" tint={color.textMuted} /> : null}
+                </Pressable>
               ))}
             </View>
           ) : null}
@@ -178,5 +192,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
     padding: spacing.sm,
   },
+  pressed: { opacity: opacity.pressed },
   flex: { flex: 1 },
 });

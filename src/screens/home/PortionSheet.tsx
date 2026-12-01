@@ -1,6 +1,8 @@
 // Edit a logged meal's portion: one tap on a step changes it (optimistic).
-// Editing never triggers a celebration or milestone.
+// Editing never triggers a celebration or milestone. With onDelete it also
+// offers Delete, which asks for a second tap so a slip can't lose a meal.
 
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { mealCalories, mealProtein, type MealRecord, SERVING_STEPS } from '@core/meals.ts';
@@ -14,9 +16,11 @@ export interface PortionSheetProps {
   meal: MealRecord;
   onPick: (servings: number) => void;
   onClose: () => void;
+  onDelete?: () => void;
 }
 
-export function PortionSheet({ meal, onPick, onClose }: PortionSheetProps) {
+export function PortionSheet({ meal, onPick, onClose, onDelete }: PortionSheetProps) {
+  const [confirming, setConfirming] = useState(false);
   return (
     <View style={styles.scrim} testID="portion-sheet">
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={copy.home.done} />
@@ -53,6 +57,13 @@ export function PortionSheet({ meal, onPick, onClose }: PortionSheetProps) {
           {copy.home.mealNumbers(mealCalories(meal), mealProtein(meal))}
         </AppText>
         <TextLink label={copy.home.done} onPress={onClose} testID="portion-done" />
+        {onDelete ? (
+          <TextLink
+            label={confirming ? copy.home.deleteConfirm : copy.home.deleteMeal}
+            onPress={() => (confirming ? onDelete() : setConfirming(true))}
+            testID="portion-delete"
+          />
+        ) : null}
       </View>
     </View>
   );

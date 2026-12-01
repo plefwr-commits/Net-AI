@@ -614,6 +614,25 @@ describe('Home: workouts (Stage 3)', () => {
     expect(screen.queryByTestId('day-sheet')).toBeNull();
   });
 
+  it("changes a meal's portion or deletes it from the day sheet, asking twice before deleting", async () => {
+    const steak = meal({ foodName: 'Steak and eggs', caloriesPerServing: 700, proteinGPerServing: 70, proteinGAtLog: 70, loggedAt: '2026-11-30T15:00:00.000Z' });
+    await renderHome(snapshotJson({ ...seen, meals: [steak] }));
+    await fireEvent.press(screen.getByTestId('day-orb-2026-11-30'));
+    expect(screen.getByTestId(`day-meal-${steak.id}`).props.accessibilityHint).toBe('Change the portion or delete it');
+    await fireEvent.press(screen.getByTestId(`day-meal-${steak.id}`));
+    expect(screen.getByTestId('portion-sheet')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('servings-2'));
+    expect(text()).toContain('140g');
+    await fireEvent.press(screen.getByTestId('portion-delete'));
+    expect(text()).toContain('Tap again to delete it');
+    expect(screen.queryByTestId(`day-meal-${steak.id}`)).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('portion-delete'));
+    expect(screen.queryByTestId('portion-sheet')).toBeNull();
+    expect(screen.queryByTestId(`day-meal-${steak.id}`)).toBeNull();
+    expect(screen.getByTestId('day-line').props.children).toBe('Nothing logged. A fresh start is one meal away.');
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
   it('adds a forgotten meal to an earlier day: the sheet opens on that day with the meal marked, and the streak catches up', async () => {
     // Friday and Sunday logged, Saturday forgotten: two missed days would have ended it, so it's 1 before.
     await renderHome(
@@ -635,14 +654,15 @@ describe('Home: workouts (Stage 3)', () => {
     const played = () => (createAudioPlayer as jest.Mock).mock.results.flatMap((r) => (r.value.play as jest.Mock).mock.calls).length;
     resetSoundsForTests();
     soundsOnStore.set(true);
+    let added: ReturnType<typeof logMeal> = null;
     await act(async () => {
-      logMeal(
+      added = logMeal(
         { foodName: 'Chicken wrap', portion: '1 wrap', servings: 1, caloriesPerServing: 450, proteinGPerServing: 35, isEstimate: false, source: 'search' },
         { day: '2026-11-28', atMs: Date.parse('2026-11-28T18:30:00.000Z') },
       );
     });
     expect(screen.getByTestId('day-title').props.children).toBe('Saturday, November 28');
-    expect(screen.getByTestId('day-meal-added')).toBeTruthy();
+    expect(screen.getByTestId(`day-meal-${added!.id}`)).toBeTruthy();
     expect(text()).toContain('Chicken wrap');
     expect(text()).toContain('Just added');
     expect(track).toHaveBeenCalledWith('meal_logged', { source: 'search', earlierDay: true });
