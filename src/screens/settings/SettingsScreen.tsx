@@ -38,6 +38,8 @@ import { useOutboxOps } from '@/offline/index.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
+import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
+
 import { LookPicker } from './LookPicker.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
@@ -61,6 +63,7 @@ export function SettingsScreen() {
   const [remindersBlocked, setRemindersBlocked] = useState(false);
   const remindersOn = profile?.reminderEnabled === true;
   const slots = useReminderSlots();
+  const soundsOn = useSoundsOn();
   const homeData = useHomeData();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
@@ -259,6 +262,16 @@ export function SettingsScreen() {
             {copy.settings.burnShareDetail}
           </AppText>
         </View>
+        <Toggle
+          testID="sounds-toggle"
+          label={copy.settings.soundsLabel}
+          detail={copy.settings.soundsDetail}
+          value={soundsOn}
+          onChange={(on) => {
+            void setSoundsOn(on);
+            if (on) playSound('quest');
+          }}
+        />
         <Toggle
           testID="reminder-toggle"
           label={copy.settings.reminderLabel}

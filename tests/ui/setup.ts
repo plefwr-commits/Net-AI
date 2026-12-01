@@ -40,3 +40,8 @@ jest.mock('expo-crypto', () => ({
     return `00000000-0000-4000-8000-${String(mockUuidCounter).padStart(12, '0')}`;
   },
 }));
+
+jest.mock('expo-audio', () => ({
+  createAudioPlayer: jest.fn(() => ({ play: jest.fn(), seekTo: jest.fn(async () => {}), release: jest.fn(), remove: jest.fn() })),
+  setAudioModeAsync: jest.fn(async () => {}),
+}));

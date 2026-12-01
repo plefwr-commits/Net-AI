@@ -463,6 +463,8 @@ export const copy = {
     burnShareLabel: 'Workouts add to your max',
     burnShareDetail: 'Burn estimates run high, so Half is a safe middle.',
     burnShareOptions: { 0: 'Off', 50: 'Half', 100: 'All' } as Record<number, string>,
+    soundsLabel: 'Sounds',
+    soundsDetail: 'Soft sounds when you log, finish quests and level up. Quiet when your phone is on silent.',
     reminderLabel: 'Meal reminder',
     reminderDetail: "A nudge to log around the times you usually eat, unless you already have.",
     slotNames: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<SlotName, string>,

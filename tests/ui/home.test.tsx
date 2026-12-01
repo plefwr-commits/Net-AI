@@ -9,6 +9,8 @@ import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { resetQuestState } from '@/quests/questState.ts';
+import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
+import { createAudioPlayer } from 'expo-audio';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { router } from 'expo-router';
 
@@ -505,6 +507,26 @@ describe('Home: workouts (Stage 3)', () => {
     expect(track).toHaveBeenCalledWith('badge_earned', { badge: 'swapper', tier: 1 });
     await fireEvent.press(screen.getByTestId('badge-earned'));
     expect(badgeQueueStore.get()).toEqual([]);
+  });
+
+  it('plays a soft sound for a log, and none with sounds off', async () => {
+    const played = () => (createAudioPlayer as jest.Mock).mock.results.flatMap((r) => (r.value.play as jest.Mock).mock.calls).length;
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
+      atMax: false,
+    });
+    resetSoundsForTests();
+    soundsOnStore.set(false);
+    await renderHome(snapshotJson(seen));
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    expect(played()).toBe(0);
+
+    soundsOnStore.set(true);
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    expect(played()).toBeGreaterThan(0);
   });
 
   it('opens Your progress from the level badge', async () => {

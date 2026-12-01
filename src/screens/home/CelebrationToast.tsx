@@ -10,6 +10,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { playSound, type SoundName } from '@/lib/sounds.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface CelebrationToastProps {
@@ -18,17 +19,20 @@ export interface CelebrationToastProps {
   icon: IconName;
   /** The medal's color. */
   tint?: string;
+  sound?: SoundName;
   testID?: string;
   onDone: () => void;
 }
 
-export function CelebrationToast({ title, body, icon, tint = color.gold, testID, onDone }: CelebrationToastProps) {
+export function CelebrationToast({ title, body, icon, tint = color.gold, sound = 'level', testID, onDone }: CelebrationToastProps) {
   const reduceMotion = useReduceMotion();
   const [drop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   const done = useEffectEvent(() => onDone());
+  const chime = useEffectEvent(() => playSound(sound));
 
   useEffect(() => {
     playHaptic('milestone');
+    chime();
     if (!reduceMotion) {
       Animated.spring(drop, { toValue: 1, useNativeDriver: true }).start();
     }

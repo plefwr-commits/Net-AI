@@ -50,6 +50,8 @@ const config: ExpoConfig = {
     'expo-web-browser',
     'expo-apple-authentication',
     ['expo-notifications', { enableRemoteNotifications: false }],
+    // Short in-app sounds only: no microphone and no background audio.
+    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
   ],
 };
 

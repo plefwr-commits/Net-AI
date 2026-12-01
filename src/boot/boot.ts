@@ -6,6 +6,7 @@ import { analytics } from '@/analytics/index.ts';
 import { retryPendingClaim } from '@/auth/pendingClaim.ts';
 import { restoreSession } from '@/auth/session.ts';
 import { isBackendConfigured } from '@/config.ts';
+import { loadSoundSetting } from '@/lib/sounds.ts';
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
 import { fetchProfile } from '@/profile/profileApi.ts';
@@ -29,7 +30,7 @@ export function startBoot(): Promise<void> {
 
 async function boot(): Promise<void> {
   startAppOpenTracking();
-  await Promise.all([analytics().restore(), primeReduceMotion()]);
+  await Promise.all([analytics().restore(), primeReduceMotion(), loadSoundSetting()]);
   if (!isBackendConfigured()) {
     bootStore.set({ ready: true, hasProfile: false });
     return;

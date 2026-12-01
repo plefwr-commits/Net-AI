@@ -12,6 +12,8 @@ import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
+import { soundsOnStore } from '@/lib/sounds.ts';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
@@ -116,6 +118,19 @@ describe('Settings', () => {
     expect(track).toHaveBeenCalledWith('theme_set', { theme: 'ocean' });
     expect(screen.getByTestId('look-preview-orb-ocean', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.getByTestId('theme-ocean').props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
+  });
+
+  it('turns sounds off and on, kept on this phone', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('sounds-toggle').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    await fireEvent.press(screen.getByTestId('sounds-toggle'));
+    await flush();
+    expect(soundsOnStore.get()).toBe(false);
+    expect(await AsyncStorage.getItem('net-ai/sounds/v1')).toBe('0');
+    expect(save).not.toHaveBeenCalled(); // a phone setting, not the profile
+    await fireEvent.press(screen.getByTestId('sounds-toggle'));
+    await flush();
+    expect(soundsOnStore.get()).toBe(true);
   });
 
   it('keeps the looks you unlock by leveling up locked until then', async () => {

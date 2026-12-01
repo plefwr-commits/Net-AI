@@ -9,6 +9,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function WeekOrbs({
@@ -36,6 +37,7 @@ export function WeekOrbs({
             disabled={orb.future}
             onPress={() => {
               playHaptic('select');
+              playSound('open');
               onOpen(orb.date);
             }}
             style={({ pressed }) => [styles.day, { opacity: pressed ? opacity.pressed : opacity.full }]}

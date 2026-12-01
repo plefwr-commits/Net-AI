@@ -7,6 +7,7 @@ import { allDone, type Quest, type QuestKey } from '@core/quests.ts';
 
 import { track } from '@/analytics/index.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { createStore } from '@/state/store.ts';
 
 export const questPopStore = createStore<{ key: QuestKey; at: number } | null>(null);
@@ -21,8 +22,8 @@ export function noteQuests(date: LocalDate, quests: readonly Quest[]): void {
     seen = { date, done, all };
     return;
   }
-  for (const key of done) {
-    if (seen.done.has(key)) continue;
+  const fresh = [...done].filter((key) => !seen?.done.has(key));
+  for (const key of fresh) {
     questPopStore.set({ key, at: Date.now() });
     playHaptic('select');
     track('quest_done', { quest: key });
@@ -30,7 +31,10 @@ export function noteQuests(date: LocalDate, quests: readonly Quest[]): void {
   if (all && !seen.all) {
     questsCelebrateStore.set({ date, at: Date.now() });
     playHaptic('proteinWin');
+    playSound('quests');
     track('quests_all_done');
+  } else if (fresh.length > 0) {
+    playSound('quest');
   }
   seen = { date, done, all };
 }

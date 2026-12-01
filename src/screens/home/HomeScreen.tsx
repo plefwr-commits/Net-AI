@@ -52,6 +52,7 @@ import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { deleteMeal, editServings, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { MomentHost } from '@/moments/MomentHost.tsx';
 import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
@@ -222,6 +223,7 @@ export function HomeScreen() {
     reactedMealStore.set(mealId);
     logReactions.set((n) => n + 1);
     playHaptic('log');
+    playSound('log');
   });
   const lastLogId = lastLog?.mealId;
   useEffect(() => {
@@ -647,6 +649,7 @@ export function HomeScreen() {
           key={`badge-${badgeQueue[0].key}-${badgeQueue[0].tier}`}
           testID="badge-earned"
           icon="medal"
+          sound="badge"
           tint={gradient.badgeTiers[badgeQueue[0].tier - 1]}
           title={copy.badges.newTitle(copy.badges.tiers[badgeQueue[0].tier - 1], copy.badges.names[badgeQueue[0].key])}
           body={copy.badges.newBody}
