@@ -283,6 +283,8 @@ export const size = {
   progressCell: 30,
   /** A day orb in Home's week row, and the big one in its day sheet. */
   miniOrb: 38,
+  /** The week's challenge orb on Home. */
+  weekOrb: 72,
   /** Home's liquid orb: the protein halo around it, and its waves and bubbles. */
   haloStroke: 12,
   haloGap: 10,

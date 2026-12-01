@@ -23,6 +23,7 @@ import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
+import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -45,7 +46,7 @@ import { calorieLine, copy, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
-import { noteQuests, questPopStore, questsCelebrateStore } from '@/quests/questState.ts';
+import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, weekDoneStore } from '@/quests/questState.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
@@ -72,6 +73,7 @@ import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheet } from './DaySheet.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
+import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
 import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
@@ -126,6 +128,7 @@ export function HomeScreen() {
   const keptBadges = useStore(keptBadgesStore);
   const badgeQueue = useStore(badgeQueueStore);
   const questsCelebrate = useStore(questsCelebrateStore);
+  const weekDone = useStore(weekDoneStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
@@ -351,6 +354,25 @@ export function HomeScreen() {
     recordQuests();
   }, [questsKey]);
 
+  // This week's challenge: celebrated once when it finishes (from loaded data).
+  const challenge = state
+    ? evaluateWeekChallenge({
+        today: appTime.date,
+        days: merged.days,
+        meals: merged.meals.values(),
+        workouts: merged.workouts.values(),
+        proteinTargetG: state.targets.proteinG,
+        timeZone,
+      })
+    : null;
+  const challengeKey = challenge && hasData ? `${challenge.weekStart}:${challenge.done ? 1 : 0}` : '';
+  const recordChallenge = useEffectEvent(() => {
+    if (challenge && hasData) noteWeekChallenge(challenge);
+  });
+  useEffect(() => {
+    recordChallenge();
+  }, [challengeKey]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -536,6 +558,7 @@ export function HomeScreen() {
           poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
           celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
         />
+        {challenge ? <WeekChallengeCard challenge={challenge} /> : null}
 
         <View style={styles.row}>
           <StatTile
@@ -654,6 +677,16 @@ export function HomeScreen() {
           title={copy.badges.newTitle(copy.badges.tiers[badgeQueue[0].tier - 1], copy.badges.names[badgeQueue[0].key])}
           body={copy.badges.newBody}
           onDone={shiftBadgeQueue}
+        />
+      ) : !moment && weekDone ? (
+        <CelebrationToast
+          key={`week-${weekDone.weekStart}`}
+          testID="week-done"
+          icon="trophy"
+          sound="quests"
+          title={copy.weekChallenge.toastTitle}
+          body={copy.weekChallenge.done}
+          onDone={() => weekDoneStore.set(null)}
         />
       ) : null}
       {openDay ? (

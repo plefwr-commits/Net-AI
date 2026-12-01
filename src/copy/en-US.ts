@@ -13,6 +13,7 @@ import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { MealKind } from '@core/aiSchemas.ts';
 import type { BadgeKey } from '@core/badges.ts';
 import type { Quest } from '@core/quests.ts';
+import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
@@ -248,6 +249,22 @@ export const copy = {
     newTitle: (tier: string, name: string) => `${tier} ${name}`,
     newBody: 'New badge. That took showing up.',
     unlocked: (themeName: string) => `New look unlocked: ${themeName}. Find it in Settings.`,
+  },
+  weekChallenge: {
+    title: "This week's challenge",
+    titles: {
+      protein_days: (n: number) => `Reach your protein on ${n} days`,
+      days_logged: (n: number) => `Log on ${n} days`,
+      swaps: (n: number) => `Make ${n} swaps`,
+      quests: (n: number) => `Finish ${n} quests`,
+      early: (n: number) => `Log before 9am on ${n} days`,
+      workouts: (n: number) => `Log ${n} workouts`,
+    } as Record<WeekChallengeKey, (n: number) => string>,
+    progress: (current: number, need: number) => `${Math.min(current, need)} of ${need}`,
+    ends: 'A new one every Monday.',
+    done: 'Done. What a week.',
+    toastTitle: 'Week challenge done',
+    label: (title: string, progress: string, done: boolean) => `${title}. ${done ? 'Done' : progress}.`,
   },
   levels: {
     names: ['Sprout', 'Spark', 'Steady', 'Fueled', 'Strong', 'Charged', 'Powerhouse', 'Unstoppable', 'Legend'] as const,

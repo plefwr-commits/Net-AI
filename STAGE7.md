@@ -28,4 +28,12 @@ less; no new AI calls; no new request per screen.
 
 ## 3. This week's challenge
 
-Written when this part starts.
+- Home shows one challenge for the week (Monday to Sunday), picked by the week so it's
+  the same all week and rotates through six kinds: reach your protein on 4 days, log on
+  6 days, make 3 swaps, finish 10 quests, log before 9am on 4 days, or log 3 workouts.
+- A glowing orb fills toward it ("2 of 3"); done, it turns gold with a trophy and "Done.
+  What a week." Finishing it is celebrated once with the celebration card (after any
+  level-up or badge, never over a full-screen moment). The first look at a week (from
+  loaded data) is the baseline, so nothing replays on an open.
+- Measured on the phone from the week's days, meals and workouts. No XP, like quests.
+- Analytics: week_challenge_done (challenge).

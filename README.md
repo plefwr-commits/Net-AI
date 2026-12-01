@@ -5,7 +5,7 @@ A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS develo
 
 ## Status
 
-The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md), [STAGE4.md](STAGE4.md), [STAGE5.md](STAGE5.md) and [STAGE6.md](STAGE6.md).
+The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md), [STAGE4.md](STAGE4.md), [STAGE5.md](STAGE5.md), [STAGE6.md](STAGE6.md) and [STAGE7.md](STAGE7.md).
 
 | Step | State |
 | --- | --- |
@@ -22,6 +22,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 4: App icon and splash, Your usuals, Your progress | Done |
 | Stage 5: Smoother Home, day orbs, Orb or Rings with color themes, levels | Done |
 | Stage 6: Native transitions, today's quests, badges, flame tiers, unlockable looks | Done |
+| Stage 7: Sounds, share card, this week's challenge | Done |
 
 ## Layout
 

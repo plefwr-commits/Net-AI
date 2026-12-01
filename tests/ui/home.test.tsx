@@ -9,6 +9,7 @@ import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { resetQuestState } from '@/quests/questState.ts';
+import { logWorkout } from '@/workouts/workoutActions.ts';
 import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
 import { createAudioPlayer } from 'expo-audio';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -556,6 +557,23 @@ describe('Home: workouts (Stage 3)', () => {
     expect(track).toHaveBeenCalledWith('quests_all_done');
     expect(screen.getByTestId('quest-dot-2026-11-30')).toBeTruthy();
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
+  it("shows this week's challenge filling up, and celebrates it once when done", async () => {
+    resetQuestState();
+    await AsyncStorage.clear();
+    // The week of Nov 30 asks for 3 workouts.
+    await renderHome(snapshotJson({ ...seen, workouts: [workout(), workout({ loggedAt: '2026-11-30T17:00:00.000Z' })] }));
+    expect(screen.getByTestId('week-challenge-title').props.children).toBe('Log 3 workouts');
+    expect(text()).toContain('2 of 3');
+    expect(screen.queryByTestId('week-done')).toBeNull();
+
+    await act(async () => {
+      logWorkout({ activity: 'walk', intensity: 'easy', minutes: 30, weightKg: profile.weightKg });
+    });
+    expect(screen.getByTestId('week-challenge-line').props.children).toBe('Done. What a week.');
+    expect(screen.getByTestId('week-done')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('week_challenge_done', { challenge: 'workouts' });
   });
 
   it('shows the day as rings by default, or as the liquid orb when picked', async () => {

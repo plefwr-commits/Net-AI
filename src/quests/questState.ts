@@ -4,6 +4,7 @@
 
 import type { LocalDate } from '@core/types.ts';
 import { allDone, type Quest, type QuestKey } from '@core/quests.ts';
+import type { WeekChallenge, WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import { track } from '@/analytics/index.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -41,6 +42,26 @@ export function noteQuests(date: LocalDate, quests: readonly Quest[]): void {
 
 export function resetQuestState(): void {
   seen = null;
+  seenWeek = null;
+  weekDoneStore.set(null);
   questPopStore.set(null);
   questsCelebrateStore.set(null);
+}
+
+// ---------------------------------------------------------------- the week's challenge
+
+/** The week whose challenge just finished (celebrated once). */
+export const weekDoneStore = createStore<{ weekStart: LocalDate; key: WeekChallengeKey } | null>(null);
+let seenWeek: { weekStart: LocalDate; done: boolean } | null = null;
+
+export function noteWeekChallenge(challenge: WeekChallenge): void {
+  if (!seenWeek || seenWeek.weekStart !== challenge.weekStart) {
+    seenWeek = { weekStart: challenge.weekStart, done: challenge.done };
+    return;
+  }
+  if (challenge.done && !seenWeek.done) {
+    weekDoneStore.set({ weekStart: challenge.weekStart, key: challenge.key });
+    track('week_challenge_done', { challenge: challenge.key });
+  }
+  seenWeek = { weekStart: challenge.weekStart, done: challenge.done };
 }
