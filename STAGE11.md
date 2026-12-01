@@ -36,7 +36,28 @@ never see the Pace Dial or the activity picker.
 
 ## 2. Health hub
 
-Written when this part starts.
+- A **Health** tab (where Ideas was; the Meal ideas deck now opens over the tabs from
+  Cook this's More ideas). Titled with the name ("Sam's health"). Everything is worked
+  out on the phone from the profile and the logs Home already has (`core/health.ts`).
+- Seven cards, each a big number, a status chip (Strong, On the way, Building, Log to see
+  it), a bar where there's progress, one plain line about what it means for them, and a
+  tap for **How it works**:
+  - **Energy your body uses**: at rest (Mifflin-St Jeor, the plan's own formula) and on a
+    normal day (with their daily-life factor).
+  - **Protein per kg**: the average on days logged this week against the plan's 1.6
+    (Lose and Gain) or 1.2 (Maintain); after 65, a line about 1.2 g/kg keeping muscle.
+  - **Active minutes**: this week's Power Ups against the WHO's 150, hard minutes
+    counting double.
+  - **Protein per meal**: meals in the last two weeks with 25g+ protein, and the average.
+  - **Eating rhythm**: the usual first and last meal and the eating window, from days
+    with two or more meals.
+  - **Healthy weight range** for the height (BMI 18.5 to 24.9) and their BMI, neutrally
+    ("a rough guide: it can't tell muscle from fat"), never a label; hidden while
+    pregnant or breastfeeding, who get a "check with your doctor" line instead.
+  - **Water each day**: about 35 ml per kg, plus about 500 ml per hour of today's
+    workouts, in cups or liters.
+- The order follows what matters most: strength puts protein first, energy the eating
+  rhythm, health the active minutes, and so on.
 
 ## 3. Health score, water and a personal insight
 

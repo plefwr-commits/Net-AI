@@ -15,6 +15,7 @@ import type { BadgeKey } from '@core/badges.ts';
 import type { Quest } from '@core/quests.ts';
 import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
+import type { HealthKey, HealthStatus } from '@core/health.ts';
 import type { Avoid, Diet, Focus } from '@core/personal.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
@@ -237,6 +238,7 @@ export const copy = {
     progress: 'Progress',
     add: 'Log',
     ideas: 'Ideas',
+    health: 'Health',
     you: 'You',
   },
   quickAdd: {
@@ -495,6 +497,68 @@ export const copy = {
     tagline: 'Log a workout. Every move counts.',
     thisWeek: (n: number) => (n === 0 ? 'None yet this week' : n === 1 ? '1 this week' : `${n} this week`),
     xp: '+15 XP',
+  },
+  /** The Health hub (Stage 11): advanced measurements, said simply. */
+  health: {
+    tab: 'Health',
+    title: (name: string | null) => (name ? `${name}'s health` : 'Your health'),
+    subtitle: 'Measured from your body and your logs. Tap any card to see how it works.',
+    pregnantNote: 'Pregnancy and breastfeeding change these numbers. Check them with your doctor.',
+    status: { great: 'Strong', good: 'On the way', building: 'Building', none: 'Log to see it', info: '' } as Record<HealthStatus, string>,
+    how: 'How it works',
+    hide: 'Got it',
+    titles: {
+      energy: 'Energy your body uses',
+      protein: 'Protein per kg',
+      active: 'Active minutes',
+      perMeal: 'Protein per meal',
+      rhythm: 'Eating rhythm',
+      weight: 'Healthy weight range',
+      water: 'Water each day',
+    } as Record<HealthKey, string>,
+    energyValue: (kcal: number) => `${formatNumber(kcal)} cal at rest`,
+    energyLine: (kcal: number) => `About ${formatNumber(kcal)} cal on a normal day, with your daily life. Workouts add to that.`,
+    energyHow:
+      "Worked out with the Mifflin-St Jeor equation from your age, height, weight and sex, then how active a normal day is. Your plan starts from the same number. It's an estimate: every body is a little different.",
+    proteinValue: (perKg: number | null) => (perKg === null ? '-' : `${perKg} g/kg`),
+    proteinLine: (perKg: number | null, target: number) =>
+      perKg === null
+        ? `Your plan aims for ${target} g per kg of body weight. Log a few days to see yours.`
+        : `On days you log, you average ${perKg} g per kg. Your plan aims for ${target}.`,
+    proteinOlder: 'After 65, at least 1.2 g per kg helps keep muscle strong.',
+    proteinHow:
+      'Your average protein on the days you logged in the last week, divided by your weight. Plans for losing or gaining aim for 1.6 g per kg to protect muscle; maintaining aims for 1.2.',
+    activeValue: (minutes: number, goal: number) => `${minutes} of ${goal} min`,
+    activeLine: (minutes: number, goal: number) =>
+      minutes >= goal
+        ? 'You hit the weekly amount health experts suggest. Strong week.'
+        : minutes === 0
+          ? 'Power Up to start this week. Every minute counts.'
+          : `${goal - minutes} more minutes this week reaches what health experts suggest.`,
+    activeHow:
+      'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from your Power Ups since Monday.',
+    perMealValue: (hits: number, meals: number) => (meals === 0 ? '-' : `${hits} of ${meals}`),
+    perMealLine: (hits: number, meals: number, average: number | null) =>
+      meals < 3
+        ? 'Log a few meals to see how your protein is spread.'
+        : `${hits} of your last ${meals} meals had 25g+ protein. Your average is ${average ?? 0}g a meal.`,
+    perMealHow: 'Muscles build best from about 25 to 30g of protein at a time, spread across the day. Worked out from your meals in the last two weeks.',
+    rhythmValue: (hours: number | null) => (hours === null ? '-' : `${hours} h window`),
+    rhythmLine: (first: string | null, last: string | null) =>
+      first && last ? `You usually eat from ${first} to ${last}.` : 'Log two meals a day for a few days to see your rhythm.',
+    rhythmHow:
+      'Your usual first and last meal, from days with two or more meals in the last two weeks. A steady rhythm helps keep energy and hunger steady.',
+    weightValue: (min: string, max: string, unit: string) => `${min} to ${max} ${unit}`,
+    weightLine: (bmi: number, inside: boolean) =>
+      inside ? `Your BMI is ${bmi}, inside that range for your height.` : `Your BMI is ${bmi}. BMI is a rough guide: it can't tell muscle from fat.`,
+    weightHow:
+      "The weights with a BMI from 18.5 to 24.9 for your height. BMI is weight divided by height squared. It's a population guide, not a verdict on you.",
+    waterValue: (ml: number, imperial: boolean) => (imperial ? `About ${Math.round(ml / 237)} cups` : `About ${(ml / 1000).toFixed(1)} L`),
+    waterLine: (workoutMl: number, imperial: boolean) =>
+      workoutMl > 0
+        ? `Including about ${imperial ? `${Math.round(workoutMl / 237)} more cups` : `${(workoutMl / 1000).toFixed(1)} L more`} for today's workout.`
+        : 'A starting point from your weight. More on hot days and workout days.',
+    waterHow: 'About 35 ml per kg of body weight, plus about 500 ml per hour of exercise. Food and other drinks count too.',
   },
   /** Make it yours (Stage 11). */
   personal: {

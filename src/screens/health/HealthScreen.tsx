@@ -1,0 +1,246 @@
+// The Health hub (Stage 11): advanced measurements, said simply, all worked out
+// from this person's body and logs (no request). Cards come in the order of
+// what matters most to them; each shows a number, how it's doing and what it
+// means, and a tap opens how it's worked out.
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { toAppDay } from '@core/days.ts';
+import { computeHealth, type Health, type HealthKey, healthOrder, type HealthStatus } from '@core/health.ts';
+import { kgToLb } from '@core/units.ts';
+
+import { track } from '@/analytics/index.ts';
+import { AppText } from '@/components/AppText.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { copy, formatClock } from '@/copy/en-US.ts';
+import { useHomeData } from '@/home/homeData.ts';
+import { homeNow } from '@/home/today.ts';
+import { useNow } from '@/hooks/useNow.ts';
+import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { useOutboxOps } from '@/offline/index.ts';
+import { type Profile, useProfile } from '@/profile/profile.ts';
+import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
+
+const MINUTE_MS = 60_000;
+
+const LOOK: Record<HealthKey, { icon: IconName; colors: readonly [string, string]; tint: string }> = {
+  energy: { icon: 'flame', colors: gradient.energy, tint: color.energy },
+  protein: { icon: 'barbell', colors: gradient.protein, tint: color.protein },
+  active: { icon: 'flash', colors: gradient.energy, tint: color.workout },
+  perMeal: { icon: 'restaurant', colors: gradient.protein, tint: color.protein },
+  rhythm: { icon: 'time', colors: gradient.swap, tint: color.swap },
+  weight: { icon: 'body', colors: gradient.swap, tint: color.accent },
+  water: { icon: 'water', colors: gradient.swap, tint: color.swap },
+};
+
+const STATUS_TONE: Record<HealthStatus, 'gold' | 'accent' | 'protein' | 'muted'> = {
+  great: 'gold',
+  good: 'accent',
+  building: 'protein',
+  none: 'muted',
+  info: 'muted',
+};
+
+interface CardText {
+  value: string;
+  line: string;
+  how: string;
+  status: HealthStatus;
+  /** 0..1 for a bar, or null for none. */
+  progress: number | null;
+  note?: string;
+}
+
+function cardText(key: HealthKey, h: Health, profile: Profile): CardText {
+  const imperial = profile.unitPreference === 'imperial';
+  const t = copy.health;
+  switch (key) {
+    case 'energy':
+      return { value: t.energyValue(h.energy.restKcal), line: t.energyLine(h.energy.dayKcal), how: t.energyHow, status: 'info', progress: null };
+    case 'protein':
+      return {
+        value: t.proteinValue(h.protein.averagePerKg),
+        line: t.proteinLine(h.protein.averagePerKg, h.protein.targetPerKg),
+        how: t.proteinHow,
+        status: h.protein.status,
+        progress: h.protein.averagePerKg === null ? null : Math.min(1, h.protein.averagePerKg / h.protein.targetPerKg),
+        note: h.protein.older ? t.proteinOlder : undefined,
+      };
+    case 'active':
+      return {
+        value: t.activeValue(h.active.minutes, h.active.goal),
+        line: t.activeLine(h.active.minutes, h.active.goal),
+        how: t.activeHow,
+        status: h.active.status,
+        progress: h.active.progress,
+      };
+    case 'perMeal':
+      return {
+        value: t.perMealValue(h.perMeal.hits, h.perMeal.meals),
+        line: t.perMealLine(h.perMeal.hits, h.perMeal.meals, h.perMeal.averageG),
+        how: t.perMealHow,
+        status: h.perMeal.status,
+        progress: h.perMeal.meals > 0 ? h.perMeal.hits / h.perMeal.meals : null,
+      };
+    case 'rhythm':
+      return {
+        value: t.rhythmValue(h.rhythm?.windowHours ?? null),
+        line: t.rhythmLine(h.rhythm ? formatClock(h.rhythm.firstMinutes) : null, h.rhythm ? formatClock(h.rhythm.lastMinutes) : null),
+        how: t.rhythmHow,
+        status: h.rhythm ? 'info' : 'none',
+        progress: null,
+      };
+    case 'weight': {
+      const w = h.weight!;
+      const fmt = (kg: number) => (imperial ? String(Math.round(kgToLb(kg))) : String(Math.round(kg)));
+      return {
+        value: t.weightValue(fmt(w.minKg), fmt(w.maxKg), imperial ? copy.setup.unitLb : copy.setup.unitKg),
+        line: t.weightLine(w.bmi, w.inside),
+        how: t.weightHow,
+        status: 'info',
+        progress: null,
+      };
+    }
+    case 'water':
+      return { value: t.waterValue(h.water.ml, imperial), line: t.waterLine(h.water.workoutMl, imperial), how: t.waterHow, status: 'info', progress: null };
+  }
+}
+
+function HealthCard({ id, text, open, onToggle }: { id: HealthKey; text: CardText; open: boolean; onToggle: () => void }) {
+  const look = LOOK[id];
+  return (
+    <Pressable
+      testID={`health-${id}`}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={`${copy.health.titles[id]}: ${text.value}. ${text.line}`}
+      onPress={onToggle}
+      style={({ pressed }) => [styles.card, { borderColor: withOpacity(look.tint, opacity.hairline * 2), opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <LinearGradient colors={[withOpacity(look.tint, opacity.track), withOpacity(look.tint, opacity.none)]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <View style={styles.cardTop}>
+        <LinearGradient colors={look.colors} style={styles.icon}>
+          <Icon name={look.icon} tint={color.onPrimary} />
+        </LinearGradient>
+        <AppText variant="small" weight="extrabold" style={styles.flex}>
+          {copy.health.titles[id]}
+        </AppText>
+        {copy.health.status[text.status] ? (
+          <View style={[styles.status, { borderColor: color[STATUS_TONE[text.status] === 'muted' ? 'border' : STATUS_TONE[text.status] === 'gold' ? 'gold' : STATUS_TONE[text.status] === 'accent' ? 'accent' : 'protein'] }]}>
+            <AppText variant="caption" weight="extrabold" tone={STATUS_TONE[text.status]} testID={`health-${id}-status`}>
+              {copy.health.status[text.status]}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+      <AppText variant="title" weight="extrabold" testID={`health-${id}-value`}>
+        {text.value}
+      </AppText>
+      {text.progress !== null ? (
+        <View style={styles.track}>
+          <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.fill, { width: `${Math.max(4, Math.round(text.progress * 100))}%` }]} />
+        </View>
+      ) : null}
+      <AppText tone="muted" testID={`health-${id}-line`}>
+        {text.line}
+      </AppText>
+      {text.note ? (
+        <AppText variant="small" weight="semibold" tone="accent">
+          {text.note}
+        </AppText>
+      ) : null}
+      {open ? (
+        <View style={styles.how} testID={`health-${id}-how`}>
+          <AppText variant="small" weight="extrabold" tone="accent">
+            {copy.health.how}
+          </AppText>
+          <AppText variant="small">{text.how}</AppText>
+        </View>
+      ) : (
+        <AppText variant="caption" weight="semibold" tone="accent">
+          {copy.health.how} ›
+        </AppText>
+      )}
+    </Pressable>
+  );
+}
+
+export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
+  const profile = useProfile();
+  const data = useHomeData();
+  const ops = useOutboxOps();
+  const timeZone = useTimeZone();
+  const nowMs = useNow(MINUTE_MS);
+  const [open, setOpen] = useState<HealthKey | null>(null);
+
+  useEffect(() => {
+    track('health_viewed');
+  }, []);
+
+  if (!profile) return <Redirect href="/" />;
+
+  const { merged } = homeNow(profile, data.server, ops, timeZone, nowMs);
+  const today = toAppDay(nowMs, timeZone).date;
+  const health = computeHealth({
+    profile,
+    today,
+    days: merged.days,
+    meals: [...merged.meals.values()],
+    workouts: [...merged.workouts.values()],
+    timeZone,
+  });
+  const order = healthOrder(health, profile.focus);
+
+  return (
+    <Screen glow="energy" tab={inTab}>
+      <View style={styles.header}>
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="health-title">
+          {copy.health.title(profile.displayName)}
+        </AppText>
+        <AppText tone="muted">{copy.health.subtitle}</AppText>
+        {profile.pregnantOrBreastfeeding ? (
+          <AppText variant="small" weight="semibold" tone="accent" testID="health-pregnant">
+            {copy.health.pregnantNote}
+          </AppText>
+        ) : null}
+      </View>
+      {order.map((key) => (
+        <HealthCard
+          key={key}
+          id={key}
+          text={cardText(key, health, profile)}
+          open={open === key}
+          onToggle={() => {
+            playHaptic('select');
+            if (open !== key) track('health_detail_opened', { metric: key });
+            setOpen(open === key ? null : key);
+          }}
+        />
+      ))}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.sm },
+  flex: { flex: 1 },
+  card: {
+    gap: spacing.sm,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: size.borderWidth,
+    backgroundColor: color.surface,
+    overflow: 'hidden',
+  },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  icon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  status: { borderRadius: radius.pill, borderWidth: size.borderWidth, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  track: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
+  fill: { height: '100%', borderRadius: radius.pill },
+  how: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
+});

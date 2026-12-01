@@ -57,7 +57,7 @@ export default function TabsLayout() {
         <Tabs.Screen name="home" options={{ title: copy.tabs.today, tabBarIcon: icon('sunny-outline', 'sunny'), tabBarButtonTestID: 'tab-today' }} />
         <Tabs.Screen name="progress" options={{ title: copy.tabs.progress, tabBarIcon: icon('stats-chart-outline', 'stats-chart'), tabBarButtonTestID: 'tab-progress' }} />
         <Tabs.Screen name="add" options={{ title: copy.tabs.add, tabBarButton: () => <AddButton /> }} />
-        <Tabs.Screen name="ideas" options={{ title: copy.tabs.ideas, tabBarIcon: icon('albums-outline', 'albums'), tabBarButtonTestID: 'tab-ideas' }} />
+        <Tabs.Screen name="health" options={{ title: copy.tabs.health, tabBarIcon: icon('pulse-outline', 'pulse'), tabBarButtonTestID: 'tab-health' }} />
         <Tabs.Screen name="settings" options={{ title: copy.tabs.you, tabBarIcon: icon('person-circle-outline', 'person-circle'), tabBarButtonTestID: 'tab-you' }} />
       </Tabs>
       {quickOpen ? <QuickAddSheet /> : null}
