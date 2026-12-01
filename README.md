@@ -89,6 +89,14 @@ recipe 5 s). Override the models with `CLAUDE_MODEL_VISION` and `CLAUDE_MODEL_TE
 
 Both are Supabase secrets, with the API key, and never reach the phone.
 
+## App icon and splash
+
+The icon is Home's two rings (energy outside, protein inside) on the app's dark green. The
+art lives in `assets/source/*.svg`; the PNGs in `assets/` are rendered from it at 1024 px
+(`icon.png` full bleed for iOS, the Android foreground and monochrome layers inside the
+adaptive-icon safe zone, `splash-icon.png` on a transparent background, `favicon.png` at
+48 px). Any SVG renderer works; a headless Chromium screenshot is what made these.
+
 ## Supabase settings sign-in needs
 
 These are set in the Supabase dashboard, not in code:

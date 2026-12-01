@@ -5,8 +5,8 @@ import type { ExpoConfig } from 'expo/config';
 // color.background.
 const BACKGROUND = '#07130E';
 
-// Bundle ids are still to come (see README). Reminders are local notifications
-// only, so the push entitlement is left off.
+// Reminders are local notifications only, so the push entitlement is left off.
+// The icon and splash art come from assets/source/*.svg (see README).
 const config: ExpoConfig = {
   name: 'Net AI',
   slug: 'net-ai',
@@ -22,9 +22,18 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.netai.nutrition',
+    adaptiveIcon: {
+      foregroundImage: './assets/android-icon-foreground.png',
+      monochromeImage: './assets/android-icon-monochrome.png',
+      backgroundColor: BACKGROUND,
+    },
+  },
+  web: {
+    favicon: './assets/favicon.png',
   },
   plugins: [
     'expo-router',
+    ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, backgroundColor: BACKGROUND }],
     'expo-localization',
     [
       'expo-camera',
