@@ -478,6 +478,27 @@ export const copy = {
     thisWeek: (n: number) => (n === 0 ? 'None yet this week' : n === 1 ? '1 this week' : `${n} this week`),
     xp: '+15 XP',
   },
+  /** Cook this (Stage 10): built-in recipes on Home. */
+  cook: {
+    title: 'Cook this',
+    shuffle: 'Shuffle',
+    letsCook: "Let's cook →",
+    openHint: 'Opens the recipe to cook it step by step.',
+    moreIdeas: 'More ideas',
+    cooked: (n: number) => (n === 1 ? "You've cooked 1 lately. Chef!" : `You've cooked ${n} lately. Chef!`),
+    protein: (g: number) => `${g}g protein`,
+    minutes: (n: number) => `${n} min`,
+    calories: (n: number) => `${formatNumber(n)} cal`,
+    ingredients: 'Ingredients',
+    steps: 'Steps',
+    stepHint: 'Marks the step done.',
+    progress: (done: number, total: number) => `${done} of ${total} steps`,
+    allDone: 'Chef mode: complete!',
+    made: 'I made it! Log it',
+    portion: '1 serving',
+    estimates: 'Numbers are estimates for one serving.',
+    close: 'Close',
+  },
   /** Progress's Your moves (Stage 10): minutes and counts, never calories. */
   moves: {
     title: 'Your moves',

@@ -59,4 +59,18 @@ respected, Progress never shows calories.
 
 ## 4. Cook this, on Home
 
-Written when this part starts.
+- Home has a **Cook this** card under Craving Flip and Power Up: a high-protein recipe
+  for the meal of the moment (breakfast, lunch, snack or dinner, by the time of day),
+  from a built-in library of 24 (6 per meal; `core/recipes.ts`). No AI call, so it
+  works offline and before the Claude key is set. Each day starts on a different one.
+- **Shuffle** flips the card to the next recipe (a 3D flip and a haptic; instant with
+  Reduce Motion), and meal chips switch meals. The card shows protein, minutes and
+  calories, and how many recipes you've cooked lately ("Chef!"). **More ideas** opens
+  the AI Meal ideas deck on the Ideas tab.
+- **Let's cook** opens the recipe sheet: tick off ingredients, tap each step as you
+  finish it (a haptic tick and a filling bar, "2 of 4 steps"); when every step is done:
+  confetti, the quests sound and "Chef mode: complete!". **I made it! Log it** logs one
+  serving as an estimate (source `idea`), so Home's ripple, +XP and quests follow.
+  Celebration cards wait while the sheet is open.
+- A test keeps the library honest: every recipe has ingredients and steps, 100 to 800
+  calories, 15g+ protein, protein the calories can hold, and none of the banned words.

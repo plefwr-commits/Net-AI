@@ -720,6 +720,42 @@ describe('Home: workouts (Stage 3)', () => {
     newBestStore.set(null);
   });
 
+  it('Cook this: shuffles recipes for the meal, cooks one step by step, and logs it', async () => {
+    const { cookStore, currentRecipe } = jest.requireActual('@/screens/home/CookCard.tsx');
+    cookStore.set({ meal: null, offset: 0 });
+    await renderHome(snapshotJson(seen));
+    // Noon: lunch.
+    expect(screen.getByTestId('cook-meal-lunch').props.accessibilityState).toEqual({ selected: true });
+    const first = currentRecipe('lunch', 0, '2026-11-30');
+    expect(screen.getByTestId('cook-name').props.children).toBe(first.name);
+    await fireEvent.press(screen.getByTestId('cook-shuffle'));
+    const second = currentRecipe('lunch', 1, '2026-11-30');
+    expect(second.name).not.toBe(first.name);
+    expect(screen.getByTestId('cook-name').props.children).toBe(second.name);
+    await fireEvent.press(screen.getByTestId('cook-meal-breakfast'));
+    const breakfast = currentRecipe('breakfast', 0, '2026-11-30');
+    expect(screen.getByTestId('cook-name').props.children).toBe(breakfast.name);
+
+    await fireEvent.press(screen.getByTestId('cook-open'));
+    expect(screen.getByTestId('recipe-name').props.children).toBe(breakfast.name);
+    expect(screen.getByTestId('cook-progress').props.children).toBe(`0 of ${breakfast.steps.length} steps`);
+    await fireEvent.press(screen.getByTestId('ingredient-0'));
+    expect(screen.getByTestId('ingredient-0').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    for (let i = 0; i < breakfast.steps.length; i++) await fireEvent.press(screen.getByTestId(`step-${i}`));
+    expect(screen.getByTestId('cook-done').props.children).toBe('Chef mode: complete!');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+
+    await fireEvent.press(screen.getByTestId('cook-log'));
+    expect(screen.queryByTestId('recipe-sheet')).toBeNull();
+    expect(track).toHaveBeenCalledWith('meal_idea_logged', { meal: 'breakfast', from: 'cook_this' });
+    expect(text()).toContain(breakfast.name);
+    expect(screen.getByTestId('cook-count').props.children).toBe("You've cooked 1 lately. Chef!");
+    await fireEvent.press(screen.getByTestId('cook-more'));
+    expect(router.navigate).toHaveBeenCalledWith('/ideas');
+    cookStore.set({ meal: null, offset: 0 });
+  });
+
   it('opens Your progress from the streak and swap tiles', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('streak'));

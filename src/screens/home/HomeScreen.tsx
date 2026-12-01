@@ -20,6 +20,8 @@ import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
+import { slotName } from '@core/mealSlots.ts';
+import type { Recipe } from '@core/recipes.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
@@ -72,7 +74,9 @@ import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheetHost } from './DaySheetHost.tsx';
+import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
+import { RecipeSheet } from './RecipeSheet.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -122,6 +126,8 @@ export function HomeScreen() {
 
   const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // Cook this: the recipe being cooked, in its sheet.
+  const [cooking, setCooking] = useState<Recipe | null>(null);
   // A day's sheet, from the week orbs (and back on the day a forgotten meal was just added to).
   const daySheet = useDaySheet(focused);
   const shownDay = daySheet.shownDay;
@@ -552,6 +558,13 @@ export function HomeScreen() {
           powerUpXp={copy.power.xp}
         />
 
+        <CookCard
+          mealNow={slotName(appTime.minutes)}
+          today={appTime.date}
+          cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
+          onOpen={setCooking}
+        />
+
         <QuestsCard
           quests={quests}
           poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
@@ -656,7 +669,7 @@ export function HomeScreen() {
       </Screen>
 
       {/* One celebration card at a time, never over a moment or a day sheet (it waits for them to close). */}
-      {!moment && !shownDay && levelUp !== null ? (
+      {!moment && !shownDay && !cooking && levelUp !== null ? (
         <CelebrationToast
           key={`level-${levelUp}`}
           testID="level-up"
@@ -665,7 +678,7 @@ export function HomeScreen() {
           body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
           onDone={() => levelUpStore.set(null)}
         />
-      ) : !moment && !shownDay && badgeQueue.length > 0 ? (
+      ) : !moment && !shownDay && !cooking && badgeQueue.length > 0 ? (
         <CelebrationToast
           key={`badge-${badgeQueue[0].key}-${badgeQueue[0].tier}`}
           testID="badge-earned"
@@ -676,7 +689,7 @@ export function HomeScreen() {
           body={copy.badges.newBody}
           onDone={shiftBadgeQueue}
         />
-      ) : !moment && !shownDay && weekDone ? (
+      ) : !moment && !shownDay && !cooking && weekDone ? (
         <CelebrationToast
           key={`week-${weekDone.weekStart}`}
           testID="week-done"
@@ -686,7 +699,7 @@ export function HomeScreen() {
           body={copy.weekChallenge.done}
           onDone={() => weekDoneStore.set(null)}
         />
-      ) : !moment && !shownDay && newBest ? (
+      ) : !moment && !shownDay && !cooking && newBest ? (
         <CelebrationToast
           key={`best-${newBest.workoutId}`}
           testID="new-best"
@@ -695,6 +708,26 @@ export function HomeScreen() {
           title={copy.moves.newBestTitle}
           body={newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])).join(' ')}
           onDone={() => newBestStore.set(null)}
+        />
+      ) : null}
+      {cooking ? (
+        <RecipeSheet
+          key={cooking.key}
+          recipe={cooking}
+          onClose={() => setCooking(null)}
+          onMade={() => {
+            logMeal({
+              foodName: cooking.name,
+              portion: copy.cook.portion,
+              servings: 1,
+              caloriesPerServing: cooking.calories,
+              proteinGPerServing: cooking.proteinG,
+              isEstimate: true,
+              source: 'idea',
+            });
+            track('meal_idea_logged', { meal: cooking.meal, from: 'cook_this' });
+            setCooking(null);
+          }}
         />
       ) : null}
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />
