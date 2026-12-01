@@ -37,6 +37,22 @@ less; no new AI calls; no new request per screen.
   `reminder_scheduled` gets `streakDays` when one is set and `reminder_opened` gets
   `kind: 'streak'` (no new event names, no migration).
 
-## 3. Log an earlier day
+## 3. Add a forgotten meal to an earlier day
 
-Written when this part starts.
+- A day sheet for one of the 6 days before today (from this week's day orbs) has a
+  quiet "Add a meal to Saturday" button (not amber: Home keeps one). Today's sheet
+  doesn't (today uses the +); future days don't either.
+- It opens Log food with `?day=`: "Add to Saturday", a line saying that day's orb and
+  the streak catch up, and "Which meal?" (Breakfast, Lunch, Dinner, Snack; Lunch to
+  start). It starts on Search (a forgotten meal is rarely still on the plate), and
+  Your usuals work in one tap. The confirm step says "Adding to Saturday's dinner".
+- The meal is saved at a usual time for the meal picked, in that day's local time
+  (8am, 12:30pm, 3:30pm, 6:30pm), so it lands on that day for every total, the
+  streak (a forgotten day no longer breaks it), the orbs, XP, badges and the week's
+  challenge. Today's quests and today's numbers don't change.
+- Back on Today, that day's sheet opens again with the new meal marked "Just added",
+  with the log haptic and sound (no ripple on today's orb: today didn't change). A
+  level-up, badge or week card it earns waits until the sheet is closed.
+- `meal_logged` gets `earlierDay: true`. Anything that isn't one of those 6 days
+  (today, older, future, a bad date) is the normal Log food. The server already
+  takes a meal at an earlier time (it only refuses one more than a day ahead).

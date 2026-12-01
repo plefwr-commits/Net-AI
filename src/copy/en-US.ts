@@ -199,6 +199,8 @@ export const copy = {
     mealsTitle: 'Meals',
     workoutsTitle: 'Workouts',
     close: 'Close',
+    add: (weekday: string) => `Add a meal to ${weekday}`,
+    added: 'Just added',
   },
   quests: {
     title: "Today's quests",
@@ -337,6 +339,10 @@ export const copy = {
   log: {
     title: 'Log food',
     back: 'Back',
+    earlierTitle: (weekday: string) => `Add to ${weekday}`,
+    earlierDetail: (day: string) => `Forgot a meal on ${day}? Add it here and that day's orb and your streak catch up.`,
+    earlierMeal: 'Which meal?',
+    addingTo: (weekday: string, meal: string) => `Adding to ${weekday}'s ${meal}`,
     modes: { photo: 'Photo', search: 'Search', barcode: 'Barcode' },
     estimate: 'Estimate. Adjust if needed.',
     saving: 'Saving',

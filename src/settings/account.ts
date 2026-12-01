@@ -5,7 +5,7 @@ import { currentUserId } from '@/auth/session.ts';
 import { bootStore } from '@/boot/boot.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
-import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { forgetOutbox, getOutbox } from '@/offline/index.ts';
 import { clearCachedProfile } from '@/profile/profile.ts';
@@ -21,6 +21,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   if (userId) await forgetOutbox(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);
+  earlierLogStore.set(null);
   momentTriggerStore.set(null);
   resetDraft();
   resetSlotPrefs();

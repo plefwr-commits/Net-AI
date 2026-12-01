@@ -6,7 +6,7 @@ import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
-import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { LogFoodScreen } from '@/screens/log/LogFoodScreen.tsx';
@@ -70,6 +70,7 @@ beforeEach(() => {
   outbox = testOutbox(new SwitchableServer());
   setOutboxForTests('user-1', outbox);
   lastLogStore.set(null);
+  earlierLogStore.set(null);
   momentTriggerStore.set(null);
 });
 
@@ -222,5 +223,49 @@ describe('Log food: your usuals', () => {
     ]);
     expect(lastLogStore.get()).not.toBeNull();
     expect(router.back).toHaveBeenCalled();
+  });
+});
+
+describe('Log food: a forgotten meal on an earlier day (Stage 8)', () => {
+  beforeEach(() => {
+    // 12pm in Chicago, Monday 2026-11-30. Only the clock is faked.
+    jest.useFakeTimers({ now: new Date('2026-11-30T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
+  });
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
+  it('adds it to that day at the meal picked, starting on search, and hands Home the day', async () => {
+    (searchFoods as jest.Mock).mockResolvedValue([banana]);
+    mockParams = { day: '2026-11-28' };
+    await render(<LogFoodScreen />);
+    expect(screen.getByTestId('log-title').props.children).toBe('Add to Saturday');
+    expect(text()).toContain('Saturday, November 28');
+    expect(screen.getByTestId('earlier-meal-lunch').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(screen.getByTestId('search-input')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('earlier-meal-dinner'));
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'banana');
+    await wait(300);
+    await fireEvent.press(screen.getByTestId('search-result-173944'));
+    expect(screen.getByTestId('earlier-note').props.children).toBe("Adding to Saturday's dinner");
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(text()).not.toMatch(/\b(left|remaining|budgets?|goals?)\b/i);
+    await fireEvent.press(screen.getByTestId('log-it'));
+
+    const [logged] = loggedMeals();
+    expect(logged).toMatchObject({ foodName: 'Banana', loggedAt: '2026-11-29T00:30:00.000Z' }); // 6:30pm Saturday in Chicago
+    expect(earlierLogStore.get()).toEqual({ mealId: logged.id, day: '2026-11-28' });
+    expect(lastLogStore.get()).toBeNull();
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('is the normal Log food for today, a day more than 6 back, the future or junk', async () => {
+    for (const day of ['2026-11-30', '2026-11-23', '2026-12-01', 'soon', '2026-02-31']) {
+      mockParams = { day };
+      const view = await render(<LogFoodScreen />);
+      expect(screen.getByTestId('log-title').props.children).toBe('Log food');
+      expect(screen.queryByTestId('earlier-meal')).toBeNull();
+      await view.unmount();
+    }
   });
 });

@@ -1,12 +1,17 @@
 // Log food: three ways in (photo, search, barcode), then one confirm step.
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
-// and saves in the background through the outbox.
+// and saves in the background through the outbox. Opened with ?day= (from a
+// day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
+import { isoWeekday, toAppDay } from '@core/days.ts';
+import { canLogEarlierDay, earlierMealInstant } from '@core/earlierDay.ts';
 import { emptyServerSnapshot, mergeLocal } from '@core/homeSnapshot.ts';
+import type { LocalDate } from '@core/types.ts';
 import { findUsuals, type Usual } from '@core/usuals.ts';
 
 import { useSession } from '@/auth/session.ts';
@@ -38,15 +43,29 @@ function goHome() {
   else router.replace('/home');
 }
 
+function weekdayOf(date: LocalDate) {
+  return copy.weekdays[isoWeekday(date) - 1];
+}
+
+function dayTitle(date: LocalDate) {
+  const [, month, day] = date.split('-').map(Number);
+  return copy.days.title(weekdayOf(date), copy.monthsLong[month - 1], day);
+}
+
 export function LogFoodScreen() {
-  const params = useLocalSearchParams<{ mode?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; day?: string }>();
   const session = useSession();
-  const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : 'photo');
+  const timeZone = useTimeZone();
+  const [today] = useState(() => toAppDay(Date.now(), timeZone).date);
+  const earlierDay = canLogEarlierDay(params.day, today) ? params.day : null;
+  // A forgotten meal is rarely still on the plate, so an earlier day starts on search.
+  const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : earlierDay ? 'search' : 'photo');
+  const [mealKind, setMealKind] = useState<MealKind>('lunch');
   const [item, setItem] = useState<ConfirmItem | null>(null);
   const [choice, setChoice, resetChoice] = useConfirmChoice();
   const data = useHomeData();
   const ops = useOutboxOps();
-  const timeZone = useTimeZone();
+  const earlier = earlierDay ? { day: earlierDay, atMs: earlierMealInstant(earlierDay, mealKind, timeZone) } : undefined;
   // Ranked once per visit, so the row never reshuffles under a finger.
   const [usuals] = useState(() =>
     findUsuals(mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values(), Date.now(), timeZone),
@@ -68,7 +87,7 @@ export function LogFoodScreen() {
       proteinGPerServing: portion.proteinGPerServing,
       isEstimate: item.isEstimate,
       source: item.source,
-    });
+    }, earlier);
     if (meal) goHome();
   }
 
@@ -82,7 +101,7 @@ export function LogFoodScreen() {
       proteinGPerServing: usual.proteinGPerServing,
       isEstimate: usual.isEstimate,
       source: 'recent',
-    });
+    }, earlier);
     if (meal) goHome();
   }
 
@@ -106,6 +125,11 @@ export function LogFoodScreen() {
           </>
         }
       >
+        {earlierDay ? (
+          <AppText weight="semibold" tone="accent" testID="earlier-note">
+            {copy.log.addingTo(weekdayOf(earlierDay), copy.ideas.meals[mealKind].toLowerCase())}
+          </AppText>
+        ) : null}
         <ConfirmMeal item={item} choice={choice} onChange={setChoice} />
       </Screen>
     );
@@ -114,10 +138,19 @@ export function LogFoodScreen() {
   return (
     <Screen footer={<TextLink label={copy.log.back} onPress={goHome} />}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
-          {copy.log.title}
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="log-title">
+          {earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title}
         </AppText>
+        {earlierDay ? <AppText tone="muted">{copy.log.earlierDetail(dayTitle(earlierDay))}</AppText> : null}
       </View>
+      {earlierDay ? (
+        <View style={styles.header}>
+          <AppText variant="small" weight="semibold">
+            {copy.log.earlierMeal}
+          </AppText>
+          <Segmented testID="earlier-meal" options={MEAL_KINDS.map((k) => ({ value: k, label: copy.ideas.meals[k] }))} value={mealKind} onChange={setMealKind} />
+        </View>
+      ) : null}
       <UsualsRow usuals={usuals} onLog={logUsual} />
       <Segmented
         testID="log-mode"

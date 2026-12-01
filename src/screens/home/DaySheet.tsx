@@ -1,6 +1,8 @@
 // One day, told well: a big orb of the day's protein, a line about how it went
 // (only ever what went well), and the meals, swaps and workouts. Slides up
 // from the bottom (instant with Reduce Motion). Tap outside or Close to leave.
+// An earlier day this week offers "Add a meal" for one that was forgotten
+// (Stage 8); the meal just added there is marked.
 
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,7 +12,7 @@ import type { DayStory } from '@core/dayOrbs.ts';
 import { mealCalories, mealProtein } from '@core/meals.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { TextLink } from '@/components/Buttons.tsx';
+import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
@@ -19,7 +21,20 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
-export function DaySheet({ story, today, onClose }: { story: DayStory; today: string; onClose: () => void }) {
+export function DaySheet({
+  story,
+  today,
+  onClose,
+  onAdd,
+  addedMealId = null,
+}: {
+  story: DayStory;
+  today: string;
+  onClose: () => void;
+  /** Set for a day a forgotten meal can be added to. */
+  onAdd?: () => void;
+  addedMealId?: string | null;
+}) {
   const reduceMotion = useReduceMotion();
   const [slide] = useState(() => new Animated.Value(reduceMotion ? 0 : size.sheetSlide));
   useEffect(() => {
@@ -30,7 +45,8 @@ export function DaySheet({ story, today, onClose }: { story: DayStory; today: st
   }, [slide, reduceMotion]);
 
   const [, month, day] = story.date.split('-').map(Number);
-  const title = copy.days.title(copy.weekdays[isoWeekday(story.date) - 1], copy.monthsLong[month - 1], day);
+  const weekday = copy.weekdays[isoWeekday(story.date) - 1];
+  const title = copy.days.title(weekday, copy.monthsLong[month - 1], day);
   const fill = story.targetG > 0 ? story.proteinG / story.targetG : 0;
 
   return (
@@ -72,10 +88,17 @@ export function DaySheet({ story, today, onClose }: { story: DayStory; today: st
                 {copy.days.mealsTitle}
               </AppText>
               {story.meals.map((m) => (
-                <View key={m.id} style={styles.item}>
-                  <AppText variant="small" weight="bold" numberOfLines={1} style={styles.flex}>
-                    {m.foodName}
-                  </AppText>
+                <View key={m.id} style={[styles.item, m.id === addedMealId && styles.added]} testID={m.id === addedMealId ? 'day-meal-added' : undefined}>
+                  <View style={styles.flex}>
+                    <AppText variant="small" weight="bold" numberOfLines={1}>
+                      {m.foodName}
+                    </AppText>
+                    {m.id === addedMealId ? (
+                      <AppText variant="caption" weight="extrabold" tone="accent">
+                        {copy.days.added}
+                      </AppText>
+                    ) : null}
+                  </View>
                   <AppText variant="small" weight="extrabold" tone="protein">
                     {formatGrams(mealProtein(m))}
                   </AppText>
@@ -106,6 +129,9 @@ export function DaySheet({ story, today, onClose }: { story: DayStory; today: st
             </View>
           ) : null}
         </ScrollView>
+        {onAdd ? (
+          <SecondaryButton testID="day-add" label={copy.days.add(weekday)} onPress={onAdd} leading={<Icon name="add" tint={color.accent} />} />
+        ) : null}
         <TextLink label={copy.days.close} onPress={onClose} testID="day-close" />
       </Animated.View>
     </View>
@@ -145,5 +171,12 @@ const styles = StyleSheet.create({
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   list: { gap: spacing.sm },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  added: {
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.accent,
+    backgroundColor: color.surfaceRaised,
+    padding: spacing.sm,
+  },
   flex: { flex: 1 },
 });

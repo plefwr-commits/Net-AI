@@ -4,7 +4,7 @@
 import { randomUUID } from 'expo-crypto';
 
 import { mealProtein, type MealRecord } from '@core/meals.ts';
-import type { MealSource } from '@core/types.ts';
+import type { LocalDate, MealSource } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
@@ -25,6 +25,9 @@ export interface NewMeal {
 
 /** The last meal logged on this phone: Home plays its ripple, haptic and count-up once per log. */
 export const lastLogStore = createStore<{ mealId: string; at: number } | null>(null);
+
+/** A meal just added to an earlier day: Home opens that day's sheet to show it landing. */
+export const earlierLogStore = createStore<{ mealId: string; day: LocalDate } | null>(null);
 
 /** Moments to evaluate on Home: set by a log, cleared once Home has evaluated it. */
 export const momentTriggerStore = createStore<{ trigger: 'meal_logged'; at: number } | null>(null);
@@ -58,14 +61,16 @@ export function buildMeal(input: NewMeal, nowMs: number = Date.now(), timeZone: 
   };
 }
 
-export function logMeal(input: NewMeal): MealRecord | null {
+/** Logs a meal now, or (earlier) on an earlier day at the given time. */
+export function logMeal(input: NewMeal, earlier?: { day: LocalDate; atMs: number }): MealRecord | null {
   const outbox = getOutbox();
   if (!outbox) return null;
-  const meal = buildMeal(input);
+  const meal = buildMeal(input, earlier?.atMs);
   outbox.enqueue({ kind: 'meal_insert', meal });
-  track('meal_logged', { source: meal.source });
+  track('meal_logged', earlier ? { source: meal.source, earlierDay: true } : { source: meal.source });
   if (meal.countsAsSwap) track('swap_made');
-  lastLogStore.set({ mealId: meal.id, at: Date.now() });
+  if (earlier) earlierLogStore.set({ mealId: meal.id, day: earlier.day });
+  else lastLogStore.set({ mealId: meal.id, at: Date.now() });
   momentTriggerStore.set({ trigger: 'meal_logged', at: Date.now() });
   for (const listener of logListeners) listener(meal);
   return meal;

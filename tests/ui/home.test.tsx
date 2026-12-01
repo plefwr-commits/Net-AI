@@ -7,7 +7,7 @@ import { momentStore } from '@/moments/momentStore.ts';
 import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
-import { lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
+import { earlierLogStore, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { resetQuestState } from '@/quests/questState.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
@@ -70,6 +70,7 @@ beforeEach(() => {
   appOpenStore.set({ openId: 1, momentShown: false });
   momentTriggerStore.set(null);
   lastLogStore.set(null);
+  earlierLogStore.set(null);
   resetLevelState();
   resetBadgeState();
 });
@@ -611,6 +612,56 @@ describe('Home: workouts (Stage 3)', () => {
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
     await fireEvent.press(screen.getByTestId('day-close'));
     expect(screen.queryByTestId('day-sheet')).toBeNull();
+  });
+
+  it('adds a forgotten meal to an earlier day: the sheet opens on that day with the meal marked, and the streak catches up', async () => {
+    // Friday and Sunday logged, Saturday forgotten: two missed days would have ended it, so it's 1 before.
+    await renderHome(
+      snapshotJson({
+        ...seen,
+        meals: [
+          meal({ loggedAt: '2026-11-27T18:00:00.000Z' }),
+          meal({ loggedAt: '2026-11-25T18:00:00.000Z' }),
+          meal({ loggedAt: '2026-11-29T18:00:00.000Z' }),
+        ],
+      }),
+    );
+    expect(screen.getByTestId('streak').props.accessibilityLabel).toContain('1 day');
+    // Today's own sheet has no Add: today uses the +.
+    await fireEvent.press(screen.getByTestId('day-orb-2026-11-30'));
+    expect(screen.queryByTestId('day-add')).toBeNull();
+    await fireEvent.press(screen.getByTestId('day-close'));
+
+    const played = () => (createAudioPlayer as jest.Mock).mock.results.flatMap((r) => (r.value.play as jest.Mock).mock.calls).length;
+    resetSoundsForTests();
+    soundsOnStore.set(true);
+    await act(async () => {
+      logMeal(
+        { foodName: 'Chicken wrap', portion: '1 wrap', servings: 1, caloriesPerServing: 450, proteinGPerServing: 35, isEstimate: false, source: 'search' },
+        { day: '2026-11-28', atMs: Date.parse('2026-11-28T18:30:00.000Z') },
+      );
+    });
+    expect(screen.getByTestId('day-title').props.children).toBe('Saturday, November 28');
+    expect(screen.getByTestId('day-meal-added')).toBeTruthy();
+    expect(text()).toContain('Chicken wrap');
+    expect(text()).toContain('Just added');
+    expect(track).toHaveBeenCalledWith('meal_logged', { source: 'search', earlierDay: true });
+    expect(lastLogStore.get()).toBeNull();
+    expect(played()).toBeGreaterThan(0);
+    expect(screen.getByTestId('streak').props.accessibilityLabel).toContain('3 days');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+
+    // A celebration waits for the sheet to close.
+    await act(async () => levelUpStore.set(3));
+    expect(screen.queryByTestId('level-up')).toBeNull();
+
+    // Another one for Saturday, from its sheet.
+    await fireEvent.press(screen.getByTestId('day-add'));
+    expect(screen.getByTestId('level-up')).toBeTruthy();
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/log', params: { day: '2026-11-28' } });
+    expect(screen.queryByTestId('day-sheet')).toBeNull();
+    expect(earlierLogStore.get()).toBeNull();
   });
 
   it('opens Your progress from the streak and swap tiles', async () => {
