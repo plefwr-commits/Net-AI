@@ -87,3 +87,45 @@ describe('Log a workout', () => {
     expect(text()).toContain("+90 cal to today's target");
   });
 });
+
+describe('Power Up, described in your own words (Stage 12)', () => {
+  it('reads what you did, with your real pace, and logs it with your words', async () => {
+    await render(<WorkoutScreen />);
+    await fireEvent.press(screen.getByTestId('workout-mode-describe'));
+    expect(screen.getByTestId('example-0')).toBeTruthy();
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), 'Ran 5k in 28 min');
+    expect(screen.getByTestId('workout-read-label').props.children).toBe('Running');
+    expect(text()).toContain('28 min');
+    expect(text()).toContain('3.1 mi'); // US units
+    expect(text()).toContain('6.7 mph');
+    expect(text()).toContain('10.4 MET');
+    // The time came from the words: no minutes picker.
+    expect(screen.queryByTestId('workout-minutes')).toBeNull();
+    // (10.4 - 1) x 70 kg x 28/60 = 307.
+    expect(text()).toContain('About 250 to 370 cal');
+    expect(text()).toContain('Compendium of Physical Activities');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(text()).not.toMatch(BANNED);
+    await fireEvent.press(screen.getByTestId('log-workout'));
+    expect(loggedWorkouts()).toEqual([
+      expect.objectContaining({ activity: 'run', intensity: 'hard', minutes: 28, burnLogged: 310, burnLow: 250, burnHigh: 370, note: 'Ran 5k in 28 min' }),
+    ]);
+    expect(track).toHaveBeenCalledWith('workout_logged', { activity: 'run', intensity: 'hard', minutes: 28, described: true });
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('asks for the time when the words leave it out, and says so when it cannot name the activity', async () => {
+    await render(<WorkoutScreen />);
+    await fireEvent.press(screen.getByTestId('workout-mode-describe'));
+    await fireEvent.press(screen.getByTestId('example-1'));
+    expect(screen.getByTestId('workout-read-label').props.children).toBe('Weight training');
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), 'did a tough session');
+    expect(screen.getByTestId('workout-read-label').props.children).toBe('Workout');
+    expect(screen.getByTestId('workout-unknown')).toBeTruthy();
+    expect(screen.getByTestId('workout-minutes')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('minutes-45'));
+    await fireEvent.press(screen.getByTestId('log-workout'));
+    // General hard effort: (6.5 - 1) x 70 x 0.75 = 289.
+    expect(loggedWorkouts()).toEqual([expect.objectContaining({ activity: 'other', minutes: 45, burnLogged: 290, note: 'did a tough session' })]);
+  });
+});

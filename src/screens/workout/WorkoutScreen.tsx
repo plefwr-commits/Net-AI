@@ -4,9 +4,10 @@
 
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { caloriesMode } from '@core/nutrition.ts';
+import { burnFromMet, NOTE_MAX, parseWorkoutText, usableMinutes } from '@core/workoutText.ts';
 import {
   DEFAULT_BURN_SHARE,
   estimateBurn,
@@ -29,7 +30,7 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 
@@ -41,24 +42,52 @@ function goBack() {
   else router.replace('/home');
 }
 
+function ReadChip({ text, testID }: { text: string; testID?: string }) {
+  return (
+    <View style={[styles.chip, styles.readChip]} testID={testID}>
+      <AppText variant="small" weight="extrabold" tone="energy">
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
 export function WorkoutScreen() {
   const profile = useProfile();
   const [activity, setActivity] = useState<WorkoutActivity>('walk');
   const [intensity, setIntensity] = useState<Intensity>('moderate');
   const [minutesText, setMinutesText] = useState(DEFAULT_MINUTES);
+  // Stage 12: pick it from tiles, or describe it in your own words.
+  const [how, setHow] = useState<'pick' | 'describe'>('pick');
+  const [text, setText] = useState('');
 
   if (!profile) return <Redirect href="/" />;
 
-  const minutes = Number(minutesText);
-  const valid = /^\d+$/.test(minutesText) && isValidMinutes(minutes);
-  const burn = valid ? estimateBurn({ activity, intensity, minutes, weightKg: profile.weightKg }) : null;
+  const typedMinutes = /^\d+$/.test(minutesText) && isValidMinutes(Number(minutesText)) ? Number(minutesText) : null;
+  const parsed = how === 'describe' && text.trim().length >= 3 ? parseWorkoutText(text) : null;
+  const minutes = how === 'describe' ? (usableMinutes(parsed?.minutes ?? null) ?? typedMinutes) : typedMinutes;
+  const valid = minutes !== null && (how === 'pick' || parsed !== null);
+  const burn =
+    minutes === null
+      ? null
+      : how === 'describe'
+        ? parsed
+          ? burnFromMet(parsed.met, profile.weightKg, minutes)
+          : null
+        : estimateBurn({ activity, intensity, minutes, weightKg: profile.weightKg });
+  const imperial = profile.unitPreference === 'imperial';
+  // The time came from the words, so the minutes picker isn't needed.
+  const minutesFromText = how === 'describe' && usableMinutes(parsed?.minutes ?? null) !== null;
   const share = profile.burnShare ?? DEFAULT_BURN_SHARE;
   const bonus = burn ? workoutBonusKcal(burn.logged, share) : 0;
   const mode = caloriesMode(profile.goal);
 
   function onLog() {
-    if (!valid || !profile) return;
-    const logged = logWorkout({ activity, intensity, minutes, weightKg: profile.weightKg });
+    if (!valid || !profile || minutes === null) return;
+    const logged =
+      how === 'describe' && parsed
+        ? logWorkout({ activity: parsed.activity, intensity: parsed.intensity, minutes, weightKg: profile.weightKg, met: parsed.met, note: text })
+        : logWorkout({ activity, intensity, minutes, weightKg: profile.weightKg });
     if (logged) goBack();
   }
 
@@ -67,7 +96,13 @@ export function WorkoutScreen() {
       glow="energy"
       footer={
         <>
-          <PrimaryButton testID="log-workout" label={copy.workout.log} disabled={!valid} onPress={onLog} leading={<Icon name="flame" tint={color.onPrimary} />} />
+          <PrimaryButton
+            testID="log-workout"
+            label={copy.workout.log}
+            disabled={!valid}
+            onPress={onLog}
+            leading={<Icon name="flame" tint={color.onPrimary} />}
+          />
           <TextLink label={copy.workout.back} onPress={goBack} />
         </>
       }
@@ -79,98 +114,180 @@ export function WorkoutScreen() {
         <AppText tone="muted">{copy.workout.subtitleShare(share, mode)}</AppText>
       </View>
 
-      <View style={styles.group}>
-        <AppText variant="small" weight="semibold">
-          {copy.workout.activityLabel}
-        </AppText>
-        <View style={styles.grid} accessibilityRole="radiogroup">
-          {WORKOUT_ACTIVITIES.map((a) => {
-            const selected = a === activity;
-            return (
-              <Pressable
-                key={a}
-                testID={`activity-${a}`}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={copy.workout.activities[a]}
-                onPress={() => {
-                  if (a !== activity) playHaptic('select');
-                  setActivity(a);
-                }}
-                style={({ pressed }) => [
-                  styles.tile,
-                  {
-                    borderColor: selected ? color.workout : color.border,
-                    backgroundColor: selected ? color.surfaceRaised : color.surface,
-                    opacity: pressed ? opacity.pressed : opacity.full,
-                  },
-                ]}
-              >
-                <View style={[styles.tileIcon, { backgroundColor: selected ? color.workoutSoft : color.surfaceRaised }]}>
-                  <Icon name={ACTIVITY_ICON[a]} tint={selected ? color.workout : color.textMuted} />
-                </View>
-                <AppText variant="small" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
-                  {copy.workout.activities[a]}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-      </View>
+      <Segmented
+        testID="workout-mode"
+        options={[
+          { value: 'pick', label: copy.workout.modes.pick, icon: 'grid' },
+          { value: 'describe', label: copy.workout.modes.describe, icon: 'create-outline' },
+        ]}
+        value={how}
+        onChange={(v) => {
+          playHaptic('select');
+          setHow(v);
+        }}
+      />
 
-      <View style={styles.group}>
-        <AppText variant="small" weight="semibold">
-          {copy.workout.minutesLabel}
-        </AppText>
-        <View style={styles.chips}>
-          {MINUTE_CHOICES.map((m) => {
-            const selected = minutesText === String(m);
-            return (
-              <Pressable
-                key={m}
-                testID={`minutes-${m}`}
-                accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                onPress={() => setMinutesText(String(m))}
-                style={[styles.chip, { borderColor: selected ? color.workout : color.border, backgroundColor: selected ? color.workoutSoft : color.surface }]}
-              >
-                <AppText variant="small" weight="extrabold">
-                  {String(m)}
-                </AppText>
-              </Pressable>
-            );
-          })}
-        </View>
-        <NumberField
-          testID="workout-minutes"
-          value={minutesText}
-          onChangeText={setMinutesText}
-          placeholder={DEFAULT_MINUTES}
-          suffix={copy.workout.minutesUnit}
-          accessibilityLabel={copy.workout.minutesLabel}
-          maxLength={3}
-        />
-        {!valid && minutesText.length > 0 ? (
-          <AppText variant="caption" tone="muted" testID="minutes-hint">
-            {copy.workout.minutesHint(WORKOUT_MINUTES.min, WORKOUT_MINUTES.max)}
+      {how === 'describe' ? (
+        <View style={styles.group}>
+          <AppText variant="small" weight="semibold">
+            {copy.workout.describeLabel}
           </AppText>
-        ) : null}
-      </View>
+          <TextInput
+            testID="workout-describe"
+            value={text}
+            onChangeText={setText}
+            placeholder={copy.workout.describePlaceholder}
+            placeholderTextColor={color.textMuted}
+            selectionColor={color.workout}
+            cursorColor={color.workout}
+            multiline
+            maxLength={NOTE_MAX}
+            accessibilityLabel={copy.workout.describeLabel}
+            style={styles.describe}
+          />
+          {text.trim().length === 0 ? (
+            <View style={styles.chips}>
+              {copy.workout.examples.map((example, i) => (
+                <Pressable key={example} testID={`example-${i}`} onPress={() => setText(example)} style={[styles.chip, styles.example]}>
+                  <AppText variant="small" weight="semibold" tone="muted">
+                    {example}
+                  </AppText>
+                </Pressable>
+              ))}
+            </View>
+          ) : null}
+          {parsed ? (
+            <View style={styles.readAs} testID="workout-read-as" accessible accessibilityLiveRegion="polite">
+              <View style={styles.readTop}>
+                <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
+                  <Icon name={ACTIVITY_ICON[parsed.activity]} tint={color.workout} />
+                </View>
+                <View style={styles.flex}>
+                  <AppText variant="caption" weight="semibold" tone="muted">
+                    {copy.workout.readAs}
+                  </AppText>
+                  <AppText variant="bodyLarge" weight="extrabold" testID="workout-read-label">
+                    {parsed.label}
+                  </AppText>
+                </View>
+              </View>
+              <View style={styles.chips}>
+                {usableMinutes(parsed.minutes) !== null ? <ReadChip text={copy.workout.readMinutes(parsed.minutes!)} /> : null}
+                {parsed.distanceKm !== null ? <ReadChip text={copy.workout.readDistance(parsed.distanceKm, imperial)} /> : null}
+                {parsed.speedKmh !== null ? <ReadChip text={copy.workout.readSpeed(parsed.speedKmh, imperial)} /> : null}
+                <ReadChip text={copy.workout.readMet(parsed.met)} testID="workout-read-met" />
+              </View>
+              {!parsed.known ? (
+                <AppText variant="caption" tone="muted" testID="workout-unknown">
+                  {copy.workout.unknownHint}
+                </AppText>
+              ) : null}
+            </View>
+          ) : null}
+        </View>
+      ) : null}
 
-      <View style={styles.group}>
-        <AppText variant="small" weight="semibold">
-          {copy.workout.intensityLabel}
-        </AppText>
-        <Segmented
-          testID="intensity"
-          options={INTENSITIES.map((i) => ({ value: i, label: copy.workout.intensities[i] }))}
-          value={intensity}
-          onChange={setIntensity}
-        />
-        <AppText variant="caption" tone="muted">
-          {copy.workout.intensityHints[intensity]}
-        </AppText>
-      </View>
+      {how === 'pick' ? (
+        <View style={styles.group}>
+          <AppText variant="small" weight="semibold">
+            {copy.workout.activityLabel}
+          </AppText>
+          <View style={styles.grid} accessibilityRole="radiogroup">
+            {WORKOUT_ACTIVITIES.map((a) => {
+              const selected = a === activity;
+              return (
+                <Pressable
+                  key={a}
+                  testID={`activity-${a}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  accessibilityLabel={copy.workout.activities[a]}
+                  onPress={() => {
+                    if (a !== activity) playHaptic('select');
+                    setActivity(a);
+                  }}
+                  style={({ pressed }) => [
+                    styles.tile,
+                    {
+                      borderColor: selected ? color.workout : color.border,
+                      backgroundColor: selected ? color.surfaceRaised : color.surface,
+                      opacity: pressed ? opacity.pressed : opacity.full,
+                    },
+                  ]}
+                >
+                  <View style={[styles.tileIcon, { backgroundColor: selected ? color.workoutSoft : color.surfaceRaised }]}>
+                    <Icon name={ACTIVITY_ICON[a]} tint={selected ? color.workout : color.textMuted} />
+                  </View>
+                  <AppText variant="small" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
+                    {copy.workout.activities[a]}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      ) : null}
+
+      {minutesFromText ? null : (
+        <View style={styles.group}>
+          <AppText variant="small" weight="semibold">
+            {copy.workout.minutesLabel}
+          </AppText>
+          <View style={styles.chips}>
+            {MINUTE_CHOICES.map((m) => {
+              const selected = minutesText === String(m);
+              return (
+                <Pressable
+                  key={m}
+                  testID={`minutes-${m}`}
+                  accessibilityRole="radio"
+                  accessibilityState={{ selected }}
+                  onPress={() => setMinutesText(String(m))}
+                  style={[
+                    styles.chip,
+                    { borderColor: selected ? color.workout : color.border, backgroundColor: selected ? color.workoutSoft : color.surface },
+                  ]}
+                >
+                  <AppText variant="small" weight="extrabold">
+                    {String(m)}
+                  </AppText>
+                </Pressable>
+              );
+            })}
+          </View>
+          <NumberField
+            testID="workout-minutes"
+            value={minutesText}
+            onChangeText={setMinutesText}
+            placeholder={DEFAULT_MINUTES}
+            suffix={copy.workout.minutesUnit}
+            accessibilityLabel={copy.workout.minutesLabel}
+            maxLength={3}
+          />
+          {typedMinutes === null && minutesText.length > 0 ? (
+            <AppText variant="caption" tone="muted" testID="minutes-hint">
+              {copy.workout.minutesHint(WORKOUT_MINUTES.min, WORKOUT_MINUTES.max)}
+            </AppText>
+          ) : null}
+        </View>
+      )}
+
+      {how === 'pick' ? (
+        <View style={styles.group}>
+          <AppText variant="small" weight="semibold">
+            {copy.workout.intensityLabel}
+          </AppText>
+          <Segmented
+            testID="intensity"
+            options={INTENSITIES.map((i) => ({ value: i, label: copy.workout.intensities[i] }))}
+            value={intensity}
+            onChange={setIntensity}
+          />
+          <AppText variant="caption" tone="muted">
+            {copy.workout.intensityHints[intensity]}
+          </AppText>
+        </View>
+      ) : null}
 
       {burn ? (
         <View style={styles.estimate} accessible accessibilityLiveRegion="polite" testID="workout-estimate">
@@ -192,7 +309,7 @@ export function WorkoutScreen() {
             </View>
           ) : null}
           <AppText variant="caption" tone="muted">
-            {copy.workout.estimateCaption}
+            {how === 'describe' ? copy.workout.describeCaption : copy.workout.estimateCaption}
           </AppText>
         </View>
       ) : null}
@@ -203,6 +320,30 @@ export function WorkoutScreen() {
 const styles = StyleSheet.create({
   header: { gap: spacing.sm },
   group: { gap: spacing.sm },
+  flex: { flex: 1 },
+  describe: {
+    minHeight: size.buttonHeight * 1.6,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.workout,
+    backgroundColor: color.surface,
+    color: color.text,
+    fontFamily: fontFamily.semibold,
+    fontSize: fontSize.bodyLarge,
+    padding: spacing.md,
+    textAlignVertical: 'top',
+  },
+  example: { backgroundColor: color.surface },
+  readAs: {
+    gap: spacing.sm,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.workout,
+    backgroundColor: color.surfaceRaised,
+  },
+  readTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  readChip: { borderColor: color.workout, backgroundColor: color.workoutSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexBasis: '30%',

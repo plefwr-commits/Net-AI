@@ -49,6 +49,7 @@ export function parseWorkout(row: Json): WorkoutRecord {
     burnHigh: num(row.burn_high),
     burnLogged: num(row.burn_logged),
     loggedAt: iso(row.logged_at),
+    note: typeof row.note === 'string' && row.note.trim() !== '' ? row.note : null,
   };
 }
 

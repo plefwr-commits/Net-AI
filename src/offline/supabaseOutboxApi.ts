@@ -39,6 +39,7 @@ export function workoutToRow(workout: WorkoutRecord, userId: string) {
     burn_high: workout.burnHigh,
     burn_logged: workout.burnLogged,
     logged_at: workout.loggedAt,
+    note: workout.note ?? null,
   };
 }
 

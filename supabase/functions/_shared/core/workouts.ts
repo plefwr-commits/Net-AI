@@ -49,6 +49,8 @@ export interface WorkoutRecord {
   /** The middle of the range: what counts toward the day. */
   burnLogged: number;
   loggedAt: string;
+  /** Stage 12: the words of a Power Up described by hand (null for picked ones). */
+  note?: string | null;
 }
 
 export interface BurnEstimate {

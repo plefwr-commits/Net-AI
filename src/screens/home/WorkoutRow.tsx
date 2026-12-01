@@ -22,7 +22,7 @@ export interface WorkoutRowProps {
 
 export function WorkoutRow({ workout, added, onDelete }: WorkoutRowProps) {
   const [{ translate, responder, snap }] = useState(() => createSwipe(size.mealActionWidth));
-  const name = copy.workouts.row(copy.workout.activities[workout.activity], workout.minutes);
+  const name = workout.note ? copy.workouts.row(workout.note, workout.minutes) : copy.workouts.row(copy.workout.activities[workout.activity], workout.minutes);
 
   return (
     <View style={styles.wrap} testID={`workout-${workout.id}`}>
