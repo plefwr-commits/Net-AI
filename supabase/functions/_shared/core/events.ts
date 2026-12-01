@@ -43,6 +43,11 @@ export const ANALYTICS_EVENTS = [
   'meal_idea_logged',
   // Stage 4
   'progress_viewed',
+  // Stage 5
+  'day_orb_opened',
+  'home_style_set',
+  'theme_set',
+  'level_up',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

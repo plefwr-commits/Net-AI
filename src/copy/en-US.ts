@@ -169,6 +169,26 @@ export const copy = {
     startLogging: 'Start logging',
     tryPhotoScan: 'Try a photo scan',
   },
+  days: {
+    weekTitle: 'This week',
+    orb: (weekday: string, grams: number, hit: boolean, future: boolean) =>
+      future ? `${weekday}, still to come` : `${weekday}: ${formatGrams(grams)} protein${hit ? ', target hit' : ''}`,
+    title: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
+    today: 'Today',
+    proteinOf: (target: number) => `of ${formatGrams(target)} protein`,
+    lines: {
+      hit: 'Protein target hit. That was a strong day.',
+      logged: 'You showed up and logged. Every log counts.',
+      empty: 'Nothing logged. A fresh start is one meal away.',
+      future: 'Still to come.',
+    },
+    meals: (n: number) => (n === 1 ? '1 meal' : `${n} meals`),
+    swaps: (n: number) => (n === 1 ? '1 swap' : `${n} swaps`),
+    energy: (kcal: number) => `${formatNumber(kcal)} cal`,
+    mealsTitle: 'Meals',
+    workoutsTitle: 'Workouts',
+    close: 'Close',
+  },
   progress: {
     title: 'Your progress',
     subtitle: 'The last 7 days, and the 4 weeks before today.',

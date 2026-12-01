@@ -425,6 +425,28 @@ describe('Home: workouts (Stage 3)', () => {
     expect(track).toHaveBeenCalledWith('workout_deleted');
   });
 
+  it("shows this week's day orbs, and a tap tells the story of that day", async () => {
+    // Today is Monday 2026-11-30; Sunday (yesterday) is last week, so this week starts today.
+    await renderHome(
+      snapshotJson({
+        ...seen,
+        meals: [
+          meal({ foodName: 'Steak and eggs', caloriesPerServing: 700, proteinGPerServing: 120, proteinGAtLog: 120, loggedAt: '2026-11-30T15:00:00.000Z' }),
+        ],
+      }),
+    );
+    expect(screen.getByTestId('day-orb-2026-11-30').props.accessibilityLabel).toBe('Monday: 120g protein, target hit');
+    expect(screen.getByTestId('day-orb-2026-12-06').props.accessibilityLabel).toBe('Sunday, still to come');
+    await fireEvent.press(screen.getByTestId('day-orb-2026-11-30'));
+    expect(screen.getByTestId('day-title').props.children).toBe('Monday, November 30');
+    expect(screen.getByTestId('day-line').props.children).toBe('Protein target hit. That was a strong day.');
+    expect(text()).toContain('Steak and eggs');
+    expect(track).toHaveBeenCalledWith('day_orb_opened', { today: true });
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+    await fireEvent.press(screen.getByTestId('day-close'));
+    expect(screen.queryByTestId('day-sheet')).toBeNull();
+  });
+
   it('opens Your progress from the streak and swap tiles', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('streak'));

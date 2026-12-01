@@ -19,6 +19,7 @@ import { safeFloorKcal } from '@core/nutrition.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
+import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -58,6 +59,8 @@ import { MealRow } from './MealRow.tsx';
 import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
+import { DaySheet } from './DaySheet.tsx';
+import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
 import { StatTile } from './StatTile.tsx';
 import { PortionSheet } from './PortionSheet.tsx';
@@ -75,7 +78,9 @@ const recordedFreezes = new Set<string>();
 const PACE_CARD_AFTER_DAYS = 3;
 /** Freezes older than this are history, not news. */
 const FREEZE_RECORD_DAYS = 14;
+/** The clock ticks each second for "Still saving"; everything else moves by the minute. */
 const CLOCK_TICK_MS = 1000;
+const MINUTE_MS = 60_000;
 
 export function HomeScreen() {
   const profile = useProfile();
@@ -87,11 +92,13 @@ export function HomeScreen() {
   const lastWorkout = useStore(lastWorkoutStore);
   const nowMs = useNow(CLOCK_TICK_MS);
   const timeZone = useTimeZone();
-  const appTime = toAppDay(nowMs, timeZone);
+  // Home's rules work by the minute, so they only rerun when the minute changes.
+  const appTime = toAppDay(nowMs - (nowMs % MINUTE_MS), timeZone);
   const outbox = getOutbox();
 
   const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
@@ -309,6 +316,8 @@ export function HomeScreen() {
     : reactedWorkout && workoutAdded > 0
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
       : null;
+  const orbs = weekOrbs(merged.days, appTime.date, state.targets.proteinG);
+  const proteinByDate = new Map(merged.days.map((d) => [d.date, Math.round(d.proteinG)]));
   const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
   const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
   const streakLit = state.streak.current > 0;
@@ -374,6 +383,15 @@ export function HomeScreen() {
             <Icon name="settings-outline" tint={color.text} />
           </Pressable>
         </View>
+
+        <WeekOrbs
+          orbs={orbs}
+          proteinByDate={proteinByDate}
+          onOpen={(date) => {
+            setOpenDay(date);
+            track('day_orb_opened', { today: date === appTime.date });
+          }}
+        />
 
         <View style={styles.hero}>
           <View accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
@@ -517,6 +535,21 @@ export function HomeScreen() {
         </View>
       </Screen>
 
+      {openDay ? (
+        <DaySheet
+          story={dayStory({
+            date: openDay,
+            today: appTime.date,
+            days: merged.days,
+            meals: merged.meals.values(),
+            workouts: merged.workouts.values(),
+            timeZone,
+            proteinTargetG: state.targets.proteinG,
+          })}
+          today={appTime.date}
+          onClose={() => setOpenDay(null)}
+        />
+      ) : null}
       {editing ? (
         <PortionSheet meal={editing} onPick={(servings) => editServings(editing.id, servings)} onClose={() => setEditingId(null)} />
       ) : null}

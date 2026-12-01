@@ -14,6 +14,9 @@ const config: ExpoConfig = {
   version: '1.0.0',
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
+  // Memoizes components and values automatically (SDK 54+ sets up Babel for it).
+  // The lint rules already keep the code compiler-safe.
+  experiments: { reactCompiler: true },
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
   ios: {

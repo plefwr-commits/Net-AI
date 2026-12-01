@@ -1,0 +1,149 @@
+// One day, told well: a big orb of the day's protein, a line about how it went
+// (only ever what went well), and the meals, swaps and workouts. Slides up
+// from the bottom (instant with Reduce Motion). Tap outside or Close to leave.
+
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { isoWeekday } from '@core/days.ts';
+import type { DayStory } from '@core/dayOrbs.ts';
+import { mealCalories, mealProtein } from '@core/meals.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { MiniOrb } from '@/components/MiniOrb.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { copy, formatGrams } from '@/copy/en-US.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
+import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
+
+export function DaySheet({ story, today, onClose }: { story: DayStory; today: string; onClose: () => void }) {
+  const reduceMotion = useReduceMotion();
+  const [slide] = useState(() => new Animated.Value(reduceMotion ? 0 : size.sheetSlide));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const rise = Animated.timing(slide, { toValue: 0, duration: duration.sheetIn, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    rise.start();
+    return () => rise.stop();
+  }, [slide, reduceMotion]);
+
+  const [, month, day] = story.date.split('-').map(Number);
+  const title = copy.days.title(copy.weekdays[isoWeekday(story.date) - 1], copy.monthsLong[month - 1], day);
+  const fill = story.targetG > 0 ? story.proteinG / story.targetG : 0;
+
+  return (
+    <View style={styles.scrim} testID="day-sheet">
+      <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={copy.days.close} />
+      <Animated.View style={[styles.sheet, { transform: [{ translateY: slide }] }]}>
+        <View style={styles.handle} />
+        {story.date === today ? (
+          <AppText variant="small" weight="semibold" tone="accent">
+            {copy.days.today}
+          </AppText>
+        ) : null}
+        <AppText variant="title" weight="extrabold" accessibilityRole="header" testID="day-title">
+          {title}
+        </AppText>
+        <ScrollView contentContainerStyle={styles.body}>
+          <View style={styles.hero}>
+            <MiniOrb fill={fill} hit={story.kind === 'hit'} diameter={size.dayOrb}>
+              <RollingNumber value={story.proteinG} format={(n) => formatGrams(n)} variant="title" weight="extrabold" align="center" />
+            </MiniOrb>
+            <View style={styles.heroText}>
+              <AppText variant="small" weight="semibold" tone="muted">
+                {copy.days.proteinOf(story.targetG)}
+              </AppText>
+              <AppText weight="bold" tone={story.kind === 'hit' ? 'gold' : 'default'} testID="day-line">
+                {copy.days.lines[story.kind]}
+              </AppText>
+              <View style={styles.chips}>
+                <Chip text={copy.days.meals(story.meals.length)} />
+                {story.swaps > 0 ? <Chip text={copy.days.swaps(story.swaps)} tint={color.swapSoft} /> : null}
+                {story.calories > 0 ? <Chip text={copy.days.energy(story.calories)} /> : null}
+              </View>
+            </View>
+          </View>
+
+          {story.meals.length > 0 ? (
+            <View style={styles.list}>
+              <AppText variant="small" weight="extrabold">
+                {copy.days.mealsTitle}
+              </AppText>
+              {story.meals.map((m) => (
+                <View key={m.id} style={styles.item}>
+                  <AppText variant="small" weight="bold" numberOfLines={1} style={styles.flex}>
+                    {m.foodName}
+                  </AppText>
+                  <AppText variant="small" weight="extrabold" tone="protein">
+                    {formatGrams(mealProtein(m))}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {copy.home.mealCalories(mealCalories(m))}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : null}
+
+          {story.workouts.length > 0 ? (
+            <View style={styles.list}>
+              <AppText variant="small" weight="extrabold">
+                {copy.days.workoutsTitle}
+              </AppText>
+              {story.workouts.map((w) => (
+                <View key={w.id} style={styles.item}>
+                  <Icon name={ACTIVITY_ICON[w.activity]} tint={color.workout} />
+                  <AppText variant="small" weight="bold" style={styles.flex}>
+                    {copy.workouts.row(copy.workout.activities[w.activity], w.minutes)}
+                  </AppText>
+                  <AppText variant="caption" tone="muted">
+                    {copy.workouts.burn(w.burnLogged)}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          ) : null}
+        </ScrollView>
+        <TextLink label={copy.days.close} onPress={onClose} testID="day-close" />
+      </Animated.View>
+    </View>
+  );
+}
+
+function Chip({ text, tint = color.surfaceRaised }: { text: string; tint?: string }) {
+  return (
+    <View style={[styles.chip, { backgroundColor: tint }]}>
+      <AppText variant="caption" weight="bold">
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.scrim, justifyContent: 'flex-end' },
+  sheet: {
+    width: '100%',
+    maxWidth: size.sheetMaxWidth,
+    maxHeight: '85%',
+    alignSelf: 'center',
+    backgroundColor: color.surface,
+    borderTopLeftRadius: radius.xl,
+    borderTopRightRadius: radius.xl,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    padding: spacing.xl,
+    gap: spacing.xs,
+  },
+  handle: { alignSelf: 'center', width: size.iconLg * 1.5, height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.border },
+  body: { gap: spacing.lg, paddingVertical: spacing.md },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  heroText: { flex: 1, gap: spacing.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  list: { gap: spacing.sm },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flex: { flex: 1 },
+});

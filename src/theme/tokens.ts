@@ -274,6 +274,10 @@ export const size = {
   progressChart: 150,
   progressBar: 26,
   progressCell: 30,
+  /** A day orb in Home's week row, and the big one in its day sheet. */
+  miniOrb: 38,
+  dayOrb: 112,
+  sheetSlide: 520,
 } as const;
 
 /** Milliseconds. */
@@ -292,6 +296,10 @@ export const duration = {
   /** The reveal waits this long before the orb starts filling. */
   revealDelay: 250,
   swipeSnap: 180,
+  /** The day sheet sliding up, and the day orbs filling in, one after another. */
+  sheetIn: 280,
+  dayOrbFill: 700,
+  dayOrbStagger: 70,
   /** The progress chart's bars growing in, one after another. */
   barGrow: 600,
   barStagger: 60,
