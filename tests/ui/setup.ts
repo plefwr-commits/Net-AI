@@ -14,6 +14,8 @@ jest.mock('expo-router', () => {
     useLocalSearchParams: () => ({}),
     Redirect: () => null,
     Slot: () => null,
+    Stack: Object.assign(() => null, { Screen: () => null }),
+    useIsFocused: () => true,
   };
 });
 

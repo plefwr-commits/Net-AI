@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { color, gutter, size, spacing } from '@/theme/tokens.ts';
@@ -14,9 +14,12 @@ export interface ScreenProps {
   center?: boolean;
   /** The color of the glow behind the top of the screen. */
   glow?: AmbientTone;
+  /** Pull down to refresh (Home). */
+  onRefresh?: () => void;
+  refreshing?: boolean;
 }
 
-export function Screen({ children, footer, scroll = true, center = false, glow = 'energy' }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false }: ScreenProps) {
   const body = (
     <View style={[styles.content, center ? styles.center : null]}>{children}</View>
   );
@@ -30,6 +33,11 @@ export function Screen({ children, footer, scroll = true, center = false, glow =
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
+            refreshControl={
+              onRefresh ? (
+                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.accent} colors={[color.accent]} progressBackgroundColor={color.surface} />
+              ) : undefined
+            }
           >
             {body}
           </ScrollView>

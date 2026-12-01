@@ -5,6 +5,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, duration, gradient, size } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -22,6 +23,7 @@ export interface ProteinRingProps {
 
 export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.proteinRingStroke, fromEmpty = false, children, testID }: ProteinRingProps) {
   const reduceMotion = useReduceMotion();
+  const gradId = useSvgId('proteinOnly');
   const target = Math.min(Math.max(fill, 0), 1);
   const [progress] = useState(() => new Animated.Value(fromEmpty && !reduceMotion ? 0 : target));
   const radius = (diameter - stroke) / 2;
@@ -44,7 +46,7 @@ export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.p
     <View style={{ width: diameter, height: diameter }} testID={testID} accessibilityRole="progressbar">
       <Svg width={diameter} height={diameter}>
         <Defs>
-          <LinearGradient id="proteinOnly" x1="1" y1="0" x2="0" y2="1">
+          <LinearGradient id={gradId} x1="1" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={gradient.protein[0]} />
             <Stop offset="1" stopColor={gradient.protein[1]} />
           </LinearGradient>
@@ -54,7 +56,7 @@ export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.p
           cx={center}
           cy={center}
           r={radius}
-          stroke="url(#proteinOnly)"
+          stroke={`url(#${gradId})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"

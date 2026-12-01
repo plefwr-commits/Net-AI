@@ -6,7 +6,7 @@
 // computed on the phone from that snapshot plus the outbox, with the shared
 // rules in core/, so logging, editing and deleting update it instantly.
 
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -98,7 +98,10 @@ export function HomeScreen() {
   const trigger = useStore(momentTriggerStore);
   const lastLog = useStore(lastLogStore);
   const lastWorkout = useStore(lastWorkoutStore);
-  const nowMs = useNow(CLOCK_TICK_MS);
+  // Covered by another screen, Home stops its clock and its liquid animations.
+  const focused = useIsFocused();
+  const nowMs = useNow(CLOCK_TICK_MS, focused);
+  const [refreshing, setRefreshing] = useState(false);
   const timeZone = useTimeZone();
   // Home's rules work by the minute, so they only rerun when the minute changes.
   const appTime = toAppDay(nowMs - (nowMs % MINUTE_MS), timeZone);
@@ -348,6 +351,15 @@ export function HomeScreen() {
   return (
     <View style={styles.root}>
       <Screen
+        refreshing={refreshing}
+        onRefresh={() => {
+          playHaptic('select');
+          setRefreshing(true);
+          void outboxReady()
+            .then(() => getOutbox()?.flush())
+            .then(() => refreshHome())
+            .finally(() => setRefreshing(false));
+        }}
         footer={
           <>
             <WhatFitsCard
@@ -421,7 +433,7 @@ export function HomeScreen() {
           <View accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
             <Pulse beat={ripple}>
               {profile.homeStyle === 'orb' ? (
-                <LiquidOrb testID="home-orb" energy={state.orb.fill} protein={state.proteinRingFill} theme={look}>
+                <LiquidOrb testID="home-orb" energy={state.orb.fill} protein={state.proteinRingFill} theme={look} paused={!focused}>
                   <OrbLabel calorie={state.calorie} />
                 </LiquidOrb>
               ) : (

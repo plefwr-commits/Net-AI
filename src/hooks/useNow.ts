@@ -3,11 +3,19 @@
 
 import { useEffect, useState } from 'react';
 
-export function useNow(intervalMs: number): number {
+/** `active: false` stops the ticking (a screen under another one needn't redraw). */
+export function useNow(intervalMs: number, active = true): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), intervalMs);
-    return () => clearInterval(id);
-  }, [intervalMs]);
+    if (!active) return;
+    const tick = () => setNow(Date.now());
+    const id = setInterval(tick, intervalMs);
+    // Catch up at once when ticking resumes.
+    const catchUp = setTimeout(tick, 0);
+    return () => {
+      clearInterval(id);
+      clearTimeout(catchUp);
+    };
+  }, [intervalMs, active]);
   return now;
 }

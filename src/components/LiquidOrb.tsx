@@ -11,6 +11,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, duration, gradient, opacity, radius, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -59,12 +60,16 @@ export interface LiquidOrbProps {
   theme?: ThemeColors;
   /** Fill from empty on first show (a preview). */
   fromEmpty?: boolean;
+  /** Stops the wave and bubbles (the screen is covered by another one). */
+  paused?: boolean;
   children?: ReactNode;
   testID?: string;
 }
 
-export function LiquidOrb({ energy, protein, diameter = size.rings, theme = themes.lime, fromEmpty = false, children, testID }: LiquidOrbProps) {
+export function LiquidOrb({ energy, protein, diameter = size.rings, theme = themes.lime, fromEmpty = false, paused = false, children, testID }: LiquidOrbProps) {
   const reduceMotion = useReduceMotion();
+  const haloId = useSvgId('haloGrad');
+  const liquidId = useSvgId('liquidGrad');
   const level = clamp01(energy);
   const halo = clamp01(protein);
   const stroke = size.haloStroke;
@@ -90,7 +95,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
     return () => move.stop();
   }, [level, halo, reduceMotion, fill, sweep]);
 
-  const moving = !reduceMotion;
+  const moving = !reduceMotion && !paused;
   const wave = useLoop(duration.wave, moving);
   const backWave = useLoop(duration.wave * 1.6, moving);
   const waveWidth = inner * 2;
@@ -106,7 +111,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
     <View style={{ width: diameter, height: diameter }} testID={testID} accessibilityRole="image">
       <Svg width={diameter} height={diameter} style={StyleSheet.absoluteFill}>
         <Defs>
-          <SvgGradient id="haloGrad" x1="1" y1="0" x2="0" y2="1">
+          <SvgGradient id={haloId} x1="1" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={gradient.protein[0]} />
             <Stop offset="1" stopColor={gradient.protein[1]} />
           </SvgGradient>
@@ -116,7 +121,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
           cx={center}
           cy={center}
           r={haloRadius}
-          stroke="url(#haloGrad)"
+          stroke={`url(#${haloId})`}
           strokeWidth={stroke}
           strokeLinecap="round"
           fill="none"
@@ -137,12 +142,12 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
           <Animated.View style={[styles.wave, { width: waveWidth, top: amplitude / 3, transform: [{ translateX: slide }] }]}>
             <Svg width={waveWidth} height={inner + amplitude}>
               <Defs>
-                <SvgGradient id="liquidGrad" x1="0" y1="0" x2="0" y2="1">
+                <SvgGradient id={liquidId} x1="0" y1="0" x2="0" y2="1">
                   <Stop offset="0" stopColor={theme.energy[0]} />
                   <Stop offset="1" stopColor={theme.energy[1]} />
                 </SvgGradient>
               </Defs>
-              <Path d={path} fill="url(#liquidGrad)" />
+              <Path d={path} fill={`url(#${liquidId})`} />
             </Svg>
           </Animated.View>
           <Bubble left={inner * 0.28} delayMs={0} inner={inner} run={moving && level > 0.15} />

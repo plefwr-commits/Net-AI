@@ -9,6 +9,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, duration, gradient, opacity, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -90,23 +91,25 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
   const center = diameter / 2;
   const outer = (diameter - stroke) / 2;
   const inner = outer - stroke - size.ringsGap;
+  const energyId = useSvgId('energyGrad');
+  const proteinId = useSvgId('proteinGrad');
   const energySweep = useSweep(energy, fromEmpty, delayMs);
   const proteinSweep = useSweep(protein, fromEmpty, delayMs + duration.stagger);
   return (
     <View style={{ width: diameter, height: diameter }} testID={testID} accessibilityRole="image">
       <Svg width={diameter} height={diameter} style={StyleSheet.absoluteFill}>
         <Defs>
-          <LinearGradient id="energyGrad" x1="0" y1="0" x2="1" y2="1">
+          <LinearGradient id={energyId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={theme.energy[0]} />
             <Stop offset="1" stopColor={theme.energy[1]} />
           </LinearGradient>
-          <LinearGradient id="proteinGrad" x1="1" y1="0" x2="0" y2="1">
+          <LinearGradient id={proteinId} x1="1" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={gradient.protein[0]} />
             <Stop offset="1" stopColor={gradient.protein[1]} />
           </LinearGradient>
         </Defs>
-        <Arc progress={energySweep.progress} radius={outer} stroke={stroke} center={center} gradientId="energyGrad" track={color.orbTrack} />
-        <Arc progress={proteinSweep.progress} radius={inner} stroke={stroke} center={center} gradientId="proteinGrad" track={color.ringTrack} />
+        <Arc progress={energySweep.progress} radius={outer} stroke={stroke} center={center} gradientId={energyId} track={color.orbTrack} />
+        <Arc progress={proteinSweep.progress} radius={inner} stroke={stroke} center={center} gradientId={proteinId} track={color.ringTrack} />
       </Svg>
       <Tip spin={energySweep.spin} radius={outer} center={center} tint={theme.tip} />
       <Tip spin={proteinSweep.spin} radius={inner} center={center} tint={color.gold} />

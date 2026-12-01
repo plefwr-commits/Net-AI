@@ -1,5 +1,6 @@
-// Root layout. It renders only the active route (Slot), so leaving a screen
-// unmounts it and its animations stop.
+// Root layout: a native stack, so screens slide in and out (and swipe back on
+// iOS). Home stays mounted under the screens it opens and pauses its clock and
+// liquid animations while it is covered (useIsFocused).
 
 import {
   PlusJakartaSans_400Regular,
@@ -9,7 +10,7 @@ import {
   PlusJakartaSans_800ExtraBold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
-import { Slot } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -39,7 +40,16 @@ export default function RootLayout() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <Slot />
+        <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
+          {/* Places you go to add something come up from the bottom. */}
+          <Stack.Screen name="log" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
+          {/* Arriving at Home or Setup's start is a calm fade, not a push. */}
+          <Stack.Screen name="home" options={{ animation: 'fade' }} />
+          <Stack.Screen name="index" options={{ animation: 'none' }} />
+        </Stack>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

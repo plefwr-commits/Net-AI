@@ -7,6 +7,7 @@ import { Animated, Easing, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, duration, gradient, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -26,6 +27,7 @@ export interface StreakFlameProps {
 
 export function FlameIcon({ lit, big = false }: { lit: boolean; big?: boolean }) {
   const reduceMotion = useReduceMotion();
+  const flameId = useSvgId('flameGrad');
   const [flicker] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (!lit || reduceMotion) {
@@ -48,12 +50,12 @@ export function FlameIcon({ lit, big = false }: { lit: boolean; big?: boolean })
     <Animated.View style={{ width: box, height: box, transform: [{ scaleX }, { scaleY }] }}>
       <Svg width={box} height={box} viewBox="0 0 24 24">
         <Defs>
-          <LinearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+          <LinearGradient id={flameId} x1="0" y1="1" x2="0" y2="0">
             <Stop offset="0" stopColor={gradient.flame[0]} />
             <Stop offset="1" stopColor={gradient.flame[1]} />
           </LinearGradient>
         </Defs>
-        <Path d={FLAME} fill={lit ? 'url(#flameGrad)' : color.flameUnlit} />
+        <Path d={FLAME} fill={lit ? `url(#${flameId})` : color.flameUnlit} />
         {lit ? <Path d={CORE} fill={color.text} /> : null}
       </Svg>
     </Animated.View>
