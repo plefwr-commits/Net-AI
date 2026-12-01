@@ -26,6 +26,23 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 8: Tab bar with a quick-log +, evening streak saver, adding a meal to an earlier day | Done |
 | Stage 9: Fix a meal on any day, type a meal in, any day from the 4-week grid | Done |
 
+## Web preview
+
+The app runs in a phone's browser at **https://plefwr-commits.github.io/Net-AI/**
+(GitHub Pages, from the `gh-pages` branch), against the live Supabase project. As a
+website it has no reminders or vibration; everything else works, and the AI features
+work once `ANTHROPIC_API_KEY` is set in Supabase.
+
+To update it, build with the project's public Supabase URL and publishable key, then
+replace the `gh-pages` branch's files with `dist-pages/`:
+
+```bash
+EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co EXPO_PUBLIC_SUPABASE_ANON_KEY=<publishable key> npm run web:pages
+```
+
+`web:pages` sets `experiments.baseUrl` to `/Net-AI` (web only), copies `index.html` to
+`404.html` so links to any screen open, and adds `.nojekyll` so Pages serves `_expo/`.
+
 ## Layout
 
 ```

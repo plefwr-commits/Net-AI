@@ -63,7 +63,8 @@
     "latency": "tsx scripts/latency.ts",
     "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts */index.ts",
     "check": "npm run lint && npm run typecheck && npm run typecheck:functions && npm test",
-    "lint": "expo lint --max-warnings 0"
+    "lint": "expo lint --max-warnings 0",
+    "web:pages": "EXPO_WEB_BASE_URL=/Net-AI expo export --platform web --output-dir dist-pages && cp dist-pages/index.html dist-pages/404.html && touch dist-pages/.nojekyll"
   },
   "private": true
 }

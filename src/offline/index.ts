@@ -5,7 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import NetInfo from '@react-native-community/netinfo';
 import { randomUUID } from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Platform } from 'react-native';
 
 import type { LocalOp } from '@core/homeSnapshot.ts';
 
@@ -55,6 +55,9 @@ export function outboxReady(): Promise<void> {
 function hookConnectivity() {
   if (hooked) return;
   hooked = true;
+  // Only isConnected is used. On the web, NetInfo's extra reachability check pings
+  // the site's root, which isn't the app on a subpath (the GitHub Pages preview).
+  if (Platform.OS === 'web') NetInfo.configure({ reachabilityShouldRun: () => false });
   NetInfo.addEventListener((state) => {
     if (state.isConnected) void current?.outbox.flush();
   });

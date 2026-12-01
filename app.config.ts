@@ -15,8 +15,9 @@ const config: ExpoConfig = {
   orientation: 'portrait',
   userInterfaceStyle: 'dark',
   // Memoizes components and values automatically (SDK 54+ sets up Babel for it).
-  // The lint rules already keep the code compiler-safe.
-  experiments: { reactCompiler: true },
+  // The lint rules already keep the code compiler-safe. EXPO_WEB_BASE_URL is set
+  // only by `npm run web:pages`, for the web preview on GitHub Pages (a subpath).
+  experiments: { reactCompiler: true, ...(process.env.EXPO_WEB_BASE_URL ? { baseUrl: process.env.EXPO_WEB_BASE_URL } : {}) },
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
   ios: {
