@@ -44,10 +44,9 @@ export default function RootLayout() {
           {/* Places you go to add something come up from the bottom. */}
           <Stack.Screen name="log" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
-          {/* Arriving at Home or Setup's start is a calm fade, not a push. */}
-          <Stack.Screen name="home" options={{ animation: 'fade' }} />
+          {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
+          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="index" options={{ animation: 'none' }} />
         </Stack>
       </SafeAreaProvider>

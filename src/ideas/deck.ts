@@ -62,9 +62,9 @@ export async function deal(meal: MealKind, day: DayNumbers): Promise<void> {
   }
 }
 
+/** To Today, from the Ideas tab or anywhere else. */
 function goHome() {
-  if (router.canGoBack()) router.back();
-  else router.replace('/home');
+  router.navigate('/home');
 }
 
 /** Logs the top idea or moves past it. */

@@ -52,7 +52,7 @@ function goBack() {
   else router.replace('/home');
 }
 
-export function SettingsScreen() {
+export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const session = useSession();
   const [saveFailed, setSaveFailed] = useState(false);
@@ -145,6 +145,7 @@ export function SettingsScreen() {
     return (
       <Screen
         center
+        tab={inTab}
         footer={
           <>
             {deleteFailed ? (
@@ -172,11 +173,14 @@ export function SettingsScreen() {
 
   return (
     <Screen
+      tab={inTab}
       footer={
-        <>
-          {isGuest ? <PrimaryButton testID="sign-up" label={copy.settings.signUp} onPress={() => router.push('/sign-in')} /> : null}
-          <TextLink label={copy.settings.back} onPress={goBack} />
-        </>
+        isGuest || !inTab ? (
+          <>
+            {isGuest ? <PrimaryButton testID="sign-up" label={copy.settings.signUp} onPress={() => router.push('/sign-in')} /> : null}
+            {inTab ? null : <TextLink label={copy.settings.back} onPress={goBack} />}
+          </>
+        ) : undefined
       }
     >
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">

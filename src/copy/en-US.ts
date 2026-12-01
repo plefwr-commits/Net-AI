@@ -206,6 +206,23 @@ export const copy = {
     row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
     weekDot: 'All quests done',
   },
+  tabs: {
+    today: 'Today',
+    progress: 'Progress',
+    add: 'Log',
+    ideas: 'Ideas',
+    you: 'You',
+  },
+  quickAdd: {
+    open: 'Log something',
+    title: 'Log something',
+    photo: 'Snap a meal',
+    search: 'Search food',
+    barcode: 'Scan a barcode',
+    workout: 'Log a workout',
+    swap: 'Swap a craving',
+    close: 'Close',
+  },
   share: {
     button: 'Share your progress',
     title: 'Share your progress',

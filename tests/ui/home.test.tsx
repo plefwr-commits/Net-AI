@@ -621,14 +621,6 @@ describe('Home: workouts (Stage 3)', () => {
     expect(router.push).toHaveBeenNthCalledWith(2, '/progress');
   });
 
-  it('opens the Meal ideas deck from its card (not an amber button)', async () => {
-    await renderHome(snapshotJson(seen));
-    expect(text()).toContain('Five ideas that fit your day. Swipe to pick one.');
-    await fireEvent.press(screen.getByTestId('open-ideas'));
-    expect(router.push).toHaveBeenCalledWith('/ideas');
-    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
-  });
-
   it('opens the workout screen from Add, and invites a first log with no workouts yet', async () => {
     await renderHome(snapshotJson(seen));
     expect(text()).toContain("Moved today? Log it and it adds to today's max.");

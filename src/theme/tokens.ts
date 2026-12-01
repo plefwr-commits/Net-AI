@@ -297,6 +297,10 @@ export const size = {
   lookPreview: 132,
   /** The share card's width, and its level medal. */
   shareCard: 320,
+  /** The tab bar's height (above the home indicator), and its raised "+" orb. */
+  tabBar: 64,
+  addOrb: 58,
+  quickTile: 104,
   shareMedal: 96,
   dayOrb: 112,
   sheetSlide: 520,
@@ -320,6 +324,8 @@ export const duration = {
   swipeSnap: 180,
   /** The day sheet sliding up, and the day orbs filling in, one after another. */
   sheetIn: 280,
+  /** The quick-log tiles popping in, one after another. */
+  quickStagger: 45,
   /** One pass of the orb's wave, and a bubble's rise. */
   wave: 3600,
   /** How long the level-up card stays before it tucks away. */

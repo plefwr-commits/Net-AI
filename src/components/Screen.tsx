@@ -17,14 +17,16 @@ export interface ScreenProps {
   /** Pull down to refresh (Home). */
   onRefresh?: () => void;
   refreshing?: boolean;
+  /** Shown in a tab: the tab bar takes care of the bottom edge. */
+  tab?: boolean;
 }
 
-export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false, tab = false }: ScreenProps) {
   const body = (
     <View style={[styles.content, center ? styles.center : null]}>{children}</View>
   );
   return (
-    <SafeAreaView style={styles.root} edges={['top', 'bottom', 'left', 'right']}>
+    <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <Ambient tone={glow} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {scroll ? (

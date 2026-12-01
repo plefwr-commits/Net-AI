@@ -32,7 +32,7 @@ import { DEFAULT_BURN_SHARE, workoutBonusKcal } from '@core/workouts.ts';
 import { track } from '@/analytics/index.ts';
 import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, SecondaryButton } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { LiquidOrb } from '@/components/LiquidOrb.tsx';
@@ -66,7 +66,6 @@ import { savePreferences } from '@/settings/preferences.ts';
 
 import { deleteWorkout, lastWorkoutStore } from '@/workouts/workoutActions.ts';
 
-import { IdeasEntry } from './IdeasEntry.tsx';
 import { MealRow } from './MealRow.tsx';
 import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
@@ -424,6 +423,7 @@ export function HomeScreen() {
   return (
     <View style={styles.root}>
       <Screen
+        tab
         refreshing={refreshing}
         onRefresh={() => {
           playHaptic('select');
@@ -460,14 +460,6 @@ export function HomeScreen() {
               onPress={onWhatFits}
               leading={<Icon name="sparkles" tint={color.onPrimary} />}
             />
-            <View style={styles.row}>
-              <View style={styles.flex}>
-                <SecondaryButton testID="log-food" label={copy.home.logFood} leading={<Icon name="camera" tint={color.accent} />} onPress={() => router.push('/log')} />
-              </View>
-              <View style={styles.flex}>
-                <SecondaryButton testID="swap-it" label={copy.home.swapIt} leading={<Icon name="swap-horizontal" tint={color.accent} />} onPress={() => router.push('/swap')} />
-              </View>
-            </View>
           </>
         }
       >
@@ -481,16 +473,6 @@ export function HomeScreen() {
             </AppText>
           </View>
           <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
-          <Pressable
-            testID="open-settings"
-            accessibilityRole="button"
-            accessibilityLabel={copy.home.settings}
-            hitSlop={size.hitSlop}
-            onPress={() => router.push('/settings')}
-            style={styles.iconButton}
-          >
-            <Icon name="settings-outline" tint={color.text} />
-          </Pressable>
         </View>
 
         <WeekOrbs
@@ -596,8 +578,6 @@ export function HomeScreen() {
             </AppText>
           </StatTile>
         </View>
-
-        <IdeasEntry onPress={() => router.push('/ideas')} />
 
         {showPaceCard ? (
           <PaceCard
@@ -776,16 +756,6 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  iconButton: {
-    width: size.touchMin,
-    height: size.touchMin,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.glass,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   hero: { alignItems: 'center', gap: spacing.md },
   legend: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

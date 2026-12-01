@@ -70,7 +70,7 @@ function Stat({ icon, label, value, detail, testID }: { icon: React.ReactNode; l
   );
 }
 
-export function ProgressScreen() {
+export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -110,6 +110,7 @@ export function ProgressScreen() {
     <View style={styles.root}>
       <Screen
         glow="protein"
+        tab={inTab}
         footer={
           <>
             <PrimaryButton
@@ -118,7 +119,7 @@ export function ProgressScreen() {
               onPress={() => setSharing(true)}
               leading={<Icon name="share-outline" tint={color.onPrimary} />}
             />
-            <TextLink label={copy.progress.back} onPress={goBack} />
+            {inTab ? null : <TextLink label={copy.progress.back} onPress={goBack} />}
           </>
         }
       >

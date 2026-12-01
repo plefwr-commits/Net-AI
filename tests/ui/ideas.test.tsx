@@ -134,7 +134,7 @@ describe('Meal ideas deck', () => {
     expect(track).toHaveBeenCalledWith('meal_idea_logged', { meal: 'lunch', position: 2 });
     expect(track).toHaveBeenCalledWith('meal_logged', { source: 'idea' });
     expect(lastLogStore.get()).not.toBeNull();
-    expect(router.back).toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith('/home');
   });
 
   it('says so at the max', async () => {

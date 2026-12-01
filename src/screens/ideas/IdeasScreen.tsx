@@ -62,7 +62,7 @@ const tilt = deckDrag.interpolate({
 const logStamp = deckDrag.interpolate({ inputRange: [0, size.ideaSwipeThreshold], outputRange: [opacity.none, opacity.full], extrapolate: 'clamp' });
 const skipStamp = deckDrag.interpolate({ inputRange: [-size.ideaSwipeThreshold, 0], outputRange: [opacity.full, opacity.none], extrapolate: 'clamp' });
 
-export function IdeasScreen() {
+export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -93,12 +93,13 @@ export function IdeasScreen() {
     return (
       <Screen
         glow="protein"
+        tab={inTab}
         scroll={false}
         footer={
           <>
             <PrimaryButton testID="idea-log" label={copy.ideas.logIt} onPress={() => flyAway('log')} leading={<Icon name="checkmark" tint={color.onPrimary} />} />
             <SecondaryButton testID="idea-skip" label={copy.ideas.skip} onPress={() => flyAway('skip')} leading={<Icon name="play-skip-forward" tint={color.accent} />} />
-            <TextLink label={copy.ideas.back} onPress={goHome} />
+            {inTab ? null : <TextLink label={copy.ideas.back} onPress={goHome} />}
           </>
         }
       >
@@ -156,6 +157,7 @@ export function IdeasScreen() {
   return (
     <Screen
       glow="protein"
+      tab={inTab}
       footer={
         <>
           {state.kind === 'limit' ? null : (
@@ -168,7 +170,7 @@ export function IdeasScreen() {
               leading={<Icon name="albums" tint={color.onPrimary} />}
             />
           )}
-          <TextLink label={copy.ideas.back} onPress={goHome} />
+          {inTab ? null : <TextLink label={copy.ideas.back} onPress={goHome} />}
         </>
       }
     >
