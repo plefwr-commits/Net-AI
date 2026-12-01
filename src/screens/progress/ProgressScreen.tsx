@@ -1,12 +1,13 @@
 // Your progress: the last 7 days and the last 4 weeks, from the data Home
 // already has (no request). Only what's worth repeating: days logged, protein,
 // swaps, streaks and milestones. Never calories, weight or "days under max".
+// Each day of the 4-week grid opens its day sheet (Stage 9).
 
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
-import { toAppDay } from '@core/days.ts';
+import { isoWeekday, toAppDay } from '@core/days.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
@@ -23,6 +24,7 @@ import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
+import { useDaySheet } from '@/days/useDaySheet.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -31,7 +33,8 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { BadgeGrid } from './BadgeGrid.tsx';
 import { ShareSheet } from './ShareSheet.tsx';
@@ -43,6 +46,11 @@ const CELL: Record<GridState, string> = {
   logged: color.accentSoft,
   protein: color.protein,
 };
+
+function dayTitle(date: string) {
+  const [, month, day] = date.split('-').map(Number);
+  return copy.days.title(copy.weekdays[isoWeekday(date) - 1], copy.monthsLong[month - 1], day);
+}
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -78,6 +86,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const nowMs = useNow(MINUTE_MS);
   const kept = useStore(keptBadgesStore);
   const [sharing, setSharing] = useState(false);
+  const daySheet = useDaySheet(useIsFocused());
 
   useEffect(() => {
     track('progress_viewed');
@@ -197,10 +206,20 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
               {[0, 1, 2, 3].map((week) => (
                 <View key={week} style={styles.week}>
                   {progress.grid.slice(week * 7, week * 7 + 7).map((cell) => (
-                    <View
+                    <Pressable
                       key={cell.date}
                       testID={`cell-${cell.date}`}
-                      style={[styles.cell, { backgroundColor: CELL[cell.state] }, cell.date === today ? styles.todayCell : null]}
+                      accessibilityRole="button"
+                      accessibilityLabel={copy.progress.cell(dayTitle(cell.date), cell.state)}
+                      onPress={() => {
+                        daySheet.open(cell.date);
+                        track('day_orb_opened', { today: cell.date === today, from: 'progress' });
+                      }}
+                      style={({ pressed }) => [
+                        styles.cell,
+                        { backgroundColor: CELL[cell.state], opacity: pressed ? opacity.pressed : opacity.full },
+                        cell.date === today ? styles.todayCell : null,
+                      ]}
                     />
                   ))}
                 </View>
@@ -216,6 +235,9 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                 {copy.progress.legendProtein}
               </AppText>
             </View>
+            <AppText variant="caption" tone="muted">
+              {copy.progress.gridHint}
+            </AppText>
           </Card>
         </View>
 
@@ -254,6 +276,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           onClose={() => setSharing(false)}
         />
       ) : null}
+      <DaySheetHost sheet={daySheet} merged={merged} today={today} timeZone={timeZone} proteinTargetG={state.targets.proteinG} showCalories={false} />
     </View>
   );
 }

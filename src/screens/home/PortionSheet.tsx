@@ -17,9 +17,11 @@ export interface PortionSheetProps {
   onPick: (servings: number) => void;
   onClose: () => void;
   onDelete?: () => void;
+  /** Off from Progress, which never shows calories. */
+  showCalories?: boolean;
 }
 
-export function PortionSheet({ meal, onPick, onClose, onDelete }: PortionSheetProps) {
+export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = true }: PortionSheetProps) {
   const [confirming, setConfirming] = useState(false);
   return (
     <View style={styles.scrim} testID="portion-sheet">
@@ -54,7 +56,7 @@ export function PortionSheet({ meal, onPick, onClose, onDelete }: PortionSheetPr
           })}
         </View>
         <AppText variant="small" tone="muted" align="center">
-          {copy.home.mealNumbers(mealCalories(meal), mealProtein(meal))}
+          {showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}
         </AppText>
         <TextLink label={copy.home.done} onPress={onClose} testID="portion-done" />
         {onDelete ? (

@@ -29,6 +29,7 @@ export function DaySheet({
   onAdd,
   addedMealId = null,
   onEditMeal,
+  showCalories = true,
 }: {
   story: DayStory;
   today: string;
@@ -38,6 +39,8 @@ export function DaySheet({
   addedMealId?: string | null;
   /** A meal was tapped: change its portion or delete it. */
   onEditMeal?: (mealId: string) => void;
+  /** Off from Progress, which never shows calories. */
+  showCalories?: boolean;
 }) {
   const reduceMotion = useReduceMotion();
   const [slide] = useState(() => new Animated.Value(reduceMotion ? 0 : size.sheetSlide));
@@ -81,7 +84,7 @@ export function DaySheet({
               <View style={styles.chips}>
                 <Chip text={copy.days.meals(story.meals.length)} />
                 {story.swaps > 0 ? <Chip text={copy.days.swaps(story.swaps)} tint={color.swapSoft} /> : null}
-                {story.calories > 0 ? <Chip text={copy.days.energy(story.calories)} /> : null}
+                {showCalories && story.calories > 0 ? <Chip text={copy.days.energy(story.calories)} /> : null}
               </View>
             </View>
           </View>
@@ -97,7 +100,7 @@ export function DaySheet({
                   disabled={!onEditMeal}
                   onPress={() => onEditMeal?.(m.id)}
                   accessibilityRole={onEditMeal ? 'button' : undefined}
-                  accessibilityLabel={`${m.foodName}, ${copy.home.mealNumbers(mealCalories(m), mealProtein(m))}`}
+                  accessibilityLabel={`${m.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(m), mealProtein(m)) : copy.home.mealProtein(mealProtein(m))}`}
                   accessibilityHint={onEditMeal ? copy.days.mealHint : undefined}
                   style={({ pressed }) => [styles.item, m.id === addedMealId && styles.added, pressed && styles.pressed]}
                   testID={`day-meal-${m.id}`}
@@ -115,9 +118,11 @@ export function DaySheet({
                   <AppText variant="small" weight="extrabold" tone="protein">
                     {formatGrams(mealProtein(m))}
                   </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {copy.home.mealCalories(mealCalories(m))}
-                  </AppText>
+                  {showCalories ? (
+                    <AppText variant="caption" tone="muted">
+                      {copy.home.mealCalories(mealCalories(m))}
+                    </AppText>
+                  ) : null}
                   {onEditMeal ? <Icon name="chevron-forward" tint={color.textMuted} /> : null}
                 </Pressable>
               ))}
@@ -135,9 +140,11 @@ export function DaySheet({
                   <AppText variant="small" weight="bold" style={styles.flex}>
                     {copy.workouts.row(copy.workout.activities[w.activity], w.minutes)}
                   </AppText>
-                  <AppText variant="caption" tone="muted">
-                    {copy.workouts.burn(w.burnLogged)}
-                  </AppText>
+                  {showCalories ? (
+                    <AppText variant="caption" tone="muted">
+                      {copy.workouts.burn(w.burnLogged)}
+                    </AppText>
+                  ) : null}
                 </View>
               ))}
             </View>

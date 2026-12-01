@@ -31,4 +31,16 @@ less; no new AI calls; no new request per screen.
 
 ## 3. Any day from the 4-week grid
 
-Written when this part starts.
+- Every square of Progress's "Last 4 weeks" grid is a button ("Friday, November 20:
+  protein target hit") that opens that day's sheet: its protein orb, line and meals.
+  A hint under the grid says so. This reaches the days the week orbs can't (on a
+  Monday, last week is only here).
+- The 6 days before today get "Add a meal to Friday" there too, and every meal can be
+  fixed (part 1). Back from Log food, Progress opens the day again with the meal
+  marked "Just added".
+- Progress never shows calories (Stage 4), so a sheet opened there leaves them out:
+  no energy chip, no calories per meal or workout, and its Portion sheet shows only
+  protein. The same sheet from Today keeps them.
+- One shared piece runs the sheet for both screens (`useDaySheet` and
+  `DaySheetHost`): only the focused screen reopens a day after a forgotten meal and
+  plays the haptic and sound, once. `day_orb_opened` gets `from: 'progress'`.

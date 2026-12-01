@@ -19,8 +19,7 @@ import { safeFloorKcal } from '@core/nutrition.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
-import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
-import { canLogEarlierDay } from '@core/earlierDay.ts';
+import { weekOrbs } from '@core/dayOrbs.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
@@ -53,9 +52,10 @@ import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/hom
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { useDaySheet } from '@/days/useDaySheet.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
-import { deleteMeal, earlierLogStore, editServings, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
+import { deleteMeal, editServings, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
 import { MomentHost } from '@/moments/MomentHost.tsx';
 import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
@@ -71,7 +71,7 @@ import { MealRow } from './MealRow.tsx';
 import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
-import { DaySheet } from './DaySheet.tsx';
+import { DaySheetHost } from './DaySheetHost.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -109,7 +109,6 @@ export function HomeScreen() {
   const open = useAppOpen();
   const trigger = useStore(momentTriggerStore);
   const lastLog = useStore(lastLogStore);
-  const earlierLog = useStore(earlierLogStore);
   const lastWorkout = useStore(lastWorkoutStore);
   // Covered by another screen, Home stops its clock and its liquid animations.
   const focused = useIsFocused();
@@ -122,9 +121,9 @@ export function HomeScreen() {
 
   const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [openDay, setOpenDay] = useState<string | null>(null);
-  // A meal just added to an earlier day opens that day's sheet, with the meal marked.
-  const shownDay = openDay ?? earlierLog?.day ?? null;
+  // A day's sheet, from the week orbs (and back on the day a forgotten meal was just added to).
+  const daySheet = useDaySheet(focused);
+  const shownDay = daySheet.shownDay;
   const xpGain = useStore(xpGainStore);
   const levelUp = useStore(levelUpStore);
   const questPop = useStore(questPopStore);
@@ -235,17 +234,6 @@ export function HomeScreen() {
   useEffect(() => {
     if (lastLogId) reactToLog(lastLogId);
   }, [lastLogId]);
-  // A meal added to an earlier day gets the same haptic and sound as it lands on its day.
-  const earlierLogId = earlierLog?.mealId;
-  const reactToEarlierLog = useEffectEvent((mealId: string) => {
-    if (reactedLogs.has(mealId)) return;
-    reactedLogs.add(mealId);
-    playHaptic('log');
-    playSound('log');
-  });
-  useEffect(() => {
-    if (earlierLogId) reactToEarlierLog(earlierLogId);
-  }, [earlierLogId]);
   // A workout gets the same pulse; its chip says how much room it added.
   const lastWorkoutId = lastWorkout?.workoutId;
   useEffect(() => {
@@ -495,7 +483,7 @@ export function HomeScreen() {
           proteinByDate={proteinByDate}
           questDays={questDays}
           onOpen={(date) => {
-            setOpenDay(date);
+            daySheet.open(date);
             track('day_orb_opened', { today: date === appTime.date });
           }}
         />
@@ -685,35 +673,7 @@ export function HomeScreen() {
           onDone={() => weekDoneStore.set(null)}
         />
       ) : null}
-      {shownDay ? (
-        <DaySheet
-          story={dayStory({
-            date: shownDay,
-            today: appTime.date,
-            days: merged.days,
-            meals: merged.meals.values(),
-            workouts: merged.workouts.values(),
-            timeZone,
-            proteinTargetG: state.targets.proteinG,
-          })}
-          today={appTime.date}
-          addedMealId={earlierLog?.day === shownDay ? earlierLog.mealId : null}
-          onEditMeal={setEditingId}
-          onAdd={
-            canLogEarlierDay(shownDay, appTime.date)
-              ? () => {
-                  setOpenDay(null);
-                  earlierLogStore.set(null);
-                  router.push({ pathname: '/log', params: { day: shownDay } });
-                }
-              : undefined
-          }
-          onClose={() => {
-            setOpenDay(null);
-            earlierLogStore.set(null);
-          }}
-        />
-      ) : null}
+      <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />
       {editing ? (
         <PortionSheet
           key={editing.id}

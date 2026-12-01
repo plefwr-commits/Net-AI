@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
@@ -7,6 +8,7 @@ import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
+import { earlierLogStore, logMeal } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { ProgressScreen } from '@/screens/progress/ProgressScreen.tsx';
@@ -37,6 +39,7 @@ beforeEach(async () => {
 afterEach(() => {
   jest.useRealTimers();
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+  earlierLogStore.set(null);
 });
 
 describe('Your progress', () => {
@@ -125,5 +128,54 @@ describe('Share your progress', () => {
     });
     expect(screen.getByTestId('share-result').props.children).toBe("Sharing isn't available here.");
     expect(Sharing.shareAsync).not.toHaveBeenCalled();
+  });
+
+  it('opens any day of the last 4 weeks from the grid, with Add for the 6 days before today and never calories', async () => {
+    const steak = on('2026-11-27', 70);
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentFrom: '2026-10-28T18:00:00.000Z', recentMeals: [steak, on('2026-11-20', 120)] },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(screen.getByTestId('cell-2026-11-20').props.accessibilityLabel).toBe('Friday, November 20: protein target hit');
+    expect(screen.getByTestId('cell-2026-11-27').props.accessibilityLabel).toBe('Friday, November 27: logged');
+    expect(text()).toContain('Tap a day to see it, fix it, or add a meal you forgot.');
+
+    // 12 days back: its story, no Add.
+    await fireEvent.press(screen.getByTestId('cell-2026-11-20'));
+    expect(screen.getByTestId('day-title').props.children).toBe('Friday, November 20');
+    expect(screen.queryByTestId('day-add')).toBeNull();
+    expect(track).toHaveBeenCalledWith('day_orb_opened', { today: false, from: 'progress' });
+    await fireEvent.press(screen.getByTestId('day-close'));
+
+    // 5 days back: Add, and its meal can be fixed. Never a calorie.
+    await fireEvent.press(screen.getByTestId('cell-2026-11-27'));
+    expect(screen.getByTestId(`day-meal-${steak.id}`).props.accessibilityLabel).toBe(`${steak.foodName}, 70g protein`);
+    await fireEvent.press(screen.getByTestId(`day-meal-${steak.id}`));
+    expect(screen.getByTestId('portion-sheet')).toBeTruthy();
+    expect(text()).not.toMatch(BANNED);
+    await fireEvent.press(screen.getByTestId('portion-done'));
+    await fireEvent.press(screen.getByTestId('day-add'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/log', params: { day: '2026-11-27' } });
+    expect(screen.queryByTestId('day-sheet')).toBeNull();
+  });
+
+  it('opens the day again, with the meal marked, when a forgotten meal lands on it', async () => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentFrom: '2026-10-28T18:00:00.000Z' }, status: 'ready', loads: 1 });
+    await render(<ProgressScreen />);
+    let added: ReturnType<typeof logMeal> = null;
+    await act(async () => {
+      added = logMeal(
+        { foodName: 'Tuna wrap', portion: '1 wrap', servings: 1, caloriesPerServing: 420, proteinGPerServing: 38, isEstimate: false, source: 'manual' },
+        { day: '2026-11-29', atMs: Date.parse('2026-11-29T18:30:00.000Z') },
+      );
+    });
+    expect(screen.getByTestId('day-title').props.children).toBe('Sunday, November 29');
+    expect(screen.getByTestId(`day-meal-${added!.id}`)).toBeTruthy();
+    expect(text()).toContain('Just added');
+    expect(screen.getByTestId('cell-2026-11-29').props.accessibilityLabel).toBe('Sunday, November 29: logged');
+    await fireEvent.press(screen.getByTestId('day-close'));
+    expect(earlierLogStore.get()).toBeNull();
   });
 });

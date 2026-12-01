@@ -327,6 +327,9 @@ export const copy = {
     gridTitle: 'Last 4 weeks',
     legendLogged: 'Logged',
     legendProtein: 'Protein hit',
+    gridHint: 'Tap a day to see it, fix it, or add a meal you forgot.',
+    cell: (day: string, state: 'none' | 'logged' | 'protein') =>
+      `${day}: ${state === 'protein' ? 'protein target hit' : state === 'logged' ? 'logged' : 'nothing logged yet'}`,
     milestonesTitle: 'Earned',
     open: 'See your progress',
     back: 'Back',
@@ -438,6 +441,7 @@ export const copy = {
     deleteConfirm: 'Tap again to delete it',
     servings: (servings: number, portion: string) => (servings === 1 ? portion : `${formatServings(servings)} x ${portion}`),
     mealNumbers: (kcal: number, protein: number) => `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein`,
+    mealProtein: (protein: number) => `${formatGrams(protein)} protein`,
     loading: 'Loading',
     energyLegend: 'Energy',
     mealCalories: (kcal: number) => `${formatNumber(kcal)} cal`,
