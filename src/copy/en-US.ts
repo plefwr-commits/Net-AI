@@ -169,6 +169,13 @@ export const copy = {
     startLogging: 'Start logging',
     tryPhotoScan: 'Try a photo scan',
   },
+  usuals: {
+    title: 'Your usuals',
+    hint: 'Tap to log it again.',
+    numbers: (protein: number, kcal: number) => `${formatGrams(protein)} protein, ${formatNumber(kcal)} cal`,
+    times: (n: number) => (n === 1 ? 'Once lately' : `${n} times lately`),
+    logAgain: (name: string) => `Log ${name} again`,
+  },
   log: {
     title: 'Log food',
     back: 'Back',

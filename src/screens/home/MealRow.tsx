@@ -109,6 +109,7 @@ const SOURCE: Record<MealSource, { icon: IconName; tint: string; soft: string }>
   swap: { icon: 'swap-horizontal', tint: color.swap, soft: color.swapSoft },
   what_fits: { icon: 'sparkles', tint: color.gold, soft: color.proteinSoft },
   idea: { icon: 'bulb-outline', tint: color.gold, soft: color.proteinSoft },
+  recent: { icon: 'repeat', tint: color.energyEnd, soft: color.accentSoft },
 };
 
 const styles = StyleSheet.create({

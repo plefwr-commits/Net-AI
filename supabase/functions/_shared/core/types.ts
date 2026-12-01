@@ -30,8 +30,8 @@ export interface BodyProfile {
   burnShare?: number;
 }
 
-/** 'idea' is reserved for the Meal ideas deck (later). */
-export const MEAL_SOURCES = ['photo', 'search', 'barcode', 'swap', 'what_fits', 'idea'] as const;
+/** 'idea' is the Meal ideas deck; 'recent' is a usual logged again in one tap (Stage 4). */
+export const MEAL_SOURCES = ['photo', 'search', 'barcode', 'swap', 'what_fits', 'idea', 'recent'] as const;
 export type MealSource = (typeof MEAL_SOURCES)[number];
 
 /**

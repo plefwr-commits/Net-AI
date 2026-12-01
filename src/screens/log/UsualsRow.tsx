@@ -1,0 +1,73 @@
+// "Your usuals": the meals logged most (and most at this time of day), one tap
+// each to log again with the same portion. Scrolls sideways; hidden until
+// there is something to show.
+
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+
+import { mealCalories, mealProtein } from '@core/meals.ts';
+import type { Usual } from '@core/usuals.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: (usual: Usual) => void }) {
+  if (usuals.length === 0) return null;
+  return (
+    <View style={styles.wrap} testID="usuals">
+      <View style={styles.header}>
+        <Icon name="repeat" tint={color.accent} />
+        <AppText variant="small" weight="extrabold">
+          {copy.usuals.title}
+        </AppText>
+        <AppText variant="caption" tone="muted">
+          {copy.usuals.hint}
+        </AppText>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+        {usuals.map((u) => (
+          <Pressable
+            key={u.key}
+            testID={`usual-${u.key}`}
+            accessibilityRole="button"
+            accessibilityLabel={copy.usuals.logAgain(u.foodName)}
+            onPress={() => onLog(u)}
+            style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <AppText variant="small" weight="extrabold" numberOfLines={2}>
+              {u.foodName}
+            </AppText>
+            <AppText variant="caption" tone="muted" numberOfLines={1}>
+              {copy.home.servings(u.servings, u.portion)}
+            </AppText>
+            <View style={styles.chip}>
+              <AppText variant="caption" weight="extrabold" tone="protein">
+                {copy.usuals.numbers(mealProtein(u), mealCalories(u))}
+              </AppText>
+            </View>
+            <AppText variant="caption" weight="semibold" tone="accent">
+              {copy.usuals.times(u.count)}
+            </AppText>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: spacing.sm },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
+  row: { gap: spacing.sm, paddingRight: spacing.md },
+  card: {
+    width: size.usualCard,
+    gap: spacing.xxs,
+    padding: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  chip: { alignSelf: 'flex-start', borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+});

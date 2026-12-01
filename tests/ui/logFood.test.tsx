@@ -1,14 +1,17 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
+import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
+
 import { sessionStore } from '@/auth/session.ts';
+import { homeDataStore } from '@/home/homeData.ts';
 import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { LogFoodScreen } from '@/screens/log/LogFoodScreen.tsx';
 
-import { SwitchableServer, testOutbox } from './fixtures.ts';
+import { meal, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 const mockCamera: { props: Record<string, unknown> | null } = { props: null };
@@ -188,5 +191,36 @@ describe('Log food: barcode', () => {
     expect(text()).toContain("We couldn't find that product. Search for it instead.");
     expect(screen.getByTestId('search-input')).toBeTruthy();
     expect(screen.getByTestId('camera')).toBeTruthy();
+  });
+});
+
+describe('Log food: your usuals', () => {
+  function withMeals(meals: ReturnType<typeof meal>[]) {
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-11-30T00:00:00.000Z'), recentMeals: meals }, status: 'ready', loads: 1 });
+  }
+
+  beforeEach(() => homeDataStore.set({ server: null, status: 'idle', loads: 0 }));
+
+  it('is hidden until something has been logged', async () => {
+    await render(<LogFoodScreen />);
+    expect(screen.queryByTestId('usuals')).toBeNull();
+  });
+
+  it('logs a usual again in one tap, exactly as last time, and goes home', async () => {
+    withMeals([
+      meal({ foodName: 'Protein oats', portion: '1 bowl', servings: 1.5, caloriesPerServing: 320, proteinGPerServing: 24, loggedAt: '2026-11-28T14:00:00.000Z' }),
+      meal({ foodName: 'Protein oats', portion: '1 bowl', servings: 1.5, caloriesPerServing: 320, proteinGPerServing: 24, loggedAt: '2026-11-29T14:00:00.000Z' }),
+    ]);
+    await render(<LogFoodScreen />);
+    expect(text()).toContain('Your usuals');
+    expect(text()).toContain('Protein oats');
+    expect(text()).toContain('36g protein, 480 cal');
+    expect(text()).toContain('2 times lately');
+    await fireEvent.press(screen.getByLabelText('Log Protein oats again'));
+    expect(loggedMeals()).toEqual([
+      expect.objectContaining({ foodName: 'Protein oats', portion: '1 bowl', servings: 1.5, caloriesPerServing: 320, proteinGPerServing: 24, source: 'recent' }),
+    ]);
+    expect(lastLogStore.get()).not.toBeNull();
+    expect(router.back).toHaveBeenCalled();
   });
 });

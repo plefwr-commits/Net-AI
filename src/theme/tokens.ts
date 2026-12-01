@@ -268,6 +268,8 @@ export const size = {
   ideaTiltDeg: 12,
   ideaPeekOffset: 14,
   ideaPeekScale: 0.94,
+  /** One card in Log food's "Your usuals" row. */
+  usualCard: 148,
 } as const;
 
 /** Milliseconds. */
