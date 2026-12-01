@@ -20,7 +20,22 @@ less; no new AI calls; no new request per screen.
 
 ## 2. Evening streak saver
 
-Written when this part starts.
+- One kind local reminder at 8pm on a day a streak of 2+ days is lit and nothing
+  is logged yet: "Your 6-day streak is still lit. One log keeps it going." or
+  "6 days in a row. Log anything tonight to make it 7." (rotated by day; never about
+  calories, never about losing anything).
+- Today's while today is empty (and it's before 8pm). Once today is logged it moves
+  to tomorrow, so it still comes if the app isn't opened tomorrow. A log cancels it
+  (every log resyncs reminders). Never on an empty day after 8pm.
+- It rides the Meal reminder switch and the phone's permission, like the others.
+- Never more than 2 a day: on the saver's day only the first meal reminder before
+  6pm stays.
+- The streak comes from Home's days plus the meals still waiting to send (no new
+  request). While they load on a cold start, a saver already set stays.
+- The id carries the day and the streak ("net-ai-reminder-2026-12-02-streak-6"), so a
+  changed streak reschedules it. Tapping it opens Log food, like the others;
+  `reminder_scheduled` gets `streakDays` when one is set and `reminder_opened` gets
+  `kind: 'streak'` (no new event names, no migration).
 
 ## 3. Log an earlier day
 

@@ -113,6 +113,11 @@ export const copy = {
     'What are you eating? Snap it.',
     'Protein check: 2 taps to log.',
   ] as const,
+  /** The evening streak saver (Stage 8), rotated by day. */
+  streakSaver: [
+    (days: number) => `Your ${days}-day streak is still lit. One log keeps it going.`,
+    (days: number) => `${days} days in a row. Log anything tonight to make it ${days + 1}.`,
+  ] as const,
   ai: {
     guestLimit: 'Sign up free to keep scanning.',
     dailyLimit: "You've hit today's AI limit. Search and barcode still work.",
@@ -515,7 +520,7 @@ export const copy = {
     soundsLabel: 'Sounds',
     soundsDetail: 'Soft sounds when you log, finish quests and level up. Quiet when your phone is on silent.',
     reminderLabel: 'Meal reminder',
-    reminderDetail: "A nudge to log around the times you usually eat, unless you already have.",
+    reminderDetail: "A nudge to log around the times you usually eat, unless you already have. With a streak going, one evening heads-up that it's still lit.",
     slotNames: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<SlotName, string>,
     slotToggle: (name: string, time: string) => `${name}, around ${time}`,
     slotsCaption: 'Your meal times',

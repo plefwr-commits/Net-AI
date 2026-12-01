@@ -1,7 +1,8 @@
 // Wires reminders into the app: expo-notifications, the stores they read, and
 // the moments that resync them (start, each app open, each Home load, each log,
-// the Settings switches). Meal slots come from Home's meals plus the ones still
-// waiting to send, so no new request. Tapping a reminder opens Log food.
+// the Settings switches). Meal slots and the streak come from Home's meals plus
+// the ones still waiting to send, so no new request. Tapping a reminder opens
+// Log food.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -12,6 +13,8 @@ import { Linking, Platform } from 'react-native';
 import { toAppDay } from '@core/days.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
+import { isStreakSaverId } from '@core/reminders.ts';
+import { computeStreak } from '@core/streak.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
@@ -78,11 +81,15 @@ export const expoNotifier: Notifier = {
   },
 };
 
-/** Home's meals with the ones still waiting to send; null before any snapshot (cached or fresh) is loaded. */
-function knownMeals(timeZone: string) {
+/** Home's data with what's still waiting to send; null before any snapshot (cached or fresh) is loaded. */
+function knownHome(timeZone: string) {
   const server = homeDataStore.get().server;
-  if (!server) return null;
-  return [...mergeLocal(server, getOutbox()?.ops() ?? [], timeZone).meals.values()];
+  return server ? mergeLocal(server, getOutbox()?.ops() ?? [], timeZone) : null;
+}
+
+function knownMeals(timeZone: string) {
+  const home = knownHome(timeZone);
+  return home ? [...home.meals.values()] : null;
 }
 
 function deps(): ReminderDeps {
@@ -107,6 +114,16 @@ function deps(): ReminderDeps {
     slotMemory: { get: () => rememberedSlots(userId), set: (slots) => rememberSlots(userId, slots) },
     slotEnabled: (key) => !slotsOffStore.get().includes(key),
     messages: copy.reminders,
+    streak: () => {
+      const home = knownHome(timeZone);
+      if (!home) return null;
+      const streak = computeStreak(
+        home.days.filter((d) => d.mealCount > 0).map((d) => d.date),
+        toAppDay(Date.now(), timeZone).date,
+      );
+      return { days: streak.current, loggedToday: streak.loggedToday };
+    },
+    streakMessages: copy.streakSaver,
     track: (event, props) => track(event, props),
   };
 }
@@ -149,7 +166,7 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   if (!response) return;
   const date = reminderDateFromId(response.notification.request.identifier);
   if (!date) return;
-  track('reminder_opened', { date });
+  track('reminder_opened', isStreakSaverId(response.notification.request.identifier) ? { date, kind: 'streak' } : { date });
   if (bootStore.get().hasProfile) router.push('/log');
 }
 

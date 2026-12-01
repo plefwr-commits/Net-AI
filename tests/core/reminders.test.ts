@@ -1,9 +1,18 @@
 import { localTimeToInstant } from '@core/days.ts';
 import type { MealRecord } from '@core/meals.ts';
 import { detectSlots, MAX_SLOTS, sameSlots, slotCoveredBy, slotKeys, slotName, SLOT_MIN_SPACING_MINUTES } from '@core/mealSlots.ts';
-import { DEFAULT_REMINDER_MINUTES, messageIndexFor, planReminders, reminderIdFor } from '@core/reminders.ts';
+import {
+  DEFAULT_REMINDER_MINUTES,
+  messageIndexFor,
+  planReminders,
+  planStreakSaver,
+  reminderIdFor,
+  STREAK_SAVER_MESSAGE_COUNT,
+  STREAK_SAVER_MINUTES,
+  streakSaverIdFor,
+} from '@core/reminders.ts';
 
-import { reminderLine } from '@/copy/en-US.ts';
+import { copy, reminderLine } from '@/copy/en-US.ts';
 
 const TODAY = '2026-11-30';
 const TZ = 'America/Chicago';
@@ -150,5 +159,53 @@ describe('slot reminders', () => {
   it('honors the per-slot switches: all off means none, not the default', () => {
     expect(planReminders({ ...base, slotStarts: [clock(18)] }).filter((p) => p.date === TODAY)).toHaveLength(1);
     expect(planReminders({ ...base, slotStarts: [] })).toEqual([]);
+  });
+});
+
+describe('the evening streak saver', () => {
+  const lit = (days: number, loggedToday = false) => ({ days, loggedToday });
+  const base = { enabled: true, today: TODAY, nowMinutes: clock(9), slotStarts: null, todayLogMinutes: [] };
+  const perDay = (plan: ReturnType<typeof planReminders>, date: string) => plan.filter((p) => p.date === date).map((p) => p.minutes);
+
+  it('is at 8pm, today while today is empty, for a streak of 2 days or more', () => {
+    expect(STREAK_SAVER_MINUTES).toBe(clock(20));
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(9), streak: lit(5) })).toEqual({
+      id: streakSaverIdFor(TODAY, 5),
+      date: TODAY,
+      minutes: clock(20),
+      messageIndex: expect.any(Number),
+      streakDays: 5,
+    });
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(9), streak: lit(1) })).toBeNull();
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(9), streak: lit(0) })).toBeNull();
+  });
+
+  it("moves to tomorrow once today is logged, and doesn't come after 8pm on an empty day", () => {
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(9), streak: lit(6, true) })?.date).toBe('2026-12-01');
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(20), streak: lit(6) })).toBeNull();
+    expect(planStreakSaver({ today: TODAY, nowMinutes: clock(25), streak: lit(6) })).toBeNull(); // 1am, still this app day
+  });
+
+  it('never makes more than 2 a day: on its day, only the first meal reminder before 6pm stays', () => {
+    const slots = planReminders({ ...base, nowMinutes: clock(6), slotStarts: [clock(8), clock(18)], streak: lit(4) });
+    expect(perDay(slots, TODAY)).toEqual([clock(8), clock(20)]);
+    expect(perDay(slots, '2026-12-01')).toEqual([clock(8), clock(18)]);
+    const twoEarly = planReminders({ ...base, nowMinutes: clock(6), slotStarts: [clock(8), clock(12)], streak: lit(4) });
+    expect(perDay(twoEarly, TODAY)).toEqual([clock(8), clock(20)]);
+    expect(perDay(planReminders({ ...base, streak: lit(4) }), TODAY)).toEqual([clock(12, 30), clock(20)]);
+  });
+
+  it('changes nothing without a streak, and is off with reminders off', () => {
+    expect(planReminders({ ...base, streak: null })).toEqual(planReminders(base));
+    expect(planReminders({ ...base, streak: lit(1) })).toEqual(planReminders(base));
+    expect(planReminders({ ...base, enabled: false, streak: lit(9) })).toEqual([]);
+  });
+
+  it('has a kind line for each message index that names the streak, never calories or the banned words', () => {
+    expect(copy.streakSaver).toHaveLength(STREAK_SAVER_MESSAGE_COUNT);
+    for (const line of copy.streakSaver) {
+      expect(line(6)).toMatch(/6/);
+      expect(line(6)).not.toMatch(/\b(left|remaining|budgets?|goals?|cal\w*|lose|lost)\b/i);
+    }
   });
 });

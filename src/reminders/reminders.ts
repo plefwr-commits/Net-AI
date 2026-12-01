@@ -5,12 +5,13 @@
 // changes (and nothing is tracked) when the plan hasn't. Reminders come at the
 // start of the user's meal slots (up to 2 a day), each skipped once a meal is
 // logged near it; until slots are found, one a day at 12:30pm. If the app isn't
-// opened for 7 days, reminders run out.
+// opened for 7 days, reminders run out. Stage 8 adds the evening streak saver
+// (core/reminders.ts says when).
 
 import { localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
-import { planReminders, REMINDER_ID_PREFIX } from '@core/reminders.ts';
+import { isStreakSaverId, planReminders, REMINDER_ID_PREFIX, type StreakForReminders } from '@core/reminders.ts';
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
@@ -40,6 +41,10 @@ export interface ReminderDeps {
   /** A slot's own Settings switch, by its key (see slotKeys). */
   slotEnabled(key: string): boolean;
   messages: readonly string[];
+  /** The live streak; null while the user's logs aren't loaded. */
+  streak(): StreakForReminders | null;
+  /** The streak saver's lines, rotated by day. */
+  streakMessages: readonly ((streakDays: number) => string)[];
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -79,6 +84,7 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
   const allowed = deps.enabled() && (await deps.notifier.permission()) === 'granted';
   const now = toAppDay(deps.now(), deps.timeZone());
   const keys = slotKeys(slots);
+  const streak = deps.streak();
   const plan = allowed
     ? planReminders({
         enabled: true,
@@ -86,21 +92,30 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         nowMinutes: now.minutes,
         slotStarts: slots.length === 0 ? null : slots.filter((_, i) => deps.slotEnabled(keys[i])).map((s) => s.start),
         todayLogMinutes: deps.todayLogMinutes(),
+        streak,
       })
     : [];
   const wanted = new Set(plan.map((r) => r.id));
-  for (const id of ours) if (!wanted.has(id)) await deps.notifier.cancel(id);
+  // While the streak isn't known (a cold start before the logs load), a saver already set stays.
+  const keep = (id: string) => wanted.has(id) || (allowed && streak === null && isStreakSaverId(id));
+  for (const id of ours) if (!keep(id)) await deps.notifier.cancel(id);
 
   const have = new Set(ours);
   let added = 0;
+  let saverDays: number | null = null;
   for (const reminder of plan) {
     if (have.has(reminder.id)) continue;
     const at = localTimeToInstant(reminder.date, reminder.minutes, deps.timeZone());
     if (at.getTime() <= deps.now()) continue;
-    await deps.notifier.schedule(reminder.id, at, deps.messages[reminder.messageIndex % deps.messages.length]);
+    const body =
+      reminder.streakDays === undefined
+        ? deps.messages[reminder.messageIndex % deps.messages.length]
+        : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
+    await deps.notifier.schedule(reminder.id, at, body);
     added += 1;
+    if (reminder.streakDays !== undefined) saverDays = reminder.streakDays;
   }
-  if (added > 0) deps.track('reminder_scheduled', { count: added });
+  if (added > 0) deps.track('reminder_scheduled', saverDays === null ? { count: added } : { count: added, streakDays: saverDays });
   return { scheduled: plan.length, slots };
 }
 
@@ -118,7 +133,7 @@ export async function askAfterFirstMeal(
   return deps.notifier.request();
 }
 
-/** The app day of a tapped reminder, if it was one of ours ("...2026-12-02" or "...2026-12-02-750"). */
+/** The app day of a tapped reminder, if it was one of ours ("...2026-12-02", "...2026-12-02-750" or "...2026-12-02-streak-6"). */
 export function reminderDateFromId(id: string): string | null {
   return id.startsWith(REMINDER_ID_PREFIX) ? id.slice(REMINDER_ID_PREFIX.length, REMINDER_ID_PREFIX.length + 10) : null;
 }

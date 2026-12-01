@@ -27,11 +27,48 @@ export function messageIndexFor(date: LocalDate): number {
   return ((dayNumber(date) % REMINDER_MESSAGE_COUNT) + REMINDER_MESSAGE_COUNT) % REMINDER_MESSAGE_COUNT;
 }
 
+export const STREAK_SAVER_MINUTES = 20 * 60;
+export const STREAK_SAVER_MIN_DAYS = 2;
+/** Meal reminders this close before the saver (or after it) step aside on its day. */
+export const STREAK_SAVER_QUIET_MINUTES = 2 * 60;
+/** Number of streak saver lines in the copy file. */
+export const STREAK_SAVER_MESSAGE_COUNT = 2;
+const STREAK_SAVER_TAG = '-streak-';
+
+/** The day count is in the id, so a changed streak reschedules it ("...2026-12-02-streak-6"). */
+export function streakSaverIdFor(date: LocalDate, streakDays: number): string {
+  return `${REMINDER_ID_PREFIX}${date}${STREAK_SAVER_TAG}${streakDays}`;
+}
+
+export function isStreakSaverId(id: string): boolean {
+  return id.startsWith(REMINDER_ID_PREFIX) && id.includes(STREAK_SAVER_TAG);
+}
+
 export interface PlannedReminder {
   id: string;
   date: LocalDate;
   minutes: number;
   messageIndex: number;
+  /** Set on the streak saver: the streak it talks about. */
+  streakDays?: number;
+}
+
+export interface StreakForReminders {
+  /** The live streak (counts today only once today has a meal). */
+  days: number;
+  loggedToday: boolean;
+}
+
+/** The one streak saver to schedule, if any. */
+export function planStreakSaver(input: { today: LocalDate; nowMinutes: number; streak: StreakForReminders }): PlannedReminder | null {
+  const { days, loggedToday } = input.streak;
+  if (days < STREAK_SAVER_MIN_DAYS) return null;
+  let date: LocalDate;
+  if (loggedToday) date = addDays(input.today, 1);
+  else if (input.nowMinutes < STREAK_SAVER_MINUTES) date = input.today;
+  else return null;
+  const messageIndex = ((dayNumber(date) % STREAK_SAVER_MESSAGE_COUNT) + STREAK_SAVER_MESSAGE_COUNT) % STREAK_SAVER_MESSAGE_COUNT;
+  return { id: streakSaverIdFor(date, days), date, minutes: STREAK_SAVER_MINUTES, messageIndex, streakDays: days };
 }
 
 export function planReminders(input: {
@@ -46,8 +83,19 @@ export function planReminders(input: {
   slotStarts: readonly number[] | null;
   /** App-day minutes of today's logged meals. */
   todayLogMinutes: readonly number[];
+  /** The streak, for the evening saver; null while it isn't known (no saver). */
+  streak?: StreakForReminders | null;
 }): PlannedReminder[] {
   if (!input.enabled) return [];
+  const meals = planMealReminders(input);
+  const saver = input.streak ? planStreakSaver({ today: input.today, nowMinutes: input.nowMinutes, streak: input.streak }) : null;
+  if (!saver) return meals;
+  const quietFrom = saver.minutes - STREAK_SAVER_QUIET_MINUTES;
+  const onSaverDay = meals.filter((r) => r.date === saver.date && r.minutes < quietFrom).slice(0, 1);
+  return [...meals.filter((r) => r.date !== saver.date), ...onSaverDay, saver].sort((a, b) => a.date.localeCompare(b.date) || a.minutes - b.minutes);
+}
+
+function planMealReminders(input: Parameters<typeof planReminders>[0]): PlannedReminder[] {
   const plan: PlannedReminder[] = [];
   const slotStarts = input.slotStarts;
   for (let i = 0; i < REMINDER_DAYS_AHEAD; i++) {

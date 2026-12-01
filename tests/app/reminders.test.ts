@@ -1,6 +1,6 @@
 import { localTimeToInstant } from '@core/days.ts';
 import type { MealSlot } from '@core/mealSlots.ts';
-import { reminderIdFor } from '@core/reminders.ts';
+import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
 
 import { copy } from '@/copy/en-US.ts';
 import {
@@ -59,6 +59,8 @@ function setup(nowIso: string, over: Partial<ReminderDeps> = {}) {
     slotMemory: memory(),
     slotEnabled: () => true,
     messages: copy.reminders,
+    streak: () => null,
+    streakMessages: copy.streakSaver,
     track: (event, props) => events.push([event, props]),
     ...over,
   };
@@ -202,6 +204,59 @@ describe('meal-slot reminders', () => {
 
   it('opens Log food from a tapped slot reminder too', () => {
     expect(reminderDateFromId(reminderIdFor('2026-11-30', 1080))).toBe('2026-11-30');
+  });
+});
+
+describe('the evening streak saver', () => {
+  const BANNED = /\b(left|remaining|budgets?|goals?|cal\w*)\b/i;
+
+  it('sends one kind 8pm reminder when a streak is lit and nothing is logged today', async () => {
+    const { deps, notifier, events } = setup('2026-11-30T15:00:00Z', { streak: () => ({ days: 6, loggedToday: false }) }); // 9am
+    await syncReminders(deps);
+    const saver = notifier.items.get(streakSaverIdFor('2026-11-30', 6));
+    expect(saver?.at.toISOString()).toBe('2026-12-01T02:00:00.000Z'); // 8pm in Chicago
+    expect(saver?.body).toMatch(/6-day streak is still lit|6 days in a row/);
+    expect(saver?.body).not.toMatch(BANNED);
+    expect([...notifier.items.keys()].filter(isStreakSaverId)).toHaveLength(1);
+    expect(events).toEqual([['reminder_scheduled', { count: 8, streakDays: 6 }]]);
+  });
+
+  it("a log cancels tonight's and sets tomorrow's, so it still comes if the app isn't opened tomorrow", async () => {
+    let streak = { days: 6, loggedToday: false };
+    const { deps, notifier } = setup('2026-11-30T15:00:00Z', { streak: () => streak, todayLogMinutes: () => (streak.loggedToday ? [9 * 60] : []) });
+    await syncReminders(deps);
+    streak = { days: 7, loggedToday: true };
+    await syncReminders(deps);
+    expect([...notifier.items.keys()].filter(isStreakSaverId)).toEqual([streakSaverIdFor('2026-12-01', 7)]);
+    expect(notifier.items.get(streakSaverIdFor('2026-12-01', 7))?.at.toISOString()).toBe('2026-12-02T02:00:00.000Z');
+  });
+
+  it('waits for a streak of 2 days, and never comes after 8pm', async () => {
+    const short = setup('2026-11-30T15:00:00Z', { streak: () => ({ days: 1, loggedToday: false }) });
+    await syncReminders(short.deps);
+    expect([...short.notifier.items.keys()].some(isStreakSaverId)).toBe(false);
+    const late = setup('2026-12-01T03:00:00Z', { streak: () => ({ days: 6, loggedToday: false }) }); // 9pm
+    await syncReminders(late.deps);
+    expect([...late.notifier.items.keys()].some(isStreakSaverId)).toBe(false);
+  });
+
+  it('keeps a saver already set while the logs load, and goes with the reminder switch', async () => {
+    let streak: { days: number; loggedToday: boolean } | null = { days: 6, loggedToday: false };
+    let enabled = true;
+    const { deps, notifier } = setup('2026-11-30T15:00:00Z', { streak: () => streak, enabled: () => enabled });
+    await syncReminders(deps);
+    streak = null;
+    await syncReminders(deps);
+    expect(notifier.items.has(streakSaverIdFor('2026-11-30', 6))).toBe(true);
+    enabled = false;
+    await syncReminders(deps);
+    expect(notifier.items.size).toBe(0);
+  });
+
+  it('opens Log food when tapped, like the other reminders', () => {
+    expect(reminderDateFromId(streakSaverIdFor('2026-11-30', 6))).toBe('2026-11-30');
+    expect(isStreakSaverId(streakSaverIdFor('2026-11-30', 6))).toBe(true);
+    expect(isStreakSaverId(reminderIdFor('2026-11-30', 1080))).toBe(false);
   });
 });
 
