@@ -1,19 +1,28 @@
-// A new level: a card drops in at the top with confetti and a haptic, then
-// tucks away on its own (or on a tap). Not a full-screen moment, so it never
-// takes the one moment an app open gets.
+// A new level or badge: a card drops in at the top with confetti and a haptic,
+// then tucks away on its own (or on a tap). Not a full-screen moment, so it
+// never takes the one moment an app open gets.
 
 import { useEffect, useEffectEvent, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
-import { Icon } from '@/components/Icon.tsx';
-import { copy, levelName } from '@/copy/en-US.ts';
+import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function LevelUpToast({ level, onDone }: { level: number; onDone: () => void }) {
+export interface CelebrationToastProps {
+  title: string;
+  body: string;
+  icon: IconName;
+  /** The medal's color. */
+  tint?: string;
+  testID?: string;
+  onDone: () => void;
+}
+
+export function CelebrationToast({ title, body, icon, tint = color.gold, testID, onDone }: CelebrationToastProps) {
   const reduceMotion = useReduceMotion();
   const [drop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   const done = useEffectEvent(() => onDone());
@@ -32,16 +41,16 @@ export function LevelUpToast({ level, onDone }: { level: number; onDone: () => v
     <View style={styles.wrap} pointerEvents="box-none">
       <Confetti play={!reduceMotion} />
       <Animated.View style={{ transform: [{ translateY }], opacity: drop }}>
-        <Pressable testID="level-up" accessibilityRole="button" accessibilityLiveRegion="polite" onPress={onDone} style={styles.card}>
-          <View style={styles.medal}>
-            <Icon name="trophy" tint={color.onPrimary} />
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLiveRegion="polite" onPress={onDone} style={[styles.card, { borderColor: tint, shadowColor: tint }]}>
+          <View style={[styles.medal, { backgroundColor: tint }]}>
+            <Icon name={icon} tint={color.onPrimary} />
           </View>
           <View style={styles.text}>
             <AppText variant="title" weight="extrabold" tone="gold">
-              {copy.levels.levelUpTitle(level)}
+              {title}
             </AppText>
             <AppText variant="small" weight="semibold">
-              {copy.levels.levelUpBody(levelName(level))}
+              {body}
             </AppText>
           </View>
         </Pressable>

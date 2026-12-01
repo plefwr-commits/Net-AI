@@ -15,6 +15,7 @@ import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
+import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -67,6 +68,7 @@ beforeEach(() => {
   momentTriggerStore.set(null);
   lastLogStore.set(null);
   resetLevelState();
+  resetBadgeState();
 });
 
 afterEach(() => {
@@ -476,6 +478,33 @@ describe('Home: workouts (Stage 3)', () => {
     expect(screen.queryByTestId('level-up')).toBeNull();
     await fireEvent.press(screen.getByTestId('moment'));
     expect(screen.getByTestId('level-up')).toBeTruthy();
+  });
+
+  it('celebrates a new badge tier, but records old progress quietly on a new phone', async () => {
+    const swap = meal({ source: 'swap', swapId: '20000000-0000-4000-8000-000000000001', swapOption: 0, countsAsSwap: true });
+    // A new phone: nothing recorded yet, so the first swap's badge is noted without a celebration.
+    await AsyncStorage.removeItem('net-ai/badges-shown/v1/user-1');
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_swap'], meals: [swap] }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.queryByTestId('badge-earned')).toBeNull();
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/badges-shown/v1/user-1')) ?? '{}')).toMatchObject({ swapper: 1 });
+  });
+
+  it('shows a new badge tier earned on this phone, once', async () => {
+    resetBadgeState();
+    await AsyncStorage.setItem('net-ai/badges-shown/v1/user-1', '{}');
+    const swap = meal({ source: 'swap', swapId: '20000000-0000-4000-8000-000000000001', swapOption: 0, countsAsSwap: true });
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_swap'], meals: [swap] }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByTestId('badge-earned')).toBeTruthy();
+    expect(text()).toContain('Bronze Swapper');
+    expect(track).toHaveBeenCalledWith('badge_earned', { badge: 'swapper', tier: 1 });
+    await fireEvent.press(screen.getByTestId('badge-earned'));
+    expect(badgeQueueStore.get()).toEqual([]);
   });
 
   it('opens Your progress from the level badge', async () => {

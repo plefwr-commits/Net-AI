@@ -11,19 +11,22 @@ import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { HOME_STYLES, type HomeStyle, THEME_NAMES } from '@/theme/look.ts';
-import { color, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
+import { HOME_STYLES, type HomeStyle, isThemeUnlocked, THEME_NAMES, THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
+import { color, opacity, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
 
 const PREVIEW = { energy: 0.62, protein: 0.48 };
 
 export function LookPicker({
   homeStyle,
   theme,
+  level,
   onStyle,
   onTheme,
 }: {
   homeStyle: HomeStyle;
   theme: ThemeName;
+  /** The user's level: some looks unlock as it rises. */
+  level: number;
   onStyle: (style: HomeStyle) => void;
   onTheme: (theme: ThemeName) => void;
 }) {
@@ -55,13 +58,16 @@ export function LookPicker({
         <View style={styles.swatches} accessibilityRole="radiogroup">
           {THEME_NAMES.map((name) => {
             const selected = name === theme;
+            const open = isThemeUnlocked(name, level);
+            const needs = THEME_UNLOCK_LEVEL[name] ?? 1;
             return (
               <Pressable
                 key={name}
                 testID={`theme-${name}`}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
-                accessibilityLabel={copy.settings.lookThemes[name]}
+                accessibilityState={{ selected, disabled: !open }}
+                accessibilityLabel={open ? copy.settings.lookThemes[name] : copy.settings.lookLockedLabel(copy.settings.lookThemes[name], needs)}
+                disabled={!open}
                 onPress={() => {
                   if (!selected) playHaptic('select');
                   onTheme(name);
@@ -69,12 +75,13 @@ export function LookPicker({
                 style={styles.swatchItem}
               >
                 <View style={[styles.swatchRing, { borderColor: selected ? color.text : 'transparent' }]}>
-                  <LinearGradient colors={themes[name].energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.swatch}>
+                  <LinearGradient colors={themes[name].energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.swatch, open ? null : styles.locked]}>
                     {selected ? <Icon name="checkmark" tint={color.onPrimary} /> : null}
+                    {!open ? <Icon name="lock-closed" tint={color.onPrimary} /> : null}
                   </LinearGradient>
                 </View>
-                <AppText variant="caption" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
-                  {copy.settings.lookThemes[name]}
+                <AppText variant="caption" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : open ? 'muted' : 'gold'}>
+                  {open ? copy.settings.lookThemes[name] : copy.settings.lookLocked(needs)}
                 </AppText>
               </Pressable>
             );
@@ -89,7 +96,8 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.lg },
   preview: { alignItems: 'center' },
   group: { gap: spacing.sm },
-  swatches: { flexDirection: 'row', justifyContent: 'space-between' },
+  swatches: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.md },
+  locked: { opacity: opacity.muted },
   swatchItem: { alignItems: 'center', gap: spacing.xs, minWidth: size.touchMin },
   swatchRing: { borderWidth: size.borderWidth * 2, borderRadius: radius.pill, padding: spacing.xxs },
   swatch: { width: size.swatch, height: size.swatch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

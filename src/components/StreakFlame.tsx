@@ -1,6 +1,8 @@
 // The streak flame: an orange-to-gold flame that flickers while the streak is
-// alive, and sits dim when it isn't. "Freeze used" shows the day after a
-// freeze, with no guilt. Still with Reduce Motion.
+// alive, and sits dim when it isn't. It heats up with the streak (Stage 6): from
+// 7 days it burns bigger with a glow, and from 30 days it goes blue-hot.
+// "Freeze used" shows the day after a freeze, with no guilt. Still with Reduce
+// Motion.
 
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
@@ -8,7 +10,7 @@ import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
-import { color, duration, gradient, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
 
@@ -25,7 +27,16 @@ export interface StreakFlameProps {
   testID?: string;
 }
 
-export function FlameIcon({ lit, big = false }: { lit: boolean; big?: boolean }) {
+export type FlameTier = 'flame' | 'blaze' | 'inferno';
+
+/** How hot a streak burns. */
+export function flameTier(streak: number): FlameTier {
+  if (streak >= 30) return 'inferno';
+  if (streak >= 7) return 'blaze';
+  return 'flame';
+}
+
+export function FlameIcon({ lit, big = false, tier = 'flame' }: { lit: boolean; big?: boolean; tier?: FlameTier }) {
   const reduceMotion = useReduceMotion();
   const flameId = useSvgId('flameGrad');
   const [flicker] = useState(() => new Animated.Value(0));
@@ -43,16 +54,21 @@ export function FlameIcon({ lit, big = false }: { lit: boolean; big?: boolean })
     loop.start();
     return () => loop.stop();
   }, [lit, reduceMotion, flicker]);
-  const scaleY = flicker.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] });
+  const hot = lit && tier !== 'flame';
+  const scaleY = flicker.interpolate({ inputRange: [0, 1], outputRange: [1, hot ? 1.14 : 1.08] });
   const scaleX = flicker.interpolate({ inputRange: [0, 1], outputRange: [1, 0.95] });
-  const box = big ? size.iconLg * 1.5 : size.statIcon;
+  const box = (big ? size.iconLg * 1.5 : size.statIcon) * (hot ? 1.15 : 1);
+  const colors = lit && tier === 'inferno' ? gradient.flameHot : gradient.flame;
   return (
-    <Animated.View style={{ width: box, height: box, transform: [{ scaleX }, { scaleY }] }}>
+    <Animated.View
+      testID={lit ? `flame-${tier}` : 'flame-out'}
+      style={[{ width: box, height: box, transform: [{ scaleX }, { scaleY }] }, hot ? [styles.glow, { shadowColor: colors[1] }] : null]}
+    >
       <Svg width={box} height={box} viewBox="0 0 24 24">
         <Defs>
           <LinearGradient id={flameId} x1="0" y1="1" x2="0" y2="0">
-            <Stop offset="0" stopColor={gradient.flame[0]} />
-            <Stop offset="1" stopColor={gradient.flame[1]} />
+            <Stop offset="0" stopColor={colors[0]} />
+            <Stop offset="1" stopColor={colors[1]} />
           </LinearGradient>
         </Defs>
         <Path d={FLAME} fill={lit ? `url(#${flameId})` : color.flameUnlit} />
@@ -80,4 +96,5 @@ export function StreakFlame({ count, lit, note, label, testID }: StreakFlameProp
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.xxs },
+  glow: { shadowOpacity: opacity.full, shadowRadius: size.glowBlur / 2, shadowOffset: { width: 0, height: 0 } },
 });

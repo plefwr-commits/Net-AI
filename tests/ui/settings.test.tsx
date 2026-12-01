@@ -115,7 +115,18 @@ describe('Settings', () => {
     expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ homeStyle: 'orb', theme: 'ocean' }));
     expect(track).toHaveBeenCalledWith('theme_set', { theme: 'ocean' });
     expect(screen.getByTestId('look-preview-orb-ocean', { includeHiddenElements: true })).toBeTruthy();
-    expect(screen.getByTestId('theme-ocean').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('theme-ocean').props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
+  });
+
+  it('keeps the looks you unlock by leveling up locked until then', async () => {
+    await render(<SettingsScreen />);
+    const aurora = screen.getByTestId('theme-aurora');
+    expect(aurora.props.accessibilityLabel).toBe('Aurora, unlocks at Level 4');
+    expect(aurora.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    expect(text()).toContain('Lv 7');
+    await fireEvent.press(aurora);
+    await flush();
+    expect(save).not.toHaveBeenCalled();
   });
 
   it('sets how much workouts add to the max (Off, Half, All), saved at once and tracked', async () => {

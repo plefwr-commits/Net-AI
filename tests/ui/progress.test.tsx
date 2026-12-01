@@ -61,6 +61,9 @@ describe('Your progress', () => {
     expect(text()).toContain('Level 2: Spark');
     expect(text()).toContain('52 of 150 XP to Level 3');
     expect(text()).toContain('How you earn XP');
+    // Badges: 3 days logged is short of Logger's first tier (7).
+    expect(screen.getByTestId('badge-logger').props.accessibilityLabel).toBe('Logger, Not yet. Log on 7 days: 3 of 7');
+    expect(screen.getByTestId('badge-peak').props.accessibilityLabel).toBe('Protein peak, Bronze. Have a 150g protein day: 130 of 150');
   });
 
   it('never shows calories, and has no amber button', async () => {

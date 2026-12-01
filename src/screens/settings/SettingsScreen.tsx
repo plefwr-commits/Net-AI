@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { slotKeys } from '@core/mealSlots.ts';
+import { levelFor, totalXp } from '@core/levels.ts';
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
 import { BURN_SHARE_OPTIONS, DEFAULT_BURN_SHARE } from '@core/workouts.ts';
@@ -30,6 +31,10 @@ import { deleteAccount, signOut } from '@/settings/account.ts';
 import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
 import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { formatTarget } from '@/settings/plan.ts';
+import { useHomeData } from '@/home/homeData.ts';
+import { homeNow } from '@/home/today.ts';
+import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { useOutboxOps } from '@/offline/index.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
@@ -56,6 +61,9 @@ export function SettingsScreen() {
   const [remindersBlocked, setRemindersBlocked] = useState(false);
   const remindersOn = profile?.reminderEnabled === true;
   const slots = useReminderSlots();
+  const homeData = useHomeData();
+  const ops = useOutboxOps();
+  const timeZone = useTimeZone();
   const slotsOff = useSlotsOff();
 
   // Reminders are on here but the phone blocks them: say so.
@@ -215,7 +223,13 @@ export function SettingsScreen() {
 
       <View style={styles.section}>
         <SectionLabel>{copy.settings.lookSection}</SectionLabel>
-        <LookPicker homeStyle={profile.homeStyle} theme={profile.theme} onStyle={(v) => void setHomeStyle(v)} onTheme={(v) => void setTheme(v)} />
+        <LookPicker
+          homeStyle={profile.homeStyle}
+          theme={profile.theme}
+          level={levelFor(totalXp(homeNow(profile, homeData.server, ops, timeZone).merged.days)).level}
+          onStyle={(v) => void setHomeStyle(v)}
+          onTheme={(v) => void setTheme(v)}
+        />
       </View>
 
       <View style={styles.section}>

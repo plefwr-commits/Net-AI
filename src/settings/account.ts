@@ -9,6 +9,7 @@ import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { forgetOutbox, getOutbox } from '@/offline/index.ts';
 import { clearCachedProfile } from '@/profile/profile.ts';
+import { resetBadgeState } from '@/badges/badgeState.ts';
 import { resetLevelState } from '@/levels/levelState.ts';
 import { resetQuestState } from '@/quests/questState.ts';
 import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
@@ -24,6 +25,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   resetDraft();
   resetSlotPrefs();
   resetLevelState();
+  resetBadgeState();
   resetQuestState();
   // Back to the start: Setup, or sign in again.
   bootStore.set({ ready: true, hasProfile: false });

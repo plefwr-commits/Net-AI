@@ -10,6 +10,13 @@ export const DEFAULT_HOME_STYLE: HomeStyle = 'rings';
 export const THEME_NAMES = Object.keys(themes) as ThemeName[];
 export const DEFAULT_THEME: ThemeName = 'lime';
 
+/** Looks earned by leveling up (Stage 6); every other theme is open from the start. */
+export const THEME_UNLOCK_LEVEL: Partial<Record<ThemeName, number>> = { aurora: 4, electric: 7 };
+
+export function isThemeUnlocked(theme: ThemeName, level: number): boolean {
+  return level >= (THEME_UNLOCK_LEVEL[theme] ?? 1);
+}
+
 export function isHomeStyle(value: unknown): value is HomeStyle {
   return typeof value === 'string' && (HOME_STYLES as readonly string[]).includes(value);
 }

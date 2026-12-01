@@ -11,6 +11,7 @@ import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
 import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { MealKind } from '@core/aiSchemas.ts';
+import type { BadgeKey } from '@core/badges.ts';
 import type { Quest } from '@core/quests.ts';
 
 import type { HomeStyle } from '@/theme/look.ts';
@@ -203,6 +204,35 @@ export const copy = {
     done: 'Done',
     row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
     weekDot: 'All quests done',
+  },
+  badges: {
+    title: 'Badges',
+    names: {
+      logger: 'Logger',
+      meals: 'Meal master',
+      protein: 'Protein pro',
+      peak: 'Protein peak',
+      swapper: 'Swapper',
+      streak: 'On fire',
+      early: 'Early bird',
+    } as Record<BadgeKey, string>,
+    about: {
+      logger: (n: number) => `Log on ${n} days`,
+      meals: (n: number) => `Log ${n} meals`,
+      protein: (n: number) => `Reach your protein on ${n} days`,
+      peak: (n: number) => `Have a ${n}g protein day`,
+      swapper: (n: number) => (n === 1 ? 'Make your first swap' : `Make ${n} swaps`),
+      streak: (n: number) => `Log ${n} days in a row`,
+      early: (n: number) => `Log before 9am on ${n} days`,
+    } as Record<BadgeKey, (n: number) => string>,
+    tiers: ['Bronze', 'Silver', 'Gold'] as const,
+    notYet: 'Not yet',
+    progress: (value: number, next: number) => `${formatNumber(Math.min(value, next))} of ${formatNumber(next)}`,
+    top: 'Top tier',
+    label: (name: string, tier: string, detail: string) => `${name}, ${tier}. ${detail}`,
+    newTitle: (tier: string, name: string) => `${tier} ${name}`,
+    newBody: 'New badge. That took showing up.',
+    unlocked: (themeName: string) => `New look unlocked: ${themeName}. Find it in Settings.`,
   },
   levels: {
     names: ['Sprout', 'Spark', 'Steady', 'Fueled', 'Strong', 'Charged', 'Powerhouse', 'Unstoppable', 'Legend'] as const,
@@ -427,7 +457,9 @@ export const copy = {
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
     lookThemeLabel: 'Colors',
-    lookThemes: { lime: 'Lime', glacier: 'Glacier', ocean: 'Ocean', citrus: 'Citrus' } as Record<ThemeName, string>,
+    lookThemes: { lime: 'Lime', glacier: 'Glacier', ocean: 'Ocean', citrus: 'Citrus', aurora: 'Aurora', electric: 'Electric' } as Record<ThemeName, string>,
+    lookLocked: (level: number) => `Lv ${level}`,
+    lookLockedLabel: (name: string, level: number) => `${name}, unlocks at Level ${level}`,
     burnShareLabel: 'Workouts add to your max',
     burnShareDetail: 'Burn estimates run high, so Half is a safe middle.',
     burnShareOptions: { 0: 'Off', 50: 'Half', 100: 'All' } as Record<number, string>,

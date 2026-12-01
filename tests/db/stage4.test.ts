@@ -67,6 +67,9 @@ describe('profiles: look (Stage 5)', () => {
     await expect(
       as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set theme = 'violet' where id = $1`, [id])),
     ).rejects.toThrow(/theme_check/);
+    // The looks unlocked by level (Stage 6).
+    await as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set theme = 'aurora' where id = $1`, [id]));
+    await as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set theme = 'electric' where id = $1`, [id]));
     await expect(
       as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set home_style = 'bars' where id = $1`, [id])),
     ).rejects.toThrow(/home_style_check/);

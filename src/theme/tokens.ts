@@ -120,6 +120,10 @@ export const gradient = {
   protein: [palette.orange, palette.gold],
   swap: [palette.aqua, palette.mint],
   flame: [palette.orange, palette.gold],
+  /** Badge tiers 1 to 3 (Stage 6): orange, aqua, gold. */
+  badgeTiers: [palette.orange, palette.aqua, palette.gold],
+  /** A 30-day streak burns blue-hot (Stage 6 flame tiers). */
+  flameHot: [palette.blue, palette.aqua],
   primary: [palette.lime, palette.mint],
   card: [palette.ink700, palette.ink800],
   border: [withOpacity(palette.mint, opacity.soft), withOpacity(palette.aqua, opacity.track)],
@@ -361,6 +365,9 @@ export const themes = {
   glacier: { energy: [palette.mint, palette.aqua], tip: palette.aqua },
   ocean: { energy: [palette.aqua, palette.blue], tip: palette.aqua },
   citrus: { energy: [palette.citrus, palette.lime], tip: palette.lime },
+  /** Unlocked by level (Stage 6). */
+  aurora: { energy: [palette.lime, palette.aqua], tip: palette.aqua },
+  electric: { energy: [palette.blue, palette.mint], tip: palette.mint },
 } as const;
 export type ThemeName = keyof typeof themes;
 export type ThemeColors = (typeof themes)[ThemeName];

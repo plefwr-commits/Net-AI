@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
+import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
@@ -18,7 +19,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
-import { FlameIcon } from '@/components/StreakFlame.tsx';
+import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { useHomeData } from '@/home/homeData.ts';
@@ -27,8 +28,11 @@ import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { keptBadgesStore } from '@/badges/badgeState.ts';
+import { useStore } from '@/state/store.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
+import { BadgeGrid } from './BadgeGrid.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
 
 const MINUTE_MS = 60_000;
@@ -66,6 +70,7 @@ export function ProgressScreen() {
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
+  const kept = useStore(keptBadgesStore);
 
   useEffect(() => {
     track('progress_viewed');
@@ -78,6 +83,10 @@ export function ProgressScreen() {
   const progress = buildProgress({ days: merged.days, today, proteinTargetG: state.targets.proteinG });
   const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
   const level = levelFor(totalXp(merged.days));
+  const badges = badgesFor(
+    badgeStats({ days: merged.days, proteinTargetG: state.targets.proteinG, swapCount: merged.swapCount, bestStreak: state.streak.best }),
+    kept,
+  );
   const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
 
   return (
@@ -130,7 +139,7 @@ export function ProgressScreen() {
         <Stat testID="progress-swaps" icon={icon('swap-horizontal', color.swap)} label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
         <Stat
           testID="progress-streak"
-          icon={<FlameIcon lit={state.streak.current > 0} />}
+          icon={<FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />}
           label={copy.progress.streak}
           value={copy.progress.streakValue(state.streak.current)}
           detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
@@ -175,6 +184,13 @@ export function ProgressScreen() {
               {copy.progress.legendProtein}
             </AppText>
           </View>
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>{copy.badges.title}</SectionLabel>
+        <Card style={styles.card}>
+          <BadgeGrid badges={badges} />
         </Card>
       </View>
 

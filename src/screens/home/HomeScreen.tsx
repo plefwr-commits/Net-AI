@@ -20,6 +20,7 @@ import type { WeeklyRecap } from '@core/recap.ts';
 import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
+import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
 import { paceApplies } from '@core/pace.ts';
@@ -39,9 +40,11 @@ import { Icon } from '@/components/Icon.tsx';
 import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { FlameIcon } from '@/components/StreakFlame.tsx';
-import { calorieLine, copy, proteinLine } from '@/copy/en-US.ts';
+import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
+import { calorieLine, copy, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
+import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
+import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
 import { noteQuests, questPopStore, questsCelebrateStore } from '@/quests/questState.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
@@ -55,7 +58,7 @@ import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { color, duration, radius, size, spacing, themes } from '@/theme/tokens.ts';
+import { color, duration, gradient, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
 
 import { savePreferences } from '@/settings/preferences.ts';
 
@@ -68,7 +71,7 @@ import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheet } from './DaySheet.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
-import { LevelUpToast } from './LevelUpToast.tsx';
+import { CelebrationToast } from './CelebrationToast.tsx';
 import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
 import { StatTile } from './StatTile.tsx';
@@ -119,6 +122,8 @@ export function HomeScreen() {
   const xpGain = useStore(xpGainStore);
   const levelUp = useStore(levelUpStore);
   const questPop = useStore(questPopStore);
+  const keptBadges = useStore(keptBadgesStore);
+  const badgeQueue = useStore(badgeQueueStore);
   const questsCelebrate = useStore(questsCelebrateStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
@@ -308,6 +313,20 @@ export function HomeScreen() {
   useEffect(() => {
     if (serverReady) void noteLevel(currentUserId(), level);
   }, [level, serverReady]);
+
+  // Badges: from all-time days, never taking back a tier already shown. New
+  // tiers are celebrated one at a time (after any level-up), from real data.
+  const badges = badgesFor(
+    badgeStats({ days: merged.days, proteinTargetG: state?.targets.proteinG ?? 0, swapCount: merged.swapCount, bestStreak: state?.streak.best ?? 0 }),
+    keptBadges,
+  );
+  const badgesKey = badges.map((b) => b.tier).join('');
+  const recordBadges = useEffectEvent(() => {
+    void noteBadges(currentUserId(), badges);
+  });
+  useEffect(() => {
+    if (serverReady) recordBadges();
+  }, [badgesKey, serverReady]);
 
   // Today's quests, from today's meals and workouts. Ticks pop; all three, confetti.
   const questsOn = (date: string) =>
@@ -523,7 +542,7 @@ export function HomeScreen() {
             hint={copy.progress.open}
             accent={streakLit ? color.protein : color.border}
             label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
-            icon={<FlameIcon lit={streakLit} />}
+            icon={<FlameIcon lit={streakLit} tier={flameTier(state.streak.current)} />}
           >
             <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
               {String(state.streak.current)}
@@ -614,7 +633,26 @@ export function HomeScreen() {
         </View>
       </Screen>
 
-      {levelUp !== null && !moment ? <LevelUpToast level={levelUp} onDone={() => levelUpStore.set(null)} /> : null}
+      {!moment && levelUp !== null ? (
+        <CelebrationToast
+          key={`level-${levelUp}`}
+          testID="level-up"
+          icon="trophy"
+          title={copy.levels.levelUpTitle(levelUp)}
+          body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
+          onDone={() => levelUpStore.set(null)}
+        />
+      ) : !moment && badgeQueue.length > 0 ? (
+        <CelebrationToast
+          key={`badge-${badgeQueue[0].key}-${badgeQueue[0].tier}`}
+          testID="badge-earned"
+          icon="medal"
+          tint={gradient.badgeTiers[badgeQueue[0].tier - 1]}
+          title={copy.badges.newTitle(copy.badges.tiers[badgeQueue[0].tier - 1], copy.badges.names[badgeQueue[0].key])}
+          body={copy.badges.newBody}
+          onDone={shiftBadgeQueue}
+        />
+      ) : null}
       {openDay ? (
         <DaySheet
           story={dayStory({
@@ -647,6 +685,12 @@ export function HomeScreen() {
       ) : null}
     </View>
   );
+}
+
+/** The look a level unlocks, if any. */
+function unlockedAt(level: number): ThemeName | null {
+  const entry = Object.entries(THEME_UNLOCK_LEVEL).find(([, at]) => at === level);
+  return entry ? (entry[0] as ThemeName) : null;
 }
 
 function OrbLabel({ calorie }: { calorie: CalorieState }) {
