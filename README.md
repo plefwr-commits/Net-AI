@@ -5,7 +5,7 @@ A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS develo
 
 ## Status
 
-The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STAGE2.md).
+The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md) and [STAGE4.md](STAGE4.md).
 
 | Step | State |
 | --- | --- |
@@ -19,6 +19,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current) and [STAGE2.md](STA
 | Redesign: glowing rings, celebrations, one dark lime-and-mint look | Done |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | Done |
 | Stage 3: Activity level, Workout burn, Meal ideas deck | Done |
+| Stage 4: App icon and splash, Your usuals, Your progress | Done |
 
 ## Layout
 

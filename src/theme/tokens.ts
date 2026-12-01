@@ -270,6 +270,10 @@ export const size = {
   ideaPeekScale: 0.94,
   /** One card in Log food's "Your usuals" row. */
   usualCard: 148,
+  /** Progress screen: the protein chart's height, a bar's width, and a 4-week grid square. */
+  progressChart: 150,
+  progressBar: 26,
+  progressCell: 30,
 } as const;
 
 /** Milliseconds. */
@@ -288,6 +292,9 @@ export const duration = {
   /** The reveal waits this long before the orb starts filling. */
   revealDelay: 250,
   swipeSnap: 180,
+  /** The progress chart's bars growing in, one after another. */
+  barGrow: 600,
+  barStagger: 60,
   /** A decided meal idea flying off the deck. */
   ideaFly: 260,
   /** How often a paging scroll reports its position. */

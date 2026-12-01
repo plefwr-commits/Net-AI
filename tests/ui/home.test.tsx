@@ -425,6 +425,14 @@ describe('Home: workouts (Stage 3)', () => {
     expect(track).toHaveBeenCalledWith('workout_deleted');
   });
 
+  it('opens Your progress from the streak and swap tiles', async () => {
+    await renderHome(snapshotJson(seen));
+    await fireEvent.press(screen.getByTestId('streak'));
+    await fireEvent.press(screen.getByTestId('swap-counter'));
+    expect(router.push).toHaveBeenNthCalledWith(1, '/progress');
+    expect(router.push).toHaveBeenNthCalledWith(2, '/progress');
+  });
+
   it('opens the Meal ideas deck from its card (not an amber button)', async () => {
     await renderHome(snapshotJson(seen));
     expect(text()).toContain('Five ideas that fit your day. Swipe to pick one.');

@@ -422,6 +422,8 @@ export function HomeScreen() {
         <View style={styles.row}>
           <StatTile
             testID="streak"
+            onPress={() => router.push('/progress')}
+            hint={copy.progress.open}
             accent={streakLit ? color.protein : color.border}
             label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
             icon={<FlameIcon lit={streakLit} />}
@@ -439,7 +441,14 @@ export function HomeScreen() {
                     : copy.streak.unit}
             </AppText>
           </StatTile>
-          <StatTile testID="swap-counter" accent={color.swapSoft} label={copy.swaps.counter(state.swapCount)} icon={<Icon name="swap-horizontal" tint={color.swap} big />}>
+          <StatTile
+            testID="swap-counter"
+            onPress={() => router.push('/progress')}
+            hint={copy.progress.open}
+            accent={color.swapSoft}
+            label={copy.swaps.counter(state.swapCount)}
+            icon={<Icon name="swap-horizontal" tint={color.swap} big />}
+          >
             <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="extrabold" />
             <AppText variant="caption" weight="semibold" tone="muted">
               {copy.swaps.label(state.swapCount)}

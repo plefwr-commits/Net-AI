@@ -24,6 +24,20 @@ background). The splash screen shows the rings on the same green (expo-splash-sc
 Done when: the same meal typed differently counts once; the ranking follows the rules;
 one tap logs the right numbers.
 
-## 3. Your week
+## 3. Your progress
 
-Written when this part starts.
+- Tapping the streak or swaps tile on Home opens "Your progress", built from the days
+  Home already has (no request).
+- Four stats for the last 7 app days: days logged (of 7), protein days (the weekly
+  recap's rule: protein reached the target), swaps made, and the streak with the best.
+- "Protein each day": seven bars against a dashed target line. Days that reach the
+  target are full orange-to-gold with a glow and a star; the rest are soft orange.
+  Bars grow in one after another; with Reduce Motion they are simply there. Under it:
+  "Best protein day: Monday, 144g".
+- "Last 4 weeks": 28 squares ending today (today outlined): orange for a protein day,
+  green for a logged day, dark for neither.
+- "Earned": the milestones already shown.
+- Never calories, weight or "days under max". No amber button.
+- Analytics: progress_viewed.
+
+Done when: the numbers match the recap's rules; nothing about calories shows.

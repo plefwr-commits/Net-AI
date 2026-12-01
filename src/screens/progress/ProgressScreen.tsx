@@ -1,0 +1,192 @@
+// Your progress: the last 7 days and the last 4 weeks, from the data Home
+// already has (no request). Only what's worth repeating: days logged, protein,
+// swaps, streaks and milestones. Never calories, weight or "days under max".
+
+import { Redirect, router } from 'expo-router';
+import { useEffect } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { toAppDay } from '@core/days.ts';
+import { MILESTONE_KEYS } from '@core/milestones.ts';
+import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
+
+import { track } from '@/analytics/index.ts';
+import { AppText } from '@/components/AppText.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { FlameIcon } from '@/components/StreakFlame.tsx';
+import { copy, formatNumber } from '@/copy/en-US.ts';
+import { useHomeData } from '@/home/homeData.ts';
+import { homeNow } from '@/home/today.ts';
+import { useNow } from '@/hooks/useNow.ts';
+import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { useOutboxOps } from '@/offline/index.ts';
+import { useProfile } from '@/profile/profile.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { ProteinBars } from './ProteinBars.tsx';
+
+const MINUTE_MS = 60_000;
+const CELL: Record<GridState, string> = { none: color.surfaceRaised, logged: color.accentSoft, protein: color.protein };
+
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/home');
+}
+
+function Stat({ icon, label, value, detail, testID }: { icon: React.ReactNode; label: string; value: string; detail?: string; testID: string }) {
+  return (
+    <Card style={styles.stat}>
+      <View style={styles.statInner} accessible accessibilityLabel={`${label}: ${value}${detail ? `. ${detail}` : ''}`} testID={testID}>
+        {icon}
+        <AppText variant="title" weight="extrabold">
+          {value}
+        </AppText>
+        <AppText variant="caption" weight="semibold" tone="muted">
+          {label}
+        </AppText>
+        {detail ? (
+          <AppText variant="caption" tone="muted">
+            {detail}
+          </AppText>
+        ) : null}
+      </View>
+    </Card>
+  );
+}
+
+export function ProgressScreen() {
+  const profile = useProfile();
+  const data = useHomeData();
+  const ops = useOutboxOps();
+  const timeZone = useTimeZone();
+  const nowMs = useNow(MINUTE_MS);
+
+  useEffect(() => {
+    track('progress_viewed');
+  }, []);
+
+  if (!profile) return <Redirect href="/" />;
+
+  const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
+  const today = toAppDay(nowMs, timeZone).date;
+  const progress = buildProgress({ days: merged.days, today, proteinTargetG: state.targets.proteinG });
+  const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
+  const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
+
+  return (
+    <Screen glow="protein" footer={<TextLink label={copy.progress.back} onPress={goBack} />}>
+      <View style={styles.header}>
+        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+          {copy.progress.title}
+        </AppText>
+        <AppText tone="muted">{copy.progress.subtitle}</AppText>
+      </View>
+
+      <View style={styles.grid2}>
+        <Stat
+          testID="progress-days"
+          icon={icon('calendar', color.accent)}
+          label={copy.progress.daysLogged}
+          value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)}
+        />
+        <Stat testID="progress-protein" icon={icon('star', color.gold)} label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
+        <Stat testID="progress-swaps" icon={icon('swap-horizontal', color.swap)} label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
+        <Stat
+          testID="progress-streak"
+          icon={<FlameIcon lit={state.streak.current > 0} />}
+          label={copy.progress.streak}
+          value={copy.progress.streakValue(state.streak.current)}
+          detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
+        <Card style={styles.card}>
+          <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
+          <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
+            {progress.bestDay
+              ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
+              : copy.progress.noProteinYet}
+          </AppText>
+        </Card>
+      </View>
+
+      <View style={styles.section}>
+        <SectionLabel>{copy.progress.gridTitle}</SectionLabel>
+        <Card style={styles.card}>
+          <View style={styles.weeks} testID="progress-grid">
+            {[0, 1, 2, 3].map((week) => (
+              <View key={week} style={styles.week}>
+                {progress.grid.slice(week * 7, week * 7 + 7).map((cell) => (
+                  <View
+                    key={cell.date}
+                    testID={`cell-${cell.date}`}
+                    style={[styles.cell, { backgroundColor: CELL[cell.state] }, cell.date === today ? styles.todayCell : null]}
+                  />
+                ))}
+              </View>
+            ))}
+          </View>
+          <View style={styles.legend}>
+            <View style={[styles.swatch, { backgroundColor: CELL.logged }]} />
+            <AppText variant="caption" tone="muted">
+              {copy.progress.legendLogged}
+            </AppText>
+            <View style={[styles.swatch, { backgroundColor: CELL.protein }]} />
+            <AppText variant="caption" tone="muted">
+              {copy.progress.legendProtein}
+            </AppText>
+          </View>
+        </Card>
+      </View>
+
+      {earned.length > 0 ? (
+        <View style={styles.section}>
+          <SectionLabel>{copy.progress.milestonesTitle}</SectionLabel>
+          <View style={styles.badges}>
+            {earned.map((key) => (
+              <View key={key} style={styles.badge} testID={`earned-${key}`}>
+                <Icon name="medal" tint={color.gold} />
+                <AppText variant="small" weight="bold">
+                  {copy.milestones[key].title}
+                </AppText>
+              </View>
+            ))}
+          </View>
+        </View>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: { gap: spacing.sm },
+  section: { gap: spacing.sm },
+  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  stat: { flexBasis: '45%', flexGrow: 1, paddingVertical: spacing.md },
+  statInner: { gap: spacing.xxs },
+  card: { gap: spacing.md },
+  weeks: { gap: spacing.xs },
+  week: { flexDirection: 'row', gap: spacing.xs },
+  cell: { flex: 1, aspectRatio: 1, maxHeight: size.progressCell * 2, borderRadius: radius.sm },
+  todayCell: { borderWidth: size.borderWidth, borderColor: color.text },
+  legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  swatch: { width: size.pageDot * 2, height: size.pageDot * 2, borderRadius: radius.sm },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.proteinSoft,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+});
