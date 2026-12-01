@@ -27,7 +27,13 @@ respected, Progress never shows calories.
 
 ## 2. Craving Flip and Power Up, on Home
 
-Written when this part starts.
+- Swap It is now **Craving Flip** ("Same craving, more protein.") and logging a
+  workout is **Power Up** ("Log a workout. Every move counts."): screen titles, the +
+  menu tiles and Home's workouts list ("Today's Power Ups").
+- Home has two glowing tiles right under the rings (above Today's quests): Craving Flip
+  in the swap colors with a "+25 XP" chip (a swap's XP since Stage 5) and the flips so
+  far, and Power Up in the energy colors with how many this week. A tap gives a select
+  haptic and a springy press, and opens the screen.
 
 ## 3. Your moves on Progress
 

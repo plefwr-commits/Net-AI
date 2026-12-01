@@ -241,8 +241,8 @@ export const copy = {
     search: 'Search food',
     barcode: 'Scan a barcode',
     type: 'Type it in',
-    workout: 'Log a workout',
-    swap: 'Swap a craving',
+    workout: 'Power Up',
+    swap: 'Craving Flip',
     close: 'Close',
   },
   share: {
@@ -462,8 +462,20 @@ export const copy = {
     deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
     dateLine: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
   },
+  /** Stage 10 names: Craving Flip (Swap It) and Power Up (logging a workout). */
+  flip: {
+    name: 'Craving Flip',
+    tagline: 'Same craving, more protein.',
+    count: (n: number) => (n === 0 ? 'Flip your first' : n === 1 ? '1 flip so far' : `${formatNumber(n)} flips so far`),
+    xp: '+25 XP',
+  },
+  power: {
+    name: 'Power Up',
+    tagline: 'Log a workout. Every move counts.',
+    thisWeek: (n: number) => (n === 0 ? 'None yet this week' : n === 1 ? '1 this week' : `${n} this week`),
+  },
   workout: {
-    title: 'Log a workout',
+    title: 'Power Up',
     subtitleShare: (share: number, mode: 'max' | 'target') =>
       share >= 100
         ? `What it burns is added to today's ${mode}.`
@@ -501,9 +513,9 @@ export const copy = {
     back: 'Back',
   },
   workouts: {
-    title: "Today's workouts",
+    title: "Today's Power Ups",
     add: 'Add',
-    addLabel: 'Log a workout',
+    addLabel: 'Power Up: log a workout',
     emptyShare: "Moved today? Log it and it adds to today's max.",
     emptyOff: 'Moved today? Log it to keep track.',
     row: (activity: string, minutes: number) => `${activity}, ${minutes} min`,
@@ -513,7 +525,7 @@ export const copy = {
     delta: (kcal: number) => `+${formatNumber(kcal)} cal room`,
   },
   swap: {
-    title: 'Swap It',
+    title: 'Craving Flip',
     prompt: 'What are you craving?',
     placeholder: 'Like "Oreo Blizzard" or "pepperoni pizza"',
     swapIt: 'Swap it',

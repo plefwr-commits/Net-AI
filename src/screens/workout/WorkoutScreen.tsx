@@ -1,4 +1,4 @@
-// Log a workout: what, how long, how hard. The estimate and what it adds to
+// Power Up (Stage 10 name for logging a workout): what, how long, how hard. The estimate and what it adds to
 // today's max update as each choice changes. One amber button: "Log workout".
 // No AI: the burn comes from MET values (core/workouts.ts).
 

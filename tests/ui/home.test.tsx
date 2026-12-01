@@ -684,6 +684,24 @@ describe('Home: workouts (Stage 3)', () => {
     expect(earlierLogStore.get()).toBeNull();
   });
 
+  it('puts Craving Flip and Power Up on Home, with what each has earned', async () => {
+    await renderHome(
+      snapshotJson({
+        ...seen,
+        workouts: [workout({ loggedAt: '2026-11-30T14:00:00.000Z' })],
+      }),
+    );
+    expect(screen.getByTestId('home-flip-stat').props.children).toBe('Flip your first');
+    expect(screen.getByTestId('home-power-stat').props.children).toBe('1 this week');
+    expect(text()).toContain('Craving Flip');
+    expect(text()).toContain('+25 XP');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('home-flip'));
+    expect(router.push).toHaveBeenCalledWith('/swap');
+    await fireEvent.press(screen.getByTestId('home-power'));
+    expect(router.push).toHaveBeenCalledWith('/workout');
+  });
+
   it('opens Your progress from the streak and swap tiles', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('streak'));

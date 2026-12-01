@@ -15,7 +15,7 @@ describe('the "+" quick-log menu', () => {
   it('offers every way to log, with no amber button and no banned words', async () => {
     await render(<QuickAddSheet />);
     const text = allText(screen.toJSON()).join(' | ');
-    for (const label of ['Snap a meal', 'Search food', 'Scan a barcode', 'Type it in', 'Log a workout', 'Swap a craving']) expect(text).toContain(label);
+    for (const label of ['Snap a meal', 'Search food', 'Scan a barcode', 'Type it in', 'Power Up', 'Craving Flip']) expect(text).toContain(label);
     expect(countPrimaryButtons(screen.toJSON())).toBe(0);
     expect(text).not.toMatch(/\b(left|remaining|budgets?|goals?)\b/i);
   });

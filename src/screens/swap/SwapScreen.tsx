@@ -1,4 +1,4 @@
-// Swap It: type a craving, get three better versions that hit the same craving.
+// Craving Flip (Swap It before Stage 10): type a craving, get three better versions that hit the same craving.
 // The cards load first; a recipe loads only when a card is tapped. One tap logs
 // a swap (the counter on Home ticks up). "Just log the original" logs the
 // craving as typed, with no judgement.

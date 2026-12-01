@@ -72,6 +72,7 @@ import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheetHost } from './DaySheetHost.tsx';
+import { PowerRow } from './PowerRow.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -537,6 +538,11 @@ export function HomeScreen() {
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
+
+        <PowerRow
+          flips={state.swapCount}
+          powerUpsThisWeek={[...merged.workouts.values()].filter((w) => w.date >= weekStart(appTime.date) && w.date <= appTime.date).length}
+        />
 
         <QuestsCard
           quests={quests}
