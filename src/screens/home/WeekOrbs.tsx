@@ -9,9 +9,20 @@ import { AppText } from '@/components/AppText.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { duration, opacity, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function WeekOrbs({ orbs, proteinByDate, onOpen }: { orbs: readonly DayOrb[]; proteinByDate: ReadonlyMap<string, number>; onOpen: (date: string) => void }) {
+export function WeekOrbs({
+  orbs,
+  proteinByDate,
+  questDays,
+  onOpen,
+}: {
+  orbs: readonly DayOrb[];
+  proteinByDate: ReadonlyMap<string, number>;
+  /** Days whose three quests were all done: a gold dot under the letter. */
+  questDays: ReadonlySet<string>;
+  onOpen: (date: string) => void;
+}) {
   return (
     <View style={styles.row} testID="week-orbs">
       {orbs.map((orb, i) => {
@@ -33,6 +44,11 @@ export function WeekOrbs({ orbs, proteinByDate, onOpen }: { orbs: readonly DayOr
             <AppText variant="caption" weight={orb.isToday ? 'extrabold' : 'semibold'} tone={orb.isToday ? 'default' : 'muted'}>
               {weekday.slice(0, 1)}
             </AppText>
+            <View
+              style={[styles.dot, { backgroundColor: questDays.has(orb.date) ? color.gold : 'transparent' }]}
+              testID={questDays.has(orb.date) ? `quest-dot-${orb.date}` : undefined}
+              accessibilityLabel={questDays.has(orb.date) ? copy.quests.weekDot : undefined}
+            />
           </Pressable>
         );
       })}
@@ -43,4 +59,5 @@ export function WeekOrbs({ orbs, proteinByDate, onOpen }: { orbs: readonly DayOr
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: spacing.xxs },
+  dot: { width: size.pageDot / 1.5, height: size.pageDot / 1.5, borderRadius: radius.pill },
 });

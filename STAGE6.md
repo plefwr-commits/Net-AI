@@ -16,7 +16,22 @@ less; no new AI calls; no new request per screen.
 
 ## 2. Today's quests
 
-Written when this part starts.
+- Home has "Today's quests": three small things to do today, one from each group,
+  picked by the date (the same all day, different day to day):
+  - logging: log something before 11am, log 2 meals, or log 3 meals;
+  - protein: reach the protein target, get half of it by 2pm, or have a meal with
+    30g of protein;
+  - variety: make a swap, log a workout, or log a meal idea.
+- Each row has a check and a bar that fills as it gets closer ("62 of 112g", "2 of 3").
+  A quest that ticks off pops with a haptic; all three turn the card gold with
+  confetti (not with Reduce Motion) and "All three done. What a day." Days this week
+  with all three done get a gold dot under their day orb.
+- Worked out from the day's own meals and workouts on the phone (no table, no request).
+  Quests give no XP, on purpose: XP comes from all-time totals and must never move
+  for days the phone no longer has meals for.
+- The first look at a day (from loaded data) is the baseline, so opening the app never
+  replays quests already done.
+- Analytics: quest_done (quest), quests_all_done.
 
 ## 3. Badges, flames and unlockable looks
 

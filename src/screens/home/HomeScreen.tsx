@@ -21,6 +21,7 @@ import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { dayStory, weekOrbs } from '@core/dayOrbs.ts';
 import { levelFor, totalXp } from '@core/levels.ts';
+import { allDone, evaluateQuests } from '@core/quests.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -41,6 +42,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon } from '@/components/StreakFlame.tsx';
 import { calorieLine, copy, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
+import { noteQuests, questPopStore, questsCelebrateStore } from '@/quests/questState.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
@@ -65,6 +67,7 @@ import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheet } from './DaySheet.tsx';
+import { QuestsCard } from './QuestsCard.tsx';
 import { LevelUpToast } from './LevelUpToast.tsx';
 import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
@@ -89,6 +92,9 @@ const CLOCK_TICK_MS = 1000;
 const MINUTE_MS = 60_000;
 /** How long after a log its "+XP" chip may still join the floating numbers. */
 const XP_CHIP_MS = 3000;
+/** How long a ticked quest pops, and how long the all-done confetti plays. */
+const QUEST_POP_MS = 1500;
+const QUESTS_CONFETTI_MS = 4000;
 
 export function HomeScreen() {
   const profile = useProfile();
@@ -112,6 +118,8 @@ export function HomeScreen() {
   const [openDay, setOpenDay] = useState<string | null>(null);
   const xpGain = useStore(xpGainStore);
   const levelUp = useStore(levelUpStore);
+  const questPop = useStore(questPopStore);
+  const questsCelebrate = useStore(questsCelebrateStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
   const ripple = useStore(logReactions);
@@ -301,6 +309,27 @@ export function HomeScreen() {
     if (serverReady) void noteLevel(currentUserId(), level);
   }, [level, serverReady]);
 
+  // Today's quests, from today's meals and workouts. Ticks pop; all three, confetti.
+  const questsOn = (date: string) =>
+    evaluateQuests({
+      date,
+      meals: mealsOnDay(merged.meals.values(), date, timeZone),
+      workouts: [...merged.workouts.values()].filter((w) => w.date === date),
+      proteinTargetG: state?.targets.proteinG ?? 0,
+      timeZone,
+    });
+  const quests = state ? questsOn(appTime.date) : [];
+  // Only from loaded data: the empty first frame must not be the baseline, or
+  // the morning's quests would "tick off" again on every open.
+  const hasData = data.server !== null;
+  const questsKey = `${appTime.date}:${hasData ? 1 : 0}:${quests.map((q) => (q.done ? 1 : 0)).join('')}`;
+  const recordQuests = useEffectEvent(() => {
+    if (hasData && quests.length > 0) noteQuests(appTime.date, quests);
+  });
+  useEffect(() => {
+    recordQuests();
+  }, [questsKey]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -343,6 +372,7 @@ export function HomeScreen() {
       : null;
   const look = themes[profile.theme] ?? themes.lime;
   const orbs = weekOrbs(merged.days, appTime.date, state.targets.proteinG);
+  const questDays = new Set(orbs.filter((o) => !o.future && allDone(questsOn(o.date))).map((o) => o.date));
   const proteinByDate = new Map(merged.days.map((d) => [d.date, Math.round(d.proteinG)]));
   const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
   const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
@@ -423,6 +453,7 @@ export function HomeScreen() {
         <WeekOrbs
           orbs={orbs}
           proteinByDate={proteinByDate}
+          questDays={questDays}
           onOpen={(date) => {
             setOpenDay(date);
             track('day_orb_opened', { today: date === appTime.date });
@@ -478,6 +509,12 @@ export function HomeScreen() {
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
+
+        <QuestsCard
+          quests={quests}
+          poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
+          celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
+        />
 
         <View style={styles.row}>
           <StatTile

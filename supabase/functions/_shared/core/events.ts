@@ -48,6 +48,9 @@ export const ANALYTICS_EVENTS = [
   'home_style_set',
   'theme_set',
   'level_up',
+  // Stage 6
+  'quest_done',
+  'quests_all_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -7,7 +7,8 @@ import { momentStore } from '@/moments/momentStore.ts';
 import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
-import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
+import { resetQuestState } from '@/quests/questState.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { router } from 'expo-router';
 
@@ -481,6 +482,29 @@ describe('Home: workouts (Stage 3)', () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('level-badge'));
     expect(router.push).toHaveBeenCalledWith('/progress');
+  });
+
+  it("shows today's quests ticking off, and celebrates all three once", async () => {
+    resetQuestState();
+    await AsyncStorage.clear(); // no Home cache from another test as the baseline
+    // Monday's quests: log before 11am, 56g of protein by 2pm, and a meal idea.
+    await renderHome(snapshotJson({ ...seen, meals: [meal({ proteinGPerServing: 60, proteinGAtLog: 60, loggedAt: '2026-11-30T15:00:00.000Z' })] }));
+    expect(screen.getByTestId('quests-count').props.children).toBe('2 of 3');
+    expect(screen.getByTestId('quest-log_early').props.accessibilityLabel).toBe('Log something before 11am, done');
+    expect(screen.getByTestId('quest-protein_half_by_2').props.accessibilityLabel).toBe('Get 56g of protein by 2pm, done');
+    expect(screen.getByTestId('quest-idea').props.accessibilityLabel).toBe('Log a meal idea');
+    expect(screen.queryByTestId('quest-dot-2026-11-30')).toBeNull();
+    expect(track).not.toHaveBeenCalledWith('quest_done', expect.anything()); // the first look is the baseline
+
+    await act(async () => {
+      logMeal({ foodName: 'Salmon bowl', portion: '1 bowl', servings: 1, caloriesPerServing: 500, proteinGPerServing: 40, isEstimate: true, source: 'idea' });
+    });
+    expect(screen.getByTestId('quests-count').props.children).toBe('3 of 3');
+    expect(screen.getByTestId('quests-line').props.children).toBe('All three done. What a day.');
+    expect(track).toHaveBeenCalledWith('quest_done', { quest: 'idea' });
+    expect(track).toHaveBeenCalledWith('quests_all_done');
+    expect(screen.getByTestId('quest-dot-2026-11-30')).toBeTruthy();
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
   });
 
   it('shows the day as rings by default, or as the liquid orb when picked', async () => {

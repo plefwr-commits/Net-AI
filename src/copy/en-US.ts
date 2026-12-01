@@ -11,6 +11,7 @@ import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
 import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { MealKind } from '@core/aiSchemas.ts';
+import type { Quest } from '@core/quests.ts';
 
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
@@ -191,6 +192,17 @@ export const copy = {
     mealsTitle: 'Meals',
     workoutsTitle: 'Workouts',
     close: 'Close',
+  },
+  quests: {
+    title: "Today's quests",
+    count: (done: number, total: number) => `${done} of ${total}`,
+    allDone: 'All three done. What a day.',
+    fresh: 'New quests every day.',
+    grams: (current: number, need: number) => `${current} of ${need}g`,
+    meals: (current: number, need: number) => `${Math.min(current, need)} of ${need}`,
+    done: 'Done',
+    row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
+    weekDot: 'All quests done',
   },
   levels: {
     names: ['Sprout', 'Spark', 'Steady', 'Fueled', 'Strong', 'Charged', 'Powerhouse', 'Unstoppable', 'Legend'] as const,
@@ -567,6 +579,38 @@ export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year:
 }
 
 /** "12:30pm", "1pm": wall-clock minutes after midnight. */
+/** A quest's line, with its numbers where it has them. */
+export function questTitle(q: Quest): string {
+  switch (q.key) {
+    case 'log_early':
+      return 'Log something before 11am';
+    case 'two_meals':
+      return 'Log 2 meals';
+    case 'three_meals':
+      return 'Log 3 meals';
+    case 'protein_target':
+      return `Reach ${q.need}g of protein`;
+    case 'protein_half_by_2':
+      return `Get ${q.need}g of protein by 2pm`;
+    case 'protein_30_meal':
+      return `Have a meal with ${q.need}g of protein`;
+    case 'swap':
+      return 'Make a swap';
+    case 'workout':
+      return 'Log a workout';
+    case 'idea':
+      return 'Log a meal idea';
+  }
+}
+
+/** A quest's progress, or nothing for a one-step quest. */
+export function questProgress(q: Quest): string | null {
+  if (q.done) return copy.quests.done;
+  if (q.key === 'protein_target' || q.key === 'protein_half_by_2' || q.key === 'protein_30_meal') return copy.quests.grams(q.current, q.need);
+  if (q.key === 'two_meals' || q.key === 'three_meals') return copy.quests.meals(q.current, q.need);
+  return null;
+}
+
 /** A level's name; past the last name, Legend 2, Legend 3, and so on. */
 export function levelName(level: number): string {
   const names = copy.levels.names;
