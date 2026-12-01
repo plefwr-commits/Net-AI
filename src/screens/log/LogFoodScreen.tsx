@@ -1,4 +1,4 @@
-// Log food: three ways in (photo, search, barcode), then one confirm step.
+// Log food: four ways in (photo, search, barcode, type it in), then one confirm step.
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
 // and saves in the background through the outbox. Opened with ?day= (from a
 // day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
@@ -32,11 +32,12 @@ import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
 import { PhotoPanel } from './PhotoPanel.tsx';
 import { SearchPanel } from './SearchPanel.tsx';
+import { EMPTY_DRAFT, TypePanel } from './TypePanel.tsx';
 import { UsualsRow } from './UsualsRow.tsx';
 
-export type LogMode = 'photo' | 'search' | 'barcode';
-const MODES: LogMode[] = ['photo', 'search', 'barcode'];
-const MODE_ICON: Record<(typeof MODES)[number], IconName> = { photo: 'camera', search: 'search', barcode: 'barcode-outline' };
+export type LogMode = 'photo' | 'search' | 'barcode' | 'type';
+const MODES: LogMode[] = ['photo', 'search', 'barcode', 'type'];
+const MODE_ICON: Record<(typeof MODES)[number], IconName> = { photo: 'camera', search: 'search', barcode: 'barcode-outline', type: 'create-outline' };
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -62,6 +63,7 @@ export function LogFoodScreen() {
   const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : earlierDay ? 'search' : 'photo');
   const [mealKind, setMealKind] = useState<MealKind>('lunch');
   const [item, setItem] = useState<ConfirmItem | null>(null);
+  const [typed, setTyped] = useState(EMPTY_DRAFT);
   const [choice, setChoice, resetChoice] = useConfirmChoice();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -161,6 +163,7 @@ export function LogFoodScreen() {
       {mode === 'photo' ? <PhotoPanel onPick={pick} isGuest={session.isGuest} /> : null}
       {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
+      {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
     </Screen>
   );
 }

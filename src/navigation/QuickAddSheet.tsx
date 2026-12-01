@@ -28,6 +28,7 @@ const CHOICES: Choice[] = [
   { key: 'photo', label: copy.quickAdd.photo, icon: 'camera', tint: color.accent, soft: color.accentSoft, href: '/log' },
   { key: 'search', label: copy.quickAdd.search, icon: 'search', tint: color.accent, soft: color.accentSoft, href: { pathname: '/log', params: { mode: 'search' } } },
   { key: 'barcode', label: copy.quickAdd.barcode, icon: 'barcode-outline', tint: color.accent, soft: color.accentSoft, href: { pathname: '/log', params: { mode: 'barcode' } } },
+  { key: 'type', label: copy.quickAdd.type, icon: 'create-outline', tint: color.accent, soft: color.accentSoft, href: { pathname: '/log', params: { mode: 'type' } } },
   { key: 'workout', label: copy.quickAdd.workout, icon: 'flame', tint: color.workout, soft: color.workoutSoft, href: '/workout' },
   { key: 'swap', label: copy.quickAdd.swap, icon: 'swap-horizontal', tint: color.swap, soft: color.swapSoft, href: '/swap' },
 ];

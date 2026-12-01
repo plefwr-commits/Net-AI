@@ -226,6 +226,54 @@ describe('Log food: your usuals', () => {
   });
 });
 
+describe('Log food: type it in (Stage 9)', () => {
+  it('logs the numbers as given, as a manual meal, after the same confirm step', async () => {
+    mockParams = { mode: 'type' };
+    await render(<LogFoodScreen />);
+    expect(screen.getByTestId('type-next').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    await fireEvent.changeText(screen.getByTestId('type-name'), 'Burrito bowl');
+    await fireEvent.changeText(screen.getByTestId('type-calories'), '820');
+    await fireEvent.changeText(screen.getByTestId('type-protein'), '45');
+    expect(screen.queryByTestId('type-note')).toBeNull();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('type-next'));
+
+    expect(screen.getByTestId('confirm-meal')).toBeTruthy();
+    expect(screen.queryByTestId('confirm-estimate')).toBeNull(); // the user's own numbers
+    expect(text()).toContain('Burrito bowl');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([
+      expect.objectContaining({ foodName: 'Burrito bowl', portion: '1 serving', servings: 1, caloriesPerServing: 820, proteinGPerServing: 45, isEstimate: false, source: 'manual' }),
+    ]);
+    expect(lastLogStore.get()).not.toBeNull();
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('keeps what was typed when going back from the confirm step, and names a nameless one', async () => {
+    mockParams = { mode: 'type' };
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('type-protein'), '30');
+    await fireEvent.press(screen.getByTestId('type-next'));
+    expect(text()).toContain('Quick add');
+    await fireEvent.press(screen.getByText('Back'));
+    expect(screen.getByTestId('type-protein').props.value).toBe('30');
+  });
+
+  it('says so, kindly, for too much in one entry or protein the calories cannot hold', async () => {
+    mockParams = { mode: 'type' };
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('type-calories'), '6000');
+    expect(screen.getByTestId('type-note').props.children).toBe('Up to 5,000 cal in one entry. Split it into two?');
+    expect(screen.getByTestId('type-next').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    await fireEvent.changeText(screen.getByTestId('type-calories'), '100');
+    await fireEvent.changeText(screen.getByTestId('type-protein'), '40');
+    expect(screen.getByTestId('type-note').props.children).toBe('That is more protein than those calories can hold. Worth a second look.');
+    expect(screen.getByTestId('type-next').props.accessibilityState).toEqual(expect.objectContaining({ disabled: false }));
+    expect(text()).not.toMatch(/\b(left|remaining|budgets?|goals?)\b/i);
+  });
+});
+
 describe('Log food: a forgotten meal on an earlier day (Stage 8)', () => {
   beforeEach(() => {
     // 12pm in Chicago, Monday 2026-11-30. Only the clock is faked.

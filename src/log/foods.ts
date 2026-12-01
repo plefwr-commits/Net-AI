@@ -1,5 +1,5 @@
-// What the confirm step shows for any way in: photo guess, search result or
-// barcode product. Each has one or more portions to pick from.
+// What the confirm step shows for any way in: photo guess, search result,
+// barcode product or numbers typed in. Each has one or more portions to pick from.
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
 import type { BarcodeFood } from '@core/openFoodFacts.ts';
@@ -13,7 +13,7 @@ export interface PortionOption {
 
 export interface ConfirmItem {
   name: string;
-  source: Extract<MealSource, 'photo' | 'search' | 'barcode'>;
+  source: Extract<MealSource, 'photo' | 'search' | 'barcode' | 'manual'>;
   /** Claude's numbers are estimates; the confirm step says so. */
   isEstimate: boolean;
   portions: PortionOption[];
@@ -51,5 +51,15 @@ export function fromBarcode(food: BarcodeFood): ConfirmItem {
     source: 'barcode',
     isEstimate: false,
     portions: [{ label: food.portion, caloriesPerServing: food.caloriesPerServing, proteinGPerServing: food.proteinGPerServing }],
+  };
+}
+
+/** Numbers typed in (Stage 9): the user's own, so not an estimate. */
+export function fromTyped(input: { name: string; calories: number; proteinG: number }, fallbackName: string): ConfirmItem {
+  return {
+    name: input.name.trim() || fallbackName,
+    source: 'manual',
+    isEstimate: false,
+    portions: [{ label: '1 serving', caloriesPerServing: input.calories, proteinGPerServing: input.proteinG }],
   };
 }
