@@ -1,0 +1,120 @@
+// A spinning wheel of choices (Stage 10): flick it, it snaps to a row under the
+// glowing band, with a haptic tick on each row. Screen readers get it as an
+// adjustable control.
+
+import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
+
+import { playHaptic } from '@/lib/haptics.ts';
+import { color, duration, opacity, radius, size } from '@/theme/tokens.ts';
+
+import { AppText } from './AppText.tsx';
+
+export interface WheelItem {
+  value: string;
+  label: string;
+}
+
+export interface WheelPickerProps {
+  testID: string;
+  items: readonly WheelItem[];
+  /** The row under the band. */
+  value: string;
+  onChange: (value: string) => void;
+  /** Dimmed until something is picked. */
+  picked: boolean;
+  accessibilityLabel: string;
+}
+
+const PAD = ((size.wheelVisible - 1) / 2) * size.wheelItem;
+
+export function WheelPicker({ testID, items, value, onChange, picked, accessibilityLabel }: WheelPickerProps) {
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [laidOut, setLaidOut] = useState(false);
+  const reported = useRef<string | null>(null);
+  const ignoreUntil = useRef(0);
+  const index = Math.max(0, items.findIndex((i) => i.value === value));
+
+  useEffect(() => {
+    if (!laidOut || items[index]?.value === reported.current) return;
+    ignoreUntil.current = Date.now() + duration.rulerSettle;
+    reported.current = items[index]?.value ?? null;
+    scroll.current?.scrollTo({ y: index * size.wheelItem, animated: reported.current !== null && picked });
+  }, [index, items, laidOut, picked]);
+
+  function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+    if (Date.now() < ignoreUntil.current) return;
+    const i = Math.min(items.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / size.wheelItem)));
+    const next = items[i].value;
+    if (next === reported.current && picked) return;
+    reported.current = next;
+    playHaptic('tick');
+    onChange(next);
+  }
+
+  function step(by: number) {
+    const i = Math.min(items.length - 1, Math.max(0, index + by));
+    playHaptic('tick');
+    onChange(items[i].value);
+  }
+
+  return (
+    <View
+      style={styles.wrap}
+      testID={testID}
+      accessible
+      accessibilityRole="adjustable"
+      accessibilityLabel={accessibilityLabel}
+      accessibilityValue={{ text: picked ? (items[index]?.label ?? '') : '' }}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+      onAccessibilityAction={(e) => step(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      onLayout={() => setLaidOut(true)}
+    >
+      <View pointerEvents="none" style={styles.band} />
+      <ScrollView
+        ref={scroll}
+        testID={`${testID}-wheel`}
+        showsVerticalScrollIndicator={false}
+        snapToInterval={size.wheelItem}
+        decelerationRate="fast"
+        scrollEventThrottle={16}
+        onScroll={onScroll}
+        nestedScrollEnabled
+        contentContainerStyle={styles.content}
+      >
+        {items.map((item, i) => {
+          const away = Math.abs(i - index);
+          return (
+            <View key={item.value} style={styles.row}>
+              <AppText
+                variant={away === 0 ? 'title' : 'body'}
+                weight={away === 0 ? 'extrabold' : 'medium'}
+                tone={away === 0 && picked ? 'default' : 'muted'}
+                style={{ opacity: away === 0 ? opacity.full : away === 1 ? opacity.muted : opacity.hairline }}
+              >
+                {item.label}
+              </AppText>
+            </View>
+          );
+        })}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { flex: 1, height: size.wheelItem * size.wheelVisible, overflow: 'hidden' },
+  content: { paddingVertical: PAD },
+  row: { height: size.wheelItem, alignItems: 'center', justifyContent: 'center' },
+  band: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: PAD,
+    height: size.wheelItem,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.accent,
+    backgroundColor: color.accentSoft,
+  },
+});

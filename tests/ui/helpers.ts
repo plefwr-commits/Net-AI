@@ -1,9 +1,10 @@
 // Helpers for screen tests.
 
+import { fireEvent, screen } from '@testing-library/react-native';
 import { AccessibilityInfo, StyleSheet } from 'react-native';
 
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color } from '@/theme/tokens.ts';
+import { color, size } from '@/theme/tokens.ts';
 
 /** Sets the phone's Reduce Motion setting, the way boot reads it. */
 export async function setReduceMotion(on: boolean): Promise<void> {
@@ -57,4 +58,21 @@ export function allText(tree: unknown): string[] {
 export function isDisabled(node: { props: Record<string, unknown> }): boolean {
   const state = node.props.accessibilityState as { disabled?: boolean } | undefined;
   return state?.disabled === true;
+}
+
+/** Drags a ruler (RulerPicker) so `value` sits under the needle. */
+export async function dragRuler(testID: string, value: number, min: number): Promise<void> {
+  await fireEvent.scroll(screen.getByTestId(`${testID}-ruler`), { nativeEvent: { contentOffset: { x: (value - min) * size.rulerTick, y: 0 } } });
+}
+
+/** Spins a wheel (WheelPicker) to the row at `index`. */
+export async function spinWheel(testID: string, index: number): Promise<void> {
+  await fireEvent.scroll(screen.getByTestId(`${testID}-wheel`), { nativeEvent: { contentOffset: { x: 0, y: index * size.wheelItem } } });
+}
+
+/** Spins the birthday wheels to a date (years run from 100 years ago to this year). */
+export async function spinBirthday(year: number, month: number, day: number, thisYear: number): Promise<void> {
+  await spinWheel('birth-year', year - (thisYear - 100));
+  await spinWheel('birth-month', month - 1);
+  await spinWheel('birth-day', day - 1);
 }

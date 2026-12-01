@@ -8,10 +8,10 @@ import { AboutYouStep } from '@/screens/setup/AboutYouStep.tsx';
 import { resetDraft, setupDraftStore } from '@/screens/setup/draftStore.ts';
 import { GoalStep } from '@/screens/setup/GoalStep.tsx';
 import { RevealStep } from '@/screens/setup/RevealStep.tsx';
-import { emptyDraft } from '@/screens/setup/setupFlow.ts';
+import { emptyDraft, INPUT_LIMITS } from '@/screens/setup/setupFlow.ts';
 import { track } from '@/analytics/index.ts';
 
-import { allText, countPrimaryButtons, isDisabled, setReduceMotion } from './helpers.ts';
+import { allText, countPrimaryButtons, dragRuler, isDisabled, setReduceMotion, spinBirthday, spinWheel } from './helpers.ts';
 
 jest.mock('@/auth/session.ts', () => {
   const actual = jest.requireActual('@/auth/session.ts');
@@ -59,18 +59,71 @@ describe('Setup step 1', () => {
   });
 });
 
-async function fillAboutYou(year: string, month = '06', day = '15') {
-  await fireEvent.press(screen.getByTestId('sex-female'));
-  await fireEvent.changeText(screen.getByTestId('birth-month'), month);
-  await fireEvent.changeText(screen.getByTestId('birth-day'), day);
-  await fireEvent.changeText(screen.getByTestId('birth-year'), year);
-  await fireEvent.changeText(screen.getByTestId('weight'), '154');
-  await fireEvent.changeText(screen.getByTestId('height-ft'), '5');
-  await fireEvent.changeText(screen.getByTestId('height-in'), '5');
+const next = () => fireEvent.press(screen.getByTestId('about-next'));
+
+/** Answers each card in turn: who, birthday, height (5'5"), weight (154 lb). Ends on the last card. */
+async function fillAboutYou(year: string, month = '06', day = '15', sex = 'sex-female') {
+  await fireEvent.press(screen.getByTestId(sex));
+  await next();
+  await spinBirthday(Number(year), Number(month), Number(day), 2026);
+  await next();
+  await dragRuler('height-in', 65, INPUT_LIMITS.imperial.heightIn.min);
+  await next();
+  await dragRuler('weight', 154, INPUT_LIMITS.imperial.weight.min);
+  if (screen.queryByTestId('about-next')) await next();
 }
 
 describe('Setup step 2', () => {
   beforeEach(() => setupDraftStore.set({ ...emptyDraft, goal: 'lose' }));
+
+  it('asks one question per card, picked on wheels and rulers, never typed', async () => {
+    await render(<AboutYouStep />);
+    expect(screen.getByTestId('about-card-you')).toBeTruthy();
+    expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
+    await fireEvent.press(screen.getByTestId('sex-female'));
+    await next();
+    expect(screen.getByTestId('step-orb-done-0')).toBeTruthy();
+    expect(screen.getByTestId('step-cheer').props.children).toBe('Nice.');
+
+    // Birthday: nothing is picked until a wheel moves, then the age shows.
+    expect(screen.getByTestId('about-card-birth')).toBeTruthy();
+    expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
+    expect(screen.getByTestId('age-line').props.children).toBe('Spin the wheels.');
+    await spinBirthday(1996, 6, 15, 2026);
+    expect(screen.getByTestId('age-line').props.children).toBe('30 years strong.');
+    expect(setupDraftStore.get()).toMatchObject({ birthYear: '1996', birthMonth: '6', birthDay: '15' });
+    await next();
+
+    // Height: one ruler in feet and inches, nudged with + and -.
+    expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
+    await dragRuler('height-in', 67, INPUT_LIMITS.imperial.heightIn.min);
+    expect(screen.getByTestId('height-in-value').props.children).toBe(`5'7"`);
+    await fireEvent.press(screen.getByTestId('height-in-plus'));
+    expect(setupDraftStore.get()).toMatchObject({ heightFt: '5', heightIn: '8' });
+    await next();
+
+    // Weight, in kg after switching units.
+    await fireEvent.press(screen.getByTestId('units-metric'));
+    await dragRuler('weight', 70, INPUT_LIMITS.metric.weight.min);
+    expect(screen.getByTestId('weight-value').props.children).toBe('70');
+    expect(setupDraftStore.get()).toMatchObject({ unit: 'metric', weight: '70' });
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+    await next();
+    expect(screen.getByTestId('about-card-activity')).toBeTruthy();
+    expect(screen.getByTestId('about-continue')).toBeTruthy();
+  });
+
+  it('days never run past the end of the month', async () => {
+    await render(<AboutYouStep />);
+    await fireEvent.press(screen.getByTestId('sex-male'));
+    await next();
+    await spinBirthday(1990, 1, 31, 2026);
+    await fireEvent.press(screen.getByTestId('about-next')); // still valid: Jan 31
+    await fireEvent.press(screen.getByText('Back'));
+    await spinWheel('birth-month', 1); // February
+    expect(setupDraftStore.get()).toMatchObject({ birthMonth: '2', birthDay: '28' });
+  });
 
   it('blocks under 18 before any user record is created', async () => {
     await render(<AboutYouStep />);
@@ -93,15 +146,24 @@ describe('Setup step 2', () => {
     expect(router.replace).toHaveBeenCalledWith('/setup/reveal');
   });
 
-  it('asks Lose users who are pregnant or breastfeeding to pick Maintain or Gain', async () => {
+  it('asks Lose users who are pregnant or breastfeeding to pick Maintain or Gain, and skips daily life', async () => {
     await render(<AboutYouStep />);
-    await fillAboutYou('1996');
+    await fireEvent.press(screen.getByTestId('sex-female'));
     await fireEvent.press(screen.getByTestId('pregnant'));
     expect(screen.getByText('Your needs change right now. Check them with your doctor.')).toBeTruthy();
-    expect(isDisabled(screen.getByTestId('about-continue'))).toBe(true);
+    expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
     await fireEvent.press(screen.getByTestId('pick-gain'));
     expect(setupDraftStore.get().goal).toBe('gain');
-    expect(isDisabled(screen.getByTestId('about-continue'))).toBe(false);
+    expect(isDisabled(screen.getByTestId('about-next'))).toBe(false);
+    await next();
+    await spinBirthday(1996, 6, 15, 2026);
+    await next();
+    await dragRuler('height-in', 65, INPUT_LIMITS.imperial.heightIn.min);
+    await next();
+    await dragRuler('weight', 154, INPUT_LIMITS.imperial.weight.min);
+    // Weight is the last card: no daily-life question.
+    expect(screen.getByTestId('about-continue')).toBeTruthy();
+    expect(screen.queryByTestId('activity')).toBeNull();
   });
 
   it('hides the pregnancy question for Male', async () => {
@@ -120,14 +182,6 @@ describe('Setup step 2', () => {
     await fireEvent.press(screen.getByTestId('about-continue'));
     expect(saveProfile).toHaveBeenCalledWith('guest-1', expect.objectContaining({ activityLevel: 'active' }));
     expect(track).toHaveBeenCalledWith('activity_level_set', { level: 'active' });
-  });
-
-  it('hides the activity level while pregnant or breastfeeding', async () => {
-    await render(<AboutYouStep />);
-    await fillAboutYou('1996');
-    expect(screen.getByTestId('activity')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('pregnant'));
-    expect(screen.queryByTestId('activity')).toBeNull();
   });
 });
 

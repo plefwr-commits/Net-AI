@@ -304,6 +304,17 @@ export const size = {
   shareMedal: 96,
   dayOrb: 112,
   sheetSlide: 520,
+  /** About you (Stage 10): a ruler's step, its height and tick lengths, a wheel row, and the step orbs. */
+  rulerTick: 12,
+  rulerHeight: 76,
+  rulerMajor: 40,
+  rulerMid: 26,
+  rulerMinor: 14,
+  rulerNeedle: 4,
+  wheelItem: 44,
+  wheelVisible: 5,
+  stepOrb: 26,
+  stepIcon: 72,
 } as const;
 
 /** Milliseconds. */
@@ -351,6 +362,9 @@ export const duration = {
   shine: 1500,
   pressIn: 90,
   pop: 420,
+  /** About you: a question card sliding in, and how long a ruler ignores its own programmatic scroll. */
+  stepIn: 300,
+  rulerSettle: 400,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */
@@ -364,6 +378,10 @@ export const haptic = {
   paceTick: 'selection',
   /** Picking a workout activity. */
   select: 'selection',
+  /** Each notch of a ruler or wheel (About you). */
+  tick: 'selection',
+  /** A question answered (About you). */
+  stepDone: 'impactMedium',
 } as const;
 
 /**

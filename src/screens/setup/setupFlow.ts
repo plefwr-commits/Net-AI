@@ -122,6 +122,35 @@ export function needsGoalChange(draft: SetupDraft): boolean {
     && draft.pregnantOrBreastfeeding && !isGoalAvailable(draft.goal, true);
 }
 
+/** Daily life is asked unless pregnant or breastfeeding (their number keeps the Stage 1 factor). */
+export function activityApplies(draft: SetupDraft): boolean {
+  return !(draft.pregnantOrBreastfeeding && draft.sex !== null && pregnancyQuestionApplies(draft.sex));
+}
+
+/** Setup's About you, one question per card (Stage 10). */
+export type AboutCard = 'you' | 'birth' | 'height' | 'weight' | 'activity';
+
+export function aboutCards(draft: SetupDraft): AboutCard[] {
+  return activityApplies(draft) ? ['you', 'birth', 'height', 'weight', 'activity'] : ['you', 'birth', 'height', 'weight'];
+}
+
+/** A card's question is answered well enough to move on (the age itself is checked on Continue). */
+export function cardAnswered(card: AboutCard, draft: SetupDraft, today: LocalDate): boolean {
+  const issues = parseDraft(draft, today).issues;
+  switch (card) {
+    case 'you':
+      return draft.sex !== null && !needsGoalChange(draft);
+    case 'birth':
+      return !issues.includes('birth');
+    case 'height':
+      return !issues.includes('height');
+    case 'weight':
+      return !issues.includes('weight');
+    case 'activity':
+      return true;
+  }
+}
+
 /** Every field is filled in and in range (the age is checked on Continue). */
 export function canContinue(draft: SetupDraft, today: LocalDate): boolean {
   return draft.goal !== null && parseDraft(draft, today).issues.length === 0 && !needsGoalChange(draft);

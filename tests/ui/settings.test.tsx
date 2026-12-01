@@ -18,7 +18,8 @@ import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
 import { profile } from './fixtures.ts';
-import { allText, countPrimaryButtons, isDisabled } from './helpers.ts';
+import { allText, countPrimaryButtons, dragRuler, isDisabled, spinWheel } from './helpers.ts';
+import { INPUT_LIMITS } from '@/screens/setup/setupFlow.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
   const client = {
@@ -259,7 +260,8 @@ describe('Delete account', () => {
 describe('Plan', () => {
   it('starts filled in, with Save off until something changes', async () => {
     await render(<PlanScreen />);
-    expect(screen.getByTestId('weight').props.value).toBe('154');
+    expect(screen.getByTestId('weight-value').props.children).toBe('154');
+    expect(screen.getByTestId('height-in-value').props.children).toBe(`5'5"`);
     expect(isDisabled(screen.getByTestId('save-plan'))).toBe(true);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(text()).not.toMatch(BANNED);
@@ -267,7 +269,7 @@ describe('Plan', () => {
 
   it('saves a new weight and shows the new numbers', async () => {
     await render(<PlanScreen />);
-    await fireEvent.changeText(screen.getByTestId('weight'), '180');
+    await dragRuler('weight', 180, INPUT_LIMITS.imperial.weight.min);
     await fireEvent.press(screen.getByTestId('save-plan'));
     await flush();
     expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ weightKg: 81.6 }));
@@ -282,7 +284,7 @@ describe('Plan', () => {
 
   it('will not save a birth date under 18', async () => {
     await render(<PlanScreen />);
-    await fireEvent.changeText(screen.getByTestId('birth-year'), '2010');
+    await spinWheel('birth-year', 2010 - (2026 - 100));
     await fireEvent.press(screen.getByTestId('save-plan'));
     await flush();
     expect(save).not.toHaveBeenCalled();
@@ -384,7 +386,7 @@ describe('Pace Dial', () => {
   it('switches to Maintain with one calm line when a new weight reaches the target', async () => {
     await cacheProfile({ ...profile, targetWeightKg: 63.5, pace: 'fast' });
     await render(<PlanScreen />);
-    await fireEvent.changeText(screen.getByTestId('weight'), '139');
+    await dragRuler('weight', 139, INPUT_LIMITS.imperial.weight.min);
     await fireEvent.press(screen.getByTestId('save-plan'));
     await flush();
     expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ goal: 'maintain', targetWeightKg: null }));
