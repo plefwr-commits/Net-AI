@@ -5,10 +5,14 @@
 
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
+import { type Avoid, type Diet, type Focus, suitsDiet } from './personal.ts';
 import type { LocalDate } from './types.ts';
 
 export interface Recipe {
   key: string;
+  /** The strictest diet it suits (Stage 11), and the common allergens in it. */
+  diet: Diet;
+  contains: readonly Avoid[];
   meal: MealKind;
   name: string;
   /** One line that sells it. */
@@ -24,6 +28,8 @@ export const RECIPES: readonly Recipe[] = [
   // ---- Breakfast
   {
     key: 'yogurt-power-bowl',
+    diet: 'vegetarian',
+    contains: ['dairy', 'gluten'],
     meal: 'breakfast',
     name: 'Greek yogurt power bowl',
     hook: 'Creamy, crunchy, done before the kettle boils.',
@@ -35,6 +41,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'spinach-feta-scramble',
+    diet: 'vegetarian',
+    contains: ['eggs', 'dairy', 'gluten'],
     meal: 'breakfast',
     name: 'Spinach and feta scramble',
     hook: 'Fluffy eggs, salty feta, a slice of toast on the side.',
@@ -51,6 +59,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'protein-overnight-oats',
+    diet: 'vegetarian',
+    contains: ['dairy', 'gluten'],
     meal: 'breakfast',
     name: 'Protein overnight oats',
     hook: 'Make it tonight, grab it tomorrow.',
@@ -62,6 +72,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'cottage-cheese-pancakes',
+    diet: 'vegetarian',
+    contains: ['dairy', 'eggs', 'gluten'],
     meal: 'breakfast',
     name: 'Cottage cheese pancakes',
     hook: 'Golden, tender, and secretly packed with protein.',
@@ -78,6 +90,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'breakfast-burrito',
+    diet: 'any',
+    contains: ['eggs', 'dairy', 'gluten'],
     meal: 'breakfast',
     name: 'Turkey sausage breakfast burrito',
     hook: 'Handheld, hearty, and ready in 15.',
@@ -89,6 +103,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'smoked-salmon-bagel',
+    diet: 'pescatarian',
+    contains: ['fish', 'dairy', 'gluten'],
     meal: 'breakfast',
     name: 'Smoked salmon bagel thin',
     hook: 'Deli-style, no line.',
@@ -101,6 +117,8 @@ export const RECIPES: readonly Recipe[] = [
   // ---- Lunch
   {
     key: 'chicken-burrito-bowl',
+    diet: 'any',
+    contains: ['dairy'],
     meal: 'lunch',
     name: 'Chicken burrito bowl',
     hook: 'Everything you love about a burrito, in a bowl.',
@@ -117,6 +135,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'tuna-white-bean-salad',
+    diet: 'pescatarian',
+    contains: ['fish'],
     meal: 'lunch',
     name: 'Tuna and white bean salad',
     hook: 'No cooking. Big protein. Bright and lemony.',
@@ -128,6 +148,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'turkey-hummus-wrap',
+    diet: 'any',
+    contains: ['gluten'],
     meal: 'lunch',
     name: 'Turkey hummus wrap',
     hook: 'Five minutes, zero dishes.',
@@ -139,6 +161,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'shrimp-quinoa-bowl',
+    diet: 'pescatarian',
+    contains: ['shellfish', 'soy', 'gluten'],
     meal: 'lunch',
     name: 'Ginger shrimp quinoa bowl',
     hook: 'Zingy, fresh, and full of good stuff.',
@@ -150,6 +174,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'greek-chicken-pita',
+    diet: 'any',
+    contains: ['dairy', 'gluten'],
     meal: 'lunch',
     name: 'Greek chicken pita',
     hook: 'Tzatziki, crunch, and a whole lot of chicken.',
@@ -161,6 +187,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'lentil-egg-salad',
+    diet: 'vegetarian',
+    contains: ['eggs', 'dairy'],
     meal: 'lunch',
     name: 'Lentil and egg power salad',
     hook: 'Plant protein plus eggs: a salad that keeps you going.',
@@ -173,6 +201,8 @@ export const RECIPES: readonly Recipe[] = [
   // ---- Dinner
   {
     key: 'sheet-pan-salmon',
+    diet: 'pescatarian',
+    contains: ['fish'],
     meal: 'dinner',
     name: 'Sheet-pan salmon and broccoli',
     hook: 'One pan, crispy edges, 25 minutes.',
@@ -189,6 +219,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'turkey-chili',
+    diet: 'any',
+    contains: [],
     meal: 'dinner',
     name: 'Quick turkey chili',
     hook: 'Cozy, spiced, and better the next day.',
@@ -205,6 +237,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'chicken-stir-fry',
+    diet: 'any',
+    contains: ['soy', 'gluten'],
     meal: 'dinner',
     name: 'Chicken veggie stir-fry',
     hook: 'Faster than takeout, and you pick the veggies.',
@@ -221,6 +255,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'beef-tacos',
+    diet: 'any',
+    contains: ['dairy'],
     meal: 'dinner',
     name: 'Lean beef tacos',
     hook: 'Taco night, protein-style.',
@@ -232,6 +268,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'garlic-shrimp-pasta',
+    diet: 'pescatarian',
+    contains: ['shellfish', 'gluten', 'dairy'],
     meal: 'dinner',
     name: 'Lemon garlic shrimp pasta',
     hook: 'Restaurant vibes in 20 minutes.',
@@ -248,6 +286,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'peanut-tofu-noodles',
+    diet: 'vegan',
+    contains: ['soy', 'nuts', 'gluten'],
     meal: 'dinner',
     name: 'Peanut tofu noodles',
     hook: 'Saucy, nutty, plant-powered.',
@@ -265,6 +305,8 @@ export const RECIPES: readonly Recipe[] = [
   // ---- Snacks
   {
     key: 'cottage-cheese-pineapple',
+    diet: 'vegetarian',
+    contains: ['dairy'],
     meal: 'snack',
     name: 'Cottage cheese and pineapple',
     hook: 'Sweet, cool, and 2 minutes flat.',
@@ -276,6 +318,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'banana-protein-shake',
+    diet: 'vegetarian',
+    contains: ['dairy'],
     meal: 'snack',
     name: 'Banana protein shake',
     hook: 'Blend, sip, go.',
@@ -287,6 +331,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'sea-salt-edamame',
+    diet: 'vegan',
+    contains: ['soy'],
     meal: 'snack',
     name: 'Sea salt edamame',
     hook: 'Poppable plant protein.',
@@ -298,6 +344,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'turkey-roll-ups',
+    diet: 'any',
+    contains: ['dairy'],
     meal: 'snack',
     name: 'Turkey cheese roll-ups',
     hook: 'Snack-board energy, zero effort.',
@@ -309,6 +357,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'yogurt-ranch-dip',
+    diet: 'vegetarian',
+    contains: ['dairy'],
     meal: 'snack',
     name: 'Greek yogurt ranch dip',
     hook: 'Crunchy veggies, creamy dip.',
@@ -320,6 +370,8 @@ export const RECIPES: readonly Recipe[] = [
   },
   {
     key: 'tuna-cucumber-bites',
+    diet: 'pescatarian',
+    contains: ['fish', 'eggs'],
     meal: 'snack',
     name: 'Tuna cucumber bites',
     hook: 'Fresh, crunchy, two-bite snacks.',
@@ -329,14 +381,127 @@ export const RECIPES: readonly Recipe[] = [
     ingredients: ['1 small can (3 oz) tuna, drained', '1 tbsp light mayo', '1 cucumber, sliced into rounds', 'Black pepper'],
     steps: ['Mix the tuna with the mayo and pepper.', 'Spoon onto the cucumber rounds.'],
   },
+  // ---- Stage 11: plant-based picks, so every meal has vegan options
+  {
+    key: 'tofu-scramble',
+    diet: 'vegan',
+    contains: ['soy', 'gluten'],
+    meal: 'breakfast',
+    name: 'Turmeric tofu scramble',
+    hook: 'Golden, savory, egg-free and protein-packed.',
+    minutes: 10,
+    calories: 360,
+    proteinG: 30,
+    ingredients: ['7 oz firm tofu', '1 handful spinach', '2 tbsp nutritional yeast', '1/4 tsp turmeric', '1 tsp olive oil', '1 slice whole-grain toast'],
+    steps: ['Crumble the tofu into a hot, oiled pan.', 'Stir in the turmeric, nutritional yeast and a pinch of salt.', 'Wilt in the spinach and serve with the toast.'],
+  },
+  {
+    key: 'chia-protein-pudding',
+    diet: 'vegan',
+    contains: ['soy'],
+    meal: 'breakfast',
+    name: 'Chia protein pudding',
+    hook: 'Spoonable, creamy, made the night before.',
+    minutes: 5,
+    calories: 420,
+    proteinG: 36,
+    ingredients: ['3 tbsp chia seeds', '1 cup soy milk', '1 scoop (30 g) pea protein', '1/2 cup berries'],
+    steps: ['Whisk the chia, soy milk and protein in a jar.', 'Chill overnight (or at least 2 hours).', 'Top with the berries.'],
+  },
+  {
+    key: 'black-bean-quinoa-bowl',
+    diet: 'vegan',
+    contains: ['soy'],
+    meal: 'lunch',
+    name: 'Black bean quinoa power bowl',
+    hook: 'Plant protein, bright salsa, creamy avocado.',
+    minutes: 15,
+    calories: 500,
+    proteinG: 27,
+    ingredients: ['3/4 cup cooked quinoa', '3/4 cup black beans', '1/2 cup shelled edamame', '1/4 avocado', '3 tbsp salsa', '1/2 lime'],
+    steps: ['Warm the quinoa, beans and edamame.', 'Pile into a bowl.', 'Top with the avocado and salsa, and squeeze over the lime.'],
+  },
+  {
+    key: 'chickpea-salad-sandwich',
+    diet: 'vegan',
+    contains: ['gluten'],
+    meal: 'lunch',
+    name: 'Smashed chickpea sandwich',
+    hook: 'Like a deli salad sandwich, all plants.',
+    minutes: 10,
+    calories: 520,
+    proteinG: 23,
+    ingredients: ['1 cup chickpeas', '1 tbsp vegan mayo', '1 tsp mustard', '1 stalk celery, diced', '2 slices whole-grain bread'],
+    steps: ['Smash the chickpeas with a fork.', 'Mix in the mayo, mustard, celery, salt and pepper.', 'Pile onto the bread.'],
+  },
+  {
+    key: 'lentil-bolognese',
+    diet: 'vegan',
+    contains: ['gluten'],
+    meal: 'dinner',
+    name: 'Lentil bolognese',
+    hook: 'Rich, hearty, weeknight-easy.',
+    minutes: 25,
+    calories: 505,
+    proteinG: 32,
+    ingredients: ['2 oz whole-wheat pasta', '3/4 cup cooked lentils', '1 cup marinara sauce', '2 tbsp nutritional yeast', '1 clove garlic'],
+    steps: ['Boil the pasta.', 'Simmer the lentils, garlic and marinara for 10 minutes.', 'Toss with the pasta and top with the nutritional yeast.'],
+  },
+  {
+    key: 'berry-pea-smoothie',
+    diet: 'vegan',
+    contains: [],
+    meal: 'snack',
+    name: 'Berry pea-protein smoothie',
+    hook: 'Thick, fruity, plant-powered.',
+    minutes: 3,
+    calories: 280,
+    proteinG: 26,
+    ingredients: ['1 scoop (30 g) pea protein', '1 cup water', '1 cup frozen berries', '1/2 banana'],
+    steps: ['Add everything to the blender.', 'Blend until thick and smooth.'],
+  },
 ];
 
-export function recipesFor(meal: MealKind): Recipe[] {
-  return RECIPES.filter((r) => r.meal === meal);
+export interface RecipePrefs {
+  diet: Diet;
+  avoid: readonly Avoid[];
+  focus: Focus | null;
 }
 
-/** Today's first pick for a meal: a different one each day, the same all day. */
-export function startIndex(meal: MealKind, today: LocalDate): number {
-  const count = recipesFor(meal).length;
-  return ((dayNumber(today) % count) + count) % count;
+const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
+
+/** What a focus puts first: the most protein for strength, quickest for energy, the most fuel for performance. */
+const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
+  strength: (a, b) => b.proteinG - a.proteinG,
+  energy: (a, b) => a.minutes - b.minutes,
+  performance: (a, b) => b.calories - a.calories,
+  health: () => 0,
+  confidence: () => 0,
+};
+
+/** The recipes for a meal that suit the eating style, in the focus's order. */
+export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
+  const fit = RECIPES.filter((r) => r.meal === meal && suitsDiet(r.diet, prefs.diet) && !r.contains.some((c) => prefs.avoid.includes(c)));
+  return prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
+}
+
+/**
+ * Today's first pick: a different one each day, the same all day. With a focus,
+ * it rotates among the top three for that focus, so the first pick fits it.
+ */
+export function startIndex(meal: MealKind, today: LocalDate, prefs: RecipePrefs = NO_PREFS): number {
+  const count = recipesFor(meal, prefs).length;
+  if (count === 0) return 0;
+  const pool = prefs.focus && prefs.focus !== 'health' && prefs.focus !== 'confidence' ? Math.min(3, count) : count;
+  return ((dayNumber(today) % pool) + pool) % pool;
+}
+
+/** Why this one was picked for them, when there's a reason worth saying. */
+export type PickReason = { kind: 'protein'; grams: number } | { kind: 'quick'; minutes: number } | { kind: 'fuel'; calories: number } | null;
+
+export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
+  if (prefs.focus === 'strength') return { kind: 'protein', grams: recipe.proteinG };
+  if (prefs.focus === 'energy') return { kind: 'quick', minutes: recipe.minutes };
+  if (prefs.focus === 'performance') return { kind: 'fuel', calories: recipe.calories };
+  return null;
 }

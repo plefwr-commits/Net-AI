@@ -61,8 +61,9 @@ describe('Setup step 1', () => {
 
 const next = () => fireEvent.press(screen.getByTestId('about-next'));
 
-/** Answers each card in turn: who, birthday, height (5'5"), weight (154 lb). Ends on the last card. */
+/** Answers each card in turn: name (skipped), who, birthday, height (5'5"), weight (154 lb). Ends on the card after weight. */
 async function fillAboutYou(year: string, month = '06', day = '15', sex = 'sex-female') {
+  await next(); // name: Skip for now
   await fireEvent.press(screen.getByTestId(sex));
   await next();
   await spinBirthday(Number(year), Number(month), Number(day), 2026);
@@ -70,7 +71,12 @@ async function fillAboutYou(year: string, month = '06', day = '15', sex = 'sex-f
   await dragRuler('height-in', 65, INPUT_LIMITS.imperial.heightIn.min);
   await next();
   await dragRuler('weight', 154, INPUT_LIMITS.imperial.weight.min);
-  if (screen.queryByTestId('about-next')) await next();
+  await next();
+}
+
+/** Skips the rest (focus and eating are optional) to the card with Continue. */
+async function toEnd() {
+  while (screen.queryByTestId('about-next')) await next();
 }
 
 describe('Setup step 2', () => {
@@ -78,12 +84,20 @@ describe('Setup step 2', () => {
 
   it('asks one question per card, picked on wheels and rulers, never typed', async () => {
     await render(<AboutYouStep />);
+    // Stage 11: first a name, optional, with "Skip for now" until one is typed.
+    expect(screen.getByTestId('about-card-name')).toBeTruthy();
+    expect(screen.getByTestId('about-next').props.accessibilityLabel ?? '').not.toContain('Next');
+    expect(allText(screen.toJSON())).toContain('Skip for now');
+    await fireEvent.changeText(screen.getByTestId('name-input'), '  Sam ');
+    expect(allText(screen.toJSON())).toContain('Next');
+    await next();
+    expect(screen.getByTestId('step-cheer').props.children).toBe('Nice to meet you, Sam!');
     expect(screen.getByTestId('about-card-you')).toBeTruthy();
     expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
     await fireEvent.press(screen.getByTestId('sex-female'));
     await next();
-    expect(screen.getByTestId('step-orb-done-0')).toBeTruthy();
-    expect(screen.getByTestId('step-cheer').props.children).toBe('Nice.');
+    expect(screen.getByTestId('step-orb-done-1')).toBeTruthy();
+    expect(screen.getByTestId('step-cheer').props.children).toBe('Got it.');
 
     // Birthday: nothing is picked until a wheel moves, then the age shows.
     expect(screen.getByTestId('about-card-birth')).toBeTruthy();
@@ -111,11 +125,25 @@ describe('Setup step 2', () => {
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
     await next();
     expect(screen.getByTestId('about-card-activity')).toBeTruthy();
+    await next();
+
+    // Stage 11: what matters most, then how they eat.
+    expect(screen.getByTestId('about-card-focus')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('focus-strength'));
+    await next();
+    expect(screen.getByTestId('about-card-eating')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('diet-vegetarian'));
+    await fireEvent.press(screen.getByTestId('avoid-nuts'));
+    await fireEvent.press(screen.getByTestId('avoid-dairy'));
+    expect(setupDraftStore.get()).toMatchObject({ name: '  Sam ', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'] });
     expect(screen.getByTestId('about-continue')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('about-continue'));
+    expect(saveProfile).toHaveBeenCalledWith('guest-1', expect.objectContaining({ displayName: 'Sam', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'] }));
   });
 
   it('days never run past the end of the month', async () => {
     await render(<AboutYouStep />);
+    await next(); // name
     await fireEvent.press(screen.getByTestId('sex-male'));
     await next();
     await spinBirthday(1990, 1, 31, 2026);
@@ -128,6 +156,7 @@ describe('Setup step 2', () => {
   it('blocks under 18 before any user record is created', async () => {
     await render(<AboutYouStep />);
     await fillAboutYou('2008', '12', '01');
+    await toEnd();
     await fireEvent.press(screen.getByTestId('about-continue'));
     expect(router.replace).toHaveBeenCalledWith('/setup/not-available');
     expect(ensureGuest).not.toHaveBeenCalled();
@@ -138,6 +167,7 @@ describe('Setup step 2', () => {
   it('creates the guest and saves the profile for 18 and over, then reveals', async () => {
     await render(<AboutYouStep />);
     await fillAboutYou('1996');
+    await toEnd();
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     await fireEvent.press(screen.getByTestId('about-continue'));
     expect(ensureGuest).toHaveBeenCalledTimes(1);
@@ -148,6 +178,7 @@ describe('Setup step 2', () => {
 
   it('asks Lose users who are pregnant or breastfeeding to pick Maintain or Gain, and skips daily life', async () => {
     await render(<AboutYouStep />);
+    await next(); // name
     await fireEvent.press(screen.getByTestId('sex-female'));
     await fireEvent.press(screen.getByTestId('pregnant'));
     expect(screen.getByText('Your needs change right now. Check them with your doctor.')).toBeTruthy();
@@ -161,13 +192,15 @@ describe('Setup step 2', () => {
     await dragRuler('height-in', 65, INPUT_LIMITS.imperial.heightIn.min);
     await next();
     await dragRuler('weight', 154, INPUT_LIMITS.imperial.weight.min);
-    // Weight is the last card: no daily-life question.
-    expect(screen.getByTestId('about-continue')).toBeTruthy();
+    await next();
+    // No daily-life question: straight to what matters most.
+    expect(screen.getByTestId('about-card-focus')).toBeTruthy();
     expect(screen.queryByTestId('activity')).toBeNull();
   });
 
   it('hides the pregnancy question for Male', async () => {
     await render(<AboutYouStep />);
+    await next(); // name
     await fireEvent.press(screen.getByTestId('sex-male'));
     expect(screen.queryByTestId('pregnant')).toBeNull();
   });
@@ -179,6 +212,7 @@ describe('Setup step 2', () => {
     await fireEvent.press(screen.getByTestId('activity-active'));
     expect(screen.getByTestId('activity-active').props.accessibilityState).toEqual({ selected: true });
     expect(countPrimaryButtons(screen.toJSON())).toBe(1); // level cards are not amber buttons
+    await toEnd();
     await fireEvent.press(screen.getByTestId('about-continue'));
     expect(saveProfile).toHaveBeenCalledWith('guest-1', expect.objectContaining({ activityLevel: 'active' }));
     expect(track).toHaveBeenCalledWith('activity_level_set', { level: 'active' });
@@ -202,6 +236,10 @@ describe('Setup step 3: the reveal', () => {
     burnShare: 50,
     homeStyle: 'rings',
     theme: 'lime',
+    displayName: null,
+    focus: null,
+    diet: 'any',
+    avoid: [],
     createdAt: '2026-11-30T15:00:00Z',
   };
 

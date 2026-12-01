@@ -15,7 +15,7 @@ const swapReply: SwapResult = {
   ],
 };
 
-function swapHarness(replies: FakeReply[], insertFails = false) {
+function swapHarness(replies: FakeReply[], insertFails = false, eating: SwapDeps['loadEating'] = undefined) {
   const claude = new ScriptedClaude(replies);
   const usage = new MemoryUsageStore();
   const saved: { craving: string; result: SwapResult }[] = [];
@@ -33,6 +33,7 @@ function swapHarness(replies: FakeReply[], insertFails = false) {
     model: 'claude-haiku-5-5',
     track: () => async () => {},
     nowMs: () => Date.parse('2026-11-30T18:00:00Z'),
+    loadEating: eating,
   };
   const call = (body: Record<string, unknown>) =>
     handleSwap(new Request('https://x/swap', { method: 'POST', body: JSON.stringify(body) }), deps).then(async (r) => ({
@@ -43,6 +44,15 @@ function swapHarness(replies: FakeReply[], insertFails = false) {
 }
 
 describe('Swap It (Edge Function)', () => {
+  it('Stage 11: keeps the flips to their eating style', async () => {
+    const { call, claude } = swapHarness([{ text: JSON.stringify(swapReply) }], false, async () => ({ diet: 'vegan', avoid: ['gluten'], focus: null }));
+    await call({ tz: 'America/Chicago', craving: 'pepperoni pizza' });
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('Craving: pepperoni pizza');
+    expect(prompt).toContain('They eat vegan: every suggestion must be vegan.');
+    expect(prompt).toContain('Never include: gluten.');
+  });
+
   it('returns three distinct better cards plus an estimate for the craving, and saves them', async () => {
     const { call, saved, usage } = swapHarness([{ text: JSON.stringify(swapReply) }]);
     const res = await call({ tz: 'America/Chicago', craving: '  Oreo   Blizzard ' });

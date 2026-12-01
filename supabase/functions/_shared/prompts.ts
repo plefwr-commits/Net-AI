@@ -2,6 +2,7 @@
 // is built. Copy rules for Claude's text are enforced after the call too
 // (core/aiText.ts), so these only steer.
 
+import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 
 const HOUSE_RULES = [
@@ -39,6 +40,8 @@ of the protein gap as it sensibly can, and that fits the calories described. Sug
 food someone can get or make easily, with a clear portion. Match the time of day.`;
 
 export interface WhatFitsInput {
+  /** Stage 11: their diet, what they avoid and what matters most (never their name). */
+  eating?: EatingStyle | null;
   /** 'max' for Lose and Maintain, 'target' for Gain. */
   mode: 'max' | 'target';
   /** Calories still open under the max, or still to go to the target (0 if none). */
@@ -59,6 +62,7 @@ export function whatFitsContent(input: WhatFitsInput): BetaContentBlockParam[] {
   } else {
     lines.push(`It should fit in about ${Math.round(input.calorieRoomKcal)} calories.`);
   }
+  lines.push(...eatingPromptLines(input.eating));
   return [{ type: 'text', text: lines.join('\n') }];
 }
 
@@ -75,8 +79,8 @@ calories if that is less), never a token snack, and never a suggestion to skip t
 Each option needs a short gain_line that leads with the gain and names the hit, like
 "+25g protein, same chocolate hit".`;
 
-export function swapContent(craving: string): BetaContentBlockParam[] {
-  return [{ type: 'text', text: `Craving: ${craving.trim().slice(0, 120)}` }];
+export function swapContent(craving: string, eating?: EatingStyle | null): BetaContentBlockParam[] {
+  return [{ type: 'text', text: [`Craving: ${craving.trim().slice(0, 120)}`, ...eatingPromptLines(eating)].join('\n') }];
 }
 
 // ---------- Swap recipe (text model) ----------
@@ -87,11 +91,17 @@ Write a quick recipe for the given swap so it matches its name, portion and nutr
 ingredients: short lines with amounts. steps: 2 to 8 short steps, one action each, easy to read on
 a phone card.`;
 
-export function recipeContent(option: { name: string; portion: string; calories: number; protein_g: number }): BetaContentBlockParam[] {
+export function recipeContent(
+  option: { name: string; portion: string; calories: number; protein_g: number },
+  eating?: EatingStyle | null,
+): BetaContentBlockParam[] {
   return [
     {
       type: 'text',
-      text: `Swap: ${option.name}\nPortion: ${option.portion}\nAbout ${option.calories} calories, ${option.protein_g} g protein.`,
+      text: [
+        `Swap: ${option.name}\nPortion: ${option.portion}\nAbout ${option.calories} calories, ${option.protein_g} g protein.`,
+        ...eatingPromptLines(eating),
+      ].join('\n'),
     },
   ];
 }
@@ -124,6 +134,7 @@ export function mealIdeasContent(input: MealIdeasInput): BetaContentBlockParam[]
   } else {
     lines.push(`Each idea should fit in about ${Math.round(input.calorieRoomKcal)} calories.`);
   }
+  lines.push(...eatingPromptLines(input.eating));
   return [{ type: 'text', text: lines.join('\n') }];
 }
 

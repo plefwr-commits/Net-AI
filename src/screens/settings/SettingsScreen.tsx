@@ -188,6 +188,19 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
       </AppText>
 
       <View style={styles.section}>
+        <SectionLabel>{copy.personal.title}</SectionLabel>
+        <Card testID="personal-summary">
+          <AppText variant="title" weight="extrabold" tone={profile.displayName ? 'default' : 'muted'}>
+            {profile.displayName ?? copy.personal.summaryNoName}
+          </AppText>
+          <AppText tone="muted">
+            {copy.personal.summary(profile.focus ? copy.personal.focus[profile.focus].label : null, copy.personal.diets[profile.diet], profile.avoid.length)}
+          </AppText>
+          <TextLink inline testID="edit-personal" label={copy.personal.edit} onPress={() => router.push('/settings/personal')} />
+        </Card>
+      </View>
+
+      <View style={styles.section}>
         <SectionLabel>{copy.settings.planSection}</SectionLabel>
         <Card testID="plan-summary" accent={color.accentSoft}>
           <View style={styles.planTop}>

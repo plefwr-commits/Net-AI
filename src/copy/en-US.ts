@@ -15,6 +15,7 @@ import type { BadgeKey } from '@core/badges.ts';
 import type { Quest } from '@core/quests.ts';
 import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
+import type { Avoid, Diet, Focus } from '@core/personal.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
@@ -140,6 +141,9 @@ export const copy = {
     next: 'Next',
     stepDots: (step: number, total: number) => `Question ${step} of ${total}`,
     cards: {
+      name: { title: 'Hi! What should we call you?', detail: 'Just a first name, so Net AI can cheer you on. Only you see it.' },
+      focus: { title: 'What matters most to you?', detail: 'Net AI puts it first, from Home to your Health hub.' },
+      eating: { title: 'How do you like to eat?', detail: 'Recipes and ideas will follow it.' },
       you: { title: "First up: who's this plan for?", detail: 'It sets how much energy and protein your body needs.' },
       birth: { title: "When's your birthday?", detail: 'Spin the wheels.' },
       height: { title: 'How tall are you?', detail: 'Drag the ruler until it feels right.' },
@@ -147,6 +151,7 @@ export const copy = {
       activity: { title: 'How active is a normal day?', detail: 'Not counting workouts: you log those with Power Up.' },
     },
     cardDone: ['Nice.', 'Got it.', 'Locked in.', 'Perfect.', 'Done.'],
+    nameCheer: (name: string) => `Nice to meet you, ${name}!`,
     aboutSubtitle: 'Used only to work out your numbers.',
     unitsLabel: 'Units',
     units: { imperial: 'lb and ft', metric: 'kg and cm' },
@@ -464,6 +469,19 @@ export const copy = {
     deltaCalories: (kcal: number) => `+${formatNumber(kcal)} cal`,
     deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
     dateLine: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
+    greeting: (part: 'morning' | 'afternoon' | 'evening' | 'night', name: string) =>
+      part === 'night' ? `Still up, ${name}?` : `Good ${part}, ${name}`,
+    focusLine: {
+      energy: "Steady meals, steady energy. Let's keep you fueled.",
+      strength: "Protein builds strength. Let's feed it.",
+      health: 'Small habits today, a healthier you later.',
+      confidence: 'You showed up. That counts.',
+      performance: 'Fuel today for your best next session.',
+    } as Record<Focus, string>,
+    nudgeTitle: 'Make Net AI yours',
+    nudgeBody: 'Add your name, what matters most and how you eat. Everything shapes itself around you.',
+    nudgeCta: 'Make it yours',
+    nudgeDismiss: 'Not now',
   },
   /** Stage 10 names: Craving Flip (Swap It) and Power Up (logging a workout). */
   flip: {
@@ -478,6 +496,32 @@ export const copy = {
     thisWeek: (n: number) => (n === 0 ? 'None yet this week' : n === 1 ? '1 this week' : `${n} this week`),
     xp: '+15 XP',
   },
+  /** Make it yours (Stage 11). */
+  personal: {
+    nameLabel: 'First name',
+    namePlaceholder: 'Your first name',
+    skip: 'Skip for now',
+    focus: {
+      energy: { label: 'More energy', detail: 'Steady fuel that lasts all day.' },
+      strength: { label: 'Getting stronger', detail: 'Protein to build and keep muscle.' },
+      health: { label: 'Long-term health', detail: 'Small habits that add up.' },
+      confidence: { label: 'Feeling good', detail: 'Showing up for yourself, every day.' },
+      performance: { label: 'Performance', detail: 'Fuel for training and sport.' },
+    } as Record<Focus, { label: string; detail: string }>,
+    dietLabel: 'How do you eat?',
+    diets: { any: 'Everything', pescatarian: 'Pescatarian', vegetarian: 'Vegetarian', vegan: 'Vegan' } as Record<Diet, string>,
+    title: 'Make it yours',
+    subtitle: 'Your name, what matters most and how you eat. Net AI shapes itself around it.',
+    save: 'Save',
+    saving: 'Saving',
+    saveFailed: "Couldn't save that. Check your connection and try again.",
+    edit: 'Make it yours',
+    summaryNoName: 'Add your name',
+    summary: (focus: string | null, diet: string, avoidCount: number) =>
+      [focus, diet, avoidCount > 0 ? `avoids ${avoidCount}` : null].filter(Boolean).join(' · '),
+    avoidLabel: 'Anything you avoid?',
+    avoids: { dairy: 'Dairy', gluten: 'Gluten', nuts: 'Nuts', eggs: 'Eggs', fish: 'Fish', shellfish: 'Shellfish', soy: 'Soy' } as Record<Avoid, string>,
+  },
   /** Cook this (Stage 10): built-in recipes on Home. */
   cook: {
     title: 'Cook this',
@@ -485,6 +529,14 @@ export const copy = {
     letsCook: "Let's cook →",
     openHint: 'Opens the recipe to cook it step by step.',
     moreIdeas: 'More ideas',
+    reason: (r: { kind: 'protein'; grams: number } | { kind: 'quick'; minutes: number } | { kind: 'fuel'; calories: number }) =>
+      r.kind === 'protein'
+        ? `Picked for your strength: ${r.grams}g protein`
+        : r.kind === 'quick'
+          ? `Picked for your energy: ready in ${r.minutes} min`
+          : `Picked for your performance: ${formatNumber(r.calories)} cal of fuel`,
+    fitsYou: (diet: Diet) => (diet === 'any' ? 'Picked to fit what you avoid' : `Picked for you: ${diet}`),
+    noneFit: 'No built-in recipe fits every filter for this meal yet. Try another meal, or More ideas.',
     cooked: (n: number) => (n === 1 ? "You've cooked 1 lately. Chef!" : `You've cooked ${n} lately. Chef!`),
     protein: (g: number) => `${g}g protein`,
     minutes: (n: number) => `${n} min`,

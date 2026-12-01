@@ -6,6 +6,7 @@ import { bootStore } from '@/boot/boot.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
+import { nudgeDismissedStore } from '@/personal/nudge.ts';
 import { newBestStore } from '@/workouts/workoutActions.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { forgetOutbox, getOutbox } from '@/offline/index.ts';
@@ -24,6 +25,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   lastLogStore.set(null);
   earlierLogStore.set(null);
   newBestStore.set(null);
+  nudgeDismissedStore.set(null);
   momentTriggerStore.set(null);
   resetDraft();
   resetSlotPrefs();

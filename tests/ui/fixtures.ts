@@ -23,6 +23,10 @@ export const profile: Profile = {
   burnShare: 50,
   homeStyle: 'rings',
   theme: 'lime',
+  displayName: null,
+  focus: null,
+  diet: 'any',
+  avoid: [],
   createdAt: '2026-11-01T15:00:00.000Z',
 }; // max 1,590, protein 112g
 
@@ -79,6 +83,10 @@ export function snapshotJson(over: {
       burn_share: p.burnShare,
       home_style: p.homeStyle,
       theme: p.theme,
+      display_name: p.displayName,
+      focus: p.focus,
+      diet: p.diet,
+      avoid: p.avoid,
       created_at: p.createdAt,
     },
     days: [],

@@ -22,6 +22,7 @@ import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
+import { nudgeDismissedStore } from '@/personal/nudge.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox, workout } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
@@ -753,6 +754,40 @@ describe('Home: workouts (Stage 3)', () => {
     expect(screen.getByTestId('cook-count').props.children).toBe("You've cooked 1 lately. Chef!");
     await fireEvent.press(screen.getByTestId('cook-more'));
     expect(router.navigate).toHaveBeenCalledWith('/ideas');
+    cookStore.set({ meal: null, offset: 0 });
+  });
+
+  it('Stage 11: greets them by name with a line for what matters most, and celebrates by name', async () => {
+    const sam = { ...profile, displayName: 'Sam', focus: 'strength' as const };
+    await renderHome(snapshotJson({ ...seen, profile: sam }), sam);
+    expect(screen.getByTestId('home-title').props.children).toBe('Good afternoon, Sam'); // noon
+    expect(screen.getByTestId('focus-line').props.children).toBe("Protein builds strength. Let's feed it.");
+    expect(screen.queryByTestId('make-it-yours')).toBeNull();
+    await act(async () => levelUpStore.set(4));
+    expect(text()).toContain('Level 4, Sam!');
+    levelUpStore.set(null);
+  });
+
+  it('asks profiles from before Stage 11 to make it theirs, until they do or say not now', async () => {
+    await renderHome(snapshotJson(seen));
+    expect(screen.getByTestId('home-title').props.children).toBe('Today');
+    expect(screen.getByTestId('make-it-yours')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('make-it-yours-open'));
+    expect(router.push).toHaveBeenCalledWith('/settings/personal');
+    await fireEvent.press(screen.getByTestId('make-it-yours-dismiss'));
+    expect(screen.queryByTestId('make-it-yours')).toBeNull();
+    nudgeDismissedStore.set(null);
+  });
+
+  it('Cook this follows how they eat, and says why a pick is for them', async () => {
+    const { cookStore } = jest.requireActual('@/screens/home/CookCard.tsx');
+    cookStore.set({ meal: 'dinner', offset: 0 });
+    const vegan = { ...profile, diet: 'vegan' as const, focus: 'strength' as const };
+    await renderHome(snapshotJson({ ...seen, profile: vegan }), vegan);
+    const { RECIPES } = jest.requireActual('@core/recipes.ts');
+    const name = screen.getByTestId('cook-name').props.children;
+    expect(RECIPES.find((r: { name: string }) => r.name === name).diet).toBe('vegan');
+    expect(screen.getByTestId('cook-reason').props.children).toMatch(/^Picked for your strength: \d+g protein$/);
     cookStore.set({ meal: null, offset: 0 });
   });
 

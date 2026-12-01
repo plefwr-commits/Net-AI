@@ -2,6 +2,7 @@
 // fitting the day (the room the phone shows, workouts included), each with
 // its recipe so swiping through the deck makes no more calls. One AI action.
 
+import type { EatingStyle } from '../_shared/core/personal.ts';
 import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_shared/aiGate.ts';
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
@@ -13,7 +14,7 @@ import { fitsRoom, roomFor } from '../_shared/room.ts';
 
 export interface MealIdeasDeps {
   authenticate(req: Request): Promise<Caller | null>;
-  loadProfile(userId: string): Promise<BodyProfile | null>;
+  loadProfile(userId: string): Promise<(BodyProfile & { eating?: EatingStyle }) | null>;
   usage: AiUsageStore;
   claude: ClaudeMessagesApi;
   model: string;
@@ -57,6 +58,7 @@ export async function handleMealIdeas(req: Request, deps: MealIdeasDeps): Promis
           proteinGapG: room.proteinGapG,
           atOrOverMax: room.atOrOverMax,
           localHour: Math.floor((ctx.now.minutes % (24 * 60)) / 60),
+          eating: profile.eating,
         }),
         ...AI_CALL_LIMITS.meal_ideas,
       }),

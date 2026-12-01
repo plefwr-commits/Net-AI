@@ -8,6 +8,7 @@
 import { checkAge, isGoalAvailable, pregnancyQuestionApplies, validateProfile } from '@core/eligibility.ts';
 import { computeTargets, type Targets } from '@core/nutrition.ts';
 import { DEFAULT_ACTIVITY } from '@core/activity.ts';
+import { type Avoid, cleanName, type Diet, type Focus } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, Goal, LocalDate, Sex, UnitPreference } from '@core/types.ts';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg, roundTenth } from '@core/units.ts';
@@ -33,6 +34,11 @@ export interface SetupDraft {
   pregnantOrBreastfeeding: boolean;
   /** Daily life, not counting workouts. Preset to Some walking. */
   activity: ActivityLevel;
+  /** Stage 11, make it yours: a first name (optional), what matters most, how they eat. */
+  name: string;
+  focus: Focus | null;
+  diet: Diet;
+  avoid: Avoid[];
 }
 
 export const emptyDraft: SetupDraft = {
@@ -48,6 +54,10 @@ export const emptyDraft: SetupDraft = {
   heightCm: '',
   pregnantOrBreastfeeding: false,
   activity: DEFAULT_ACTIVITY,
+  name: '',
+  focus: null,
+  diet: 'any',
+  avoid: [],
 };
 
 /** Input ranges in each unit, matching BODY_LIMITS (30-350 kg, 100-250 cm). */
@@ -128,16 +138,23 @@ export function activityApplies(draft: SetupDraft): boolean {
 }
 
 /** Setup's About you, one question per card (Stage 10). */
-export type AboutCard = 'you' | 'birth' | 'height' | 'weight' | 'activity';
+export type AboutCard = 'name' | 'you' | 'birth' | 'height' | 'weight' | 'activity' | 'focus' | 'eating';
 
 export function aboutCards(draft: SetupDraft): AboutCard[] {
-  return activityApplies(draft) ? ['you', 'birth', 'height', 'weight', 'activity'] : ['you', 'birth', 'height', 'weight'];
+  return activityApplies(draft)
+    ? ['name', 'you', 'birth', 'height', 'weight', 'activity', 'focus', 'eating']
+    : ['name', 'you', 'birth', 'height', 'weight', 'focus', 'eating'];
 }
 
 /** A card's question is answered well enough to move on (the age itself is checked on Continue). */
 export function cardAnswered(card: AboutCard, draft: SetupDraft, today: LocalDate): boolean {
   const issues = parseDraft(draft, today).issues;
   switch (card) {
+    case 'name':
+    case 'focus':
+    case 'eating':
+      // Optional: Next reads "Skip" until something is picked.
+      return true;
     case 'you':
       return draft.sex !== null && !needsGoalChange(draft);
     case 'birth':
@@ -175,6 +192,10 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     burnShare: DEFAULT_BURN_SHARE,
     homeStyle: DEFAULT_HOME_STYLE,
     theme: DEFAULT_THEME,
+    displayName: cleanName(draft.name),
+    focus: draft.focus,
+    diet: draft.diet,
+    avoid: [...draft.avoid],
     createdAt: null,
   };
   return validateProfile(profile, today).length === 0 ? profile : null;

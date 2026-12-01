@@ -9,7 +9,7 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
-import { type Recipe, recipesFor, startIndex } from '@core/recipes.ts';
+import { pickReason, type Recipe, type RecipePrefs, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -24,16 +24,33 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 /** The meal picked on the card (null: the meal of the moment) and how many shuffles in. */
 export const cookStore = createStore<{ meal: MealKind | null; offset: number }>({ meal: null, offset: 0 });
 
-export function currentRecipe(meal: MealKind, offset: number, today: LocalDate): Recipe {
-  const list = recipesFor(meal);
-  return list[(startIndex(meal, today) + offset) % list.length];
+/** The recipe on the card, or null when nothing suits the eating style for that meal. */
+export function currentRecipe(meal: MealKind, offset: number, today: LocalDate, prefs?: RecipePrefs): Recipe | null {
+  const list = recipesFor(meal, prefs);
+  if (list.length === 0) return null;
+  return list[(startIndex(meal, today, prefs) + offset) % list.length];
 }
 
-export function CookCard({ mealNow, today, cookedLately, onOpen }: { mealNow: MealKind; today: LocalDate; cookedLately: number; onOpen: (recipe: Recipe) => void }) {
+export function CookCard({
+  mealNow,
+  today,
+  cookedLately,
+  prefs,
+  onOpen,
+}: {
+  mealNow: MealKind;
+  today: LocalDate;
+  cookedLately: number;
+  /** Stage 11: the eating style and focus the recipes follow. */
+  prefs: RecipePrefs;
+  onOpen: (recipe: Recipe) => void;
+}) {
   const reduceMotion = useReduceMotion();
   const state = useStore(cookStore);
   const meal = state.meal ?? mealNow;
-  const recipe = currentRecipe(meal, state.offset, today);
+  const recipe = currentRecipe(meal, state.offset, today, prefs);
+  const reason = recipe ? pickReason(recipe, prefs) : null;
+  const tailored = prefs.diet !== 'any' || prefs.avoid.length > 0;
   const [flip] = useState(() => new Animated.Value(0));
 
   function change(next: { meal: MealKind | null; offset: number }) {
@@ -89,42 +106,57 @@ export function CookCard({ mealNow, today, cookedLately, onOpen }: { mealNow: Me
         ))}
       </View>
 
-      <Animated.View style={{ transform: [{ perspective: size.flipPerspective }, { rotateY: turn }] }}>
-        <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={styles.card}>
-          <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={gradient.protein} style={styles.badge}>
-            <Icon name="restaurant" tint={color.onPrimary} big />
-          </LinearGradient>
-          <View style={styles.flex}>
-            <AppText variant="title" weight="extrabold" testID="cook-name">
-              {recipe.name}
-            </AppText>
-            <AppText variant="small" tone="muted" numberOfLines={2}>
-              {recipe.hook}
-            </AppText>
-            <View style={styles.chips}>
-              <View style={[styles.chip, styles.proteinChip]}>
-                <AppText variant="caption" weight="extrabold" tone="protein">
-                  {copy.cook.protein(recipe.proteinG)}
-                </AppText>
+      {recipe ? (
+        <Animated.View style={{ transform: [{ perspective: size.flipPerspective }, { rotateY: turn }] }}>
+          <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={styles.card}>
+            <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+            <LinearGradient colors={gradient.protein} style={styles.badge}>
+              <Icon name="restaurant" tint={color.onPrimary} big />
+            </LinearGradient>
+            <View style={styles.flex}>
+              <AppText variant="title" weight="extrabold" testID="cook-name">
+                {recipe.name}
+              </AppText>
+              <AppText variant="small" tone="muted" numberOfLines={2}>
+                {recipe.hook}
+              </AppText>
+              <View style={styles.chips}>
+                <View style={[styles.chip, styles.proteinChip]}>
+                  <AppText variant="caption" weight="extrabold" tone="protein">
+                    {copy.cook.protein(recipe.proteinG)}
+                  </AppText>
+                </View>
+                <View style={styles.chip}>
+                  <AppText variant="caption" weight="bold">
+                    {copy.cook.minutes(recipe.minutes)}
+                  </AppText>
+                </View>
+                <View style={styles.chip}>
+                  <AppText variant="caption" weight="bold" tone="muted">
+                    {copy.cook.calories(recipe.calories)}
+                  </AppText>
+                </View>
               </View>
-              <View style={styles.chip}>
-                <AppText variant="caption" weight="bold">
-                  {copy.cook.minutes(recipe.minutes)}
+              {reason ? (
+                <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">
+                  {copy.cook.reason(reason)}
                 </AppText>
-              </View>
-              <View style={styles.chip}>
-                <AppText variant="caption" weight="bold" tone="muted">
-                  {copy.cook.calories(recipe.calories)}
+              ) : tailored ? (
+                <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">
+                  {copy.cook.fitsYou(prefs.diet)}
                 </AppText>
-              </View>
+              ) : null}
+              <AppText variant="small" weight="extrabold" tone="accent">
+                {copy.cook.letsCook}
+              </AppText>
             </View>
-            <AppText variant="small" weight="extrabold" tone="accent">
-              {copy.cook.letsCook}
-            </AppText>
-          </View>
-        </Pressable>
-      </Animated.View>
+          </Pressable>
+        </Animated.View>
+      ) : (
+        <AppText tone="muted" testID="cook-none">
+          {copy.cook.noneFit}
+        </AppText>
+      )}
 
       <View style={styles.foot}>
         {cookedLately > 0 ? (

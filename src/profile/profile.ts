@@ -4,6 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { DEFAULT_ACTIVITY, isActivityLevel } from '@core/activity.ts';
+import { type Avoid, cleanAvoids, cleanName, type Diet, type Focus, isDiet, isFocus } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
 
@@ -26,6 +27,11 @@ export interface Profile extends BodyProfile {
   /** How Home shows the day (Stage 5). */
   homeStyle: HomeStyle;
   theme: ThemeName;
+  /** Stage 11, make it yours: a first name for greetings (null: not given), what matters most, how they eat. */
+  displayName: string | null;
+  focus: Focus | null;
+  diet: Diet;
+  avoid: Avoid[];
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
 }
@@ -47,6 +53,10 @@ export interface ProfileRow {
   burn_share?: number;
   home_style?: HomeStyle;
   theme?: ThemeName;
+  display_name?: string | null;
+  focus?: string | null;
+  diet?: string;
+  avoid?: string[];
   created_at?: string | null;
 }
 
@@ -68,6 +78,10 @@ export function rowToProfile(row: ProfileRow): Profile {
     burnShare: typeof row.burn_share === 'number' ? row.burn_share : DEFAULT_BURN_SHARE,
     homeStyle: isHomeStyle(row.home_style) ? row.home_style : DEFAULT_HOME_STYLE,
     theme: isThemeName(row.theme) ? row.theme : DEFAULT_THEME,
+    displayName: cleanName(row.display_name),
+    focus: isFocus(row.focus) ? row.focus : null,
+    diet: isDiet(row.diet) ? row.diet : 'any',
+    avoid: cleanAvoids(row.avoid),
     createdAt: row.created_at ?? null,
   };
 }
@@ -80,6 +94,10 @@ export function withProfileDefaults(p: Profile): Profile {
     burnShare: typeof p.burnShare === 'number' ? p.burnShare : DEFAULT_BURN_SHARE,
     homeStyle: isHomeStyle(p.homeStyle) ? p.homeStyle : DEFAULT_HOME_STYLE,
     theme: isThemeName(p.theme) ? p.theme : DEFAULT_THEME,
+    displayName: cleanName(p.displayName),
+    focus: isFocus(p.focus) ? p.focus : null,
+    diet: isDiet(p.diet) ? p.diet : 'any',
+    avoid: cleanAvoids(p.avoid),
   };
 }
 
@@ -102,6 +120,10 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     burn_share: p.burnShare,
     home_style: p.homeStyle,
     theme: p.theme,
+    display_name: cleanName(p.displayName),
+    focus: p.focus,
+    diet: p.diet,
+    avoid: [...p.avoid],
   };
 }
 

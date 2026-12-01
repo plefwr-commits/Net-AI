@@ -1,11 +1,15 @@
-// Units, the reminder switch and the workout share: saved as soon as they change. The phone shows
-// the new value at once and puts the old one back if the save fails.
+// Units, the reminder switch, the workout share, the look and (Stage 11) the Make it yours
+// fields: the phone shows the new value at once and puts the old one back if the save fails.
 
 import { currentUserId } from '@/auth/session.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 
-export type PreferencePatch = Partial<Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare' | 'homeStyle' | 'theme'>>;
+export type PreferencePatch = Partial<
+  Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare' | 'homeStyle' | 'theme' | 'displayName' | 'focus' | 'diet' | 'avoid'>
+>;
+
+const KEYS = ['unitPreference', 'reminderEnabled', 'paceCardDismissed', 'burnShare', 'homeStyle', 'theme', 'displayName', 'focus', 'diet', 'avoid'] as const;
 
 export async function savePreferences(patch: PreferencePatch): Promise<boolean> {
   const before = profileStore.get();
@@ -18,13 +22,8 @@ export async function savePreferences(patch: PreferencePatch): Promise<boolean> 
     return true;
   } catch {
     // Put back only what this save changed.
-    const restore: PreferencePatch = {};
-    if ('unitPreference' in patch) restore.unitPreference = before.unitPreference;
-    if ('reminderEnabled' in patch) restore.reminderEnabled = before.reminderEnabled;
-    if ('paceCardDismissed' in patch) restore.paceCardDismissed = before.paceCardDismissed;
-    if ('burnShare' in patch) restore.burnShare = before.burnShare;
-    if ('homeStyle' in patch) restore.homeStyle = before.homeStyle;
-    if ('theme' in patch) restore.theme = before.theme;
+    const restore: Record<string, unknown> = {};
+    for (const key of KEYS) if (key in patch) restore[key] = before[key];
     await cacheProfile({ ...(profileStore.get() ?? before), ...restore });
     return false;
   }

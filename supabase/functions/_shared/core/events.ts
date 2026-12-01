@@ -55,6 +55,11 @@ export const ANALYTICS_EVENTS = [
   // Stage 7
   'progress_shared',
   'week_challenge_done',
+  // Stage 11
+  'personal_set',
+  'health_viewed',
+  'health_detail_opened',
+  'water_logged',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

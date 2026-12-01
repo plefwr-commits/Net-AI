@@ -1,6 +1,7 @@
 // Real dependencies for the Edge Functions (Deno only): Supabase admin client,
 // the Claude client, AI usage store, profile loader and server-side events.
 
+import { cleanAvoids, type EatingStyle, isDiet, isFocus } from './core/personal.ts';
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
@@ -30,10 +31,11 @@ export async function authenticate(req: Request): Promise<Caller | null> {
   return { userId: data.user.id, isGuest: data.user.is_anonymous === true };
 }
 
-export async function loadProfile(userId: string): Promise<BodyProfile | null> {
+/** The body profile, plus (Stage 11) the eating style the AI's suggestions follow. Never the name. */
+export async function loadProfile(userId: string): Promise<(BodyProfile & { eating: EatingStyle }) | null> {
   const { data, error } = await adminClient()
     .from('profiles')
-    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace, activity_level')
+    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace, activity_level, diet, avoid, focus')
     .eq('id', userId)
     .maybeSingle();
   if (error || !data) return null;
@@ -47,7 +49,15 @@ export async function loadProfile(userId: string): Promise<BodyProfile | null> {
     // The Pace Dial moves the max, so What fits next works from the same number as Home.
     pace: data.pace,
     activityLevel: data.activity_level,
+    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null },
   };
+}
+
+/** Just the eating style, for Craving Flip and its recipes. */
+export async function loadEating(userId: string): Promise<EatingStyle | null> {
+  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus').eq('id', userId).maybeSingle();
+  if (error || !data) return null;
+  return { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null };
 }
 
 export function usageStore() {

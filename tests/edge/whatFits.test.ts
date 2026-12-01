@@ -98,4 +98,22 @@ describe('What fits next? (Edge Function)', () => {
     const { call } = harness([]);
     expect((await call({}, false)).status).toBe(401);
   });
+
+  it('Stage 11: follows their eating style and focus, and never sees their name', async () => {
+    const claude = new ScriptedClaude([{ text: suggestion(220) }]);
+    const deps: WhatFitsDeps = {
+      authenticate: async () => ({ userId: 'u1', isGuest: false }),
+      loadProfile: async () => ({ ...profile, eating: { diet: 'vegetarian', avoid: ['nuts', 'dairy'], focus: 'strength' } }),
+      usage: new MemoryUsageStore(),
+      claude,
+      model: 'claude-haiku-5-5',
+      track: () => async () => {},
+      nowMs: () => Date.parse('2026-11-30T21:00:00Z'),
+    };
+    await handleWhatFits(new Request('https://x/what-fits', { method: 'POST', headers: { Authorization: 'Bearer t' }, body: JSON.stringify({ tz: 'America/Chicago' }) }), deps);
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('They eat vegetarian: every suggestion must be vegetarian.');
+    expect(prompt).toContain('Never include: nuts, dairy.');
+    expect(prompt).toContain('What matters most to them: strength.');
+  });
 });

@@ -3,6 +3,7 @@
 // itself so "Just log the original" can log it. One AI action. The result is
 // saved to the swaps table; recipes load later, per card.
 
+import type { EatingStyle } from '../_shared/core/personal.ts';
 import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_shared/aiGate.ts';
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
@@ -23,6 +24,8 @@ export interface SwapDeps {
   model: string;
   track: (caller: Caller) => ServerTrack;
   nowMs: () => number;
+  /** Stage 11: the eating style the swaps follow. */
+  loadEating?: (userId: string) => Promise<EatingStyle | null>;
 }
 
 export const MAX_CRAVING_CHARS = 120;
@@ -43,6 +46,7 @@ export async function handleSwap(req: Request, deps: SwapDeps): Promise<Response
   const craving = cleanCraving(body.craving);
   if (!craving) return json({ error: 'bad_craving' }, 400);
   const ctx = callerContext(caller, body.tz, deps.nowMs());
+  const eating = (await deps.loadEating?.(caller.userId).catch(() => null)) ?? null;
 
   let swapId: string | null = null;
   const outcome = await runCountedAiAction({
@@ -56,7 +60,7 @@ export async function handleSwap(req: Request, deps: SwapDeps): Promise<Response
         model: deps.model,
         spec: swapSpec,
         system: SWAP_SYSTEM,
-        content: swapContent(craving),
+        content: swapContent(craving, eating),
         ...AI_CALL_LIMITS.swap,
       });
       if (!result.ok) return result;

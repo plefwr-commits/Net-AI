@@ -14,6 +14,7 @@ import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } fro
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
@@ -254,6 +255,35 @@ describe('Delete account', () => {
     expect(screen.getByTestId('delete-failed')).toBeTruthy();
     expect(profileStore.get()).not.toBeNull();
     expect(supabase.auth.signOut).not.toHaveBeenCalled();
+  });
+});
+
+describe('Make it yours', () => {
+  it('shows who it is for in Settings, and opens the editor', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('personal-summary')).toBeTruthy();
+    expect(text()).toContain('Add your name');
+    await fireEvent.press(screen.getByTestId('edit-personal'));
+    expect(router.push).toHaveBeenCalledWith('/settings/personal');
+  });
+
+  it('saves a name, what matters most and how they eat, with Save off until something changes', async () => {
+    save.mockImplementation(async (_id: string, p: Profile) => p);
+    await render(<PersonalScreen />);
+    expect(isDisabled(screen.getByTestId('save-personal'))).toBe(true);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.changeText(screen.getByTestId('name-input'), 'Sam');
+    await fireEvent.press(screen.getByTestId('focus-energy'));
+    await fireEvent.press(screen.getByTestId('diet-pescatarian'));
+    await fireEvent.press(screen.getByTestId('avoid-gluten'));
+    expect(isDisabled(screen.getByTestId('save-personal'))).toBe(false);
+    await fireEvent.press(screen.getByTestId('save-personal'));
+    await flush();
+    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ displayName: 'Sam', focus: 'energy', diet: 'pescatarian', avoid: ['gluten'] }));
+    expect(profileStore.get()).toMatchObject({ displayName: 'Sam', focus: 'energy' });
+    expect(track).toHaveBeenCalledWith('personal_set', { named: true, focus: 'energy', diet: 'pescatarian', avoid: 1 });
+    expect(router.back).toHaveBeenCalled();
+    expect(text()).not.toMatch(BANNED);
   });
 });
 

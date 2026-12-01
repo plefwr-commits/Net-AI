@@ -6,6 +6,7 @@
 // The phone sends what it has eaten today (including meals still saving), so
 // the suggestion matches what the user sees.
 
+import type { EatingStyle } from '../_shared/core/personal.ts';
 import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_shared/aiGate.ts';
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
@@ -17,7 +18,7 @@ import { fitsRoom, roomFor } from '../_shared/room.ts';
 
 export interface WhatFitsDeps {
   authenticate(req: Request): Promise<Caller | null>;
-  loadProfile(userId: string): Promise<BodyProfile | null>;
+  loadProfile(userId: string): Promise<(BodyProfile & { eating?: EatingStyle }) | null>;
   usage: AiUsageStore;
   claude: ClaudeMessagesApi;
   model: string;
@@ -60,6 +61,7 @@ export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<
           proteinGapG: room.proteinGapG,
           atOrOverMax,
           localHour: Math.floor((ctx.now.minutes % (24 * 60)) / 60),
+          eating: profile.eating,
         }),
         ...AI_CALL_LIMITS.what_fits,
       }),

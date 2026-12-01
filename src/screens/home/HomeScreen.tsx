@@ -21,6 +21,7 @@ import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
+import { partOfDay, withName } from '@core/personal.ts';
 import type { Recipe } from '@core/recipes.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -34,7 +35,8 @@ import { DEFAULT_BURN_SHARE, workoutBonusKcal } from '@core/workouts.ts';
 import { track } from '@/analytics/index.ts';
 import { appOpenStore, markMomentShown, useAppOpen } from '@/boot/appOpen.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton } from '@/components/Buttons.tsx';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { LiquidOrb } from '@/components/LiquidOrb.tsx';
@@ -61,6 +63,7 @@ import { deleteMeal, editServings, lastLogStore, logMeal, momentTriggerStore } f
 import { MomentHost } from '@/moments/MomentHost.tsx';
 import { momentStore, type ShownCheckin } from '@/moments/momentStore.ts';
 import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
+import { dismissNudge, loadNudge, useNudgeDismissed } from '@/personal/nudge.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
 import { color, duration, gradient, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
@@ -109,6 +112,7 @@ const QUESTS_CONFETTI_MS = 4000;
 
 export function HomeScreen() {
   const profile = useProfile();
+  const nudgeDismissed = useNudgeDismissed();
   const data = useHomeData();
   const ops = useOutboxOps();
   const open = useAppOpen();
@@ -128,6 +132,9 @@ export function HomeScreen() {
   const [editingId, setEditingId] = useState<string | null>(null);
   // Cook this: the recipe being cooked, in its sheet.
   const [cooking, setCooking] = useState<Recipe | null>(null);
+  useEffect(() => {
+    void loadNudge();
+  }, []);
   // A day's sheet, from the week orbs (and back on the day a forgotten meal was just added to).
   const daySheet = useDaySheet(focused);
   const shownDay = daySheet.shownDay;
@@ -485,12 +492,30 @@ export function HomeScreen() {
             <AppText variant="small" weight="semibold" tone="muted">
               {dateLine}
             </AppText>
-            <AppText variant="headline" weight="extrabold" accessibilityRole="header">
-              {copy.home.today}
+            <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="home-title">
+              {profile.displayName ? copy.home.greeting(partOfDay(appTime.minutes), profile.displayName) : copy.home.today}
             </AppText>
+            {profile.focus ? (
+              <AppText variant="small" weight="semibold" tone="accent" testID="focus-line">
+                {copy.home.focusLine[profile.focus]}
+              </AppText>
+            ) : null}
           </View>
           <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
         </View>
+
+        {!profile.displayName && !profile.focus && nudgeDismissed === false ? (
+          <Card testID="make-it-yours" accent={color.accentSoft}>
+            <AppText variant="bodyLarge" weight="extrabold">
+              {copy.home.nudgeTitle}
+            </AppText>
+            <AppText tone="muted">{copy.home.nudgeBody}</AppText>
+            <View style={styles.nudgeRow}>
+              <TextLink inline testID="make-it-yours-open" label={copy.home.nudgeCta} onPress={() => router.push('/settings/personal')} />
+              <TextLink inline tone="muted" testID="make-it-yours-dismiss" label={copy.home.nudgeDismiss} onPress={() => void dismissNudge()} />
+            </View>
+          </Card>
+        ) : null}
 
         <WeekOrbs
           orbs={orbs}
@@ -562,6 +587,7 @@ export function HomeScreen() {
           mealNow={slotName(appTime.minutes)}
           today={appTime.date}
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
+          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus }}
           onOpen={setCooking}
         />
 
@@ -674,7 +700,7 @@ export function HomeScreen() {
           key={`level-${levelUp}`}
           testID="level-up"
           icon="trophy"
-          title={copy.levels.levelUpTitle(levelUp)}
+          title={withName(copy.levels.levelUpTitle(levelUp), profile.displayName)}
           body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
           onDone={() => levelUpStore.set(null)}
         />
@@ -695,7 +721,7 @@ export function HomeScreen() {
           testID="week-done"
           icon="trophy"
           sound="quests"
-          title={copy.weekChallenge.toastTitle}
+          title={withName(copy.weekChallenge.toastTitle, profile.displayName)}
           body={copy.weekChallenge.done}
           onDone={() => weekDoneStore.set(null)}
         />
@@ -705,7 +731,7 @@ export function HomeScreen() {
           testID="new-best"
           icon="trophy"
           sound="badge"
-          title={copy.moves.newBestTitle}
+          title={withName(copy.moves.newBestTitle, profile.displayName)}
           body={newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])).join(' ')}
           onDone={() => newBestStore.set(null)}
         />
@@ -812,6 +838,7 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  nudgeRow: { flexDirection: 'row', gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.md },
   legend: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

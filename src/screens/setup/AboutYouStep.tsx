@@ -1,5 +1,6 @@
-// Setup step 2, one question per card (Stage 10): who it's for, birthday wheels,
-// a height ruler, a weight ruler, then daily life. A row of step orbs fills as
+// Setup step 2, one question per card (Stage 10): a first name (Stage 11), who
+// it's for, birthday wheels, a height ruler, a weight ruler, daily life, then
+// what matters most and how they eat (Stage 11, both optional). A row of step orbs fills as
 // each is answered, with a little "Nice." pop, a haptic and a sound. The age
 // check still runs on Continue, before any user record exists.
 
@@ -7,6 +8,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
+
+import { cleanName } from '@core/personal.ts';
 
 import { track } from '@/analytics/index.ts';
 import { ensureGuest } from '@/auth/session.ts';
@@ -25,10 +28,20 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 
 import { ActivityField, SexField } from './BodyFields.tsx';
 import { BirthField, HeightField, UnitsField, WeightField } from './BodyPickers.tsx';
+import { EatingField, FocusField, NameField } from './PersonalFields.tsx';
 import { setupDraftStore, useSetupDraft } from './draftStore.ts';
 import { type AboutCard, aboutCards, canContinue, cardAnswered, completeAboutYou } from './setupFlow.ts';
 
-const CARD_ICON: Record<AboutCard, IconName> = { you: 'happy', birth: 'gift', height: 'body', weight: 'barbell', activity: 'walk' };
+const CARD_ICON: Record<AboutCard, IconName> = {
+  name: 'hand-left',
+  you: 'happy',
+  birth: 'gift',
+  height: 'body',
+  weight: 'barbell',
+  activity: 'walk',
+  focus: 'compass',
+  eating: 'leaf',
+};
 
 function StepOrbs({ count, current }: { count: number; current: number }) {
   return (
@@ -82,7 +95,9 @@ export function AboutYouStep() {
   function next() {
     playHaptic('stepDone');
     playSound('quest');
-    setCheer({ text: copy.setup.cardDone[at % copy.setup.cardDone.length], n: (cheer?.n ?? 0) + 1 });
+    const name = cleanName(draft.name);
+    const text = card === 'name' && name ? copy.setup.nameCheer(name) : copy.setup.cardDone[at % copy.setup.cardDone.length];
+    setCheer({ text, n: (cheer?.n ?? 0) + 1 });
     setIndex(at + 1);
   }
 
@@ -103,6 +118,9 @@ export function AboutYouStep() {
   }
 
   const answered = cardAnswered(card, draft, today);
+  // The optional cards read "Skip for now" until something is picked.
+  const skippable =
+    (card === 'name' && cleanName(draft.name) === null) || (card === 'focus' && draft.focus === null) || (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0);
   const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [0, -size.floatRise] });
   const fade = pop.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
 
@@ -125,7 +143,13 @@ export function AboutYouStep() {
               onPress={onContinue}
             />
           ) : (
-            <PrimaryButton testID="about-next" label={copy.setup.next} disabled={!answered} onPress={next} leading={<Icon name="arrow-forward" tint={color.onPrimary} />} />
+            <PrimaryButton
+              testID="about-next"
+              label={skippable ? copy.personal.skip : copy.setup.next}
+              disabled={!answered}
+              onPress={next}
+              leading={<Icon name="arrow-forward" tint={color.onPrimary} />}
+            />
           )}
           <TextLink label={copy.setup.back} onPress={() => (at > 0 ? setIndex(at - 1) : router.back())} />
         </>
@@ -161,6 +185,7 @@ export function AboutYouStep() {
           <AppText tone="muted">{copy.setup.cards[card].detail}</AppText>
         </View>
 
+        {card === 'name' ? <NameField value={draft.name} onChange={(name) => onChange((prev) => ({ ...prev, name }))} /> : null}
         {card === 'you' ? <SexField draft={draft} onChange={onChange} /> : null}
         {card === 'birth' ? <BirthField draft={draft} today={today} onChange={onChange} /> : null}
         {card === 'height' ? (
@@ -176,6 +201,15 @@ export function AboutYouStep() {
           </View>
         ) : null}
         {card === 'activity' ? <ActivityField draft={draft} onChange={onChange} showHint={false} /> : null}
+        {card === 'focus' ? <FocusField value={draft.focus} onChange={(focus) => onChange((prev) => ({ ...prev, focus }))} /> : null}
+        {card === 'eating' ? (
+          <EatingField
+            diet={draft.diet}
+            avoid={draft.avoid}
+            onDiet={(diet) => onChange((prev) => ({ ...prev, diet }))}
+            onAvoid={(avoid) => onChange((prev) => ({ ...prev, avoid }))}
+          />
+        ) : null}
       </Animated.View>
     </Screen>
   );

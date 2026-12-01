@@ -2,6 +2,7 @@
 // swap row, so each card's recipe is generated at most once. Part of the swap:
 // it does not use an AI action.
 
+import type { EatingStyle } from '../_shared/core/personal.ts';
 import { type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { type RecipeResult, recipeSpec, type SwapOption } from '../_shared/core/aiSchemas.ts';
@@ -24,6 +25,8 @@ export interface RecipeDeps {
   store: RecipeStore;
   claude: ClaudeMessagesApi;
   model: string;
+  /** Stage 11: the eating style the recipe follows. */
+  loadEating?: (userId: string) => Promise<EatingStyle | null>;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -52,7 +55,7 @@ export async function handleSwapRecipe(req: Request, deps: RecipeDeps): Promise<
     model: deps.model,
     spec: recipeSpec,
     system: RECIPE_SYSTEM,
-    content: recipeContent(choice),
+    content: recipeContent(choice, (await deps.loadEating?.(caller.userId).catch(() => null)) ?? null),
     ...AI_CALL_LIMITS.swap_recipe,
   });
   if (!result.ok) return json({ status: 'fallback' });

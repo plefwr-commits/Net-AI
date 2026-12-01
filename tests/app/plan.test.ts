@@ -32,6 +32,10 @@ const current: Profile = {
   burnShare: 50,
   homeStyle: 'rings',
   theme: 'lime',
+  displayName: null,
+  focus: null,
+  diet: 'any',
+  avoid: [],
   createdAt: '2026-11-01T15:00:00.000Z',
 };
 
