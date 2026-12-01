@@ -1,5 +1,6 @@
-// The Health hub (Stage 11): advanced measurements, said simply, all worked out
-// from this person's body and logs (no request). Cards come in the order of
+// The Health hub (Stage 11): a health score, then advanced measurements, said
+// simply, all worked out from this person's body and logs (no request), with
+// tap-to-fill water glasses. Cards come in the order of
 // what matters most to them; each shows a number, how it's doing and what it
 // means, and a tap opens how it's worked out.
 
@@ -9,7 +10,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
-import { computeHealth, type Health, type HealthKey, healthOrder, type HealthStatus } from '@core/health.ts';
+import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
 import { kgToLb } from '@core/units.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -22,9 +23,13 @@ import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { glassesFor, loadWater, setGlasses, useWater } from '@/health/water.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
+
+import { ScoreCard } from './ScoreCard.tsx';
 
 const MINUTE_MS = 60_000;
 
@@ -111,7 +116,44 @@ function cardText(key: HealthKey, h: Health, profile: Profile): CardText {
   }
 }
 
-function HealthCard({ id, text, open, onToggle }: { id: HealthKey; text: CardText; open: boolean; onToggle: () => void }) {
+/** Today's water: tap a glass to fill up to it, tap the last full one to empty it. */
+function Glasses({ date, target, imperial }: { date: string; target: number; imperial: boolean }) {
+  const glasses = useWater(date);
+  return (
+    <View style={styles.glassesWrap}>
+      <View style={styles.glasses}>
+        {Array.from({ length: target }, (_, i) => {
+          const full = i < glasses;
+          return (
+            <Pressable
+              key={i}
+              testID={`glass-${i}`}
+              accessibilityRole="button"
+              accessibilityLabel={copy.health.glassLabel(i + 1, full, imperial)}
+              hitSlop={size.hitSlop / 3}
+              onPress={() => {
+                const next = full && i === glasses - 1 ? i : i + 1;
+                if (next > glasses) {
+                  playHaptic(next === target ? 'stepDone' : 'tick');
+                  if (next === target) playSound('quest');
+                } else playHaptic('tick');
+                void setGlasses(date, next, target);
+              }}
+              style={[styles.glass, full && styles.glassFull]}
+            >
+              <Icon name={full ? 'water' : 'water-outline'} tint={full ? color.onPrimary : color.swap} />
+            </Pressable>
+          );
+        })}
+      </View>
+      <AppText variant="small" weight="extrabold" tone={glasses >= target ? 'accent' : 'default'} testID="water-count">
+        {glasses >= target ? copy.health.hydrated : copy.health.glasses(glasses, target, imperial)}
+      </AppText>
+    </View>
+  );
+}
+
+function HealthCard({ id, text, open, onToggle, children }: { id: HealthKey; text: CardText; open: boolean; onToggle: () => void; children?: React.ReactNode }) {
   const look = LOOK[id];
   return (
     <Pressable
@@ -154,6 +196,7 @@ function HealthCard({ id, text, open, onToggle }: { id: HealthKey; text: CardTex
           {text.note}
         </AppText>
       ) : null}
+      {children}
       {open ? (
         <View style={styles.how} testID={`health-${id}-how`}>
           <AppText variant="small" weight="extrabold" tone="accent">
@@ -178,9 +221,13 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const nowMs = useNow(MINUTE_MS);
   const [open, setOpen] = useState<HealthKey | null>(null);
 
+  const day = toAppDay(nowMs, timeZone).date;
   useEffect(() => {
     track('health_viewed');
   }, []);
+  useEffect(() => {
+    void loadWater(day);
+  }, [day]);
 
   if (!profile) return <Redirect href="/" />;
 
@@ -195,6 +242,17 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
     timeZone,
   });
   const order = healthOrder(health, profile.focus);
+  const score = healthScore({
+    profile,
+    today,
+    days: merged.days,
+    meals: [...merged.meals.values()],
+    workouts: [...merged.workouts.values()],
+    timeZone,
+    focus: profile.focus,
+  });
+  const imperial = profile.unitPreference === 'imperial';
+  const glassTarget = glassesFor(health.water.ml, imperial);
 
   return (
     <Screen glow="energy" tab={inTab}>
@@ -209,6 +267,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
         ) : null}
       </View>
+      <ScoreCard score={score} />
       {order.map((key) => (
         <HealthCard
           key={key}
@@ -220,7 +279,9 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
             if (open !== key) track('health_detail_opened', { metric: key });
             setOpen(open === key ? null : key);
           }}
-        />
+        >
+          {key === 'water' ? <Glasses date={today} target={glassTarget} imperial={imperial} /> : null}
+        </HealthCard>
       ))}
     </Screen>
   );
@@ -243,4 +304,16 @@ const styles = StyleSheet.create({
   track: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   how: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
+  glassesWrap: { gap: spacing.sm },
+  glasses: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  glass: {
+    width: size.touchMin - spacing.xs,
+    height: size.touchMin - spacing.xs,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.swap,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  glassFull: { backgroundColor: color.swap },
 });

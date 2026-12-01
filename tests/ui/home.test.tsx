@@ -791,6 +791,14 @@ describe('Home: workouts (Stage 3)', () => {
     cookStore.set({ meal: null, offset: 0 });
   });
 
+  it('Stage 11: peeks at their health score and opens the Health hub', async () => {
+    await renderHome(snapshotJson(seen));
+    expect(screen.getByTestId('health-peek')).toBeTruthy();
+    expect(screen.getByTestId('health-peek-score').props.children).toMatch(/^\d+$/);
+    await fireEvent.press(screen.getByTestId('health-peek'));
+    expect(router.navigate).toHaveBeenCalledWith('/health');
+  });
+
   it('opens Your progress from the streak and swap tiles', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('streak'));

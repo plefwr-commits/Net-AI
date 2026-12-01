@@ -5,7 +5,7 @@ A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS develo
 
 ## Status
 
-The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md), [STAGE4.md](STAGE4.md), [STAGE5.md](STAGE5.md), [STAGE6.md](STAGE6.md), [STAGE7.md](STAGE7.md), [STAGE8.md](STAGE8.md), [STAGE9.md](STAGE9.md) and [STAGE10.md](STAGE10.md).
+The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md), [STAGE4.md](STAGE4.md), [STAGE5.md](STAGE5.md), [STAGE6.md](STAGE6.md), [STAGE7.md](STAGE7.md), [STAGE8.md](STAGE8.md), [STAGE9.md](STAGE9.md), [STAGE10.md](STAGE10.md) and [STAGE11.md](STAGE11.md).
 
 | Step | State |
 | --- | --- |
@@ -26,6 +26,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 8: Tab bar with a quick-log +, evening streak saver, adding a meal to an earlier day | Done |
 | Stage 9: Fix a meal on any day, type a meal in, any day from the 4-week grid | Done |
 | Stage 10: About you on wheels and rulers, Craving Flip and Power Up on Home, Your moves, Cook this | Done |
+| Stage 11: Make it yours (name, focus, eating style), Health hub, health score, water | Done |
 
 ## Web preview
 

@@ -61,4 +61,18 @@ never see the Pace Dial or the activity picker.
 
 ## 3. Health score, water and a personal insight
 
-Written when this part starts.
+- The hub opens on a **health score** (0 to 100) in a sweeping ring, with a label
+  (Building, On the way, Strong, Thriving) and four habit bars from the last 7 days,
+  each worth a quarter: **showing up** (days logged), **protein** (against the plan),
+  **moving** (active minutes against 150, hard counting double) and **protein spread**
+  (meals with 25g+). How much they eat never counts (a test checks fewer calories with the
+  same protein scores the same).
+- It names **your quickest win**: the habit with the most room to grow, with ties going
+  to what matters most to them ("Your quickest win: a 20-minute Power Up moves your score
+  the most.").
+- **Water**: the water card has tap-to-fill cups (US units, 237 ml) or glasses (metric,
+  250 ml) matching its target; tap a later one to fill up to it, the last full one to
+  empty it. Reaching the target: "Hydrated! Nice work.", a haptic and the quest sound
+  (`water_logged` once). Kept on the phone per user and day.
+- **Home** shows a peek under the rings: "Sam, your health score" with the ring and the
+  quickest win; a tap opens the Health tab.

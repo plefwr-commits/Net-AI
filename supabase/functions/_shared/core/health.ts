@@ -160,3 +160,50 @@ const ORDER: Record<Focus | 'none', readonly HealthKey[]> = {
 export function healthOrder(health: Health, focus: Focus | null): HealthKey[] {
   return ORDER[focus ?? 'none'].filter((k) => (k === 'weight' ? health.weight !== null : true));
 }
+
+// ---------------------------------------------------------------- the score
+
+/** Four habits, each 0 to 1: showing up, protein, moving, protein spread. None counts eating less. */
+export const SCORE_PARTS = ['showingUp', 'protein', 'moving', 'spread'] as const;
+export type ScorePart = (typeof SCORE_PARTS)[number];
+
+export type ScoreLabel = 'building' | 'onTheWay' | 'strong' | 'thriving';
+
+export interface HealthScore {
+  /** 0 to 100. */
+  score: number;
+  parts: Record<ScorePart, number>;
+  label: ScoreLabel;
+  /** The habit with the most room to grow (ties go to what matters most to them). */
+  quickestWin: ScorePart;
+}
+
+const TIE_ORDER: Record<Focus | 'none', readonly ScorePart[]> = {
+  strength: ['protein', 'spread', 'moving', 'showingUp'],
+  energy: ['showingUp', 'spread', 'protein', 'moving'],
+  health: ['moving', 'showingUp', 'protein', 'spread'],
+  confidence: ['showingUp', 'moving', 'protein', 'spread'],
+  performance: ['protein', 'moving', 'spread', 'showingUp'],
+  none: ['showingUp', 'protein', 'moving', 'spread'],
+};
+
+export function healthScore(input: HealthInput & { focus: Focus | null }): HealthScore {
+  const { today } = input;
+  const weekAgo = addDays(today, -6);
+  const logged = input.days.filter((d) => d.date >= weekAgo && d.date <= today && d.mealCount > 0);
+  const health = computeHealth(input);
+  const movingMinutes = input.workouts
+    .filter((w) => w.date >= weekAgo && w.date <= today)
+    .reduce((n, w) => n + w.minutes * (w.intensity === 'hard' ? 2 : 1), 0);
+  const parts: Record<ScorePart, number> = {
+    showingUp: logged.length / 7,
+    protein: health.protein.averagePerKg === null ? 0 : Math.min(1, health.protein.averagePerKg / health.protein.targetPerKg),
+    moving: Math.min(1, movingMinutes / ACTIVE_MINUTES_WEEK),
+    spread: health.perMeal.meals >= ENOUGH_DAYS ? health.perMeal.hits / health.perMeal.meals : 0,
+  };
+  const score = Math.round((100 * SCORE_PARTS.reduce((n, k) => n + parts[k], 0)) / SCORE_PARTS.length);
+  const order = TIE_ORDER[input.focus ?? 'none'];
+  const quickestWin = [...order].sort((a, b) => parts[a] - parts[b] || order.indexOf(a) - order.indexOf(b))[0];
+  const label: ScoreLabel = score >= 85 ? 'thriving' : score >= 65 ? 'strong' : score >= 35 ? 'onTheWay' : 'building';
+  return { score, parts, label, quickestWin };
+}

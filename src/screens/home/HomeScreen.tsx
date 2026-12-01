@@ -22,6 +22,7 @@ import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { partOfDay, withName } from '@core/personal.ts';
+import { healthScore } from '@core/health.ts';
 import type { Recipe } from '@core/recipes.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -77,6 +78,8 @@ import { WorkoutRow } from './WorkoutRow.tsx';
 import { NudgeCard } from './NudgeCard.tsx';
 import { CoachLine } from './CoachLine.tsx';
 import { DaySheetHost } from './DaySheetHost.tsx';
+import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
+
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
 import { RecipeSheet } from './RecipeSheet.tsx';
@@ -576,6 +579,20 @@ export function HomeScreen() {
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
+
+        <ScorePeek
+          score={healthScore({
+            profile,
+            today: appTime.date,
+            days: merged.days,
+            meals: [...merged.meals.values()],
+            workouts: [...merged.workouts.values()],
+            timeZone,
+            focus: profile.focus,
+          })}
+          name={profile.displayName}
+          onOpen={() => router.navigate('/health')}
+        />
 
         <PowerRow
           flips={state.swapCount}

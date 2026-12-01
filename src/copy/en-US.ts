@@ -15,7 +15,7 @@ import type { BadgeKey } from '@core/badges.ts';
 import type { Quest } from '@core/quests.ts';
 import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
-import type { HealthKey, HealthStatus } from '@core/health.ts';
+import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
 import type { Avoid, Diet, Focus } from '@core/personal.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
@@ -559,6 +559,22 @@ export const copy = {
         ? `Including about ${imperial ? `${Math.round(workoutMl / 237)} more cups` : `${(workoutMl / 1000).toFixed(1)} L more`} for today's workout.`
         : 'A starting point from your weight. More on hot days and workout days.',
     waterHow: 'About 35 ml per kg of body weight, plus about 500 ml per hour of exercise. Food and other drinks count too.',
+    scoreTitle: 'Health score',
+    scoreLabels: { building: 'Building', onTheWay: 'On the way', strong: 'Strong', thriving: 'Thriving' } as Record<ScoreLabel, string>,
+    parts: { showingUp: 'Showing up', protein: 'Protein', moving: 'Moving', spread: 'Protein spread' } as Record<ScorePart, string>,
+    wins: {
+      showingUp: 'log something today to keep showing up.',
+      protein: 'add a protein-rich food to your next meal.',
+      moving: 'a 20-minute Power Up moves your score the most.',
+      spread: 'aim for 25g+ protein in your next meal.',
+    } as Record<ScorePart, string>,
+    quickestWin: (win: string) => `Your quickest win: ${win}`,
+    scoreHow:
+      'Four habits from the last 7 days, each worth a quarter: days you logged, protein against your plan, active minutes against 150, and meals with 25g+ protein. How much you eat never counts.',
+    homeTitle: (name: string | null) => (name ? `${name}, your health score` : 'Your health score'),
+    glasses: (n: number, target: number, imperial: boolean) => `${n} of ${target} ${imperial ? 'cups' : 'glasses'}`,
+    hydrated: 'Hydrated! Nice work.',
+    glassLabel: (i: number, full: boolean, imperial: boolean) => `${imperial ? 'Cup' : 'Glass'} ${i}${full ? ', full' : ''}`,
   },
   /** Make it yours (Stage 11). */
   personal: {

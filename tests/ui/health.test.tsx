@@ -7,7 +7,10 @@ import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { resetWaterForTests, waterStore } from '@/health/water.ts';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act } from '@testing-library/react-native';
 
 import { meal, profile, SwitchableServer, testOutbox, workout } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
@@ -20,8 +23,10 @@ const text = () => allText(screen.toJSON()).join(' | ');
 const at = (date: string, hour: number, protein: number) =>
   meal({ proteinGPerServing: protein, proteinGAtLog: protein, loggedAt: new Date(Date.parse(`${date}T00:00:00Z`) + (hour + 6) * 3600_000).toISOString() });
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  resetWaterForTests();
+  await AsyncStorage.clear();
   // Wednesday 2026-12-02, noon in Chicago.
   jest.useFakeTimers({ now: new Date('2026-12-02T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
@@ -84,5 +89,33 @@ describe('Health hub', () => {
     expect(screen.queryByTestId('health-weight')).toBeNull();
     expect(screen.getByTestId('health-pregnant').props.children).toBe('Pregnancy and breastfeeding change these numbers. Check them with your doctor.');
     expect(screen.getByTestId('health-title').props.children).toBe('Your health');
+  });
+
+  it('opens on a health score with their quickest win', async () => {
+    await open({ ...profile, focus: 'strength' });
+    expect(screen.getByTestId('health-score')).toBeTruthy();
+    // Showing up 3/7, protein 1.0/1.6, moving 100/150, spread 6/6.
+    expect(screen.getByTestId('health-score-value').props.children).toBe(String(Math.round(100 * (3 / 7 + 1 / 1.6 + 100 / 150 + 1) / 4)));
+    expect(screen.getByTestId('health-quickest-win').props.children).toBe('Your quickest win: log something today to keep showing up.');
+    await fireEvent.press(screen.getByTestId('health-score'));
+    expect(screen.getByTestId('health-score-how').props.children).toContain('How much you eat never counts.');
+  });
+
+  it('fills water glasses with a tap, empties the last with another, and cheers at the target', async () => {
+    await open(profile);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    // 70 kg: 2,450 ml, about 10 cups of 237 ml (US units).
+    expect(screen.getByTestId('water-count').props.children).toBe('0 of 10 cups');
+    await fireEvent.press(screen.getByTestId('glass-2'));
+    expect(screen.getByTestId('water-count').props.children).toBe('3 of 10 cups');
+    await fireEvent.press(screen.getByTestId('glass-2'));
+    expect(screen.getByTestId('water-count').props.children).toBe('2 of 10 cups');
+    await fireEvent.press(screen.getByTestId('glass-9'));
+    expect(screen.getByTestId('water-count').props.children).toBe('Hydrated! Nice work.');
+    expect(track).toHaveBeenCalledWith('water_logged', { glasses: 10, reached: true });
+    expect(waterStore.get()).toEqual({ date: '2026-12-02', glasses: 10 });
+    expect(await AsyncStorage.getItem('net-ai/water/v1/user-1/2026-12-02')).toBe('10');
   });
 });

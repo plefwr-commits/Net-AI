@@ -1,4 +1,4 @@
-import { ACTIVE_MINUTES_WEEK, computeHealth, type HealthInput, healthOrder } from '@core/health.ts';
+import { ACTIVE_MINUTES_WEEK, computeHealth, type HealthInput, healthOrder, healthScore } from '@core/health.ts';
 import type { MealRecord } from '@core/meals.ts';
 import type { BodyProfile, DayTotals } from '@core/types.ts';
 import type { WorkoutRecord } from '@core/workouts.ts';
@@ -94,5 +94,34 @@ describe('Health hub measurements', () => {
     expect(healthOrder(h, null)).toHaveLength(7);
     const pregnant = computeHealth(input({ profile: { ...body, goal: 'maintain', pregnantOrBreastfeeding: true } }));
     expect(healthOrder(pregnant, 'health')).not.toContain('weight');
+  });
+});
+
+describe('the health score', () => {
+  it('is four habits from the last week, each worth a quarter', () => {
+    const days = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', TODAY].map((d) => day(d, 112));
+    const meals = ['2026-11-30', '2026-12-01', TODAY].flatMap((d) => [meal(d, 8, 30), meal(d, 19, 30)]);
+    const workouts = [workout('2026-11-28', 60), workout('2026-12-01', 45, 'hard')];
+    const s = healthScore({ ...input({ days, meals, workouts }), focus: null });
+    expect(s.parts).toEqual({ showingUp: 1, protein: 1, moving: 1, spread: 1 });
+    expect(s).toMatchObject({ score: 100, label: 'thriving' });
+    expect(healthScore({ ...input(), focus: null })).toMatchObject({ score: 0, label: 'building' });
+  });
+
+  it('never rewards eating less: fewer calories with the same protein scores the same', () => {
+    const lots = [day(TODAY, 112)];
+    const less = [{ ...day(TODAY, 112), calories: 900 }];
+    expect(healthScore({ ...input({ days: lots }), focus: null }).score).toBe(healthScore({ ...input({ days: less }), focus: null }).score);
+  });
+
+  it('names the quickest win, and ties go to what matters most to them', () => {
+    // Nothing yet: every habit is 0, so the focus decides.
+    expect(healthScore({ ...input(), focus: 'strength' }).quickestWin).toBe('protein');
+    expect(healthScore({ ...input(), focus: 'health' }).quickestWin).toBe('moving');
+    expect(healthScore({ ...input(), focus: null }).quickestWin).toBe('showingUp');
+    // Logging every day with plenty of protein, but no Power Ups: moving is the win.
+    const days = ['2026-11-26', '2026-11-27', '2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01', TODAY].map((d) => day(d, 112));
+    const meals = ['2026-11-30', '2026-12-01', TODAY].flatMap((d) => [meal(d, 8, 30), meal(d, 19, 30)]);
+    expect(healthScore({ ...input({ days, meals }), focus: 'strength' }).quickestWin).toBe('moving');
   });
 });
