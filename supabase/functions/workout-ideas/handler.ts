@@ -8,6 +8,8 @@ import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { workoutIdeasSpec } from '../_shared/core/aiSchemas.ts';
 import type { BodyProfile } from '../_shared/core/types.ts';
 import { WORKOUT_FOCUSES, WORKOUT_PLACES, type WorkoutFocus, type WorkoutPlace } from '../_shared/core/workoutIdeas.ts';
+import { cleanTasteHints } from '../_shared/core/taste.ts';
+import { WORKOUT_ACTIVITIES } from '../_shared/core/workouts.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, WORKOUT_IDEAS_SYSTEM, workoutIdeasContent } from '../_shared/prompts.ts';
 
@@ -51,7 +53,7 @@ export async function handleWorkoutIdeas(req: Request, deps: WorkoutIdeasDeps): 
         model: deps.model,
         spec: workoutIdeasSpec(minutes),
         system: WORKOUT_IDEAS_SYSTEM,
-        content: workoutIdeasContent({ minutes, place, focus, note, goal: GOAL_WORDS[profile.goal] ?? null, gentle: profile.pregnantOrBreastfeeding === true }),
+        content: workoutIdeasContent({ minutes, place, focus, note, goal: GOAL_WORDS[profile.goal] ?? null, gentle: profile.pregnantOrBreastfeeding === true, taste: cleanTasteHints(body.taste, WORKOUT_ACTIVITIES) }),
         ...AI_CALL_LIMITS.workout_ideas,
       }),
   });

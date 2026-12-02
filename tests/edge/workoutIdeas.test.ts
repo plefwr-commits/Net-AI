@@ -103,3 +103,11 @@ describe('Workout ideas (Edge Function)', () => {
     expect((await call(ask, false)).status).toBe(401);
   });
 });
+
+describe('what the app learned (Stage 21)', () => {
+  it('builds on how they usually move', async () => {
+    const { call, claude } = harness([{ text: set() }]);
+    await call({ ...ask, taste: { move: 'run', moveMinutes: 30, proteins: [] } });
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('They usually do: run, about 30 minutes.');
+  });
+});

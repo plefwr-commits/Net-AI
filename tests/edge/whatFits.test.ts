@@ -125,3 +125,11 @@ describe('What fits next? (Edge Function)', () => {
     expect(prompt).toContain('What matters most to them: strength.');
   });
 });
+
+describe('what the app learned (Stage 21)', () => {
+  it('leans the suggestion toward proteins they love', async () => {
+    const { call, claude } = harness([{ text: suggestion(220) }]);
+    await call({ tz: 'America/Chicago', eaten_kcal: 1000, eaten_protein_g: 60, taste: { proteins: ['greek_yogurt'], styles: [] } });
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('Proteins they log most and enjoy: Greek yogurt.');
+  });
+});

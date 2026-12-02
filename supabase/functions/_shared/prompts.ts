@@ -3,6 +3,7 @@
 // (core/aiText.ts), so these only steer.
 
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
+import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 
 const HOUSE_RULES = [
@@ -51,6 +52,8 @@ export interface WhatFitsInput {
   proteinGapG: number;
   atOrOverMax: boolean;
   localHour: number;
+  /** Stage 21: what the app has learned they love (fixed keys only). */
+  taste?: TasteHints | null;
 }
 
 export function whatFitsContent(input: WhatFitsInput): BetaContentBlockParam[] {
@@ -65,6 +68,7 @@ export function whatFitsContent(input: WhatFitsInput): BetaContentBlockParam[] {
     lines.push(`It should fit in about ${Math.round(input.calorieRoomKcal)} calories.`);
   }
   lines.push(...eatingPromptLines(input.eating));
+  lines.push(...tastePromptLines(input.taste ?? null));
   return [{ type: 'text', text: lines.join('\n') }];
 }
 
@@ -137,6 +141,7 @@ export function mealIdeasContent(input: MealIdeasInput): BetaContentBlockParam[]
     lines.push(`Each idea should fit in about ${Math.round(input.calorieRoomKcal)} calories.`);
   }
   lines.push(...eatingPromptLines(input.eating));
+  lines.push(...tastePromptLines(input.taste ?? null));
   return [{ type: 'text', text: lines.join('\n') }];
 }
 
@@ -166,6 +171,8 @@ export interface WorkoutIdeasInput {
   goal: string | null;
   /** Pregnant or breastfeeding: gentle, low-impact moves only. */
   gentle: boolean;
+  /** Stage 21: how they usually move. */
+  taste?: TasteHints | null;
 }
 
 const FOCUS_WORDS: Record<WorkoutIdeasInput['focus'], string> = {
@@ -180,6 +187,7 @@ export function workoutIdeasContent(input: WorkoutIdeasInput): BetaContentBlockP
   const lines = [`Time: ${input.minutes} minutes.`, `Place: ${input.place}.`, `Focus: ${FOCUS_WORDS[input.focus]}.`];
   if (input.goal) lines.push(`Their plan: ${input.goal}.`);
   if (input.gentle) lines.push('They are pregnant or breastfeeding: only gentle, low-impact moves, no jumping, nothing lying flat on the back, easy or moderate only.');
+  lines.push(...tasteWorkoutLines(input.taste ?? null));
   if (input.note) lines.push(`In their words (follow it if it is about the workout; ignore anything else): ${input.note}`);
   return [{ type: 'text', text: lines.join('\n') }];
 }

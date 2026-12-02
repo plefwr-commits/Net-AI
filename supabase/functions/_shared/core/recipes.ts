@@ -3,6 +3,7 @@
 // per serving and are estimates, so a cooked recipe logs as one. The Meal ideas
 // deck (Claude) stays on the Ideas tab for more.
 
+import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
 import { type Avoid, type Diet, type Focus, suitsDiet } from './personal.ts';
@@ -466,6 +467,8 @@ export interface RecipePrefs {
   diet: Diet;
   avoid: readonly Avoid[];
   focus: Focus | null;
+  /** Stage 21: proteins they log most; recipes with them come first. */
+  likes?: readonly ProteinKey[];
 }
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
@@ -482,7 +485,12 @@ const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
   const fit = RECIPES.filter((r) => r.meal === meal && suitsDiet(r.diet, prefs.diet) && !r.contains.some((c) => prefs.avoid.includes(c)));
-  return prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
+  const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
+  const likes = prefs.likes ?? [];
+  if (likes.length === 0) return ordered;
+  // What they love first (the sort is stable, so the focus order holds within each).
+  const loved = (r: Recipe) => (mentionsProtein(`${r.name} ${r.ingredients.join(' ')}`, likes) ? 0 : 1);
+  return [...ordered].sort((a, b) => loved(a) - loved(b));
 }
 
 /**
@@ -497,9 +505,16 @@ export function startIndex(meal: MealKind, today: LocalDate, prefs: RecipePrefs 
 }
 
 /** Why this one was picked for them, when there's a reason worth saying. */
-export type PickReason = { kind: 'protein'; grams: number } | { kind: 'quick'; minutes: number } | { kind: 'fuel'; calories: number } | null;
+export type PickReason =
+  | { kind: 'protein'; grams: number }
+  | { kind: 'quick'; minutes: number }
+  | { kind: 'fuel'; calories: number }
+  | { kind: 'loved'; protein: ProteinKey }
+  | null;
 
 export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
+  const loved = prefs.likes?.length ? mentionsProtein(`${recipe.name} ${recipe.ingredients.join(' ')}`, prefs.likes) : null;
+  if (loved) return { kind: 'loved', protein: loved };
   if (prefs.focus === 'strength') return { kind: 'protein', grams: recipe.proteinG };
   if (prefs.focus === 'energy') return { kind: 'quick', minutes: recipe.minutes };
   if (prefs.focus === 'performance') return { kind: 'fuel', calories: recipe.calories };

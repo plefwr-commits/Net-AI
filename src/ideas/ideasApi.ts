@@ -5,6 +5,7 @@ import type { AiLimitScope } from '@core/aiLimits.ts';
 import type { MealIdea, MealKind } from '@core/aiSchemas.ts';
 
 import { getSupabase } from '@/lib/supabase.ts';
+import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 
 export type MealIdeasResponse =
@@ -26,6 +27,7 @@ export async function requestMealIdeas(input: {
         eaten_kcal: input.kcal,
         eaten_protein_g: input.proteinG,
         workout_bonus_kcal: input.workoutBonusKcal,
+        taste: currentTasteHints(),
       },
     });
     if (error || !data) return { status: 'fallback' };

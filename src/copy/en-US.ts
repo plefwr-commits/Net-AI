@@ -24,6 +24,45 @@ import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
+/** Stage 21: how each protein the app learns is named. */
+const PROTEIN_NAMES = {
+  chicken: 'chicken',
+  beef: 'beef',
+  turkey: 'turkey',
+  pork: 'pork',
+  salmon: 'salmon',
+  tuna: 'tuna',
+  shrimp: 'shrimp',
+  fish: 'fish',
+  eggs: 'eggs',
+  greek_yogurt: 'Greek yogurt',
+  cottage_cheese: 'cottage cheese',
+  tofu: 'tofu',
+  beans: 'beans and lentils',
+  protein_shake: 'protein shakes',
+} as const;
+
+/** Stage 21: how each food style is named. */
+const STYLE_NAMES = {
+  mexican: 'Mexican',
+  asian: 'Asian',
+  italian: 'Italian',
+  mediterranean: 'Mediterranean',
+  american: 'American classics',
+  breakfast: 'breakfast foods',
+  bowls: 'bowls',
+  salads: 'salads',
+  smoothies: 'smoothies',
+} as const;
+
+function clockTime(appMinutes: number): string {
+  const m = ((appMinutes % 1440) + 1440) % 1440;
+  const h = Math.floor(m / 60);
+  const min = m % 60;
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+}
+
 export function formatNumber(n: number): string {
   const rounded = Math.round(n);
   const sign = rounded < 0 ? '-' : '';
@@ -615,8 +654,16 @@ export const copy = {
     letsCook: "Let's cook →",
     openHint: 'Opens the recipe to cook it step by step.',
     moreIdeas: 'More ideas',
-    reason: (r: { kind: 'protein'; grams: number } | { kind: 'quick'; minutes: number } | { kind: 'fuel'; calories: number }) =>
-      r.kind === 'protein'
+    reason: (
+      r:
+        | { kind: 'protein'; grams: number }
+        | { kind: 'quick'; minutes: number }
+        | { kind: 'fuel'; calories: number }
+        | { kind: 'loved'; protein: keyof typeof PROTEIN_NAMES },
+    ) =>
+      r.kind === 'loved'
+        ? `Picked because you love ${PROTEIN_NAMES[r.protein]}`
+        : r.kind === 'protein'
         ? `Picked for your strength: ${r.grams}g protein`
         : r.kind === 'quick'
           ? `Picked for your energy: ready in ${r.minutes} min`
@@ -714,6 +761,47 @@ export const copy = {
       yesterday: "Yesterday's recap",
       tapToSee: 'See your recap',
     },
+  },
+  /** What the app learns from you (Stage 21). */
+  learned: {
+    title: "What I've learned",
+    subtitle: 'From what you log, cook and do. It makes every suggestion more you.',
+    knowYou: 'How well I know you',
+    knowYouPercent: (pct: number) => `${formatNumber(pct)}%`,
+    knowYouHint: (meals: number) => (meals === 1 ? 'Learned from 1 meal. Every log teaches me more.' : `Learned from ${formatNumber(meals)} meals. Every log teaches me more.`),
+    notYet: (more: number) => (more === 1 ? 'Log 1 more meal and I start learning what you love.' : `Log ${formatNumber(more)} more meals and I start learning what you love.`),
+    newBadge: 'New',
+    proteinsTitle: 'Your go-to proteins',
+    proteins: (list: string) => `You keep coming back to ${list}.`,
+    proteinName: (key: keyof typeof PROTEIN_NAMES) => PROTEIN_NAMES[key],
+    stylesTitle: 'Your kind of food',
+    styles: (list: string) => `You love ${list}.`,
+    and: ' and ',
+    comma: ', ',
+    styleName: (key: keyof typeof STYLE_NAMES) => STYLE_NAMES[key],
+    favoritesTitle: 'Your favorites',
+    favorite: (name: string, n: number) => `${name}, ${formatNumber(n)} times`,
+    timesTitle: 'Your rhythm',
+    times: (first: number, last: number | null) =>
+      last === null ? `Your first meal is usually around ${clockTime(first)}.` : `You usually eat between ${clockTime(first)} and ${clockTime(last)}.`,
+    peakTitle: 'Where your protein comes from',
+    peak: (part: 'morning' | 'midday' | 'evening', pct: number) =>
+      `${formatNumber(pct)}% of your protein comes ${part === 'morning' ? 'in the morning' : part === 'midday' ? 'at midday' : 'in the evening'}.`,
+    peakTip: (part: 'morning' | 'midday' | 'evening') =>
+      part === 'evening' ? 'A protein breakfast spreads it out and keeps you full longer.' : 'Nice spread. Keep it up.',
+    moveTitle: 'How you move',
+    move: (activity: string, minutes: number) => `Your go-to is ${activity}, usually ${formatNumber(minutes)} min.`,
+    cookedTitle: 'Your signature dish',
+    cooked: (name: string, n: number) => `${name}: cooked ${formatNumber(n)} times.`,
+    usingIt: 'Using it in your meal ideas, What fits next, Cook this and workout ideas.',
+    useSwitch: 'Use what I learn',
+    useSwitchDetail: 'Suggestions lean toward what you love. Nothing new leaves your phone but a few food and workout types.',
+    off: "Learning is off. Turn it on and I'll tailor your suggestions again.",
+    open: "What I've learned",
+    openDetail: (pct: number) => `I know you ${formatNumber(pct)}%`,
+    noticedTitle: 'I noticed something',
+    noticedSee: 'See what I learned',
+    back: 'Back',
   },
   /** Workout ideas (Stage 20): ready-made and AI-built workouts, and the player that runs them. */
   workoutIdeas: {

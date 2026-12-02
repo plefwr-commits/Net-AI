@@ -83,8 +83,11 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
+import { useTaste } from '@/learn/taste.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
+import { insightsFor, isNew } from '@/screens/learned/LearnedScreen.tsx';
 import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
+import { NoticedCard } from './NoticedCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -370,6 +373,9 @@ export function HomeScreen() {
       timeZone,
     });
   const quests = state ? questsOn(appTime.date) : [];
+  // Stage 21: what the app learned, and the first insight not seen yet.
+  const learning = useTaste();
+  const noticed = learning.on ? (insightsFor(learning.taste).find((i) => isNew(i, learning.unseen)) ?? null) : null;
   // Stage 19: yesterday's recap in the morning; today's live score once a meal is in.
   const dayCard = (() => {
     if (!state || !profile) return null;
@@ -632,10 +638,11 @@ export function HomeScreen() {
           mealNow={slotName(appTime.minutes)}
           today={appTime.date}
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
-          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus }}
+          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
           onOpen={cookThis}
         />
 
+        {noticed ? <NoticedCard insight={noticed} /> : null}
         {dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null}
 
         <QuestsCard

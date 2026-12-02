@@ -8,6 +8,8 @@ import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { MEAL_KINDS, type MealKind, mealIdeasSpec } from '../_shared/core/aiSchemas.ts';
 import type { BodyProfile } from '../_shared/core/types.ts';
+import { cleanTasteHints } from '../_shared/core/taste.ts';
+import { WORKOUT_ACTIVITIES } from '../_shared/core/workouts.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, MEAL_IDEAS_SYSTEM, mealIdeasContent } from '../_shared/prompts.ts';
 import { fitsRoom, roomFor } from '../_shared/room.ts';
@@ -59,6 +61,7 @@ export async function handleMealIdeas(req: Request, deps: MealIdeasDeps): Promis
           atOrOverMax: room.atOrOverMax,
           localHour: Math.floor((ctx.now.minutes % (24 * 60)) / 60),
           eating: profile.eating,
+          taste: cleanTasteHints(body.taste, WORKOUT_ACTIVITIES),
         }),
         ...AI_CALL_LIMITS.meal_ideas,
       }),

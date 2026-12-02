@@ -26,6 +26,7 @@ import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
+import { useTaste } from '@/learn/taste.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
@@ -73,6 +74,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const slotsOff = useSlotsOff();
   const cookbook = useCookbook();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
+  const learned = useTaste();
 
   // Reminders are on here but the phone blocks them: say so.
   useEffect(() => {
@@ -240,6 +242,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             </AppText>
           </View>
           <Icon name="chevron-forward" tint={color.protein} />
+        </Pressable>
+        <Pressable
+          testID="open-learned"
+          accessibilityRole="button"
+          onPress={() => router.push('/learned')}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="bulb" tint={color.swap} />
+          <View style={styles.flex}>
+            <AppText weight="extrabold">{copy.learned.open}</AppText>
+            <AppText variant="small" tone="muted">
+              {copy.learned.openDetail(Math.round(learned.taste.known * 100))}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.swap} />
         </Pressable>
       </View>
 

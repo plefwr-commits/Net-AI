@@ -16,9 +16,11 @@ import {
   type WorkoutIdea,
   type WorkoutPlace,
 } from '@core/workoutIdeas.ts';
+import type { WorkoutActivity } from '@core/workouts.ts';
 
 import { track } from '@/analytics/index.ts';
 import { useSession } from '@/auth/session.ts';
+import { useTaste } from '@/learn/taste.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
@@ -37,6 +39,13 @@ type Made = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; workouts: Workou
 
 const PREVIEW_MOVES = 4;
 
+const OUTSIDE = new Set<WorkoutActivity>(['run', 'walk', 'hike', 'bike']);
+const FOCUS_FOR: Record<WorkoutActivity, WorkoutFocus> = {
+  walk: 'cardio', run: 'cardio', bike: 'cardio', swim: 'cardio', hike: 'cardio', dance: 'cardio', sports: 'cardio',
+  strength: 'strength', yoga: 'mobility', hiit: 'full', other: 'full',
+};
+const nearestLength = (m: number) => [...WORKOUT_LENGTHS].sort((a, b) => Math.abs(a - m) - Math.abs(b - m))[0];
+
 function goBack() {
   if (router.canGoBack()) router.back();
   else router.replace('/home');
@@ -45,9 +54,12 @@ function goBack() {
 export function WorkoutIdeasScreen() {
   const profile = useProfile();
   const session = useSession();
-  const [minutes, setMinutes] = useState<number>(20);
-  const [place, setPlace] = useState<WorkoutPlace>('home');
-  const [focus, setFocus] = useState<WorkoutFocus>('full');
+  // Stage 21: start from how they usually move.
+  const { taste, on } = useTaste();
+  const usual = on ? taste.move : null;
+  const [minutes, setMinutes] = useState<number>(() => (usual ? nearestLength(usual.minutes) : 20));
+  const [place, setPlace] = useState<WorkoutPlace>(() => (usual && OUTSIDE.has(usual.activity) ? 'outside' : 'home'));
+  const [focus, setFocus] = useState<WorkoutFocus>(() => (usual ? FOCUS_FOR[usual.activity] : 'full'));
   const [note, setNote] = useState('');
   const [made, setMade] = useState<Made>({ kind: 'idle' });
   const gentle = profile?.pregnantOrBreastfeeding === true;

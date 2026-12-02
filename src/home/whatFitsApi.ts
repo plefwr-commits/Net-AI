@@ -5,6 +5,7 @@ import type { WhatFitsResult } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 
 import { getSupabase } from '@/lib/supabase.ts';
+import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 
 export type WhatFitsResponse =
@@ -27,7 +28,7 @@ function withRecipe(s: WhatFitsResult): WhatFitsResult {
 export async function requestWhatFits(eaten: { kcal: number; proteinG: number; workoutBonusKcal?: number }): Promise<WhatFitsResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('what-fits', {
-      body: { tz: deviceTimeZone(), eaten_kcal: eaten.kcal, eaten_protein_g: eaten.proteinG, workout_bonus_kcal: eaten.workoutBonusKcal ?? 0 },
+      body: { tz: deviceTimeZone(), eaten_kcal: eaten.kcal, eaten_protein_g: eaten.proteinG, workout_bonus_kcal: eaten.workoutBonusKcal ?? 0, taste: currentTasteHints() },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok') return { status: 'ok', suggestion: withRecipe(data.suggestion as WhatFitsResult), atMax: data.at_max === true };
