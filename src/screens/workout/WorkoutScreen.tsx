@@ -9,7 +9,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { wouldBeat } from '@core/distanceBests.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
 import { caloriesMode } from '@core/nutrition.ts';
-import { burnFromMet, NOTE_MAX, parseWorkoutText, usableMinutes } from '@core/workoutText.ts';
+import { burnFromMet, NOTE_MAX, parseWorkoutParts, usableMinutes, type WorkoutPart } from '@core/workoutText.ts';
 import {
   DEFAULT_BURN_SHARE,
   estimateBurn,
@@ -71,35 +71,65 @@ export function WorkoutScreen() {
   if (!profile) return <Redirect href="/" />;
 
   const typedMinutes = /^\d+$/.test(minutesText) && isValidMinutes(Number(minutesText)) ? Number(minutesText) : null;
-  const parsed = how === 'describe' && text.trim().length >= 3 ? parseWorkoutText(text) : null;
-  const minutes = how === 'describe' ? (usableMinutes(parsed?.minutes ?? null) ?? typedMinutes) : typedMinutes;
-  const valid = minutes !== null && (how === 'pick' || parsed !== null);
+  // Stage 14: a description may hold more than one activity, each with its own time and MET.
+  const parts = how === 'describe' && text.trim().length >= 3 ? parseWorkoutParts(text) : null;
+  const parsed = parts?.length === 1 ? parts[0] : null;
+  const multi = parts !== null && parts.length > 1 ? parts : null;
+  const minutes = multi
+    ? multi.reduce((sum, p) => sum + (usableMinutes(p.minutes) ?? 0), 0)
+    : how === 'describe'
+      ? (usableMinutes(parsed?.minutes ?? null) ?? typedMinutes)
+      : typedMinutes;
+  const valid = minutes !== null && (how === 'pick' || parts !== null);
   const burn =
     minutes === null
       ? null
-      : how === 'describe'
-        ? parsed
-          ? burnFromMet(parsed.met, profile.weightKg, minutes)
-          : null
-        : estimateBurn({ activity, intensity, minutes, weightKg: profile.weightKg });
+      : multi
+        ? multi.reduce(
+            (sum, p) => {
+              const b = burnFromMet(p.met, profile.weightKg, usableMinutes(p.minutes) ?? 0);
+              return { low: sum.low + b.low, high: sum.high + b.high, logged: sum.logged + b.logged };
+            },
+            { low: 0, high: 0, logged: 0 },
+          )
+        : how === 'describe'
+          ? parsed
+            ? burnFromMet(parsed.met, profile.weightKg, minutes)
+            : null
+          : estimateBurn({ activity, intensity, minutes, weightKg: profile.weightKg });
   const imperial = profile.unitPreference === 'imperial';
   // Stage 13: the pace and distance bests these words would beat, shown as they're typed.
-  const beats =
-    parsed && parsed.known && parsed.distanceKm !== null && minutes !== null && data.server
-      ? wouldBeat(mergeLocal(data.server, ops, deviceTimeZone()).distanceWorkouts, {
-          activity: parsed.activity,
-          distanceKm: parsed.distanceKm,
-          minutes,
-        })
+  const history =
+    data.server && parts?.some((p) => p.known && p.distanceKm !== null) ? mergeLocal(data.server, ops, deviceTimeZone()).distanceWorkouts : [];
+  const beatsFor = (p: WorkoutPart, m: number | null) =>
+    p.known && p.distanceKm !== null && m !== null && data.server
+      ? wouldBeat(history, { activity: p.activity, distanceKm: p.distanceKm, minutes: m })
       : [];
+  const beats = [...new Set(multi ? multi.flatMap((p) => beatsFor(p, usableMinutes(p.minutes))) : parsed ? beatsFor(parsed, minutes) : [])];
   // The time came from the words, so the minutes picker isn't needed.
-  const minutesFromText = how === 'describe' && usableMinutes(parsed?.minutes ?? null) !== null;
+  const minutesFromText = multi !== null || (how === 'describe' && usableMinutes(parsed?.minutes ?? null) !== null);
   const share = profile.burnShare ?? DEFAULT_BURN_SHARE;
   const bonus = burn ? workoutBonusKcal(burn.logged, share) : 0;
   const mode = caloriesMode(profile.goal);
 
   function onLog() {
     if (!valid || !profile || minutes === null) return;
+    if (multi) {
+      // One Power Up per activity, each with its own words.
+      const done = multi.map((p) =>
+        logWorkout({
+          activity: p.activity,
+          intensity: p.intensity,
+          minutes: usableMinutes(p.minutes) ?? 0,
+          weightKg: profile.weightKg,
+          met: p.met,
+          note: p.text,
+          distanceKm: p.distanceKm,
+        }),
+      );
+      if (done.every(Boolean)) goBack();
+      return;
+    }
     const logged =
       how === 'describe' && parsed
         ? logWorkout({
@@ -180,7 +210,41 @@ export function WorkoutScreen() {
               ))}
             </View>
           ) : null}
-          {parsed ? (
+          {multi ? (
+            <View style={styles.readAs} testID="workout-read-as" accessible accessibilityLiveRegion="polite">
+              <AppText variant="caption" weight="semibold" tone="muted">
+                {copy.workout.readAsParts(multi.length)}
+              </AppText>
+              {multi.map((p, i) => (
+                <View key={`${p.text}-${i}`} style={styles.part} testID={`workout-part-${i}`}>
+                  <View style={styles.readTop}>
+                    <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
+                      <Icon name={ACTIVITY_ICON[p.activity]} tint={color.workout} />
+                    </View>
+                    <AppText variant="bodyLarge" weight="extrabold" style={styles.flex} testID={`workout-part-${i}-label`}>
+                      {p.label}
+                    </AppText>
+                  </View>
+                  <View style={styles.readChips}>
+                    <ReadChip text={copy.workout.readMinutes(usableMinutes(p.minutes) ?? 0)} />
+                    {p.distanceKm !== null ? <ReadChip text={copy.workout.readDistance(p.distanceKm, imperial)} /> : null}
+                    {p.speedKmh !== null ? <ReadChip text={copy.workout.readSpeed(p.speedKmh, imperial)} /> : null}
+                    <ReadChip text={copy.workout.readMet(p.met)} />
+                  </View>
+                </View>
+              ))}
+              {beats.length > 0 ? (
+                <View style={styles.bestBanner} testID="workout-beats">
+                  <Icon name="trophy" tint={color.gold} />
+                  {beats.map((kind) => (
+                    <AppText key={kind} weight="extrabold" tone="gold" testID={`workout-beats-${kind}`}>
+                      {copy.workout.wouldBeat[kind]}
+                    </AppText>
+                  ))}
+                </View>
+              ) : null}
+            </View>
+          ) : parsed ? (
             <View style={styles.readAs} testID="workout-read-as" accessible accessibilityLiveRegion="polite">
               <View style={styles.readTop}>
                 <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
@@ -378,6 +442,7 @@ const styles = StyleSheet.create({
   },
   readTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   readChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  part: { gap: spacing.sm },
   readChip: {
     height: size.segmentHeight,
     borderRadius: radius.pill,

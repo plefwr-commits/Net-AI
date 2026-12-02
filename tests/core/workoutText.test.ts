@@ -1,4 +1,4 @@
-import { burnFromMet, distanceIn, minutesIn, parseWorkoutText, usableMinutes } from '@core/workoutText.ts';
+import { burnFromMet, distanceIn, minutesIn, parseWorkoutParts, parseWorkoutText, usableMinutes } from '@core/workoutText.ts';
 
 describe('a Power Up in your own words', () => {
   it('finds the time, however it is written', () => {
@@ -47,5 +47,35 @@ describe('a Power Up in your own words', () => {
     expect(usableMinutes(4)).toBeNull();
     expect(usableMinutes(301)).toBeNull();
     expect(usableMinutes(45.4)).toBe(45);
+  });
+});
+
+describe('more than one activity in one description (Stage 14)', () => {
+  const read = (text: string) => parseWorkoutParts(text).map((p) => [p.label, p.minutes, p.met]);
+
+  it('splits pieces that each name an activity and a time', () => {
+    expect(read('swam laps for half an hour and then 20 min of stretching')).toEqual([
+      ['Swimming', 30, 7.0],
+      ['Stretching', 20, 2.3],
+    ]);
+    expect(read('45 min run, 30 min weights')).toEqual([
+      ['Running', 45, 9.8],
+      ['Weight training', 30, 5.0],
+    ]);
+    expect(read('an hour of tennis + 15 min stretching')).toEqual([
+      ['Tennis', 60, expect.any(Number)],
+      ['Stretching', 15, 2.3],
+    ]);
+  });
+
+  it('keeps the words of each piece, for its note', () => {
+    expect(parseWorkoutParts('Ran 5k in 28 min then stretched 10 min').map((p) => p.text)).toEqual(['Ran 5k in 28 min', 'stretched 10 min']);
+  });
+
+  it('stays one Power Up when a piece has no activity or no time of its own', () => {
+    expect(read('an hour and a half of basketball')).toEqual([['Basketball', 90, expect.any(Number)]]);
+    expect(read('1 hour and 15 min of swimming')).toEqual([['Swimming', 75, 7.0]]);
+    expect(read('ran 5k and did 30 min of weights')).toHaveLength(1);
+    expect(read('45 min heavy leg day')).toHaveLength(1);
   });
 });

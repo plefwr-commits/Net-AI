@@ -734,6 +734,7 @@ export const copy = {
     readDistance: (km: number, imperial: boolean) => (imperial ? `${(km / 1.609).toFixed(1)} mi` : `${km % 1 === 0 ? km : km.toFixed(1)} km`),
     readSpeed: (kmh: number, imperial: boolean) => (imperial ? `${(kmh / 1.609).toFixed(1)} mph` : `${kmh} km/h`),
     readMet: (met: number) => `${met} MET`,
+    readAsParts: (n: number) => `Read as ${formatNumber(n)} Power Ups`,
     /** Stage 13: shown live in the Read as card when the words beat a best. */
     wouldBeat: { farthest: 'Farthest yet!', fastest: 'Fastest yet!' } as Record<DistanceBestKind, string>,
     unknownHint: "Didn't catch the activity, so it counts as a general workout from your effort words. Naming it, like \"rowing\" or \"tennis\", makes it exact.",

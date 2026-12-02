@@ -55,7 +55,7 @@ const KINDS: readonly Kind[] = [
   { activity: 'yoga', label: 'Power yoga', words: /\b(power yoga|vinyasa|hot yoga|ashtanga)\b/, met: { easy: 3.5, moderate: 4.0, hard: 5.0 } },
   { activity: 'yoga', label: 'Yoga', words: /\b(yoga)\b/, met: { easy: 2.3, moderate: 2.5, hard: 3.3 } },
   { activity: 'yoga', label: 'Pilates', words: /\b(pilates|barre|reformer)\b/, met: { easy: 2.8, moderate: 3.0, hard: 4.0 } },
-  { activity: 'yoga', label: 'Stretching', words: /\b(stretch|stretching|mobility|foam roll(ing)?)\b/, met: { easy: 2.3, moderate: 2.3, hard: 2.8 } },
+  { activity: 'yoga', label: 'Stretching', words: /\b(stretch|stretched|stretching|mobility|foam roll(ing)?)\b/, met: { easy: 2.3, moderate: 2.3, hard: 2.8 } },
   { activity: 'dance', label: 'Zumba', words: /\b(zumba|aerobics?|step class|dance cardio)\b/, met: { easy: 5.5, moderate: 7.3, hard: 8.0 } },
   { activity: 'dance', label: 'Dancing', words: /\b(dance|danced|dancing|salsa|ballet|hip ?hop)\b/, met: { easy: 3.0, moderate: 5.0, hard: 7.3 } },
   { activity: 'sports', label: 'Basketball', words: /\b(basketball|hoops|pickup game)\b/, met: { easy: 4.5, moderate: 6.5, hard: 8.0 } },
@@ -176,4 +176,31 @@ export function usableMinutes(minutes: number | null): number | null {
   if (minutes === null || !Number.isFinite(minutes)) return null;
   const m = Math.round(minutes);
   return m >= WORKOUT_MINUTES.min && m <= WORKOUT_MINUTES.max ? m : null;
+}
+
+/** Stage 14: one part of a description that holds more than one activity, with its own words. */
+export interface WorkoutPart extends ParsedWorkout {
+  text: string;
+}
+
+/** Where a description may hold a second activity: "then", "and", "plus", "+", a comma or a semicolon. */
+const PART_BREAK = /\s*(?:[,;+&]|\band then\b|\bthen\b|\bfollowed by\b|\bplus\b|\band\b)\s*/i;
+const MAX_PARTS = 4;
+
+/**
+ * "swam laps for half an hour and then 20 min of stretching" is two Power Ups,
+ * each with its own MET, not 50 minutes of swimming. A description splits only
+ * when every piece names a known activity and its own time, so "an hour and a
+ * half of basketball" or "1 hour and 15 min of swimming" stay one.
+ */
+export function parseWorkoutParts(raw: string): WorkoutPart[] {
+  const clean = raw.replace(/\s+/g, ' ').trim();
+  const whole: WorkoutPart = { ...parseWorkoutText(clean), text: clean };
+  const pieces = clean
+    .split(PART_BREAK)
+    .map((t) => t.trim())
+    .filter((t) => t.length > 0);
+  if (pieces.length < 2 || pieces.length > MAX_PARTS) return [whole];
+  const parts = pieces.map((t) => ({ ...parseWorkoutText(t), text: t }));
+  return parts.every((p) => p.known && usableMinutes(p.minutes) !== null) ? parts : [whole];
 }

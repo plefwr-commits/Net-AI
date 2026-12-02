@@ -136,6 +136,26 @@ describe('Power Up, described in your own words (Stage 12)', () => {
   });
 });
 
+describe('Two activities in one description (Stage 14)', () => {
+  it('reads each with its own time and MET, adds the burns, and logs each as its own Power Up', async () => {
+    await render(<WorkoutScreen />);
+    await fireEvent.press(screen.getByTestId('workout-mode-describe'));
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), 'swam laps for half an hour and then 20 min of stretching');
+    expect(text()).toContain('Read as 2 Power Ups');
+    expect(screen.getByTestId('workout-part-0-label').props.children).toBe('Swimming');
+    expect(screen.getByTestId('workout-part-1-label').props.children).toBe('Stretching');
+    expect(screen.queryByTestId('workout-minutes')).toBeNull();
+    // Swim (7.0 - 1) x 70 kg x 0.5 h = 210, stretching (2.3 - 1) x 70 x 1/3 = 30, each with its range: not 50 min of swimming (350).
+    expect(text()).toContain('About 190 to 290 cal');
+    await fireEvent.press(screen.getByTestId('log-workout'));
+    expect(loggedWorkouts()).toEqual([
+      expect.objectContaining({ activity: 'swim', minutes: 30, burnLogged: 210, note: 'swam laps for half an hour' }),
+      expect.objectContaining({ activity: 'yoga', minutes: 20, burnLogged: 30, note: '20 min of stretching' }),
+    ]);
+    expect(router.back).toHaveBeenCalled();
+  });
+});
+
 describe('Power Up pace and distance bests (Stage 13)', () => {
   const past = (id: string, distanceKm: number, minutes: number) => ({ id, date: '2026-11-01', activity: 'run' as const, minutes, distanceKm });
   beforeEach(() => {
