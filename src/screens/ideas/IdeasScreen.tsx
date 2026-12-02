@@ -18,11 +18,12 @@ import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.t
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
+import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { todayState } from '@/home/today.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
-import { deal, deckDrag, deckStore, flyAway, justDragged, noteDrag, resetDeck, settleBack } from '@/ideas/deck.ts';
+import { deal, deckDrag, deckStore, flyAway, justDragged, logTopIdea, noteDrag, resetDeck, settleBack } from '@/ideas/deck.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
@@ -134,6 +135,14 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
               flipped={flipped === state.index}
               onFlip={() => {
                 if (!justDragged()) setFlipped(flipped === state.index ? null : state.index);
+              }}
+              onCook={() => {
+                if (justDragged()) return;
+                startChef({
+                  recipe: { name: idea.name, proteinG: idea.protein_g, calories: idea.calories, minutes: idea.minutes, ingredients: idea.ingredients, steps: idea.steps },
+                  onMade: () => void logTopIdea('chef'),
+                  homeAfter: true,
+                });
               }}
             />
             <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampLog, { opacity: logStamp }]}>

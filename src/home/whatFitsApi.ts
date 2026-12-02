@@ -13,13 +13,24 @@ export type WhatFitsResponse =
   | { status: 'fallback' };
 
 /** `workoutBonusKcal`: what today's workouts added to the max, as Home shows it. */
+const lines = (v: unknown): string[] | undefined =>
+  Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string') ? (v as string[]) : undefined;
+
+/** Stage 15: keeps a recipe only when it came whole (an older server sends none). */
+function withRecipe(s: WhatFitsResult): WhatFitsResult {
+  const ingredients = lines(s.ingredients);
+  const steps = lines(s.steps);
+  const { ingredients: _i, steps: _s, ...rest } = s;
+  return ingredients && steps ? { ...rest, ingredients, steps } : rest;
+}
+
 export async function requestWhatFits(eaten: { kcal: number; proteinG: number; workoutBonusKcal?: number }): Promise<WhatFitsResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('what-fits', {
       body: { tz: deviceTimeZone(), eaten_kcal: eaten.kcal, eaten_protein_g: eaten.proteinG, workout_bonus_kcal: eaten.workoutBonusKcal ?? 0 },
     });
     if (error || !data) return { status: 'fallback' };
-    if (data.status === 'ok') return { status: 'ok', suggestion: data.suggestion as WhatFitsResult, atMax: data.at_max === true };
+    if (data.status === 'ok') return { status: 'ok', suggestion: withRecipe(data.suggestion as WhatFitsResult), atMax: data.at_max === true };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };
     return { status: 'fallback' };
   } catch {

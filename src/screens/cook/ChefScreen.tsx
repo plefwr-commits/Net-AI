@@ -40,10 +40,10 @@ function leave() {
 export function ChefScreen() {
   const session = useChefSession();
   if (!session) return <Redirect href="/home" />;
-  return <ChefMode recipe={session.recipe} madeLabel={session.madeLabel ?? copy.chef.made} onMade={session.onMade} />;
+  return <ChefMode recipe={session.recipe} madeLabel={session.madeLabel ?? copy.chef.made} onMade={session.onMade} homeAfter={session.homeAfter === true} />;
 }
 
-export function ChefMode({ recipe, madeLabel, onMade }: { recipe: ChefRecipe; madeLabel: string; onMade: () => void }) {
+export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { recipe: ChefRecipe; madeLabel: string; onMade: () => void; homeAfter?: boolean }) {
   const [stage, setStage] = useState<Stage>(recipe.ingredients.length > 0 ? 'gather' : 'cook');
   const [have, setHave] = useState<ReadonlySet<number>>(new Set());
   const [step, setStep] = useState(0);
@@ -179,9 +179,12 @@ export function ChefMode({ recipe, madeLabel, onMade }: { recipe: ChefRecipe; ma
             label={madeLabel}
             onPress={() => {
               playHaptic('log');
-              // Log it the way the screen that opened Chef mode does, then hand back to it.
+              // Log it the way the screen that opened Chef mode does, then hand back to it (or Home).
               onMade();
-              leave();
+              if (homeAfter) {
+                chefSessionStore.set(null);
+                router.dismissTo('/home');
+              } else leave();
             }}
             leading={<Icon name="restaurant" tint={color.onPrimary} />}
           />

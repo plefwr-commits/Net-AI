@@ -23,6 +23,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { startChef } from '@/cook/chefSession.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -36,9 +37,10 @@ import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
 import { color, duration, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CravingTiles } from './CravingTiles.tsx';
+import { CookItButton } from '../cook/CookItButton.tsx';
+import { RecipePreview } from '../cook/RecipePreview.tsx';
 import { type FlipCollected, FlipDone } from './FlipDone.tsx';
 import { FlipShuffle } from './FlipShuffle.tsx';
-import { RecipeSteps } from './RecipeSteps.tsx';
 import { type CardTag, SwapCard } from './SwapCard.tsx';
 
 interface Flip {
@@ -311,7 +313,31 @@ export function SwapScreen() {
             <TextLink label={copy.common.tryAgain} onPress={() => void openRecipe(flip, recipe.option)} testID="recipe-retry" />
           </View>
         ) : null}
-        {recipe.status === 'ok' ? <RecipeSteps recipe={recipe.recipe} /> : null}
+        {recipe.status === 'ok' ? (
+          <>
+            <CookItButton
+              testID="flip-cook"
+              detail={copy.chef.stepsCount(recipe.recipe.steps.length)}
+              onPress={() => {
+                const cooked = recipe.option;
+                startChef({
+                  recipe: {
+                    name: option.name,
+                    emoji: flip.emoji,
+                    proteinG: option.protein_g,
+                    calories: option.calories,
+                    ingredients: recipe.recipe.ingredients,
+                    steps: recipe.recipe.steps,
+                  },
+                  // Cooked it: logging it is the flip itself, with the "Craving flipped!" payoff.
+                  madeLabel: copy.swap.logIt,
+                  onMade: () => logFlip(flip, cooked),
+                });
+              }}
+            />
+            <RecipePreview ingredients={recipe.recipe.ingredients} steps={recipe.recipe.steps} testID="flip-recipe" />
+          </>
+        ) : null}
       </Screen>
     );
   }

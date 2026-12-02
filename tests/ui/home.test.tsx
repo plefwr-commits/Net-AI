@@ -114,6 +114,44 @@ describe('Home', () => {
     expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
   });
 
+  it('Stage 15: What fits next shows how to make it, and cooking it in Chef mode logs it', async () => {
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: {
+        name: 'Greek yogurt bowl',
+        portion: '1 cup',
+        kind: 'snack',
+        calories: 220,
+        protein_g: 30,
+        ingredients: ['1 cup Greek yogurt', '1/2 cup berries'],
+        steps: ['Spoon the yogurt into a bowl.', 'Top with the berries.'],
+      },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    expect(text()).toContain('How to make it');
+    await fireEvent.press(screen.getByTestId('what-fits-cook'));
+    expect(router.push).toHaveBeenCalledWith('/cook');
+    const session = chefSessionStore.get();
+    expect(session?.recipe).toEqual(expect.objectContaining({ name: 'Greek yogurt bowl', proteinG: 30, steps: ['Spoon the yogurt into a bowl.', 'Top with the berries.'] }));
+    await act(async () => session?.onMade());
+    expect(text()).toContain('Greek yogurt bowl');
+    expect(text()).toContain('82g to go');
+    expect(screen.queryByTestId('what-fits-card')).toBeNull();
+  });
+
+  it('Stage 15: no How to make it when the suggestion came without a recipe', async () => {
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    (requestWhatFits as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
+      atMax: false,
+    });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    expect(screen.queryByTestId('what-fits-cook')).toBeNull();
+  });
+
   it('shows over the max as a neutral fact, with a full orb', async () => {
     await renderHome(
       snapshotJson({

@@ -13,7 +13,15 @@ const profile: BodyProfile = {
 }; // max 1,590, protein 112g
 
 const suggestion = (calories: number, protein = 30) =>
-  JSON.stringify({ name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories, protein_g: protein });
+  JSON.stringify({
+    name: 'Greek yogurt bowl',
+    portion: '1 cup',
+    kind: 'snack',
+    calories,
+    protein_g: protein,
+    ingredients: ['1 cup Greek yogurt', '1/2 cup berries'],
+    steps: ['Spoon the yogurt into a bowl.', 'Top with the berries.'],
+  });
 
 function harness(replies: FakeReply[], caller = { userId: 'u1', isGuest: false }, who: BodyProfile = profile) {
   const claude = new ScriptedClaude(replies);

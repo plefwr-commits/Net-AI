@@ -37,7 +37,9 @@ export const WHAT_FITS_SYSTEM = `${HOUSE_RULES}
 
 You suggest ONE snack or meal to eat next. Protein matters most: pick something that closes as much
 of the protein gap as it sensibly can, and that fits the calories described. Suggest real, common
-food someone can get or make easily, with a clear portion. Match the time of day.`;
+food someone can get or make easily, with a clear portion. Match the time of day.
+Include how to make it: ingredients as short lines with amounts for this one portion, and 1 to 5
+short steps, one action each (for something ready to eat, say how to put it together).`;
 
 export interface WhatFitsInput {
   /** Stage 11: their diet, what they avoid and what matters most (never their name). */
@@ -141,7 +143,7 @@ export function mealIdeasContent(input: MealIdeasInput): BetaContentBlockParam[]
 /** Output budgets and per-attempt timeouts (the targets are 4 s and 5 s end to end). */
 export const AI_CALL_LIMITS = {
   photo_scan: { maxTokens: 1500, timeoutMs: 12_000 },
-  what_fits: { maxTokens: 600, timeoutMs: 6_000 },
+  what_fits: { maxTokens: 900, timeoutMs: 8_000 },
   swap: { maxTokens: 1500, timeoutMs: 7_000 },
   swap_recipe: { maxTokens: 1500, timeoutMs: 7_000 },
   meal_ideas: { maxTokens: 3000, timeoutMs: 12_000 },

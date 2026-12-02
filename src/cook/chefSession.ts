@@ -23,6 +23,8 @@ export interface ChefSession {
   madeLabel?: string;
   /** Logs the dish the way the screen that opened Chef mode does. */
   onMade: () => void;
+  /** After logging, go Home (where the log plays) rather than back to the opener. */
+  homeAfter?: boolean;
 }
 
 export const chefSessionStore = createStore<ChefSession | null>(null);

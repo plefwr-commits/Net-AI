@@ -9,6 +9,7 @@ import type { MealIdea } from '@core/aiSchemas.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface IdeaCardProps {
@@ -16,10 +17,12 @@ export interface IdeaCardProps {
   mealLabel: string;
   flipped: boolean;
   onFlip?: () => void;
+  /** Stage 15: opens Chef mode on this idea (the top card only). */
+  onCook?: () => void;
   testID?: string;
 }
 
-export function IdeaCard({ idea, mealLabel, flipped, onFlip, testID }: IdeaCardProps) {
+export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, testID }: IdeaCardProps) {
   return (
     <Pressable
       testID={testID}
@@ -49,6 +52,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, testID }: IdeaCardP
           <AppText variant="bodyLarge" weight="extrabold">
             {idea.name}
           </AppText>
+          {onCook ? <CookItButton testID={testID ? `${testID}-cook-back` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
           <AppText variant="small" weight="semibold" tone="muted">
             {copy.ideas.ingredients}
           </AppText>
@@ -89,6 +93,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, testID }: IdeaCardP
               </AppText>
             </View>
           </View>
+          {onCook ? <CookItButton testID={testID ? `${testID}-cook` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
         </View>
       )}
 

@@ -13,7 +13,8 @@ import { type FakeReply, ScriptedClaude } from './fakes.ts';
 const EM_DASH = String.fromCodePoint(0x2014);
 const CHOCOLATE = String.fromCodePoint(0x1f36b);
 
-const goodWhatFits = JSON.stringify({ name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 });
+const HOW = { ingredients: ['1 cup Greek yogurt'], steps: ['Spoon it into a bowl.'] };
+const goodWhatFits = JSON.stringify({ name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30, ...HOW });
 
 function call(replies: FakeReply[], over: Partial<StructuredCall<unknown>> = {}) {
   const api = new ScriptedClaude(replies);
@@ -53,7 +54,7 @@ describe('invalid Claude JSON: one retry, then the fallback', () => {
 
   it('treats schema problems, rule breaks, banned phrases, refusals and API errors as failed attempts', async () => {
     const badRange = JSON.stringify({ name: 'Bar', portion: '1', kind: 'snack', calories: 5, protein_g: 10 });
-    const banned = JSON.stringify({ name: 'Guilt-free bar', portion: '1 bar', kind: 'snack', calories: 200, protein_g: 20 });
+    const banned = JSON.stringify({ name: 'Guilt-free bar', portion: '1 bar', kind: 'snack', calories: 200, protein_g: 20, ...HOW });
     const sameSwaps = JSON.stringify({
       original: { name: 'Blizzard', portion: '1 medium', calories: 950, protein_g: 18, fiber_g: 1 },
       options: [0, 1, 2].map(() => ({ name: 'Shake', gain_line: '+20g protein', portion: '1', calories: 300, protein_g: 40, fiber_g: 3 })),
@@ -78,6 +79,7 @@ describe('invalid Claude JSON: one retry, then the fallback', () => {
       kind: 'snack',
       calories: 200,
       protein_g: 30,
+      ...HOW,
     }).replace('shake', `shake${EM_DASH}chocolate`);
     const { api, run } = call([{ text }]);
     const result = await run();
@@ -86,7 +88,7 @@ describe('invalid Claude JSON: one retry, then the fallback', () => {
   });
 
   it('allows words banned only in app copy (left, remaining, budget, goal)', async () => {
-    const text = JSON.stringify({ name: 'Leftover chili', portion: 'Remaining half bowl', kind: 'meal', calories: 400, protein_g: 28 });
+    const text = JSON.stringify({ name: 'Leftover chili', portion: 'Remaining half bowl', kind: 'meal', calories: 400, protein_g: 28, ...HOW });
     expect((await call([{ text }]).run()).ok).toBe(true);
   });
 

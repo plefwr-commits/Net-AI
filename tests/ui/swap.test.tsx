@@ -10,6 +10,7 @@ import { homeDataStore } from '@/home/homeData.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
+import { chefSessionStore } from '@/cook/chefSession.ts';
 import { profileStore } from '@/profile/profile.ts';
 import { SwapScreen } from '@/screens/swap/SwapScreen.tsx';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
@@ -234,6 +235,26 @@ describe('Craving Flip: built-in flips', () => {
   });
 });
 
+describe('Craving Flip: cooking a flip in Chef mode (Stage 15)', () => {
+  it('opens Chef mode on the flip, and cooking it through logs the flip with its payoff', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    await fireEvent.press(screen.getByTestId('swap-card-0'));
+    expect(text()).toContain('3 steps');
+    await fireEvent.press(screen.getByTestId('flip-cook'));
+    expect(router.push).toHaveBeenCalledWith('/cook');
+    const session = chefSessionStore.get();
+    expect(session?.recipe).toEqual(expect.objectContaining({ name: 'Chicken pesto flatbread pizza', emoji: '🍕', proteinG: 42 }));
+    expect(session?.recipe.ingredients).toContain('2 tbsp pesto');
+    expect(session?.madeLabel).toBe('Flip it!');
+    expect(loggedMeals()).toHaveLength(0);
+    await act(async () => session?.onMade());
+    expect(outbox.ops().map((op) => op.kind)).toEqual(['swap_insert', 'meal_insert']);
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Chicken pesto flatbread pizza', swapOption: 0, countsAsSwap: true })]);
+    expect(screen.getByTestId('flip-done')).toBeTruthy();
+  });
+});
+
 describe('Craving Flip: the flip collection (Stage 13)', () => {
   const withCollected = (flipsCollected: { key: string; option: number }[]) =>
     homeDataStore.set({ server: { ...emptyServerSnapshot(new Date().toISOString()), flipsCollected }, status: 'ready', loads: 1 });
@@ -348,7 +369,8 @@ describe('Craving Flip: AI flips', () => {
     expect(requestRecipe).toHaveBeenCalledWith(SWAP_ID, 0);
     expect(text()).toContain('Ingredients');
     expect(text()).toContain('1 scoop vanilla protein');
-    expect(text()).toContain('Step 1 of 3');
+    expect(text()).toContain('Warm the rice with the coconut milk.');
+    expect(screen.getByTestId('flip-cook')).toBeTruthy();
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(loggedMeals()).toHaveLength(0);
 
@@ -382,7 +404,7 @@ describe('Craving Flip: AI flips', () => {
     await fireEvent.press(screen.getByTestId('recipe-retry'));
     await wait(0);
     expect(requestRecipe).toHaveBeenCalledTimes(2);
-    expect(text()).toContain('Step 1 of 3');
+    expect(screen.getByTestId('flip-recipe')).toBeTruthy();
   });
 
   it('logs the original as typed from a text link, which is not a flip made', async () => {

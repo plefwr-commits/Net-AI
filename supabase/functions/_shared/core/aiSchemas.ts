@@ -55,6 +55,9 @@ export interface WhatFitsResult {
   kind: 'snack' | 'meal';
   calories: number;
   protein_g: number;
+  /** Stage 15: how to make it, for Chef mode. Missing from answers given before it. */
+  ingredients?: string[];
+  steps?: string[];
 }
 
 export const whatFitsSpec: AiResponseSpec<WhatFitsResult> = {
@@ -65,6 +68,8 @@ export const whatFitsSpec: AiResponseSpec<WhatFitsResult> = {
     kind: s.enum(['snack', 'meal']),
     calories: s.integer({ min: 30, max: 2000 }),
     protein_g: s.number({ min: 0, max: 200 }),
+    ingredients: s.array(s.string({ minLength: 1, maxLength: 100 }), { minItems: 1, maxItems: 10 }),
+    steps: s.array(s.string({ minLength: 1, maxLength: 200 }), { minItems: 1, maxItems: 5 }),
   }),
 };
 

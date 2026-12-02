@@ -67,26 +67,33 @@ function goHome() {
   router.navigate('/home');
 }
 
+/** Logs the top idea (from a swipe, or Chef mode after cooking it); the deck starts over. */
+export function logTopIdea(from: 'deck' | 'chef' = 'deck'): boolean {
+  const state = deckStore.get();
+  if (state.kind !== 'deck') return false;
+  const idea = state.ideas[state.index];
+  const meal = logMeal({
+    foodName: idea.name,
+    portion: idea.portion,
+    servings: 1,
+    caloriesPerServing: idea.calories,
+    proteinGPerServing: idea.protein_g,
+    isEstimate: true,
+    source: 'idea',
+  });
+  if (!meal) return false;
+  track('meal_idea_logged', from === 'chef' ? { meal: state.meal, position: state.index + 1, cooked: true } : { meal: state.meal, position: state.index + 1 });
+  deckStore.set({ kind: 'pick' });
+  return true;
+}
+
 /** Logs the top idea or moves past it. */
 export function decide(choice: 'log' | 'skip'): void {
   const state = deckStore.get();
   if (state.kind !== 'deck') return;
-  const idea = state.ideas[state.index];
   deckDrag.setValue(0);
   if (choice === 'log') {
-    const meal = logMeal({
-      foodName: idea.name,
-      portion: idea.portion,
-      servings: 1,
-      caloriesPerServing: idea.calories,
-      proteinGPerServing: idea.protein_g,
-      isEstimate: true,
-      source: 'idea',
-    });
-    if (!meal) return;
-    track('meal_idea_logged', { meal: state.meal, position: state.index + 1 });
-    deckStore.set({ kind: 'pick' });
-    goHome();
+    if (logTopIdea()) goHome();
     return;
   }
   playHaptic('cardFlip');

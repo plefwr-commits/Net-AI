@@ -139,6 +139,19 @@ describe('Chef mode', () => {
     expect(dishesCookedStore.get()).toBe(3);
   });
 
+  it('goes Home after logging when the opener asks (a meal idea)', async () => {
+    chefSessionStore.set({ recipe: { ...recipe, ingredients: [] }, onMade, homeAfter: true });
+    await render(<ChefScreen />);
+    expect(screen.getByTestId('chef-step-of')).toBeTruthy(); // no ingredients: straight to the steps
+    for (let i = 0; i < 2; i++) await fireEvent.press(screen.getByTestId('chef-next'));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-next'));
+    });
+    await fireEvent.press(screen.getByTestId('chef-log'));
+    expect(onMade).toHaveBeenCalled();
+    expect(router.dismissTo).toHaveBeenCalledWith('/home');
+  });
+
   it('closes without logging', async () => {
     await render(<ChefScreen />);
     await fireEvent.press(screen.getByTestId('chef-close'));

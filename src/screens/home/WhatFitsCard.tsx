@@ -11,7 +11,9 @@ import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
+import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
+import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, letterSpacing, spacing } from '@/theme/tokens.ts';
 
 export type WhatFitsState =
@@ -58,6 +60,20 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
             <AppText variant="small" testID="what-fits-at-max">
               {copy.whatFits.atMax}
             </AppText>
+          ) : null}
+          {state.suggestion.ingredients && state.suggestion.steps ? (
+            <CookItButton
+              testID="what-fits-cook"
+              label={copy.chef.howToMake}
+              detail={copy.chef.stepsCount(state.suggestion.steps.length)}
+              onPress={() => {
+                const s = state.suggestion;
+                startChef({
+                  recipe: { name: s.name, proteinG: s.protein_g, calories: s.calories, ingredients: s.ingredients ?? [], steps: s.steps ?? [] },
+                  onMade: () => onLog(s),
+                });
+              }}
+            />
           ) : null}
           <View style={styles.actions}>
             <View style={styles.flex}>

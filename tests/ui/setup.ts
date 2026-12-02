@@ -15,6 +15,7 @@ jest.mock('expo-router', () => {
     canGoBack: jest.fn(() => true),
     canDismiss: jest.fn(() => true),
     dismissAll: jest.fn(),
+    dismissTo: jest.fn(),
   };
   return {
     router,

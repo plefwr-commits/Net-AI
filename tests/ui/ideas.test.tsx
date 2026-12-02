@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
+import { chefSessionStore } from '@/cook/chefSession.ts';
 import { deckStore } from '@/ideas/deck.ts';
 import { requestMealIdeas } from '@/ideas/ideasApi.ts';
 import { lastLogStore } from '@/meals/mealActions.ts';
@@ -135,6 +136,24 @@ describe('Meal ideas deck', () => {
     expect(track).toHaveBeenCalledWith('meal_logged', { source: 'idea' });
     expect(lastLogStore.get()).not.toBeNull();
     expect(router.navigate).toHaveBeenCalledWith('/home');
+  });
+
+  it('cooks an idea in Chef mode from the card, front or back, and cooking it through logs it (Stage 15)', async () => {
+    await dealt();
+    expect(text()).toContain('Cook it step by step');
+    expect(text()).toContain('2 steps');
+    await fireEvent.press(screen.getByTestId('idea-card'));
+    expect(screen.getByTestId('idea-card-cook-back')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('idea-card-cook-back'));
+    expect(router.push).toHaveBeenCalledWith('/cook');
+    const session = chefSessionStore.get();
+    expect(session?.recipe).toEqual(expect.objectContaining({ name: 'Chicken rice bowl', proteinG: 40, minutes: 15, steps: ['Cook the rice.', 'Sear the chicken and serve.'] }));
+    expect(session?.homeAfter).toBe(true);
+    expect(loggedMeals()).toHaveLength(0);
+    await act(async () => session?.onMade());
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Chicken rice bowl', source: 'idea' })]);
+    expect(track).toHaveBeenCalledWith('meal_idea_logged', { meal: 'lunch', position: 1, cooked: true });
+    expect(deckStore.get().kind).toBe('pick');
   });
 
   it('says so at the max', async () => {
