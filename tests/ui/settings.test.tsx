@@ -236,6 +236,9 @@ describe('Delete account', () => {
     expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(profileStore.get()).toBeNull();
     expect(router.replace).toHaveBeenCalledWith('/setup/goal');
+    // Setup starts a fresh stack: back never returns to the deleted account's screens.
+    expect(router.dismissAll).toHaveBeenCalled();
+    expect((router.dismissAll as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan((router.replace as jest.Mock).mock.invocationCallOrder[0]);
   });
 
   it('can be cancelled', async () => {

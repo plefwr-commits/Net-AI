@@ -2,7 +2,7 @@
 // max (or target, for Gain), then the protein target and one line on why, with
 // the estimates line underneath.
 
-import { Redirect, router } from 'expo-router';
+import { Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
@@ -16,6 +16,7 @@ import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { duration, size, spacing } from '@/theme/tokens.ts';
@@ -44,7 +45,7 @@ export function RevealStep() {
             label={copy.setup.startLogging}
             onPress={() => {
               resetDraft();
-              router.replace('/home');
+              startFresh('/home');
             }}
           />
           {session.isGuest ? (
@@ -53,7 +54,7 @@ export function RevealStep() {
               label={copy.setup.tryPhotoScan}
               onPress={() => {
                 resetDraft();
-                router.replace({ pathname: '/log', params: { mode: 'photo' } });
+                startFresh({ pathname: '/log', params: { mode: 'photo' } });
               }}
             />
           ) : null}

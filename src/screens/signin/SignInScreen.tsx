@@ -14,6 +14,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { startFresh } from '@/lib/navigation.ts';
 import { useStore } from '@/state/store.ts';
 import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -51,7 +52,7 @@ export function SignInScreen() {
     resetAuthFlow();
     // Signed up in place: back to where they were. Another account: start from its Home.
     if (path === 'converted') leave();
-    else router.replace('/home');
+    else startFresh('/home');
   }, [flow]);
 
   if (flow.status === 'email_sent') {
@@ -152,7 +153,7 @@ export function SignInScreen() {
               label={copy.signIn.setUp}
               onPress={() => {
                 resetAuthFlow();
-                router.replace('/setup/goal');
+                startFresh('/setup/goal');
               }}
             />
           )}

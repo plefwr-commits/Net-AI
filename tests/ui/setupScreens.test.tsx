@@ -281,4 +281,14 @@ describe('Setup step 3: the reveal', () => {
     await render(<RevealStep />);
     expect(screen.getByTestId('try-photo-scan')).toBeTruthy();
   });
+
+  // Setup's screens leave the stack, so a back swipe or the Android back button on Home never returns to them.
+  it('starts Home on a fresh stack', async () => {
+    await cacheProfile(profile);
+    await render(<RevealStep />);
+    await fireEvent.press(screen.getByTestId('start-logging'));
+    expect(router.dismissAll).toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledWith('/home');
+    expect((router.dismissAll as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan((router.replace as jest.Mock).mock.invocationCallOrder[0]);
+  });
 });

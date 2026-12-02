@@ -11,6 +11,7 @@ import { startBoot } from '@/boot/boot.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { startFresh } from '@/lib/navigation.ts';
 import { useStore } from '@/state/store.ts';
 
 export default function AuthCallback() {
@@ -29,7 +30,7 @@ export default function AuthCallback() {
   useEffect(() => {
     if (flow.status === 'done') {
       resetAuthFlow();
-      router.replace('/home');
+      startFresh('/home');
     } else if (flow.status === 'failed' || flow.status === 'no_account') {
       router.replace('/sign-in');
     }

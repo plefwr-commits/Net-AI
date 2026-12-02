@@ -25,6 +25,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
+import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
@@ -131,14 +132,14 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
     setDeleteFailed(false);
     const result = await deleteAccount();
     setDeleting(false);
-    if (result === 'deleted') router.replace('/setup/goal');
+    if (result === 'deleted') startFresh('/setup/goal');
     else setDeleteFailed(true);
   }
 
   async function onSignOut() {
     setSigningOut(true);
     await signOut();
-    router.replace('/setup/goal');
+    startFresh('/setup/goal');
   }
 
   if (confirmDelete) {
