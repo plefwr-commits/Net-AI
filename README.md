@@ -30,6 +30,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 12: Power Up in your own words, Craving Flip with built-in flips and a fun reveal | Done |
 | Stage 13: Flip collection (mastered cravings), pace and distance personal bests | Done |
 | Stage 14: Small-phone polish, Plan ruler fix, two activities in one description | Done |
+| Stage 15: Chef mode (cook-along with timers and a chef rank) for every recipe | Done |
 
 ## Web preview
 

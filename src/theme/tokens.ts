@@ -327,7 +327,8 @@ export const size = {
   /** A craving tile's collection dot (Stage 13). */
   flipDot: 6,
   /** Chef mode (Stage 15): the timer dial, a step's number orb, and the step progress bar. */
-  chefTimer: 132,
+  chefTimer: 148,
+  chefRing: 10,
   chefStepOrb: 44,
   chefBar: 8,
   chefCheck: 28,

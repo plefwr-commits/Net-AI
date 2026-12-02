@@ -13,6 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
 
@@ -377,13 +378,13 @@ function StepTimer({ seconds }: { seconds: number }) {
   const done = timer.status === 'done';
   return (
     <View style={[styles.timer, done && styles.timerDone]} testID="chef-timer" accessibilityLabel={copy.chef.timerLabel(shown)}>
-      <View style={[styles.dial, done && styles.dialDone]}>
+      <View style={styles.dial}>
+        <TimerRing left={done ? 1 : timer.remaining / Math.max(seconds, timer.remaining, 1)} done={done} />
         <Icon name={done ? 'alarm' : 'timer-outline'} tint={done ? color.gold : color.protein} />
         <AppText variant="headline" weight="extrabold" tone={done ? 'gold' : 'default'} testID="chef-timer-time">
           {shown}
         </AppText>
       </View>
-      <Bar fill={seconds > 0 ? 1 - timer.remaining / Math.max(seconds, timer.remaining) : 0} />
       {done ? (
         <AppText weight="extrabold" tone="gold" align="center" testID="chef-timer-done">
           {copy.chef.timerDone}
@@ -405,6 +406,30 @@ function StepTimer({ seconds }: { seconds: number }) {
         </View>
       </View>
     </View>
+  );
+}
+
+/** The countdown ring: full when the timer is set, shrinking as it runs, gold when it's done. */
+function TimerRing({ left, done }: { left: number; done: boolean }) {
+  const d = size.chefTimer;
+  const stroke = size.chefRing;
+  const r = (d - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  return (
+    <Svg width={d} height={d} style={styles.ring} pointerEvents="none">
+      <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
+      <Circle
+        cx={d / 2}
+        cy={d / 2}
+        r={r}
+        stroke={done ? color.gold : color.protein}
+        strokeWidth={stroke}
+        strokeLinecap="round"
+        fill="none"
+        strokeDasharray={`${circumference} ${circumference}`}
+        strokeDashoffset={circumference * (1 - Math.max(0, Math.min(1, left)))}
+      />
+    </Svg>
   );
 }
 
@@ -492,16 +517,8 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   timerDone: { borderColor: color.gold, backgroundColor: color.goldSoft },
-  dial: {
-    width: size.chefTimer,
-    height: size.chefTimer,
-    borderRadius: radius.pill,
-    borderWidth: size.ringsStroke / 2,
-    borderColor: color.proteinSoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dialDone: { borderColor: color.gold },
+  dial: { width: size.chefTimer, height: size.chefTimer, alignItems: 'center', justifyContent: 'center' },
+  ring: { position: 'absolute', top: 0, left: 0, transform: [{ rotate: '-90deg' }] },
   timerButtons: { alignSelf: 'stretch', gap: spacing.sm },
   timerLinks: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
   bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
