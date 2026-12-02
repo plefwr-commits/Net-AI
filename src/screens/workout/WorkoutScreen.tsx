@@ -49,7 +49,7 @@ function goBack() {
 
 function ReadChip({ text, testID }: { text: string; testID?: string }) {
   return (
-    <View style={[styles.chip, styles.readChip]} testID={testID}>
+    <View style={styles.readChip} testID={testID}>
       <AppText variant="small" weight="extrabold" tone="energy">
         {text}
       </AppText>
@@ -195,20 +195,22 @@ export function WorkoutScreen() {
                   </AppText>
                 </View>
               </View>
-              <View style={styles.chips}>
+              <View style={styles.readChips}>
                 {usableMinutes(parsed.minutes) !== null ? <ReadChip text={copy.workout.readMinutes(parsed.minutes!)} /> : null}
                 {parsed.distanceKm !== null ? <ReadChip text={copy.workout.readDistance(parsed.distanceKm, imperial)} /> : null}
                 {parsed.speedKmh !== null ? <ReadChip text={copy.workout.readSpeed(parsed.speedKmh, imperial)} /> : null}
                 <ReadChip text={copy.workout.readMet(parsed.met)} testID="workout-read-met" />
-                {beats.map((kind) => (
-                  <View key={kind} style={[styles.chip, styles.bestChip]} testID={`workout-beats-${kind}`}>
-                    <Icon name="trophy" tint={color.gold} small />
-                    <AppText variant="small" weight="extrabold" tone="gold">
+              </View>
+              {beats.length > 0 ? (
+                <View style={styles.bestBanner} testID="workout-beats">
+                  <Icon name="trophy" tint={color.gold} />
+                  {beats.map((kind) => (
+                    <AppText key={kind} weight="extrabold" tone="gold" testID={`workout-beats-${kind}`}>
                       {copy.workout.wouldBeat[kind]}
                     </AppText>
-                  </View>
-                ))}
-              </View>
+                  ))}
+                </View>
+              ) : null}
               {!parsed.known ? (
                 <AppText variant="caption" tone="muted" testID="workout-unknown">
                   {copy.workout.unknownHint}
@@ -375,8 +377,29 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
   },
   readTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  readChip: { borderColor: color.workout, backgroundColor: color.workoutSoft },
-  bestChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderColor: color.gold, backgroundColor: color.goldSoft },
+  readChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  readChip: {
+    height: size.segmentHeight,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.workout,
+    backgroundColor: color.workoutSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  bestBanner: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexBasis: '30%',
