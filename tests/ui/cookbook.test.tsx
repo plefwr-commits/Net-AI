@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { type CookbookRecipe, emptyServerSnapshot } from '@core/homeSnapshot.ts';
@@ -7,15 +7,21 @@ import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { homeDataStore } from '@/home/homeData.ts';
+import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { CookbookScreen } from '@/screens/cook/CookbookScreen.tsx';
 
-import { SwitchableServer, testOutbox } from './fixtures.ts';
+import { snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
+jest.mock('@/lib/supabase.ts', () => {
+  const rpc = jest.fn();
+  return { getSupabase: () => ({ rpc }) };
+});
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
 
+const rpc = getSupabase().rpc as unknown as jest.Mock;
 let outbox: Outbox;
 const text = () => allText(screen.toJSON()).join(' | ');
 const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
@@ -62,7 +68,9 @@ beforeEach(() => {
 
 describe('Your cookbook (Stage 17)', () => {
   it('starts empty, with one way to find something to cook', async () => {
+    homeDataStore.set({ server: emptyServerSnapshot('2026-12-02T18:00:00.000Z'), status: 'ready', loads: 1 });
     await render(<CookbookScreen />);
+    expect(rpc).not.toHaveBeenCalled();
     expect(text()).toContain('Your cookbook');
     expect(screen.getByTestId('cookbook-empty')).toBeTruthy();
     expect(screen.queryByTestId('cookbook-filter')).toBeNull();
@@ -77,6 +85,8 @@ describe('Your cookbook (Stage 17)', () => {
     expect(text()).toContain('2 dishes, cooked 3 times');
     expect(screen.getByTestId('cookbook-chicken-pesto-flatbread-cooks').props.children).toBe('Cooked 3 times');
     expect(screen.getByTestId('cookbook-greek-yogurt-bowl-cooks').props.children).toBe('Not cooked yet');
+    expect(within(screen.getByTestId('cookbook-greek-yogurt-bowl-cook')).getByText('Cook it step by step')).toBeTruthy(); // never cooked: not "again"
+    expect(within(screen.getByTestId('cookbook-chicken-pesto-flatbread-cook')).getByText('Cook it again')).toBeTruthy();
     const order = text().indexOf('Greek yogurt bowl') < text().indexOf('Chicken pesto flatbread');
     expect(order).toBe(true); // saved Dec 1 beats cooked Nov 28
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
@@ -116,5 +126,17 @@ describe('Your cookbook (Stage 17)', () => {
     await act(async () => session?.onMade());
     expect(ops('meal_insert')).toEqual([expect.objectContaining({ meal: expect.objectContaining({ foodName: 'Chicken pesto flatbread', source: 'idea', proteinGPerServing: 38 }) })]);
     expect(track).toHaveBeenCalledWith('meal_idea_logged', { from: 'cookbook' });
+  });
+
+  it('loads the cookbook itself when opened straight to (a web reload)', async () => {
+    const saved = { slug: 'egg-bites', recipe: recipe('Egg bites', 24), saved: true, updated_at: '2026-12-01T08:00:00.000Z' };
+    rpc.mockResolvedValue({ data: { ...snapshotJson(), cookbook: [saved], cookbook_cooks: [] }, error: null });
+    await render(<CookbookScreen />);
+    expect(screen.queryByTestId('cookbook-empty')).toBeNull(); // not "empty" while it loads
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(rpc).toHaveBeenCalledWith('home_snapshot', expect.anything());
+    expect(screen.getByTestId('cookbook-egg-bites')).toBeTruthy();
   });
 });

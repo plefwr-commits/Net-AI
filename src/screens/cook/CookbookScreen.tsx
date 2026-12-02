@@ -4,7 +4,7 @@
 // most cooked. The heart takes a dish out of the saved ones; cooked dishes stay.
 
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CookbookEntry } from '@core/homeSnapshot.ts';
@@ -19,6 +19,7 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
 import { copy } from '@/copy/en-US.ts';
+import { homeDataStore, loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -54,7 +55,13 @@ function cook(entry: CookbookEntry) {
 
 export function CookbookScreen() {
   const cookbook = useCookbook();
+  const data = useHomeData();
   const [filter, setFilter] = useState<Filter>('all');
+  // Opened straight to (a reload of the web page): load what Home would have.
+  useEffect(() => {
+    if (homeDataStore.get().status === 'idle') void loadCachedHome().then(() => refreshHome());
+  }, []);
+  const loading = data.server === null && (data.status === 'idle' || data.status === 'loading');
   const shown = filter === 'saved' ? cookbook.filter((e) => e.saved) : filter === 'most' ? [...cookbook].sort((a, b) => b.cooks - a.cooks) : cookbook;
 
   return (
@@ -88,9 +95,11 @@ export function CookbookScreen() {
         </>
       ) : null}
       {shown.length === 0 ? (
-        <AppText tone="muted" testID="cookbook-empty">
-          {filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty}
-        </AppText>
+        loading ? null : (
+          <AppText tone="muted" testID="cookbook-empty">
+            {filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty}
+          </AppText>
+        )
       ) : (
         <View style={styles.list}>
           {shown.map((entry) => (
@@ -147,7 +156,7 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
       </View>
       <CookItButton
         testID={`cookbook-${entry.slug}-cook`}
-        label={copy.cookbook.cookAgain}
+        label={entry.cooks > 0 ? copy.cookbook.cookAgain : copy.chef.cookIt}
         detail={copy.chef.stepsCount(r.steps.length)}
         onPress={() => cook(entry)}
       />
