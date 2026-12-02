@@ -92,12 +92,12 @@ export function CookbookScreen() {
         style={({ pressed }) => [styles.listRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <Icon name="cart" tint={color.protein} />
-        <AppText weight="extrabold" style={styles.flex}>
-          {copy.shopping.open}
-        </AppText>
-        <AppText variant="small" tone="muted">
-          {copy.shopping.openDetail(toGet)}
-        </AppText>
+        <View style={styles.flex}>
+          <AppText weight="extrabold">{copy.shopping.open}</AppText>
+          <AppText variant="small" tone="muted">
+            {copy.shopping.openDetail(toGet)}
+          </AppText>
+        </View>
         <Icon name="chevron-forward" tint={color.protein} />
       </Pressable>
       {cookbook.length > 0 ? (

@@ -680,7 +680,7 @@ export const copy = {
     },
     forDish: (dish: string) => `For ${dish}`,
     addLabel: 'Add an item',
-    addPlaceholder: 'Add your own (coffee, paper towels)',
+    addPlaceholder: 'Add your own item',
     add: 'Add',
     remove: (item: string) => `Remove ${item}`,
     inCart: 'In the cart',
