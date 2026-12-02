@@ -88,7 +88,7 @@ function Tile({
       >
         {progress.mastered ? (
           <View style={styles.star} testID={`craving-mastered-${craving.key}`}>
-            <Icon name="star" tint={color.gold} />
+            <Icon name="star" tint={color.gold} small />
           </View>
         ) : null}
         <AppText variant="headline" align="center" accessibilityElementsHidden importantForAccessibility="no">
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
   },
   mastered: { borderColor: color.gold, backgroundColor: color.goldSoft },
   pressed: { opacity: opacity.pressed, transform: [{ scale: size.pressScale }], borderColor: color.swap },
-  star: { position: 'absolute', top: spacing.xs, right: spacing.xs },
+  star: { position: 'absolute', top: spacing.xxs, right: spacing.xxs },
   dots: { flexDirection: 'row', gap: spacing.xs, paddingTop: spacing.xxs },
   dot: { width: size.flipDot, height: size.flipDot, borderRadius: radius.pill },
 });

@@ -7,6 +7,6 @@ import { color, size } from '@/theme/tokens.ts';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export function Icon({ name, tint = color.text, big = false }: { name: IconName; tint?: string; big?: boolean }) {
-  return <Ionicons name={name} size={big ? size.iconLg : size.iconMd} color={tint} />;
+export function Icon({ name, tint = color.text, big = false, small = false }: { name: IconName; tint?: string; big?: boolean; small?: boolean }) {
+  return <Ionicons name={name} size={big ? size.iconLg : small ? size.iconSm : size.iconMd} color={tint} />;
 }
