@@ -15,6 +15,8 @@ import { createAudioPlayer } from 'expo-audio';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { router } from 'expo-router';
 
+import { chefSessionStore } from '@/cook/chefSession.ts';
+
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
@@ -737,18 +739,12 @@ describe('Home: workouts (Stage 3)', () => {
     const breakfast = currentRecipe('breakfast', 0, '2026-11-30');
     expect(screen.getByTestId('cook-name').props.children).toBe(breakfast.name);
 
+    // Let's cook opens Chef mode on the recipe; "I made it" there logs one serving here.
     await fireEvent.press(screen.getByTestId('cook-open'));
-    expect(screen.getByTestId('recipe-name').props.children).toBe(breakfast.name);
-    expect(screen.getByTestId('cook-progress').props.children).toBe(`0 of ${breakfast.steps.length} steps`);
-    await fireEvent.press(screen.getByTestId('ingredient-0'));
-    expect(screen.getByTestId('ingredient-0').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
-    for (let i = 0; i < breakfast.steps.length; i++) await fireEvent.press(screen.getByTestId(`step-${i}`));
-    expect(screen.getByTestId('cook-done').props.children).toBe('Chef mode: complete!');
-    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
-    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
-
-    await fireEvent.press(screen.getByTestId('cook-log'));
-    expect(screen.queryByTestId('recipe-sheet')).toBeNull();
+    expect(router.push).toHaveBeenCalledWith('/cook');
+    const session = chefSessionStore.get();
+    expect(session?.recipe).toEqual(expect.objectContaining({ name: breakfast.name, proteinG: breakfast.proteinG, steps: breakfast.steps }));
+    await act(async () => session?.onMade());
     expect(track).toHaveBeenCalledWith('meal_idea_logged', { meal: 'breakfast', from: 'cook_this' });
     expect(text()).toContain(breakfast.name);
     expect(screen.getByTestId('cook-count').props.children).toBe("You've cooked 1 lately. Chef!");

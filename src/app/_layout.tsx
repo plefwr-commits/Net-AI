@@ -46,6 +46,7 @@ export default function RootLayout() {
           <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="cook" options={{ animation: 'slide_from_bottom' }} />
           {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="index" options={{ animation: 'none' }} />

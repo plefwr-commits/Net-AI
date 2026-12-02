@@ -326,6 +326,11 @@ export const size = {
   flipWobble: 14,
   /** A craving tile's collection dot (Stage 13). */
   flipDot: 6,
+  /** Chef mode (Stage 15): the timer dial, a step's number orb, and the step progress bar. */
+  chefTimer: 132,
+  chefStepOrb: 44,
+  chefBar: 8,
+  chefCheck: 28,
 } as const;
 
 /** Milliseconds. */
@@ -384,6 +389,9 @@ export const duration = {
   confettiEncore: 650,
   /** A mastered craving's payoff stays a little longer. */
   flipMasteredHold: 5000,
+  /** Chef mode: a step sliding in, and how often a running timer ticks. */
+  chefStepIn: 280,
+  chefTimerTick: 250,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */
@@ -404,6 +412,8 @@ export const haptic = {
   /** A craving picked, and a craving flipped (Stage 12). */
   flipStart: 'impactMedium',
   flipDone: 'notificationSuccess',
+  /** Chef mode (Stage 15): a cooking timer running out. */
+  timerDone: 'notificationSuccess',
 } as const;
 
 /**

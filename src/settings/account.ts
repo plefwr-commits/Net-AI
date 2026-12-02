@@ -17,6 +17,8 @@ import { resetLevelState } from '@/levels/levelState.ts';
 import { resetQuestState } from '@/quests/questState.ts';
 import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
 import { resetDraft } from '@/screens/setup/draftStore.ts';
+import { dishesCookedStore } from '@/cook/chefStore.ts';
+import { chefSessionStore } from '@/cook/chefSession.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -26,6 +28,8 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   lastLogStore.set(null);
   earlierLogStore.set(null);
   newBestStore.set(null);
+  dishesCookedStore.set(null);
+  chefSessionStore.set(null);
   nudgeDismissedStore.set(null);
   waterStore.set({ date: null, glasses: 0 });
   momentTriggerStore.set(null);

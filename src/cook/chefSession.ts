@@ -1,0 +1,38 @@
+// What Chef mode cooks (Stage 15). Any screen with a recipe starts a session
+// (the recipe, and what "I made it" does there) and opens /cook; Chef mode
+// reads it, runs the cook-along, and hands back to that screen.
+
+import { router } from 'expo-router';
+
+import { createStore, useStore } from '@/state/store.ts';
+
+export interface ChefRecipe {
+  name: string;
+  /** Shown in the hero when there is one (a craving's emoji). */
+  emoji?: string | null;
+  proteinG: number;
+  calories: number;
+  minutes?: number | null;
+  ingredients: readonly string[];
+  steps: readonly string[];
+}
+
+export interface ChefSession {
+  recipe: ChefRecipe;
+  /** The last button's words ("I made it! Log it", or "Flip it!" for a flip). */
+  madeLabel?: string;
+  /** Logs the dish the way the screen that opened Chef mode does. */
+  onMade: () => void;
+}
+
+export const chefSessionStore = createStore<ChefSession | null>(null);
+
+export function useChefSession(): ChefSession | null {
+  return useStore(chefSessionStore);
+}
+
+/** Opens Chef mode on a recipe. */
+export function startChef(session: ChefSession): void {
+  chefSessionStore.set(session);
+  router.push('/cook');
+}

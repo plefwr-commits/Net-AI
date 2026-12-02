@@ -1,7 +1,8 @@
 // Short sound effects (Stage 7): a soft bloop for a log, a tick for a quest, a
 // fanfare for a level, bells for a badge. Quiet when the phone is on silent,
 // mixed under any music, and switchable in Settings (kept on this phone).
-// Never a sound for anything but logging, protein, quests, levels and badges.
+// Never a sound for anything but logging, protein, quests, levels, badges and
+// (Stage 15) a Chef mode timer running out.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { type AudioPlayer, createAudioPlayer, setAudioModeAsync } from 'expo-audio';

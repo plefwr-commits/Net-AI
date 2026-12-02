@@ -1,0 +1,518 @@
+// Chef mode (Stage 15): every recipe in the app cooks here, the same way.
+//   1. Gather: tick each ingredient as you grab it (a pop and a tick each; all
+//      of them lights "Everything's here").
+//   2. Cook: one big step at a time with a progress bar, a cheer after each,
+//      and a built-in timer whenever a step names a time ("Bake 8 to 10
+//      minutes" is an 8:00 timer with +1 min).
+//   3. Plated: confetti, "Chef mode: complete!", the dish number and the chef
+//      rank it grows, then one tap logs it the way the screen that opened it
+//      does (a flip logs as a flip).
+// One amber button per stage. Reduce Motion: no slides, pops or confetti.
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { Redirect, router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+
+import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Confetti } from '@/components/Confetti.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { addDishCooked, dishesCookedStore, loadDishesCooked, useDishesCooked } from '@/cook/chefStore.ts';
+import { type ChefRecipe, chefSessionStore, useChefSession } from '@/cook/chefSession.ts';
+import { copy } from '@/copy/en-US.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+type Stage = 'gather' | 'cook' | 'plated';
+
+function leave() {
+  chefSessionStore.set(null);
+  if (router.canGoBack()) router.back();
+  else router.replace('/home');
+}
+
+export function ChefScreen() {
+  const session = useChefSession();
+  if (!session) return <Redirect href="/home" />;
+  return <ChefMode recipe={session.recipe} madeLabel={session.madeLabel ?? copy.chef.made} onMade={session.onMade} />;
+}
+
+export function ChefMode({ recipe, madeLabel, onMade }: { recipe: ChefRecipe; madeLabel: string; onMade: () => void }) {
+  const [stage, setStage] = useState<Stage>(recipe.ingredients.length > 0 ? 'gather' : 'cook');
+  const [have, setHave] = useState<ReadonlySet<number>>(new Set());
+  const [step, setStep] = useState(0);
+  const [plated, setPlated] = useState<{ dish: number; rankUp: boolean } | null>(null);
+  const dishes = useDishesCooked();
+  const total = recipe.steps.length;
+
+  useEffect(() => {
+    if (dishesCookedStore.get() === null) void loadDishesCooked();
+  }, []);
+
+  function tick(i: number) {
+    const next = new Set(have);
+    if (next.has(i)) next.delete(i);
+    else next.add(i);
+    setHave(next);
+    if (next.size === recipe.ingredients.length && have.size !== recipe.ingredients.length) playHaptic('stepDone');
+    else playHaptic('tick');
+  }
+
+  async function plate() {
+    setStage('plated');
+    playHaptic('stepDone');
+    playSound('quests');
+    const before = dishesCookedStore.get() ?? 0;
+    const dish = await addDishCooked();
+    const rankUp = chefRank(before).key !== chefRank(dish).key;
+    if (rankUp) playSound('badge');
+    setPlated({ dish, rankUp });
+  }
+
+  function next() {
+    if (step + 1 >= total) {
+      void plate();
+      return;
+    }
+    playHaptic('stepDone');
+    setStep(step + 1);
+  }
+
+  function back() {
+    playHaptic('tick');
+    if (step > 0) setStep(step - 1);
+    else if (recipe.ingredients.length > 0) setStage('gather');
+  }
+
+  if (stage === 'gather') {
+    const all = have.size === recipe.ingredients.length;
+    return (
+      <Screen
+        glow="protein"
+        footer={
+          <>
+            <PrimaryButton testID="chef-start" label={copy.chef.start} onPress={() => setStage('cook')} leading={<Icon name="flame" tint={color.onPrimary} />} />
+            <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
+          </>
+        }
+      >
+        <Hero recipe={recipe} dishes={dishes} />
+        <View style={styles.gatherHead}>
+          <AppText variant="title" weight="extrabold" style={styles.flex} accessibilityRole="header">
+            {copy.chef.gatherTitle}
+          </AppText>
+          <AppText weight="extrabold" tone={all ? 'gold' : 'protein'} testID="chef-gathered">
+            {copy.chef.gathered(have.size, recipe.ingredients.length)}
+          </AppText>
+        </View>
+        <Bar fill={recipe.ingredients.length > 0 ? have.size / recipe.ingredients.length : 0} />
+        <AppText variant="small" tone={all ? 'gold' : 'muted'} weight={all ? 'extrabold' : 'regular'} testID="chef-gather-hint">
+          {all ? copy.chef.allGathered : copy.chef.gatherHint}
+        </AppText>
+        <View style={styles.list}>
+          {recipe.ingredients.map((item, i) => (
+            <Ingredient key={`${i}-${item}`} index={i} text={item} checked={have.has(i)} onPress={() => tick(i)} />
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
+  if (stage === 'cook') {
+    const text = recipe.steps[step];
+    const seconds = stepTimerSeconds(text);
+    const last = step + 1 >= total;
+    const cheer = step === 0 ? null : total >= 4 && step === Math.floor(total / 2) ? copy.chef.halfway : copy.chef.cheers[(step - 1) % copy.chef.cheers.length];
+    return (
+      <Screen
+        glow="protein"
+        footer={
+          <>
+            <PrimaryButton
+              testID="chef-next"
+              label={last ? copy.chef.plate : copy.chef.next}
+              onPress={next}
+              leading={<Icon name={last ? 'restaurant' : 'checkmark'} tint={color.onPrimary} />}
+            />
+            {step > 0 || recipe.ingredients.length > 0 ? (
+              <TextLink testID="chef-back" label={step > 0 ? copy.chef.backStep : copy.chef.backToIngredients} onPress={back} />
+            ) : (
+              <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
+            )}
+          </>
+        }
+      >
+        <View style={styles.cookHead}>
+          <AppText variant="small" weight="extrabold" tone="protein" testID="chef-step-of">
+            {copy.chef.stepOf(step + 1, total)}
+          </AppText>
+          <AppText variant="small" weight="semibold" tone="muted" numberOfLines={1} style={styles.flex} align="right">
+            {recipe.name}
+          </AppText>
+        </View>
+        <Segments total={total} done={step} />
+        {cheer ? (
+          <AppText weight="extrabold" tone="gold" testID="chef-cheer">
+            {cheer}
+          </AppText>
+        ) : null}
+        <StepCard key={step} number={step + 1} text={text} />
+        {seconds !== null ? <StepTimer key={`t-${step}`} seconds={seconds} /> : null}
+      </Screen>
+    );
+  }
+
+  const rank = plated ? chefRank(plated.dish) : null;
+  return (
+    <Screen
+      glow="protein"
+      footer={
+        <>
+          <PrimaryButton
+            testID="chef-log"
+            label={madeLabel}
+            onPress={() => {
+              playHaptic('log');
+              // Log it the way the screen that opened Chef mode does, then hand back to it.
+              onMade();
+              leave();
+            }}
+            leading={<Icon name="restaurant" tint={color.onPrimary} />}
+          />
+          <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
+        </>
+      }
+    >
+      <View style={styles.plated} testID="chef-plated">
+        <Confetti />
+        <LinearGradient colors={gradient.protein} style={styles.trophy}>
+          {recipe.emoji ? (
+            <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
+              {recipe.emoji}
+            </AppText>
+          ) : (
+            <Icon name="restaurant" tint={color.onPrimary} big />
+          )}
+        </LinearGradient>
+        <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header" testID="chef-done">
+          {copy.chef.doneTitle}
+        </AppText>
+        <AppText variant="bodyLarge" weight="bold" align="center">
+          {recipe.name}
+        </AppText>
+        {plated && rank ? (
+          <View style={styles.rankCard} testID="chef-rank">
+            <View style={styles.rankHead}>
+              <Icon name="ribbon" tint={color.gold} />
+              <AppText weight="extrabold" tone="gold" style={styles.flex}>
+                {plated.rankUp ? copy.chef.rankUp(copy.chef.rank[rank.key]) : copy.chef.rank[rank.key]}
+              </AppText>
+              <AppText variant="small" weight="bold" tone="muted" testID="chef-dish-number">
+                {copy.chef.dishNumber(plated.dish)}
+              </AppText>
+            </View>
+            <Bar fill={rank.progress} gold />
+            <AppText variant="small" tone="muted">
+              {rank.next ? copy.chef.toNext(rank.next.dishesToGo, copy.chef.rank[rank.next.key]) : copy.chef.topRank}
+            </AppText>
+          </View>
+        ) : null}
+        <AppText weight="extrabold" tone="protein" align="center" testID="chef-protein">
+          {copy.chef.proteinOnLog(recipe.proteinG)}
+        </AppText>
+      </View>
+    </Screen>
+  );
+}
+
+function Hero({ recipe, dishes }: { recipe: ChefRecipe; dishes: number | null }) {
+  const rank = dishes === null ? null : chefRank(dishes);
+  return (
+    <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <View style={styles.heroTop}>
+        {recipe.emoji ? (
+          <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
+            {recipe.emoji}
+          </AppText>
+        ) : (
+          <Icon name="restaurant" tint={color.onPrimary} big />
+        )}
+        {rank ? (
+          <View style={styles.rankPill} testID="chef-rank-pill">
+            <Icon name="ribbon" tint={color.onPrimary} small />
+            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              {copy.chef.rank[rank.key]}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+      <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="chef-name">
+        {recipe.name}
+      </AppText>
+      <View style={styles.chips}>
+        <HeroChip text={copy.cook.protein(recipe.proteinG)} />
+        {recipe.minutes ? <HeroChip text={copy.cook.minutes(recipe.minutes)} /> : null}
+        <HeroChip text={copy.cook.calories(recipe.calories)} />
+        <HeroChip text={copy.chef.stepsCount(recipe.steps.length)} />
+      </View>
+    </LinearGradient>
+  );
+}
+
+function HeroChip({ text }: { text: string }) {
+  return (
+    <View style={styles.heroChip}>
+      <AppText variant="caption" weight="extrabold">
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
+function Ingredient({ index, text, checked, onPress }: { index: number; text: string; checked: boolean; onPress: () => void }) {
+  const reduceMotion = useReduceMotion();
+  const [pop] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!checked || reduceMotion) return;
+    pop.setValue(0.6);
+    const anim = Animated.spring(pop, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [checked, pop, reduceMotion]);
+  return (
+    <Pressable
+      testID={`chef-ingredient-${index}`}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      onPress={onPress}
+      style={({ pressed }) => [styles.row, checked && styles.rowOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        {checked ? (
+          <LinearGradient colors={gradient.protein} style={styles.check}>
+            <Icon name="checkmark" tint={color.onPrimary} small />
+          </LinearGradient>
+        ) : (
+          <View style={[styles.check, styles.checkOpen]} />
+        )}
+      </Animated.View>
+      <AppText style={[styles.flex, checked && styles.struck]} tone={checked ? 'muted' : 'default'}>
+        {text}
+      </AppText>
+    </Pressable>
+  );
+}
+
+function StepCard({ number, text }: { number: number; text: string }) {
+  const reduceMotion = useReduceMotion();
+  const [slide] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const anim = Animated.timing(slide, { toValue: 1, duration: duration.chefStepIn, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [slide, reduceMotion]);
+  const translateX = slide.interpolate({ inputRange: [0, 1], outputRange: [size.sheetSlide / 8, 0] });
+  return (
+    <Animated.View style={[styles.stepCard, { opacity: slide, transform: [{ translateX }] }]} testID="chef-step">
+      <LinearGradient colors={gradient.protein} style={styles.stepOrb}>
+        <AppText variant="title" weight="extrabold" tone="onPrimary">
+          {String(number)}
+        </AppText>
+      </LinearGradient>
+      <AppText variant="title" weight="bold" testID="chef-step-text">
+        {text}
+      </AppText>
+    </Animated.View>
+  );
+}
+
+type TimerState = { status: 'idle' | 'running' | 'paused' | 'done'; remaining: number; endsAt: number | null };
+
+/** A countdown for a step that names a time. It runs by the clock, so it stays right after a pause in the app. */
+function StepTimer({ seconds }: { seconds: number }) {
+  const [timer, setTimer] = useState<TimerState>({ status: 'idle', remaining: seconds, endsAt: null });
+
+  useEffect(() => {
+    if (timer.status !== 'running' || timer.endsAt === null) return;
+    const endsAt = timer.endsAt;
+    const id = setInterval(() => {
+      const remaining = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      if (remaining === 0) {
+        setTimer({ status: 'done', remaining: 0, endsAt: null });
+        playHaptic('timerDone');
+        playSound('quest');
+      } else setTimer((t) => (t.remaining === remaining ? t : { ...t, remaining }));
+    }, duration.chefTimerTick);
+    return () => clearInterval(id);
+  }, [timer.status, timer.endsAt]);
+
+  const start = (remaining: number) => {
+    playHaptic('tick');
+    setTimer({ status: 'running', remaining, endsAt: Date.now() + remaining * 1000 });
+  };
+  const pause = () => {
+    playHaptic('tick');
+    setTimer((t) => ({ status: 'paused', remaining: t.remaining, endsAt: null }));
+  };
+  const addMinute = () => {
+    playHaptic('tick');
+    setTimer((t) =>
+      t.status === 'running' && t.endsAt !== null
+        ? { ...t, remaining: t.remaining + 60, endsAt: t.endsAt + 60_000 }
+        : { status: 'running', remaining: t.remaining + 60, endsAt: Date.now() + (t.remaining + 60) * 1000 },
+    );
+  };
+
+  const shown = formatTimer(timer.remaining);
+  const done = timer.status === 'done';
+  return (
+    <View style={[styles.timer, done && styles.timerDone]} testID="chef-timer" accessibilityLabel={copy.chef.timerLabel(shown)}>
+      <View style={[styles.dial, done && styles.dialDone]}>
+        <Icon name={done ? 'alarm' : 'timer-outline'} tint={done ? color.gold : color.protein} />
+        <AppText variant="headline" weight="extrabold" tone={done ? 'gold' : 'default'} testID="chef-timer-time">
+          {shown}
+        </AppText>
+      </View>
+      <Bar fill={seconds > 0 ? 1 - timer.remaining / Math.max(seconds, timer.remaining) : 0} />
+      {done ? (
+        <AppText weight="extrabold" tone="gold" align="center" testID="chef-timer-done">
+          {copy.chef.timerDone}
+        </AppText>
+      ) : null}
+      <View style={styles.timerButtons}>
+        {timer.status === 'idle' ? (
+          <SecondaryButton testID="chef-timer-start" label={copy.chef.timerStart(formatTimer(seconds))} onPress={() => start(seconds)} />
+        ) : timer.status === 'running' ? (
+          <SecondaryButton testID="chef-timer-pause" label={copy.chef.timerPause} onPress={pause} />
+        ) : timer.status === 'paused' ? (
+          <SecondaryButton testID="chef-timer-resume" label={copy.chef.timerResume} onPress={() => start(timer.remaining)} />
+        ) : null}
+        <View style={styles.timerLinks}>
+          <TextLink inline testID="chef-timer-add" label={copy.chef.timerAdd} onPress={addMinute} />
+          {timer.status !== 'idle' ? (
+            <TextLink inline testID="chef-timer-reset" label={copy.chef.timerReset} onPress={() => setTimer({ status: 'idle', remaining: seconds, endsAt: null })} />
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function Bar({ fill, gold = false }: { fill: number; gold?: boolean }) {
+  return (
+    <View style={styles.bar}>
+      <LinearGradient
+        colors={gold ? gradient.flame : gradient.protein}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.barFill, { width: `${Math.round(Math.max(0, Math.min(1, fill)) * 100)}%` }]}
+      />
+    </View>
+  );
+}
+
+function Segments({ total, done }: { total: number; done: number }) {
+  return (
+    <View style={styles.segments} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: total }, (_, i) =>
+        i < done ? (
+          <LinearGradient key={i} colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.segment} />
+        ) : (
+          <View key={i} style={[styles.segment, i === done ? styles.segmentNow : styles.segmentTodo]} />
+        ),
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  rankPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    backgroundColor: color.glass,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  heroChip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: color.glass },
+  gatherHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  list: { gap: spacing.sm },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: size.touchMin,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  rowOn: { borderColor: color.protein, backgroundColor: color.proteinSoft },
+  check: { width: size.chefCheck, height: size.chefCheck, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  checkOpen: { borderWidth: size.borderWidth, borderColor: color.protein },
+  struck: { textDecorationLine: 'line-through' },
+  cookHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  segments: { flexDirection: 'row', gap: spacing.xs },
+  segment: { flex: 1, height: size.chefBar, borderRadius: radius.pill },
+  segmentNow: { borderWidth: size.borderWidth, borderColor: color.protein, backgroundColor: color.proteinSoft },
+  segmentTodo: { backgroundColor: color.ringTrack },
+  stepCard: {
+    gap: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.protein,
+    backgroundColor: color.surface,
+    padding: spacing.xl,
+  },
+  stepOrb: { width: size.chefStepOrb, height: size.chefStepOrb, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  timer: {
+    alignItems: 'center',
+    gap: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    padding: spacing.lg,
+  },
+  timerDone: { borderColor: color.gold, backgroundColor: color.goldSoft },
+  dial: {
+    width: size.chefTimer,
+    height: size.chefTimer,
+    borderRadius: radius.pill,
+    borderWidth: size.ringsStroke / 2,
+    borderColor: color.proteinSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dialDone: { borderColor: color.gold },
+  timerButtons: { alignSelf: 'stretch', gap: spacing.sm },
+  timerLinks: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
+  bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
+  barFill: { height: '100%', borderRadius: radius.pill },
+  plated: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg },
+  trophy: { width: size.chefTimer, height: size.chefTimer, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  rankCard: {
+    alignSelf: 'stretch',
+    gap: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    padding: spacing.lg,
+  },
+  rankHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+});

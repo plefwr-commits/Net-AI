@@ -47,6 +47,7 @@ import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
+import { startChef } from '@/cook/chefSession.ts';
 import { calorieLine, copy, distanceBestLine, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
@@ -82,7 +83,6 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
-import { RecipeSheet } from './RecipeSheet.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -134,7 +134,6 @@ export function HomeScreen() {
   const moment = useStore(momentStore);
   const [editingId, setEditingId] = useState<string | null>(null);
   // Cook this: the recipe being cooked, in its sheet.
-  const [cooking, setCooking] = useState<Recipe | null>(null);
   useEffect(() => {
     void loadNudge();
   }, []);
@@ -447,6 +446,25 @@ export function HomeScreen() {
   const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
   const streakLit = state.streak.current > 0;
 
+  /** Cook this opens Chef mode; "I made it" logs one serving (Stage 15). */
+  function cookThis(recipe: Recipe) {
+    startChef({
+      recipe: { name: recipe.name, proteinG: recipe.proteinG, calories: recipe.calories, minutes: recipe.minutes, ingredients: recipe.ingredients, steps: recipe.steps },
+      onMade: () => {
+        logMeal({
+          foodName: recipe.name,
+          portion: copy.cook.portion,
+          servings: 1,
+          caloriesPerServing: recipe.calories,
+          proteinGPerServing: recipe.proteinG,
+          isEstimate: true,
+          source: 'idea',
+        });
+        track('meal_idea_logged', { meal: recipe.meal, from: 'cook_this' });
+      },
+    });
+  }
+
   return (
     <View style={styles.root}>
       <Screen
@@ -605,7 +623,7 @@ export function HomeScreen() {
           today={appTime.date}
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
           prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus }}
-          onOpen={setCooking}
+          onOpen={cookThis}
         />
 
         <QuestsCard
@@ -712,7 +730,7 @@ export function HomeScreen() {
       </Screen>
 
       {/* One celebration card at a time, never over a moment or a day sheet (it waits for them to close). */}
-      {!moment && !shownDay && !cooking && levelUp !== null ? (
+      {!moment && !shownDay && levelUp !== null ? (
         <CelebrationToast
           key={`level-${levelUp}`}
           testID="level-up"
@@ -721,7 +739,7 @@ export function HomeScreen() {
           body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
           onDone={() => levelUpStore.set(null)}
         />
-      ) : !moment && !shownDay && !cooking && badgeQueue.length > 0 ? (
+      ) : !moment && !shownDay && badgeQueue.length > 0 ? (
         <CelebrationToast
           key={`badge-${badgeQueue[0].key}-${badgeQueue[0].tier}`}
           testID="badge-earned"
@@ -732,7 +750,7 @@ export function HomeScreen() {
           body={copy.badges.newBody}
           onDone={shiftBadgeQueue}
         />
-      ) : !moment && !shownDay && !cooking && weekDone ? (
+      ) : !moment && !shownDay && weekDone ? (
         <CelebrationToast
           key={`week-${weekDone.weekStart}`}
           testID="week-done"
@@ -742,7 +760,7 @@ export function HomeScreen() {
           body={copy.weekChallenge.done}
           onDone={() => weekDoneStore.set(null)}
         />
-      ) : !moment && !shownDay && !cooking && newBest ? (
+      ) : !moment && !shownDay && newBest ? (
         <CelebrationToast
           key={`best-${newBest.workoutId}`}
           testID="new-best"
@@ -754,26 +772,6 @@ export function HomeScreen() {
             ...newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])),
           ].join(' ')}
           onDone={() => newBestStore.set(null)}
-        />
-      ) : null}
-      {cooking ? (
-        <RecipeSheet
-          key={cooking.key}
-          recipe={cooking}
-          onClose={() => setCooking(null)}
-          onMade={() => {
-            logMeal({
-              foodName: cooking.name,
-              portion: copy.cook.portion,
-              servings: 1,
-              caloriesPerServing: cooking.calories,
-              proteinGPerServing: cooking.proteinG,
-              isEstimate: true,
-              source: 'idea',
-            });
-            track('meal_idea_logged', { meal: cooking.meal, from: 'cook_this' });
-            setCooking(null);
-          }}
         />
       ) : null}
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />

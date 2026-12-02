@@ -17,6 +17,7 @@ import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
 import type { Avoid, Diet, Focus } from '@core/personal.ts';
+import type { ChefRankKey } from '@core/chef.ts';
 import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
@@ -635,6 +636,40 @@ export const copy = {
     portion: '1 serving',
     estimates: 'Numbers are estimates for one serving.',
     close: 'Close',
+  },
+  /** Chef mode (Stage 15): the cook-along every recipe in the app opens. */
+  chef: {
+    gatherTitle: 'Gather your ingredients',
+    gatherHint: 'Tap each one as you grab it.',
+    gathered: (n: number, total: number) => `${formatNumber(n)} of ${formatNumber(total)} ready`,
+    allGathered: "Everything's here. Let's cook!",
+    start: 'Start cooking',
+    stepOf: (n: number, total: number) => `Step ${formatNumber(n)} of ${formatNumber(total)}`,
+    stepsCount: (n: number) => (n === 1 ? '1 step' : `${formatNumber(n)} steps`),
+    next: 'Done! Next step',
+    plate: 'Plate it up!',
+    backStep: 'Back a step',
+    backToIngredients: 'Back to ingredients',
+    close: 'Close',
+    timerStart: (time: string) => `Start ${time} timer`,
+    timerPause: 'Pause',
+    timerResume: 'Resume',
+    timerReset: 'Reset',
+    timerAdd: '+1 min',
+    timerDone: "Time's up! Check it.",
+    timerLabel: (time: string) => `Timer, ${time}`,
+    cheers: ['Nice work, chef!', 'Smells good already.', 'Look at you go.', 'Pro moves.', 'Almost there!', 'Keep it rolling.'] as const,
+    halfway: 'Halfway there!',
+    doneTitle: 'Chef mode: complete!',
+    dishNumber: (n: number) => `Dish number ${formatNumber(n)} cooked`,
+    rank: { rookie: 'Rookie', home_cook: 'Home cook', line_cook: 'Line cook', sous_chef: 'Sous chef', head_chef: 'Head chef' } as Record<ChefRankKey, string>,
+    toNext: (n: number, rank: string) => (n === 1 ? `1 more dish to ${rank}` : `${formatNumber(n)} more dishes to ${rank}`),
+    topRank: 'Top rank. Every dish still counts.',
+    rankUp: (rank: string) => `New rank: ${rank}!`,
+    proteinOnLog: (grams: number) => `Log it for +${formatGrams(grams)} protein today`,
+    made: 'I made it! Log it',
+    howToMake: 'How to make it',
+    cookIt: 'Cook it step by step',
   },
   /** Progress's Your moves (Stage 10): minutes and counts, never calories. */
   moves: {
