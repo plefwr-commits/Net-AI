@@ -28,6 +28,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { loadHandsFree, setHandsFree, useHandsFree } from '@/cook/chefStore.ts';
 import { cookbookSlug, recordCook, setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
 import { type ChefRecipe, chefSessionStore, useChefSession } from '@/cook/chefSession.ts';
+import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -69,6 +70,8 @@ export function ChefMode({
 }) {
   const [stage, setStage] = useState<Stage>(recipe.ingredients.length > 0 ? 'gather' : 'cook');
   const [have, setHave] = useState<ReadonlySet<number>>(new Set());
+  // Stage 18: how many went on the shopping list from here (null: none yet).
+  const [shopped, setShopped] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [plated, setPlated] = useState<{ dish: number; rankUp: boolean } | null>(null);
   // Stage 17: dishes cooked and the heart come from the cookbook (they follow you to any phone).
@@ -105,6 +108,12 @@ export function ChefMode({
     setHave(next);
     if (next.size === recipe.ingredients.length && have.size !== recipe.ingredients.length) playHaptic('stepDone');
     else playHaptic('tick');
+  }
+
+  async function shopMissing() {
+    const missing = recipe.ingredients.filter((_, i) => !have.has(i));
+    playHaptic('stepDone');
+    setShopped(await addToShoppingList(missing, recipe.name, 'chef'));
   }
 
   function plate() {
@@ -169,6 +178,22 @@ export function ChefMode({
             <Ingredient key={`${i}-${item}`} index={i} text={item} checked={have.has(i)} onPress={() => tick(i)} />
           ))}
         </View>
+        {shopped !== null ? (
+          <View style={styles.shopped} testID="chef-shopped">
+            <Icon name="cart" tint={color.protein} />
+            <AppText weight="extrabold" tone="protein" style={styles.flex}>
+              {copy.shopping.added(shopped)}
+            </AppText>
+            <TextLink inline testID="chef-shop-open" label={copy.shopping.openList} onPress={() => router.push('/shopping')} />
+          </View>
+        ) : !all ? (
+          <SecondaryButton
+            testID="chef-shop"
+            label={have.size === 0 ? copy.shopping.addAll : copy.shopping.addMissing(recipe.ingredients.length - have.size)}
+            onPress={() => void shopMissing()}
+            leading={<Icon name="cart-outline" tint={color.accent} />}
+          />
+        ) : null}
       </Screen>
     );
   }
@@ -583,6 +608,7 @@ const styles = StyleSheet.create({
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   heroChip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: color.glass },
+  shopped: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: size.touchMin },
   gatherHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   list: { gap: spacing.sm },
   row: {

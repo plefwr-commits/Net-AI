@@ -6,6 +6,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { handsFreeStore } from '@/cook/chefStore.ts';
+import { clearShoppingList, shoppingStore } from '@/cook/shoppingList.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
@@ -253,5 +254,38 @@ describe('Your cookbook from Chef mode (Stage 17)', () => {
     await fireEvent.press(screen.getByTestId('chef-save-plated'));
     expect(text()).toContain('Saved to your cookbook');
     expect(cookOps()).toHaveLength(1);
+  });
+});
+
+describe('the shopping list from Chef mode (Stage 18)', () => {
+  beforeEach(async () => {
+    await clearShoppingList(null, { erase: false });
+    await AsyncStorage.removeItem('net-ai/shopping/v1/user-1');
+  });
+
+  it("adds only the ingredients not ticked, for this dish, and opens the list", async () => {
+    await render(<ChefScreen />);
+    expect(screen.getByTestId('chef-shop')).toBeTruthy();
+    expect(text()).toContain('Add them all to my shopping list');
+    await fireEvent.press(screen.getByTestId('chef-ingredient-0'));
+    expect(text()).toContain("Add the 2 you don't have to my list");
+    await fireEvent.press(screen.getByTestId('chef-shop'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(shoppingStore.get().items.map((i) => [i.text, i.dish])).toEqual([
+      ['3 oz cooked chicken', recipe.name],
+      ['2 tbsp pesto', recipe.name],
+    ]);
+    expect(screen.getByTestId('chef-shopped')).toBeTruthy();
+    expect(text()).toContain('Added 2 to your list');
+    await fireEvent.press(screen.getByTestId('chef-shop-open'));
+    expect(router.push).toHaveBeenCalledWith('/shopping');
+  });
+
+  it('offers nothing once everything is gathered', async () => {
+    await render(<ChefScreen />);
+    for (const i of [0, 1, 2]) await fireEvent.press(screen.getByTestId(`chef-ingredient-${i}`));
+    expect(screen.queryByTestId('chef-shop')).toBeNull();
   });
 });

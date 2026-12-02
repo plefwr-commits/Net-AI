@@ -25,6 +25,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
 import { useCookbook } from '@/cook/cookbook.ts';
+import { useShoppingList } from '@/cook/shoppingList.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
@@ -71,6 +72,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const timeZone = useTimeZone();
   const slotsOff = useSlotsOff();
   const cookbook = useCookbook();
+  const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
 
   // Reminders are on here but the phone blocks them: say so.
   useEffect(() => {
@@ -220,6 +222,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             <AppText weight="extrabold">{copy.cookbook.open}</AppText>
             <AppText variant="small" tone="muted">
               {copy.cookbook.openDetail(cookbook.length)}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.protein} />
+        </Pressable>
+        <Pressable
+          testID="open-shopping"
+          accessibilityRole="button"
+          onPress={() => router.push('/shopping')}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="cart" tint={color.protein} />
+          <View style={styles.flex}>
+            <AppText weight="extrabold">{copy.shopping.open}</AppText>
+            <AppText variant="small" tone="muted">
+              {copy.shopping.openDetail(shoppingToGet)}
             </AppText>
           </View>
           <Icon name="chevron-forward" tint={color.protein} />

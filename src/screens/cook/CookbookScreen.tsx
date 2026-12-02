@@ -18,6 +18,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
+import { addToShoppingList, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { homeDataStore, loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -55,6 +56,7 @@ function cook(entry: CookbookEntry) {
 
 export function CookbookScreen() {
   const cookbook = useCookbook();
+  const toGet = useShoppingList().filter((i) => !i.checked).length;
   const data = useHomeData();
   const [filter, setFilter] = useState<Filter>('all');
   // Opened straight to (a reload of the web page): load what Home would have.
@@ -83,6 +85,21 @@ export function CookbookScreen() {
         {copy.cookbook.title}
       </AppText>
       <AppText tone="muted">{copy.cookbook.subtitle}</AppText>
+      <Pressable
+        testID="cookbook-shopping"
+        accessibilityRole="button"
+        onPress={() => router.push('/shopping')}
+        style={({ pressed }) => [styles.listRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      >
+        <Icon name="cart" tint={color.protein} />
+        <AppText weight="extrabold" style={styles.flex}>
+          {copy.shopping.open}
+        </AppText>
+        <AppText variant="small" tone="muted">
+          {copy.shopping.openDetail(toGet)}
+        </AppText>
+        <Icon name="chevron-forward" tint={color.protein} />
+      </Pressable>
       {cookbook.length > 0 ? (
         <>
           <View style={styles.stats} testID="cookbook-stats">
@@ -113,6 +130,8 @@ export function CookbookScreen() {
 
 function DishCard({ entry }: { entry: CookbookEntry }) {
   const r = entry.recipe;
+  // Stage 18: how many of its ingredients just went on the shopping list (null: not yet).
+  const [shopped, setShopped] = useState<number | null>(null);
   return (
     <View style={styles.card} testID={`cookbook-${entry.slug}`}>
       <View>
@@ -155,6 +174,29 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
           </AppText>
         </View>
       </View>
+      {r.ingredients.length > 0 ? (
+        <View style={styles.shopRow}>
+          <Icon name={shopped === null ? 'cart-outline' : 'cart'} tint={color.protein} small />
+          {shopped === null ? (
+            <TextLink
+              inline
+              testID={`cookbook-${entry.slug}-shop`}
+              label={copy.shopping.addRecipe}
+              onPress={async () => {
+                playHaptic('stepDone');
+                setShopped(await addToShoppingList(r.ingredients, r.name, 'cookbook'));
+              }}
+            />
+          ) : (
+            <>
+              <AppText variant="small" weight="extrabold" tone="protein" testID={`cookbook-${entry.slug}-shopped`}>
+                {copy.shopping.added(shopped)}
+              </AppText>
+              <TextLink inline label={copy.shopping.openList} onPress={() => router.push('/shopping')} />
+            </>
+          )}
+        </View>
+      ) : null}
       <CookItButton
         testID={`cookbook-${entry.slug}-cook`}
         label={entry.cooks > 0 ? copy.cookbook.cookAgain : copy.chef.cookIt}
@@ -167,6 +209,20 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
 
 const styles = StyleSheet.create({
   stats: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flex: { flex: 1 },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: size.touchMin,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  shopRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, minHeight: size.touchMin },
   list: { gap: spacing.lg },
   card: {
     gap: spacing.sm,

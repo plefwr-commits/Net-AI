@@ -6,6 +6,7 @@ import { type CookbookRecipe, emptyServerSnapshot } from '@core/homeSnapshot.ts'
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
+import { clearShoppingList, shoppingStore } from '@/cook/shoppingList.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -138,5 +139,24 @@ describe('Your cookbook (Stage 17)', () => {
     });
     expect(rpc).toHaveBeenCalledWith('home_snapshot', expect.anything());
     expect(screen.getByTestId('cookbook-egg-bites')).toBeTruthy();
+  });
+
+  it("puts a dish's ingredients on the shopping list, once, and links to it (Stage 18)", async () => {
+    await clearShoppingList(null, { erase: false });
+    seed();
+    await render(<CookbookScreen />);
+    await fireEvent.press(screen.getByTestId('cookbook-chicken-pesto-flatbread-shop'));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(shoppingStore.get().items.map((i) => [i.text, i.aisle, i.dish])).toEqual([
+      ['2 flatbreads', 'grains', 'Chicken pesto flatbread'],
+      ['150 g chicken', 'protein', 'Chicken pesto flatbread'],
+    ]);
+    expect(screen.getByTestId('cookbook-chicken-pesto-flatbread-shopped').props.children).toBe('Added 2 to your list');
+    expect(screen.queryByTestId('cookbook-chicken-pesto-flatbread-shop')).toBeNull();
+    expect(text()).toContain('2 to get');
+    await fireEvent.press(screen.getByTestId('cookbook-shopping'));
+    expect(router.push).toHaveBeenCalledWith('/shopping');
   });
 });

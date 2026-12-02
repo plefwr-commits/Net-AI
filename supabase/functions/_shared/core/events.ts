@@ -60,6 +60,9 @@ export const ANALYTICS_EVENTS = [
   'health_viewed',
   'health_detail_opened',
   'water_logged',
+  // Stage 18
+  'shopping_added',
+  'shopping_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
