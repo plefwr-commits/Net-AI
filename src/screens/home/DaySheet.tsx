@@ -5,6 +5,7 @@
 // (Stage 8); the meal just added there is marked. A tapped meal can have its
 // portion changed or be deleted (Stage 9).
 
+import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -152,6 +153,16 @@ export function DaySheet({
         </ScrollView>
         {onAdd ? (
           <SecondaryButton testID="day-add" label={copy.days.add(weekday)} onPress={onAdd} leading={<Icon name="add" tint={color.accent} />} />
+        ) : null}
+        {story.meals.length > 0 && story.date <= today ? (
+          <TextLink
+            testID="day-recap"
+            label={copy.dayRecap.card.tapToSee}
+            onPress={() => {
+              onClose();
+              router.push({ pathname: '/recap', params: { date: story.date } });
+            }}
+          />
         ) : null}
         <TextLink label={copy.days.close} onPress={onClose} testID="day-close" />
       </Animated.View>

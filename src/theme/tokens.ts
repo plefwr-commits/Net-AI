@@ -336,6 +336,10 @@ export const size = {
   chefStepOrb: 44,
   chefBar: 8,
   chefCheck: 28,
+  /** The daily recap (Stage 19): the score ring and its stroke, and a part's bar. */
+  recapRing: 208,
+  recapRingStroke: 16,
+  recapBar: 10,
 } as const;
 
 /** Milliseconds. */
@@ -397,6 +401,12 @@ export const duration = {
   /** Chef mode: a step sliding in, and how often a running timer ticks. */
   chefStepIn: 280,
   chefTimerTick: 250,
+  /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
+  recapCount: 1400,
+  recapStamp: 1500,
+  recapPartsAt: 1900,
+  recapPartStagger: 160,
+  recapBarFill: 600,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

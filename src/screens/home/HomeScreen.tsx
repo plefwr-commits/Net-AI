@@ -83,6 +83,8 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
+import { scoreOn } from '@/recap/dayRecap.ts';
+import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -368,6 +370,14 @@ export function HomeScreen() {
       timeZone,
     });
   const quests = state ? questsOn(appTime.date) : [];
+  // Stage 19: yesterday's recap in the morning; today's live score once a meal is in.
+  const dayCard = (() => {
+    if (!state || !profile) return null;
+    const yesterdayDay = scoreOn(addDays(appTime.date, -1), profile, merged, state, timeZone);
+    const todayDay = scoreOn(appTime.date, profile, merged, state, timeZone);
+    if (appTime.minutes < YESTERDAY_UNTIL_MINUTES && yesterdayDay.mealCount > 0 && todayDay.mealCount === 0) return { day: yesterdayDay, yesterday: true };
+    return todayDay.mealCount > 0 ? { day: todayDay, yesterday: false } : null;
+  })();
   // Only from loaded data: the empty first frame must not be the baseline, or
   // the morning's quests would "tick off" again on every open.
   const hasData = data.server !== null;
@@ -625,6 +635,8 @@ export function HomeScreen() {
           prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus }}
           onOpen={cookThis}
         />
+
+        {dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null}
 
         <QuestsCard
           quests={quests}
