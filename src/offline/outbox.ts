@@ -67,6 +67,9 @@ function mealIdOf(op: LocalOp): string | null {
  */
 function rowIdsOf(op: LocalOp): string[] {
   if (op.kind === 'swap_insert') return [op.swap.id];
+  // Stage 17: changes to one cookbook recipe save in order.
+  if (op.kind === 'cookbook_put') return [`cookbook:${op.entry.slug}`];
+  if (op.kind === 'cookbook_cook') return [`cookbook:${op.cook.slug}`, op.cook.id];
   if (op.kind === 'meal_insert' && op.meal.swapId) return [op.meal.id, op.meal.swapId];
   const id = mealIdOf(op);
   return id ? [id] : [];

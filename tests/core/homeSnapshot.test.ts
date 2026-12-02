@@ -172,6 +172,39 @@ describe('Stage 13: the flip collection and distances', () => {
   });
 });
 
+describe('the cookbook (Stage 17)', () => {
+  const recipe = (name: string) => ({ name, emoji: null, proteinG: 30, calories: 450, minutes: 15, ingredients: ['eggs'], steps: ['Cook.'] });
+  const row = (slug: string, saved: boolean, updatedAt: string) => ({ slug, recipe: recipe(slug), saved, updatedAt });
+  const cook = (id: string, slug: string, cookedAt: string) => ({ id, slug, cookedAt });
+
+  it('counts cooks, applies hearts and cooks waiting to save, and puts the latest first', () => {
+    const ops: LocalOp[] = [
+      { kind: 'cookbook_cook', cook: { ...cook('k2', 'egg-bites', '2026-11-30T18:00:00.000Z'), recipe: recipe('egg-bites') } }, // a retry of a saved cook
+      { kind: 'cookbook_cook', cook: { ...cook('k3', 'egg-bites', '2026-12-01T18:00:00.000Z'), recipe: recipe('egg-bites') } },
+      { kind: 'cookbook_cook', cook: { ...cook('k4', 'new-dish', '2026-12-01T12:00:00.000Z'), recipe: recipe('new-dish') } },
+      { kind: 'cookbook_put', entry: { slug: 'only-saved', recipe: recipe('only-saved'), saved: true, at: '2026-11-29T10:00:00.000Z' } },
+      { kind: 'cookbook_put', entry: { slug: 'unsaved', recipe: recipe('unsaved'), saved: false, at: '2026-12-01T13:00:00.000Z' } },
+    ];
+    const merged = mergeLocal(
+      server({
+        cookbook: [row('egg-bites', true, '2026-11-01T00:00:00.000Z'), row('unsaved', true, '2026-11-02T00:00:00.000Z'), row('stale', false, '2026-11-03T00:00:00.000Z')],
+        cookbookCooks: [cook('k1', 'egg-bites', '2026-11-20T18:00:00.000Z'), cook('k2', 'egg-bites', '2026-11-30T18:00:00.000Z')],
+      }),
+      ops,
+      TZ,
+    );
+    expect(merged.cookbook.map((e) => [e.slug, e.saved, e.cooks, e.lastCookedAt])).toEqual([
+      ['egg-bites', true, 3, '2026-12-01T18:00:00.000Z'], // a cook keeps the heart
+      ['new-dish', false, 1, '2026-12-01T12:00:00.000Z'],
+      ['only-saved', true, 0, null],
+    ]); // 'unsaved' (heart off, never cooked) and 'stale' drop out
+  });
+
+  it('is empty for snapshots cached by older builds', () => {
+    expect(mergeLocal(server(), [], TZ).cookbook).toEqual([]);
+  });
+});
+
 describe('optimistic Home state', () => {
   const profile = { goal: 'lose' as const, sex: 'female' as const, birthDate: '1996-06-15', heightCm: 165, weightKg: 70, pregnantOrBreastfeeding: false };
   const noon = { date: '2026-11-30', minutes: 12 * 60 };

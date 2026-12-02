@@ -4,7 +4,7 @@
 import { Redirect, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { slotKeys } from '@core/mealSlots.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -24,6 +24,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
+import { useCookbook } from '@/cook/cookbook.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
@@ -43,7 +44,7 @@ import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
 
 import { LookPicker } from './LookPicker.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const UNITS: UnitPreference[] = ['imperial', 'metric'];
 const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pause', gain: 'trending-up' };
@@ -69,6 +70,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const slotsOff = useSlotsOff();
+  const cookbook = useCookbook();
 
   // Reminders are on here but the phone blocks them: say so.
   useEffect(() => {
@@ -207,6 +209,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
           <TextLink inline testID="edit-personal" label={copy.personal.edit} onPress={() => router.push('/settings/personal')} />
         </Card>
+        <Pressable
+          testID="open-cookbook"
+          accessibilityRole="button"
+          onPress={() => router.push('/cookbook')}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="book" tint={color.protein} />
+          <View style={styles.flex}>
+            <AppText weight="extrabold">{copy.cookbook.open}</AppText>
+            <AppText variant="small" tone="muted">
+              {copy.cookbook.openDetail(cookbook.length)}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.protein} />
+        </Pressable>
       </View>
 
       <View style={styles.section}>
@@ -362,4 +379,15 @@ const styles = StyleSheet.create({
   goalIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
   planStats: { flexDirection: 'row', gap: spacing.lg, paddingVertical: spacing.sm },
   flex: { flex: 1 },
+  cookbookRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: size.touchMin,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    padding: spacing.md,
+  },
 });

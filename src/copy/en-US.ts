@@ -643,6 +643,26 @@ export const copy = {
     aiTag: 'AI picture',
     picture: (name: string) => `Picture of ${name}`,
   },
+  /** Your cookbook (Stage 17): recipes saved with the heart or cooked in Chef mode. */
+  cookbook: {
+    title: 'Your cookbook',
+    subtitle: 'Every dish you saved or cooked, ready to cook again.',
+    stats: (dishes: number, cooks: number) =>
+      `${dishes === 1 ? '1 dish' : `${formatNumber(dishes)} dishes`}, cooked ${cooks === 1 ? 'once' : `${formatNumber(cooks)} times`}`,
+    filters: { all: 'All', saved: 'Saved', most: 'Most cooked' },
+    save: 'Save to your cookbook',
+    saveHere: 'Save to your cookbook',
+    savedHere: 'Saved to your cookbook',
+    cooked: (n: number) => (n === 1 ? 'Cooked once' : `Cooked ${formatNumber(n)} times`),
+    notYet: 'Not cooked yet',
+    cookAgain: 'Cook it again',
+    empty: 'Cook something in Chef mode, or tap the heart on a recipe, and it lands here.',
+    emptySaved: 'Tap the heart on any recipe to save it here.',
+    findSomething: 'Find something to cook',
+    open: 'Your cookbook',
+    openDetail: (dishes: number) => (dishes === 0 ? 'Recipes you save or cook land here' : dishes === 1 ? '1 dish' : `${formatNumber(dishes)} dishes`),
+    back: 'Back',
+  },
   /** Chef mode (Stage 15): the cook-along every recipe in the app opens. */
   chef: {
     gatherTitle: 'Gather your ingredients',

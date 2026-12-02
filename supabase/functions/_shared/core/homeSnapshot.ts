@@ -54,6 +54,43 @@ export interface ServerSnapshot {
   distanceWorkouts?: DistanceWorkout[];
   /** The built-in flips made: craving key and option (Stage 13). Missing in older caches. */
   flipsCollected?: { key: string; option: number }[];
+  /** Stage 17: the cookbook's recipes and every cook. Missing in older caches. */
+  cookbook?: CookbookRow[];
+  cookbookCooks?: CookbookCook[];
+}
+
+/** Stage 17: a recipe as the cookbook keeps it (everything Chef mode needs to cook it again). */
+export interface CookbookRecipe {
+  name: string;
+  emoji?: string | null;
+  proteinG: number;
+  calories: number;
+  minutes?: number | null;
+  ingredients: string[];
+  steps: string[];
+}
+
+export interface CookbookRow {
+  slug: string;
+  recipe: CookbookRecipe;
+  saved: boolean;
+  updatedAt: string;
+}
+
+export interface CookbookCook {
+  id: string;
+  slug: string;
+  cookedAt: string;
+}
+
+/** A cookbook entry with its cooks counted (saved, or cooked at least once). */
+export interface CookbookEntry {
+  slug: string;
+  recipe: CookbookRecipe;
+  saved: boolean;
+  cooks: number;
+  lastCookedAt: string | null;
+  updatedAt: string;
 }
 
 /** recent_workouts covers app days from this many days before the server's today. */
@@ -70,7 +107,11 @@ export type LocalOp =
   | { kind: 'workout_insert'; workout: WorkoutRecord }
   | { kind: 'workout_delete'; workoutId: string }
   /** Stage 12: a built-in Craving Flip, saved before a meal that links to it. Home ignores it. */
-  | { kind: 'swap_insert'; swap: LibrarySwap };
+  | { kind: 'swap_insert'; swap: LibrarySwap }
+  /** Stage 17: a recipe saved to the cookbook (the heart), or taken out of the saved ones. */
+  | { kind: 'cookbook_put'; entry: { slug: string; recipe: CookbookRecipe; saved: boolean; at: string } }
+  /** Stage 17: a dish cooked in Chef mode (its own id, so a retry never counts twice). */
+  | { kind: 'cookbook_cook'; cook: { id: string; slug: string; recipe: CookbookRecipe; cookedAt: string } };
 
 /** A built-in flip as saved: the same shape as an AI flip's row, with its recipes cached. */
 export interface LibrarySwap {
@@ -98,6 +139,8 @@ export interface MergedHome {
   distanceWorkouts: DistanceWorkout[];
   /** Stage 13: built-in flips made, by craving key, with pending logs. */
   flipsCollected: Map<string, Set<number>>;
+  /** Stage 17: the cookbook, most recently saved or cooked first. */
+  cookbook: CookbookEntry[];
 }
 
 export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
@@ -134,6 +177,8 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   const workouts = new Map((server.recentWorkouts ?? []).map((w) => [w.id, w]));
   const deletedWorkouts = new Set<string>();
   const librarySwapKeys = new Map<string, string>();
+  const recipes = new Map((server.cookbook ?? []).map((r) => [r.slug, r]));
+  const cooks = new Map((server.cookbookCooks ?? []).map((c) => [c.id, c]));
 
   for (const op of ops) {
     switch (op.kind) {
@@ -169,6 +214,13 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
         break;
       case 'swap_insert':
         if (op.swap.key) librarySwapKeys.set(op.swap.id, op.swap.key);
+        break;
+      case 'cookbook_put':
+        recipes.set(op.entry.slug, { slug: op.entry.slug, recipe: op.entry.recipe, saved: op.entry.saved, updatedAt: op.entry.at });
+        break;
+      case 'cookbook_cook':
+        if (!recipes.has(op.cook.slug)) recipes.set(op.cook.slug, { slug: op.cook.slug, recipe: op.cook.recipe, saved: false, updatedAt: op.cook.cookedAt });
+        cooks.set(op.cook.id, { id: op.cook.id, slug: op.cook.slug, cookedAt: op.cook.cookedAt });
         break;
     }
   }
@@ -216,6 +268,20 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   }
   const distanceWorkouts = [...distance.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 
+  // The cookbook: every recipe saved or cooked, with its cooks counted.
+  const cookCounts = new Map<string, { n: number; last: string | null }>();
+  for (const c of cooks.values()) {
+    const prev = cookCounts.get(c.slug) ?? { n: 0, last: null };
+    cookCounts.set(c.slug, { n: prev.n + 1, last: prev.last === null || c.cookedAt > prev.last ? c.cookedAt : prev.last });
+  }
+  const cookbook = [...recipes.values()]
+    .map((r): CookbookEntry => ({ ...r, cooks: cookCounts.get(r.slug)?.n ?? 0, lastCookedAt: cookCounts.get(r.slug)?.last ?? null }))
+    .filter((e) => e.saved || e.cooks > 0)
+    .sort((a, b) => {
+      const at = (e: CookbookEntry) => (e.lastCookedAt !== null && e.lastCookedAt > e.updatedAt ? e.lastCookedAt : e.updatedAt);
+      return at(b).localeCompare(at(a));
+    });
+
   return {
     meals,
     days,
@@ -228,6 +294,7 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
     workoutDays,
     distanceWorkouts,
     flipsCollected,
+    cookbook,
   };
 }
 

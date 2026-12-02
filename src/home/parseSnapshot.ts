@@ -1,7 +1,7 @@
 // Turns the home_snapshot JSON into typed data. Timestamps are normalized to
 // ISO "Z" form so the phone and the server compare them the same way.
 
-import type { CoachTemplateKey, MomentSeenKind, ServerSnapshot } from '@core/homeSnapshot.ts';
+import type { CoachTemplateKey, CookbookRecipe, MomentSeenKind, ServerSnapshot } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { DayTotals, MealSource } from '@core/types.ts';
@@ -72,6 +72,24 @@ function parseDay(row: Json): DayTotals {
 }
 
 const list = (value: unknown): Json[] => (Array.isArray(value) ? (value as Json[]) : []);
+const strings = (value: unknown): string[] => (Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
+
+/** Stage 17: a cookbook recipe as stored, or null when it isn't one. */
+export function parseCookbookRecipe(value: unknown): CookbookRecipe | null {
+  if (!value || typeof value !== 'object') return null;
+  const r = value as Json;
+  const steps = strings(r.steps);
+  if (typeof r.name !== 'string' || steps.length === 0) return null;
+  return {
+    name: r.name,
+    emoji: typeof r.emoji === 'string' ? r.emoji : null,
+    proteinG: num(r.proteinG),
+    calories: num(r.calories),
+    minutes: r.minutes === null || r.minutes === undefined ? null : num(r.minutes),
+    ingredients: strings(r.ingredients),
+    steps,
+  };
+}
 
 export function parseSnapshot(json: Json): ParsedSnapshot {
   return {
@@ -93,6 +111,13 @@ export function parseSnapshot(json: Json): ParsedSnapshot {
         if (distanceKm === null) return [];
         return [{ id: String(d.id), date: String(d.date), activity: isWorkoutActivity(d.activity) ? d.activity : 'other', minutes: num(d.minutes), distanceKm }];
       }),
+      cookbook: list(json.cookbook).flatMap((c) => {
+        const recipe = parseCookbookRecipe(c.recipe);
+        return recipe && typeof c.slug === 'string' ? [{ slug: c.slug, recipe, saved: c.saved === true, updatedAt: iso(c.updated_at) }] : [];
+      }),
+      cookbookCooks: list(json.cookbook_cooks).flatMap((k) =>
+        typeof k.id === 'string' && typeof k.slug === 'string' ? [{ id: k.id, slug: k.slug, cookedAt: iso(k.cooked_at) }] : [],
+      ),
       flipsCollected: list(json.flips_collected).flatMap((f) =>
         typeof f.key === 'string' && Number.isInteger(f.option) ? [{ key: f.key, option: Number(f.option) }] : [],
       ),

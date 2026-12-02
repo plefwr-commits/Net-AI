@@ -165,6 +165,7 @@ export function CookCard({
         ) : (
           <View style={styles.flex} />
         )}
+        <TextLink inline label={copy.cookbook.open} onPress={() => router.push('/cookbook')} testID="cook-cookbook" />
         <TextLink inline label={copy.cook.moreIdeas} onPress={() => router.navigate('/ideas')} testID="cook-more" />
       </View>
     </View>

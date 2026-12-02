@@ -3,13 +3,19 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { sessionStore } from '@/auth/session.ts';
-import { dishesCookedStore, resetDishesCookedForTests , handsFreeStore } from '@/cook/chefStore.ts';
+import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
+
+import { handsFreeStore } from '@/cook/chefStore.ts';
+import { homeDataStore } from '@/home/homeData.ts';
+import { setOutboxForTests } from '@/offline/index.ts';
+import type { Outbox } from '@/offline/outbox.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { ChefScreen } from '@/screens/cook/ChefScreen.tsx';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Notifications from 'expo-notifications';
 import * as Speech from 'expo-speech';
 
+import { SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 jest.mock('expo-notifications', () => ({
@@ -34,13 +40,18 @@ const recipe = {
 };
 
 let onMade: jest.Mock;
+let outbox: Outbox;
+const cookOps = () => outbox.ops().flatMap((op) => (op.kind === 'cookbook_cook' ? [op.cook] : []));
+const putOps = () => outbox.ops().flatMap((op) => (op.kind === 'cookbook_put' ? [op.entry] : []));
 
 beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
-  resetDishesCookedForTests();
   handsFreeStore.set(false);
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
+  outbox = testOutbox(new SwitchableServer());
+  setOutboxForTests('user-1', outbox);
+  homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   onMade = jest.fn();
   chefSessionStore.set({ recipe, onMade });
 });
@@ -136,11 +147,20 @@ describe('Chef mode', () => {
     expect(onMade).toHaveBeenCalledTimes(1);
     expect(router.back).toHaveBeenCalled();
     expect(chefSessionStore.get()).toBeNull();
-    expect(await AsyncStorage.getItem('net-ai/chef/v1/user-1')).toBe('1');
+    expect(cookOps()).toEqual([expect.objectContaining({ slug: 'chicken-pesto-flatbread-pizza', recipe: expect.objectContaining({ name: recipe.name, steps: recipe.steps }) })]);
   });
 
   it('celebrates a new chef rank', async () => {
-    await AsyncStorage.setItem('net-ai/chef/v1/user-1', '2');
+    const past = (id: string) => ({ id, slug: 'greek-yogurt-bowl', cookedAt: '2026-11-20T18:00:00.000Z' });
+    homeDataStore.set({
+      server: {
+        ...emptyServerSnapshot(new Date().toISOString()),
+        cookbook: [{ slug: 'greek-yogurt-bowl', recipe: { ...recipe, name: 'Greek yogurt bowl' }, saved: false, updatedAt: '2026-11-20T18:00:00.000Z' }],
+        cookbookCooks: [past('c1'), past('c2')],
+      },
+      status: 'ready',
+      loads: 1,
+    });
     await gatherAndStart();
     await fireEvent.press(screen.getByTestId('chef-next'));
     await fireEvent.press(screen.getByTestId('chef-next'));
@@ -148,7 +168,7 @@ describe('Chef mode', () => {
       fireEvent.press(screen.getByTestId('chef-next'));
     });
     expect(text()).toContain('New rank: Home cook!');
-    expect(dishesCookedStore.get()).toBe(3);
+    expect(text()).toContain('Dish number 3 cooked');
   });
 
   it('goes Home after logging when the opener asks (a meal idea)', async () => {
@@ -210,5 +230,28 @@ describe('Chef mode in a real kitchen (Stage 17)', () => {
       fireEvent.press(screen.getByTestId('chef-timer-pause'));
     });
     expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('alert-1');
+  });
+});
+
+describe('Your cookbook from Chef mode (Stage 17)', () => {
+  it('saves the recipe with the heart, and takes it out again', async () => {
+    await render(<ChefScreen />);
+    expect(screen.getByTestId('chef-save').props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
+    await fireEvent.press(screen.getByTestId('chef-save'));
+    expect(putOps()).toEqual([expect.objectContaining({ slug: 'chicken-pesto-flatbread-pizza', saved: true })]);
+    expect(screen.getByTestId('chef-save').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    await fireEvent.press(screen.getByTestId('chef-save'));
+    expect(putOps().map((e) => e.saved)).toEqual([true, false]);
+  });
+
+  it('offers to save it on the finish, and the dish is already in the cookbook as cooked', async () => {
+    await gatherAndStart();
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    expect(text()).toContain('Save to your cookbook');
+    await fireEvent.press(screen.getByTestId('chef-save-plated'));
+    expect(text()).toContain('Saved to your cookbook');
+    expect(cookOps()).toHaveLength(1);
   });
 });

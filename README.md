@@ -32,6 +32,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 14: Small-phone polish, Plan ruler fix, two activities in one description | Done |
 | Stage 15: Chef mode (cook-along with timers and a chef rank) for every recipe | Done |
 | Stage 16: AI pictures of the food (drawn once per dish, shared) | Done |
+| Stage 17: Chef mode in a real kitchen (screen on, read aloud, timer alerts), your cookbook | Done |
 
 ## Web preview
 

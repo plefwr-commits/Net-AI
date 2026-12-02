@@ -25,7 +25,8 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { addDishCooked, dishesCookedStore, loadDishesCooked, loadHandsFree, setHandsFree, useDishesCooked, useHandsFree } from '@/cook/chefStore.ts';
+import { loadHandsFree, setHandsFree, useHandsFree } from '@/cook/chefStore.ts';
+import { cookbookSlug, recordCook, setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
 import { type ChefRecipe, chefSessionStore, useChefSession } from '@/cook/chefSession.ts';
 import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -70,14 +71,21 @@ export function ChefMode({
   const [have, setHave] = useState<ReadonlySet<number>>(new Set());
   const [step, setStep] = useState(0);
   const [plated, setPlated] = useState<{ dish: number; rankUp: boolean } | null>(null);
-  const dishes = useDishesCooked();
+  // Stage 17: dishes cooked and the heart come from the cookbook (they follow you to any phone).
+  const cookbook = useCookbook();
+  const dishes = totalCooks(cookbook);
+  const slug = cookbookSlug(recipe.name);
+  const saved = cookbook.some((e) => e.slug === slug && e.saved);
+  const toggleSaved = () => {
+    playHaptic(saved ? 'tick' : 'stepDone');
+    setRecipeSaved(recipe, !saved);
+  };
   const handsFree = useHandsFree();
   const total = recipe.steps.length;
   // Stage 17: the screen stays on while cooking (hands busy, phone on the counter).
   useKeepAwake();
 
   useEffect(() => {
-    if (dishesCookedStore.get() === null) void loadDishesCooked();
     void loadHandsFree();
   }, []);
 
@@ -99,20 +107,21 @@ export function ChefMode({
     else playHaptic('tick');
   }
 
-  async function plate() {
+  function plate() {
     setStage('plated');
     playHaptic('stepDone');
     playSound('quests');
-    const before = dishesCookedStore.get() ?? 0;
-    const dish = await addDishCooked();
-    const rankUp = chefRank(before).key !== chefRank(dish).key;
+    // Into the cookbook: the dish counts toward the chef rank, here and on any phone.
+    recordCook(recipe);
+    const dish = dishes + 1;
+    const rankUp = chefRank(dishes).key !== chefRank(dish).key;
     if (rankUp) playSound('badge');
     setPlated({ dish, rankUp });
   }
 
   function next() {
     if (step + 1 >= total) {
-      void plate();
+      plate();
       return;
     }
     playHaptic('stepDone');
@@ -142,7 +151,7 @@ export function ChefMode({
           </>
         }
       >
-        <Hero recipe={recipe} dishes={dishes} />
+        <Hero recipe={recipe} dishes={dishes} saved={saved} onSave={toggleSaved} />
         <View style={styles.gatherHead}>
           <AppText variant="title" weight="extrabold" style={styles.flex} accessibilityRole="header">
             {copy.chef.gatherTitle}
@@ -276,25 +285,64 @@ export function ChefMode({
         <AppText weight="extrabold" tone="protein" align="center" testID="chef-protein">
           {copy.chef.proteinOnLog(recipe.proteinG)}
         </AppText>
+        <Pressable
+          testID="chef-save-plated"
+          accessibilityRole="switch"
+          accessibilityState={{ checked: saved }}
+          onPress={toggleSaved}
+          style={({ pressed }) => [styles.saveRow, saved && styles.saveRowOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name={saved ? 'heart' : 'heart-outline'} tint={color.protein} />
+          <AppText weight="extrabold" tone="protein">
+            {saved ? copy.cookbook.savedHere : copy.cookbook.saveHere}
+          </AppText>
+        </Pressable>
       </View>
     </Screen>
   );
 }
 
-function Hero({ recipe, dishes }: { recipe: ChefRecipe; dishes: number | null }) {
-  const rank = dishes === null ? null : chefRank(dishes);
+/** The heart over a dish's picture: saves it to the cookbook (a pop, and a tick to take it out). */
+function SaveHeart({ saved, onPress, testID }: { saved: boolean; onPress: () => void; testID: string }) {
+  const reduceMotion = useReduceMotion();
+  const [pop] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!saved || reduceMotion) return;
+    pop.setValue(0.5);
+    const anim = Animated.spring(pop, { toValue: 1, friction: 3, tension: 180, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [saved, pop, reduceMotion]);
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="switch"
+      accessibilityLabel={copy.cookbook.save}
+      accessibilityState={{ checked: saved }}
+      onPress={onPress}
+      hitSlop={size.hitSlop}
+      style={styles.heart}
+    >
+      <Animated.View style={{ transform: [{ scale: pop }] }}>
+        <Icon name={saved ? 'heart' : 'heart-outline'} tint={saved ? color.protein : color.onPrimary} />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: number; saved: boolean; onSave: () => void }) {
+  const rank = chefRank(dishes);
   return (
     <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
       <View>
         <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-picture" />
-        {rank ? (
-          <View style={styles.rankPill} testID="chef-rank-pill">
-            <Icon name="ribbon" tint={color.onPrimary} small />
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
-              {copy.chef.rank[rank.key]}
-            </AppText>
-          </View>
-        ) : null}
+        <View style={styles.rankPill} testID="chef-rank-pill">
+          <Icon name="ribbon" tint={color.onPrimary} small />
+          <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            {copy.chef.rank[rank.key]}
+          </AppText>
+        </View>
+        <SaveHeart saved={saved} onPress={onSave} testID="chef-save" />
       </View>
       <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="chef-name">
         {recipe.name}
@@ -561,6 +609,28 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   readAloudOn: { backgroundColor: color.protein },
+  heart: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    backgroundColor: color.glass,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  saveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.protein,
+    paddingHorizontal: spacing.lg,
+  },
+  saveRowOn: { backgroundColor: color.proteinSoft },
   segments: { flexDirection: 'row', gap: spacing.xs },
   segment: { flex: 1, height: size.chefBar, borderRadius: radius.pill },
   segmentNow: { borderWidth: size.borderWidth, borderColor: color.protein, backgroundColor: color.proteinSoft },

@@ -1,0 +1,184 @@
+// Your cookbook (Stage 17): every dish saved with the heart or cooked in Chef
+// mode, with its picture, how many times you've made it, and one tap to cook
+// it again (logging it at the end, like Cook this). Filter by all, saved, or
+// most cooked. The heart takes a dish out of the saved ones; cooked dishes stay.
+
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import type { CookbookEntry } from '@core/homeSnapshot.ts';
+
+import { track } from '@/analytics/index.ts';
+import { AppText } from '@/components/AppText.tsx';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { Segmented } from '@/components/Segmented.tsx';
+import { startChef } from '@/cook/chefSession.ts';
+import { setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
+import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { logMeal } from '@/meals/mealActions.ts';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { CookItButton } from './CookItButton.tsx';
+
+type Filter = 'all' | 'saved' | 'most';
+const FILTERS: Filter[] = ['all', 'saved', 'most'];
+
+function goBack() {
+  if (router.canGoBack()) router.back();
+  else router.replace('/home');
+}
+
+function cook(entry: CookbookEntry) {
+  const r = entry.recipe;
+  startChef({
+    recipe: r,
+    onMade: () => {
+      logMeal({
+        foodName: r.name,
+        portion: copy.cook.portion,
+        servings: 1,
+        caloriesPerServing: r.calories,
+        proteinGPerServing: r.proteinG,
+        isEstimate: true,
+        source: 'idea',
+      });
+      track('meal_idea_logged', { from: 'cookbook' });
+    },
+  });
+}
+
+export function CookbookScreen() {
+  const cookbook = useCookbook();
+  const [filter, setFilter] = useState<Filter>('all');
+  const shown = filter === 'saved' ? cookbook.filter((e) => e.saved) : filter === 'most' ? [...cookbook].sort((a, b) => b.cooks - a.cooks) : cookbook;
+
+  return (
+    <Screen
+      glow="protein"
+      footer={
+        <>
+          <PrimaryButton
+            testID="cookbook-find"
+            label={copy.cookbook.findSomething}
+            onPress={() => router.push('/ideas')}
+            leading={<Icon name="albums" tint={color.onPrimary} />}
+          />
+          <TextLink label={copy.cookbook.back} onPress={goBack} />
+        </>
+      }
+    >
+      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        {copy.cookbook.title}
+      </AppText>
+      <AppText tone="muted">{copy.cookbook.subtitle}</AppText>
+      {cookbook.length > 0 ? (
+        <>
+          <View style={styles.stats} testID="cookbook-stats">
+            <Icon name="ribbon" tint={color.gold} />
+            <AppText weight="extrabold" tone="gold">
+              {copy.cookbook.stats(cookbook.length, totalCooks(cookbook))}
+            </AppText>
+          </View>
+          <Segmented testID="cookbook-filter" options={FILTERS.map((f) => ({ value: f, label: copy.cookbook.filters[f] }))} value={filter} onChange={setFilter} />
+        </>
+      ) : null}
+      {shown.length === 0 ? (
+        <AppText tone="muted" testID="cookbook-empty">
+          {filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty}
+        </AppText>
+      ) : (
+        <View style={styles.list}>
+          {shown.map((entry) => (
+            <DishCard key={entry.slug} entry={entry} />
+          ))}
+        </View>
+      )}
+    </Screen>
+  );
+}
+
+function DishCard({ entry }: { entry: CookbookEntry }) {
+  const r = entry.recipe;
+  return (
+    <View style={styles.card} testID={`cookbook-${entry.slug}`}>
+      <View>
+        <FoodImage name={r.name} emoji={r.emoji} height={size.foodImageCard} testID={`cookbook-${entry.slug}-picture`} />
+        <Pressable
+          testID={`cookbook-${entry.slug}-heart`}
+          accessibilityRole="switch"
+          accessibilityLabel={copy.cookbook.save}
+          accessibilityState={{ checked: entry.saved }}
+          hitSlop={size.hitSlop}
+          onPress={() => {
+            playHaptic(entry.saved ? 'tick' : 'stepDone');
+            setRecipeSaved(r, !entry.saved);
+          }}
+          style={({ pressed }) => [styles.heart, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name={entry.saved ? 'heart' : 'heart-outline'} tint={entry.saved ? color.protein : color.text} />
+        </Pressable>
+      </View>
+      <AppText variant="bodyLarge" weight="extrabold">
+        {r.name}
+      </AppText>
+      <View style={styles.chips}>
+        <View style={[styles.chip, styles.protein]}>
+          <AppText variant="caption" weight="extrabold" tone="protein">
+            {copy.cook.protein(r.proteinG)}
+          </AppText>
+        </View>
+        {r.minutes ? (
+          <View style={styles.chip}>
+            <AppText variant="caption" weight="bold">
+              {copy.cook.minutes(r.minutes)}
+            </AppText>
+          </View>
+        ) : null}
+        <View style={[styles.chip, entry.cooks > 0 && styles.cooked]}>
+          <AppText variant="caption" weight="extrabold" tone={entry.cooks > 0 ? 'gold' : 'muted'} testID={`cookbook-${entry.slug}-cooks`}>
+            {entry.cooks > 0 ? copy.cookbook.cooked(entry.cooks) : copy.cookbook.notYet}
+          </AppText>
+        </View>
+      </View>
+      <CookItButton
+        testID={`cookbook-${entry.slug}-cook`}
+        label={copy.cookbook.cookAgain}
+        detail={copy.chef.stepsCount(r.steps.length)}
+        onPress={() => cook(entry)}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stats: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  list: { gap: spacing.lg },
+  card: {
+    gap: spacing.sm,
+    borderRadius: radius.xl,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    padding: spacing.md,
+  },
+  heart: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    backgroundColor: color.glass,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chip: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  protein: { backgroundColor: color.proteinSoft },
+  cooked: { backgroundColor: color.goldSoft },
+});

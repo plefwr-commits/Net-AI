@@ -124,6 +124,26 @@ export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => st
         case 'swap_insert':
           result = await db.from('swaps').upsert(librarySwapToRow(op.swap, uid), { onConflict: 'id', ignoreDuplicates: true });
           break;
+        case 'cookbook_put':
+          result = await db
+            .from('cookbook')
+            .upsert(
+              { user_id: uid, slug: op.entry.slug, recipe: op.entry.recipe, saved: op.entry.saved, updated_at: op.entry.at },
+              { onConflict: 'user_id,slug' },
+            );
+          break;
+        case 'cookbook_cook': {
+          // The recipe's row first (a cook needs it; an existing one keeps its heart), then the cook.
+          const recipe = await db
+            .from('cookbook')
+            .upsert({ user_id: uid, slug: op.cook.slug, recipe: op.cook.recipe, updated_at: op.cook.cookedAt }, { onConflict: 'user_id,slug', ignoreDuplicates: true });
+          result = recipe.error
+            ? recipe
+            : await db
+                .from('cookbook_cooks')
+                .upsert({ id: op.cook.id, user_id: uid, slug: op.cook.slug, cooked_at: op.cook.cookedAt }, { onConflict: 'id', ignoreDuplicates: true });
+          break;
+        }
       }
       if (!result.error) return;
       if (isRetryable(result)) throw new Error(result.error.message);
