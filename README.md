@@ -35,6 +35,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 17: Chef mode in a real kitchen (screen on, read aloud, timer alerts), your cookbook | Done |
 | Stage 18: Shopping list (aisle by aisle, from Chef mode and the cookbook) | Done |
 | Stage 19: Daily recap (a day score out of 100 with a replay) | Done |
+| Stage 20: Workout ideas (ready-made and AI-built, with a guided player) | Done |
 
 ## Web preview
 

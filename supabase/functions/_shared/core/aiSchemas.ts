@@ -3,6 +3,7 @@
 // once, then the screen shows its fallback.
 
 import { type Schema, s } from './schema.ts';
+import { INTENSITIES, type Intensity, WORKOUT_ACTIVITIES, type WorkoutActivity } from './workouts.ts';
 
 export interface AiResponseSpec<T> {
   name: string;
@@ -185,6 +186,60 @@ export function mealIdeasSpec(fits: (calories: number) => boolean = () => true):
       const names = v.ideas.map((i) => i.name.trim().toLowerCase());
       if (new Set(names).size !== names.length) return 'ideas are not distinct';
       if (v.ideas.some((i) => !fits(i.calories))) return 'an idea does not fit the max';
+      return null;
+    },
+  };
+}
+
+// ---------- Workout ideas (Stage 20) ----------
+
+export const WORKOUT_IDEA_COUNT = 3;
+
+export interface AiWorkoutIdea {
+  name: string;
+  hook: string;
+  activity: WorkoutActivity;
+  intensity: Intensity;
+  rounds: number;
+  /** seconds 0 means a move done by reps (no timer). */
+  moves: { name: string; detail: string; seconds: number }[];
+}
+
+export interface WorkoutIdeasResult {
+  workouts: AiWorkoutIdea[];
+}
+
+/** Three different workouts that fit the minutes asked for (timed moves can't run past half again). */
+export function workoutIdeasSpec(minutes: number): AiResponseSpec<WorkoutIdeasResult> {
+  return {
+    name: 'workout_ideas',
+    schema: s.object({
+      workouts: s.array(
+        s.object({
+          name: s.string({ minLength: 1, maxLength: 40 }),
+          hook: s.string({ minLength: 1, maxLength: 70 }),
+          activity: s.enum(WORKOUT_ACTIVITIES),
+          intensity: s.enum(INTENSITIES),
+          rounds: s.integer({ min: 1, max: 6 }),
+          moves: s.array(
+            s.object({
+              name: s.string({ minLength: 1, maxLength: 50 }),
+              detail: s.string({ minLength: 1, maxLength: 40 }),
+              seconds: s.integer({ min: 0, max: 3600 }),
+            }),
+            { minItems: 2, maxItems: 10 },
+          ),
+        }),
+        { minItems: WORKOUT_IDEA_COUNT, maxItems: WORKOUT_IDEA_COUNT },
+      ),
+    }),
+    check: (v) => {
+      const names = v.workouts.map((w) => w.name.trim().toLowerCase());
+      if (new Set(names).size !== names.length) return 'workouts are not distinct';
+      for (const w of v.workouts) {
+        const timed = w.moves.reduce((n, m) => n + m.seconds, 0) * w.rounds;
+        if (timed > minutes * 60 * 1.5) return `${w.name} runs too long`;
+      }
       return null;
     },
   };

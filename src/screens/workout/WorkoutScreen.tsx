@@ -168,6 +168,22 @@ export function WorkoutScreen() {
         <AppText tone="muted">{copy.workout.subtitleShare(share, mode)}</AppText>
       </View>
 
+      <Pressable
+        testID="workout-ideas-open"
+        accessibilityRole="button"
+        onPress={() => router.push('/workout-ideas')}
+        style={({ pressed }) => [styles.ideasRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      >
+        <Icon name="sparkles" tint={color.accent} />
+        <View style={styles.ideasText}>
+          <AppText weight="extrabold">{copy.workoutIdeas.open}</AppText>
+          <AppText variant="small" tone="muted">
+            {copy.workoutIdeas.openHint}
+          </AppText>
+        </View>
+        <Icon name="chevron-forward" tint={color.accent} />
+      </Pressable>
+
       <Segmented
         testID="workout-mode"
         options={[
@@ -418,6 +434,18 @@ export function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
+  ideasRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: size.touchMin,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.accent,
+    backgroundColor: color.accentSoft,
+    padding: spacing.md,
+  },
+  ideasText: { flex: 1 },
   header: { gap: spacing.sm },
   group: { gap: spacing.sm },
   flex: { flex: 1 },

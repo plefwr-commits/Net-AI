@@ -15,6 +15,7 @@ import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { type DayScore, type DayTier, SCORE_MAX, SCORE_PARTS, type ScorePart } from '@core/dayScore.ts';
 import type { LocalDate } from '@core/types.ts';
 
+import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
@@ -70,6 +71,9 @@ export function DayRecapScreen() {
   const today = toAppDay(nowMs, timeZone).date;
   const asked = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today;
   const [date, setDate] = useState<LocalDate>(asked > today ? today : asked);
+  useEffect(() => {
+    track('day_recap_viewed', { date: asked === today ? 'today' : 'earlier' });
+  }, [asked, today]);
 
   if (!profile) return <Redirect href="/" />;
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
