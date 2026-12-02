@@ -245,7 +245,7 @@ describe('Home', () => {
     // Each number sits above its label.
     expect(shown).toContain('2 | Protein days hit');
     expect(shown).toContain('4 | Meals logged');
-    expect(shown).toContain('1 | Swaps made');
+    expect(shown).toContain('1 | Flips made');
     expect(shown).toContain('Current streak');
     const moment = shown.slice(shown.indexOf('Your week'));
     expect(moment).not.toMatch(/\b(cal|calories|weight|under|max)\b/i);
@@ -506,7 +506,7 @@ describe('Home: workouts (Stage 3)', () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
     expect(screen.getByTestId('badge-earned')).toBeTruthy();
-    expect(text()).toContain('Bronze Swapper');
+    expect(text()).toContain('Bronze Flipper');
     expect(track).toHaveBeenCalledWith('badge_earned', { badge: 'swapper', tier: 1 });
     await fireEvent.press(screen.getByTestId('badge-earned'));
     expect(badgeQueueStore.get()).toEqual([]);

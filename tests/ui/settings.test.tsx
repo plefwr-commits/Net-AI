@@ -270,6 +270,14 @@ describe('Make it yours', () => {
     expect(router.push).toHaveBeenCalledWith('/settings/personal');
   });
 
+  it('sums up how they eat in words, naming the foods they skip', async () => {
+    await cacheProfile({ ...profile, displayName: 'Sam', focus: 'strength', diet: 'vegetarian', avoid: ['nuts', 'dairy'] });
+    await render(<SettingsScreen />);
+    expect(text()).toContain('Getting stronger · Vegetarian · no nuts or dairy');
+    await cacheProfile({ ...profile, diet: 'vegan', avoid: ['nuts', 'dairy', 'soy'] });
+    expect(text()).toContain('Vegan · skips 3 foods');
+  });
+
   it('saves a name, what matters most and how they eat, with Save off until something changes', async () => {
     save.mockImplementation(async (_id: string, p: Profile) => p);
     await render(<PersonalScreen />);

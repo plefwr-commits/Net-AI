@@ -50,16 +50,22 @@ export function RulerPicker({
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
   // The value the ruler itself last reported, and until when its own scroll events are ignored.
-  const reported = useRef<number | null>(value);
+  const reported = useRef<number | null>(null);
   const ignoreUntil = useRef(0);
+  // The width it was last placed at: a first layout (or a new width) always places it, without animating.
+  const placedAt = useRef(0);
   const shown = value ?? start;
 
-  // Follows a value set from outside (−/+, a unit switch, first layout).
+  // Follows a value set from outside (−/+, a unit switch), and places the ruler on
+  // its value when it first lays out, even when that value was already set (Plan).
   useEffect(() => {
-    if (width === 0 || shown === reported.current) return;
+    if (width === 0) return;
+    const placing = placedAt.current !== width;
+    if (!placing && shown === reported.current) return;
     ignoreUntil.current = Date.now() + duration.rulerSettle;
     reported.current = shown;
-    scroll.current?.scrollTo({ x: (shown - min) * size.rulerTick, animated: value !== null });
+    placedAt.current = width;
+    scroll.current?.scrollTo({ x: (shown - min) * size.rulerTick, animated: !placing && value !== null });
   }, [shown, width, min, value]);
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {

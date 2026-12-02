@@ -75,8 +75,8 @@ export const copy = {
     firstLight: 'Log one meal to light your streak.',
   },
   swaps: {
-    counter: (n: number) => (n === 1 ? '1 swap made' : `${formatNumber(n)} swaps made`),
-    label: (n: number) => (n === 1 ? 'swap made' : 'swaps made'),
+    counter: (n: number) => (n === 1 ? '1 flip made' : `${formatNumber(n)} flips made`),
+    label: (n: number) => (n === 1 ? 'flip made' : 'flips made'),
   },
   nudge: {
     today: 'Today ran light. A protein-rich snack would help you recover.',
@@ -86,8 +86,8 @@ export const copy = {
     first_meal: { title: 'First meal logged', body: 'That is the start. Nice work showing up.' },
     first_protein_hit: { title: 'First protein target hit', body: 'You fueled your body well today.' },
     protein_3_in_week: { title: 'Three protein days this week', body: 'That consistency adds up.' },
-    first_swap: { title: 'First swap made', body: 'Same craving, more protein.' },
-    swaps_10: { title: '10 swaps made', body: 'You know your cravings and how to feed them well.' },
+    first_swap: { title: 'First craving flipped', body: 'Same craving, more protein.' },
+    swaps_10: { title: '10 cravings flipped', body: 'You know your cravings and how to feed them well.' },
     meals_50: { title: '50 meals logged', body: 'Fifty times you checked in with yourself.' },
     streak_7: { title: '7-day streak', body: 'A full week of logging.' },
     streak_30: { title: '30-day streak', body: 'A month of showing up for yourself.' },
@@ -103,7 +103,7 @@ export const copy = {
     title: 'Your week',
     proteinDays: 'Protein days hit',
     mealsLogged: 'Meals logged',
-    swapsMade: 'Swaps made',
+    swapsMade: 'Flips made',
     currentStreak: 'Current streak',
   },
   moments: {
@@ -214,7 +214,7 @@ export const copy = {
       future: 'Still to come.',
     },
     meals: (n: number) => (n === 1 ? '1 meal' : `${n} meals`),
-    swaps: (n: number) => (n === 1 ? '1 swap' : `${n} swaps`),
+    swaps: (n: number) => (n === 1 ? '1 flip' : `${n} flips`),
     energy: (kcal: number) => `${formatNumber(kcal)} cal`,
     mealsTitle: 'Meals',
     workoutsTitle: 'Workouts',
@@ -275,7 +275,7 @@ export const copy = {
       meals: 'Meal master',
       protein: 'Protein pro',
       peak: 'Protein peak',
-      swapper: 'Swapper',
+      swapper: 'Flipper',
       streak: 'On fire',
       early: 'Early bird',
       mover: 'Mover',
@@ -285,7 +285,7 @@ export const copy = {
       meals: (n: number) => `Log ${n} meals`,
       protein: (n: number) => `Reach your protein on ${n} days`,
       peak: (n: number) => `Have a ${n}g protein day`,
-      swapper: (n: number) => (n === 1 ? 'Make your first swap' : `Make ${n} swaps`),
+      swapper: (n: number) => (n === 1 ? 'Flip your first craving' : `Flip ${n} cravings`),
       streak: (n: number) => `Log ${n} days in a row`,
       early: (n: number) => `Log before 9am on ${n} days`,
       mover: (n: number) => `Power Up ${n} times`,
@@ -304,7 +304,7 @@ export const copy = {
     titles: {
       protein_days: (n: number) => `Reach your protein on ${n} days`,
       days_logged: (n: number) => `Log on ${n} days`,
-      swaps: (n: number) => `Make ${n} swaps`,
+      swaps: (n: number) => `Flip ${n} cravings`,
       quests: (n: number) => `Finish ${n} quests`,
       early: (n: number) => `Log before 9am on ${n} days`,
       workouts: (n: number) => `Log ${n} workouts`,
@@ -329,7 +329,7 @@ export const copy = {
       'Each day you log: +20',
       'Each meal: +10 (up to 6 a day)',
       'Every 5g of protein: +1 (up to 200g a day)',
-      'Each swap: +25',
+      'Each flip: +25',
       'Each Power Up: +15 (up to 2 a day)',
     ],
   },
@@ -339,7 +339,7 @@ export const copy = {
     daysLogged: 'Days logged',
     daysLoggedValue: (n: number, of: number) => `${n} of ${of}`,
     proteinDays: 'Protein days',
-    swaps: 'Swaps made',
+    swaps: 'Flips made',
     streak: 'Streak',
     streakValue: (n: number) => (n === 1 ? '1 day' : `${n} days`),
     bestStreak: (n: number) => `Best: ${n === 1 ? '1 day' : `${n} days`}`,
@@ -453,7 +453,7 @@ export const copy = {
     today: 'Today',
     settings: 'Settings',
     logFood: 'Log food',
-    swapIt: 'Swap It',
+    swapIt: 'Craving Flip',
     mealsTitle: "Today's meals",
     noMealsYet: 'Nothing logged yet today.',
     proteinLabel: 'Protein',
@@ -598,8 +598,12 @@ export const copy = {
     saveFailed: "Couldn't save that. Check your connection and try again.",
     edit: 'Make it yours',
     summaryNoName: 'Add your name',
-    summary: (focus: string | null, diet: string, avoidCount: number) =>
-      [focus, diet, avoidCount > 0 ? `avoids ${avoidCount}` : null].filter(Boolean).join(' · '),
+    /** "Getting stronger · Vegetarian · no nuts or dairy". */
+    summary: (focus: string | null, diet: string, avoidLine: string | null) => [focus, diet, avoidLine].filter(Boolean).join(' · '),
+    /** One or two foods skipped, named ("nuts or dairy", lower case from the caller); more, counted. */
+    noFoods: (names: string) => `no ${names}`,
+    orJoin: ' or ',
+    skipsFoods: (n: number) => `skips ${n} foods`,
     avoidLabel: 'Anything you avoid?',
     avoids: { dairy: 'Dairy', gluten: 'Gluten', nuts: 'Nuts', eggs: 'Eggs', fish: 'Fish', shellfish: 'Shellfish', soy: 'Soy' } as Record<Avoid, string>,
   },
@@ -886,7 +890,7 @@ export const copy = {
     protein_days: (n: number, d: number) => `You hit protein ${formatNumber(n)} of the last ${formatNumber(d)} days.`,
     best_protein_meal: (meal: string, grams: number) => `Your strongest protein meal this week: ${meal}, ${formatGrams(grams)}.`,
     lunch_rhythm: (time: string) => `You usually log lunch around ${time}. Nice rhythm.`,
-    swaps: (n: number) => `${n === 1 ? '1 swap' : `${formatNumber(n)} swaps`} made so far. Every one counted.`,
+    swaps: (n: number) => `${n === 1 ? '1 craving' : `${formatNumber(n)} cravings`} flipped so far. Every one counted.`,
     streak: (n: number) => `${formatNumber(n)} days logged in a row. Keep it lit.`,
     protein_breakfast: (n: number) => `Breakfast with 25g+ protein showed up ${formatNumber(n)} times this week.`,
     total_meals: (n: number) => `You've logged ${formatNumber(n)} meals in total.`,
@@ -895,7 +899,7 @@ export const copy = {
       protein_days: (d: number) => `From your last ${formatNumber(d)} days.`,
       best_protein_meal: "From this week's meals.",
       lunch_rhythm: 'From your last 7 days.',
-      swaps: 'From all your swaps.',
+      swaps: 'From all your flips.',
       streak: 'From your logging streak.',
       protein_breakfast: "From this week's breakfasts.",
       total_meals: "From everything you've logged.",
@@ -990,7 +994,7 @@ export function questTitle(q: Quest): string {
     case 'protein_30_meal':
       return `Have a meal with ${q.need}g of protein`;
     case 'swap':
-      return 'Make a swap';
+      return 'Flip a craving';
     case 'workout':
       return 'Log a workout';
     case 'idea':

@@ -76,7 +76,7 @@ export function EatingField({
       <AppText variant="small" weight="semibold">
         {copy.personal.dietLabel}
       </AppText>
-      <Segmented testID="diet" options={DIETS.map((d) => ({ value: d, label: copy.personal.diets[d] }))} value={diet} onChange={onDiet} />
+      <Segmented testID="diet" columns={2} options={DIETS.map((d) => ({ value: d, label: copy.personal.diets[d] }))} value={diet} onChange={onDiet} />
       <AppText variant="small" weight="semibold">
         {copy.personal.avoidLabel}
       </AppText>

@@ -195,7 +195,15 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             {profile.displayName ?? copy.personal.summaryNoName}
           </AppText>
           <AppText tone="muted">
-            {copy.personal.summary(profile.focus ? copy.personal.focus[profile.focus].label : null, copy.personal.diets[profile.diet], profile.avoid.length)}
+            {copy.personal.summary(
+              profile.focus ? copy.personal.focus[profile.focus].label : null,
+              copy.personal.diets[profile.diet],
+              profile.avoid.length === 0
+                ? null
+                : profile.avoid.length <= 2
+                  ? copy.personal.noFoods(profile.avoid.map((a) => copy.personal.avoids[a].toLowerCase()).join(copy.personal.orJoin))
+                  : copy.personal.skipsFoods(profile.avoid.length),
+            )}
           </AppText>
           <TextLink inline testID="edit-personal" label={copy.personal.edit} onPress={() => router.push('/settings/personal')} />
         </Card>

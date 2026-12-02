@@ -108,7 +108,7 @@ describe('coach templates', () => {
     const run = ['2026-11-28', '2026-11-29', '2026-11-30', '2026-12-01'].map((d) => meal(d, '12:00', 'Bowl', 30));
     const picks = qualifyingTemplates(input(run, { swapCount: 1 }));
     expect(find(picks, 'swaps')).toEqual({ key: 'swaps', n: 1 });
-    expect(coachText({ key: 'swaps', n: 1 }).line).toBe('1 swap made so far. Every one counted.');
+    expect(coachText({ key: 'swaps', n: 1 }).line).toBe('1 craving flipped so far. Every one counted.');
     expect(find(picks, 'streak')).toEqual({ key: 'streak', n: 4 }); // today has no log yet, so it runs to yesterday
     expect(keys(picks)).not.toContain('total_meals');
     const broken = run.filter((_, i) => i !== 2);

@@ -215,7 +215,8 @@ describe('Log food: your usuals', () => {
     await render(<LogFoodScreen />);
     expect(text()).toContain('Your usuals');
     expect(text()).toContain('Protein oats');
-    expect(text()).toContain('36g protein, 480 cal');
+    expect(text()).toContain('36g protein | 480 cal');
+    expect(screen.getByLabelText('36g protein, 480 cal')).toBeTruthy();
     expect(text()).toContain('2 times lately');
     await fireEvent.press(screen.getByLabelText('Log Protein oats again'));
     expect(loggedMeals()).toEqual([

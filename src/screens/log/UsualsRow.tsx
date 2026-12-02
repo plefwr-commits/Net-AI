@@ -41,9 +41,14 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
             <AppText variant="caption" tone="muted" numberOfLines={1}>
               {copy.home.servings(u.servings, u.portion)}
             </AppText>
-            <View style={styles.chip}>
-              <AppText variant="caption" weight="extrabold" tone="protein">
-                {copy.usuals.numbers(mealProtein(u), mealCalories(u))}
+            <View style={styles.numbers} accessible accessibilityLabel={copy.usuals.numbers(mealProtein(u), mealCalories(u))}>
+              <View style={styles.chip}>
+                <AppText variant="caption" weight="extrabold" tone="protein" numberOfLines={1}>
+                  {copy.swap.proteinChip(mealProtein(u))}
+                </AppText>
+              </View>
+              <AppText variant="caption" weight="semibold" tone="muted" numberOfLines={1}>
+                {copy.swap.caloriesChip(mealCalories(u))}
               </AppText>
             </View>
             <AppText variant="caption" weight="semibold" tone="accent">
@@ -69,5 +74,6 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
+  numbers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.xs, rowGap: spacing.xxs },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
 });

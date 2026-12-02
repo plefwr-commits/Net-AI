@@ -113,9 +113,15 @@ export function MovesCard({
             return (
               <View key={key} style={[styles.best, isNew && styles.bestNew]} testID={`best-${key}`}>
                 <Icon name="trophy" tint={value > 0 ? color.gold : color.textMuted} />
-                <AppText variant="bodyLarge" weight="extrabold" tone={value > 0 ? 'default' : 'muted'}>
-                  {value > 0 ? copy.moves.bestValue[key](value) : copy.moves.noBest}
-                </AppText>
+                {value > 0 ? (
+                  <AppText variant="bodyLarge" weight="extrabold">
+                    {copy.moves.bestValue[key](value)}
+                  </AppText>
+                ) : (
+                  <AppText variant="small" weight="semibold" tone="muted">
+                    {copy.moves.noBest}
+                  </AppText>
+                )}
                 <AppText variant="caption" tone="muted">
                   {copy.moves.bests[key]}
                 </AppText>

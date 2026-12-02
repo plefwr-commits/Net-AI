@@ -10,11 +10,15 @@ export interface SegmentedProps<T extends string> {
   value: T | null;
   onChange: (value: T) => void;
   testID?: string;
+  /** Wrap into this many columns (for long labels on small phones); one row when left out. */
+  columns?: 2;
 }
 
-export function Segmented<T extends string>({ options, value, onChange, testID }: SegmentedProps<T>) {
+export function Segmented<T extends string>({ options, value, onChange, testID, columns }: SegmentedProps<T>) {
+  // Four or more in one row: a size smaller and tighter, so "Breakfast" fits a small phone.
+  const tight = !columns && options.length >= 4;
   return (
-    <View style={styles.row} testID={testID} accessibilityRole="radiogroup">
+    <View style={[styles.row, columns ? styles.wrap : null]} testID={testID} accessibilityRole="radiogroup">
       {options.map((option) => {
         const selected = option.value === value;
         return (
@@ -26,11 +30,13 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,
+              columns ? styles.half : null,
+              tight ? styles.tight : null,
               { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface },
             ]}
           >
             {option.icon ? <Icon name={option.icon} tint={selected ? color.accent : color.textMuted} /> : null}
-            <AppText variant="small" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'} align="center">
+            <AppText variant={tight ? 'caption' : 'small'} weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'} align="center">
               {option.label}
             </AppText>
           </Pressable>
@@ -42,6 +48,9 @@ export function Segmented<T extends string>({ options, value, onChange, testID }
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
+  wrap: { flexWrap: 'wrap' },
+  half: { flexBasis: '40%' },
+  tight: { paddingHorizontal: spacing.xs },
   segment: {
     flex: 1,
     minHeight: size.segmentHeight,
