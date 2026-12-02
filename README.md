@@ -27,13 +27,15 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 9: Fix a meal on any day, type a meal in, any day from the 4-week grid | Done |
 | Stage 10: About you on wheels and rulers, Craving Flip and Power Up on Home, Your moves, Cook this | Done |
 | Stage 11: Make it yours (name, focus, eating style), Health hub, health score, water | Done |
+| Stage 12: Power Up in your own words, Craving Flip with built-in flips and a fun reveal | Done |
 
 ## Web preview
 
 The app runs in a phone's browser at **https://plefwr-commits.github.io/Net-AI/**
 (GitHub Pages, from the `gh-pages` branch), against the live Supabase project. As a
 website it has no reminders or vibration; everything else works, and the AI features
-work once `ANTHROPIC_API_KEY` is set in Supabase.
+work once `ANTHROPIC_API_KEY` is set in Supabase (Craving Flip's built-in flips and
+described workouts need no AI).
 
 To update it, build with the project's public Supabase URL and publishable key, then
 replace the `gh-pages` branch's files with `dist-pages/`:

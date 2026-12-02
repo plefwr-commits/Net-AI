@@ -61,6 +61,17 @@ function mealIdOf(op: LocalOp): string | null {
   }
 }
 
+/**
+ * Every row an op writes or needs: a meal logged from a built-in flip needs
+ * that flip's row first, so it waits while the flip's save is waiting.
+ */
+function rowIdsOf(op: LocalOp): string[] {
+  if (op.kind === 'swap_insert') return [op.swap.id];
+  if (op.kind === 'meal_insert' && op.meal.swapId) return [op.meal.id, op.meal.swapId];
+  const id = mealIdOf(op);
+  return id ? [id] : [];
+}
+
 export interface Outbox {
   enqueue(op: LocalOp): OutboxOp;
   flush(): Promise<void>;
@@ -121,14 +132,14 @@ export function createOutbox(deps: {
   };
 
   async function flushOnce(): Promise<void> {
-    const blockedMeals = new Set<string>();
+    const blockedRows = new Set<string>();
     let index = 0;
     while (index < pending.length) {
       const entry = pending[index];
-      const mealId = mealIdOf(entry.op);
+      const rows = rowIdsOf(entry.op);
       const due = entry.failure !== 'rejected' && entry.nextAttemptAt <= now();
-      if (!due || (mealId && blockedMeals.has(mealId))) {
-        if (mealId) blockedMeals.add(mealId); // later changes to this meal wait for it
+      if (!due || rows.some((id) => blockedRows.has(id))) {
+        for (const id of rows) blockedRows.add(id); // later changes to these rows wait for it
         index += 1;
         continue;
       }
@@ -143,7 +154,7 @@ export function createOutbox(deps: {
         entry.attempts += 1;
         entry.failure = rejected ? 'rejected' : 'retryable';
         entry.nextAttemptAt = now() + RETRY_DELAYS_MS[Math.min(entry.attempts - 1, RETRY_DELAYS_MS.length - 1)];
-        if (mealId) blockedMeals.add(mealId);
+        for (const id of rows) blockedRows.add(id);
         index += 1;
       } finally {
         inFlight = null;

@@ -1,9 +1,10 @@
-// Saves outbox ops with Supabase. Every write is idempotent: meals and workouts are inserted
+// Saves outbox ops with Supabase. Every write is idempotent: meals, workouts and built-in flips are inserted
 // with their phone-made id and duplicates are ignored, "shown" records ignore
 // duplicates, edits set a value and deletes of a missing row do nothing.
 
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+import type { LibrarySwap } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
 import type { WorkoutRecord } from '@core/workouts.ts';
 
@@ -40,6 +41,19 @@ export function workoutToRow(workout: WorkoutRecord, userId: string) {
     burn_logged: workout.burnLogged,
     logged_at: workout.loggedAt,
     note: workout.note ?? null,
+  };
+}
+
+/** A built-in Craving Flip's row (Stage 12): the policy only lets the phone add its own, unchosen, built-in flips. */
+export function librarySwapToRow(swap: LibrarySwap, userId: string) {
+  return {
+    id: swap.id,
+    user_id: userId,
+    craving: swap.craving,
+    original: swap.original,
+    options: swap.options,
+    recipes: swap.recipes,
+    origin: 'library' as const,
   };
 }
 
@@ -104,6 +118,9 @@ export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => st
           break;
         case 'workout_delete':
           result = await db.from('workouts').delete().eq('id', op.workoutId);
+          break;
+        case 'swap_insert':
+          result = await db.from('swaps').upsert(librarySwapToRow(op.swap, uid), { onConflict: 'id', ignoreDuplicates: true });
           break;
       }
       if (!result.error) return;

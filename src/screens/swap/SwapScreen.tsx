@@ -1,129 +1,282 @@
-// Craving Flip (Swap It before Stage 10): type a craving, get three better versions that hit the same craving.
-// The cards load first; a recipe loads only when a card is tapped. One tap logs
-// a swap (the counter on Home ticks up). "Just log the original" logs the
-// craving as typed, with no judgement.
+// Craving Flip (Stage 12): tap a craving tile or type any craving, watch it
+// flip, and get better versions that hit the same craving with more protein.
+// Popular cravings flip instantly from the built-in flips (offline, no AI
+// action), filtered to how the user eats; anything else asks the AI. A card
+// opens its recipe; "Flip it!" logs it, then "Craving flipped!" with
+// confetti and the XP. "Just log the original" logs the craving with no
+// judgement.
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
+import { ANY_CRAVING_EMOJI, CRAVINGS, type LibraryCraving, matchCraving } from '@core/flips.ts';
+import { type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
+import { XP } from '@core/levels.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useHomeData } from '@/home/homeData.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
+import { useOutboxOps } from '@/offline/index.ts';
+import { useProfile } from '@/profile/profile.ts';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
+import { color, duration, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
+import { CravingTiles } from './CravingTiles.tsx';
+import { FlipDone } from './FlipDone.tsx';
+import { FlipShuffle } from './FlipShuffle.tsx';
 import { RecipeSteps } from './RecipeSteps.tsx';
-import { SwapCard } from './SwapCard.tsx';
+import { type CardTag, SwapCard } from './SwapCard.tsx';
+
+interface Flip {
+  swapId: string;
+  /** The craving as typed, or the tile's name. */
+  craving: string;
+  emoji: string;
+  original: SwapOriginal;
+  options: SwapOption[];
+  /** The options shown, by index (built-in flips skip the ones that don't suit the eating style). */
+  shown: number[];
+  /** A built-in flip: saved when something is logged from it, with its recipes. Null for AI flips. */
+  library: LibrarySwap | null;
+  /** Typed rather than tapped: a built-in flip of a typed craving offers AI ideas for the exact words. */
+  typed: boolean;
+}
 
 type SwapState =
   | { kind: 'input' }
-  | { kind: 'loading' }
-  | { kind: 'cards'; swapId: string; craving: string; original: SwapOriginal; options: SwapOption[] }
+  | { kind: 'shuffling'; craving: string; emoji: string; ready: Flip | null }
+  | { kind: 'cards'; flip: Flip }
   | { kind: 'fallback' }
-  | { kind: 'limit'; scope: AiLimitScope };
+  | { kind: 'limit'; scope: AiLimitScope }
+  | { kind: 'done'; flip: Flip; option: number };
 
-type RecipeState = { option: number; status: 'loading' } | { option: number; status: 'ok'; recipe: RecipeResult } | { option: number; status: 'fallback' };
+type RecipeState =
+  | { option: number; status: 'loading' }
+  | { option: number; status: 'ok'; recipe: RecipeResult }
+  | { option: number; status: 'fallback' };
 
 function goHome() {
   if (router.canGoBack()) router.back();
   else router.replace('/home');
 }
 
+/** The card with the most protein gets a tag, and the one with the most fiber when that's another card. */
+function tagsFor(options: SwapOption[], shown: number[]): Map<number, CardTag> {
+  const tags = new Map<number, CardTag>();
+  if (shown.length < 2) return tags;
+  const best = (key: 'protein_g' | 'fiber_g') => shown.reduce((a, b) => (options[b][key] > options[a][key] ? b : a), shown[0]);
+  const protein = best('protein_g');
+  const fiber = best('fiber_g');
+  tags.set(protein, 'protein');
+  if (fiber !== protein && options[fiber].fiber_g > 0) tags.set(fiber, 'fiber');
+  return tags;
+}
+
 export function SwapScreen() {
+  const reduceMotion = useReduceMotion();
+  const profile = useProfile();
+  const diet = profile?.diet ?? 'any';
+  const avoid = profile?.avoid ?? [];
+  const data = useHomeData();
+  const ops = useOutboxOps();
   const [craving, setCraving] = useState('');
   const [state, setState] = useState<SwapState>({ kind: 'input' });
   const [recipe, setRecipe] = useState<RecipeState | null>(null);
+  // Every flip so far (Home's counter), once Home's data is here.
+  const flipCount = data.server ? mergeLocal(data.server, ops, deviceTimeZone()).swapCount : null;
 
   useEffect(() => {
     track('swap_opened');
   }, []);
 
-  async function swap() {
-    const typed = craving.trim();
-    if (typed.length < 2) return;
+  // A built-in flip is ready at once; the shuffle plays for a beat first.
+  useEffect(() => {
+    if (state.kind !== 'shuffling' || !state.ready) return;
+    const ready = state.ready;
+    const timer = setTimeout(() => setState({ kind: 'cards', flip: ready }), duration.flipShuffle);
+    return () => clearTimeout(timer);
+  }, [state]);
+
+  // "Craving flipped!" heads home on its own.
+  useEffect(() => {
+    if (state.kind !== 'done') return;
+    const timer = setTimeout(goHome, duration.flipDoneHold);
+    return () => clearTimeout(timer);
+  }, [state.kind]);
+
+  function flipBuiltIn(c: LibraryCraving, typed: string) {
+    const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid);
+    if (!made) {
+      // None of its flips suit the eating style: the AI follows it instead.
+      void flipWithAi(typed || c.label.toLowerCase(), c.emoji);
+      return;
+    }
+    playHaptic('flipStart');
     setRecipe(null);
-    setState({ kind: 'loading' });
+    const flip: Flip = {
+      swapId: made.swap.id,
+      craving: made.swap.craving,
+      emoji: c.emoji,
+      original: made.swap.original,
+      options: made.swap.options,
+      shown: made.shown,
+      library: made.swap,
+      typed: typed !== '',
+    };
+    setState(reduceMotion ? { kind: 'cards', flip } : { kind: 'shuffling', craving: flip.craving, emoji: c.emoji, ready: flip });
+  }
+
+  async function flipWithAi(typed: string, emoji: string) {
+    playHaptic('flipStart');
+    setRecipe(null);
+    setState({ kind: 'shuffling', craving: typed, emoji, ready: null });
     const result = await requestSwap(typed);
-    if (result.status === 'ok') setState({ kind: 'cards', swapId: result.swapId, craving: typed, original: result.original, options: result.options });
-    else if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
+    if (result.status === 'ok') {
+      setState({
+        kind: 'cards',
+        flip: {
+          swapId: result.swapId,
+          craving: typed,
+          emoji,
+          original: result.original,
+          options: result.options,
+          shown: result.options.map((_, i) => i),
+          library: null,
+          typed: true,
+        },
+      });
+    } else if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
     else setState({ kind: 'fallback' });
   }
 
-  /** "Just log the original": the craving as typed, with the estimate that came with the swaps. Not a swap made. */
-  function logOriginal() {
-    if (state.kind !== 'cards') return;
+  function flipTyped() {
+    const typed = craving.trim();
+    if (typed.length < 2 || state.kind === 'shuffling') return;
+    const match = matchCraving(typed);
+    if (match) flipBuiltIn(match, typed);
+    else void flipWithAi(typed, ANY_CRAVING_EMOJI);
+  }
+
+  function startOver() {
+    setRecipe(null);
+    setCraving('');
+    setState({ kind: 'input' });
+  }
+
+  /** "Just log the original": the craving with its estimate. Not a flip made. */
+  function logOriginal(flip: Flip) {
     const meal = logMeal({
-      foodName: state.craving,
-      portion: state.original.portion,
+      // A built-in craving's numbers are for its own dish, so it logs under that name.
+      foodName: flip.library ? flip.original.name : flip.craving,
+      portion: flip.original.portion,
       servings: 1,
-      caloriesPerServing: state.original.calories,
-      proteinGPerServing: state.original.protein_g,
+      caloriesPerServing: flip.original.calories,
+      proteinGPerServing: flip.original.protein_g,
       isEstimate: true,
       source: 'swap',
-      swapId: state.swapId,
+      // A built-in flip is only saved once a flip is logged from it.
+      swapId: flip.library ? null : flip.swapId,
       swapOption: null,
     });
     if (meal) goHome();
   }
 
-  async function openRecipe(option: number) {
-    if (state.kind !== 'cards') return;
+  function logFlip(flip: Flip, option: number) {
+    const chosen = flip.options[option];
+    if (flip.library) saveLibraryFlip(flip.library);
+    const meal = logMeal({
+      foodName: chosen.name,
+      portion: chosen.portion,
+      servings: 1,
+      caloriesPerServing: chosen.calories,
+      proteinGPerServing: chosen.protein_g,
+      isEstimate: true,
+      source: 'swap',
+      swapId: flip.swapId,
+      swapOption: option,
+    });
+    if (!meal) return;
+    playHaptic('flipDone');
+    setRecipe(null);
+    setState({ kind: 'done', flip, option });
+  }
+
+  async function openRecipe(flip: Flip, option: number) {
+    const cached = flip.library?.recipes[String(option)];
+    if (cached) {
+      setRecipe({ option, status: 'ok', recipe: cached });
+      return;
+    }
     setRecipe({ option, status: 'loading' });
-    const result = await requestRecipe(state.swapId, option);
+    const result = await requestRecipe(flip.swapId, option);
     setRecipe(result.status === 'ok' ? { option, status: 'ok', recipe: result.recipe } : { option, status: 'fallback' });
   }
 
-  // The recipe view: swipeable steps, then one tap to log.
+  if (state.kind === 'done') {
+    const chosen = state.flip.options[state.option];
+    return (
+      <FlipDone
+        emoji={state.flip.emoji}
+        name={chosen.name}
+        xp={XP.swap}
+        proteinGain={Math.round(chosen.protein_g - state.flip.original.protein_g)}
+        flipNumber={flipCount}
+        onHome={goHome}
+      />
+    );
+  }
+
+  // The recipe view: the flip up top, swipeable steps, then one tap to log.
   if (state.kind === 'cards' && recipe) {
-    const option = state.options[recipe.option];
+    const flip = state.flip;
+    const option = flip.options[recipe.option];
     return (
       <Screen
         glow="swap"
         footer={
           <>
-            <PrimaryButton
-              testID="log-swap"
-              label={copy.swap.logIt}
-              onPress={() => {
-                const meal = logMeal({
-                  foodName: option.name,
-                  portion: option.portion,
-                  servings: 1,
-                  caloriesPerServing: option.calories,
-                  proteinGPerServing: option.protein_g,
-                  isEstimate: true,
-                  source: 'swap',
-                  swapId: state.swapId,
-                  swapOption: recipe.option,
-                });
-                if (meal) goHome();
-              }}
-            />
+            <PrimaryButton testID="log-swap" label={copy.swap.logIt} onPress={() => logFlip(flip, recipe.option)} />
             <TextLink label={copy.swap.back} onPress={() => setRecipe(null)} />
           </>
         }
       >
-        <AppText variant="title" weight="bold">
-          {option.name}
-        </AppText>
-        <AppText weight="semibold" tone="accent">
-          {option.gain_line}
-        </AppText>
+        <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+          <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
+            {flip.emoji}
+          </AppText>
+          <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+            {option.name}
+          </AppText>
+          <AppText weight="bold" tone="onPrimary">
+            {option.gain_line}
+          </AppText>
+          <View style={styles.heroChips}>
+            <HeroChip text={copy.swap.proteinChip(option.protein_g)} />
+            <HeroChip text={copy.swap.caloriesChip(option.calories)} />
+            {option.fiber_g > 0 ? <HeroChip text={copy.swap.fiberChip(option.fiber_g)} /> : null}
+          </View>
+        </LinearGradient>
         <AppText variant="small" tone="muted">
-          {`${option.portion}, ${copy.swap.cardNumbers(option.calories, option.protein_g)}`}
+          {`${copy.swap.versus(flip.library ? flip.original.name : flip.craving)}: ${copy.swap.boost(flip.original.protein_g, option.protein_g)}`}
         </AppText>
         {recipe.status === 'loading' ? <AppText tone="muted">{copy.swap.recipeLoading}</AppText> : null}
         {recipe.status === 'fallback' ? (
           <View style={styles.row}>
             <AppText tone="muted">{copy.swap.recipeFailed}</AppText>
-            <TextLink label={copy.common.tryAgain} onPress={() => void openRecipe(recipe.option)} testID="recipe-retry" />
+            <TextLink label={copy.common.tryAgain} onPress={() => void openRecipe(flip, recipe.option)} testID="recipe-retry" />
           </View>
         ) : null}
         {recipe.status === 'ok' ? <RecipeSteps recipe={recipe.recipe} /> : null}
@@ -131,28 +284,93 @@ export function SwapScreen() {
     );
   }
 
-  // With cards up, picking one is the next step: "Swap it" comes back only
-  // when the craving is changed.
-  const typed = craving.trim();
-  const cardsForTyped = state.kind === 'cards' && state.craving === typed;
+  if (state.kind === 'shuffling') {
+    return (
+      <Screen glow="swap" footer={<TextLink label={copy.swap.back} onPress={startOver} />}>
+        <FlipShuffle craving={state.craving} emoji={state.emoji} />
+      </Screen>
+    );
+  }
 
+  // The flips: the craving itself, then a card for each flip.
+  if (state.kind === 'cards') {
+    const flip = state.flip;
+    const tags = tagsFor(flip.options, flip.shown);
+    const topProtein = Math.max(flip.original.protein_g, ...flip.shown.map((i) => flip.options[i].protein_g));
+    const tailored = flip.library !== null && (diet !== 'any' || avoid.length > 0);
+    return (
+      <Screen
+        glow="swap"
+        footer={
+          <>
+            <TextLink testID="log-original" label={copy.swap.logOriginal} onPress={() => logOriginal(flip)} />
+            <TextLink testID="another-craving" label={copy.swap.anotherCraving} onPress={startOver} />
+          </>
+        }
+      >
+        <View style={styles.versus} testID="your-craving">
+          <View style={styles.versusEmoji}>
+            <AppText variant="title" accessibilityElementsHidden importantForAccessibility="no">
+              {flip.emoji}
+            </AppText>
+          </View>
+          <View style={styles.flex}>
+            <AppText variant="caption" weight="extrabold" tone="muted">
+              {copy.swap.yourCraving.toUpperCase()}
+            </AppText>
+            <AppText variant="bodyLarge" weight="extrabold">
+              {flip.library ? flip.original.name : flip.craving}
+            </AppText>
+            <AppText variant="small" tone="muted">
+              {`${flip.original.portion}, ${copy.swap.cardNumbers(flip.original.calories, flip.original.protein_g)}`}
+            </AppText>
+          </View>
+        </View>
+        <View style={styles.flipsHead}>
+          <Icon name="sync" tint={color.swap} />
+          <AppText variant="title" weight="extrabold" style={styles.flex} accessibilityRole="header">
+            {copy.swap.flipsHeader(flip.shown.length)}
+          </AppText>
+        </View>
+        {tailored ? (
+          <AppText variant="small" weight="bold" tone="swap" testID="flip-tailored">
+            {copy.swap.tailored}
+          </AppText>
+        ) : null}
+        <View style={styles.cards}>
+          {flip.shown.map((i, position) => (
+            <SwapCard
+              key={`${flip.swapId}-${i}`}
+              testID={`swap-card-${i}`}
+              option={flip.options[i]}
+              position={position}
+              tag={tags.get(i) ?? null}
+              baseProtein={flip.original.protein_g}
+              topProtein={topProtein}
+              onPress={() => void openRecipe(flip, i)}
+            />
+          ))}
+        </View>
+        <AppText variant="small" tone="muted" align="center">
+          {copy.swap.pickOne}
+        </AppText>
+        {flip.library && flip.typed ? (
+          <View style={styles.center}>
+            <TextLink testID="ai-more" label={copy.swap.aiMore(flip.craving)} onPress={() => void flipWithAi(flip.craving, flip.emoji)} />
+          </View>
+        ) : null}
+      </Screen>
+    );
+  }
+
+  // Pick a craving: tiles for the popular ones, or type any.
+  const typed = craving.trim();
   return (
     <Screen
       glow="swap"
       footer={
         <>
-          {cardsForTyped ? (
-            <TextLink testID="log-original" label={copy.swap.logOriginal} onPress={logOriginal} />
-          ) : (
-            <PrimaryButton
-              testID="swap-button"
-              label={copy.swap.swapIt}
-              busy={state.kind === 'loading'}
-              busyLabel={copy.swap.finding}
-              disabled={typed.length < 2}
-              onPress={() => void swap()}
-            />
-          )}
+          <PrimaryButton testID="swap-button" label={copy.swap.swapIt} disabled={typed.length < 2} onPress={flipTyped} />
           <TextLink label={copy.swap.back} onPress={goHome} />
         </>
       }
@@ -160,7 +378,26 @@ export function SwapScreen() {
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.swap.title}
       </AppText>
-      <AppText tone="muted">{copy.swap.prompt}</AppText>
+      <AppText tone="muted">{copy.swap.tagline}</AppText>
+      <View style={styles.chips}>
+        <View style={[styles.chip, styles.xpChip]}>
+          <Icon name="flash" tint={color.gold} />
+          <AppText variant="small" weight="extrabold" tone="gold">
+            {copy.swap.xpChip(XP.swap)}
+          </AppText>
+        </View>
+        {flipCount !== null && flipCount > 0 ? (
+          <View style={[styles.chip, styles.countChip]} testID="flip-count">
+            <Icon name="sync" tint={color.swap} />
+            <AppText variant="small" weight="extrabold" tone="swap">
+              {copy.swap.flipsChip(flipCount)}
+            </AppText>
+          </View>
+        ) : null}
+      </View>
+
+      <CravingTiles cravings={CRAVINGS} onPick={(c) => flipBuiltIn(c, '')} />
+
       <TextInput
         testID="craving-input"
         value={craving}
@@ -171,33 +408,15 @@ export function SwapScreen() {
         cursorColor={color.accent}
         maxLength={120}
         returnKeyType="go"
-        onSubmitEditing={() => void swap()}
+        onSubmitEditing={flipTyped}
         accessibilityLabel={copy.swap.prompt}
         style={styles.input}
       />
 
-      {state.kind === 'cards' ? (
-        <View style={styles.cards}>
-          <AppText variant="small" tone="muted">
-            {copy.swap.pickOne}
-          </AppText>
-          {state.options.map((option, i) => (
-            <SwapCard key={`${state.swapId}-${i}`} option={option} index={i} onPress={() => void openRecipe(i)} />
-          ))}
-        </View>
-      ) : null}
-
       {state.kind === 'fallback' ? (
         <View style={styles.row}>
           <AppText tone="muted">{copy.swap.noneRightNow}</AppText>
-          <TextLink
-            testID="try-another"
-            label={copy.swap.tryAnother}
-            onPress={() => {
-              setCraving('');
-              setState({ kind: 'input' });
-            }}
-          />
+          <TextLink testID="try-another" label={copy.swap.tryAnother} onPress={startOver} />
         </View>
       ) : null}
 
@@ -213,7 +432,19 @@ export function SwapScreen() {
   );
 }
 
+function HeroChip({ text }: { text: string }) {
+  return (
+    <View style={styles.heroChip}>
+      <AppText variant="small" weight="extrabold">
+        {text}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  center: { alignItems: 'center' },
   input: {
     minHeight: size.inputHeight,
     borderRadius: radius.md,
@@ -224,6 +455,39 @@ const styles = StyleSheet.create({
     fontSize: fontSize.bodyLarge,
     paddingHorizontal: spacing.md,
   },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  xpChip: { backgroundColor: color.proteinSoft },
+  countChip: { backgroundColor: color.swapSoft },
+  versus: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    padding: spacing.md,
+  },
+  versusEmoji: {
+    width: size.versusEmoji,
+    height: size.versusEmoji,
+    borderRadius: radius.pill,
+    backgroundColor: color.surfaceRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  flipsHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cards: { gap: spacing.md },
   row: { gap: spacing.xs, alignItems: 'flex-start' },
+  hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
+  heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.sm },
+  heroChip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: color.glass },
 });

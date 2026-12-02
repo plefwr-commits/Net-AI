@@ -10,6 +10,7 @@
 // Days inside the recent-meals window are recomputed from meal rows; older
 // days come from the server's aggregates.
 
+import type { RecipeResult, SwapOption, SwapOriginal } from './aiSchemas.ts';
 import { addDays, toAppDay } from './days.ts';
 import type { HabitSnapshot } from './homeState.ts';
 import { daysFromMeals, type MealRecord } from './meals.ts';
@@ -63,7 +64,18 @@ export type LocalOp =
   | { kind: 'coach_shown'; date: LocalDate; templateKey: CoachTemplateKey }
   | { kind: 'freeze_used'; weekStart: LocalDate; usedOn: LocalDate }
   | { kind: 'workout_insert'; workout: WorkoutRecord }
-  | { kind: 'workout_delete'; workoutId: string };
+  | { kind: 'workout_delete'; workoutId: string }
+  /** Stage 12: a built-in Craving Flip, saved before a meal that links to it. Home ignores it. */
+  | { kind: 'swap_insert'; swap: LibrarySwap };
+
+/** A built-in flip as saved: the same shape as an AI flip's row, with its recipes cached. */
+export interface LibrarySwap {
+  id: string;
+  craving: string;
+  original: SwapOriginal;
+  options: SwapOption[];
+  recipes: Record<string, RecipeResult>;
+}
 
 export interface MergedHome {
   meals: Map<string, MealRecord>;
@@ -141,6 +153,8 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
         break;
       case 'workout_delete':
         workouts.delete(op.workoutId);
+        break;
+      case 'swap_insert':
         break;
     }
   }

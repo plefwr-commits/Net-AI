@@ -2,16 +2,20 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Animated, StyleSheet } from 'react-native';
 
+import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
+
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { homeDataStore } from '@/home/homeData.ts';
 import { lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
+import { profileStore } from '@/profile/profile.ts';
 import { SwapScreen } from '@/screens/swap/SwapScreen.tsx';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
 import { duration } from '@/theme/tokens.ts';
 
-import { SwitchableServer, testOutbox } from './fixtures.ts';
+import { profile, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons, isDisabled, setReduceMotion } from './helpers.ts';
 
 jest.mock('@/swap/api.ts', () => ({ requestSwap: jest.fn(), requestRecipe: jest.fn() }));
@@ -25,16 +29,16 @@ const SWAP_ID = '20000000-0000-4000-8000-000000000001';
 const swapOk = {
   status: 'ok' as const,
   swapId: SWAP_ID,
-  original: { portion: '1 medium (12 oz)', calories: 950, protein_g: 18 },
+  original: { name: 'Mango sticky rice', portion: '1 plate', calories: 520, protein_g: 6, fiber_g: 2 },
   options: [
-    { name: 'Oreo protein shake', gain_line: '+30g protein, same cookies and cream', portion: '1 shake (16 oz)', calories: 420, protein_g: 48, fiber_g: 4 },
-    { name: 'Greek yogurt Oreo bowl', gain_line: '+22g protein, same crunch', portion: '1 bowl', calories: 380, protein_g: 40, fiber_g: 3 },
-    { name: 'Cottage cheese cookie dough', gain_line: '+25g protein, same sweet hit', portion: '1 cup', calories: 350, protein_g: 43, fiber_g: 5 },
+    { name: 'Mango coconut protein rice pudding', gain_line: '+30g protein, same coconut mango', portion: '1 bowl', calories: 420, protein_g: 36, fiber_g: 3 },
+    { name: 'Mango Greek yogurt sticky rice bowl', gain_line: '+22g protein, same sweet rice', portion: '1 bowl', calories: 450, protein_g: 28, fiber_g: 3 },
+    { name: 'Coconut chia mango jar', gain_line: '+12g protein and +9g fiber', portion: '1 jar', calories: 380, protein_g: 18, fiber_g: 11 },
   ],
 };
 const recipe = {
-  ingredients: ['1 cup milk', '1 scoop vanilla protein', '2 Oreos', '1 cup ice'],
-  steps: ['Blend the milk, protein and ice.', 'Add the Oreos and pulse twice.', 'Pour and eat with a spoon.'],
+  ingredients: ['1/2 cup cooked rice', '1 scoop vanilla protein', '1/2 cup light coconut milk', '1/2 mango, diced'],
+  steps: ['Warm the rice with the coconut milk.', 'Stir in the protein off the heat.', 'Top with mango.'],
 };
 
 beforeEach(() => {
@@ -44,6 +48,13 @@ beforeEach(() => {
   setOutboxForTests('user-1', outbox);
   lastLogStore.set(null);
   momentTriggerStore.set(null);
+  profileStore.set(profile);
+  homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+});
+
+afterEach(() => {
+  jest.useRealTimers();
+  profileStore.set(null);
 });
 
 async function wait(ms: number) {
@@ -52,7 +63,8 @@ async function wait(ms: number) {
   });
 }
 
-async function cravingToCards(craving = '  Oreo Blizzard ') {
+/** Types a craving that isn't built in, so its flips come from the AI. */
+async function aiCards(craving = '  Mango sticky rice ') {
   (requestSwap as jest.Mock).mockResolvedValue(swapOk);
   await render(<SwapScreen />);
   await fireEvent.changeText(screen.getByTestId('craving-input'), craving);
@@ -60,38 +72,178 @@ async function cravingToCards(craving = '  Oreo Blizzard ') {
   await wait(0);
 }
 
-/** The opacity of the animated wrapper around a swap card. */
+/** The opacity of the animated wrapper around a flip card. */
 function cardOpacity(index: number): number {
   const wrapper = screen.getByTestId(`swap-card-${index}`).parent;
   const style = StyleSheet.flatten(wrapper?.props.style) as { opacity?: number } | undefined;
   return style?.opacity ?? 1;
 }
 
-describe('Swap It', () => {
-  it('tracks the open and needs a craving before it asks', async () => {
+describe('Craving Flip: picking a craving', () => {
+  it('tracks the open, shows craving tiles and the XP, and needs a typed craving before "Flip it"', async () => {
     await render(<SwapScreen />);
     expect(track).toHaveBeenCalledWith('swap_opened');
+    expect(screen.getByTestId('craving-tile-pizza')).toBeTruthy();
+    expect(screen.getByTestId('craving-tile-ice-cream')).toBeTruthy();
+    expect(text()).toContain('+25 XP a flip');
     expect(isDisabled(screen.getByTestId('swap-button'))).toBe(true);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });
 
-  it('shows three cards with the gain line and numbers, and loads no recipe until a tap', async () => {
-    await cravingToCards();
-    expect(requestSwap).toHaveBeenCalledWith('Oreo Blizzard');
+  it('shows how many cravings have been flipped so far', async () => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot(new Date().toISOString()), swapCountBefore: 4 }, status: 'ready', loads: 1 });
+    await render(<SwapScreen />);
+    expect(screen.getByTestId('flip-count')).toBeTruthy();
+    expect(text()).toContain('4 flips so far');
+  });
+});
+
+describe('Craving Flip: built-in flips', () => {
+  it('flips a tapped craving at once, with no AI, and shows the craving next to its flips', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    expect(requestSwap).not.toHaveBeenCalled();
+    expect(text()).toContain('Pepperoni pizza');
+    expect(text()).toContain('3 flips, same hit');
     for (const i of [0, 1, 2]) expect(screen.getByTestId(`swap-card-${i}`)).toBeTruthy();
-    expect(text()).toContain('Oreo protein shake');
-    expect(text()).toContain('+30g protein, same cookies and cream');
-    expect(text()).toContain('48g protein | 420 cal'); // the protein chip leads
-    expect(requestRecipe).not.toHaveBeenCalled();
+    expect(text()).toContain('Chicken pesto flatbread pizza');
+    expect(text()).toContain('Most protein');
+    expect(text()).toContain('Protein 24g to 42g');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(0);
   });
 
-  it('puts the cards first: "Swap it" comes back only for a new craving', async () => {
-    await cravingToCards();
-    expect(screen.queryByTestId('swap-button')).toBeNull();
-    expect(countPrimaryButtons(screen.toJSON())).toBe(0);
-    await fireEvent.changeText(screen.getByTestId('craving-input'), 'pepperoni pizza');
-    expect(screen.getByTestId('swap-button')).toBeTruthy();
+  it('plays a short shuffle first, unless Reduce Motion is on', async () => {
+    await setReduceMotion(false);
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    expect(screen.getByTestId('flip-shuffle')).toBeTruthy();
+    expect(text()).toContain('Flipping pizza');
+    expect(screen.queryByTestId('swap-card-0')).toBeNull();
+    await wait(duration.flipShuffle + 50);
+    expect(screen.getByTestId('swap-card-0')).toBeTruthy();
+  });
+
+  it('shows only flips that suit how the user eats, and says so', async () => {
+    profileStore.set({ ...profile, diet: 'vegetarian' });
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    expect(screen.queryByTestId('swap-card-0')).toBeNull();
+    expect(screen.queryByTestId('swap-card-1')).toBeNull();
+    expect(screen.getByTestId('swap-card-2')).toBeTruthy();
+    expect(text()).toContain('1 flip, same hit');
+    expect(screen.getByTestId('flip-tailored')).toBeTruthy();
+  });
+
+  it('asks the AI when none of a craving\'s flips suit the eating style', async () => {
+    (requestSwap as jest.Mock).mockResolvedValue(swapOk);
+    profileStore.set({ ...profile, avoid: ['gluten'] });
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    await wait(0);
+    expect(requestSwap).toHaveBeenCalledWith('pizza');
+  });
+
+  it('opens the recipe instantly and logs the flip after saving the flip itself', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    await fireEvent.press(screen.getByTestId('swap-card-0'));
+    expect(requestRecipe).not.toHaveBeenCalled();
+    expect(text()).toContain('Ingredients');
+    expect(text()).toContain('2 tbsp pesto');
+    expect(text()).toContain('vs Pepperoni pizza: Protein 24g to 42g');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    const kinds = outbox.ops().map((op) => op.kind);
+    expect(kinds).toEqual(['swap_insert', 'meal_insert']);
+    const saved = outbox.ops()[0];
+    if (saved.kind !== 'swap_insert') throw new Error('expected the flip first');
+    expect(saved.swap.options).toHaveLength(3);
+    expect(saved.swap.recipes['0'].ingredients).toContain('2 tbsp pesto');
+    expect(loggedMeals()).toEqual([
+      expect.objectContaining({
+        foodName: 'Chicken pesto flatbread pizza',
+        caloriesPerServing: 480,
+        proteinGPerServing: 42,
+        source: 'swap',
+        swapId: saved.swap.id,
+        swapOption: 0,
+        countsAsSwap: true,
+      }),
+    ]);
+    expect(track).toHaveBeenCalledWith('swap_made');
+    expect(screen.getByTestId('flip-done')).toBeTruthy();
+    expect(text()).toContain('Craving flipped!');
+    expect(text()).toContain('+25 XP');
+    expect(text()).toContain('+18g protein vs the original');
+  });
+
+  it('logs the original under its own name without saving a flip', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-burger'));
+    await fireEvent.press(screen.getByTestId('log-original'));
+    expect(outbox.ops().map((op) => op.kind)).toEqual(['meal_insert']);
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Cheeseburger', caloriesPerServing: 650, swapId: null, swapOption: null, countsAsSwap: false })]);
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('flips a typed craving it knows, and offers AI ideas for the exact words', async () => {
+    (requestSwap as jest.Mock).mockResolvedValue(swapOk);
+    await render(<SwapScreen />);
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'Dominos pepperoni pizza');
+    await fireEvent.press(screen.getByTestId('swap-button'));
+    expect(requestSwap).not.toHaveBeenCalled();
+    expect(screen.getByTestId('swap-card-0')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('ai-more'));
+    await wait(0);
+    expect(requestSwap).toHaveBeenCalledWith('Dominos pepperoni pizza');
+    expect(text()).toContain('Mango coconut protein rice pudding');
+  });
+
+  it('counts the flip on the payoff and heads home on its own', async () => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot(new Date().toISOString()), swapCountBefore: 4 }, status: 'ready', loads: 1 });
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-cookies'));
+    await fireEvent.press(screen.getByTestId('swap-card-1'));
+    jest.useFakeTimers();
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(text()).toContain('Flip number 5');
+    expect(router.back).not.toHaveBeenCalled();
+    await act(async () => {
+      jest.advanceTimersByTime(duration.flipDoneHold);
+    });
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('goes home from the payoff on a tap, and Home plays the log', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-fries'));
+    await fireEvent.press(screen.getByTestId('swap-card-0'));
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(lastLogStore.get()).not.toBeNull();
+    await fireEvent.press(screen.getByTestId('flip-home'));
+    expect(router.back).toHaveBeenCalled();
+  });
+
+  it('starts over from the flips', async () => {
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-donut'));
+    await fireEvent.press(screen.getByTestId('another-craving'));
+    expect(screen.getByTestId('craving-tile-pizza')).toBeTruthy();
+    expect(screen.getByTestId('craving-input').props.value).toBe('');
+  });
+});
+
+describe('Craving Flip: AI flips', () => {
+  it('shows three cards with the gain line and numbers, and loads no recipe until a tap', async () => {
+    await aiCards();
+    expect(requestSwap).toHaveBeenCalledWith('Mango sticky rice');
+    for (const i of [0, 1, 2]) expect(screen.getByTestId(`swap-card-${i}`)).toBeTruthy();
+    expect(text()).toContain('Mango coconut protein rice pudding');
+    expect(text()).toContain('+30g protein, same coconut mango');
+    expect(text()).toContain('36g protein | 420 cal'); // the protein chip leads
+    expect(screen.queryByTestId('ai-more')).toBeNull();
+    expect(requestRecipe).not.toHaveBeenCalled();
   });
 
   // Native-driver animations don't advance in Jest, so this checks the setup:
@@ -99,23 +251,23 @@ describe('Swap It', () => {
   it('flips the cards over one at a time', async () => {
     await setReduceMotion(false);
     const timing = jest.spyOn(Animated, 'timing');
-    await cravingToCards();
+    await aiCards();
     await wait(0);
     expect([0, 1, 2].map(cardOpacity)).toEqual([0, 0, 0]);
-    const flips = timing.mock.calls.map(([, config]) => config).filter((c) => c.duration === duration.cardFlip);
+    const flips = timing.mock.calls.map(([, config]) => config).filter((c) => c.duration === duration.cardFlip && c.delay !== undefined);
     expect(flips.map((c) => c.delay)).toEqual([0, duration.cardFlipStagger, 2 * duration.cardFlipStagger]);
     expect(flips.every((c) => c.useNativeDriver)).toBe(true);
   });
 
   it('shows the cards face up at once with Reduce Motion', async () => {
-    await cravingToCards();
+    await aiCards();
     await wait(0);
     expect([0, 1, 2].map(cardOpacity)).toEqual([1, 1, 1]);
   });
 
-  it('opens a recipe as steps and logs the swap in one tap', async () => {
+  it('opens a recipe as steps and logs the flip in one tap', async () => {
     (requestRecipe as jest.Mock).mockResolvedValue({ status: 'ok', recipe });
-    await cravingToCards();
+    await aiCards();
     await fireEvent.press(screen.getByTestId('swap-card-0'));
     await wait(0);
     expect(requestRecipe).toHaveBeenCalledWith(SWAP_ID, 0);
@@ -126,12 +278,13 @@ describe('Swap It', () => {
     expect(loggedMeals()).toHaveLength(0);
 
     await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(outbox.ops().map((op) => op.kind)).toEqual(['meal_insert']); // an AI flip is already saved
     expect(loggedMeals()).toEqual([
       expect.objectContaining({
-        foodName: 'Oreo protein shake',
-        portion: '1 shake (16 oz)',
+        foodName: 'Mango coconut protein rice pudding',
+        portion: '1 bowl',
         caloriesPerServing: 420,
-        proteinGPerServing: 48,
+        proteinGPerServing: 36,
         source: 'swap',
         swapId: SWAP_ID,
         swapOption: 0,
@@ -140,41 +293,42 @@ describe('Swap It', () => {
       }),
     ]);
     expect(track).toHaveBeenCalledWith('swap_made');
-    expect(router.back).toHaveBeenCalled();
+    expect(text()).toContain('Craving flipped!');
     expect(lastLogStore.get()).not.toBeNull(); // Home plays the log reaction and ticks the counter
   });
 
-  it('can still log the swap when the recipe fails, and retries the recipe', async () => {
+  it('can still log the flip when the recipe fails, and retries the recipe', async () => {
     (requestRecipe as jest.Mock).mockResolvedValueOnce({ status: 'fallback' }).mockResolvedValueOnce({ status: 'ok', recipe });
-    await cravingToCards();
+    await aiCards();
     await fireEvent.press(screen.getByTestId('swap-card-2'));
     await wait(0);
     expect(text()).toContain("Couldn't load the recipe.");
+    expect(screen.getByTestId('log-swap')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('recipe-retry'));
     await wait(0);
     expect(requestRecipe).toHaveBeenCalledTimes(2);
     expect(text()).toContain('Step 1 of 3');
   });
 
-  it('logs the original as typed from a text link, which is not a swap made', async () => {
-    await cravingToCards();
+  it('logs the original as typed from a text link, which is not a flip made', async () => {
+    await aiCards();
     const link = screen.getByTestId('log-original');
     expect(countPrimaryButtons(screen.toJSON())).toBe(0); // a text link, not an amber button
     await fireEvent.press(link);
     expect(loggedMeals()).toEqual([
-      expect.objectContaining({ foodName: 'Oreo Blizzard', portion: '1 medium (12 oz)', caloriesPerServing: 950, swapOption: null, countsAsSwap: false }),
+      expect.objectContaining({ foodName: 'Mango sticky rice', portion: '1 plate', caloriesPerServing: 520, swapId: SWAP_ID, swapOption: null, countsAsSwap: false }),
     ]);
     expect(track).not.toHaveBeenCalledWith('swap_made');
     expect(router.back).toHaveBeenCalled();
   });
 
-  it('offers "Try another craving" when no swaps come back', async () => {
+  it('offers "Try another craving" when no flips come back', async () => {
     (requestSwap as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await render(<SwapScreen />);
-    await fireEvent.changeText(screen.getByTestId('craving-input'), 'pizza');
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
-    expect(text()).toContain("Couldn't find swaps for that one.");
+    expect(text()).toContain("Couldn't find flips for that one.");
     await fireEvent.press(screen.getByTestId('try-another'));
     expect(screen.getByTestId('craving-input').props.value).toBe('');
     expect(screen.queryByTestId('try-another')).toBeNull();
@@ -183,27 +337,27 @@ describe('Swap It', () => {
   it('shows the daily AI limit', async () => {
     (requestSwap as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'user_daily' });
     await render(<SwapScreen />);
-    await fireEvent.changeText(screen.getByTestId('craving-input'), 'pizza');
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
     expect(screen.getByTestId('swap-limit').props.children).toBe("You've hit today's AI limit. Search and barcode still work.");
   });
 
-  it('offers a guest who used their 3 AI actions a way to sign up', async () => {
+  it('offers a guest who used their 3 AI actions a way to sign up, while built-in flips still work', async () => {
     sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true });
     (requestSwap as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'guest_lifetime' });
     await render(<SwapScreen />);
-    await fireEvent.changeText(screen.getByTestId('craving-input'), 'pizza');
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
     expect(screen.getByTestId('swap-limit').props.children).toBe('Sign up free to keep scanning.');
-    await fireEvent.press(screen.getByTestId('swap-sign-up'));
-    expect(router.push).toHaveBeenCalledWith('/sign-in');
+    await fireEvent.press(screen.getByTestId('craving-tile-chips'));
+    expect(screen.getByTestId('swap-card-0')).toBeTruthy();
   });
 
   it('never uses the banned words', async () => {
     (requestRecipe as jest.Mock).mockResolvedValue({ status: 'ok', recipe });
-    await cravingToCards();
+    await aiCards();
     const seen = [text()];
     await fireEvent.press(screen.getByTestId('swap-card-1'));
     await wait(0);

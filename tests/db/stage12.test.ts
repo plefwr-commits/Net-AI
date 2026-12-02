@@ -3,8 +3,10 @@
 
 import type { PGlite } from '@electric-sql/pglite';
 
+import { CRAVINGS } from '@core/flips.ts';
+
 import { parseSnapshot } from '@/home/parseSnapshot.ts';
-import { workoutToRow } from '@/offline/supabaseOutboxApi.ts';
+import { librarySwapToRow, mealToRow, workoutToRow } from '@/offline/supabaseOutboxApi.ts';
 
 import { as, freshDb, newMealId, newUserId } from './pg.ts';
 
@@ -112,5 +114,44 @@ describe('swaps: built-in flips saved by the phone', () => {
     await expect(insert(me, 'swaps', flip(other))).rejects.toThrow(/row-level security/);
     await expect(insert(me, 'swaps', flip(me, { origin: 'ai' }))).rejects.toThrow(/row-level security/);
     await expect(insert(me, 'swaps', flip(me, { chosen_option: 1 }))).rejects.toThrow(/row-level security/);
+  });
+});
+
+describe('swaps: the row the app sends for a built-in flip', () => {
+  it('is accepted with its recipes, and a meal logged from it counts as a swap', async () => {
+    const me = await userWithProfile();
+    const pizza = CRAVINGS[0];
+    const swap = {
+      id: newMealId(),
+      craving: 'pizza',
+      original: pizza.original,
+      options: pizza.flips.map((f) => ({ name: f.name, gain_line: f.gain_line, portion: f.portion, calories: f.calories, protein_g: f.protein_g, fiber_g: f.fiber_g })),
+      recipes: Object.fromEntries(pizza.flips.map((f, i) => [String(i), f.recipe])),
+    };
+    const row = librarySwapToRow(swap, me);
+    await insert(me, 'swaps', { ...row, original: JSON.stringify(row.original), options: JSON.stringify(row.options), recipes: JSON.stringify(row.recipes) });
+    const option = swap.options[1];
+    const meal = {
+      id: newMealId(),
+      foodName: option.name,
+      portion: option.portion,
+      servings: 1,
+      caloriesPerServing: option.calories,
+      proteinGPerServing: option.protein_g,
+      proteinGAtLog: option.protein_g,
+      isEstimate: true,
+      source: 'swap' as const,
+      swapId: swap.id,
+      swapOption: 1,
+      countsAsSwap: true,
+      loggedAt: new Date().toISOString(),
+      timezone: 'UTC',
+    };
+    await insert(me, 'meals', mealToRow(meal, me));
+    const { rows } = await db.query<{ chosen_option: number; meal_id: string; origin: string; steps: number }>(
+      `select chosen_option, meal_id, origin, jsonb_array_length(recipes->'1'->'steps') as steps from public.swaps where id = $1`,
+      [swap.id],
+    );
+    expect(rows[0]).toEqual({ chosen_option: 1, meal_id: meal.id, origin: 'library', steps: swap.recipes['1'].steps.length });
   });
 });

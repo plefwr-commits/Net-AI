@@ -315,6 +315,13 @@ export const size = {
   wheelVisible: 5,
   stepOrb: 26,
   stepIcon: 72,
+  /** Craving Flip (Stage 12): a craving tile, the big emoji while it flips, the craving's own chip, and the protein boost bar. */
+  cravingTile: 78,
+  flipEmoji: 112,
+  versusEmoji: 52,
+  boostBar: 8,
+  /** How far the emoji rocks while it flips, in degrees. */
+  flipWobble: 14,
 } as const;
 
 /** Milliseconds. */
@@ -365,6 +372,10 @@ export const duration = {
   /** About you: a question card sliding in, and how long a ruler ignores its own programmatic scroll. */
   stepIn: 300,
   rulerSettle: 400,
+  /** Craving Flip (Stage 12): the suspense before a built-in flip's cards, one rock of the emoji, and how long "Craving flipped!" stays. */
+  flipShuffle: 1100,
+  flipWobble: 140,
+  flipDoneHold: 3400,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */
@@ -382,6 +393,9 @@ export const haptic = {
   tick: 'selection',
   /** A question answered (About you). */
   stepDone: 'impactMedium',
+  /** A craving picked, and a craving flipped (Stage 12). */
+  flipStart: 'impactMedium',
+  flipDone: 'notificationSuccess',
 } as const;
 
 /**

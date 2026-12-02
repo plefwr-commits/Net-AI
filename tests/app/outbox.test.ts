@@ -198,6 +198,35 @@ describe('outbox', () => {
     expect(server.received.map((o) => o.kind)).toEqual(['workout_insert', 'workout_delete']);
   });
 
+  it('saves a built-in flip before the meal logged from it, and holds the meal while the flip waits', async () => {
+    const { outbox, server, advance } = setup();
+    const swap = {
+      id: 'swap-1',
+      craving: 'pizza',
+      original: { name: 'Pepperoni pizza', portion: '2 slices', calories: 600, protein_g: 24, fiber_g: 4 },
+      options: [0, 1, 2].map((i) => ({ name: `Flip ${i}`, gain_line: '+18g protein', portion: '1', calories: 480, protein_g: 42, fiber_g: 6 })),
+      recipes: {},
+    };
+    const m = { ...meal(), source: 'swap' as const, swapId: 'swap-1', swapOption: 0, countsAsSwap: true };
+    const other = meal();
+    server.online = false;
+    outbox.enqueue({ kind: 'swap_insert', swap });
+    await settle(outbox);
+    expect(outbox.pending()[0].failure).toBe('retryable');
+
+    // Back online before the flip's retry is due: the meal logged from it waits; an unrelated meal doesn't.
+    server.online = true;
+    outbox.enqueue({ kind: 'meal_insert', meal: m });
+    outbox.enqueue({ kind: 'meal_insert', meal: other });
+    await settle(outbox);
+    expect(server.received.map((o) => (o.kind === 'meal_insert' ? o.meal.id : o.kind))).toEqual([other.id]);
+
+    advance(60_000);
+    await settle(outbox);
+    expect(server.received.map((o) => (o.kind === 'meal_insert' ? o.meal.id : o.kind))).toEqual([other.id, 'swap_insert', m.id]);
+    expect(outbox.pending()).toHaveLength(0);
+  });
+
   it('keeps only the latest waiting portion edit', async () => {
     const { outbox, server } = setup();
     server.online = false;
