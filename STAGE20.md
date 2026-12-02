@@ -42,3 +42,12 @@ never worked out by AI.
   (migration `20261215000100_stage20_events.sql`, applied live).
 - Tests: `tests/core/workoutIdeas.test.ts`, `tests/edge/workoutIdeas.test.ts`,
   `tests/ui/workoutIdeas.test.tsx`.
+
+## Fixed along the way: the AI functions couldn't read the database
+
+The live check found that on the live project the Edge Functions' server role had no
+access to any app table (new Supabase projects don't grant it by default), so meal
+ideas, What fits next, Craving Flip's AI flips and workout ideas all answered "no
+profile" or couldn't save. Migration `20261215000200_service_role_grants.sql` (applied
+live) grants it read and write on every app table, now and for new ones. The test
+database now matches the live one, and `tests/db/schema.test.ts` checks the grants.

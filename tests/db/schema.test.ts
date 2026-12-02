@@ -490,3 +490,26 @@ describe('food search (USDA foods)', () => {
     expect(await searchAs('qzxqzx')).toEqual([]);
   });
 });
+
+describe('The Edge Functions can reach every table', () => {
+  it("gives the server role read and write on every app table (the live project doesn't by default)", async () => {
+    const { rows } = await db.query<{ table_name: string; crud: string | null }>(
+      `select t.table_name,
+              string_agg(g.privilege_type, ',' order by g.privilege_type) filter (where g.privilege_type in ('SELECT','INSERT','UPDATE','DELETE')) as crud
+         from information_schema.tables t
+         left join information_schema.role_table_grants g
+           on g.table_schema = t.table_schema and g.table_name = t.table_name and g.grantee = 'service_role'
+        where t.table_schema = 'public' and t.table_type = 'BASE TABLE'
+        group by 1 order by 1`,
+    );
+    expect(rows.length).toBeGreaterThan(10);
+    expect(rows.filter((r) => r.crud !== 'DELETE,INSERT,SELECT,UPDATE')).toEqual([]);
+  });
+
+  it('lets the server role read a profile, as the AI functions do', async () => {
+    const id = await addUser();
+    await as(db, 'authenticated', id, (tx) => insertProfile(tx, id));
+    const { rows } = await as(db, 'service_role', null, (tx) => tx.query<{ goal: string }>('select goal from public.profiles where id = $1', [id]));
+    expect(rows).toHaveLength(1);
+  });
+});

@@ -21,8 +21,10 @@ $$;
 grant usage on schema public, auth, extensions to anon, authenticated, service_role;
 grant execute on function auth.uid() to anon, authenticated, service_role;
 
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Like the live project: new tables are open to the API roles, except the
+-- service role, which only gets what the migrations grant it.
+alter default privileges in schema public grant all on tables to anon, authenticated;
+alter default privileges in schema public grant all on sequences to anon, authenticated;
 alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
 
 -- Supabase Storage's bucket list (Stage 16: food pictures).
