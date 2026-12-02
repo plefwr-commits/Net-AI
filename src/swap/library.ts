@@ -37,6 +37,7 @@ export function libraryFlip(craving: LibraryCraving, typed: string, diet: Diet, 
       original: craving.original,
       options,
       recipes: Object.fromEntries(craving.flips.map((f, i) => [String(i), f.recipe])),
+      key: craving.key,
     },
     shown,
   };

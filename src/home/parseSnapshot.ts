@@ -13,6 +13,11 @@ type Json = Record<string, unknown>;
 
 const iso = (value: unknown): string => new Date(String(value)).toISOString();
 const num = (value: unknown): number => Number(value ?? 0);
+/** A positive distance in km, or null. */
+const km = (value: unknown): number | null => {
+  const n = Number(value);
+  return value !== null && value !== undefined && Number.isFinite(n) && n > 0 ? n : null;
+};
 
 export interface ParsedSnapshot {
   server: ServerSnapshot;
@@ -50,6 +55,7 @@ export function parseWorkout(row: Json): WorkoutRecord {
     burnLogged: num(row.burn_logged),
     loggedAt: iso(row.logged_at),
     note: typeof row.note === 'string' && row.note.trim() !== '' ? row.note : null,
+    distanceKm: km(row.distance_km),
   };
 }
 
@@ -82,6 +88,14 @@ export function parseSnapshot(json: Json): ParsedSnapshot {
       coachShown: list(json.coach_shown).map((c) => ({ date: String(c.date), templateKey: c.template_key as CoachTemplateKey })),
       recentWorkouts: list(json.recent_workouts).map(parseWorkout),
       workoutDays: list(json.workout_days).map((d) => ({ date: String(d.date), count: num(d.count), minutes: num(d.minutes), longest: num(d.longest) })),
+      distanceWorkouts: list(json.distance_workouts).flatMap((d) => {
+        const distanceKm = km(d.distance_km);
+        if (distanceKm === null) return [];
+        return [{ id: String(d.id), date: String(d.date), activity: isWorkoutActivity(d.activity) ? d.activity : 'other', minutes: num(d.minutes), distanceKm }];
+      }),
+      flipsCollected: list(json.flips_collected).flatMap((f) =>
+        typeof f.key === 'string' && Number.isInteger(f.option) ? [{ key: f.key, option: Number(f.option) }] : [],
+      ),
     },
   };
 }

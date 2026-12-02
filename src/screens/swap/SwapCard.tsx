@@ -26,6 +26,7 @@ export function SwapCard({
   position,
   testID,
   tag = null,
+  made = null,
   baseProtein = null,
   topProtein,
   onPress,
@@ -35,6 +36,8 @@ export function SwapCard({
   position: number;
   testID: string;
   tag?: CardTag;
+  /** Stage 13, built-in flips only: whether this flip is already in the collection (null hides the pill). */
+  made?: boolean | null;
   /** The craving's own protein, for the boost bar; null hides the bar. */
   baseProtein?: number | null;
   /** The most protein on screen, which fills the bar. */
@@ -78,18 +81,30 @@ export function SwapCard({
         style={({ pressed }) => [styles.card, tag ? styles.tagged : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        {tag ? (
-          <LinearGradient
-            colors={tag === 'protein' ? gradient.protein : gradient.swap}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 0 }}
-            style={styles.tag}
-          >
-            <Icon name={tag === 'protein' ? 'trophy' : 'leaf'} tint={color.onPrimary} />
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
-              {tag === 'protein' ? copy.swap.mostProtein : copy.swap.mostFiber}
-            </AppText>
-          </LinearGradient>
+        {tag || made !== null ? (
+          <View style={styles.badges}>
+            {tag ? (
+              <LinearGradient
+                colors={tag === 'protein' ? gradient.protein : gradient.swap}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 0 }}
+                style={styles.tag}
+              >
+                <Icon name={tag === 'protein' ? 'trophy' : 'leaf'} tint={color.onPrimary} />
+                <AppText variant="caption" weight="extrabold" tone="onPrimary">
+                  {tag === 'protein' ? copy.swap.mostProtein : copy.swap.mostFiber}
+                </AppText>
+              </LinearGradient>
+            ) : null}
+            {made !== null ? (
+              <View style={[styles.pill, made ? styles.madePill : styles.newPill]} testID={`${testID}-${made ? 'made' : 'new'}`}>
+                <Icon name={made ? 'checkmark-circle' : 'sparkles'} tint={made ? color.accent : color.gold} />
+                <AppText variant="caption" weight="extrabold" tone={made ? 'accent' : 'gold'}>
+                  {made ? copy.swap.madePill : copy.swap.newPill}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
         ) : null}
         <View style={styles.top}>
           <LinearGradient colors={gradient.swap} style={styles.number}>
@@ -156,6 +171,17 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tagged: { borderColor: color.swap },
+  badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
+  pill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  madePill: { backgroundColor: color.accentSoft },
+  newPill: { backgroundColor: color.goldSoft },
   tag: {
     alignSelf: 'flex-start',
     flexDirection: 'row',

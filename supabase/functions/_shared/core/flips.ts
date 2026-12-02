@@ -888,3 +888,31 @@ export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readon
 
 /** The emoji for a craving that isn't built in (its flips come from the AI). */
 export const ANY_CRAVING_EMOJI = '✨';
+
+/** Stage 13: how much of a craving's flips (the ones that suit the eating style) have been made. */
+export interface CravingProgress {
+  made: number;
+  total: number;
+  mastered: boolean;
+}
+
+export function cravingProgress(craving: LibraryCraving, made: ReadonlySet<number> | undefined, diet: Diet, avoid: readonly Avoid[]): CravingProgress {
+  const suitable = suitableFlips(craving, diet, avoid);
+  const count = suitable.filter((i) => made?.has(i) ?? false).length;
+  return { made: count, total: suitable.length, mastered: suitable.length > 0 && count === suitable.length };
+}
+
+/** The whole collection: flips made and flips there are, over every built-in craving, plus cravings mastered. */
+export function collectionTotals(
+  made: ReadonlyMap<string, ReadonlySet<number>>,
+  diet: Diet,
+  avoid: readonly Avoid[],
+): { made: number; total: number; mastered: number } {
+  return CRAVINGS.reduce(
+    (sum, c) => {
+      const p = cravingProgress(c, made.get(c.key), diet, avoid);
+      return { made: sum.made + p.made, total: sum.total + p.total, mastered: sum.mastered + (p.mastered ? 1 : 0) };
+    },
+    { made: 0, total: 0, mastered: 0 },
+  );
+}

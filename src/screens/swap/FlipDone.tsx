@@ -16,12 +16,23 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+export interface FlipCollected {
+  /** The craving as it reads mid-sentence ("pizza"), and as a title ("Pizza"). */
+  craving: string;
+  label: string;
+  made: number;
+  total: number;
+  /** First time this flip was made. */
+  isNew: boolean;
+}
+
 export function FlipDone({
   emoji,
   name,
   xp,
   proteinGain,
   flipNumber,
+  collection = null,
   onHome,
 }: {
   emoji: string;
@@ -30,6 +41,8 @@ export function FlipDone({
   proteinGain: number;
   /** Which flip this is, counting every flip so far; null when not known yet. */
   flipNumber: number | null;
+  /** Stage 13, built-in flips only: where this flip leaves the craving's collection. */
+  collection?: FlipCollected | null;
   onHome: () => void;
 }) {
   const reduceMotion = useReduceMotion();
@@ -76,6 +89,26 @@ export function FlipDone({
             {copy.swap.doneProtein(proteinGain)}
           </AppText>
         ) : null}
+        {collection && collection.isNew && collection.made === collection.total ? (
+          <View style={styles.mastered} testID="flip-mastered">
+            <Confetti delayMs={duration.confettiEncore} />
+            <View style={styles.masteredHead}>
+              <Icon name="star" tint={color.gold} />
+              <AppText variant="title" weight="extrabold" tone="gold" align="center">
+                {copy.swap.mastered(collection.label)}
+              </AppText>
+            </View>
+            <AppText variant="small" tone="muted" align="center">
+              {copy.swap.masteredLine}
+            </AppText>
+          </View>
+        ) : collection ? (
+          <AppText weight="bold" tone={collection.isNew ? 'swap' : 'muted'} align="center" testID="flip-collected">
+            {collection.isNew
+              ? copy.swap.collectedNew(collection.made, collection.total, collection.craving)
+              : copy.swap.collectedAgain(collection.made, collection.total, collection.craving)}
+          </AppText>
+        ) : null}
         {flipNumber !== null ? (
           <AppText variant="small" tone="muted" align="center" testID="flip-number">
             {copy.swap.doneCount(flipNumber)}
@@ -109,6 +142,17 @@ const styles = StyleSheet.create({
     shadowRadius: size.glowBlur,
     shadowOffset: { width: 0, height: 0 },
   },
+  mastered: {
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.md,
+  },
+  masteredHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   xp: {
     flexDirection: 'row',
     alignItems: 'center',

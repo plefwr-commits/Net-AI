@@ -16,7 +16,7 @@ import type { HabitSnapshot } from './homeState.ts';
 import { daysFromMeals, type MealRecord } from './meals.ts';
 import type { MilestoneKey } from './milestones.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
-import { type WorkoutDay, workoutDaysFrom, type WorkoutRecord } from './workouts.ts';
+import { type DistanceWorkout, type WorkoutDay, workoutDaysFrom, type WorkoutRecord } from './workouts.ts';
 
 export type MomentSeenKind = 'protein_win' | 'weekly_recap' | 'underfueled_nudge' | 'checkin';
 
@@ -50,6 +50,10 @@ export interface ServerSnapshot {
   recentWorkouts?: WorkoutRecord[];
   /** Per-day workout totals over all history (Stage 10). Missing in older caches. */
   workoutDays?: WorkoutDay[];
+  /** Every workout with a distance, over all history (Stage 13). Missing in older caches. */
+  distanceWorkouts?: DistanceWorkout[];
+  /** The built-in flips made: craving key and option (Stage 13). Missing in older caches. */
+  flipsCollected?: { key: string; option: number }[];
 }
 
 /** recent_workouts covers app days from this many days before the server's today. */
@@ -75,6 +79,8 @@ export interface LibrarySwap {
   original: SwapOriginal;
   options: SwapOption[];
   recipes: Record<string, RecipeResult>;
+  /** Stage 13: the built-in craving it flipped (missing on flips saved before Stage 13). */
+  key?: string;
 }
 
 export interface MergedHome {
@@ -88,6 +94,10 @@ export interface MergedHome {
   workouts: Map<string, WorkoutRecord>;
   /** All-time workout days: the server's older ones plus the recent rows (with pending changes). */
   workoutDays: WorkoutDay[];
+  /** Stage 13: every workout with a distance, oldest first, with pending changes. */
+  distanceWorkouts: DistanceWorkout[];
+  /** Stage 13: built-in flips made, by craving key, with pending logs. */
+  flipsCollected: Map<string, Set<number>>;
 }
 
 export function emptyServerSnapshot(nowIso: string): ServerSnapshot {
@@ -122,6 +132,8 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   const freezeWeeks = new Set(server.freezes.map((f) => f.weekStart));
   const coachShown = new Map(server.coachShown.map((c) => [c.date, c.templateKey]));
   const workouts = new Map((server.recentWorkouts ?? []).map((w) => [w.id, w]));
+  const deletedWorkouts = new Set<string>();
+  const librarySwapKeys = new Map<string, string>();
 
   for (const op of ops) {
     switch (op.kind) {
@@ -153,8 +165,10 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
         break;
       case 'workout_delete':
         workouts.delete(op.workoutId);
+        deletedWorkouts.add(op.workoutId);
         break;
       case 'swap_insert':
+        if (op.swap.key) librarySwapKeys.set(op.swap.id, op.swap.key);
         break;
     }
   }
@@ -181,6 +195,27 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
   let swapsInWindow = 0;
   for (const m of meals.values()) if (m.countsAsSwap && Date.parse(m.loggedAt) >= recentFromMs) swapsInWindow += 1;
 
+  // Built-in flips made: the server's, plus flips logged here that it hasn't seen yet.
+  const flipsCollected = new Map<string, Set<number>>();
+  const collect = (key: string, option: number) => {
+    const set = flipsCollected.get(key) ?? new Set<number>();
+    set.add(option);
+    flipsCollected.set(key, set);
+  };
+  for (const f of server.flipsCollected ?? []) collect(f.key, f.option);
+  for (const m of meals.values()) {
+    const key = m.swapId ? librarySwapKeys.get(m.swapId) : undefined;
+    if (key && m.swapOption !== null) collect(key, m.swapOption);
+  }
+
+  // Workouts with a distance: all of the server's, with recent logs and deletes applied.
+  const distance = new Map<string, DistanceWorkout>();
+  for (const d of server.distanceWorkouts ?? []) if (!deletedWorkouts.has(d.id)) distance.set(d.id, d);
+  for (const w of workouts.values()) {
+    if (w.distanceKm) distance.set(w.id, { id: w.id, date: w.date, activity: w.activity, minutes: w.minutes, distanceKm: w.distanceKm });
+  }
+  const distanceWorkouts = [...distance.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+
   return {
     meals,
     days,
@@ -191,6 +226,8 @@ export function mergeLocal(server: ServerSnapshot, ops: readonly LocalOp[], time
     coachShown,
     workouts,
     workoutDays,
+    distanceWorkouts,
+    flipsCollected,
   };
 }
 

@@ -13,8 +13,8 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
-import { ANY_CRAVING_EMOJI, CRAVINGS, type LibraryCraving, matchCraving } from '@core/flips.ts';
-import { type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
+import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, type LibraryCraving, matchCraving } from '@core/flips.ts';
+import { emptyServerSnapshot, type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
 import { XP } from '@core/levels.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -26,6 +26,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
@@ -35,7 +36,7 @@ import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
 import { color, duration, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CravingTiles } from './CravingTiles.tsx';
-import { FlipDone } from './FlipDone.tsx';
+import { type FlipCollected, FlipDone } from './FlipDone.tsx';
 import { FlipShuffle } from './FlipShuffle.tsx';
 import { RecipeSteps } from './RecipeSteps.tsx';
 import { type CardTag, SwapCard } from './SwapCard.tsx';
@@ -61,7 +62,7 @@ type SwapState =
   | { kind: 'cards'; flip: Flip }
   | { kind: 'fallback' }
   | { kind: 'limit'; scope: AiLimitScope }
-  | { kind: 'done'; flip: Flip; option: number };
+  | { kind: 'done'; flip: Flip; option: number; collection: FlipCollected | null };
 
 type RecipeState =
   | { option: number; status: 'loading' }
@@ -98,8 +99,12 @@ export function SwapScreen() {
   // Bumped whenever the user moves on, so an AI answer that arrives late is dropped.
   const flipRequest = useRef(0);
   const recipeRequest = useRef(0);
-  // Every flip so far (Home's counter), once Home's data is here.
-  const flipCount = data.server ? mergeLocal(data.server, ops, deviceTimeZone()).swapCount : null;
+  // Every flip so far (Home's counter, once Home's data is here), and the built-in flips made.
+  const merged = mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, deviceTimeZone());
+  const flipCount = data.server ? merged.swapCount : null;
+  const collected = merged.flipsCollected;
+  const progress = new Map(CRAVINGS.map((c) => [c.key, cravingProgress(c, collected.get(c.key), diet, avoid)]));
+  const totals = collectionTotals(collected, diet, avoid);
 
   useEffect(() => {
     track('swap_opened');
@@ -116,9 +121,10 @@ export function SwapScreen() {
   // "Craving flipped!" heads home on its own.
   useEffect(() => {
     if (state.kind !== 'done') return;
-    const timer = setTimeout(goHome, duration.flipDoneHold);
+    const mastered = state.collection !== null && state.collection.isNew && state.collection.made === state.collection.total;
+    const timer = setTimeout(goHome, mastered ? duration.flipMasteredHold : duration.flipDoneHold);
     return () => clearTimeout(timer);
-  }, [state.kind]);
+  }, [state]);
 
   function flipBuiltIn(c: LibraryCraving, typed: string) {
     flipRequest.current += 1;
@@ -204,6 +210,14 @@ export function SwapScreen() {
 
   function logFlip(flip: Flip, option: number) {
     const chosen = flip.options[option];
+    // Where this leaves the craving's collection, worked out before the log lands.
+    const craving = flip.library?.key ? CRAVINGS.find((c) => c.key === flip.library?.key) : undefined;
+    let collection: FlipCollected | null = null;
+    if (craving) {
+      const before = cravingProgress(craving, collected.get(craving.key), diet, avoid);
+      const isNew = !(collected.get(craving.key)?.has(option) ?? false);
+      collection = { craving: craving.label.toLowerCase(), label: craving.label, made: before.made + (isNew ? 1 : 0), total: before.total, isNew };
+    }
     if (flip.library) saveLibraryFlip(flip.library);
     const meal = logMeal({
       foodName: chosen.name,
@@ -218,8 +232,9 @@ export function SwapScreen() {
     });
     if (!meal) return;
     playHaptic('flipDone');
+    if (collection?.isNew && collection.made === collection.total) playSound('badge');
     setRecipe(null);
-    setState({ kind: 'done', flip, option });
+    setState({ kind: 'done', flip, option, collection });
   }
 
   async function openRecipe(flip: Flip, option: number) {
@@ -244,6 +259,7 @@ export function SwapScreen() {
         xp={XP.swap}
         proteinGain={Math.round(chosen.protein_g - state.flip.original.protein_g)}
         flipNumber={flipCount}
+        collection={state.collection}
         onHome={goHome}
       />
     );
@@ -361,6 +377,7 @@ export function SwapScreen() {
               option={flip.options[i]}
               position={position}
               tag={tags.get(i) ?? null}
+              made={flip.library?.key ? (collected.get(flip.library.key)?.has(i) ?? false) : null}
               baseProtein={flip.original.protein_g}
               topProtein={topProtein}
               onPress={() => void openRecipe(flip, i)}
@@ -402,6 +419,12 @@ export function SwapScreen() {
             {copy.swap.xpChip(XP.swap)}
           </AppText>
         </View>
+        <View style={[styles.chip, styles.collectionChip]} testID="flip-collection">
+          <Icon name="albums" tint={color.accent} />
+          <AppText variant="small" weight="extrabold" tone="accent">
+            {copy.swap.collectionChip(totals.made, totals.total)}
+          </AppText>
+        </View>
         {flipCount !== null && flipCount > 0 ? (
           <View style={[styles.chip, styles.countChip]} testID="flip-count">
             <Icon name="sync" tint={color.swap} />
@@ -412,7 +435,7 @@ export function SwapScreen() {
         ) : null}
       </View>
 
-      <CravingTiles cravings={CRAVINGS} onPick={(c) => flipBuiltIn(c, '')} />
+      <CravingTiles cravings={CRAVINGS} progress={progress} onPick={(c) => flipBuiltIn(c, '')} />
 
       <TextInput
         testID="craving-input"
@@ -482,6 +505,7 @@ const styles = StyleSheet.create({
   },
   xpChip: { backgroundColor: color.proteinSoft },
   countChip: { backgroundColor: color.swapSoft },
+  collectionChip: { backgroundColor: color.accentSoft },
   versus: {
     flexDirection: 'row',
     alignItems: 'center',

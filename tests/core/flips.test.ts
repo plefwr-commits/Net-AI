@@ -1,6 +1,6 @@
 import { findBannedAiPhrase } from '@core/aiText.ts';
 import { APP_BANNED_WORDS } from '@core/coach.ts';
-import { CRAVINGS, matchCraving, suitableFlips } from '@core/flips.ts';
+import { collectionTotals, CRAVINGS, cravingProgress, matchCraving, suitableFlips } from '@core/flips.ts';
 
 describe('built-in Craving Flips', () => {
   it('has a dozen-plus cravings, each with a unique key, an emoji and three complete flips', () => {
@@ -72,5 +72,22 @@ describe('built-in Craving Flips', () => {
   it('has a vegetarian and a vegan flip for every craving, so every eating style gets real flips', () => {
     expect(CRAVINGS.filter((c) => suitableFlips(c, 'vegetarian', []).length === 0).map((c) => c.key)).toEqual([]);
     expect(CRAVINGS.filter((c) => suitableFlips(c, 'vegan', []).length === 0).map((c) => c.key)).toEqual([]);
+  });
+
+  it('counts a craving as mastered once every flip that suits the eating style is made', () => {
+    const pizza = CRAVINGS.find((c) => c.key === 'pizza');
+    if (!pizza) throw new Error('pizza missing');
+    expect(cravingProgress(pizza, new Set([0, 2]), 'any', [])).toEqual({ made: 2, total: 3, mastered: false });
+    expect(cravingProgress(pizza, new Set([0, 1, 2]), 'any', [])).toEqual({ made: 3, total: 3, mastered: true });
+    // Vegetarian: only the tofu flip suits, so making it masters pizza; a meat flip made before doesn't count.
+    expect(cravingProgress(pizza, new Set([0, 2]), 'vegetarian', [])).toEqual({ made: 1, total: 1, mastered: true });
+    expect(cravingProgress(pizza, undefined, 'any', ['gluten'])).toEqual({ made: 0, total: 0, mastered: false });
+  });
+
+  it('totals the whole collection', () => {
+    const all = collectionTotals(new Map(), 'any', []);
+    expect(all).toEqual({ made: 0, total: CRAVINGS.length * 3, mastered: 0 });
+    const some = collectionTotals(new Map([['pizza', new Set([0, 1, 2])], ['burger', new Set([1])]]), 'any', []);
+    expect(some).toEqual({ made: 4, total: CRAVINGS.length * 3, mastered: 1 });
   });
 });

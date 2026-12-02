@@ -41,6 +41,7 @@ export function workoutToRow(workout: WorkoutRecord, userId: string) {
     burn_logged: workout.burnLogged,
     logged_at: workout.loggedAt,
     note: workout.note ?? null,
+    distance_km: workout.distanceKm ?? null,
   };
 }
 
@@ -54,6 +55,7 @@ export function librarySwapToRow(swap: LibrarySwap, userId: string) {
     options: swap.options,
     recipes: swap.recipes,
     origin: 'library' as const,
+    library_key: swap.key ?? null,
   };
 }
 

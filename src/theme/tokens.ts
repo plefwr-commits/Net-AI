@@ -107,6 +107,8 @@ export const color = {
   flameTip: palette.gold,
   flameUnlit: withOpacity(palette.snow, opacity.muted),
   gold: palette.gold,
+  /** A mastered craving's tile (Stage 13). */
+  goldSoft: withOpacity(palette.gold, opacity.track),
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -322,6 +324,8 @@ export const size = {
   boostBar: 8,
   /** How far the emoji rocks while it flips, in degrees. */
   flipWobble: 14,
+  /** A craving tile's collection dot (Stage 13). */
+  flipDot: 6,
 } as const;
 
 /** Milliseconds. */
@@ -376,6 +380,10 @@ export const duration = {
   flipShuffle: 1100,
   flipWobble: 140,
   flipDoneHold: 3400,
+  /** A mastered craving's second confetti burst waits this long (Stage 13). */
+  confettiEncore: 650,
+  /** A mastered craving's payoff stays a little longer. */
+  flipMasteredHold: 5000,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

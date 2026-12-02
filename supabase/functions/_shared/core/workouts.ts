@@ -36,6 +36,15 @@ export const DEFAULT_BURN_SHARE = 50;
 export const BURN_SHARE_OPTIONS = [0, 50, 100] as const;
 const ROUND = 10;
 
+/** Stage 13: a Power Up with a distance, for pace and distance bests. */
+export interface DistanceWorkout {
+  id: string;
+  date: LocalDate;
+  activity: WorkoutActivity;
+  minutes: number;
+  distanceKm: number;
+}
+
 export interface WorkoutRecord {
   /** Made on the phone, so a retried save never creates a duplicate. */
   id: string;
@@ -51,6 +60,8 @@ export interface WorkoutRecord {
   loggedAt: string;
   /** Stage 12: the words of a Power Up described by hand (null for picked ones). */
   note?: string | null;
+  /** Stage 13: the distance a described Power Up gave, in km (null when it gave none). */
+  distanceKm?: number | null;
 }
 
 export interface BurnEstimate {

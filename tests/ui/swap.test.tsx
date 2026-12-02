@@ -234,6 +234,81 @@ describe('Craving Flip: built-in flips', () => {
   });
 });
 
+describe('Craving Flip: the flip collection (Stage 13)', () => {
+  const withCollected = (flipsCollected: { key: string; option: number }[]) =>
+    homeDataStore.set({ server: { ...emptyServerSnapshot(new Date().toISOString()), flipsCollected }, status: 'ready', loads: 1 });
+  const label = (key: string) => screen.getByTestId(`craving-tile-${key}`).props.accessibilityLabel as string;
+
+  it('shows each craving\'s flips made, mastered cravings, and the whole collection', async () => {
+    withCollected([{ key: 'pizza', option: 0 }, { key: 'pizza', option: 1 }, { key: 'pizza', option: 2 }, { key: 'burger', option: 1 }]);
+    await render(<SwapScreen />);
+    expect(label('pizza')).toBe('Pizza, mastered');
+    expect(screen.getByTestId('craving-mastered-pizza')).toBeTruthy();
+    expect(label('burger')).toBe('Burger, 1 of 3 flips made');
+    expect(label('fries')).toBe('Fries, 0 of 3 flips made');
+    expect(screen.queryByTestId('craving-mastered-burger')).toBeNull();
+    expect(text()).toContain('4 of 42 flips collected');
+  });
+
+  it('marks flips already made and new ones on built-in cards, never on AI cards', async () => {
+    withCollected([{ key: 'pizza', option: 0 }]);
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    expect(screen.getByTestId('swap-card-0-made')).toBeTruthy();
+    expect(screen.getByTestId('swap-card-1-new')).toBeTruthy();
+    expect(screen.getByTestId('swap-card-2-new')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('another-craving'));
+    (requestSwap as jest.Mock).mockResolvedValue(swapOk);
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
+    await fireEvent.press(screen.getByTestId('swap-button'));
+    await wait(0);
+    expect(screen.queryByTestId('swap-card-0-made')).toBeNull();
+    expect(screen.queryByTestId('swap-card-0-new')).toBeNull();
+  });
+
+  it('celebrates a new flip collected, and saves which craving it was', async () => {
+    withCollected([{ key: 'burger', option: 1 }]);
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-burger'));
+    await fireEvent.press(screen.getByTestId('swap-card-0'));
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(text()).toContain('New flip collected! 2 of 3 burger flips');
+    const saved = outbox.ops()[0];
+    expect(saved.kind === 'swap_insert' && saved.swap.key).toBe('burger');
+  });
+
+  it('says so when a flip was made before', async () => {
+    withCollected([{ key: 'burger', option: 1 }]);
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-burger'));
+    await fireEvent.press(screen.getByTestId('swap-card-1'));
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(text()).toContain('Made again. 1 of 3 burger flips collected');
+  });
+
+  it('masters a craving with its last flip, and the tile remembers it right away', async () => {
+    withCollected([{ key: 'pizza', option: 0 }, { key: 'pizza', option: 1 }]);
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-pizza'));
+    await fireEvent.press(screen.getByTestId('swap-card-2'));
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    expect(screen.getByTestId('flip-mastered')).toBeTruthy();
+    expect(text()).toContain('Pizza mastered!');
+  });
+
+  it('counts a flip logged on this phone before the server has it', async () => {
+    homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+    await render(<SwapScreen />);
+    await fireEvent.press(screen.getByTestId('craving-tile-chips'));
+    await fireEvent.press(screen.getByTestId('swap-card-1'));
+    await fireEvent.press(screen.getByTestId('log-swap'));
+    await fireEvent.press(screen.getByTestId('flip-home'));
+    await screen.rerender(<SwapScreen key="again" />);
+    expect(label('chips')).toBe('Chips, 1 of 3 flips made');
+    expect(text()).toContain('1 of 42 flips collected');
+  });
+});
+
 describe('Craving Flip: AI flips', () => {
   it('shows three cards with the gain line and numbers, and loads no recipe until a tap', async () => {
     await aiCards();

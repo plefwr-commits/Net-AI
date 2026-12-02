@@ -768,6 +768,16 @@ export const copy = {
     proteinChip: (protein: number) => `${formatGrams(protein)} protein`,
     caloriesChip: (kcal: number) => `${formatNumber(kcal)} cal`,
     fiberChip: (fiber: number) => `${formatGrams(fiber)} fiber`,
+    /** Stage 13: the flip collection. */
+    collectionChip: (made: number, total: number) => `${formatNumber(made)} of ${formatNumber(total)} flips collected`,
+    tileLabel: (label: string, made: number, total: number) =>
+      total > 0 && made === total ? `${label}, mastered` : `${label}, ${formatNumber(made)} of ${formatNumber(total)} flips made`,
+    madePill: 'Made',
+    newPill: 'New',
+    collectedNew: (made: number, total: number, craving: string) => `New flip collected! ${formatNumber(made)} of ${formatNumber(total)} ${craving} flips`,
+    collectedAgain: (made: number, total: number, craving: string) => `Made again. ${formatNumber(made)} of ${formatNumber(total)} ${craving} flips collected`,
+    mastered: (label: string) => `${label} mastered!`,
+    masteredLine: 'Every flip made. Collect them all.',
   },
   settings: {
     title: 'Settings',
