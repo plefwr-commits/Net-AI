@@ -766,7 +766,7 @@ describe('Home: workouts (Stage 3)', () => {
     cookStore.set({ meal: null, offset: 0 });
     await renderHome(snapshotJson(seen));
     // Noon: lunch.
-    expect(screen.getByTestId('cook-meal-lunch').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('cook-meal-lunch').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     const first = currentRecipe('lunch', 0, '2026-11-30');
     expect(screen.getByTestId('cook-name').props.children).toBe(first.name);
     await fireEvent.press(screen.getByTestId('cook-shuffle'));

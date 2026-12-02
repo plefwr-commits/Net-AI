@@ -20,6 +20,7 @@ export function OptionCard({ title, detail, selected, onPress, testID, icon }: O
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={({ pressed }) => [
         styles.card,

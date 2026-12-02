@@ -45,6 +45,7 @@ export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = t
                 testID={`servings-${step}`}
                 accessibilityRole="radio"
                 accessibilityState={{ selected }}
+                aria-checked={selected}
                 onPress={() => onPick(step)}
                 style={[styles.step, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
               >

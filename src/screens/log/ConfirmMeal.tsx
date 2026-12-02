@@ -31,6 +31,7 @@ function Chip({ label, selected, onPress, testID }: { label: string; selected: b
       testID={testID}
       accessibilityRole="radio"
       accessibilityState={{ selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={[styles.chip, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
     >

@@ -207,6 +207,7 @@ export function ChefMode({
             testID="chef-hands-free"
             accessibilityRole="switch"
             accessibilityState={{ checked: handsFree }}
+            aria-checked={handsFree}
             accessibilityHint={copy.chef.handsFreeHint}
             onPress={() => {
               playHaptic('tick');
@@ -289,6 +290,7 @@ export function ChefMode({
           testID="chef-save-plated"
           accessibilityRole="switch"
           accessibilityState={{ checked: saved }}
+          aria-checked={saved}
           onPress={toggleSaved}
           style={({ pressed }) => [styles.saveRow, saved && styles.saveRowOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
@@ -319,6 +321,7 @@ function SaveHeart({ saved, onPress, testID }: { saved: boolean; onPress: () => 
       accessibilityRole="switch"
       accessibilityLabel={copy.cookbook.save}
       accessibilityState={{ checked: saved }}
+      aria-checked={saved}
       onPress={onPress}
       hitSlop={size.hitSlop}
       style={styles.heart}
@@ -382,6 +385,7 @@ function Ingredient({ index, text, checked, onPress }: { index: number; text: st
       testID={`chef-ingredient-${index}`}
       accessibilityRole="checkbox"
       accessibilityState={{ checked }}
+      aria-checked={checked}
       onPress={onPress}
       style={({ pressed }) => [styles.row, checked && styles.rowOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >

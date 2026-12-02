@@ -21,6 +21,7 @@ export function Toggle({ label, value, onChange, detail, testID }: ToggleProps) 
       testID={testID}
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
+      aria-checked={value}
       accessibilityLabel={label}
       onPress={() => onChange(!value)}
       style={styles.row}

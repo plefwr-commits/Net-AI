@@ -27,6 +27,7 @@ export function Segmented<T extends string>({ options, value, onChange, testID, 
             testID={testID ? `${testID}-${option.value}` : undefined}
             accessibilityRole="radio"
             accessibilityState={{ selected }}
+            aria-checked={selected}
             onPress={() => onChange(option.value)}
             style={[
               styles.segment,

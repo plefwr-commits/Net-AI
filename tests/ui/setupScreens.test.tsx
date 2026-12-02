@@ -208,9 +208,9 @@ describe('Setup step 2', () => {
   it('asks how active a normal day is, preset to Some walking, and saves the pick', async () => {
     await render(<AboutYouStep />);
     await fillAboutYou('1996');
-    expect(screen.getByTestId('activity-light').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('activity-light').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     await fireEvent.press(screen.getByTestId('activity-active'));
-    expect(screen.getByTestId('activity-active').props.accessibilityState).toEqual({ selected: true });
+    expect(screen.getByTestId('activity-active').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     expect(countPrimaryButtons(screen.toJSON())).toBe(1); // level cards are not amber buttons
     await toEnd();
     await fireEvent.press(screen.getByTestId('about-continue'));

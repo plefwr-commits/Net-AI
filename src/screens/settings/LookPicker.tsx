@@ -66,6 +66,8 @@ export function LookPicker({
                 testID={`theme-${name}`}
                 accessibilityRole="radio"
                 accessibilityState={{ selected, disabled: !open }}
+                aria-checked={selected}
+                aria-disabled={!open}
                 accessibilityLabel={open ? copy.settings.lookThemes[name] : copy.settings.lookLockedLabel(copy.settings.lookThemes[name], needs)}
                 disabled={!open}
                 onPress={() => {

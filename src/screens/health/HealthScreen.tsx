@@ -160,6 +160,7 @@ function HealthCard({ id, text, open, onToggle, children }: { id: HealthKey; tex
       testID={`health-${id}`}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
+      aria-expanded={open}
       accessibilityLabel={`${copy.health.titles[id]}: ${text.value}. ${text.line}`}
       onPress={onToggle}
       style={({ pressed }) => [styles.card, { borderColor: withOpacity(look.tint, opacity.hairline * 2), opacity: pressed ? opacity.pressed : opacity.full }]}

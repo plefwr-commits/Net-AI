@@ -97,6 +97,7 @@ export function CookCard({
             testID={`cook-meal-${k}`}
             accessibilityRole="radio"
             accessibilityState={{ selected: k === meal }}
+            aria-checked={k === meal}
             onPress={() => (k === meal ? null : change({ meal: k, offset: 0 }))}
             style={[styles.mealChip, k === meal && styles.mealChipOn]}
           >

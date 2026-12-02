@@ -110,6 +110,7 @@ export function PaceDial({ value, onChange, disabled = false, testID }: PaceDial
       accessibilityLabel={copy.pace.paceLabel}
       accessibilityValue={{ text: copy.pace.names[value] }}
       accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(event) => {
         const next = index + (event.nativeEvent.actionName === 'increment' ? 1 : -1);

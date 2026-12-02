@@ -49,6 +49,8 @@ export function PrimaryButton({ label, onPress, disabled = false, busy = false, 
         testID={testID}
         accessibilityRole="button"
         accessibilityState={{ disabled: inactive, busy }}
+        aria-disabled={inactive}
+        aria-busy={busy}
         disabled={inactive}
         onPress={onPress}
         onPressIn={press.pressIn}
@@ -78,6 +80,7 @@ export function SecondaryButton({ label, onPress, disabled = false, testID, lead
         testID={testID}
         accessibilityRole="button"
         accessibilityState={{ disabled }}
+        aria-disabled={disabled}
         disabled={disabled}
         onPress={onPress}
         onPressIn={press.pressIn}
@@ -109,6 +112,7 @@ export function TextLink({ label, onPress, disabled = false, testID, inline = fa
       testID={testID}
       accessibilityRole="link"
       accessibilityState={{ disabled }}
+      aria-disabled={disabled}
       disabled={disabled}
       onPress={onPress}
       hitSlop={size.hitSlop}

@@ -122,6 +122,7 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
           accessibilityRole="switch"
           accessibilityLabel={copy.cookbook.save}
           accessibilityState={{ checked: entry.saved }}
+          aria-checked={entry.saved}
           hitSlop={size.hitSlop}
           onPress={() => {
             playHaptic(entry.saved ? 'tick' : 'stepDone');

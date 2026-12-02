@@ -299,6 +299,7 @@ export function WorkoutScreen() {
                   testID={`activity-${a}`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
+                  aria-checked={selected}
                   accessibilityLabel={copy.workout.activities[a]}
                   onPress={() => {
                     if (a !== activity) playHaptic('select');
@@ -340,6 +341,7 @@ export function WorkoutScreen() {
                   testID={`minutes-${m}`}
                   accessibilityRole="radio"
                   accessibilityState={{ selected }}
+                  aria-checked={selected}
                   onPress={() => setMinutesText(String(m))}
                   style={[
                     styles.chip,

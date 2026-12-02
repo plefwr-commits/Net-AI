@@ -89,6 +89,7 @@ export function EatingField({
               testID={`avoid-${a}`}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
+              aria-checked={on}
               onPress={() => {
                 playHaptic('select');
                 onAvoid(on ? avoid.filter((x) => x !== a) : AVOIDS.filter((x) => x === a || avoid.includes(x)));
