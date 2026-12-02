@@ -64,7 +64,7 @@ async function update(change: (items: ShoppingItem[]) => ShoppingItem[]): Promis
 }
 
 /** Adds ingredients (or one typed item) to the list. Resolves to how many were new. */
-export async function addToShoppingList(texts: readonly string[], dish: string | null, from: 'chef' | 'cookbook' | 'typed'): Promise<number> {
+export async function addToShoppingList(texts: readonly string[], dish: string | null, from: 'chef' | 'cookbook' | 'typed' | 'plan'): Promise<number> {
   await loadShoppingList();
   const { list, added } = addShoppingItems(
     shoppingStore.get().items,

@@ -67,6 +67,9 @@ export const ANALYTICS_EVENTS = [
   'day_recap_viewed',
   'workout_ideas_made',
   'workout_idea_done',
+  // Stage 22
+  'plan_filled',
+  'plan_shopped',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

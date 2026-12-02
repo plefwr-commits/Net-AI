@@ -1,6 +1,7 @@
 // Settings: the plan (with its numbers), units, the meal reminder, the account,
 // the privacy policy, and Delete account (asks once, then deletes everything).
 
+import { toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
@@ -26,6 +27,7 @@ import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
+import { usePlan } from '@/cook/weekPlan.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
@@ -37,6 +39,7 @@ import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slot
 import { formatTarget } from '@/settings/plan.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
+import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import type { HomeStyle } from '@/theme/look.ts';
@@ -71,10 +74,13 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const homeData = useHomeData();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
+  const nowMs = useNow(60_000);
   const slotsOff = useSlotsOff();
   const cookbook = useCookbook();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
   const learned = useTaste();
+  const todayDate = toAppDay(nowMs, timeZone).date;
+  const planned = usePlan(todayDate).filter((d) => !d.cooked && d.date >= todayDate).length;
 
   // Reminders are on here but the phone blocks them: say so.
   useEffect(() => {
@@ -239,6 +245,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             <AppText weight="extrabold">{copy.shopping.open}</AppText>
             <AppText variant="small" tone="muted">
               {copy.shopping.openDetail(shoppingToGet)}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.protein} />
+        </Pressable>
+        <Pressable
+          testID="open-week"
+          accessibilityRole="button"
+          onPress={() => router.push('/week')}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="calendar" tint={color.protein} />
+          <View style={styles.flex}>
+            <AppText weight="extrabold">{copy.weekPlan.open}</AppText>
+            <AppText variant="small" tone="muted">
+              {copy.weekPlan.openDetail(planned)}
             </AppText>
           </View>
           <Icon name="chevron-forward" tint={color.protein} />

@@ -21,6 +21,7 @@ import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
+import { slotForMeal } from '@core/weekPlan.ts';
 import { partOfDay, withName } from '@core/personal.ts';
 import { healthScore } from '@core/health.ts';
 import type { Recipe } from '@core/recipes.ts';
@@ -83,11 +84,13 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
+import { usePlan } from '@/cook/weekPlan.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
 import { insightsFor, isNew } from '@/screens/learned/LearnedScreen.tsx';
 import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
+import { PlanLink, TonightCard } from './TonightCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -375,6 +378,10 @@ export function HomeScreen() {
   const quests = state ? questsOn(appTime.date) : [];
   // Stage 21: what the app learned, and the first insight not seen yet.
   const learning = useTaste();
+  // Stage 22: the plan's dish for this meal today, not cooked yet.
+  const weekPlan = usePlan(appTime.date);
+  const planSlot = slotForMeal(slotName(appTime.minutes));
+  const tonight = planSlot ? weekPlan.find((d) => d.date === appTime.date && d.slot === planSlot && !d.cooked) ?? null : null;
   const noticed = learning.on ? (insightsFor(learning.taste).find((i) => isNew(i, learning.unseen)) ?? null) : null;
   // Stage 19: yesterday's recap in the morning; today's live score once a meal is in.
   const dayCard = (() => {
@@ -634,6 +641,7 @@ export function HomeScreen() {
           powerUpXp={copy.power.xp}
         />
 
+        {tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null}
         <CookCard
           mealNow={slotName(appTime.minutes)}
           today={appTime.date}
@@ -641,6 +649,7 @@ export function HomeScreen() {
           prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
           onOpen={cookThis}
         />
+        {weekPlan.length === 0 ? <PlanLink /> : null}
 
         {noticed ? <NoticedCard insight={noticed} /> : null}
         {dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null}
