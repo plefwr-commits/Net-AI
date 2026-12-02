@@ -355,6 +355,31 @@ describe('Craving Flip: AI flips', () => {
     expect(screen.getByTestId('swap-card-0')).toBeTruthy();
   });
 
+  it('drops a late AI answer once the user has gone back', async () => {
+    let answer: (value: typeof swapOk) => void = () => {};
+    (requestSwap as jest.Mock).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await render(<SwapScreen />);
+    await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
+    await fireEvent.press(screen.getByTestId('swap-button'));
+    expect(screen.getByTestId('flip-shuffle')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Back'));
+    await act(async () => answer(swapOk));
+    expect(screen.queryByTestId('swap-card-0')).toBeNull();
+    expect(screen.getByTestId('craving-tile-pizza')).toBeTruthy();
+  });
+
+  it('drops a late recipe once the user has gone back to the flips', async () => {
+    let answer: (value: { status: 'ok'; recipe: typeof recipe }) => void = () => {};
+    (requestRecipe as jest.Mock).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    await aiCards();
+    await fireEvent.press(screen.getByTestId('swap-card-0'));
+    expect(text()).toContain('Getting the recipe');
+    await fireEvent.press(screen.getByText('Back'));
+    await act(async () => answer({ status: 'ok', recipe }));
+    expect(screen.getByTestId('swap-card-1')).toBeTruthy();
+    expect(screen.queryByTestId('log-swap')).toBeNull();
+  });
+
   it('never uses the banned words', async () => {
     (requestRecipe as jest.Mock).mockResolvedValue({ status: 'ok', recipe });
     await aiCards();

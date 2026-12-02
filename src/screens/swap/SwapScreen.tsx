@@ -8,7 +8,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
@@ -95,6 +95,9 @@ export function SwapScreen() {
   const [craving, setCraving] = useState('');
   const [state, setState] = useState<SwapState>({ kind: 'input' });
   const [recipe, setRecipe] = useState<RecipeState | null>(null);
+  // Bumped whenever the user moves on, so an AI answer that arrives late is dropped.
+  const flipRequest = useRef(0);
+  const recipeRequest = useRef(0);
   // Every flip so far (Home's counter), once Home's data is here.
   const flipCount = data.server ? mergeLocal(data.server, ops, deviceTimeZone()).swapCount : null;
 
@@ -118,6 +121,7 @@ export function SwapScreen() {
   }, [state.kind]);
 
   function flipBuiltIn(c: LibraryCraving, typed: string) {
+    flipRequest.current += 1;
     const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid);
     if (!made) {
       // None of its flips suit the eating style: the AI follows it instead.
@@ -143,7 +147,9 @@ export function SwapScreen() {
     playHaptic('flipStart');
     setRecipe(null);
     setState({ kind: 'shuffling', craving: typed, emoji, ready: null });
+    const request = ++flipRequest.current;
     const result = await requestSwap(typed);
+    if (request !== flipRequest.current) return;
     if (result.status === 'ok') {
       setState({
         kind: 'cards',
@@ -171,6 +177,8 @@ export function SwapScreen() {
   }
 
   function startOver() {
+    flipRequest.current += 1;
+    recipeRequest.current += 1;
     setRecipe(null);
     setCraving('');
     setState({ kind: 'input' });
@@ -221,7 +229,9 @@ export function SwapScreen() {
       return;
     }
     setRecipe({ option, status: 'loading' });
+    const request = ++recipeRequest.current;
     const result = await requestRecipe(flip.swapId, option);
+    if (request !== recipeRequest.current) return;
     setRecipe(result.status === 'ok' ? { option, status: 'ok', recipe: result.recipe } : { option, status: 'fallback' });
   }
 
@@ -249,7 +259,13 @@ export function SwapScreen() {
         footer={
           <>
             <PrimaryButton testID="log-swap" label={copy.swap.logIt} onPress={() => logFlip(flip, recipe.option)} />
-            <TextLink label={copy.swap.back} onPress={() => setRecipe(null)} />
+            <TextLink
+              label={copy.swap.back}
+              onPress={() => {
+                recipeRequest.current += 1;
+                setRecipe(null);
+              }}
+            />
           </>
         }
       >
