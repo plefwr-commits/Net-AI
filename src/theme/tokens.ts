@@ -328,6 +328,10 @@ export const size = {
   flipDot: 6,
   /** Chef mode (Stage 15): the timer dial, a step's number orb, and the step progress bar. */
   chefTimer: 148,
+  /** AI food pictures (Stage 16): a hero, a card, and the meal idea card's. */
+  foodImage: 188,
+  foodImageCard: 136,
+  foodImageIdea: 116,
   chefRing: 10,
   chefStepOrb: 44,
   chefBar: 8,

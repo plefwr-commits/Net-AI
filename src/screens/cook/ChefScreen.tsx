@@ -20,6 +20,7 @@ import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { addDishCooked, dishesCookedStore, loadDishesCooked, useDishesCooked } from '@/cook/chefStore.ts';
@@ -195,15 +196,7 @@ export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { rec
     >
       <View style={styles.plated} testID="chef-plated">
         <Confetti />
-        <LinearGradient colors={gradient.protein} style={styles.trophy}>
-          {recipe.emoji ? (
-            <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
-              {recipe.emoji}
-            </AppText>
-          ) : (
-            <Icon name="restaurant" tint={color.onPrimary} big />
-          )}
-        </LinearGradient>
+        <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-plated-picture" />
         <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header" testID="chef-done">
           {copy.chef.doneTitle}
         </AppText>
@@ -239,14 +232,8 @@ function Hero({ recipe, dishes }: { recipe: ChefRecipe; dishes: number | null })
   const rank = dishes === null ? null : chefRank(dishes);
   return (
     <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-      <View style={styles.heroTop}>
-        {recipe.emoji ? (
-          <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
-            {recipe.emoji}
-          </AppText>
-        ) : (
-          <Icon name="restaurant" tint={color.onPrimary} big />
-        )}
+      <View>
+        <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-picture" />
         {rank ? (
           <View style={styles.rankPill} testID="chef-rank-pill">
             <Icon name="ribbon" tint={color.onPrimary} small />
@@ -463,8 +450,10 @@ function Segments({ total, done }: { total: number; done: number }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
-  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   rankPill: {
+    position: 'absolute',
+    top: spacing.sm,
+    left: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
@@ -524,7 +513,6 @@ const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill },
   plated: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg },
-  trophy: { width: size.chefTimer, height: size.chefTimer, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   rankCard: {
     alignSelf: 'stretch',
     gap: spacing.sm,

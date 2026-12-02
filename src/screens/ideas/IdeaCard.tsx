@@ -7,6 +7,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import type { MealIdea } from '@core/aiSchemas.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
@@ -72,7 +73,8 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, testID }: I
         </ScrollView>
       ) : (
         <View style={styles.front}>
-          <AppText variant="title" weight="extrabold">
+          <FoodImage name={idea.name} height={size.foodImageIdea} testID={testID ? `${testID}-picture` : undefined} />
+          <AppText variant="title" weight="extrabold" numberOfLines={2}>
             {idea.name}
           </AppText>
           <AppText variant="bodyLarge" weight="bold" tone="protein">
@@ -118,9 +120,9 @@ const styles = StyleSheet.create({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   tag: { borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
   time: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
-  front: { flex: 1, justifyContent: 'center', gap: spacing.sm },
+  front: { flex: 1, gap: spacing.xs },
   flex: { flex: 1 },
   recipe: { gap: spacing.xs },
-  chips: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  chips: { flexDirection: 'row', gap: spacing.sm, marginVertical: spacing.xs },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
 });

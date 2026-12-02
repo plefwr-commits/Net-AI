@@ -353,7 +353,7 @@ describe('Delete account', () => {
     };
 
     expect(tables.map((t) => t.table_name).sort()).toEqual([
-      'ai_usage', 'coach_shown', 'events', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
+      'ai_usage', 'coach_shown', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
     ]);
     expect(await countFor(id)).toBeGreaterThan(0);
     await db.query('delete from auth.users where id = $1', [id]);

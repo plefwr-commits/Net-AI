@@ -20,6 +20,7 @@ import { XP } from '@core/levels.ts';
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -288,9 +289,7 @@ export function SwapScreen() {
         }
       >
         <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-          <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">
-            {flip.emoji}
-          </AppText>
+          <FoodImage name={option.name} emoji={flip.emoji} tone="swap" testID="flip-picture" />
           <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header">
             {option.name}
           </AppText>
@@ -404,6 +403,7 @@ export function SwapScreen() {
               position={position}
               tag={tags.get(i) ?? null}
               made={flip.library?.key ? (collected.get(flip.library.key)?.has(i) ?? false) : null}
+              emoji={flip.emoji}
               baseProtein={flip.original.protein_g}
               topProtein={topProtein}
               onPress={() => void openRecipe(flip, i)}
@@ -553,7 +553,7 @@ const styles = StyleSheet.create({
   flipsHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cards: { gap: spacing.md },
   row: { gap: spacing.xs, alignItems: 'flex-start' },
-  hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.xs },
+  hero: { borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.sm },
   heroChip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: color.glass },
 });

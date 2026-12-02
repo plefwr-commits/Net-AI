@@ -14,6 +14,7 @@ import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -110,9 +111,7 @@ export function CookCard({
         <Animated.View style={{ transform: [{ perspective: size.flipPerspective }, { rotateY: turn }] }}>
           <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={styles.card}>
             <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-            <LinearGradient colors={gradient.protein} style={styles.badge}>
-              <Icon name="restaurant" tint={color.onPrimary} big />
-            </LinearGradient>
+            <FoodImage name={recipe.name} height={size.foodImageCard} testID="cook-picture" />
             <View style={styles.flex}>
               <AppText variant="title" weight="extrabold" testID="cook-name">
                 {recipe.name}
@@ -198,7 +197,6 @@ const styles = StyleSheet.create({
   },
   mealChipOn: { borderColor: color.protein, backgroundColor: color.proteinSoft },
   card: {
-    flexDirection: 'row',
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.xl,
@@ -206,7 +204,6 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     overflow: 'hidden',
   },
-  badge: { width: size.statIcon * 1.6, height: size.statIcon * 1.6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginVertical: spacing.xs },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, backgroundColor: color.surfaceRaised },
   proteinChip: { backgroundColor: color.proteinSoft },

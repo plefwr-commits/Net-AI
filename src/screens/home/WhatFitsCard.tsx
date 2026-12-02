@@ -9,12 +9,13 @@ import { limitMessageKey, type AiLimitScope } from '@core/aiLimits.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
-import { color, letterSpacing, spacing } from '@/theme/tokens.ts';
+import { color, letterSpacing, size, spacing } from '@/theme/tokens.ts';
 
 export type WhatFitsState =
   | { kind: 'idle' }
@@ -50,6 +51,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
           <AppText variant="headline" weight="extrabold" tone="protein" testID="what-fits-protein">
             {copy.protein.gainLead(Math.round(state.suggestion.protein_g))}
           </AppText>
+          <FoodImage name={state.suggestion.name} height={size.foodImageCard} testID="what-fits-picture" />
           <AppText variant="bodyLarge" weight="bold">
             {state.suggestion.name}
           </AppText>

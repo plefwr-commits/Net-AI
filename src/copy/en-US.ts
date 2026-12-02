@@ -637,6 +637,12 @@ export const copy = {
     estimates: 'Numbers are estimates for one serving.',
     close: 'Close',
   },
+  /** AI pictures of the food (Stage 16). */
+  food: {
+    drawing: 'Drawing your dish',
+    aiTag: 'AI picture',
+    picture: (name: string) => `Picture of ${name}`,
+  },
   /** Chef mode (Stage 15): the cook-along every recipe in the app opens. */
   chef: {
     gatherTitle: 'Gather your ingredients',

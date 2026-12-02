@@ -8,6 +8,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { rpcUsageStore, type ServerTrack } from './aiGate.ts';
 import { bearerToken, type Caller } from './caller.ts';
 import { type ClaudeMessagesApi, type ModelRole, resolveModel } from './claude.ts';
+import { FOOD_IMAGE_BUCKET } from './core/foodImage.ts';
 import type { BodyProfile } from './core/types.ts';
 
 declare const Deno: { env: { get(name: string): string | undefined } };
@@ -149,4 +150,72 @@ export async function guestFromRefreshToken(token: string): Promise<{ userId: st
 export async function claimGuestRows(guestId: string, userId: string): Promise<void> {
   const { error } = await adminClient().rpc('claim_guest', { p_guest: guestId, p_user: userId });
   if (error) throw new Error(error.message);
+}
+
+// ---------- Stage 16: food pictures ----------
+
+/** The public food-images bucket, through the service role. */
+export function foodImageStore() {
+  const bucket = () => adminClient().storage.from(FOOD_IMAGE_BUCKET);
+  return {
+    async exists(path: string) {
+      const res = await fetch(bucket().getPublicUrl(path).data.publicUrl, { method: 'HEAD' });
+      return res.ok;
+    },
+    async upload(path: string, bytes: Uint8Array, contentType: string) {
+      const { error } = await bucket().upload(path, bytes, { contentType, upsert: true, cacheControl: '31536000' });
+      if (error) throw new Error(error.message);
+    },
+    publicUrl(path: string) {
+      return bucket().getPublicUrl(path).data.publicUrl;
+    },
+  };
+}
+
+export async function claimFoodImage(userId: string, day: string, limits: { perUserPerDay: number; perDay: number }): Promise<boolean> {
+  const { data, error } = await adminClient().rpc('claim_food_image', {
+    p_user: userId,
+    p_day: day,
+    p_user_max: limits.perUserPerDay,
+    p_day_max: limits.perDay,
+  });
+  if (error) throw new Error(error.message);
+  return data === true;
+}
+
+function fromBase64(b64: string): Uint8Array {
+  const raw = atob(b64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  return bytes;
+}
+
+/**
+ * Draws a picture with OpenAI's Images API when OPENAI_API_KEY is set (a
+ * Supabase secret); null otherwise. FOOD_IMAGE_MODEL and FOOD_IMAGE_QUALITY
+ * change the model and quality without a deploy.
+ */
+export function foodImageGenerator(): ((prompt: string) => Promise<{ bytes: Uint8Array; contentType: string }>) | null {
+  const key = Deno.env.get('OPENAI_API_KEY');
+  if (!key) return null;
+  const model = Deno.env.get('FOOD_IMAGE_MODEL') || 'gpt-image-1';
+  const quality = Deno.env.get('FOOD_IMAGE_QUALITY') || 'low';
+  return async (prompt) => {
+    const res = await fetch('https://api.openai.com/v1/images/generations', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ model, prompt, n: 1, size: '1536x1024', quality, output_format: 'webp', output_compression: 80 }),
+      signal: AbortSignal.timeout(90_000),
+    });
+    if (!res.ok) throw new Error(`image api ${res.status}`);
+    const body = (await res.json()) as { data?: { b64_json?: string; url?: string }[] };
+    const item = body.data?.[0];
+    if (item?.b64_json) return { bytes: fromBase64(item.b64_json), contentType: 'image/webp' };
+    if (item?.url) {
+      const img = await fetch(item.url, { signal: AbortSignal.timeout(30_000) });
+      if (!img.ok) throw new Error(`image download ${img.status}`);
+      return { bytes: new Uint8Array(await img.arrayBuffer()), contentType: img.headers.get('content-type') ?? 'image/png' };
+    }
+    throw new Error('no image in the answer');
+  };
 }

@@ -31,6 +31,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 13: Flip collection (mastered cravings), pace and distance personal bests | Done |
 | Stage 14: Small-phone polish, Plan ruler fix, two activities in one description | Done |
 | Stage 15: Chef mode (cook-along with timers and a chef rank) for every recipe | Done |
+| Stage 16: AI pictures of the food (drawn once per dish, shared) | Done |
 
 ## Web preview
 
@@ -38,7 +39,10 @@ The app runs in a phone's browser at **https://plefwr-commits.github.io/Net-AI/*
 (GitHub Pages, from the `gh-pages` branch), against the live Supabase project. As a
 website it has no reminders or vibration; everything else works, and the AI features
 work once `ANTHROPIC_API_KEY` is set in Supabase (Craving Flip's built-in flips and
-described workouts need no AI).
+described workouts need no AI). AI pictures of the food appear once `OPENAI_API_KEY` is
+set too (Supabase, Edge Functions, Secrets); until then each dish shows its drawn art.
+`FOOD_IMAGE_MODEL` (default `gpt-image-1`) and `FOOD_IMAGE_QUALITY` (default `low`)
+change the picture model and quality without a deploy.
 
 To update it, build with the project's public Supabase URL and publishable key, then
 replace the `gh-pages` branch's files with `dist-pages/`:

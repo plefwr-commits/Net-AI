@@ -10,6 +10,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { SwapOption } from '@core/aiSchemas.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -27,6 +28,7 @@ export function SwapCard({
   testID,
   tag = null,
   made = null,
+  emoji = null,
   baseProtein = null,
   topProtein,
   onPress,
@@ -38,6 +40,8 @@ export function SwapCard({
   tag?: CardTag;
   /** Stage 13, built-in flips only: whether this flip is already in the collection (null hides the pill). */
   made?: boolean | null;
+  /** Stage 16: the craving's emoji, for the picture's placeholder art. */
+  emoji?: string | null;
   /** The craving's own protein, for the boost bar; null hides the bar. */
   baseProtein?: number | null;
   /** The most protein on screen, which fills the bar. */
@@ -81,6 +85,7 @@ export function SwapCard({
         style={({ pressed }) => [styles.card, tag ? styles.tagged : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <FoodImage name={option.name} emoji={emoji} height={size.foodImageCard} tone="swap" testID={`${testID}-picture`} />
         {tag || made !== null ? (
           <View style={styles.badges}>
             {tag ? (
