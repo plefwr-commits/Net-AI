@@ -1,4 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+
+import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import { router } from 'expo-router';
 
 import { track } from '@/analytics/index.ts';
@@ -7,7 +9,9 @@ import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { WorkoutScreen } from '@/screens/workout/WorkoutScreen.tsx';
-import { lastWorkoutStore } from '@/workouts/workoutActions.ts';
+import { homeDataStore } from '@/home/homeData.ts';
+import { distanceBestLine } from '@/copy/en-US.ts';
+import { lastWorkoutStore, newBestStore } from '@/workouts/workoutActions.ts';
 
 import { profile, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons, isDisabled } from './helpers.ts';
@@ -25,6 +29,8 @@ beforeEach(async () => {
   outbox = testOutbox(new SwitchableServer());
   setOutboxForTests('user-1', outbox);
   lastWorkoutStore.set(null);
+  newBestStore.set(null);
+  homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   await cacheProfile(profile); // 70 kg, Lose, burn share 50
 });
 
@@ -127,5 +133,52 @@ describe('Power Up, described in your own words (Stage 12)', () => {
     await fireEvent.press(screen.getByTestId('log-workout'));
     // General hard effort: (6.5 - 1) x 70 x 0.75 = 289.
     expect(loggedWorkouts()).toEqual([expect.objectContaining({ activity: 'other', minutes: 45, burnLogged: 290, note: 'did a tough session' })]);
+  });
+});
+
+describe('Power Up pace and distance bests (Stage 13)', () => {
+  const past = (id: string, distanceKm: number, minutes: number) => ({ id, date: '2026-11-01', activity: 'run' as const, minutes, distanceKm });
+  beforeEach(() => {
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot(new Date().toISOString()), distanceWorkouts: [past('r1', 5, 30), past('r2', 8, 52)] },
+      status: 'ready',
+      loads: 1,
+    });
+  });
+
+  async function describe_(words: string) {
+    await render(<WorkoutScreen />);
+    await fireEvent.press(screen.getByTestId('workout-mode-describe'));
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), words);
+  }
+
+  it('shows live when the words beat a best', async () => {
+    await describe_('ran 5k in 27 min');
+    expect(screen.getByTestId('workout-beats-fastest')).toBeTruthy();
+    expect(screen.queryByTestId('workout-beats-farthest')).toBeNull();
+    expect(text()).toContain('Fastest yet!');
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), 'ran 10k in 70 min');
+    expect(screen.getByTestId('workout-beats-farthest')).toBeTruthy();
+    expect(screen.queryByTestId('workout-beats-fastest')).toBeNull();
+    await fireEvent.changeText(screen.getByTestId('workout-describe'), 'ran 5k in 35 min');
+    expect(screen.queryByTestId('workout-beats-fastest')).toBeNull();
+    expect(screen.queryByTestId('workout-beats-farthest')).toBeNull();
+  });
+
+  it('keeps the distance and hands Home the best it beat', async () => {
+    await describe_('ran 5k in 27 min');
+    await fireEvent.press(screen.getByTestId('log-workout'));
+    expect(loggedWorkouts()).toEqual([expect.objectContaining({ activity: 'run', minutes: 27, distanceKm: 5 })]);
+    const best = newBestStore.get();
+    expect(best?.distance?.map((b) => [b.activity, b.kind])).toEqual([['run', 'fastest']]);
+    expect(distanceBestLine(best!.distance![0], true)).toBe('Fastest run yet: 8:41 /mi.');
+    expect(distanceBestLine(best!.distance![0], false)).toBe('Fastest run yet: 5:24 /km.');
+  });
+
+  it('keeps no distance for workouts that have none', async () => {
+    await describe_('45 min heavy leg day');
+    await fireEvent.press(screen.getByTestId('log-workout'));
+    expect(loggedWorkouts()).toEqual([expect.objectContaining({ activity: 'strength', distanceKm: null })]);
+    expect(newBestStore.get()).toBeNull();
   });
 });

@@ -227,6 +227,41 @@ describe('Share your progress', () => {
     expect(router.push).toHaveBeenCalledWith('/workout');
   });
 
+  it('shows pace and distance bests from described Power Ups, in your units (Stage 13)', async () => {
+    homeDataStore.set({
+      server: {
+        ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'),
+        recentFrom: '2026-10-28T18:00:00.000Z',
+        recentWorkouts: [workout({ id: 'w-1', date: '2026-12-01', minutes: 28, distanceKm: 5 })],
+        distanceWorkouts: [
+          { id: 'w-old', date: '2026-06-01', activity: 'run', minutes: 62, distanceKm: 10 },
+          { id: 'w-1', date: '2026-12-01', activity: 'run', minutes: 28, distanceKm: 5 },
+          { id: 'w-ride', date: '2026-07-04', activity: 'bike', minutes: 60, distanceKm: 30 },
+        ],
+      },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(text()).toContain('Pace and distance bests');
+    // The 5k this week is the fastest run (5:36 /km, 9:01 /mi), so it's new; the 10k from June is still the farthest.
+    expect(text()).toContain('Farthest 6.2 mi · Fastest 9:01 /mi');
+    expect(screen.getByTestId('distance-best-run-new')).toBeTruthy();
+    expect(text()).toContain('Farthest 18.6 mi · Fastest 18.6 mph');
+    expect(screen.queryByTestId('distance-best-bike-new')).toBeNull();
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('says how to set pace and distance bests before there are any', async () => {
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentWorkouts: [workout({ id: 'w-1', date: '2026-11-30', minutes: 30 })] },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    expect(screen.getByTestId('distance-bests-hint').props.children).toBe('Describe a Power Up with a distance, like "ran 5k in 28 min", to set these.');
+  });
+
   it('starts kind with no Power Ups yet', async () => {
     homeDataStore.set({ server: emptyServerSnapshot('2026-12-02T17:00:00.000Z'), status: 'ready', loads: 1 });
     await render(<ProgressScreen />);

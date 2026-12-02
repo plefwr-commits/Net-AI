@@ -17,6 +17,7 @@ import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
 import type { Avoid, Diet, Focus } from '@core/personal.ts';
+import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
 import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
@@ -665,6 +666,26 @@ export const copy = {
       bestDayMinutes: (n: number) => `Biggest day yet: ${n} min.`,
       bestWeekCount: (n: number) => `Most Power Ups in one week: ${n}.`,
     },
+    /** Stage 13: pace and distance bests, from Power Ups described with a distance. */
+    distanceTitle: 'Pace and distance bests',
+    distanceHint: 'Describe a Power Up with a distance, like "ran 5k in 28 min", to set these.',
+    distanceActivity: { run: 'Run', walk: 'Walk', hike: 'Hike', bike: 'Ride', swim: 'Swim' } as Record<DistanceActivity, string>,
+    farthest: (value: string) => `Farthest ${value}`,
+    fastest: (value: string) => `Fastest ${value}`,
+    distance: (km: number, imperial: boolean) => {
+      const value = imperial ? km / KM_PER_MILE : km;
+      return `${Math.round(value * 10) / 10} ${imperial ? 'mi' : 'km'}`;
+    },
+    pace: (minPerKm: number, imperial: boolean) => {
+      const total = Math.round((imperial ? minPerKm * KM_PER_MILE : minPerKm) * 60);
+      return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')} /${imperial ? 'mi' : 'km'}`;
+    },
+    speed: (kmh: number, imperial: boolean) => `${Math.round((imperial ? kmh / KM_PER_MILE : kmh) * 10) / 10} ${imperial ? 'mph' : 'km/h'}`,
+    newDistanceBest: {
+      farthest: (activity: string, value: string) => `Farthest ${activity} yet: ${value}.`,
+      fastest: (activity: string, value: string) => `Fastest ${activity} yet: ${value}.`,
+    },
+    distanceNoun: { run: 'run', walk: 'walk', hike: 'hike', bike: 'ride', swim: 'swim' } as Record<DistanceActivity, string>,
   },
   workout: {
     title: 'Power Up',
@@ -709,6 +730,8 @@ export const copy = {
     readDistance: (km: number, imperial: boolean) => (imperial ? `${(km / 1.609).toFixed(1)} mi` : `${km % 1 === 0 ? km : km.toFixed(1)} km`),
     readSpeed: (kmh: number, imperial: boolean) => (imperial ? `${(kmh / 1.609).toFixed(1)} mph` : `${kmh} km/h`),
     readMet: (met: number) => `${met} MET`,
+    /** Stage 13: shown live in the Read as card when the words beat a best. */
+    wouldBeat: { farthest: 'Farthest yet!', fastest: 'Fastest yet!' } as Record<DistanceBestKind, string>,
     unknownHint: "Didn't catch the activity, so it counts as a general workout from your effort words. Naming it, like \"rowing\" or \"tennis\", makes it exact.",
     describeCaption: 'From the Compendium of Physical Activities (your pace when you give a distance and time), your weight and the minutes, not counting what you burn at rest.',
     adds: (kcal: number, mode: 'max' | 'target') => `+${formatNumber(kcal)} cal to today's ${mode}`,
@@ -1017,4 +1040,15 @@ export function coachText(pick: CoachPick): { line: string; source: string } {
     case 'top_protein_food':
       return { line: c.top_protein_food(pick.food), source: c.sources.top_protein_food };
   }
+}
+
+/** Stage 13: a pace, distance or speed best as it reads ("10 km", "8:57 /mi", "18.6 mph"). */
+export function distanceBestValue(best: Pick<DistanceBest, 'activity' | 'kind' | 'value'>, imperial: boolean): string {
+  if (best.kind === 'farthest') return copy.moves.distance(best.value, imperial);
+  return bySpeed(best.activity) ? copy.moves.speed(best.value, imperial) : copy.moves.pace(best.value, imperial);
+}
+
+/** Stage 13: "Fastest run yet: 8:57 /mi." */
+export function distanceBestLine(best: Pick<DistanceBest, 'activity' | 'kind' | 'value'>, imperial: boolean): string {
+  return copy.moves.newDistanceBest[best.kind](copy.moves.distanceNoun[best.activity], distanceBestValue(best, imperial));
 }

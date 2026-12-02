@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { isoWeekday, toAppDay } from '@core/days.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
+import { distanceBests } from '@core/distanceBests.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
@@ -199,6 +200,8 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             favorites={favoriteWorkouts(merged.workouts.values())}
             today={today}
             onRepeat={(f) => logWorkout({ activity: f.activity, intensity: f.intensity, minutes: f.minutes, weightKg: profile.weightKg })}
+            distanceBests={distanceBests(merged.distanceWorkouts)}
+            imperial={profile.unitPreference === 'imperial'}
           />
         </View>
 

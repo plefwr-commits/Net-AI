@@ -28,6 +28,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 10: About you on wheels and rulers, Craving Flip and Power Up on Home, Your moves, Cook this | Done |
 | Stage 11: Make it yours (name, focus, eating style), Health hub, health score, water | Done |
 | Stage 12: Power Up in your own words, Craving Flip with built-in flips and a fun reveal | Done |
+| Stage 13: Flip collection (mastered cravings), pace and distance personal bests | Done |
 
 ## Web preview
 

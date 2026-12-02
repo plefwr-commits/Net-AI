@@ -9,13 +9,14 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { isoWeekday, weekStart } from '@core/days.ts';
+import { DISTANCE_ACTIVITIES, type DistanceBest } from '@core/distanceBests.ts';
 import type { BestKey, FavoriteWorkout, Moves } from '@core/moves.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
-import { copy } from '@/copy/en-US.ts';
+import { copy, distanceBestValue } from '@/copy/en-US.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
@@ -27,11 +28,16 @@ export function MovesCard({
   favorites,
   today,
   onRepeat,
+  distanceBests = [],
+  imperial = false,
 }: {
   moves: Moves;
   favorites: readonly FavoriteWorkout[];
   today: LocalDate;
   onRepeat: (favorite: FavoriteWorkout) => void;
+  /** Stage 13: pace and distance bests, from Power Ups described with a distance. */
+  distanceBests?: readonly DistanceBest[];
+  imperial?: boolean;
 }) {
   const [logged, setLogged] = useState<string | null>(null);
   useEffect(() => {
@@ -125,6 +131,47 @@ export function MovesCard({
           })}
         </View>
       </View>
+
+      {moves.total > 0 ? (
+        <View style={styles.group} testID="distance-bests">
+          <AppText variant="small" weight="extrabold" tone="gold">
+            {copy.moves.distanceTitle}
+          </AppText>
+          {distanceBests.length === 0 ? (
+            <AppText variant="caption" tone="muted" testID="distance-bests-hint">
+              {copy.moves.distanceHint}
+            </AppText>
+          ) : (
+            DISTANCE_ACTIVITIES.map((activity) => {
+              const mine = distanceBests.filter((b) => b.activity === activity);
+              if (mine.length === 0) return null;
+              const isNew = mine.some((b) => b.date >= thisMonday);
+              return (
+                <View key={activity} style={[styles.distanceRow, isNew && styles.bestNew]} testID={`distance-best-${activity}`}>
+                  <View style={styles.favIcon}>
+                    <Icon name={ACTIVITY_ICON[activity]} tint={color.gold} />
+                  </View>
+                  <View style={styles.flex}>
+                    <AppText weight="extrabold">{copy.moves.distanceActivity[activity]}</AppText>
+                    <AppText variant="small" tone="muted">
+                      {mine
+                        .map((b) => (b.kind === 'farthest' ? copy.moves.farthest : copy.moves.fastest)(distanceBestValue(b, imperial)))
+                        .join(' · ')}
+                    </AppText>
+                  </View>
+                  {isNew ? (
+                    <View style={styles.inlineTag}>
+                      <AppText variant="caption" weight="extrabold" style={styles.newText} testID={`distance-best-${activity}-new`}>
+                        {copy.moves.newTag}
+                      </AppText>
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })
+          )}
+        </View>
+      ) : null}
 
       {favorites.length > 0 ? (
         <View style={styles.group}>
@@ -232,6 +279,16 @@ const styles = StyleSheet.create({
   bestNew: { borderColor: color.gold, backgroundColor: withOpacity(color.gold, opacity.track) },
   newTag: { position: 'absolute', top: spacing.xs, right: spacing.xs, borderRadius: radius.pill, backgroundColor: color.gold, paddingHorizontal: spacing.xs },
   newText: { color: color.onPrimary },
+  distanceRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    padding: spacing.md,
+  },
+  inlineTag: { borderRadius: radius.pill, backgroundColor: color.gold, paddingHorizontal: spacing.xs },
   fav: {
     flexDirection: 'row',
     alignItems: 'center',

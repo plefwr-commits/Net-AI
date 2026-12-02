@@ -6,6 +6,8 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
+import { wouldBeat } from '@core/distanceBests.ts';
+import { mergeLocal } from '@core/homeSnapshot.ts';
 import { caloriesMode } from '@core/nutrition.ts';
 import { burnFromMet, NOTE_MAX, parseWorkoutText, usableMinutes } from '@core/workoutText.ts';
 import {
@@ -28,7 +30,10 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { deviceTimeZone } from '@/lib/time.ts';
+import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { color, duration, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
@@ -60,6 +65,8 @@ export function WorkoutScreen() {
   // Stage 12: pick it from tiles, or describe it in your own words.
   const [how, setHow] = useState<'pick' | 'describe'>('pick');
   const [text, setText] = useState('');
+  const data = useHomeData();
+  const ops = useOutboxOps();
 
   if (!profile) return <Redirect href="/" />;
 
@@ -76,6 +83,15 @@ export function WorkoutScreen() {
           : null
         : estimateBurn({ activity, intensity, minutes, weightKg: profile.weightKg });
   const imperial = profile.unitPreference === 'imperial';
+  // Stage 13: the pace and distance bests these words would beat, shown as they're typed.
+  const beats =
+    parsed && parsed.known && parsed.distanceKm !== null && minutes !== null && data.server
+      ? wouldBeat(mergeLocal(data.server, ops, deviceTimeZone()).distanceWorkouts, {
+          activity: parsed.activity,
+          distanceKm: parsed.distanceKm,
+          minutes,
+        })
+      : [];
   // The time came from the words, so the minutes picker isn't needed.
   const minutesFromText = how === 'describe' && usableMinutes(parsed?.minutes ?? null) !== null;
   const share = profile.burnShare ?? DEFAULT_BURN_SHARE;
@@ -86,7 +102,15 @@ export function WorkoutScreen() {
     if (!valid || !profile || minutes === null) return;
     const logged =
       how === 'describe' && parsed
-        ? logWorkout({ activity: parsed.activity, intensity: parsed.intensity, minutes, weightKg: profile.weightKg, met: parsed.met, note: text })
+        ? logWorkout({
+            activity: parsed.activity,
+            intensity: parsed.intensity,
+            minutes,
+            weightKg: profile.weightKg,
+            met: parsed.met,
+            note: text,
+            distanceKm: parsed.known ? parsed.distanceKm : null,
+          })
         : logWorkout({ activity, intensity, minutes, weightKg: profile.weightKg });
     if (logged) goBack();
   }
@@ -176,6 +200,14 @@ export function WorkoutScreen() {
                 {parsed.distanceKm !== null ? <ReadChip text={copy.workout.readDistance(parsed.distanceKm, imperial)} /> : null}
                 {parsed.speedKmh !== null ? <ReadChip text={copy.workout.readSpeed(parsed.speedKmh, imperial)} /> : null}
                 <ReadChip text={copy.workout.readMet(parsed.met)} testID="workout-read-met" />
+                {beats.map((kind) => (
+                  <View key={kind} style={[styles.chip, styles.bestChip]} testID={`workout-beats-${kind}`}>
+                    <Icon name="trophy" tint={color.gold} small />
+                    <AppText variant="small" weight="extrabold" tone="gold">
+                      {copy.workout.wouldBeat[kind]}
+                    </AppText>
+                  </View>
+                ))}
               </View>
               {!parsed.known ? (
                 <AppText variant="caption" tone="muted" testID="workout-unknown">
@@ -344,6 +376,7 @@ const styles = StyleSheet.create({
   },
   readTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   readChip: { borderColor: color.workout, backgroundColor: color.workoutSoft },
+  bestChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderColor: color.gold, backgroundColor: color.goldSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexBasis: '30%',

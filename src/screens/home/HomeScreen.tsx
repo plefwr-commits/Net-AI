@@ -47,7 +47,7 @@ import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
-import { calorieLine, copy, levelName, proteinLine } from '@/copy/en-US.ts';
+import { calorieLine, copy, distanceBestLine, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
@@ -749,7 +749,10 @@ export function HomeScreen() {
           icon="trophy"
           sound="badge"
           title={withName(copy.moves.newBestTitle, profile.displayName)}
-          body={newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])).join(' ')}
+          body={[
+            ...(newBest.distance ?? []).map((b) => distanceBestLine(b, profile.unitPreference === 'imperial')),
+            ...newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])),
+          ].join(' ')}
           onDone={() => newBestStore.set(null)}
         />
       ) : null}
