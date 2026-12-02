@@ -3,11 +3,22 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { sessionStore } from '@/auth/session.ts';
-import { dishesCookedStore, resetDishesCookedForTests } from '@/cook/chefStore.ts';
+import { dishesCookedStore, resetDishesCookedForTests , handsFreeStore } from '@/cook/chefStore.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { ChefScreen } from '@/screens/cook/ChefScreen.tsx';
+import { useKeepAwake } from 'expo-keep-awake';
+import * as Notifications from 'expo-notifications';
+import * as Speech from 'expo-speech';
 
 import { allText, countPrimaryButtons } from './helpers.ts';
+
+jest.mock('expo-notifications', () => ({
+  getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, canAskAgain: true })),
+  requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  scheduleNotificationAsync: jest.fn(() => Promise.resolve('alert-1')),
+  cancelScheduledNotificationAsync: jest.fn(() => Promise.resolve()),
+  SchedulableTriggerInputTypes: { TIME_INTERVAL: 'timeInterval' },
+}));
 
 const text = () => allText(screen.toJSON()).join(' | ');
 const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
@@ -28,6 +39,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   await AsyncStorage.clear();
   resetDishesCookedForTests();
+  handsFreeStore.set(false);
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
   onMade = jest.fn();
   chefSessionStore.set({ recipe, onMade });
@@ -157,5 +169,46 @@ describe('Chef mode', () => {
     await fireEvent.press(screen.getByTestId('chef-close'));
     expect(onMade).not.toHaveBeenCalled();
     expect(router.back).toHaveBeenCalled();
+  });
+});
+
+describe('Chef mode in a real kitchen (Stage 17)', () => {
+  it('keeps the screen awake while cooking', async () => {
+    await render(<ChefScreen />);
+    expect(useKeepAwake).toHaveBeenCalled();
+  });
+
+  it('reads each step aloud when Read aloud is on, and remembers it', async () => {
+    await gatherAndStart();
+    expect(Speech.speak).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-hands-free'));
+    });
+    expect(screen.getByTestId('chef-hands-free').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    expect(Speech.speak).toHaveBeenLastCalledWith(recipe.steps[0], expect.objectContaining({ language: 'en-US' }));
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    expect(Speech.speak).toHaveBeenLastCalledWith(recipe.steps[1], expect.anything());
+    expect(await AsyncStorage.getItem('net-ai/chef/hands-free/v1')).toBe('1');
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-hands-free'));
+    });
+    expect(Speech.stop).toHaveBeenCalled();
+  });
+
+  it('sets an alert for when a timer ends, in case the phone is locked, and cancels it on pause', async () => {
+    await gatherAndStart();
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-timer-start'));
+    });
+    expect(Notifications.scheduleNotificationAsync).toHaveBeenCalledWith({
+      content: { title: "Time's up!", body: recipe.steps[2] },
+      trigger: { type: 'timeInterval', seconds: 480 },
+    });
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-timer-pause'));
+    });
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('alert-1');
   });
 });

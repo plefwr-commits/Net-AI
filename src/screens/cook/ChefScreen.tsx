@@ -9,8 +9,10 @@
 //      does (a flip logs as a flip).
 // One amber button per stage. Reduce Motion: no slides, pops or confetti.
 
+import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
+import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
@@ -23,8 +25,9 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { addDishCooked, dishesCookedStore, loadDishesCooked, useDishesCooked } from '@/cook/chefStore.ts';
+import { addDishCooked, dishesCookedStore, loadDishesCooked, loadHandsFree, setHandsFree, useDishesCooked, useHandsFree } from '@/cook/chefStore.ts';
 import { type ChefRecipe, chefSessionStore, useChefSession } from '@/cook/chefSession.ts';
+import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -42,20 +45,50 @@ function leave() {
 export function ChefScreen() {
   const session = useChefSession();
   if (!session) return <Redirect href="/home" />;
-  return <ChefMode recipe={session.recipe} madeLabel={session.madeLabel ?? copy.chef.made} onMade={session.onMade} homeAfter={session.homeAfter === true} />;
+  return (
+    <ChefMode
+      recipe={session.recipe}
+      madeLabel={session.madeLabel ?? copy.chef.made}
+      onMade={session.onMade}
+      homeAfter={session.homeAfter === true}
+    />
+  );
 }
 
-export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { recipe: ChefRecipe; madeLabel: string; onMade: () => void; homeAfter?: boolean }) {
+export function ChefMode({
+  recipe,
+  madeLabel,
+  onMade,
+  homeAfter = false,
+}: {
+  recipe: ChefRecipe;
+  madeLabel: string;
+  onMade: () => void;
+  homeAfter?: boolean;
+}) {
   const [stage, setStage] = useState<Stage>(recipe.ingredients.length > 0 ? 'gather' : 'cook');
   const [have, setHave] = useState<ReadonlySet<number>>(new Set());
   const [step, setStep] = useState(0);
   const [plated, setPlated] = useState<{ dish: number; rankUp: boolean } | null>(null);
   const dishes = useDishesCooked();
+  const handsFree = useHandsFree();
   const total = recipe.steps.length;
+  // Stage 17: the screen stays on while cooking (hands busy, phone on the counter).
+  useKeepAwake();
 
   useEffect(() => {
     if (dishesCookedStore.get() === null) void loadDishesCooked();
+    void loadHandsFree();
   }, []);
+
+  // Read aloud: each step is read as it comes up (and stops when it changes or Chef mode closes).
+  useEffect(() => {
+    if (stage !== 'cook' || !handsFree) return;
+    Speech.speak(recipe.steps[step], { language: 'en-US', rate: 0.95 });
+    return () => {
+      void Speech.stop();
+    };
+  }, [stage, step, handsFree, recipe.steps]);
 
   function tick(i: number) {
     const next = new Set(have);
@@ -99,7 +132,12 @@ export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { rec
         glow="protein"
         footer={
           <>
-            <PrimaryButton testID="chef-start" label={copy.chef.start} onPress={() => setStage('cook')} leading={<Icon name="flame" tint={color.onPrimary} />} />
+            <PrimaryButton
+              testID="chef-start"
+              label={copy.chef.start}
+              onPress={() => setStage('cook')}
+              leading={<Icon name="flame" tint={color.onPrimary} />}
+            />
             <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
           </>
         }
@@ -130,7 +168,8 @@ export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { rec
     const text = recipe.steps[step];
     const seconds = stepTimerSeconds(text);
     const last = step + 1 >= total;
-    const cheer = step === 0 ? null : total >= 4 && step === Math.floor(total / 2) ? copy.chef.halfway : copy.chef.cheers[(step - 1) % copy.chef.cheers.length];
+    const cheer =
+      step === 0 ? null : total >= 4 && step === Math.floor(total / 2) ? copy.chef.halfway : copy.chef.cheers[(step - 1) % copy.chef.cheers.length];
     return (
       <Screen
         glow="protein"
@@ -154,9 +193,23 @@ export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { rec
           <AppText variant="small" weight="extrabold" tone="protein" testID="chef-step-of">
             {copy.chef.stepOf(step + 1, total)}
           </AppText>
-          <AppText variant="small" weight="semibold" tone="muted" numberOfLines={1} style={styles.flex} align="right">
-            {recipe.name}
-          </AppText>
+          <View style={styles.flex} />
+          <Pressable
+            testID="chef-hands-free"
+            accessibilityRole="switch"
+            accessibilityState={{ checked: handsFree }}
+            accessibilityHint={copy.chef.handsFreeHint}
+            onPress={() => {
+              playHaptic('tick');
+              void setHandsFree(!handsFree);
+            }}
+            style={({ pressed }) => [styles.readAloud, handsFree && styles.readAloudOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <Icon name={handsFree ? 'volume-high' : 'volume-mute'} tint={handsFree ? color.onPrimary : color.protein} small />
+            <AppText variant="caption" weight="extrabold" tone={handsFree ? 'onPrimary' : 'protein'}>
+              {copy.chef.handsFree}
+            </AppText>
+          </Pressable>
         </View>
         <Segments total={total} done={step} />
         {cheer ? (
@@ -165,7 +218,7 @@ export function ChefMode({ recipe, madeLabel, onMade, homeAfter = false }: { rec
           </AppText>
         ) : null}
         <StepCard key={step} number={step + 1} text={text} />
-        {seconds !== null ? <StepTimer key={`t-${step}`} seconds={seconds} /> : null}
+        {seconds !== null ? <StepTimer key={`t-${step}`} seconds={seconds} step={text} readAloud={handsFree} /> : null}
       </Screen>
     );
   }
@@ -327,8 +380,16 @@ function StepCard({ number, text }: { number: number; text: string }) {
 type TimerState = { status: 'idle' | 'running' | 'paused' | 'done'; remaining: number; endsAt: number | null };
 
 /** A countdown for a step that names a time. It runs by the clock, so it stays right after a pause in the app. */
-function StepTimer({ seconds }: { seconds: number }) {
+function StepTimer({ seconds, step, readAloud }: { seconds: number; step: string; readAloud: boolean }) {
   const [timer, setTimer] = useState<TimerState>({ status: 'idle', remaining: seconds, endsAt: null });
+
+  // Stage 17: while it runs, an alert waits for its end in case the phone is locked or the
+  // app is in the background; pausing, resetting, changing it or leaving cancels it.
+  useEffect(() => {
+    if (timer.status !== 'running' || timer.endsAt === null) return;
+    const pending = scheduleTimerAlert((timer.endsAt - Date.now()) / 1000, step);
+    return () => cancelTimerAlert(pending);
+  }, [timer.status, timer.endsAt, step]);
 
   useEffect(() => {
     if (timer.status !== 'running' || timer.endsAt === null) return;
@@ -339,10 +400,11 @@ function StepTimer({ seconds }: { seconds: number }) {
         setTimer({ status: 'done', remaining: 0, endsAt: null });
         playHaptic('timerDone');
         playSound('quest');
+        if (readAloud) Speech.speak(copy.chef.timerDone, { language: 'en-US' });
       } else setTimer((t) => (t.remaining === remaining ? t : { ...t, remaining }));
     }, duration.chefTimerTick);
     return () => clearInterval(id);
-  }, [timer.status, timer.endsAt]);
+  }, [timer.status, timer.endsAt, readAloud]);
 
   const start = (remaining: number) => {
     playHaptic('tick');
@@ -388,7 +450,12 @@ function StepTimer({ seconds }: { seconds: number }) {
         <View style={styles.timerLinks}>
           <TextLink inline testID="chef-timer-add" label={copy.chef.timerAdd} onPress={addMinute} />
           {timer.status !== 'idle' ? (
-            <TextLink inline testID="chef-timer-reset" label={copy.chef.timerReset} onPress={() => setTimer({ status: 'idle', remaining: seconds, endsAt: null })} />
+            <TextLink
+              inline
+              testID="chef-timer-reset"
+              label={copy.chef.timerReset}
+              onPress={() => setTimer({ status: 'idle', remaining: seconds, endsAt: null })}
+            />
           ) : null}
         </View>
       </View>
@@ -483,6 +550,17 @@ const styles = StyleSheet.create({
   checkOpen: { borderWidth: size.borderWidth, borderColor: color.protein },
   struck: { textDecorationLine: 'line-through' },
   cookHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  readAloud: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.protein,
+    paddingHorizontal: spacing.md,
+  },
+  readAloudOn: { backgroundColor: color.protein },
   segments: { flexDirection: 'row', gap: spacing.xs },
   segment: { flex: 1, height: size.chefBar, borderRadius: radius.pill },
   segmentNow: { borderWidth: size.borderWidth, borderColor: color.protein, backgroundColor: color.proteinSoft },

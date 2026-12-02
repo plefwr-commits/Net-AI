@@ -43,6 +43,9 @@ jest.mock('expo-haptics', () => ({
 jest.mock('@react-native-community/netinfo', () => require('@react-native-community/netinfo/jest/netinfo-mock.js'));
 
 let mockUuidCounter = 0;
+jest.mock('expo-speech', () => ({ speak: jest.fn(), stop: jest.fn(() => Promise.resolve()), isSpeakingAsync: jest.fn(() => Promise.resolve(false)) }));
+jest.mock('expo-keep-awake', () => ({ useKeepAwake: jest.fn() }));
+
 jest.mock('expo-crypto', () => ({
   randomUUID: () => {
     mockUuidCounter += 1;
