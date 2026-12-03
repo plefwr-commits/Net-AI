@@ -1,7 +1,8 @@
 // The good morning check-in (Stage 23), in four quick steps and a finish:
 //   1. How did you sleep? Five moods, each with its own sky.
 //   2. How many hours? A row of moons fills as you add them; your sweet spot
-//      for your age glows, and a line reacts to every half hour.
+//      for your age glows, and a line reacts to every half hour. Stage 26:
+//      last night from Apple Health or Health Connect fills it in.
 //   3. Your charge: a battery fills and counts up, the tier stamps in with a
 //      buzz, and your good-sleep streak shows.
 //   4. Pick your day: Full, Light or Rest, the recommended one marked, each
@@ -11,7 +12,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
@@ -34,6 +35,7 @@ import {
   workoutDaysInARow,
 } from '@core/dayCheckin.ts';
 import { toAppDay } from '@core/days.ts';
+import { stepperHours } from '@core/healthSync.ts';
 import { ageOn } from '@core/eligibility.ts';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -45,6 +47,7 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { type DayCheckin, saveCheckin, sleepEntries, useCheckins } from '@/checkin/dayCheckin.ts';
 import { copy } from '@/copy/en-US.ts';
+import { sleepOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -54,6 +57,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { SleepFromHealth } from '@/screens/health/HealthSync.tsx';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
@@ -88,13 +92,17 @@ export function DayCheckinScreen() {
   const [hours, setHours] = useState<number | null>(null);
   const [dayType, setDayType] = useState<DayType | null>(null);
   const reduceMotion = useReduceMotion();
-
-  if (!profile) return <Redirect href="/" />;
+  const health = useHealth();
   const app = toAppDay(nowMs, timeZone);
   const today = app.date;
+  // Stage 26: last night from Apple Health or Health Connect fills the hours in.
+  useHealthSync(today);
+  const slept = sleepOn(health, today);
+
+  if (!profile) return <Redirect href="/" />;
   const age = ageOn(profile.birthDate, today);
   const need = sleepNeed(age);
-  const shownHours = hours ?? need.ideal;
+  const shownHours = hours ?? (slept !== null ? stepperHours(slept) : need.ideal);
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const charge = quality ? chargeFor(shownHours, quality, need) : 0;
   const workoutDates = [...merged.workoutDays.filter((d) => d.count > 0).map((d) => d.date), ...[...merged.workouts.values()].map((w) => w.date)];
@@ -172,6 +180,7 @@ export function DayCheckinScreen() {
           hours={shownHours}
           need={need}
           quality={quality}
+          health={<SleepFromHealth date={today} onFilled={(m) => setHours(stepperHours(m))} />}
           onChange={(h) => {
             playHaptic('tick');
             setHours(Math.max(SLEEP_HOURS.min, Math.min(SLEEP_HOURS.max, h)));
@@ -295,11 +304,14 @@ function HoursStep({
   hours,
   need,
   quality,
+  health,
   onChange,
 }: {
   hours: number;
   need: { min: number; max: number };
   quality: SleepQuality | null;
+  /** Stage 26: the line from Apple Health or Health Connect, or the button to connect. */
+  health: ReactNode;
   onChange: (h: number) => void;
 }) {
   const verdict = sleepVerdict(hours, need);
@@ -334,6 +346,7 @@ function HoursStep({
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.goodMorning.hoursQ}
       </AppText>
+      {health}
       <View style={styles.hoursRow}>
         <Pressable testID="gm-less" accessibilityRole="button" accessibilityLabel={copy.goodMorning.less} onPress={() => onChange(hours - SLEEP_HOURS.step)} style={styles.stepper}>
           <Icon name="remove" tint={color.accent} />

@@ -26,6 +26,8 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.netai.nutrition',
+    // Stage 26: read steps and sleep from Health Connect (read only).
+    permissions: ['android.permission.health.READ_STEPS', 'android.permission.health.READ_SLEEP'],
     adaptiveIcon: {
       foregroundImage: './assets/android-icon-foreground.png',
       monochromeImage: './assets/android-icon-monochrome.png',
@@ -53,6 +55,18 @@ const config: ExpoConfig = {
     ['expo-notifications', { enableRemoteNotifications: false }],
     // Short in-app sounds only: no microphone and no background audio.
     ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
+    // Stage 26: steps and sleep, read only. Apple Health on iPhone...
+    [
+      '@kingstinct/react-native-healthkit',
+      {
+        NSHealthShareUsageDescription: 'Net AI reads your steps and sleep to fill in your morning check-in and count your daily mission steps.',
+        NSHealthUpdateUsageDescription: false,
+        background: false,
+      },
+    ],
+    // ...and Health Connect on Android (needs Android 8 or newer).
+    'react-native-health-connect',
+    ['expo-build-properties', { android: { minSdkVersion: 26 } }],
   ],
 };
 

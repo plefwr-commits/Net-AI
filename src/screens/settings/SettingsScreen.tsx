@@ -46,6 +46,8 @@ import type { HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
 import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
+import { connectHealth, disconnectHealth, useHealth } from '@/health/health.ts';
+import { sourceName } from '@/screens/health/HealthSync.tsx';
 
 import { LookPicker } from './LookPicker.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
@@ -71,6 +73,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const remindersOn = profile?.reminderEnabled === true;
   const slots = useReminderSlots();
   const soundsOn = useSoundsOn();
+  const health = useHealth();
   const homeData = useHomeData();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
@@ -360,6 +363,18 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             {copy.settings.burnShareDetail}
           </AppText>
         </View>
+        {health.available ? (
+          <Toggle
+            testID="health-toggle"
+            label={copy.healthSync.settingsTitle}
+            detail={health.connected ? `${copy.healthSync.settingsLine(sourceName())} ${copy.healthSync.settingsHint(sourceName())}` : copy.healthSync.connect(sourceName())}
+            value={health.connected}
+            onChange={(on) => {
+              if (on) void connectHealth(todayDate);
+              else disconnectHealth();
+            }}
+          />
+        ) : null}
         <Toggle
           testID="sounds-toggle"
           label={copy.settings.soundsLabel}

@@ -115,11 +115,21 @@ export interface MissionItem {
   progress: number;
 }
 
-export function missionProgress(input: { mission: Mission; stepsDone: boolean; moveMinutesToday: number; proteinToday: number }): MissionItem[] {
+export function missionProgress(input: {
+  mission: Mission;
+  stepsDone: boolean;
+  moveMinutesToday: number;
+  proteinToday: number;
+  /** Stage 26: today's steps from Apple Health or Health Connect, when connected. */
+  stepsToday?: number | null;
+}): MissionItem[] {
+  // Counted steps fill the bar and finish it at the target; tapping done still works.
+  const counted = input.stepsToday != null ? Math.min(1, Math.max(0, input.stepsToday) / Math.max(1, input.mission.steps)) : 0;
+  const stepsDone = input.stepsDone || counted >= 1;
   const move = Math.min(1, input.moveMinutesToday / Math.max(1, input.mission.moveMinutes));
   const protein = Math.min(1, input.proteinToday / Math.max(1, input.mission.proteinG));
   return [
-    { key: 'steps', done: input.stepsDone, progress: input.stepsDone ? 1 : 0 },
+    { key: 'steps', done: stepsDone, progress: stepsDone ? 1 : counted },
     { key: 'move', done: move >= 1, progress: move },
     { key: 'protein', done: protein >= 1, progress: protein },
   ];

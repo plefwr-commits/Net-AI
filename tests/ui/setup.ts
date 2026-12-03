@@ -57,3 +57,15 @@ jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), seekTo: jest.fn(async () => {}), release: jest.fn(), remove: jest.fn() })),
   setAudioModeAsync: jest.fn(async () => {}),
 }));
+
+// Stage 26: Apple Health, steered by tests/ui/healthKitMock.ts.
+jest.mock('@kingstinct/react-native-healthkit', () => {
+  const { healthKitMock } = require('./healthKitMock.ts');
+  return {
+    CategoryValueSleepAnalysis: { inBed: 0, asleepUnspecified: 1, asleep: 1, awake: 2, asleepCore: 3, asleepDeep: 4, asleepREM: 5 },
+    isHealthDataAvailable: () => healthKitMock.available,
+    requestAuthorization: jest.fn(async () => healthKitMock.allow),
+    queryStatisticsForQuantity: jest.fn(async () => (healthKitMock.steps === null ? {} : { sumQuantity: { unit: 'count', quantity: healthKitMock.steps } })),
+    queryCategorySamples: jest.fn(async () => healthKitMock.sleep),
+  };
+});

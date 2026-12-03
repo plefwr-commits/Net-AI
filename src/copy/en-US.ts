@@ -55,6 +55,13 @@ const STYLE_NAMES = {
   smoothies: 'smoothies',
 } as const;
 
+/** Stage 26: 432 -> "7h 12m", 420 -> "7h". */
+function sleepTime(minutes: number): string {
+  const h = Math.floor(Math.max(0, minutes) / 60);
+  const m = Math.round(Math.max(0, minutes) - h * 60);
+  return m === 0 ? `${h}h` : `${h}h ${m}m`;
+}
+
 function clockTime(appMinutes: number): string {
   const m = ((appMinutes % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
@@ -882,6 +889,32 @@ export const copy = {
     promptTitle: 'How did you sleep?',
     promptLine: 'Check in for your day plan. Takes 20 seconds.',
     promptCta: 'Check in',
+  },
+  /** Steps and sleep from Apple Health or Health Connect (Stage 26). */
+  healthSync: {
+    sources: { apple: 'Apple Health', google: 'Health Connect' },
+    connectTitle: 'Let your phone do the counting',
+    connectLine: 'Your steps fill your mission live and last night\'s sleep fills your check-in. Read only, and it stays on your phone.',
+    connect: (source: string) => `Connect ${source}`,
+    connecting: 'Syncing...',
+    synced: 'Synced!',
+    syncedSteps: (n: number) => `${formatNumber(n)} steps today`,
+    syncedSleep: (minutes: number) => `${sleepTime(minutes)} of sleep`,
+    syncedEmpty: 'Connected! Your numbers show up here as they come in.',
+    notAllowed: (source: string) => `Nothing came through yet. You can allow it in ${source} and try again.`,
+    tryAgain: 'Try again',
+    from: (source: string) => `From ${source}`,
+    slept: (minutes: number) => `You slept ${sleepTime(minutes)}`,
+    fillIn: 'Fill it in from my phone',
+    live: 'Live',
+    stepsOf: (n: number, target: number) => `${formatNumber(n)} of ${formatNumber(target)} steps`,
+    stepsToGo: (n: number) => `${formatNumber(n)} more to finish`,
+    stepsCounted: 'Counted for you. Steps done!',
+    stepsBoost: (pct: number) => `${formatNumber(pct)}% there`,
+    settingsTitle: 'Steps and sleep',
+    settingsLine: (source: string) => `Read from ${source}. Nothing leaves your phone.`,
+    settingsOff: 'Stop reading',
+    settingsHint: (source: string) => `To take back the permission too, open ${source} on your phone.`,
   },
   /** Plan your week (Stage 22): a dish for each of the next seven days. */
   weekPlan: {

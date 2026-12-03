@@ -88,12 +88,14 @@ import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
+import { stepsOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
 import { insightsFor, isNew } from '@/screens/learned/LearnedScreen.tsx';
 import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
 import { CheckinPromptCard, MissionCard } from './MissionCard.tsx';
+import { HealthConnectCard } from '@/screens/health/HealthSync.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
 import { NowFeed } from './NowFeed.tsx';
 import { PlanLink, TonightCard } from './TonightCard.tsx';
@@ -388,6 +390,10 @@ export function HomeScreen() {
   const checkins = useCheckins();
   const todayCheckin = checkins[appTime.date] ?? null;
   const checkinsLoaded = useStore(checkinStore, (c) => c.userId !== null);
+  // Stage 26: live steps from Apple Health or Health Connect.
+  const health = useHealth();
+  useHealthSync(appTime.date);
+  const stepsToday = stepsOn(health, appTime.date);
   const dayMission = (() => {
     if (!todayCheckin || !state || !profile) return null;
     const mission = missionFor({
@@ -400,7 +406,7 @@ export function HomeScreen() {
     });
     const moveMinutes = [...merged.workouts.values()].filter((w) => w.date === appTime.date).reduce((n, w) => n + w.minutes, 0);
     const proteinG = Math.round(mealsOnDay(merged.meals.values(), appTime.date, timeZone).reduce((n, m) => n + mealProtein(m), 0));
-    return { mission, moveMinutes, proteinG, items: missionProgress({ mission, stepsDone: todayCheckin.stepsDone, moveMinutesToday: moveMinutes, proteinToday: proteinG }) };
+    return { mission, moveMinutes, proteinG, items: missionProgress({ mission, stepsDone: todayCheckin.stepsDone, moveMinutesToday: moveMinutes, proteinToday: proteinG, stepsToday }) };
   })();
   const askSleep = !todayCheckin && appTime.minutes < 20 * 60 && checkinsLoaded;
   // Stage 22: the plan's dish for this meal today, not cooked yet.
@@ -538,7 +544,17 @@ export function HomeScreen() {
         />
     ),
     checkin: dayMission ? (
-          <MissionCard date={appTime.date} mission={dayMission.mission} items={dayMission.items} moveMinutes={dayMission.moveMinutes} proteinG={dayMission.proteinG} />
+          <View style={styles.feedGroup}>
+            <MissionCard
+              date={appTime.date}
+              mission={dayMission.mission}
+              items={dayMission.items}
+              moveMinutes={dayMission.moveMinutes}
+              proteinG={dayMission.proteinG}
+              stepsToday={stepsToday}
+            />
+            <HealthConnectCard date={appTime.date} />
+          </View>
         ) : askSleep ? (
           <CheckinPromptCard />
         ) : null,

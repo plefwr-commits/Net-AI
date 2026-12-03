@@ -73,6 +73,9 @@ export const ANALYTICS_EVENTS = [
   // Stage 23
   'day_checkin_done',
   'day_mission_done',
+  // Stage 26
+  'health_connected',
+  'health_steps_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -1,7 +1,8 @@
 // Home's day mission (Stage 23). After the check-in: the kind of day picked,
 // and its mission (steps, minutes moving, protein), each filling as the day
 // goes (steps are tapped done; moving and protein fill themselves from what's
-// logged), with tonight's lights-out time. All three: "Mission complete!" with
+// logged), with tonight's lights-out time. Stage 26: with Apple Health or
+// Health Connect, the steps count up live and finish themselves at the target. All three: "Mission complete!" with
 // confetti. Before the check-in: "How did you sleep?" with the five moods.
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -15,11 +16,14 @@ import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { Pulse } from '@/components/Pulse.tsx';
 import { setStepsDone } from '@/checkin/dayCheckin.ts';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
+import { LiveBadge } from '@/screens/health/HealthSync.tsx';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const DAY_ICONS = { full: 'flash', light: 'leaf', rest: 'bed' } as const;
@@ -31,12 +35,15 @@ export function MissionCard({
   items,
   moveMinutes,
   proteinG,
+  stepsToday = null,
 }: {
   date: string;
   mission: Mission;
   items: MissionItem[];
   moveMinutes: number;
   proteinG: number;
+  /** Stage 26: live from the phone's health store, when connected. */
+  stepsToday?: number | null;
 }) {
   const complete = items.every((i) => i.done);
   const celebrated = useRef(complete);
@@ -47,10 +54,34 @@ export function MissionCard({
     playSound('quests');
     track('day_mission_done', { day: mission.dayType });
   }, [complete, mission.dayType]);
+  // Counted steps reaching the target: a buzz and a ding, once.
+  const counted = stepsToday !== null && stepsToday >= mission.steps;
+  const stepsCelebrated = useRef(counted);
+  useEffect(() => {
+    if (!counted || stepsCelebrated.current) return;
+    stepsCelebrated.current = true;
+    playHaptic('stepDone');
+    playSound('quest');
+    track('health_steps_done', { day: mission.dayType });
+  }, [counted, mission.dayType]);
 
   const item = (key: MissionItem['key']) => items.find((i) => i.key === key) ?? { key, done: false, progress: 0 };
   const rows: { key: MissionItem['key']; icon: IconName; title: string; detail: string }[] = [
-    { key: 'steps', icon: 'walk', title: copy.goodMorning.steps(mission.steps), detail: item('steps').done ? copy.goodMorning.stepsDone : copy.goodMorning.stepsTap },
+    {
+      key: 'steps',
+      icon: 'walk',
+      title: copy.goodMorning.steps(mission.steps),
+      detail:
+        stepsToday !== null
+          ? counted
+            ? copy.healthSync.stepsCounted
+            : item('steps').done
+              ? copy.goodMorning.stepsDone
+              : copy.healthSync.stepsToGo(mission.steps - stepsToday)
+          : item('steps').done
+            ? copy.goodMorning.stepsDone
+            : copy.goodMorning.stepsTap,
+    },
     {
       key: 'move',
       icon: mission.moveKind === 'stretch' ? 'body' : 'flash',
@@ -87,7 +118,16 @@ export function MissionCard({
               <Icon name={it.done ? 'checkmark' : row.icon} tint={it.done ? color.onPrimary : color.textMuted} small />
             </View>
             <View style={styles.flex}>
-              <AppText weight="bold">{row.title}</AppText>
+              {row.key === 'steps' && stepsToday !== null ? (
+                <View style={styles.liveRow}>
+                  <Pulse beat={stepsToday}>
+                    <RollingNumber weight="bold" value={stepsToday} from={0} format={(n) => copy.healthSync.stepsOf(n, mission.steps)} testID="mission-steps-live" />
+                  </Pulse>
+                  <LiveBadge testID="mission-steps-badge" />
+                </View>
+              ) : (
+                <AppText weight="bold">{row.title}</AppText>
+              )}
               <View style={styles.bar}>
                 <View style={[styles.barFill, { width: `${Math.round(it.progress * 100)}%` }, it.done && styles.barDone]} />
               </View>
@@ -174,4 +214,5 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.accent },
   barDone: { backgroundColor: color.gold },
   bedtime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  liveRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
 });
