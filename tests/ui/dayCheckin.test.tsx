@@ -53,8 +53,11 @@ describe('The good morning check-in (Stage 23)', () => {
     await render(<DayCheckinScreen />);
     await flush();
     expect(text()).toContain('How did you sleep?');
+    expect(screen.getByTestId('gm-mood-line').props.children).toBe('Tap the one that fits');
     await fireEvent.press(screen.getByTestId('gm-mood-5'));
     expect(text()).toContain('How many hours?');
+    expect(text()).toContain('Feeling: Amazing');
+    expect(screen.getByTestId('gm-sweet-hit')).toBeTruthy();
     expect(screen.getByTestId('gm-hours').props.children).toBe('8');
     expect(screen.getByTestId('gm-sweet-spot').props.children).toBe('Your sweet spot: 7 to 9 hours');
     expect(screen.getByTestId('gm-verdict').props.children).toBe('Right in the sweet spot!');
@@ -63,11 +66,13 @@ describe('The good morning check-in (Stage 23)', () => {
     await fireEvent.press(screen.getByTestId('gm-less'));
     expect(screen.getByTestId('gm-hours').props.children).toBe('6.5');
     expect(screen.getByTestId('gm-verdict').props.children).toBe('Just under your sweet spot.');
+    expect(screen.queryByTestId('gm-sweet-hit')).toBeNull();
     await fireEvent.press(screen.getByTestId('gm-more'));
     await fireEvent.press(screen.getByTestId('gm-more'));
     await fireEvent.press(screen.getByTestId('gm-next'));
     expect(screen.getByTestId('gm-charge').props.accessibilityLabel).toBe('Your charge: 100%');
     expect(screen.getByTestId('gm-charge-tier').props.children).toBe('Fully charged');
+    expect(text()).toContain('Day 1 of your check-in streak');
     await fireEvent.press(screen.getByTestId('gm-next'));
     expect(text()).toContain('Pick your day');
     expect(screen.getByTestId('gm-day-full-recommended')).toBeTruthy();
@@ -81,6 +86,7 @@ describe('The good morning check-in (Stage 23)', () => {
     await flush();
     expect(screen.getByTestId('gm-set')).toBeTruthy();
     expect(text()).toContain("Full day. Let's go!");
+    expect(screen.getByTestId('gm-set-streak')).toBeTruthy();
     expect(checkinStore.get().days[TODAY]).toEqual(expect.objectContaining({ quality: 5, hours: 7.5, dayType: 'full', stepsDone: false }));
     expect(track).toHaveBeenCalledWith('day_checkin_done', { day: 'full', hours: 7.5, quality: 5 });
     await fireEvent.press(screen.getByTestId('gm-log'));

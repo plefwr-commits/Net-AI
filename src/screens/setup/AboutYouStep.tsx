@@ -59,6 +59,59 @@ function StepOrbs({ count, current }: { count: number; current: number }) {
   );
 }
 
+/** "Your plan: 40% built": a glowing bar that grows with every answer (Stage 24). */
+function BuiltBar({ pct }: { pct: number }) {
+  const reduceMotion = useReduceMotion();
+  const [fill] = useState(() => new Animated.Value(pct));
+  useEffect(() => {
+    if (reduceMotion) {
+      fill.setValue(pct);
+      return;
+    }
+    const anim = Animated.spring(fill, { toValue: pct, friction: 7, tension: 60, useNativeDriver: false });
+    anim.start();
+    return () => anim.stop();
+  }, [pct, fill, reduceMotion]);
+  return (
+    <View style={styles.built} testID="setup-built">
+      <View style={styles.builtTrack}>
+        <Animated.View style={[styles.builtFill, { width: fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]}>
+          <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
+        </Animated.View>
+      </View>
+      <AppText variant="caption" weight="extrabold" tone="accent" testID="setup-built-text">
+        {copy.setup.built(Math.round(pct))}
+      </AppText>
+    </View>
+  );
+}
+
+/** The line under each question that answers back, springing in each time it changes. */
+function Reaction({ text }: { text: string }) {
+  const reduceMotion = useReduceMotion();
+  const [rise] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+  useEffect(() => {
+    if (reduceMotion) return;
+    rise.setValue(0);
+    const anim = Animated.spring(rise, { toValue: 1, friction: 6, tension: 120, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [text, rise, reduceMotion]);
+  return (
+    <Animated.View
+      style={[
+        styles.reaction,
+        { opacity: rise, transform: [{ translateY: rise.interpolate({ inputRange: [0, 1], outputRange: [spacing.md, 0] }) }, { scale: rise.interpolate({ inputRange: [0, 1], outputRange: [0.94, 1] }) }] },
+      ]}
+    >
+      <Icon name="chatbubble-ellipses" tint={color.accent} small />
+      <AppText weight="bold" tone="accent" style={styles.flex} testID="setup-reaction">
+        {text}
+      </AppText>
+    </Animated.View>
+  );
+}
+
 export function AboutYouStep() {
   const draft = useSetupDraft();
   const reduceMotion = useReduceMotion();
@@ -118,9 +171,34 @@ export function AboutYouStep() {
   }
 
   const answered = cardAnswered(card, draft, today);
+  const named = cleanName(draft.name);
+  const eatingPicked = !(draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0);
+  const filled = card === 'name' ? named !== null : card === 'focus' ? draft.focus !== null : card === 'eating' ? eatingPicked : answered;
+  const reaction =
+    card === 'name'
+      ? named
+        ? copy.setup.reactions.name(named)
+        : copy.setup.reactions.nameEmpty
+      : card === 'you'
+        ? answered
+          ? copy.setup.reactions.you
+          : copy.setup.reactions.youEmpty
+        : card === 'focus'
+          ? draft.focus
+            ? copy.setup.reactions.focus[draft.focus]
+            : copy.setup.reactions.focusEmpty
+          : card === 'eating'
+            ? eatingPicked
+              ? copy.setup.reactions.eating
+              : copy.setup.reactions.eatingEmpty
+            : answered
+              ? copy.setup.reactions[card]
+              : null;
+  // Built: each card done counts, and the one on screen counts half once answered.
+  const builtPct = Math.min(100, ((at + (filled ? 0.5 : 0)) / cards.length) * 100);
   // The optional cards read "Skip for now" until something is picked.
   const skippable =
-    (card === 'name' && cleanName(draft.name) === null) || (card === 'focus' && draft.focus === null) || (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0);
+    (card === 'name' && cleanName(draft.name) === null) || (card === 'focus' && draft.focus === null) || (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0);
   const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [0, -size.floatRise] });
   const fade = pop.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
 
@@ -157,6 +235,7 @@ export function AboutYouStep() {
     >
       <View style={styles.top}>
         <StepOrbs count={cards.length} current={at} />
+        <BuiltBar pct={builtPct} />
         {cheer ? (
           <Animated.View pointerEvents="none" style={[styles.cheer, reduceMotion ? null : { opacity: fade, transform: [{ translateY: lift }] }]}>
             <AppText variant="title" weight="extrabold" tone="accent" testID="step-cheer">
@@ -176,14 +255,13 @@ export function AboutYouStep() {
         ]}
       >
         <View style={styles.header}>
-          <LinearGradient colors={gradient.energy} style={styles.icon}>
-            <Icon name={CARD_ICON[card]} tint={color.onPrimary} big />
-          </LinearGradient>
+          <BouncyIcon icon={CARD_ICON[card]} answered={filled} />
           <AppText variant="headline" weight="extrabold" accessibilityRole="header">
             {copy.setup.cards[card].title}
           </AppText>
           <AppText tone="muted">{copy.setup.cards[card].detail}</AppText>
         </View>
+        {reaction ? <Reaction text={reaction} /> : null}
 
         {card === 'name' ? <NameField value={draft.name} onChange={(name) => onChange((prev) => ({ ...prev, name }))} /> : null}
         {card === 'you' ? <SexField draft={draft} onChange={onChange} /> : null}
@@ -206,6 +284,8 @@ export function AboutYouStep() {
           <EatingField
             diet={draft.diet}
             avoid={draft.avoid}
+            practices={draft.practices}
+            onPractices={(practices) => onChange((prev) => ({ ...prev, practices }))}
             onDiet={(diet) => onChange((prev) => ({ ...prev, diet }))}
             onAvoid={(avoid) => onChange((prev) => ({ ...prev, avoid }))}
           />
@@ -215,8 +295,33 @@ export function AboutYouStep() {
   );
 }
 
+/** The card's icon, which bounces when the question is answered. */
+function BouncyIcon({ icon, answered }: { icon: IconName; answered: boolean }) {
+  const reduceMotion = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!answered || reduceMotion) return;
+    scale.setValue(0.8);
+    const anim = Animated.spring(scale, { toValue: 1, friction: 3, tension: 160, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [answered, scale, reduceMotion]);
+  return (
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <LinearGradient colors={answered ? gradient.primary : gradient.energy} style={styles.icon}>
+        <Icon name={answered ? 'checkmark' : icon} tint={color.onPrimary} big />
+      </LinearGradient>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  top: { alignItems: 'center' },
+  flex: { flex: 1 },
+  top: { alignItems: 'center', gap: spacing.sm },
+  built: { alignSelf: 'stretch', gap: spacing.xxs, alignItems: 'center' },
+  builtTrack: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
+  builtFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.lg, backgroundColor: color.accentSoft, padding: spacing.md },
   orbs: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
   orb: { width: size.stepOrb, height: size.stepOrb, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   orbNow: { borderWidth: size.borderWidth * 2, borderColor: color.accent, backgroundColor: color.accentSoft },

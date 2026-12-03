@@ -8,7 +8,7 @@
 import { checkAge, isGoalAvailable, pregnancyQuestionApplies, validateProfile } from '@core/eligibility.ts';
 import { computeTargets, type Targets } from '@core/nutrition.ts';
 import { DEFAULT_ACTIVITY } from '@core/activity.ts';
-import { type Avoid, cleanName, type Diet, type Focus } from '@core/personal.ts';
+import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, Goal, LocalDate, Sex, UnitPreference } from '@core/types.ts';
 import { cmToFtIn, ftInToCm, kgToLb, lbToKg, roundTenth } from '@core/units.ts';
@@ -39,6 +39,8 @@ export interface SetupDraft {
   focus: Focus | null;
   diet: Diet;
   avoid: Avoid[];
+  /** Stage 24. */
+  practices: Practice[];
 }
 
 export const emptyDraft: SetupDraft = {
@@ -58,6 +60,7 @@ export const emptyDraft: SetupDraft = {
   focus: null,
   diet: 'any',
   avoid: [],
+  practices: [],
 };
 
 /** Input ranges in each unit, matching BODY_LIMITS (30-350 kg, 100-250 cm). */
@@ -196,6 +199,7 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     focus: draft.focus,
     diet: draft.diet,
     avoid: [...draft.avoid],
+    practices: [...draft.practices],
     createdAt: null,
   };
   return validateProfile(profile, today).length === 0 ? profile : null;

@@ -13,10 +13,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import Svg, { Circle } from 'react-native-svg';
 
 import {
   averageSleep,
   chargeFor,
+  checkinStreak,
   chargeTier,
   DAY_TYPES,
   type DayType,
@@ -38,6 +40,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { type DayCheckin, saveCheckin, sleepEntries, useCheckins } from '@/checkin/dayCheckin.ts';
@@ -60,6 +63,9 @@ const STEPS: Step[] = ['sleep', 'hours', 'charge', 'day'];
 
 export const MOOD_ICONS: Record<SleepQuality, IconName> = { 1: 'thunderstorm', 2: 'cloudy', 3: 'partly-sunny', 4: 'sunny', 5: 'sparkles' };
 export const MOOD_TINTS: Record<SleepQuality, string> = { 1: color.swap, 2: color.swap, 3: color.accent, 4: color.energy, 5: color.gold };
+const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = { 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.energy, 5: gradient.flame };
+/** How long a picked mood shows its reaction before the next step. */
+const MOOD_HOLD_MS = 900;
 const DAY_ICONS: Record<DayType, IconName> = { full: 'flash', light: 'leaf', rest: 'bed' };
 const DAY_COLORS: Record<DayType, readonly [string, string]> = { full: gradient.energy, light: gradient.swap, rest: gradient.protein };
 
@@ -81,6 +87,7 @@ export function DayCheckinScreen() {
   const [step, setStep] = useState<Step>(quality ? 'hours' : 'sleep');
   const [hours, setHours] = useState<number | null>(null);
   const [dayType, setDayType] = useState<DayType | null>(null);
+  const reduceMotion = useReduceMotion();
 
   if (!profile) return <Redirect href="/" />;
   const app = toAppDay(nowMs, timeZone);
@@ -99,6 +106,7 @@ export function DayCheckinScreen() {
   const entries = [...sleepEntries(Object.fromEntries(previous.map((c) => [c.date, c]))), { date: today, hours: shownHours, quality: quality ?? 3 }];
   const streak = goodSleepStreak(entries, today, need);
   const average = averageSleep(entries, today);
+  const streakDays = checkinStreak([...previous.map((c) => c.date), today], today);
   const index = STEPS.indexOf(step);
 
   async function lockIn(t: DayType) {
@@ -150,8 +158,11 @@ export function DayCheckinScreen() {
           quality={quality}
           onPick={(q) => {
             playHaptic(q >= 4 ? 'stepDone' : 'tick');
+            if (q >= 4) playSound('quest');
             setQuality(q);
-            setStep('hours');
+            // The sky reacts first; then on to the hours.
+            if (reduceMotion) setStep('hours');
+            else setTimeout(() => setStep('hours'), MOOD_HOLD_MS);
           }}
         />
       ) : null}
@@ -160,6 +171,7 @@ export function DayCheckinScreen() {
         <HoursStep
           hours={shownHours}
           need={need}
+          quality={quality}
           onChange={(h) => {
             playHaptic('tick');
             setHours(Math.max(SLEEP_HOURS.min, Math.min(SLEEP_HOURS.max, h)));
@@ -167,7 +179,7 @@ export function DayCheckinScreen() {
         />
       ) : null}
 
-      {step === 'charge' && quality ? <ChargeStep charge={charge} streak={streak} average={average} /> : null}
+      {step === 'charge' && quality ? <ChargeStep charge={charge} streak={streak} average={average} checkins={streakDays} /> : null}
 
       {step === 'day' ? (
         <View style={styles.block}>
@@ -175,23 +187,24 @@ export function DayCheckinScreen() {
             {copy.goodMorning.pickTitle}
           </AppText>
           <AppText tone="muted">{copy.goodMorning.pickSubtitle}</AppText>
-          {DAY_TYPES.map((t) => (
-            <DayCard
-              key={t}
-              type={t}
-              mission={missionOf(t)}
-              recommended={t === recommended}
-              selected={(dayType ?? recommended) === t}
-              onPress={() => {
-                playHaptic('tick');
-                setDayType(t);
-              }}
-            />
+          {DAY_TYPES.map((t, i) => (
+            <FadeIn key={t} delayMs={i * duration.stagger}>
+              <DayCard
+                type={t}
+                mission={missionOf(t)}
+                recommended={t === recommended}
+                selected={(dayType ?? recommended) === t}
+                onPress={() => {
+                  playHaptic('tick');
+                  setDayType(t);
+                }}
+              />
+            </FadeIn>
           ))}
         </View>
       ) : null}
 
-      {step === 'set' ? <SetStep mission={missionOf(dayType ?? recommended)} /> : null}
+      {step === 'set' ? <SetStep mission={missionOf(dayType ?? recommended)} checkins={streakDays} /> : null}
     </Screen>
   );
 }
@@ -205,8 +218,49 @@ function SleepStep({ name, quality, onPick }: { name: string | null; quality: Sl
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.goodMorning.sleepQ}
       </AppText>
+      <Sky quality={quality} />
       <MoodRow quality={quality} onPick={onPick} />
     </View>
+  );
+}
+
+/** A sky that answers the mood: storm to sparkle. The icon floats; a pick pops it. */
+function Sky({ quality }: { quality: SleepQuality | null }) {
+  const reduceMotion = useReduceMotion();
+  const [float] = useState(() => new Animated.Value(0));
+  const [pop] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(float, { toValue: 1, duration: duration.slow * 3, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(float, { toValue: 0, duration: duration.slow * 3, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [float, reduceMotion]);
+  useEffect(() => {
+    if (!quality || reduceMotion) return;
+    pop.setValue(0.5);
+    const anim = Animated.spring(pop, { toValue: 1, friction: 3, tension: 140, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [quality, pop, reduceMotion]);
+  return (
+    <LinearGradient colors={quality ? MOOD_SKIES[quality] : gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.sky} testID="gm-sky">
+      {quality && quality >= 4 ? <Confetti /> : null}
+      <Animated.View
+        style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -spacing.sm] }) }, { scale: pop }] }}
+      >
+        <View style={styles.skyIcon}>
+          <Icon name={quality ? MOOD_ICONS[quality] : 'moon'} tint={quality ? color.onPrimary : color.gold} big />
+        </View>
+      </Animated.View>
+      <AppText variant="bodyLarge" weight="extrabold" tone={quality ? 'onPrimary' : 'muted'} align="center" testID="gm-mood-line">
+        {quality ? copy.goodMorning.moodLines[quality - 1] : copy.goodMorning.tapToPick}
+      </AppText>
+    </LinearGradient>
   );
 }
 
@@ -237,10 +291,46 @@ export function MoodRow({ quality, onPick }: { quality: SleepQuality | null; onP
   );
 }
 
-function HoursStep({ hours, need, onChange }: { hours: number; need: { min: number; max: number }; onChange: (h: number) => void }) {
+function HoursStep({
+  hours,
+  need,
+  quality,
+  onChange,
+}: {
+  hours: number;
+  need: { min: number; max: number };
+  quality: SleepQuality | null;
+  onChange: (h: number) => void;
+}) {
   const verdict = sleepVerdict(hours, need);
+  const sweet = verdict === 'sweet';
+  // Landing in the sweet spot: a buzz, a ding and a burst (once each time it's reached).
+  const [burst, setBurst] = useState(0);
+  const [wasSweet, setWasSweet] = useState(sweet);
+  if (sweet !== wasSweet) {
+    setWasSweet(sweet);
+    if (sweet) setBurst(burst + 1);
+  }
+  useEffect(() => {
+    if (burst === 0) return;
+    playHaptic('stepDone');
+    playSound('quest');
+  }, [burst]);
+  const d = size.chefTimer * 1.15;
+  const stroke = size.recapRingStroke;
+  const r = (d - stroke) / 2;
+  const circumference = 2 * Math.PI * r;
+  const fill = Math.min(1, hours / need.max);
   return (
     <View style={styles.block}>
+      {quality ? (
+        <View style={[styles.pill, styles.feeling]} testID="gm-feeling">
+          <Icon name={MOOD_ICONS[quality]} tint={MOOD_TINTS[quality]} small />
+          <AppText variant="small" weight="extrabold">
+            {copy.goodMorning.feeling(copy.goodMorning.moodNames[quality - 1])}
+          </AppText>
+        </View>
+      ) : null}
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.goodMorning.hoursQ}
       </AppText>
@@ -248,11 +338,29 @@ function HoursStep({ hours, need, onChange }: { hours: number; need: { min: numb
         <Pressable testID="gm-less" accessibilityRole="button" accessibilityLabel={copy.goodMorning.less} onPress={() => onChange(hours - SLEEP_HOURS.step)} style={styles.stepper}>
           <Icon name="remove" tint={color.accent} />
         </Pressable>
-        <View style={styles.hoursValue}>
-          <AppText variant="display" weight="extrabold" testID="gm-hours">
-            {copy.goodMorning.hoursValue(hours)}
-          </AppText>
-          <AppText tone="muted">{copy.goodMorning.hoursUnit}</AppText>
+        <View style={styles.ringWrap}>
+          <Svg width={d} height={d}>
+            <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
+            <Circle
+              cx={d / 2}
+              cy={d / 2}
+              r={r}
+              stroke={sweet ? color.gold : color.accent}
+              strokeWidth={stroke}
+              strokeLinecap="round"
+              fill="none"
+              strokeDasharray={`${circumference} ${circumference}`}
+              strokeDashoffset={circumference * (1 - fill)}
+              transform={`rotate(-90 ${d / 2} ${d / 2})`}
+            />
+          </Svg>
+          <View style={styles.ringCenter} pointerEvents="none">
+            <AppText variant="display" weight="extrabold" tone={sweet ? 'gold' : 'default'} testID="gm-hours">
+              {copy.goodMorning.hoursValue(hours)}
+            </AppText>
+            <AppText tone="muted">{copy.goodMorning.hoursUnit}</AppText>
+          </View>
+          {burst > 0 ? <Sparkles key={burst} /> : null}
         </View>
         <Pressable testID="gm-more" accessibilityRole="button" accessibilityLabel={copy.goodMorning.more} onPress={() => onChange(hours + SLEEP_HOURS.step)} style={styles.stepper}>
           <Icon name="add" tint={color.accent} />
@@ -262,27 +370,89 @@ function HoursStep({ hours, need, onChange }: { hours: number; need: { min: numb
         {Array.from({ length: MOON_COUNT }, (_, i) => {
           const hour = i + 1;
           const lit = hours >= hour ? 1 : hours >= hour - 0.5 ? 0.5 : 0;
-          const inSpot = hour > need.min - 1 && hour <= need.max;
-          return (
-            <Pressable key={hour} onPress={() => onChange(hour)} style={[styles.moon, inSpot && styles.moonSpot]}>
-              <View style={{ opacity: lit === 0 ? opacity.muted : lit === 0.5 ? opacity.pressed : opacity.full }}>
-                <Icon name={lit > 0 ? 'moon' : 'moon-outline'} tint={lit > 0 ? color.gold : color.textMuted} small />
-              </View>
-            </Pressable>
-          );
+          return <Moon key={hour} lit={lit} inSpot={hour > need.min - 1 && hour <= need.max} onPress={() => onChange(hour)} />;
         })}
       </View>
       <AppText variant="small" tone="gold" weight="bold" testID="gm-sweet-spot">
         {copy.goodMorning.sweetSpot(need.min, need.max)}
       </AppText>
-      <AppText variant="bodyLarge" weight="extrabold" tone={verdict === 'sweet' ? 'energy' : 'default'} testID="gm-verdict">
+      {sweet ? (
+        <FadeIn key={`sweet-${burst}`}>
+          <View style={[styles.pill, styles.sweetPill]} testID="gm-sweet-hit">
+            <Icon name="star" tint={color.gold} small />
+            <AppText weight="extrabold" tone="gold">
+              {copy.goodMorning.sweetSpotHit}
+            </AppText>
+          </View>
+        </FadeIn>
+      ) : null}
+      <AppText variant="bodyLarge" weight="extrabold" tone={sweet ? 'energy' : 'default'} testID="gm-verdict">
         {copy.goodMorning.verdicts[verdict]}
       </AppText>
     </View>
   );
 }
 
-function ChargeStep({ charge, streak, average }: { charge: number; streak: number; average: number | null }) {
+/** An hour's moon: it pops when it lights up. */
+function Moon({ lit, inSpot, onPress }: { lit: number; inSpot: boolean; onPress: () => void }) {
+  const reduceMotion = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (lit === 0 || reduceMotion) return;
+    scale.setValue(0.4);
+    const anim = Animated.spring(scale, { toValue: 1, friction: 3, tension: 200, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [lit, scale, reduceMotion]);
+  return (
+    <Pressable onPress={onPress} style={[styles.moon, inSpot && styles.moonSpot]}>
+      <Animated.View style={{ opacity: lit === 0 ? opacity.muted : lit === 0.5 ? opacity.pressed : opacity.full, transform: [{ scale }] }}>
+        <Icon name={lit > 0 ? 'moon' : 'moon-outline'} tint={lit > 0 ? color.gold : color.textMuted} small />
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/** A burst of stars from the middle of the ring. Nothing with Reduce Motion. */
+function Sparkles() {
+  const reduceMotion = useReduceMotion();
+  const [t] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const anim = Animated.timing(t, { toValue: 1, duration: duration.slow * 2, easing: Easing.out(Easing.cubic), useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [t, reduceMotion]);
+  if (reduceMotion) return null;
+  const reach = size.chefTimer * 0.6;
+  return (
+    <View style={styles.ringCenter} pointerEvents="none">
+      {Array.from({ length: 10 }, (_, i) => {
+        const angle = (i / 10) * Math.PI * 2;
+        return (
+          <Animated.View
+            key={i}
+            style={[
+              styles.spark,
+              {
+                opacity: t.interpolate({ inputRange: [0, 0.2, 1], outputRange: [0, 1, 0] }),
+                transform: [
+                  { translateX: t.interpolate({ inputRange: [0, 1], outputRange: [0, Math.cos(angle) * reach] }) },
+                  { translateY: t.interpolate({ inputRange: [0, 1], outputRange: [0, Math.sin(angle) * reach] }) },
+                  { scale: t.interpolate({ inputRange: [0, 0.3, 1], outputRange: [0.3, 1.2, 0.6] }) },
+                ],
+              },
+            ]}
+          >
+            <Icon name="star" tint={i % 2 ? color.gold : color.energy} small />
+          </Animated.View>
+        );
+      })}
+    </View>
+  );
+}
+
+function ChargeStep({ charge, streak, average, checkins }: { charge: number; streak: number; average: number | null; checkins: number }) {
   const reduceMotion = useReduceMotion();
   const [fill] = useState(() => new Animated.Value(reduceMotion ? charge / 100 : 0));
   const [stamp] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -304,8 +474,17 @@ function ChargeStep({ charge, streak, average }: { charge: number; streak: numbe
     };
   }, [charge, fill, stamp, reduceMotion, tier]);
   const colors = tier === 'low' ? gradient.protein : tier === 'half' ? gradient.swap : gradient.energy;
+  // A band of light sweeps across the battery while it's charging.
+  const [shine] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const loop = Animated.loop(Animated.timing(shine, { toValue: 1, duration: duration.checkinCharge, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+    loop.start();
+    return () => loop.stop();
+  }, [shine, reduceMotion]);
   return (
     <View style={[styles.block, styles.center]}>
+      {tier === 'full' ? <Confetti delayMs={duration.checkinStamp} /> : null}
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.goodMorning.chargeTitle}
       </AppText>
@@ -313,6 +492,13 @@ function ChargeStep({ charge, streak, average }: { charge: number; streak: numbe
         <View style={styles.battery}>
           <Animated.View style={[styles.batteryFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}>
             <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
+            {reduceMotion ? null : (
+              <Animated.View
+                style={[styles.shine, { transform: [{ translateX: shine.interpolate({ inputRange: [0, 1], outputRange: [-size.checkinBatteryWidth, size.checkinBatteryWidth] }) }] }]}
+              >
+                <LinearGradient colors={gradient.shine} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
+              </Animated.View>
+            )}
           </Animated.View>
           <View style={styles.batteryLabel} pointerEvents="none">
             <Icon name="flash" tint={color.text} small />
@@ -330,6 +516,12 @@ function ChargeStep({ charge, streak, average }: { charge: number; streak: numbe
         <AppText weight="bold" align="center">
           {copy.goodMorning.chargeLines[tier]}
         </AppText>
+        <View style={[styles.pill, styles.streakPill]} testID="gm-checkin-streak">
+          <Icon name="flame" tint={color.protein} small />
+          <AppText variant="small" weight="extrabold" tone="protein">
+            {copy.goodMorning.checkinStreak(checkins)}
+          </AppText>
+        </View>
         {streak > 0 ? (
           <View style={styles.pill} testID="gm-streak">
             <Icon name="moon" tint={color.gold} small />
@@ -348,7 +540,7 @@ function ChargeStep({ charge, streak, average }: { charge: number; streak: numbe
   );
 }
 
-function MissionLines({ mission }: { mission: Mission }) {
+function MissionLines({ mission, stagger = false }: { mission: Mission; stagger?: boolean }) {
   const rows: [IconName, string][] = [
     ['walk', copy.goodMorning.steps(mission.steps)],
     [mission.moveKind === 'stretch' ? 'body' : 'flash', copy.goodMorning.move(mission.moveMinutes, mission.moveKind)],
@@ -357,13 +549,15 @@ function MissionLines({ mission }: { mission: Mission }) {
   ];
   return (
     <View style={styles.lines}>
-      {rows.map(([icon, text]) => (
-        <View key={text} style={styles.line}>
-          <Icon name={icon} tint={color.textMuted} small />
-          <AppText variant="small" weight="bold">
-            {text}
-          </AppText>
-        </View>
+      {rows.map(([icon, text], i) => (
+        <FadeIn key={text} delayMs={stagger ? i * duration.stagger : 0}>
+          <View style={styles.line}>
+            <Icon name={icon} tint={stagger ? color.accent : color.textMuted} small />
+            <AppText variant="small" weight="bold">
+              {text}
+            </AppText>
+          </View>
+        </FadeIn>
       ))}
     </View>
   );
@@ -371,7 +565,22 @@ function MissionLines({ mission }: { mission: Mission }) {
 
 function DayCard({ type, mission, recommended, selected, onPress }: { type: DayType; mission: Mission; recommended: boolean; selected: boolean; onPress: () => void }) {
   const day = copy.goodMorning.days[type];
+  const reduceMotion = useReduceMotion();
+  // The recommended day breathes, gently, until something is picked.
+  const [breathe] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    if (!recommended || reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breathe, { toValue: 1, duration: duration.slow * 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breathe, { toValue: 0, duration: duration.slow * 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [recommended, breathe, reduceMotion]);
   return (
+    <Animated.View style={{ transform: [{ scale: breathe.interpolate({ inputRange: [0, 1], outputRange: [1, 1.025] }) }] }}>
     <Pressable
       testID={`gm-day-${type}`}
       accessibilityRole="radio"
@@ -400,26 +609,49 @@ function DayCard({ type, mission, recommended, selected, onPress }: { type: DayT
           </View>
         ) : null}
       </View>
-      {selected ? <MissionLines mission={mission} /> : null}
+      {selected ? <MissionLines mission={mission} stagger /> : null}
     </Pressable>
+    </Animated.View>
   );
 }
 
-function SetStep({ mission }: { mission: Mission }) {
+function SetStep({ mission, checkins }: { mission: Mission; checkins: number }) {
+  const reduceMotion = useReduceMotion();
+  const [pop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
+  useEffect(() => {
+    if (reduceMotion) return;
+    const anim = Animated.spring(pop, { toValue: 1, friction: 4, tension: 90, useNativeDriver: true });
+    anim.start();
+    return () => anim.stop();
+  }, [pop, reduceMotion]);
   return (
     <View style={[styles.block, styles.center]} testID="gm-set">
       <Confetti />
-      <LinearGradient colors={DAY_COLORS[mission.dayType]} style={styles.setBadge}>
-        <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} big />
-      </LinearGradient>
+      <Animated.View
+        style={{
+          transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.3, 1] }) }, { rotate: pop.interpolate({ inputRange: [0, 1], outputRange: ['-30deg', '0deg'] }) }],
+        }}
+      >
+        <LinearGradient colors={DAY_COLORS[mission.dayType]} style={styles.setBadge}>
+          <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} big />
+        </LinearGradient>
+      </Animated.View>
       <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
         {copy.goodMorning.setTitle}
       </AppText>
       <AppText variant="bodyLarge" weight="bold" tone="energy" align="center" testID="gm-set-line">
         {copy.goodMorning.setLines[mission.dayType]}
       </AppText>
+      <FadeIn delayMs={duration.stagger}>
+        <View style={[styles.pill, styles.streakPill]} testID="gm-set-streak">
+          <Icon name="flame" tint={color.protein} small />
+          <AppText variant="small" weight="extrabold" tone="protein">
+            {copy.goodMorning.checkinStreak(checkins)}
+          </AppText>
+        </View>
+      </FadeIn>
       <View style={styles.setCard}>
-        <MissionLines mission={mission} />
+        <MissionLines mission={mission} stagger />
       </View>
     </View>
   );
@@ -427,6 +659,15 @@ function SetStep({ mission }: { mission: Mission }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  sky: { alignItems: 'center', gap: spacing.sm, borderRadius: radius.xl, padding: spacing.lg, overflow: 'hidden' },
+  skyIcon: { width: size.checkinBatteryHeight, height: size.checkinBatteryHeight, alignItems: 'center', justifyContent: 'center' },
+  feeling: { alignSelf: 'flex-start', backgroundColor: color.surfaceRaised },
+  ringWrap: { alignItems: 'center', justifyContent: 'center' },
+  ringCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  spark: { position: 'absolute' },
+  sweetPill: { alignSelf: 'flex-start' },
+  streakPill: { backgroundColor: color.proteinSoft },
+  shine: { position: 'absolute', top: 0, bottom: 0, width: '60%' },
   center: { alignItems: 'center' },
   gapSm: { gap: spacing.sm },
   block: { gap: spacing.md },

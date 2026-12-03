@@ -4,7 +4,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { DEFAULT_ACTIVITY, isActivityLevel } from '@core/activity.ts';
-import { type Avoid, cleanAvoids, cleanName, type Diet, type Focus, isDiet, isFocus } from '@core/personal.ts';
+import { type Avoid, cleanAvoids, cleanName, cleanPractices, type Diet, type Focus, isDiet, isFocus, type Practice } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
 
@@ -32,6 +32,8 @@ export interface Profile extends BodyProfile {
   focus: Focus | null;
   diet: Diet;
   avoid: Avoid[];
+  /** Stage 24: kosher, halal, keto and the rest. */
+  practices: Practice[];
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
 }
@@ -57,6 +59,7 @@ export interface ProfileRow {
   focus?: string | null;
   diet?: string;
   avoid?: string[];
+  practices?: string[];
   created_at?: string | null;
 }
 
@@ -82,6 +85,7 @@ export function rowToProfile(row: ProfileRow): Profile {
     focus: isFocus(row.focus) ? row.focus : null,
     diet: isDiet(row.diet) ? row.diet : 'any',
     avoid: cleanAvoids(row.avoid),
+    practices: cleanPractices(row.practices),
     createdAt: row.created_at ?? null,
   };
 }
@@ -98,6 +102,7 @@ export function withProfileDefaults(p: Profile): Profile {
     focus: isFocus(p.focus) ? p.focus : null,
     diet: isDiet(p.diet) ? p.diet : 'any',
     avoid: cleanAvoids(p.avoid),
+    practices: cleanPractices(p.practices),
   };
 }
 
@@ -124,6 +129,7 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     focus: p.focus,
     diet: p.diet,
     avoid: [...p.avoid],
+    practices: [...p.practices],
   };
 }
 

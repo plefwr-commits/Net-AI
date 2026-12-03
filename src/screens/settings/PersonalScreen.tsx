@@ -5,7 +5,7 @@ import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type Avoid, cleanName, type Diet, type Focus } from '@core/personal.ts';
+import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@core/personal.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -30,25 +30,26 @@ export function PersonalScreen() {
   const [focus, setFocus] = useState<Focus | null>(profile?.focus ?? null);
   const [diet, setDiet] = useState<Diet>(profile?.diet ?? 'any');
   const [avoid, setAvoid] = useState<Avoid[]>(profile?.avoid ?? []);
+  const [practices, setPractices] = useState<Practice[]>(profile?.practices ?? []);
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
 
   if (!profile) return <Redirect href="/" />;
 
   const changed =
-    cleanName(name) !== profile.displayName || focus !== profile.focus || diet !== profile.diet || avoid.join(',') !== profile.avoid.join(',');
+    cleanName(name) !== profile.displayName || focus !== profile.focus || diet !== profile.diet || avoid.join(',') !== profile.avoid.join(',') || practices.join(',') !== profile.practices.join(',');
 
   async function save() {
     setBusy(true);
     setFailed(false);
-    const ok = await savePreferences({ displayName: cleanName(name), focus, diet, avoid });
+    const ok = await savePreferences({ displayName: cleanName(name), focus, diet, avoid, practices });
     setBusy(false);
     if (!ok) {
       setFailed(true);
       return;
     }
     playHaptic('stepDone');
-    track('personal_set', { named: cleanName(name) !== null, focus: focus ?? 'none', diet, avoid: avoid.length });
+    track('personal_set', { named: cleanName(name) !== null, focus: focus ?? 'none', diet, avoid: avoid.length, practices: practices.join(',') || 'none' });
     goBack();
   }
 
@@ -82,7 +83,7 @@ export function PersonalScreen() {
       </View>
       <View style={styles.section}>
         <SectionLabel>{copy.setup.cards.eating.title}</SectionLabel>
-        <EatingField diet={diet} avoid={avoid} onDiet={setDiet} onAvoid={setAvoid} />
+        <EatingField diet={diet} avoid={avoid} practices={practices} onDiet={setDiet} onAvoid={setAvoid} onPractices={setPractices} />
       </View>
     </Screen>
   );

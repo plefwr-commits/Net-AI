@@ -51,7 +51,7 @@ export function CookCard({
   const meal = state.meal ?? mealNow;
   const recipe = currentRecipe(meal, state.offset, today, prefs);
   const reason = recipe ? pickReason(recipe, prefs) : null;
-  const tailored = prefs.diet !== 'any' || prefs.avoid.length > 0;
+  const tailored = prefs.diet !== 'any' || prefs.avoid.length > 0 || (prefs.practices?.length ?? 0) > 0;
   const [flip] = useState(() => new Animated.Value(0));
 
   function change(next: { meal: MealKind | null; offset: number }) {

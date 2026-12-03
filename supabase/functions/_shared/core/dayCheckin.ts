@@ -151,3 +151,15 @@ export function averageSleep(entries: readonly SleepEntry[], today: LocalDate): 
   if (week.length < 3) return null;
   return Math.round((week.reduce((n, e) => n + e.hours, 0) / week.length) * 10) / 10;
 }
+
+/** Stage 24: days in a row with a check-in, ending today. */
+export function checkinStreak(dates: readonly LocalDate[], today: LocalDate): number {
+  const set = new Set(dates);
+  let n = 0;
+  let day = today;
+  while (set.has(day)) {
+    n += 1;
+    day = addDays(day, -1);
+  }
+  return n;
+}

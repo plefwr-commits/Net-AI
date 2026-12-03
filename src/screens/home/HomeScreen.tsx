@@ -674,7 +674,7 @@ export function HomeScreen() {
           mealNow={slotName(appTime.minutes)}
           today={appTime.date}
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
-          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
+          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
           onOpen={cookThis}
         />
         {weekPlan.length === 0 ? <PlanLink /> : null}

@@ -88,7 +88,10 @@ describe('Setup step 2', () => {
     expect(screen.getByTestId('about-card-name')).toBeTruthy();
     expect(screen.getByTestId('about-next').props.accessibilityLabel ?? '').not.toContain('Next');
     expect(allText(screen.toJSON())).toContain('Skip for now');
+    expect(screen.getByTestId('setup-reaction').props.children).toBe('Type it in, or skip. Either way works.');
+    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 0% built');
     await fireEvent.changeText(screen.getByTestId('name-input'), '  Sam ');
+    expect(screen.getByTestId('setup-reaction').props.children).toBe("Hey Sam! Let's build your plan.");
     expect(allText(screen.toJSON())).toContain('Next');
     await next();
     expect(screen.getByTestId('step-cheer').props.children).toBe('Nice to meet you, Sam!');
@@ -240,6 +243,7 @@ describe('Setup step 3: the reveal', () => {
     focus: null,
     diet: 'any',
     avoid: [],
+    practices: [],
     createdAt: '2026-11-30T15:00:00Z',
   };
 

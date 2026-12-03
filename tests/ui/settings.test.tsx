@@ -287,12 +287,14 @@ describe('Make it yours', () => {
     await fireEvent.press(screen.getByTestId('focus-energy'));
     await fireEvent.press(screen.getByTestId('diet-pescatarian'));
     await fireEvent.press(screen.getByTestId('avoid-gluten'));
+    await fireEvent.press(screen.getByTestId('practice-kosher'));
+    expect(text()).toContain('Every recipe and idea will fit: pescatarian, kosher, no gluten.');
     expect(isDisabled(screen.getByTestId('save-personal'))).toBe(false);
     await fireEvent.press(screen.getByTestId('save-personal'));
     await flush();
-    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ displayName: 'Sam', focus: 'energy', diet: 'pescatarian', avoid: ['gluten'] }));
+    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ displayName: 'Sam', focus: 'energy', diet: 'pescatarian', avoid: ['gluten'], practices: ['kosher'] }));
     expect(profileStore.get()).toMatchObject({ displayName: 'Sam', focus: 'energy' });
-    expect(track).toHaveBeenCalledWith('personal_set', { named: true, focus: 'energy', diet: 'pescatarian', avoid: 1 });
+    expect(track).toHaveBeenCalledWith('personal_set', { named: true, focus: 'energy', diet: 'pescatarian', avoid: 1, practices: 'kosher' });
     expect(router.back).toHaveBeenCalled();
     expect(text()).not.toMatch(BANNED);
   });

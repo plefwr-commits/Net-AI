@@ -6,7 +6,7 @@
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
-import { type Avoid, type Diet, type Focus, suitsDiet } from './personal.ts';
+import { type Avoid, type Diet, type Focus, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 import type { LocalDate } from './types.ts';
 
 export interface Recipe {
@@ -469,6 +469,8 @@ export interface RecipePrefs {
   focus: Focus | null;
   /** Stage 21: proteins they log most; recipes with them come first. */
   likes?: readonly ProteinKey[];
+  /** Stage 24: kosher, halal, keto and the rest. */
+  practices?: readonly Practice[];
 }
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
@@ -484,7 +486,9 @@ const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
 
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
-  const fit = RECIPES.filter((r) => r.meal === meal && suitsDiet(r.diet, prefs.diet) && !r.contains.some((c) => prefs.avoid.includes(c)));
+  const fit = RECIPES.filter(
+    (r) => r.meal === meal && suitsDiet(r.diet, prefs.diet) && !r.contains.some((c) => prefs.avoid.includes(c)) && suitsPractices(r.name, r.ingredients, prefs.practices ?? []),
+  );
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
   const likes = prefs.likes ?? [];
   if (likes.length === 0) return ordered;

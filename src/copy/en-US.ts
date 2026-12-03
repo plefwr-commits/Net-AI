@@ -16,7 +16,7 @@ import type { Quest } from '@core/quests.ts';
 import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
-import type { Avoid, Diet, Focus } from '@core/personal.ts';
+import type { Avoid, Diet, Practice, Focus } from '@core/personal.ts';
 import type { ChefRankKey } from '@core/chef.ts';
 import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
 import type { HomeStyle } from '@/theme/look.ts';
@@ -194,6 +194,28 @@ export const copy = {
     },
     cardDone: ['Nice.', 'Got it.', 'Locked in.', 'Perfect.', 'Done.'],
     nameCheer: (name: string) => `Nice to meet you, ${name}!`,
+    /** Stage 24: how far the plan is built, and a line that reacts to each answer. */
+    built: (pct: number) => `Your plan: ${formatNumber(pct)}% built`,
+    reactions: {
+      nameEmpty: 'Type it in, or skip. Either way works.',
+      name: (name: string) => `Hey ${name}! Let's build your plan.`,
+      you: 'Got it. Your numbers will fit you.',
+      youEmpty: 'Pick one to keep going.',
+      birth: 'Perfect. Your plan fits your age.',
+      height: 'Locked in.',
+      weight: 'Locked in. Only you see this.',
+      activity: 'Nice. Every step counts here.',
+      focusEmpty: "Pick what matters most, and we'll put it first.",
+      focus: {
+        energy: 'Energy it is. Quick, fueling meals ahead.',
+        strength: 'Strength it is. Protein comes first.',
+        health: 'Health it is. Fiber and color, all the way.',
+        confidence: 'Confidence it is. Small wins, every day.',
+        performance: 'Performance it is. Fuel for big days.',
+      } as Record<Focus, string>,
+      eatingEmpty: 'Everything works too. Pick what fits you.',
+      eating: 'Your menu is getting personal.',
+    },
     aboutSubtitle: 'Used only to work out your numbers.',
     unitsLabel: 'Units',
     units: { imperial: 'lb and ft', metric: 'kg and cm' },
@@ -645,6 +667,21 @@ export const copy = {
     orJoin: ' or ',
     skipsFoods: (n: number) => `skips ${n} foods`,
     avoidLabel: 'Anything you avoid?',
+    practiceLabel: 'Do you follow any of these?',
+    practices: {
+      kosher: 'Kosher',
+      halal: 'Halal',
+      keto: 'Keto',
+      low_carb: 'Low carb',
+      paleo: 'Paleo',
+      mediterranean: 'Mediterranean',
+      no_pork: 'No pork',
+      no_beef: 'No beef',
+      no_red_meat: 'No red meat',
+    } as Record<Practice, string>,
+    noFood: (food: string) => `no ${food}`,
+    listComma: ', ',
+    menuMatches: (list: string) => `Every recipe and idea will fit: ${list}.`,
     avoids: { dairy: 'Dairy', gluten: 'Gluten', nuts: 'Nuts', eggs: 'Eggs', fish: 'Fish', shellfish: 'Shellfish', soy: 'Soy' } as Record<Avoid, string>,
   },
   /** Cook this (Stage 10): built-in recipes on Home. */
@@ -775,6 +812,10 @@ export const copy = {
       "Amazing! You're fully loaded.",
     ],
     hoursQ: 'How many hours?',
+    feeling: (mood: string) => `Feeling: ${mood}`,
+    tapToPick: 'Tap the one that fits',
+    sweetSpotHit: 'Sweet spot!',
+    checkinStreak: (n: number) => (n <= 1 ? 'Day 1 of your check-in streak' : `${formatNumber(n)}-day check-in streak!`),
     hoursValue: (h: number) => (Number.isInteger(h) ? `${h}` : h.toFixed(1)),
     hoursUnit: 'hours',
     more: 'Half an hour more',

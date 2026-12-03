@@ -6,10 +6,10 @@ import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 
 export type PreferencePatch = Partial<
-  Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare' | 'homeStyle' | 'theme' | 'displayName' | 'focus' | 'diet' | 'avoid'>
+  Pick<Profile, 'unitPreference' | 'reminderEnabled' | 'paceCardDismissed' | 'burnShare' | 'homeStyle' | 'theme' | 'displayName' | 'focus' | 'diet' | 'avoid' | 'practices'>
 >;
 
-const KEYS = ['unitPreference', 'reminderEnabled', 'paceCardDismissed', 'burnShare', 'homeStyle', 'theme', 'displayName', 'focus', 'diet', 'avoid'] as const;
+const KEYS = ['unitPreference', 'reminderEnabled', 'paceCardDismissed', 'burnShare', 'homeStyle', 'theme', 'displayName', 'focus', 'diet', 'avoid', 'practices'] as const;
 
 export async function savePreferences(patch: PreferencePatch): Promise<boolean> {
   const before = profileStore.get();

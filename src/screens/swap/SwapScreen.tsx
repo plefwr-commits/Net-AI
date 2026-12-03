@@ -94,6 +94,7 @@ export function SwapScreen() {
   const profile = useProfile();
   const diet = profile?.diet ?? 'any';
   const avoid = profile?.avoid ?? [];
+  const practices = profile?.practices ?? [];
   const data = useHomeData();
   const ops = useOutboxOps();
   const [craving, setCraving] = useState('');
@@ -106,8 +107,8 @@ export function SwapScreen() {
   const merged = mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, deviceTimeZone());
   const flipCount = data.server ? merged.swapCount : null;
   const collected = merged.flipsCollected;
-  const progress = new Map(CRAVINGS.map((c) => [c.key, cravingProgress(c, collected.get(c.key), diet, avoid)]));
-  const totals = collectionTotals(collected, diet, avoid);
+  const progress = new Map(CRAVINGS.map((c) => [c.key, cravingProgress(c, collected.get(c.key), diet, avoid, practices)]));
+  const totals = collectionTotals(collected, diet, avoid, practices);
 
   useEffect(() => {
     track('swap_opened');
@@ -131,7 +132,7 @@ export function SwapScreen() {
 
   function flipBuiltIn(c: LibraryCraving, typed: string) {
     flipRequest.current += 1;
-    const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid);
+    const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid, practices);
     if (!made) {
       // None of its flips suit the eating style: the AI follows it instead.
       void flipWithAi(typed || c.label.toLowerCase(), c.emoji);
@@ -217,7 +218,7 @@ export function SwapScreen() {
     const craving = flip.library?.key ? CRAVINGS.find((c) => c.key === flip.library?.key) : undefined;
     let collection: FlipCollected | null = null;
     if (craving) {
-      const before = cravingProgress(craving, collected.get(craving.key), diet, avoid);
+      const before = cravingProgress(craving, collected.get(craving.key), diet, avoid, practices);
       const isNew = !(collected.get(craving.key)?.has(option) ?? false);
       collection = { craving: craving.label.toLowerCase(), label: craving.label, made: before.made + (isNew ? 1 : 0), total: before.total, isNew };
     }

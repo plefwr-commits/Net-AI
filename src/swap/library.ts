@@ -8,7 +8,7 @@ import { randomUUID } from 'expo-crypto';
 import type { SwapOption } from '@core/aiSchemas.ts';
 import { type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import type { LibrarySwap } from '@core/homeSnapshot.ts';
-import type { Avoid, Diet } from '@core/personal.ts';
+import type { Avoid, Diet, Practice } from '@core/personal.ts';
 
 import { getOutbox } from '@/offline/index.ts';
 
@@ -19,8 +19,14 @@ export interface LibraryFlipResult {
 }
 
 /** A new built-in flip of a craving, or null when none of its flips suit the eating style. */
-export function libraryFlip(craving: LibraryCraving, typed: string, diet: Diet, avoid: readonly Avoid[]): LibraryFlipResult | null {
-  const shown = suitableFlips(craving, diet, avoid);
+export function libraryFlip(
+  craving: LibraryCraving,
+  typed: string,
+  diet: Diet,
+  avoid: readonly Avoid[],
+  practices: readonly Practice[] = [],
+): LibraryFlipResult | null {
+  const shown = suitableFlips(craving, diet, avoid, practices);
   if (shown.length === 0) return null;
   const options: SwapOption[] = craving.flips.map((f) => ({
     name: f.name,

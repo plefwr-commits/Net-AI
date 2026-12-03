@@ -4,7 +4,7 @@
 // per serving and are estimates. Anything not here goes to the AI flip.
 
 import type { RecipeResult, SwapOption, SwapOriginal } from './aiSchemas.ts';
-import { type Avoid, type Diet, suitsDiet } from './personal.ts';
+import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 
 export interface LibraryFlip extends SwapOption {
   diet: Diet;
@@ -882,8 +882,10 @@ export function matchCraving(typed: string): LibraryCraving | null {
 }
 
 /** Which of a craving's three flips suit the eating style (by their index, which logging keeps). */
-export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readonly Avoid[]): number[] {
-  return craving.flips.flatMap((f, i) => (suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) ? [i] : []));
+export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readonly Avoid[], practices: readonly Practice[] = []): number[] {
+  return craving.flips.flatMap((f, i) =>
+    suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) && suitsPractices(f.name, f.recipe.ingredients, practices) ? [i] : [],
+  );
 }
 
 /** The emoji for a craving that isn't built in (its flips come from the AI). */
@@ -896,8 +898,14 @@ export interface CravingProgress {
   mastered: boolean;
 }
 
-export function cravingProgress(craving: LibraryCraving, made: ReadonlySet<number> | undefined, diet: Diet, avoid: readonly Avoid[]): CravingProgress {
-  const suitable = suitableFlips(craving, diet, avoid);
+export function cravingProgress(
+  craving: LibraryCraving,
+  made: ReadonlySet<number> | undefined,
+  diet: Diet,
+  avoid: readonly Avoid[],
+  practices: readonly Practice[] = [],
+): CravingProgress {
+  const suitable = suitableFlips(craving, diet, avoid, practices);
   const count = suitable.filter((i) => made?.has(i) ?? false).length;
   return { made: count, total: suitable.length, mastered: suitable.length > 0 && count === suitable.length };
 }
@@ -907,10 +915,11 @@ export function collectionTotals(
   made: ReadonlyMap<string, ReadonlySet<number>>,
   diet: Diet,
   avoid: readonly Avoid[],
+  practices: readonly Practice[] = [],
 ): { made: number; total: number; mastered: number } {
   return CRAVINGS.reduce(
     (sum, c) => {
-      const p = cravingProgress(c, made.get(c.key), diet, avoid);
+      const p = cravingProgress(c, made.get(c.key), diet, avoid, practices);
       return { made: sum.made + p.made, total: sum.total + p.total, mastered: sum.mastered + (p.mastered ? 1 : 0) };
     },
     { made: 0, total: 0, mastered: 0 },
