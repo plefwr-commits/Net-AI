@@ -24,6 +24,7 @@ import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
+import { moreOpenStore } from '@/screens/home/NowFeed.tsx';
 import { nudgeDismissedStore } from '@/personal/nudge.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox, workout } from './fixtures.ts';
@@ -43,6 +44,8 @@ const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
 let server: SwitchableServer;
 
 async function renderHome(snapshot: ReturnType<typeof snapshotJson>, who: Profile = profile) {
+  // Stage 25: these tests check every card, so "More for today" starts open.
+  moreOpenStore.set(true);
   rpc.mockResolvedValue({ data: snapshot, error: null });
   await cacheProfile(who);
   await render(<HomeScreen />);
@@ -870,5 +873,19 @@ describe('Home: workouts (Stage 3)', () => {
     (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await fireEvent.press(screen.getByTestId('what-fits-button'));
     expect(requestWhatFits).toHaveBeenCalledWith({ kcal: 0, proteinG: 0, workoutBonusKcal: 160 });
+  });
+});
+
+describe("Home's Now feed (Stage 25)", () => {
+  it('shows three cards for right now and opens the rest from More for today', async () => {
+    await renderHome(snapshotJson({ milestones: ['first_meal'] }));
+    await act(async () => moreOpenStore.set(false));
+    expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
+    expect(screen.getAllByTestId(/^now-(checkin|tonight|cook|quests|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
+    expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
+    await fireEvent.press(screen.getByTestId('more-toggle'));
+    expect(screen.getByTestId('streak')).toBeTruthy();
+    expect(allText(screen.toJSON()).join(' ')).toContain('Show less');
   });
 });

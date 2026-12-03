@@ -747,6 +747,18 @@ export const copy = {
     openDetail: (dishes: number) => (dishes === 0 ? 'Recipes you save or cook land here' : dishes === 1 ? '1 dish' : `${formatNumber(dishes)} dishes`),
     back: 'Back',
   },
+  /** Home's Now feed (Stage 25): the three cards for right now, and the rest. */
+  feed: {
+    titles: { morning: 'Your morning', midday: 'Your afternoon', evening: 'Your evening', night: 'Wind-down' },
+    lines: {
+      morning: 'Three things to start strong.',
+      midday: 'Three things to keep it rolling.',
+      evening: 'Three things to finish the day well.',
+      night: 'Three things before bed.',
+    },
+    more: (n: number) => `${formatNumber(n)} more for today`,
+    less: 'Show less',
+  },
   /** The daily recap (Stage 19): a day scored out of 100. Points only for doing things. */
   dayRecap: {
     title: (isToday: boolean) => (isToday ? 'Your day so far' : 'Your day recap'),

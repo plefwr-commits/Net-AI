@@ -40,6 +40,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 22: Plan your week (fill it in one tap, cook it, shop for it) | Done |
 | Stage 23: Good morning check-in (sleep, charge, full, light or rest day, a mission) | Done |
 | Stage 24: Kosher, halal, keto and more; a livelier setup and check-in | Done |
+| Stage 25: The Now feed: Home shows the three cards for right now | Done |
 
 ## Web preview
 

@@ -7,7 +7,7 @@
 // rules in core/, so logging, editing and deleting update it instantly.
 
 import { Redirect, router, useIsFocused } from 'expo-router';
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
@@ -89,11 +89,13 @@ import { PowerRow } from './PowerRow.tsx';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { useTaste } from '@/learn/taste.ts';
+import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
 import { insightsFor, isNew } from '@/screens/learned/LearnedScreen.tsx';
 import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
 import { CheckinPromptCard, MissionCard } from './MissionCard.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
+import { NowFeed } from './NowFeed.tsx';
 import { PlanLink, TonightCard } from './TonightCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
@@ -511,6 +513,104 @@ export function HomeScreen() {
     });
   }
 
+  // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
+  const cards: Partial<Record<FeedKey, ReactNode>> = {
+    score: (
+        <ScorePeek
+          score={healthScore({
+            profile,
+            today: appTime.date,
+            days: merged.days,
+            meals: [...merged.meals.values()],
+            workouts: [...merged.workouts.values()],
+            timeZone,
+            focus: profile.focus,
+          })}
+          name={profile.displayName}
+          onOpen={() => router.navigate('/health')}
+        />
+    ),
+    power: (
+        <PowerRow
+          flips={state.swapCount}
+          powerUpsThisWeek={[...merged.workouts.values()].filter((w) => w.date >= weekStart(appTime.date) && w.date <= appTime.date).length}
+          powerUpXp={copy.power.xp}
+        />
+    ),
+    checkin: dayMission ? (
+          <MissionCard date={appTime.date} mission={dayMission.mission} items={dayMission.items} moveMinutes={dayMission.moveMinutes} proteinG={dayMission.proteinG} />
+        ) : askSleep ? (
+          <CheckinPromptCard />
+        ) : null,
+    tonight: tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null,
+    cook: (
+      <View style={styles.feedGroup}>
+        <CookCard
+          mealNow={slotName(appTime.minutes)}
+          today={appTime.date}
+          cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
+          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
+          onOpen={cookThis}
+        />
+        {weekPlan.length === 0 ? <PlanLink /> : null}
+      </View>
+    ),
+    noticed: noticed ? <NoticedCard insight={noticed} /> : null,
+    day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
+    quests: (
+        <QuestsCard
+          quests={quests}
+          poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
+          celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
+        />
+    ),
+    challenge: challenge ? <WeekChallengeCard challenge={challenge} /> : null,
+    stats: (
+        <View style={styles.row}>
+          <StatTile
+            testID="streak"
+            onPress={() => router.push('/progress')}
+            hint={copy.progress.open}
+            accent={streakLit ? color.protein : color.border}
+            label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
+            icon={<FlameIcon lit={streakLit} tier={flameTier(state.streak.current)} />}
+          >
+            <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
+              {String(state.streak.current)}
+            </AppText>
+            <AppText variant="caption" weight="semibold" tone="muted">
+              {state.streak.freezeUsedYesterday
+                ? copy.streak.freezeUsed
+                : state.streak.status === 'ended'
+                  ? copy.streak.restart
+                  : state.streak.status === 'none'
+                    ? copy.streak.firstLight
+                    : copy.streak.unit}
+            </AppText>
+          </StatTile>
+          <StatTile
+            testID="swap-counter"
+            onPress={() => router.push('/progress')}
+            hint={copy.progress.open}
+            accent={color.swapSoft}
+            label={copy.swaps.counter(state.swapCount)}
+            icon={<Icon name="swap-horizontal" tint={color.swap} big />}
+          >
+            <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="extrabold" />
+            <AppText variant="caption" weight="semibold" tone="muted">
+              {copy.swaps.label(state.swapCount)}
+            </AppText>
+          </StatTile>
+        </View>
+    ),
+  };
+  const present = new Set((Object.keys(cards) as FeedKey[]).filter((k) => cards[k]));
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null });
+  const feed = {
+    now: order.now.map((key) => ({ key, node: cards[key] })),
+    more: order.more.map((key) => ({ key, node: cards[key] })),
+  };
+
   return (
     <View style={styles.root}>
       <Screen
@@ -644,87 +744,7 @@ export function HomeScreen() {
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
 
-        <ScorePeek
-          score={healthScore({
-            profile,
-            today: appTime.date,
-            days: merged.days,
-            meals: [...merged.meals.values()],
-            workouts: [...merged.workouts.values()],
-            timeZone,
-            focus: profile.focus,
-          })}
-          name={profile.displayName}
-          onOpen={() => router.navigate('/health')}
-        />
-
-        <PowerRow
-          flips={state.swapCount}
-          powerUpsThisWeek={[...merged.workouts.values()].filter((w) => w.date >= weekStart(appTime.date) && w.date <= appTime.date).length}
-          powerUpXp={copy.power.xp}
-        />
-
-        {dayMission ? (
-          <MissionCard date={appTime.date} mission={dayMission.mission} items={dayMission.items} moveMinutes={dayMission.moveMinutes} proteinG={dayMission.proteinG} />
-        ) : askSleep ? (
-          <CheckinPromptCard />
-        ) : null}
-        {tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null}
-        <CookCard
-          mealNow={slotName(appTime.minutes)}
-          today={appTime.date}
-          cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
-          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
-          onOpen={cookThis}
-        />
-        {weekPlan.length === 0 ? <PlanLink /> : null}
-
-        {noticed ? <NoticedCard insight={noticed} /> : null}
-        {dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null}
-
-        <QuestsCard
-          quests={quests}
-          poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
-          celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
-        />
-        {challenge ? <WeekChallengeCard challenge={challenge} /> : null}
-
-        <View style={styles.row}>
-          <StatTile
-            testID="streak"
-            onPress={() => router.push('/progress')}
-            hint={copy.progress.open}
-            accent={streakLit ? color.protein : color.border}
-            label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
-            icon={<FlameIcon lit={streakLit} tier={flameTier(state.streak.current)} />}
-          >
-            <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
-              {String(state.streak.current)}
-            </AppText>
-            <AppText variant="caption" weight="semibold" tone="muted">
-              {state.streak.freezeUsedYesterday
-                ? copy.streak.freezeUsed
-                : state.streak.status === 'ended'
-                  ? copy.streak.restart
-                  : state.streak.status === 'none'
-                    ? copy.streak.firstLight
-                    : copy.streak.unit}
-            </AppText>
-          </StatTile>
-          <StatTile
-            testID="swap-counter"
-            onPress={() => router.push('/progress')}
-            hint={copy.progress.open}
-            accent={color.swapSoft}
-            label={copy.swaps.counter(state.swapCount)}
-            icon={<Icon name="swap-horizontal" tint={color.swap} big />}
-          >
-            <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="extrabold" />
-            <AppText variant="caption" weight="semibold" tone="muted">
-              {copy.swaps.label(state.swapCount)}
-            </AppText>
-          </StatTile>
-        </View>
+        <NowFeed part={dayPart(appTime.minutes)} now={feed.now} more={feed.more} />
 
         {showPaceCard ? (
           <PaceCard
@@ -910,6 +930,7 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
 }
 
 const styles = StyleSheet.create({
+  feedGroup: { gap: spacing.md },
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   nudgeRow: { flexDirection: 'row', gap: spacing.lg },

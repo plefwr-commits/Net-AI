@@ -1,0 +1,36 @@
+// Home's "Now" feed (Stage 25): Home shows the three cards that matter for this
+// moment of the day, and keeps the rest one tap away in "More for today".
+// Mornings lead with the check-in and breakfast, the middle of the day with the
+// mission and quests, evenings with tonight's dish and the day's recap, late
+// nights with the recap. Something new the app noticed jumps to second.
+
+export type FeedKey = 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
+
+/** Cards in the Now feed. */
+export const NOW_COUNT = 3;
+
+const ORDER: Record<DayPart, FeedKey[]> = {
+  morning: ['checkin', 'tonight', 'cook', 'quests', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['checkin', 'tonight', 'quests', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['tonight', 'day', 'checkin', 'cook', 'quests', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['day', 'checkin', 'noticed', 'quests', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+};
+
+/** App-day minutes (the day starts at 2am, so 1am is 1500). */
+export function dayPart(appMinutes: number): DayPart {
+  if (appMinutes < 11 * 60) return 'morning';
+  if (appMinutes < 17 * 60) return 'midday';
+  if (appMinutes < 22 * 60) return 'evening';
+  return 'night';
+}
+
+/** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+  let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
+  if (input.newInsight && order.includes('noticed')) {
+    order = order.filter((k) => k !== 'noticed');
+    order.splice(Math.min(1, order.length), 0, 'noticed');
+  }
+  return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
+}
