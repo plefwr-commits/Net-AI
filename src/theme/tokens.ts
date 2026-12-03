@@ -340,6 +340,11 @@ export const size = {
   recapRing: 208,
   recapRingStroke: 16,
   recapBar: 10,
+  /** The good morning check-in (Stage 23): the battery, its cap, a mood button and an hour's moon. */
+  checkinBatteryWidth: 220,
+  checkinBatteryHeight: 96,
+  checkinBatteryCap: 12,
+  checkinMood: 60,
 } as const;
 
 /** Milliseconds. */
@@ -407,6 +412,9 @@ export const duration = {
   recapPartsAt: 1900,
   recapPartStagger: 160,
   recapBarFill: 600,
+  /** The check-in's battery filling, then its tier stamping in. */
+  checkinCharge: 1300,
+  checkinStamp: 1400,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

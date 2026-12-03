@@ -1,0 +1,177 @@
+// Home's day mission (Stage 23). After the check-in: the kind of day picked,
+// and its mission (steps, minutes moving, protein), each filling as the day
+// goes (steps are tapped done; moving and protein fill themselves from what's
+// logged), with tonight's lights-out time. All three: "Mission complete!" with
+// confetti. Before the check-in: "How did you sleep?" with the five moods.
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { useEffect, useRef } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import type { Mission, MissionItem, SleepQuality } from '@core/dayCheckin.ts';
+
+import { track } from '@/analytics/index.ts';
+import { AppText } from '@/components/AppText.tsx';
+import { Confetti } from '@/components/Confetti.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
+import { setStepsDone } from '@/checkin/dayCheckin.ts';
+import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { playSound } from '@/lib/sounds.ts';
+import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
+import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+const DAY_ICONS = { full: 'flash', light: 'leaf', rest: 'bed' } as const;
+const DAY_COLORS = { full: gradient.energy, light: gradient.swap, rest: gradient.protein } as const;
+
+export function MissionCard({
+  date,
+  mission,
+  items,
+  moveMinutes,
+  proteinG,
+}: {
+  date: string;
+  mission: Mission;
+  items: MissionItem[];
+  moveMinutes: number;
+  proteinG: number;
+}) {
+  const complete = items.every((i) => i.done);
+  const celebrated = useRef(complete);
+  useEffect(() => {
+    if (!complete || celebrated.current) return;
+    celebrated.current = true;
+    playHaptic('stepDone');
+    playSound('quests');
+    track('day_mission_done', { day: mission.dayType });
+  }, [complete, mission.dayType]);
+
+  const item = (key: MissionItem['key']) => items.find((i) => i.key === key) ?? { key, done: false, progress: 0 };
+  const rows: { key: MissionItem['key']; icon: IconName; title: string; detail: string }[] = [
+    { key: 'steps', icon: 'walk', title: copy.goodMorning.steps(mission.steps), detail: item('steps').done ? copy.goodMorning.stepsDone : copy.goodMorning.stepsTap },
+    {
+      key: 'move',
+      icon: mission.moveKind === 'stretch' ? 'body' : 'flash',
+      title: copy.goodMorning.move(mission.moveMinutes, mission.moveKind),
+      detail: copy.goodMorning.moveProgress(Math.min(moveMinutes, mission.moveMinutes), mission.moveMinutes),
+    },
+    { key: 'protein', icon: 'barbell', title: copy.goodMorning.protein(mission.proteinG), detail: copy.goodMorning.proteinProgress(Math.min(proteinG, mission.proteinG), mission.proteinG) },
+  ];
+
+  return (
+    <View style={[styles.card, complete && styles.cardDone]} testID="mission-card">
+      {complete ? <Confetti /> : null}
+      <View style={styles.head}>
+        <LinearGradient colors={DAY_COLORS[mission.dayType]} style={styles.badge}>
+          <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} small />
+        </LinearGradient>
+        <AppText weight="extrabold" style={styles.flex} testID="mission-title">
+          {complete ? copy.goodMorning.missionComplete : copy.goodMorning.missionTitle(copy.goodMorning.days[mission.dayType].name)}
+        </AppText>
+        <AppText variant="small" weight="extrabold" tone={complete ? 'gold' : 'muted'}>
+          {copy.goodMorning.stepOf(items.filter((i) => i.done).length, items.length)}
+        </AppText>
+      </View>
+      {complete ? (
+        <AppText tone="gold" weight="bold">
+          {copy.goodMorning.missionCompleteLine}
+        </AppText>
+      ) : null}
+      {rows.map((row) => {
+        const it = item(row.key);
+        const content = (
+          <>
+            <View style={[styles.check, it.done && styles.checkOn]}>
+              <Icon name={it.done ? 'checkmark' : row.icon} tint={it.done ? color.onPrimary : color.textMuted} small />
+            </View>
+            <View style={styles.flex}>
+              <AppText weight="bold">{row.title}</AppText>
+              <View style={styles.bar}>
+                <View style={[styles.barFill, { width: `${Math.round(it.progress * 100)}%` }, it.done && styles.barDone]} />
+              </View>
+              <AppText variant="caption" tone={it.done ? 'gold' : 'muted'} weight="bold">
+                {row.detail}
+              </AppText>
+            </View>
+          </>
+        );
+        return row.key === 'steps' ? (
+          <Pressable
+            key={row.key}
+            testID="mission-steps"
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: it.done }}
+            aria-checked={it.done}
+            onPress={() => {
+              playHaptic(it.done ? 'tick' : 'stepDone');
+              void setStepsDone(date, !it.done);
+            }}
+            style={({ pressed }) => [styles.row, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            {content}
+          </Pressable>
+        ) : (
+          <View key={row.key} style={styles.row} testID={`mission-${row.key}`}>
+            {content}
+          </View>
+        );
+      })}
+      <View style={styles.bedtime}>
+        <Icon name="moon" tint={color.gold} small />
+        <AppText variant="small" weight="bold" tone="gold">
+          {copy.goodMorning.bedtime(mission.bedtimeMinutes)}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
+export function CheckinPromptCard() {
+  return (
+    <View style={styles.card} testID="checkin-prompt">
+      <AppText weight="extrabold">{copy.goodMorning.promptTitle}</AppText>
+      <AppText variant="small" tone="muted">
+        {copy.goodMorning.promptLine}
+      </AppText>
+      <MoodRow
+        quality={null}
+        onPick={(q: SleepQuality) => {
+          playHaptic('tick');
+          router.push({ pathname: '/checkin', params: { quality: String(q) } });
+        }}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  card: {
+    gap: spacing.sm,
+    borderRadius: radius.xl,
+    borderWidth: size.borderWidth,
+    borderColor: color.accent,
+    backgroundColor: color.surface,
+    padding: spacing.md,
+  },
+  cardDone: { borderColor: color.gold, backgroundColor: color.goldSoft },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  badge: { width: size.chefCheck, height: size.chefCheck, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.touchMin },
+  check: {
+    width: size.chefCheck,
+    height: size.chefCheck,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  checkOn: { backgroundColor: color.gold, borderColor: color.gold },
+  bar: { height: size.chefBar / 2, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden', marginVertical: spacing.xxs },
+  barFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.accent },
+  barDone: { backgroundColor: color.gold },
+  bedtime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+});

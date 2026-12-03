@@ -38,6 +38,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 20: Workout ideas (ready-made and AI-built, with a guided player) | Done |
 | Stage 21: The app learns from you (tastes and habits shape every suggestion) | Done |
 | Stage 22: Plan your week (fill it in one tap, cook it, shop for it) | Done |
+| Stage 23: Good morning check-in (sleep, charge, full, light or rest day, a mission) | Done |
 
 ## Web preview
 

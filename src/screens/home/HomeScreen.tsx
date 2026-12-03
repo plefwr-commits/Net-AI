@@ -22,6 +22,8 @@ import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { slotForMeal } from '@core/weekPlan.ts';
+import { missionFor, missionProgress, sleepNeed } from '@core/dayCheckin.ts';
+import { ageOn } from '@core/eligibility.ts';
 import { partOfDay, withName } from '@core/personal.ts';
 import { healthScore } from '@core/health.ts';
 import type { Recipe } from '@core/recipes.ts';
@@ -85,10 +87,12 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
 import { usePlan } from '@/cook/weekPlan.ts';
+import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
 import { insightsFor, isNew } from '@/screens/learned/LearnedScreen.tsx';
 import { DayScoreCard, YESTERDAY_UNTIL_MINUTES } from './DayScoreCard.tsx';
+import { CheckinPromptCard, MissionCard } from './MissionCard.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
 import { PlanLink, TonightCard } from './TonightCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
@@ -378,6 +382,25 @@ export function HomeScreen() {
   const quests = state ? questsOn(appTime.date) : [];
   // Stage 21: what the app learned, and the first insight not seen yet.
   const learning = useTaste();
+  // Stage 23: today's check-in and its mission, or the question if it isn't done yet.
+  const checkins = useCheckins();
+  const todayCheckin = checkins[appTime.date] ?? null;
+  const checkinsLoaded = useStore(checkinStore, (c) => c.userId !== null);
+  const dayMission = (() => {
+    if (!todayCheckin || !state || !profile) return null;
+    const mission = missionFor({
+      dayType: todayCheckin.dayType,
+      age: ageOn(profile.birthDate, appTime.date),
+      gentle: profile.pregnantOrBreastfeeding,
+      proteinTargetG: state.targets.proteinG,
+      wakeMinutes: todayCheckin.wakeMinutes,
+      sleepIdeal: sleepNeed(ageOn(profile.birthDate, appTime.date)).ideal,
+    });
+    const moveMinutes = [...merged.workouts.values()].filter((w) => w.date === appTime.date).reduce((n, w) => n + w.minutes, 0);
+    const proteinG = Math.round(mealsOnDay(merged.meals.values(), appTime.date, timeZone).reduce((n, m) => n + mealProtein(m), 0));
+    return { mission, moveMinutes, proteinG, items: missionProgress({ mission, stepsDone: todayCheckin.stepsDone, moveMinutesToday: moveMinutes, proteinToday: proteinG }) };
+  })();
+  const askSleep = !todayCheckin && appTime.minutes < 20 * 60 && checkinsLoaded;
   // Stage 22: the plan's dish for this meal today, not cooked yet.
   const weekPlan = usePlan(appTime.date);
   const planSlot = slotForMeal(slotName(appTime.minutes));
@@ -641,6 +664,11 @@ export function HomeScreen() {
           powerUpXp={copy.power.xp}
         />
 
+        {dayMission ? (
+          <MissionCard date={appTime.date} mission={dayMission.mission} items={dayMission.items} moveMinutes={dayMission.moveMinutes} proteinG={dayMission.proteinG} />
+        ) : askSleep ? (
+          <CheckinPromptCard />
+        ) : null}
         {tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null}
         <CookCard
           mealNow={slotName(appTime.minutes)}
@@ -821,9 +849,9 @@ export function HomeScreen() {
           recap={moment.recap}
           checkin={moment.checkin ?? null}
           onClose={() => momentStore.set(null)}
-          onLogBreakfast={() => {
+          onCheckin={(quality) => {
             momentStore.set(null);
-            router.push('/log');
+            router.push({ pathname: '/checkin', params: { quality: String(quality) } });
           }}
         />
       ) : null}

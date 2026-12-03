@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 
 import { sessionStore } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
@@ -362,21 +362,20 @@ describe('Morning check-in', () => {
     });
   }
 
-  it('greets the first morning open with yesterday, today and the streak, and opens Log food', async () => {
+  it('greets the first morning open with yesterday and asks how they slept, then opens the check-in (Stage 23)', async () => {
     jest.setSystemTime(MORNING);
     // Yesterday (Nov 29): protein hit with 120g.
     const yesterday = [1, 2, 3, 4].map((i) => meal({ loggedAt: `2026-11-29T1${i}:00:00.000Z` }));
     await renderHome(snapshotJson({ meals: yesterday, milestones: ['first_meal', 'first_protein_hit'], momentsSeen: [recapSeen] }));
     expect(screen.getByTestId('moment-title').props.children).toBe('Yesterday: protein hit, 120g.');
     expect(text()).toContain('Good morning');
-    expect(text()).toContain('1,590 | Your max');
-    expect(text()).toContain('112g | protein');
+    expect(within(screen.getByTestId('checkin-sleep')).getByText('How did you sleep?')).toBeTruthy();
     expect(track).toHaveBeenCalledWith('checkin_shown', { line: 'protein' });
     await flush();
     expect(seenOps()).toContain('checkin:2026-11-30');
-    await fireEvent.press(screen.getByTestId('checkin-log'));
+    await fireEvent.press(within(screen.getByTestId('checkin-sleep')).getByTestId('gm-mood-4'));
     expect(track).toHaveBeenCalledWith('checkin_log_tapped');
-    expect(router.push).toHaveBeenCalledWith('/log');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/checkin', params: { quality: '4' } });
     expect(screen.queryByTestId('moment')).toBeNull();
   });
 
@@ -414,12 +413,22 @@ describe('Morning check-in', () => {
       appOpenStore.set({ openId: 2, momentShown: false });
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.queryByTestId('checkin-log')).toBeNull();
+    expect(screen.queryByTestId('checkin-sleep')).toBeNull();
+  });
+
+  it('after "Not now", Home still offers the sleep check-in (Stage 23)', async () => {
+    jest.setSystemTime(MORNING);
+    await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen] }));
+    await fireEvent.press(screen.getByTestId('checkin-not-now'));
+    await flush();
+    expect(screen.getByTestId('checkin-prompt')).toBeTruthy();
+    await fireEvent.press(within(screen.getByTestId('checkin-prompt')).getByTestId('gm-mood-2'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/checkin', params: { quality: '2' } });
   });
 
   it('does not come after 11am', async () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen] })); // noon
-    expect(screen.queryByTestId('checkin-log')).toBeNull();
+    expect(screen.queryByTestId('checkin-sleep')).toBeNull();
   });
 });
 

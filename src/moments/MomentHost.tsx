@@ -8,6 +8,7 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { addDays } from '@core/days.ts';
 import type { YesterdayLine } from '@core/checkin.ts';
+import type { SleepQuality } from '@core/dayCheckin.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { Moment } from '@core/moments.ts';
 import type { WeeklyRecap } from '@core/recap.ts';
@@ -16,17 +17,18 @@ import { track } from '@/analytics/index.ts';
 import { Ambient } from '@/components/Ambient.tsx';
 import { AppText, type TextTone } from '@/components/AppText.tsx';
 import { Badge } from '@/components/Badge.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { FlameIcon } from '@/components/StreakFlame.tsx';
-import { copy, formatGrams, formatNumber } from '@/copy/en-US.ts';
+import { copy, formatNumber } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import type { ShownCheckin } from '@/moments/momentStore.ts';
+import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
 import { color, duration, gradient, gutter, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface MomentHostProps {
@@ -35,7 +37,8 @@ export interface MomentHostProps {
   checkin?: ShownCheckin | null;
   onClose: () => void;
   /** The check-in's "Log breakfast". */
-  onLogBreakfast?: () => void;
+  /** Stage 23: a mood was picked; carry on to the rest of the check-in. */
+  onCheckin?: (quality: SleepQuality) => void;
 }
 
 const BADGE_ICON: Record<MilestoneKey, IconName> = {
@@ -77,7 +80,7 @@ function useRise() {
   return { opacity: t, transform: [{ translateY: t.interpolate({ inputRange: [0, 1], outputRange: [spacing.xl, 0] }) }] };
 }
 
-export function MomentHost({ moment, recap, checkin = null, onClose, onLogBreakfast }: MomentHostProps) {
+export function MomentHost({ moment, recap, checkin = null, onClose, onCheckin }: MomentHostProps) {
   useEffect(() => {
     if (moment.type === 'protein_win') playHaptic('proteinWin');
     if (moment.type === 'milestone') playHaptic('milestone');
@@ -113,9 +116,9 @@ export function MomentHost({ moment, recap, checkin = null, onClose, onLogBreakf
         {isCheckin && checkin ? (
           <CheckIn
             checkin={checkin}
-            onLog={() => {
+            onPick={(quality) => {
               track('checkin_log_tapped');
-              (onLogBreakfast ?? onClose)();
+              (onCheckin ?? (() => onClose()))(quality);
             }}
             onNotNow={dismiss}
           />
@@ -159,9 +162,12 @@ function yesterdayText(line: YesterdayLine): string {
   }
 }
 
-/** The morning check-in: readable in under 20 seconds, in three parts that appear in turn. */
-function CheckIn({ checkin, onLog, onNotNow }: { checkin: ShownCheckin; onLog: () => void; onNotNow: () => void }) {
-  const { targets, streak } = checkin;
+/**
+ * The morning check-in (Stage 23): yesterday in one line, then "How did you
+ * sleep?" with the five moods. Picking one opens the rest of the check-in
+ * (hours, charge, the day) at /checkin.
+ */
+function CheckIn({ checkin, onPick, onNotNow }: { checkin: ShownCheckin; onPick: (quality: SleepQuality) => void; onNotNow: () => void }) {
   return (
     <View style={styles.checkin}>
       <FadeIn>
@@ -176,43 +182,16 @@ function CheckIn({ checkin, onLog, onNotNow }: { checkin: ShownCheckin; onLog: (
       </FadeIn>
       <FadeIn delayMs={duration.stagger}>
         <Card accent={color.accentSoft}>
-          <AppText variant="small" weight="extrabold" tone="muted" style={styles.eyebrow}>
-            {copy.checkin.today}
-          </AppText>
-          <View style={styles.todayRow} testID="checkin-today">
-            <View style={styles.flex}>
-              <AppText variant="title" weight="extrabold" tone="energy">
-                {formatNumber(targets.calories)}
-              </AppText>
-              <AppText variant="caption" weight="semibold" tone="muted">
-                {targets.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
-              </AppText>
-            </View>
-            <View style={styles.flex}>
-              <AppText variant="title" weight="extrabold" tone="protein">
-                {formatGrams(targets.proteinG)}
-              </AppText>
-              <AppText variant="caption" weight="semibold" tone="muted">
-                {copy.checkin.proteinLabel}
-              </AppText>
-            </View>
-            <View style={styles.streak}>
-              <FlameIcon lit={streak > 0} />
-              <View>
-                <AppText variant="title" weight="extrabold">
-                  {String(streak)}
-                </AppText>
-                <AppText variant="caption" weight="semibold" tone="muted">
-                  {copy.checkin.streakLabel}
-                </AppText>
-              </View>
-            </View>
+          <View style={styles.sleepAsk} testID="checkin-sleep">
+            <AppText variant="bodyLarge" weight="extrabold">
+              {copy.goodMorning.sleepQ}
+            </AppText>
+            <MoodRow quality={null} onPick={onPick} />
           </View>
         </Card>
       </FadeIn>
       <FadeIn delayMs={duration.stagger * 2}>
         <View style={styles.checkinActions}>
-          <PrimaryButton testID="checkin-log" label={copy.checkin.logBreakfast} leading={<Icon name="camera" tint={color.onPrimary} />} onPress={onLog} />
           <TextLink testID="checkin-not-now" label={copy.checkin.notNow} onPress={onNotNow} />
         </View>
       </FadeIn>
@@ -253,6 +232,7 @@ function Recap({ recap }: { recap: WeeklyRecap }) {
 }
 
 const styles = StyleSheet.create({
+  sleepAsk: { gap: spacing.md },
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: color.scrim,

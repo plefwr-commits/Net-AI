@@ -21,6 +21,7 @@ import { handsFreeStore } from '@/cook/chefStore.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearShoppingList } from '@/cook/shoppingList.ts';
 import { clearPlan } from '@/cook/weekPlan.ts';
+import { clearCheckins } from '@/checkin/dayCheckin.ts';
 import { clearLearning } from '@/learn/taste.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -29,6 +30,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   if (userId) await forgetOutbox(userId, { erase: options.eraseOutbox });
   await clearShoppingList(userId, { erase: options.eraseOutbox });
   await clearPlan(userId, { erase: options.eraseOutbox });
+  await clearCheckins(userId, { erase: options.eraseOutbox });
   await clearLearning(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);

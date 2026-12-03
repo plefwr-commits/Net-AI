@@ -70,6 +70,9 @@ export const ANALYTICS_EVENTS = [
   // Stage 22
   'plan_filled',
   'plan_shopped',
+  // Stage 23
+  'day_checkin_done',
+  'day_mission_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
