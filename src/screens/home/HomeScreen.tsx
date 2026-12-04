@@ -93,6 +93,9 @@ import { useWrappedSeen, wrappedCardDue, wrappedFor } from '@/wrapped/weekWrappe
 import { WrappedHomeCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
 import { SeasonHomeCard, STICKER_ICON } from '@/screens/seasons/SeasonScreen.tsx';
 import { noteSeasonTier, seasonNow, seasonTierStore } from '@/seasons/seasonState.ts';
+import { CHEER_ICON, CrewHomeCard } from '@/screens/crew/CrewScreen.tsx';
+import { crewCheerStore, loadCrewMemory, pushCrewStatus, refreshCrew, useCrew } from '@/crews/crews.ts';
+import { myCrewStatus } from '@/crews/myStatus.ts';
 import { daysToGo, trophyFor } from '@core/seasons.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
@@ -128,6 +131,8 @@ const FREEZE_RECORD_DAYS = 14;
 /** The clock ticks each second for "Still saving"; everything else moves by the minute. */
 const CLOCK_TICK_MS = 1000;
 const MINUTE_MS = 60_000;
+/** Home asks for the crew again when it comes back after this long (Stage 30). */
+const CREW_REFRESH_MS = 5 * 60_000;
 /** How long after a log its "+XP" chip may still join the floating numbers. */
 const XP_CHIP_MS = 3000;
 /** How long a ticked quest pops, and how long the all-done confetti plays. */
@@ -169,6 +174,8 @@ export function HomeScreen() {
   const questsCelebrate = useStore(questsCelebrateStore);
   const weekDone = useStore(weekDoneStore);
   const seasonTierUp = useStore(seasonTierStore);
+  const crewCheers = useStore(crewCheerStore);
+  const crew = useCrew();
   const newBest = useStore(newBestStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
@@ -368,6 +375,22 @@ export function HomeScreen() {
     if (serverReady && seasonNumber > 0) void noteSeasonTier(currentUserId(), seasonNumber, seasonTier);
   }, [seasonNumber, seasonTier, serverReady]);
 
+  // Stage 30: the crew. Asked for only when this phone is in one (on open, and
+  // when Home comes back after a minute), and this phone's day shared with it.
+  useEffect(() => {
+    void loadCrewMemory();
+  }, []);
+  const crewInCrew = crew.inCrew;
+  const crewStale = focused && serverReady && crewInCrew && nowMs - crew.loadedAt > CREW_REFRESH_MS;
+  useEffect(() => {
+    if (crewStale) void refreshCrew();
+  }, [crewStale]);
+  const crewStatusKey = state && serverReady && crewInCrew ? JSON.stringify(myCrewStatus(appTime.date, merged, state, timeZone)) : null;
+  useEffect(() => {
+    if (crewStatusKey && state) void pushCrewStatus(myCrewStatus(appTime.date, merged, state, timeZone));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [crewStatusKey]);
+
   // Badges: from all-time days, never taking back a tier already shown. New
   // tiers are celebrated one at a time (after any level-up), from real data.
   const badges = badgesFor(
@@ -546,6 +569,7 @@ export function HomeScreen() {
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
     wrapped: weekWrapped ? <WrappedHomeCard wrapped={weekWrapped} /> : null,
+    crew: <CrewHomeCard snapshot={crew.snapshot} today={appTime.date} />,
     season: season ? <SeasonHomeCard now={season} toGo={daysToGo(season.season, appTime.date)} /> : null,
     score: (
         <ScorePeek
@@ -922,6 +946,20 @@ export function HomeScreen() {
             return trophy ? copy.seasons.trophyBody(copy.seasons.trophies[trophy]) : copy.seasons.tierUpBody(copy.seasons.stickers[seasonTierUp.tier - 1] ?? '');
           })()}
           onDone={() => seasonTierStore.set(null)}
+        />
+      ) : !moment && !shownDay && crewCheers.length > 0 ? (
+        <CelebrationToast
+          key={`cheer-${crewCheers[0].createdAt}`}
+          testID="crew-cheer"
+          icon={CHEER_ICON[crewCheers[0].kind]}
+          sound="quest"
+          title={
+            crewCheers.length > 1
+              ? copy.crews.toastMany(crewCheers.length)
+              : copy.crews.toastTitle(crew.snapshot?.members.find((m) => m.userId === crewCheers[0].fromUser)?.displayName || copy.crews.friend)
+          }
+          body={copy.crews.toastBody}
+          onDone={() => crewCheerStore.set([])}
         />
       ) : null}
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} showCalories={showCalories} />

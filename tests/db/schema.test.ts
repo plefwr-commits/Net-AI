@@ -327,6 +327,11 @@ describe('Delete account', () => {
         await tx.query(`insert into public.events (user_id, event, occurred_at) values ($1, 'setup_done', now())`, [user]);
         await tx.query(`insert into public.coach_shown (user_id, date, template_key) values ($1, '2026-11-30', 'swaps')`, [user]);
       });
+      // Stage 30: in a crew, with a day shared.
+      await as(db, 'authenticated', user, async (tx) => {
+        await tx.query(`select public.create_crew('Crew', 'Me')`);
+        await tx.query(`select public.push_crew_status('{"logged": true}'::jsonb)`);
+      });
       await as(db, 'service_role', null, async (tx) => {
         await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'user_daily', 40)`, [user]);
         await tx.query(`insert into public.streak_freezes (user_id, week_start, used_on) values ($1, '2026-11-23', '2026-11-25')`, [user]);
@@ -353,7 +358,7 @@ describe('Delete account', () => {
     };
 
     expect(tables.map((t) => t.table_name).sort()).toEqual([
-      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
+      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'crew_members', 'crew_status', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
     ]);
     expect(await countFor(id)).toBeGreaterThan(0);
     await db.query('delete from auth.users where id = $1', [id]);

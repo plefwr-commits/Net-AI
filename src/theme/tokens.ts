@@ -359,6 +359,14 @@ export const size = {
   seasonBar: 14,
   seasonDot: 40,
   seasonPulse: 1.1,
+  /** Crews (Stage 30). */
+  crewAvatar: 48,
+  crewAvatarSmall: 32,
+  crewRing: 56,
+  crewRingStroke: 6,
+  crewCheer: 44,
+  crewCodeLetter: 40,
+  crewPop: 1.25,
   /** How much the Home card's gift swells as it breathes. */
   wrappedGlow: 1.08,
 } as const;

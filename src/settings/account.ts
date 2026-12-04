@@ -25,6 +25,7 @@ import { clearCheckins } from '@/checkin/dayCheckin.ts';
 import { clearHealth } from '@/health/health.ts';
 import { clearWrappedSeen } from '@/wrapped/weekWrapped.ts';
 import { clearSeasonState } from '@/seasons/seasonState.ts';
+import { clearCrewState } from '@/crews/crews.ts';
 import { clearLearning } from '@/learn/taste.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -37,6 +38,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearHealth(userId, { erase: options.eraseOutbox });
   await clearWrappedSeen(userId, { erase: options.eraseOutbox });
   await clearSeasonState(userId, { erase: options.eraseOutbox });
+  await clearCrewState(userId, { erase: options.eraseOutbox });
   await clearLearning(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);

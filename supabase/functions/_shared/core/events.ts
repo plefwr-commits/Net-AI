@@ -84,6 +84,13 @@ export const ANALYTICS_EVENTS = [
   'season_tier_reached',
   // Stage 29
   'calorie_view_set',
+  // Stage 30
+  'crew_viewed',
+  'crew_created',
+  'crew_joined',
+  'crew_left',
+  'crew_cheer_sent',
+  'crew_invite_shared',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

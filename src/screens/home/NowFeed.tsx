@@ -23,6 +23,7 @@ const PART_COLORS: Record<DayPart, readonly [string, string]> = { morning: gradi
 export const FEED_ICON: Record<FeedKey, IconName> = {
   wrapped: 'gift',
   season: 'ribbon',
+  crew: 'people',
   checkin: 'sunny',
   tonight: 'calendar',
   cook: 'restaurant',
