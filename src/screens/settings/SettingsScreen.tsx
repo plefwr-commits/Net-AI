@@ -42,7 +42,7 @@ import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
-import type { HomeStyle } from '@/theme/look.ts';
+import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
 import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
@@ -114,6 +114,11 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   async function setHomeStyle(next: HomeStyle) {
     if (!profile || next === profile.homeStyle) return;
     if (await save({ homeStyle: next })) track('home_style_set', { style: next });
+  }
+
+  async function setCalorieView(next: CalorieView) {
+    if (!profile || next === profile.calorieView) return;
+    if (await save({ calorieView: next })) track('calorie_view_set', { view: next });
   }
 
   async function setTheme(next: ThemeName) {
@@ -329,6 +334,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         <SectionLabel>{copy.settings.lookSection}</SectionLabel>
         <LookPicker
           homeStyle={profile.homeStyle}
+          calorieView={profile.calorieView}
+          onCalorieView={(v) => void setCalorieView(v)}
           theme={profile.theme}
           level={levelFor(allXp(homeNow(profile, homeData.server, ops, timeZone).merged)).level}
           onStyle={(v) => void setHomeStyle(v)}

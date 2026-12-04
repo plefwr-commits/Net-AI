@@ -17,6 +17,16 @@ export function isThemeUnlocked(theme: ThemeName, level: number): boolean {
   return level >= (THEME_UNLOCK_LEVEL[theme] ?? 1);
 }
 
+/** What leads on Home (Stage 29): protein in the middle (the default), energy in the
+ *  middle (the classic Home), or protein only (no calorie numbers on Home). */
+export const CALORIE_VIEWS = ['protein_first', 'classic', 'protein_only'] as const;
+export type CalorieView = (typeof CALORIE_VIEWS)[number];
+export const DEFAULT_CALORIE_VIEW: CalorieView = 'protein_first';
+
+export function isCalorieView(value: unknown): value is CalorieView {
+  return typeof value === 'string' && (CALORIE_VIEWS as readonly string[]).includes(value);
+}
+
 export function isHomeStyle(value: unknown): value is HomeStyle {
   return typeof value === 'string' && (HOME_STYLES as readonly string[]).includes(value);
 }

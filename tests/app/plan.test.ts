@@ -31,6 +31,7 @@ const current: Profile = {
   activityLevel: 'light',
   burnShare: 50,
   homeStyle: 'rings',
+  calorieView: 'classic',
   theme: 'lime',
   displayName: null,
   focus: null,

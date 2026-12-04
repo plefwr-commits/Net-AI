@@ -63,6 +63,13 @@ describe('profiles: look (Stage 5)', () => {
     );
     const { rows } = await db.query<{ home_style: string; theme: string }>('select home_style, theme from public.profiles where id = $1', [id]);
     expect(rows[0]).toEqual({ home_style: 'rings', theme: 'lime' });
+    // Stage 29: protein leads unless picked otherwise, and only the three choices are kept.
+    const lead = await db.query<{ calorie_view: string }>('select calorie_view from public.profiles where id = $1', [id]);
+    expect(lead.rows[0].calorie_view).toBe('protein_first');
+    await as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set calorie_view = 'protein_only' where id = $1`, [id]));
+    await expect(
+      as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set calorie_view = 'calories_only' where id = $1`, [id])),
+    ).rejects.toThrow(/calorie_view_check/);
     await as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set home_style = 'orb', theme = 'ocean' where id = $1`, [id]));
     await expect(
       as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set theme = 'violet' where id = $1`, [id])),

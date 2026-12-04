@@ -12,7 +12,8 @@ import { AppText } from './AppText.tsx';
 export interface Delta {
   /** Changes every log, so each one plays. */
   key: string;
-  calories: string;
+  /** Missing in "Protein only" (Stage 29). */
+  calories?: string;
   /** Missing for a workout, which only adds room. */
   protein?: string;
   /** "+38 XP" when the log earned XP (Stage 5). */
@@ -39,11 +40,13 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
   return (
     <View pointerEvents="none" style={styles.wrap}>
       <Animated.View style={[styles.row, { opacity: fade, transform: [{ translateY }, { scale }] }]}>
-        <View style={[styles.chip, { borderColor: color.energyEnd }]}>
-          <AppText variant="small" weight="extrabold" tone="energy">
-            {delta.calories}
-          </AppText>
-        </View>
+        {delta.calories ? (
+          <View style={[styles.chip, { borderColor: color.energyEnd }]}>
+            <AppText variant="small" weight="extrabold" tone="energy">
+              {delta.calories}
+            </AppText>
+          </View>
+        ) : null}
         {delta.protein ? (
           <View style={[styles.chip, { borderColor: color.protein }]}>
             <AppText variant="small" weight="extrabold" tone="protein">

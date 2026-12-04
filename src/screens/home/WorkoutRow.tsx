@@ -18,9 +18,11 @@ export interface WorkoutRowProps {
   /** What it added to today's max (0 with the share off). */
   added: number;
   onDelete: () => void;
+  /** Off in "Protein only" (Stage 29). */
+  showCalories?: boolean;
 }
 
-export function WorkoutRow({ workout, added, onDelete }: WorkoutRowProps) {
+export function WorkoutRow({ workout, added, onDelete, showCalories = true }: WorkoutRowProps) {
   const [{ translate, responder, snap }] = useState(() => createSwipe(size.mealActionWidth));
   const name = workout.note ? copy.workouts.row(workout.note, workout.minutes) : copy.workouts.row(copy.workout.activities[workout.activity], workout.minutes);
 
@@ -45,7 +47,7 @@ export function WorkoutRow({ workout, added, onDelete }: WorkoutRowProps) {
         {...responder.panHandlers}
         style={[styles.row, { transform: [{ translateX: translate }] }]}
         accessible
-        accessibilityLabel={`${name}, ${copy.workouts.burn(workout.burnLogged)}`}
+        accessibilityLabel={showCalories ? `${name}, ${copy.workouts.burn(workout.burnLogged)}` : name}
         accessibilityActions={[{ name: 'delete', label: copy.home.delete }]}
         onAccessibilityAction={(event) => {
           if (event.nativeEvent.actionName === 'delete') onDelete();
@@ -59,10 +61,10 @@ export function WorkoutRow({ workout, added, onDelete }: WorkoutRowProps) {
             {name}
           </AppText>
           <AppText variant="small" tone="muted" numberOfLines={1}>
-            {`${copy.workout.intensities[workout.intensity]}, ${copy.workouts.burn(workout.burnLogged)}`}
+            {showCalories ? `${copy.workout.intensities[workout.intensity]}, ${copy.workouts.burn(workout.burnLogged)}` : copy.workout.intensities[workout.intensity]}
           </AppText>
         </View>
-        {added > 0 ? (
+        {added > 0 && showCalories ? (
           <View style={styles.chip}>
             <AppText variant="small" weight="extrabold" tone="energy">
               {copy.workouts.added(added)}

@@ -667,6 +667,41 @@ describe('Home: workouts (Stage 3)', () => {
     expect(text()).toContain('112g to go');
   });
 
+  it('leads with protein (Stage 29): the grams in the middle, energy in small print', async () => {
+    const lead = { ...profile, calorieView: 'protein_first' as const };
+    await renderHome(snapshotJson({ ...seen, profile: lead, meals: [meal({ caloriesPerServing: 500, proteinGPerServing: 40, proteinGAtLog: 40, loggedAt: '2026-11-30T15:00:00.000Z' })] }), lead);
+    expect(screen.getByTestId('protein-number')).toBeTruthy();
+    expect(screen.queryByTestId('orb-number')).toBeNull();
+    expect(screen.getByTestId('protein-center-label').props.children).toBe('of 112g protein');
+    expect(text()).toContain('Energy: 1,090 under your max');
+    expect(screen.getByTestId('calorie-status').props.accessibilityLabel).toBe('72g to go. 1,090 under your max');
+    expect(text()).toContain('500 cal'); // the meal row still has its calories
+  });
+
+  it('cheers in the middle when protein is hit', async () => {
+    const lead = { ...profile, calorieView: 'protein_first' as const };
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit'], profile: lead, meals: [meal({ proteinGPerServing: 120, proteinGAtLog: 120, loggedAt: '2026-11-30T15:00:00.000Z' })] }), lead);
+    expect(screen.getByTestId('protein-center-label').props.children).toBe('Protein hit!');
+  });
+
+  it('"Protein only" shows no calorie numbers on Home at all', async () => {
+    const quiet = { ...profile, calorieView: 'protein_only' as const };
+    await renderHome(
+      snapshotJson({
+        ...seen,
+        profile: quiet,
+        meals: [meal({ caloriesPerServing: 500, proteinGPerServing: 40, proteinGAtLog: 40, loggedAt: '2026-11-30T15:00:00.000Z' })],
+        workouts: [workout()],
+      }),
+      quiet,
+    );
+    expect(screen.getByTestId('protein-number')).toBeTruthy();
+    expect(text()).not.toMatch(/\bcal\b|under your max|over your max|to your target|1,090/);
+    expect(screen.queryByTestId('workout-bonus')).toBeNull();
+    expect(screen.getByTestId('calorie-status').props.accessibilityLabel).toBe('72g to go');
+    expect(screen.getByTestId('home-rings')).toBeTruthy(); // the rings still fill
+  });
+
   it("shows this week's day orbs, and a tap tells the story of that day", async () => {
     // Today is Monday 2026-11-30; Sunday (yesterday) is last week, so this week starts today.
     await renderHome(

@@ -17,7 +17,7 @@ import { isValidLocalDate } from '@core/days.ts';
 import type { EventProps } from '@/analytics/track.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import type { Profile } from '@/profile/profile.ts';
-import { DEFAULT_HOME_STYLE, DEFAULT_THEME } from '@/theme/look.ts';
+import { DEFAULT_CALORIE_VIEW, DEFAULT_HOME_STYLE, DEFAULT_THEME } from '@/theme/look.ts';
 
 export interface SetupDraft {
   goal: Goal | null;
@@ -194,6 +194,7 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     activityLevel: draft.activity,
     burnShare: DEFAULT_BURN_SHARE,
     homeStyle: DEFAULT_HOME_STYLE,
+    calorieView: DEFAULT_CALORIE_VIEW,
     theme: DEFAULT_THEME,
     displayName: cleanName(draft.name),
     focus: draft.focus,

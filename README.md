@@ -44,6 +44,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 26: Steps and sleep from Apple Health and Health Connect | Done (needs a new dev build) |
 | Stage 27: Week Wrapped: your week as a story to share | Done |
 | Stage 28: Seasons: 4-week themes, a 12-tier track, trophies | Done |
+| Stage 29: Protein first: protein leads Home, calories quieter or hidden | Done |
 
 ## Web preview
 

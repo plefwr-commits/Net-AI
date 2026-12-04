@@ -22,11 +22,13 @@ export interface MealRowProps {
   onEdit: () => void;
   onDelete: () => void;
   onRetry: () => void;
+  /** Off in "Protein only" (Stage 29). */
+  showCalories?: boolean;
 }
 
 const ACTIONS_WIDTH = size.mealActionWidth * 2;
 
-export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProps) {
+export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories = true }: MealRowProps) {
   const [{ translate, responder, snap }] = useState(() => createSwipe(ACTIONS_WIDTH));
 
   const act = (action: () => void) => () => {
@@ -52,7 +54,7 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProp
         {...responder.panHandlers}
         style={[styles.row, { transform: [{ translateX: translate }] }]}
         accessible
-        accessibilityLabel={`${meal.foodName}, ${copy.home.mealNumbers(mealCalories(meal), mealProtein(meal))}`}
+        accessibilityLabel={`${meal.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}`}
         accessibilityActions={[
           { name: 'edit', label: copy.home.edit },
           { name: 'delete', label: copy.home.delete },
@@ -79,9 +81,11 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry }: MealRowProp
               {formatGrams(mealProtein(meal))}
             </AppText>
           </View>
-          <AppText variant="caption" weight="semibold" tone="muted">
-            {copy.home.mealCalories(mealCalories(meal))}
-          </AppText>
+          {showCalories ? (
+            <AppText variant="caption" weight="semibold" tone="muted">
+              {copy.home.mealCalories(mealCalories(meal))}
+            </AppText>
+          ) : null}
         </View>
         {status === 'still_saving' ? (
           <AppText variant="caption" tone="muted" testID={`meal-status-${meal.id}`}>

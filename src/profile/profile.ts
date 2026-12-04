@@ -10,7 +10,7 @@ import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from
 
 import { currentUserId } from '@/auth/session.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { DEFAULT_HOME_STYLE, DEFAULT_THEME, type HomeStyle, isHomeStyle, isThemeName } from '@/theme/look.ts';
+import { DEFAULT_HOME_STYLE, DEFAULT_CALORIE_VIEW, isCalorieView, type CalorieView, DEFAULT_THEME, type HomeStyle, isHomeStyle, isThemeName } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
 export type { Pace } from '@core/types.ts';
@@ -26,6 +26,8 @@ export interface Profile extends BodyProfile {
   burnShare: number;
   /** How Home shows the day (Stage 5). */
   homeStyle: HomeStyle;
+  /** What leads on Home (Stage 29). */
+  calorieView: CalorieView;
   theme: ThemeName;
   /** Stage 11, make it yours: a first name for greetings (null: not given), what matters most, how they eat. */
   displayName: string | null;
@@ -54,6 +56,7 @@ export interface ProfileRow {
   activity_level?: ActivityLevel;
   burn_share?: number;
   home_style?: HomeStyle;
+  calorie_view?: CalorieView;
   theme?: ThemeName;
   display_name?: string | null;
   focus?: string | null;
@@ -80,6 +83,7 @@ export function rowToProfile(row: ProfileRow): Profile {
     activityLevel: isActivityLevel(row.activity_level) ? row.activity_level : DEFAULT_ACTIVITY,
     burnShare: typeof row.burn_share === 'number' ? row.burn_share : DEFAULT_BURN_SHARE,
     homeStyle: isHomeStyle(row.home_style) ? row.home_style : DEFAULT_HOME_STYLE,
+    calorieView: isCalorieView(row.calorie_view) ? row.calorie_view : DEFAULT_CALORIE_VIEW,
     theme: isThemeName(row.theme) ? row.theme : DEFAULT_THEME,
     displayName: cleanName(row.display_name),
     focus: isFocus(row.focus) ? row.focus : null,
@@ -97,6 +101,7 @@ export function withProfileDefaults(p: Profile): Profile {
     activityLevel: isActivityLevel(p.activityLevel) ? p.activityLevel : DEFAULT_ACTIVITY,
     burnShare: typeof p.burnShare === 'number' ? p.burnShare : DEFAULT_BURN_SHARE,
     homeStyle: isHomeStyle(p.homeStyle) ? p.homeStyle : DEFAULT_HOME_STYLE,
+    calorieView: isCalorieView(p.calorieView) ? p.calorieView : DEFAULT_CALORIE_VIEW,
     theme: isThemeName(p.theme) ? p.theme : DEFAULT_THEME,
     displayName: cleanName(p.displayName),
     focus: isFocus(p.focus) ? p.focus : null,
@@ -124,6 +129,7 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     activity_level: p.activityLevel,
     burn_share: p.burnShare,
     home_style: p.homeStyle,
+    calorie_view: p.calorieView,
     theme: p.theme,
     display_name: cleanName(p.displayName),
     focus: p.focus,

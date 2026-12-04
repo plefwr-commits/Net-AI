@@ -11,19 +11,24 @@ import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { HOME_STYLES, type HomeStyle, isThemeUnlocked, THEME_NAMES, THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
+import { CALORIE_VIEWS, type CalorieView, HOME_STYLES, type HomeStyle, isThemeUnlocked, THEME_NAMES, THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
 import { color, opacity, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
 
 const PREVIEW = { energy: 0.62, protein: 0.48 };
 
 export function LookPicker({
   homeStyle,
+  calorieView = 'protein_first',
+  onCalorieView,
   theme,
   level,
   onStyle,
   onTheme,
 }: {
   homeStyle: HomeStyle;
+  /** What leads on Home (Stage 29). */
+  calorieView?: CalorieView;
+  onCalorieView?: (view: CalorieView) => void;
   theme: ThemeName;
   /** The user's level: some looks unlock as it rises. */
   level: number;
@@ -37,9 +42,33 @@ export function LookPicker({
         {homeStyle === 'orb' ? (
           <LiquidOrb key={theme} energy={PREVIEW.energy} protein={PREVIEW.protein} diameter={size.lookPreview} theme={colors} fromEmpty />
         ) : (
-          <EnergyRings key={theme} energy={PREVIEW.energy} protein={PREVIEW.protein} diameter={size.lookPreview} theme={colors} fromEmpty />
+          <EnergyRings
+            key={`${theme}-${calorieView}`}
+            energy={PREVIEW.energy}
+            protein={PREVIEW.protein}
+            diameter={size.lookPreview}
+            theme={colors}
+            lead={calorieView === 'classic' ? 'energy' : 'protein'}
+            fromEmpty
+          />
         )}
       </View>
+      {onCalorieView ? (
+        <View style={styles.group}>
+          <AppText variant="small" weight="semibold">
+            {copy.settings.lookLeadLabel}
+          </AppText>
+          <Segmented
+            testID="calorie-view"
+            options={CALORIE_VIEWS.map((v) => ({ value: v, label: copy.settings.lookLeads[v], icon: v === 'classic' ? 'flash' : v === 'protein_only' ? 'barbell' : 'nutrition' }))}
+            value={calorieView}
+            onChange={onCalorieView}
+          />
+          <AppText variant="caption" tone="muted" testID="calorie-view-hint">
+            {copy.settings.lookLeadHints[calorieView]}
+          </AppText>
+        </View>
+      ) : null}
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
           {copy.settings.lookStyleLabel}

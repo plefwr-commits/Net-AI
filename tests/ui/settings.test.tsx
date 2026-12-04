@@ -122,6 +122,16 @@ describe('Settings', () => {
     expect(screen.getByTestId('theme-ocean').props.accessibilityState).toEqual(expect.objectContaining({ selected: true, disabled: false }));
   });
 
+  it('picks what leads on Home: protein, energy or protein only (Stage 29)', async () => {
+    await render(<SettingsScreen />);
+    expect(screen.getByTestId('calorie-view-classic').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    await fireEvent.press(screen.getByTestId('calorie-view-protein_only'));
+    await flush();
+    expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ calorieView: 'protein_only' }));
+    expect(track).toHaveBeenCalledWith('calorie_view_set', { view: 'protein_only' });
+    expect(screen.getByTestId('calorie-view-hint').props.children).toBe('No calorie numbers on Home. The rings still fill as you eat.');
+  });
+
   it('turns sounds off and on, kept on this phone', async () => {
     await render(<SettingsScreen />);
     expect(screen.getByTestId('sounds-toggle').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));

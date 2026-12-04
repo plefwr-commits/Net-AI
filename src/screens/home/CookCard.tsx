@@ -38,6 +38,7 @@ export function CookCard({
   cookedLately,
   prefs,
   onOpen,
+  showCalories = true,
 }: {
   mealNow: MealKind;
   today: LocalDate;
@@ -45,6 +46,8 @@ export function CookCard({
   /** Stage 11: the eating style and focus the recipes follow. */
   prefs: RecipePrefs;
   onOpen: (recipe: Recipe) => void;
+  /** Off in "Protein only" (Stage 29). */
+  showCalories?: boolean;
 }) {
   const reduceMotion = useReduceMotion();
   const state = useStore(cookStore);
@@ -131,11 +134,13 @@ export function CookCard({
                     {copy.cook.minutes(recipe.minutes)}
                   </AppText>
                 </View>
-                <View style={styles.chip}>
-                  <AppText variant="caption" weight="bold" tone="muted">
-                    {copy.cook.calories(recipe.calories)}
-                  </AppText>
-                </View>
+                {showCalories ? (
+                  <View style={styles.chip}>
+                    <AppText variant="caption" weight="bold" tone="muted">
+                      {copy.cook.calories(recipe.calories)}
+                    </AppText>
+                  </View>
+                ) : null}
               </View>
               {reason ? (
                 <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">

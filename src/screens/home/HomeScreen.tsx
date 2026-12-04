@@ -51,7 +51,7 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { startChef } from '@/cook/chefSession.ts';
-import { calorieLine, copy, distanceBestLine, levelName, proteinLine } from '@/copy/en-US.ts';
+import { calorieLine, copy, distanceBestLine, formatNumber, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
@@ -503,14 +503,17 @@ export function HomeScreen() {
   const reacted = reactedMealId ? merged.meals.get(reactedMealId) : undefined;
   const reactedWorkout = reactedMealId ? merged.workouts.get(reactedMealId) : undefined;
   const workoutAdded = reactedWorkout ? workoutBonusKcal(reactedWorkout.burnLogged, burnShare) : 0;
+  // Stage 29: what leads on Home. "Protein only" shows no calorie numbers here.
+  const proteinLead = profile.calorieView !== 'classic';
+  const showCalories = profile.calorieView !== 'protein_only';
   const delta: Delta | null = reacted
     ? {
         key: `${reacted.id}-${ripple}`,
-        calories: copy.home.deltaCalories(mealCalories(reacted)),
+        calories: showCalories ? copy.home.deltaCalories(mealCalories(reacted)) : undefined,
         protein: copy.home.deltaProtein(mealProtein(reacted)),
         xp: xpGain && nowMs - xpGain.at < XP_CHIP_MS ? copy.levels.xpGain(xpGain.amount) : undefined,
       }
-    : reactedWorkout && workoutAdded > 0
+    : reactedWorkout && workoutAdded > 0 && showCalories
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
       : null;
   const look = themes[profile.theme] ?? themes.lime;
@@ -590,6 +593,7 @@ export function HomeScreen() {
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
           prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
           onOpen={cookThis}
+          showCalories={showCalories}
         />
         {weekPlan.length === 0 ? <PlanLink /> : null}
       </View>
@@ -669,6 +673,7 @@ export function HomeScreen() {
               state={whatFits}
               onRetry={onWhatFits}
               onClose={() => setWhatFits({ kind: 'idle' })}
+              showCalories={showCalories}
               onLog={(s) => {
                 logMeal({
                   foodName: s.name,
@@ -734,41 +739,57 @@ export function HomeScreen() {
         />
 
         <View style={styles.hero}>
-          <View accessible accessibilityLabel={calorieLine(state.calorie)} testID="calorie-status">
+          <View
+            accessible
+            accessibilityLabel={
+              proteinLead
+                ? [proteinLine(state.protein), showCalories ? calorieLine(state.calorie) : null].filter(Boolean).join('. ')
+                : calorieLine(state.calorie)
+            }
+            testID="calorie-status"
+          >
             <Pulse beat={ripple}>
               {profile.homeStyle === 'orb' ? (
                 <LiquidOrb testID="home-orb" energy={state.orb.fill} protein={state.proteinRingFill} theme={look} paused={!focused}>
-                  <OrbLabel calorie={state.calorie} />
+                  {proteinLead ? <ProteinCenter grams={state.today.proteinG} targetG={state.targets.proteinG} hit={state.protein.kind === 'hit'} /> : <OrbLabel calorie={state.calorie} />}
                 </LiquidOrb>
               ) : (
-                <EnergyRings testID="home-rings" energy={state.orb.fill} protein={state.proteinRingFill} theme={look}>
-                  <OrbLabel calorie={state.calorie} />
+                <EnergyRings testID="home-rings" energy={state.orb.fill} protein={state.proteinRingFill} theme={look} lead={proteinLead ? 'protein' : 'energy'}>
+                  {proteinLead ? <ProteinCenter grams={state.today.proteinG} targetG={state.targets.proteinG} hit={state.protein.kind === 'hit'} /> : <OrbLabel calorie={state.calorie} />}
                 </EnergyRings>
               )}
             </Pulse>
             <FloatingDelta delta={delta} />
           </View>
-          {state.calorie.kind === 'over' ? (
+          {state.calorie.kind === 'over' && !proteinLead ? (
             <AppText tone="muted" align="center">
               {copy.calories.overAfter}
             </AppText>
           ) : null}
-          <View style={styles.legend}>
-            <View style={styles.legendItem}>
+          <View style={[styles.legend, proteinLead ? styles.legendFlip : null]}>
+            <View style={styles.legendItem} testID="energy-legend">
               <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
               <AppText variant="small" weight="semibold" tone="muted">
-                {copy.home.energyLegend}
+                {proteinLead && showCalories ? copy.protein.energySmall(calorieLine(state.calorie)) : copy.home.energyLegend}
               </AppText>
             </View>
             <View style={styles.legendItem} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
               <View style={[styles.dot, { backgroundColor: color.protein }]} />
-              <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
-              <AppText variant="small" weight="semibold" tone="muted">
-                {copy.protein.ringOf(state.targets.proteinG)}
-              </AppText>
+              {proteinLead ? (
+                <AppText variant="small" weight="semibold" tone="muted">
+                  {copy.home.proteinLegend}
+                </AppText>
+              ) : (
+                <>
+                  <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
+                  <AppText variant="small" weight="semibold" tone="muted">
+                    {copy.protein.ringOf(state.targets.proteinG)}
+                  </AppText>
+                </>
+              )}
             </View>
           </View>
-          {state.workoutBonus > 0 ? (
+          {state.workoutBonus > 0 && showCalories ? (
             <View style={styles.bonus} testID="workout-bonus">
               <Icon name="flame" tint={color.workout} />
               <AppText variant="small" weight="extrabold" tone="energy">
@@ -810,6 +831,7 @@ export function HomeScreen() {
                 onEdit={() => setEditingId(meal.id)}
                 onDelete={() => deleteMeal(meal.id)}
                 onRetry={() => void getOutbox()?.retry()}
+                showCalories={showCalories}
               />
             ))
           )}
@@ -838,7 +860,7 @@ export function HomeScreen() {
             <AppText tone="muted">{burnShare > 0 ? copy.workouts.emptyShare : copy.workouts.emptyOff}</AppText>
           ) : (
             todayWorkouts.map((w) => (
-              <WorkoutRow key={w.id} workout={w} added={workoutBonusKcal(w.burnLogged, burnShare)} onDelete={() => deleteWorkout(w.id)} />
+              <WorkoutRow key={w.id} workout={w} added={workoutBonusKcal(w.burnLogged, burnShare)} onDelete={() => deleteWorkout(w.id)} showCalories={showCalories} />
             ))
           )}
         </View>
@@ -902,7 +924,7 @@ export function HomeScreen() {
           onDone={() => seasonTierStore.set(null)}
         />
       ) : null}
-      <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />
+      <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} showCalories={showCalories} />
       {editing ? (
         <PortionSheet
           key={editing.id}
@@ -935,6 +957,19 @@ export function HomeScreen() {
 function unlockedAt(level: number): ThemeName | null {
   const entry = Object.entries(THEME_UNLOCK_LEVEL).find(([, at]) => at === level);
   return entry ? (entry[0] as ThemeName) : null;
+}
+
+/** The middle of Home when protein leads (Stage 29): the grams, big, in protein colors. */
+function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number; hit: boolean }) {
+  return (
+    <>
+      {hit ? <Icon name="trophy" tint={color.gold} /> : null}
+      <RollingNumber testID="protein-number" value={Math.round(grams)} format={(n) => `${formatNumber(n)}g`} variant="display" weight="extrabold" tone="protein" align="center" />
+      <AppText variant="small" weight={hit ? 'extrabold' : 'semibold'} tone={hit ? 'gold' : 'muted'} align="center" testID="protein-center-label">
+        {hit ? copy.protein.centerHit : copy.protein.centerOf(targetG)}
+      </AppText>
+    </>
+  );
 }
 
 function OrbLabel({ calorie }: { calorie: CalorieState }) {
@@ -987,7 +1022,8 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   nudgeRow: { flexDirection: 'row', gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.md },
-  legend: { flexDirection: 'row', gap: spacing.lg, alignItems: 'center' },
+  legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.lg, rowGap: spacing.xs, alignItems: 'center' },
+  legendFlip: { flexDirection: 'row-reverse' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dot: { width: size.pageDot, height: size.pageDot, borderRadius: radius.pill },
   meals: { gap: spacing.md },

@@ -29,9 +29,11 @@ export interface WhatFitsCardProps {
   onLog: (suggestion: WhatFitsResult) => void;
   onRetry: () => void;
   onClose: () => void;
+  /** Off in "Protein only" (Stage 29). */
+  showCalories?: boolean;
 }
 
-export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardProps) {
+export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = true }: WhatFitsCardProps) {
   if (state.kind === 'idle') return null;
   return (
     <Card testID="what-fits-card" accent={color.protein}>
@@ -56,7 +58,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose }: WhatFitsCardPro
             {state.suggestion.name}
           </AppText>
           <AppText variant="small" tone="muted">
-            {`${state.suggestion.portion}, ${copy.calories.kcal(state.suggestion.calories)}`}
+            {showCalories ? `${state.suggestion.portion}, ${copy.calories.kcal(state.suggestion.calories)}` : state.suggestion.portion}
           </AppText>
           {state.atMax ? (
             <AppText variant="small" testID="what-fits-at-max">

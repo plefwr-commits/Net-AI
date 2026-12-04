@@ -19,7 +19,7 @@ import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/healt
 import type { Avoid, Diet, Practice, Focus } from '@core/personal.ts';
 import type { ChefRankKey } from '@core/chef.ts';
 import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
-import type { HomeStyle } from '@/theme/look.ts';
+import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
@@ -113,6 +113,11 @@ export const copy = {
     ringOf: (targetG: number) => `of ${formatGrams(targetG)}`,
     winLine: 'Protein hit. Strong day.',
     gainLead: (grams: number) => `+${formatGrams(grams)} protein`,
+    /** Stage 29: the middle of Home when protein leads. */
+    centerOf: (targetG: number) => `of ${formatGrams(targetG)} protein`,
+    centerHit: 'Protein hit!',
+    centerHitLine: (targetG: number) => `${formatGrams(targetG)} done. Strong day.`,
+    energySmall: (line: string) => `Energy: ${line}`,
   },
   streak: {
     days: (n: number) => (n === 1 ? '1 day' : `${formatNumber(n)} days`),
@@ -537,6 +542,7 @@ export const copy = {
     mealProtein: (protein: number) => `${formatGrams(protein)} protein`,
     loading: 'Loading',
     energyLegend: 'Energy',
+    proteinLegend: 'Protein',
     mealCalories: (kcal: number) => `${formatNumber(kcal)} cal`,
     deltaCalories: (kcal: number) => `+${formatNumber(kcal)} cal`,
     deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
@@ -1402,6 +1408,13 @@ export const copy = {
     lookSection: 'Your look',
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
+    lookLeadLabel: 'Home leads with',
+    lookLeads: { protein_first: 'Protein', classic: 'Energy', protein_only: 'Protein only' } as Record<CalorieView, string>,
+    lookLeadHints: {
+      protein_first: 'Protein grams in the middle, energy in small print.',
+      classic: 'Energy in the middle, protein right under it.',
+      protein_only: 'No calorie numbers on Home. The rings still fill as you eat.',
+    } as Record<CalorieView, string>,
     lookThemeLabel: 'Colors',
     lookThemes: { lime: 'Lime', glacier: 'Glacier', ocean: 'Ocean', citrus: 'Citrus', aurora: 'Aurora', electric: 'Electric' } as Record<ThemeName, string>,
     lookLocked: (level: number) => `Lv ${level}`,

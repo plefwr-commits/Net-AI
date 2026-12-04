@@ -238,6 +238,7 @@ describe('Setup step 3: the reveal', () => {
     activityLevel: 'light',
     burnShare: 50,
     homeStyle: 'rings',
+    calorieView: 'protein_first',
     theme: 'lime',
     displayName: null,
     focus: null,
