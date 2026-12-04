@@ -42,6 +42,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 24: Kosher, halal, keto and more; a livelier setup and check-in | Done |
 | Stage 25: The Now feed: Home shows the three cards for right now | Done |
 | Stage 26: Steps and sleep from Apple Health and Health Connect | Done (needs a new dev build) |
+| Stage 27: Week Wrapped: your week as a story to share | Done |
 
 ## Web preview
 

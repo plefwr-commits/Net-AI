@@ -3,18 +3,19 @@
 // Mornings lead with the check-in and breakfast, the middle of the day with the
 // mission and quests, evenings with tonight's dish and the day's recap, late
 // nights with the recap. Something new the app noticed jumps to second.
+// Stage 27: the week's story (Week Wrapped) leads while it's new.
 
-export type FeedKey = 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'tonight', 'cook', 'quests', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['checkin', 'tonight', 'quests', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['tonight', 'day', 'checkin', 'cook', 'quests', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['day', 'checkin', 'noticed', 'quests', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'quests', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'quests', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

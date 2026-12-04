@@ -8,11 +8,18 @@ import type { View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
 import { track } from '@/analytics/index.ts';
+import type { AnalyticsEvent } from '@core/events.ts';
+import type { EventProps } from '@/analytics/track.ts';
 
 export type ShareResult = 'shared' | 'unavailable' | 'failed';
 
 /** The card's View needs collapsable={false}, or Android may flatten it away before the capture. */
-export async function shareProgressCard(card: RefObject<ComponentRef<typeof View> | null>, dialogTitle: string): Promise<ShareResult> {
+export async function shareProgressCard(
+  card: RefObject<ComponentRef<typeof View> | null>,
+  dialogTitle: string,
+  event: AnalyticsEvent = 'progress_shared',
+  props?: EventProps,
+): Promise<ShareResult> {
   try {
     if (!(await Sharing.isAvailableAsync())) return 'unavailable';
     if (!card.current) return 'failed';
@@ -26,7 +33,8 @@ export async function shareProgressCard(card: RefObject<ComponentRef<typeof View
       UTI: 'public.png',
       dialogTitle,
     });
-    track('progress_shared');
+    if (props) track(event, props);
+    else track(event);
     return 'shared';
   } catch {
     return 'failed';

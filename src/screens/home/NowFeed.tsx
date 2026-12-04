@@ -21,6 +21,7 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 const PART_ICON: Record<DayPart, IconName> = { morning: 'sunny', midday: 'partly-sunny', evening: 'cloudy-night', night: 'moon' };
 const PART_COLORS: Record<DayPart, readonly [string, string]> = { morning: gradient.flame, midday: gradient.energy, evening: gradient.swap, night: gradient.flameHot };
 export const FEED_ICON: Record<FeedKey, IconName> = {
+  wrapped: 'gift',
   checkin: 'sunny',
   tonight: 'calendar',
   cook: 'restaurant',

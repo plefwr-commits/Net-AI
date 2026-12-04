@@ -89,6 +89,8 @@ import { PowerRow } from './PowerRow.tsx';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { stepsOn, useHealth, useHealthSync } from '@/health/health.ts';
+import { useWrappedSeen, wrappedCardDue, wrappedFor } from '@/wrapped/weekWrapped.ts';
+import { WrappedHomeCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
 import { useTaste } from '@/learn/taste.ts';
 import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
@@ -394,6 +396,13 @@ export function HomeScreen() {
   const health = useHealth();
   useHealthSync(appTime.date);
   const stepsToday = stepsOn(health, appTime.date);
+  // Stage 27: the week's story, from Sunday evening to Tuesday, until it's been watched.
+  const wrappedSeen = useWrappedSeen();
+  const weekWrapped = (() => {
+    if (!state || !profile || !wrappedSeen.loaded || !wrappedCardDue(appTime.minutes, isoWeekday(appTime.date))) return null;
+    const w = wrappedFor({ profile, merged, state, timeZone, nowMs, checkins });
+    return w.daysLogged > 0 && !wrappedSeen.weeks.includes(w.weekStart) ? w : null;
+  })();
   const dayMission = (() => {
     if (!todayCheckin || !state || !profile) return null;
     const mission = missionFor({
@@ -521,6 +530,7 @@ export function HomeScreen() {
 
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
+    wrapped: weekWrapped ? <WrappedHomeCard wrapped={weekWrapped} /> : null,
     score: (
         <ScorePeek
           score={healthScore({

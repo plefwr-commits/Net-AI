@@ -109,6 +109,8 @@ export const color = {
   gold: palette.gold,
   /** A mastered craving's tile (Stage 13). */
   goldSoft: withOpacity(palette.gold, opacity.track),
+  /** Week Wrapped (Stage 27): a dark wash on the bright story colors. */
+  onPrimarySoft: withOpacity(palette.ink950, opacity.soft),
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -345,6 +347,14 @@ export const size = {
   checkinBatteryHeight: 96,
   checkinBatteryCap: 12,
   checkinMood: 60,
+  /** Week Wrapped (Stage 27): the story's progress bars, a day's orb, the title badge, the shared card's shape. */
+  wrappedBar: 4,
+  wrappedOrb: 36,
+  wrappedBadge: 128,
+  wrappedCardAspect: 9 / 16,
+  wrappedRevealTurn: 90,
+  /** How much the Home card's gift swells as it breathes. */
+  wrappedGlow: 1.08,
 } as const;
 
 /** Milliseconds. */
@@ -415,6 +425,10 @@ export const duration = {
   /** The check-in's battery filling, then its tier stamping in. */
   checkinCharge: 1300,
   checkinStamp: 1400,
+  /** Week Wrapped: each story slide, and the title's reveal. */
+  wrappedSlide: 5200,
+  wrappedPersonaSlide: 7000,
+  wrappedReveal: 1300,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

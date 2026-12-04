@@ -8,7 +8,7 @@ import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { isoWeekday, toAppDay } from '@core/days.ts';
+import { isoWeekday, toAppDay, weekStart as weekStartOf } from '@core/days.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { distanceBests } from '@core/distanceBests.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -34,6 +34,9 @@ import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { useCheckins } from '@/checkin/dayCheckin.ts';
+import { WrappedEntry } from '@/screens/wrapped/WeekWrappedScreen.tsx';
+import { wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
 import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
@@ -91,6 +94,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const nowMs = useNow(MINUTE_MS);
   const kept = useStore(keptBadgesStore);
   const [sharing, setSharing] = useState(false);
+  const checkins = useCheckins();
   const daySheet = useDaySheet(useIsFocused());
 
   useEffect(() => {
@@ -120,6 +124,9 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   );
   const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
   const orbs = weekOrbs(merged.days, today, state.targets.proteinG);
+  // Stage 27: the last full week's story, or this week so far when that one is empty.
+  const lastWrapped = wrappedFor({ profile, merged, state, timeZone, nowMs, checkins });
+  const wrappedWeekStart = lastWrapped.daysLogged > 0 ? lastWrapped.weekStart : weekStartOf(today);
 
   return (
     <View style={styles.root}>
@@ -144,6 +151,8 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
           <AppText tone="muted">{copy.progress.subtitle}</AppText>
         </View>
+
+        <WrappedEntry weekStart={wrappedWeekStart} />
 
         <Card style={styles.card}>
           <View style={styles.levelRow} testID="progress-level">

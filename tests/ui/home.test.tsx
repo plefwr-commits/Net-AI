@@ -290,7 +290,7 @@ describe('Home', () => {
     expect(shown).toContain('4 | Meals logged');
     expect(shown).toContain('1 | Flips made');
     expect(shown).toContain('Current streak');
-    const moment = shown.slice(shown.indexOf('Your week'));
+    const moment = shown.slice(shown.lastIndexOf('Your week'));
     expect(moment).not.toMatch(/\b(cal|calories|weight|under|max)\b/i);
     expect(track).toHaveBeenCalledWith('recap_viewed');
   });
