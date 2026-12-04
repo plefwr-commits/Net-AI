@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
+import { resetSeasonState } from '@/seasons/seasonState.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -79,6 +80,7 @@ beforeEach(() => {
   earlierLogStore.set(null);
   resetLevelState();
   resetBadgeState();
+  resetSeasonState();
 });
 
 afterEach(() => {
@@ -522,6 +524,26 @@ describe('Home: workouts (Stage 3)', () => {
     expect(await AsyncStorage.getItem('net-ai/level-seen/v1/user-1')).toBe('2');
   });
 
+  it('celebrates a new season tier once, after any level-up (Stage 28)', async () => {
+    const meals = [
+      meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: '2026-11-28T18:00:00.000Z' }),
+      ...Array.from({ length: 6 }, (_, i) => meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: `2026-11-29T1${i}:00:00.000Z` })),
+    ]; // 37 + 122 points, +20 for a day in a row: tier 1 of Streak Summit
+    await AsyncStorage.setItem('net-ai/level-seen/v1/user-1', '10');
+    await AsyncStorage.setItem('net-ai/season-seen/v1/user-1', JSON.stringify({ season: 12, tier: 0 }));
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit'], meals }));
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(screen.getByTestId('season-tier-up')).toBeTruthy();
+    expect(text()).toContain('You unlocked the Spark sticker.');
+    expect(track).toHaveBeenCalledWith('season_tier_reached', { season: 12, tier: 1 });
+    expect(screen.getByTestId('season-home')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('season-tier-up'));
+    expect(screen.queryByTestId('season-tier-up')).toBeNull();
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/season-seen/v1/user-1'))!)).toEqual({ season: 12, tier: 1 });
+  });
+
   it('waits for a full-screen moment to close before celebrating the level', async () => {
     const big = Array.from({ length: 6 }, (_, i) =>
       meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: `2026-11-29T1${i}:00:00.000Z` }),
@@ -881,7 +903,7 @@ describe("Home's Now feed (Stage 25)", () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'] }));
     await act(async () => moreOpenStore.set(false));
     expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
-    expect(screen.getAllByTestId(/^now-(checkin|tonight|cook|quests|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
     expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
     expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
     await fireEvent.press(screen.getByTestId('more-toggle'));

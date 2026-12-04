@@ -91,6 +91,9 @@ import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { stepsOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useWrappedSeen, wrappedCardDue, wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { WrappedHomeCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
+import { SeasonHomeCard, STICKER_ICON } from '@/screens/seasons/SeasonScreen.tsx';
+import { noteSeasonTier, seasonNow, seasonTierStore } from '@/seasons/seasonState.ts';
+import { daysToGo, trophyFor } from '@core/seasons.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
@@ -165,6 +168,7 @@ export function HomeScreen() {
   const badgeQueue = useStore(badgeQueueStore);
   const questsCelebrate = useStore(questsCelebrateStore);
   const weekDone = useStore(weekDoneStore);
+  const seasonTierUp = useStore(seasonTierStore);
   const newBest = useStore(newBestStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
@@ -356,6 +360,14 @@ export function HomeScreen() {
     if (serverReady) void noteLevel(currentUserId(), level);
   }, [level, serverReady]);
 
+  // Stage 28: this season's tier, from the same days. Each new tier is celebrated once, from real data.
+  const season = state ? seasonNow(appTime.date, merged, state, timeZone) : null;
+  const seasonNumber = season?.season.number ?? 0;
+  const seasonTier = season?.tier.tier ?? 0;
+  useEffect(() => {
+    if (serverReady && seasonNumber > 0) void noteSeasonTier(currentUserId(), seasonNumber, seasonTier);
+  }, [seasonNumber, seasonTier, serverReady]);
+
   // Badges: from all-time days, never taking back a tier already shown. New
   // tiers are celebrated one at a time (after any level-up), from real data.
   const badges = badgesFor(
@@ -531,6 +543,7 @@ export function HomeScreen() {
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
     wrapped: weekWrapped ? <WrappedHomeCard wrapped={weekWrapped} /> : null,
+    season: season ? <SeasonHomeCard now={season} toGo={daysToGo(season.season, appTime.date)} /> : null,
     score: (
         <ScorePeek
           score={healthScore({
@@ -631,7 +644,7 @@ export function HomeScreen() {
     ),
   };
   const present = new Set((Object.keys(cards) as FeedKey[]).filter((k) => cards[k]));
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2) });
   const feed = {
     now: order.now.map((key) => ({ key, node: cards[key] })),
     more: order.more.map((key) => ({ key, node: cards[key] })),
@@ -874,6 +887,19 @@ export function HomeScreen() {
             ...newBest.keys.map((k) => copy.moves.newBest[k](newBest.bests[k])),
           ].join(' ')}
           onDone={() => newBestStore.set(null)}
+        />
+      ) : !moment && !shownDay && seasonTierUp !== null ? (
+        <CelebrationToast
+          key={`season-${seasonTierUp.season}-${seasonTierUp.tier}`}
+          testID="season-tier-up"
+          icon={STICKER_ICON[seasonTierUp.tier - 1] ?? 'ribbon'}
+          sound={trophyFor(seasonTierUp.tier) ? 'badge' : 'level'}
+          title={withName(copy.seasons.tierUpTitle(seasonTierUp.tier), profile.displayName)}
+          body={(() => {
+            const trophy = trophyFor(seasonTierUp.tier);
+            return trophy ? copy.seasons.trophyBody(copy.seasons.trophies[trophy]) : copy.seasons.tierUpBody(copy.seasons.stickers[seasonTierUp.tier - 1] ?? '');
+          })()}
+          onDone={() => seasonTierStore.set(null)}
         />
       ) : null}
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} />

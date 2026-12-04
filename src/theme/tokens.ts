@@ -353,6 +353,12 @@ export const size = {
   wrappedBadge: 128,
   wrappedCardAspect: 9 / 16,
   wrappedRevealTurn: 90,
+  /** Seasons (Stage 28). */
+  seasonEmblem: 120,
+  seasonSticker: 60,
+  seasonBar: 14,
+  seasonDot: 40,
+  seasonPulse: 1.1,
   /** How much the Home card's gift swells as it breathes. */
   wrappedGlow: 1.08,
 } as const;

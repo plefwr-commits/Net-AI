@@ -36,6 +36,8 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { WrappedEntry } from '@/screens/wrapped/WeekWrappedScreen.tsx';
+import { SeasonEntry } from '@/screens/seasons/SeasonScreen.tsx';
+import { seasonHistory, seasonNow } from '@/seasons/seasonState.ts';
 import { wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
@@ -153,6 +155,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
         </View>
 
         <WrappedEntry weekStart={wrappedWeekStart} />
+        <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
 
         <Card style={styles.card}>
           <View style={styles.levelRow} testID="progress-level">

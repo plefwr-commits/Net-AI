@@ -4,18 +4,20 @@
 // mission and quests, evenings with tonight's dish and the day's recap, late
 // nights with the recap. Something new the app noticed jumps to second.
 // Stage 27: the week's story (Week Wrapped) leads while it's new.
+// Stage 28: the season sits after the quests, and jumps to second for the
+// first two days of a new season.
 
-export type FeedKey = 'wrapped' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'quests', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'quests', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'quests', 'season', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'season', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'quests', 'season', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'season', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */
@@ -27,11 +29,15 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
     order.splice(Math.min(1, order.length), 0, 'noticed');
+  }
+  if (input.newSeason && order.includes('season')) {
+    order = order.filter((k) => k !== 'season');
+    order.splice(Math.min(1, order.length), 0, 'season');
   }
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
 }
