@@ -95,6 +95,10 @@ export const ANALYTICS_EVENTS = [
   'grocery_store_set',
   'cart_run_started',
   'cart_run_done',
+  // Stage 32
+  'coach_opened',
+  'coach_asked',
+  'coach_action_tapped',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

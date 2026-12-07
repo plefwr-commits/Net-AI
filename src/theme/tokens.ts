@@ -375,6 +375,13 @@ export const size = {
   cartPeek: 10,
   cartPeekScale: 0.94,
   cartComboPop: 1.2,
+  /** Ask Coach (Stage 32): the coach's avatar, its small one by each answer, the online dot and a typing dot, and how far a typing dot hops. */
+  coachAvatar: 52,
+  coachAvatarSmall: 30,
+  coachOnline: 12,
+  coachDot: 8,
+  coachHop: 5,
+  coachBreath: 1.06,
   /** The aisle's icon, big and faint in the corner of the item card. */
   cartWatermark: 4,
   cartWatermarkInset: 36,
@@ -457,6 +464,10 @@ export const duration = {
   /** Cart Run: a card flying into the cart (or off to skip), and the clock's tick. */
   cartFly: 280,
   cartTick: 1000,
+  /** Ask Coach: the avatar's breath, a typing dot's hop, and each word of an answer appearing. */
+  coachBreath: 2400,
+  coachHop: 360,
+  coachWord: 45,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

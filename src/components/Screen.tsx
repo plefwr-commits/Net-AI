@@ -23,7 +23,9 @@ export interface ScreenProps {
 
 export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false, tab = false }: ScreenProps) {
   const body = (
-    <View style={[styles.content, center ? styles.center : null]}>{children}</View>
+    // Without its own scroll, the body fills what's above the footer and no more
+    // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
+    <View style={[styles.content, scroll ? null : styles.flex, center ? styles.center : null]}>{children}</View>
   );
   return (
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>

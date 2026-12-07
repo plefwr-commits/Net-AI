@@ -5,13 +5,14 @@
 // Signed-in users: 40 per day (user's local date).
 // Search and barcode are never AI actions. Recipe taps are part of their swap.
 // A meal ideas deck (five ideas, recipes included) is one action, and so is a
-// set of three workout ideas (Stage 20).
+// set of three workout ideas (Stage 20). Each message to Ask Coach is one
+// (Stage 32); past the limit, the phone's built-in coach answers instead.
 
 export const GUEST_AI_ACTIONS_TOTAL = 3;
 export const USER_AI_ACTIONS_PER_DAY = 40;
 
 /** Calls that use up an AI action. */
-export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas'] as const;
+export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat'] as const;
 export type CountedAiAction = (typeof COUNTED_AI_ACTIONS)[number];
 
 export type AiLimitScope = 'guest_lifetime' | 'user_daily';

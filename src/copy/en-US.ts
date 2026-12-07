@@ -1247,6 +1247,99 @@ export const copy = {
     addAll: 'Add them all to my shopping list',
     openList: 'Open list',
   },
+  /** Ask Coach (Stage 32): a chat with a coach that knows your day. */
+  coachChat: {
+    title: 'Coach',
+    subtitle: 'Knows your day. Ask about food, protein, cravings or workouts.',
+    open: 'Ask Coach',
+    online: 'Here for you',
+    inputLabel: 'Ask Coach anything',
+    placeholder: 'What should I eat next?',
+    send: 'Send',
+    typing: 'Coach is typing',
+    you: 'You',
+    back: 'Back',
+    proteinPill: (g: number, target: number) => `${formatNumber(g)}g of ${formatNumber(target)}g protein`,
+    streakPill: (n: number) => (n === 1 ? '1 day streak' : `${formatNumber(n)} day streak`),
+    limit: "You've asked a lot today! I'm answering straight from your day for now.",
+    newDay: 'A fresh chat for a fresh day.',
+    suggestions: {
+      protein: 'How do I hit my protein?',
+      breakfast: "What's a good breakfast?",
+      lunch: 'What should I have for lunch?',
+      dinner: "What's for dinner?",
+      snack: 'A quick high-protein snack?',
+      craving: "I'm craving something sweet",
+      week: 'How was my week?',
+      workout: 'What should I eat around a workout?',
+      streak: "How's my streak?",
+      water: 'How much water today?',
+    },
+    actions: {
+      log: 'Log food',
+      ideas: 'Meal ideas',
+      flip: 'Craving Flip',
+      workout: 'Power Up',
+      checkin: 'Check in',
+      shopping: 'Shopping list',
+      progress: 'My progress',
+      health: 'Health',
+      personal: 'Make it yours',
+      cook: (dish: string) => `Cook ${dish}`,
+    },
+    reply: {
+      hello: (name: string | null) =>
+        `${name === null ? 'Hey!' : `Hey ${name}!`} I know your day so far. Ask me what to eat next, how your protein is going, or how to flip a craving.`,
+      proteinStart: (target: number, dish: string, grams: number) =>
+        `Nothing logged yet today, so let's start strong: ${dish} has ${formatNumber(grams)}g of protein toward your ${formatNumber(target)}g.`,
+      proteinThere: (g: number, target: number, toGo: number, dish: string, grams: number) =>
+        `You're at ${formatNumber(g)}g of ${formatNumber(target)}g protein. ${formatNumber(toGo)}g to go, and ${dish} has ${formatNumber(grams)}g. That gets you there!`,
+      proteinPart: (g: number, target: number, toGo: number, dish: string, grams: number) =>
+        `You're at ${formatNumber(g)}g of ${formatNumber(target)}g protein, ${formatNumber(toGo)}g to go. ${dish} has ${formatNumber(grams)}g, a big step toward it.`,
+      proteinHit: (g: number, target: number) => `Protein hit! ${formatNumber(g)}g of ${formatNumber(target)}g today. Anything more is a bonus. Nice work.`,
+      meal: (meal: string, dish: string, grams: number, minutes: number, hook: string) =>
+        `For ${meal}: ${dish}. ${formatNumber(grams)}g of protein, ready in ${formatNumber(minutes)} minutes. ${hook}`,
+      mealNone: (meal: string) => `Meal ideas deals ${meal} ideas that fit how you eat. Give it a spin.`,
+      mealNames: { breakfast: 'breakfast', lunch: 'lunch', dinner: 'dinner', snack: 'a snack' },
+      snack: (dish: string, grams: number, minutes: number) => `Try ${dish}: ${formatNumber(grams)}g of protein in ${formatNumber(minutes)} minutes. Easy win.`,
+      craving: (craving: string, flip: string, grams: number) =>
+        `Craving ${craving}? Flip it: ${flip} has ${formatNumber(grams)}g of protein and still hits the spot.`,
+      cravingAny: 'Tell Craving Flip what you want, and it finds a version with more protein that still hits the spot.',
+      week: (logged: number, proteinDays: number, powerUps: number) => {
+        if (logged === 0) return 'This week is just getting started.';
+        const parts = [
+          logged === 1 ? '1 day logged' : `${formatNumber(logged)} days logged`,
+          ...(proteinDays > 0 ? [proteinDays === 1 ? '1 protein day' : `${formatNumber(proteinDays)} protein days`] : []),
+          ...(powerUps > 0 ? [powerUps === 1 ? '1 Power Up' : `${formatNumber(powerUps)} Power Ups`] : []),
+        ];
+        const last = parts.pop();
+        return `This week so far: ${parts.length > 0 ? `${parts.join(', ')} and ${last}` : last}.`;
+      },
+      weekStrong: "That's a strong week. Keep it rolling!",
+      weekBuilding: 'Every day you show up counts. Today is a great one to add.',
+      streak: (n: number) => `${formatNumber(n)} day streak, and today already counts. Keep stacking!`,
+      streakToday: (n: number) => `${formatNumber(n)} day streak! Log anything today to keep it going.`,
+      streakNone: 'Log one meal today and a new streak starts. Small steps stack up fast.',
+      workout: (dish: string, grams: number) =>
+        `Before: something easy to digest about an hour ahead, like a banana with yogurt. After: aim for 20 to 40g of protein within a couple of hours. ${dish} has ${formatNumber(grams)}g.`,
+      workoutPlain: 'Before: something easy to digest about an hour ahead, like a banana with yogurt. After: aim for 20 to 40g of protein within a couple of hours.',
+      water: (glasses: number) =>
+        glasses === 0
+          ? 'No glasses tapped yet today. Keep a bottle where you can see it, and tap a glass on Health each time.'
+          : `${glasses === 1 ? '1 glass' : `${formatNumber(glasses)} glasses`} so far today. Keep a bottle where you can see it, and tap a glass on Health each time.`,
+      sleep: "Good sleep makes hunger, cravings and energy easier to handle. The morning check-in tracks it and sets the day's mission.",
+      calories: (eaten: number, max: number) => `You've had ${formatNumber(eaten)} calories so far today, and your max is ${formatNumber(max)}.`,
+      caloriesTarget: (eaten: number, target: number) => `You've had ${formatNumber(eaten)} calories so far today, and your target is ${formatNumber(target)}.`,
+      caloriesQuiet: 'Home leads with protein for you, so I keep it there too.',
+      weight: 'Steady wins. Hit your protein, keep showing up and move most days. Progress shows your trend, and the Pace Dial on You sets the pace.',
+      weightGentle: "Right now your plan is about feeling good and well fueled. Hit your protein, eat when you're hungry, and ask your doctor or midwife about anything specific.",
+      care: "Your body needs fuel every day, and going without usually backfires. If food has been feeling hard lately, a doctor or a registered dietitian can really help. I'm here for easy ideas whenever you want one.",
+      medical: "That's one for your doctor or a registered dietitian, since they know your health. I can help with food ideas that fit how you eat.",
+      style: 'Set how you eat and what you avoid in Make it yours, and every idea here follows it, mine included.',
+      thanks: "Anytime! Keep showing up, it's working.",
+      other: "I'm best with food, protein, cravings and workouts. Try one of these.",
+    },
+  },
   /** Cart Run (Stage 31): the shopping list, delivered. */
   grocery: {
     stores: { instacart: 'Instacart', walmart: 'Walmart', amazon_fresh: 'Amazon Fresh', target: 'Target', kroger: 'Kroger' },

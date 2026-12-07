@@ -94,6 +94,7 @@ import { WrappedHomeCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
 import { SeasonHomeCard, STICKER_ICON } from '@/screens/seasons/SeasonScreen.tsx';
 import { noteSeasonTier, seasonNow, seasonTierStore } from '@/seasons/seasonState.ts';
 import { CHEER_ICON, CrewHomeCard } from '@/screens/crew/CrewScreen.tsx';
+import { CoachButton } from '@/screens/coach/CoachScreen.tsx';
 import { crewCheerStore, loadCrewMemory, pushCrewStatus, refreshCrew, useCrew } from '@/crews/crews.ts';
 import { myCrewStatus } from '@/crews/myStatus.ts';
 import { daysToGo, trophyFor } from '@core/seasons.ts';
@@ -736,7 +737,10 @@ export function HomeScreen() {
               </AppText>
             ) : null}
           </View>
-          <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
+          <View style={styles.headerButtons}>
+            <CoachButton />
+            <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
+          </View>
         </View>
 
         {!profile.displayName && !profile.focus && nudgeDismissed === false ? (
@@ -1058,6 +1062,7 @@ const styles = StyleSheet.create({
   feedGroup: { gap: spacing.md },
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  headerButtons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   nudgeRow: { flexDirection: 'row', gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.md },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.lg, rowGap: spacing.xs, alignItems: 'center' },

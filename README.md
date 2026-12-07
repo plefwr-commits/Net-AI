@@ -47,6 +47,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 29: Protein first: protein leads Home, calories quieter or hidden | Done |
 | Stage 30: Friend crews: up to 6 friends, cheers, a weekly crew challenge | Done |
 | Stage 31: Cart Run: get the shopping list delivered from your store, card by card against the clock | Done |
+| Stage 32: Ask Coach: a chat that knows your day, with Claude or the built-in coach, and buttons that go straight there | Done |
 
 ## Web preview
 

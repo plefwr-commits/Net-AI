@@ -1,0 +1,64 @@
+// Ask Coach (Stage 32): one answer to the person's latest message, from what
+// the phone says about their day, the last few turns, and the eating style and
+// care flags the server reads itself. One counted AI action. Past the limit, or
+// on any failure, the phone's built-in coach answers instead.
+
+import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_shared/aiGate.ts';
+import { callerContext, type Caller } from '../_shared/caller.ts';
+import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
+import { cleanCoachContext, cleanCoachHistory, coachReplySpec } from '../_shared/core/coachChat.ts';
+import type { EatingStyle } from '../_shared/core/personal.ts';
+import type { BodyProfile } from '../_shared/core/types.ts';
+import { json, preflight, readJson } from '../_shared/http.ts';
+import { AI_CALL_LIMITS, COACH_CHAT_SYSTEM, coachChatContent } from '../_shared/prompts.ts';
+
+export interface CoachChatDeps {
+  authenticate(req: Request): Promise<Caller | null>;
+  loadProfile(userId: string): Promise<(BodyProfile & { eating?: EatingStyle }) | null>;
+  usage: AiUsageStore;
+  claude: ClaudeMessagesApi;
+  model: string;
+  track: (caller: Caller) => ServerTrack;
+  nowMs: () => number;
+}
+
+export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promise<Response> {
+  const early = preflight(req);
+  if (early) return early;
+  const caller = await deps.authenticate(req);
+  if (!caller) return json({ error: 'unauthorized' }, 401);
+
+  const body = await readJson(req);
+  const history = cleanCoachHistory(body.messages);
+  if (history.length === 0) return json({ error: 'bad_request' }, 400);
+
+  const ctx = callerContext(caller, body.tz, deps.nowMs());
+  const profile = await deps.loadProfile(caller.userId);
+  if (!profile) return json({ error: 'no_profile' }, 409);
+  const context = cleanCoachContext(body.context, ctx.now.date);
+
+  const outcome = await runCountedAiAction({
+    store: deps.usage,
+    caller: { userId: caller.userId, isGuest: caller.isGuest, localDate: ctx.now.date },
+    action: 'coach_chat',
+    track: deps.track(caller),
+    call: () =>
+      callStructured({
+        api: deps.claude,
+        model: deps.model,
+        spec: coachReplySpec(),
+        system: COACH_CHAT_SYSTEM,
+        content: coachChatContent({ context, history, eating: profile.eating ?? null, gentle: profile.pregnantOrBreastfeeding === true }),
+        ...AI_CALL_LIMITS.coach_chat,
+      }),
+  });
+
+  switch (outcome.status) {
+    case 'ok':
+      return json({ status: 'ok', reply: outcome.value.reply, actions: outcome.value.actions, suggestions: outcome.value.suggestions });
+    case 'limit':
+      return json({ status: 'limit', scope: outcome.scope });
+    case 'fallback':
+      return json({ status: 'fallback' });
+  }
+}
