@@ -3,6 +3,7 @@
 // cart: a pop, a tick, and the bar fills; the last one is "All shopped!" with
 // confetti. Type anything else in at the top. "Clear the cart" takes away what's
 // checked off; the list can be shared as text (to a partner, or a notes app).
+// Stage 31: "Get it delivered" opens Cart Run with what's still to get.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -18,6 +19,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { CartRunEntry } from '@/screens/grocery/CartRunScreen.tsx';
 import { addToShoppingList, clearShoppingCart, removeShopping, shoppingStore, toggleShopping, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -109,6 +111,8 @@ export function ShoppingScreen() {
         ) : null}
       </View>
       <AppText tone="muted">{copy.shopping.subtitle}</AppText>
+
+      {toGet > 0 ? <CartRunEntry toGet={toGet} /> : null}
 
       {items.length > 0 ? (
         <View style={styles.progress}>

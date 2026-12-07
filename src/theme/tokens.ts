@@ -367,6 +367,17 @@ export const size = {
   crewCheer: 44,
   crewCodeLetter: 40,
   crewPop: 1.25,
+  /** Cart Run (Stage 31): a store tile's disc, the item card, and how far and how much a card tilts as it flies. */
+  cartStoreDisc: 52,
+  cartCard: 260,
+  cartFly: 520,
+  cartTilt: 14,
+  cartPeek: 10,
+  cartPeekScale: 0.94,
+  cartComboPop: 1.2,
+  /** The aisle's icon, big and faint in the corner of the item card. */
+  cartWatermark: 4,
+  cartWatermarkInset: 36,
   /** How much the Home card's gift swells as it breathes. */
   wrappedGlow: 1.08,
 } as const;
@@ -443,6 +454,9 @@ export const duration = {
   wrappedSlide: 5200,
   wrappedPersonaSlide: 7000,
   wrappedReveal: 1300,
+  /** Cart Run: a card flying into the cart (or off to skip), and the clock's tick. */
+  cartFly: 280,
+  cartTick: 1000,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

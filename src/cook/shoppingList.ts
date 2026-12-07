@@ -6,6 +6,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { useEffect } from 'react';
 
+import { checkShoppingItems } from '@core/grocery.ts';
 import {
   addShoppingItems,
   clearCheckedItems,
@@ -83,6 +84,11 @@ export function toggleShopping(id: string): Promise<void> {
 
 export function removeShopping(id: string): Promise<void> {
   return update((items) => removeShoppingItem(items, id));
+}
+
+/** Cart Run (Stage 31): these went in the cart at the store. */
+export function checkShopping(ids: readonly string[]): Promise<void> {
+  return update((items) => checkShoppingItems(items, ids));
 }
 
 export function clearShoppingCart(): Promise<void> {
