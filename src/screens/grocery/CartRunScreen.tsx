@@ -27,7 +27,7 @@ import {
   storeCheckoutUrl,
   storeSearchUrl,
 } from '@core/grocery.ts';
-import type { Aisle } from '@core/shopping.ts';
+import type { Aisle, ShoppingItem } from '@core/shopping.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
@@ -543,8 +543,11 @@ function Done({ result }: { result: Result }) {
 }
 
 /** The shopping list's way in: what a run would be, and the best pace to beat. */
-export function CartRunEntry({ toGet }: { toGet: number }) {
+export function CartRunEntry({ items }: { items: readonly ShoppingItem[] }) {
   const grocery = useGrocery();
+  // Counted as cards, the way the run counts them (two egg lines are one thing).
+  const toGet = cartRunItems(items).length;
+  if (toGet === 0) return null;
   const storeName = grocery.store ? copy.grocery.stores[grocery.store] : null;
   return (
     <Pressable

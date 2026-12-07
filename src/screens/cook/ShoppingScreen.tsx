@@ -112,7 +112,7 @@ export function ShoppingScreen() {
       </View>
       <AppText tone="muted">{copy.shopping.subtitle}</AppText>
 
-      {toGet > 0 ? <CartRunEntry toGet={toGet} /> : null}
+      <CartRunEntry items={items} />
 
       {items.length > 0 ? (
         <View style={styles.progress}>

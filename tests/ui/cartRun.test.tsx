@@ -52,7 +52,7 @@ describe('Cart Run (Stage 31)', () => {
     await render(<ShoppingScreen />);
     await flush();
     expect(text()).toContain('Get it delivered');
-    expect(text()).toContain('Pick a store and race through 4 things');
+    expect(text()).toContain('Pick a store and race through 3 things'); // the two egg lines are one
     await press('shopping-deliver');
     expect(router.push).toHaveBeenCalledWith('/cart-run');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
