@@ -3,14 +3,16 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import type { CoachContext } from '@core/coachChat.ts';
+import { quizAnswer, type QuizRound } from '@core/coachMoves.ts';
 import { CRAVINGS, suitableFlips } from '@core/flips.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
-import { recipesFor } from '@core/recipes.ts';
+import { RECIPES, recipesFor } from '@core/recipes.ts';
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
-import { builtInCoachReply, clearCoach, coachStore, coachSuggestions, setCoachTypingForTests } from '@/coach/coachChat.ts';
+import { builtInCoachReply, type CoachCard, clearCoach, coachStore, coachSuggestions, setCoachTypingForTests } from '@/coach/coachChat.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
+import { shoppingStore } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
@@ -42,13 +44,22 @@ async function settle() {
   }
 }
 
+/** Real time passing, a little at a time, so chained timers and their renders run. */
+async function wait(ms: number) {
+  for (let t = 0; t < ms; t += 50) {
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    });
+  }
+}
+
 async function press(testID: string) {
   await fireEvent.press(screen.getByTestId(testID));
   await settle();
 }
 
-/** Two meals this morning: 60g of protein, 1,000 calories. */
-function seed() {
+/** Two meals this morning: 60g of protein, 1,000 calories (plus any extra meals). */
+function seed(extra: ReturnType<typeof meal>[] = []) {
   homeDataStore.set({
     server: {
       ...emptyServerSnapshot('2026-12-07T17:00:00.000Z'),
@@ -56,12 +67,23 @@ function seed() {
       recentMeals: [
         meal({ foodName: 'Greek yogurt', proteinGPerServing: 30, proteinGAtLog: 30, loggedAt: '2026-12-07T15:00:00.000Z' }),
         meal({ foodName: 'Chicken wrap', proteinGPerServing: 30, proteinGAtLog: 30, loggedAt: '2026-12-07T16:00:00.000Z' }),
+        ...extra,
       ],
     },
     status: 'ready',
     loads: 1,
   });
 }
+
+/** The card on the latest coach message of this kind. */
+function lastCard<K extends CoachCard['kind']>(kind: K): Extract<CoachCard, { kind: K }> {
+  const m = [...coachStore.get().messages].reverse().find((x) => x.card?.kind === kind);
+  return m!.card as Extract<CoachCard, { kind: K }>;
+}
+
+const recipeName = (key: string) => RECIPES.find((x) => x.key === key)!.name;
+// Icons render as glyphs; only words count.
+const label = (testID: string) => allText(screen.getByTestId(testID)).filter((t) => /[\p{L}\p{N}]/u.test(t)).join(' ');
 
 async function open(who: Profile = sam) {
   await cacheProfile(who);
@@ -96,7 +118,7 @@ describe('Ask Coach (Stage 32)', () => {
   it("says hello by name, with today's protein and streak and questions to tap", async () => {
     await open();
     expect(track).toHaveBeenCalledWith('coach_opened');
-    expect(text()).toContain('Hey Sam! I know your day so far.');
+    expect(text()).toContain("Halftime, Sam! Let's make it count. 60g down, 52g to go. Want me to map out the rest?");
     expect(text()).toContain('Here for you');
     expect(text()).toContain('60g of 112g protein');
     expect(text()).toContain('1 day streak');
@@ -122,6 +144,8 @@ describe('Ask Coach (Stage 32)', () => {
           calories: { eaten: 1000, max: 1590, mode: 'max' },
           streak: 1,
           loggedToday: true,
+          vibe: 'hype',
+          patterns: expect.objectContaining({ mvp: null }),
         }),
         messages: [{ role: 'user', text: 'How do I hit my protein?' }],
       },
@@ -137,13 +161,15 @@ describe('Ask Coach (Stage 32)', () => {
     expect(router.push).toHaveBeenCalledWith('/cook');
     expect(chefSessionStore.get()?.recipe.name).toBeTruthy();
     expect(track).toHaveBeenCalledWith('coach_action_tapped', { kind: 'cook' });
-    await press('coach-action-log');
-    expect(router.push).toHaveBeenCalledWith('/log');
+    // The other chip is a move: it maps the rest of the day right here.
+    await press('coach-action-plan');
+    expect(screen.getByTestId('coach-path')).toBeTruthy();
 
     // Kept for today on this phone.
     const saved = JSON.parse((await AsyncStorage.getItem('net-ai/coach/v1/user-1'))!);
     expect(saved.date).toBe('2026-12-07');
-    expect(saved.messages.map((m: { role: string }) => m.role)).toEqual(['user', 'coach']);
+    expect(saved.messages.map((m: { role: string }) => m.role)).toEqual(['user', 'coach', 'user', 'coach']);
+    expect(saved.vibe).toBe('hype');
   });
 
   it("uses Claude's answer, chips and follow-ups when it answers", async () => {
@@ -235,6 +261,269 @@ describe('Ask Coach (Stage 32)', () => {
   });
 });
 
+describe('the coach leads (Stage 33)', () => {
+  it('opens with a read of the day and six moves, in a vibe you can switch (and it stays switched)', async () => {
+    await open();
+    for (const m of ['plan', 'fridge', 'surprise', 'quiz', 'noticed', 'plate']) expect(screen.getByTestId(`coach-move-${m}`)).toBeTruthy();
+    expect(text()).toContain('Your path to 112g');
+    expect(text()).toContain('Cook what you have');
+    expect(text()).toContain('Five rounds. Go!');
+    expect(label('coach-vibe')).toBe('Hype');
+
+    await press('coach-vibe');
+    expect(label('coach-vibe')).toBe('Chill');
+    expect(text()).toContain("Hey Sam. How's the day treating you? 60g down, 52g to go.");
+    expect(track).toHaveBeenCalledWith('coach_vibe_set', { vibe: 'chill' });
+    await press('coach-vibe');
+    expect(text()).toContain('Midday check-in, Sam. 60g down, 52g to go. Want me to map out the rest? Fact:');
+    expect(invoke).not.toHaveBeenCalled();
+
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    await open();
+    expect(label('coach-vibe')).toBe('Science');
+    expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('plan my day: a path through the meals still ahead, cookable, with a reroll', async () => {
+    await open();
+    await press('coach-move-plan');
+    expect(invoke).not.toHaveBeenCalled();
+    expect(text()).toContain('Plan the rest of my day');
+    expect(track).toHaveBeenCalledWith('coach_move_used', { move: 'plan', typed: false });
+    const path = lastCard('path').path;
+    // Breakfast is over: lunch is now, then dinner.
+    expect(path.stops[0]).toMatchObject({ slot: 'lunch', now: true });
+    expect(path.stops.map((x) => x.slot)).toContain('dinner');
+    expect(path.stops.map((x) => x.slot)).not.toContain('breakfast');
+    expect(label('path-lands')).toBe(`Lands at ${path.landsAtG}g`);
+    expect(label('path-stop-0')).toContain(recipeName(path.stops[0].recipeKey));
+    expect(label('path-stop-0')).toContain('Now');
+
+    await press('path-reroll');
+    const next = lastCard('path');
+    expect(next.reroll).toBe(1);
+    // The coach's line moves with the path.
+    expect(text()).toContain(copy.coachChat.path.intro(next.path.landsAtG, 112));
+    expect(next.path.stops.map((x) => x.recipeKey)).not.toEqual(path.stops.map((x) => x.recipeKey));
+    await press('path-cook-0');
+    expect(router.push).toHaveBeenCalledWith('/cook');
+    expect(chefSessionStore.get()?.recipe.name).toBe(recipeName(next.path.stops[0].recipeKey));
+
+    // The chat keeps the card: it is there when the coach is opened again.
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    await open();
+    expect(screen.getByTestId('coach-path')).toBeTruthy();
+    expect(screen.getByTestId('coach-chip-quiz')).toBeTruthy();
+  });
+
+  it('fridge raid: tap what you have, get the dish that uses the most of it, list the rest', async () => {
+    await open();
+    await press('coach-move-fridge');
+    expect(screen.getByTestId('fridge-build').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
+    expect(screen.getByTestId('fridge-item-eggs')).toBeTruthy();
+    await press('fridge-item-eggs');
+    await press('fridge-item-veggies');
+    await press('fridge-item-bread');
+    await press('fridge-item-bread');
+    expect(lastCard('fridge').selected).toEqual(['eggs', 'veggies']);
+    expect(label('fridge-build')).toBe('Build my dish (2)');
+    await press('fridge-build');
+    // The cookbook has a dish with both, so no AI.
+    expect(invoke).not.toHaveBeenCalled();
+    const dish = lastCard('dish');
+    expect(dish.from).toBe('fridge');
+    expect(dish.options[0].have.length).toBeGreaterThanOrEqual(2);
+    expect(label('dish-name')).toBe(recipeName(dish.options[0].recipeKey));
+    expect(text()).toMatch(/Found one! You've got \d+ of the \d+ things it needs\.|You have everything for this one\. Cook it!/);
+
+    const needs = dish.options[0].need;
+    if (needs.length > 0) {
+      await press('dish-list');
+      expect(label('dish-list')).toBe('On your shopping list');
+      expect(shoppingStore.get().items.map((i) => i.text)).toEqual(expect.arrayContaining(needs));
+    }
+    await press('dish-next');
+    expect(label('dish-name')).toBe(recipeName(dish.options[1].recipeKey));
+    await press('dish-cook');
+    expect(chefSessionStore.get()?.recipe.name).toBe(recipeName(dish.options[1].recipeKey));
+  });
+
+  it('fridge raid in words: "what can I make with..." finds the dish straight away', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'What can I make with eggs and spinach?');
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalled();
+    expect(lastCard('fridge')).toEqual({ kind: 'fridge', selected: ['eggs', 'veggies'], done: true });
+    expect(screen.queryByTestId('fridge-build')).toBeNull();
+    expect(screen.getByTestId('coach-dish')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('coach_move_used', { move: 'fridge', typed: true });
+
+    // When the cookbook can't use enough of it, Claude hears their own words; with no answer, the closest dish.
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'What can I make with eggs and rice?');
+    await press('coach-send');
+    expect(invoke.mock.calls[0][1].body.messages.at(-1)).toEqual({ role: 'user', text: 'What can I make with eggs and rice?' });
+    expect(lastCard('fridge').selected).toEqual(['eggs', 'rice']);
+    expect(lastCard('dish').from).toBe('fridge');
+  });
+
+  it('fridge raid with too little to go on: Claude makes a dish up, ready for Chef mode', async () => {
+    const made = { name: 'Berry protein smoothie bowl', proteinG: 22, calories: 380, minutes: 5, ingredients: ['1 cup berries', '1 scoop pea protein'], steps: ['Blend.', 'Top and eat.'] };
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'Here you go!', actions: [], suggestions: [], dish: made }, error: null });
+    await open();
+    await press('coach-move-fridge');
+    // Nothing in the cookbook uses both.
+    await press('fridge-item-tuna');
+    await press('fridge-item-oats');
+    await press('fridge-build');
+    const turns = invoke.mock.calls[0][1].body.messages;
+    expect(turns[turns.length - 1]).toEqual({ role: 'user', text: 'I have: Tuna, Oats. Make me one high-protein dish mostly from these.' });
+    expect(text()).toContain(copy.coachChat.fridge.madeUp);
+    expect(label('dish-name')).toBe('Berry protein smoothie bowl');
+    await press('dish-cook');
+    expect(chefSessionStore.get()?.recipe).toMatchObject({ name: 'Berry protein smoothie bowl', proteinG: 22, steps: ['Blend.', 'Top and eat.'] });
+  });
+
+  it('surprise me: a dish that fits, and a new one with every spin', async () => {
+    await open({ ...sam, diet: 'vegan' });
+    await press('coach-move-surprise');
+    const first = label('dish-name');
+    expect(recipesFor('breakfast', { diet: 'vegan', avoid: [], focus: null }).concat(
+      recipesFor('lunch', { diet: 'vegan', avoid: [], focus: null }),
+      recipesFor('dinner', { diet: 'vegan', avoid: [], focus: null }),
+      recipesFor('snack', { diet: 'vegan', avoid: [], focus: null }),
+    ).map((x) => x.name)).toContain(first);
+    await press('dish-next');
+    expect(label('dish-name')).not.toBe(first);
+    expect(lastCard('dish').spin).toBe(1);
+  });
+
+  it('surprise me spins a reel of dishes they eat, landing on the dish (when motion is on)', async () => {
+    await setReduceMotion(false);
+    await open({ ...sam, diet: 'vegetarian' });
+    await press('coach-move-surprise');
+    const final = recipeName(lastCard('dish').options[0].recipeKey);
+    const vegetarian = { diet: 'vegetarian' as const, avoid: [], focus: null };
+    const fits = new Set(RECIPES.filter((x) => recipesFor(x.meal, vegetarian).some((y) => y.key === x.key)).map((x) => x.name));
+    // Typed in, then spinning: names flick past (only ones they eat), no buttons yet.
+    await wait(700);
+    const flicked = new Set<string>();
+    for (let i = 0; i < 6; i++) {
+      flicked.add(label('dish-name'));
+      await wait(100);
+    }
+    expect([...flicked].every((n) => fits.has(n))).toBe(true);
+    expect(screen.queryByTestId('dish-cook')).toBeNull();
+    await wait(1800);
+    expect(label('dish-name')).toBe(final);
+    expect(screen.getByTestId('dish-cook')).toBeTruthy();
+  });
+
+  it('protein quiz: five rounds with the grams revealed, a combo, a final score and a best to beat', async () => {
+    await open();
+    await press('coach-move-quiz');
+    const rounds: QuizRound[] = lastCard('quiz').rounds;
+    expect(rounds).toHaveLength(5);
+    expect(label('quiz-round')).toBe('Round 1 of 5');
+    for (let i = 0; i < 5; i++) {
+      // Every round right except the second.
+      const right = quizAnswer(rounds[i]);
+      const pick = i === 1 ? (right === 0 ? 1 : 0) : right;
+      await press(pick === 0 ? 'quiz-a' : 'quiz-b');
+      expect(screen.getByTestId('quiz-grams-0')).toBeTruthy();
+      if (i === 1) expect(label('quiz-verdict')).toBe('Close one!');
+      if (i === 3) expect(label('quiz-verdict')).toBe('Correct!  2 in a row!');
+      await press('quiz-next');
+    }
+    expect(label('quiz-final')).toBe('4 of 5');
+    expect(text()).toContain('So close to perfect. Protein pro!');
+    expect(label('quiz-best')).toBe('New best!');
+    expect(track).toHaveBeenCalledWith('coach_quiz_done', { score: 4, rounds: 5, new_best: true });
+    expect(coachStore.get().quizBest).toBe(4);
+    expect(text()).toContain('Your best: 4 of 5');
+
+    // Play again: a fresh quiz, with the best to beat.
+    await press('quiz-again');
+    expect(lastCard('quiz')).toMatchObject({ picks: [], bestBefore: 4 });
+    expect(label('quiz-round')).toBe('Round 1 of 5');
+  });
+
+  it('what I noticed: needs a few days first, then shows patterns from the log', async () => {
+    await open();
+    await press('coach-move-noticed');
+    expect(text()).toContain('Log for 3 days and I start spotting patterns.');
+    expect(screen.getByTestId('coach-action-log')).toBeTruthy();
+    expect(screen.queryByTestId('coach-noticed')).toBeNull();
+
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    await AsyncStorage.clear();
+    const past = [1, 2, 3, 4, 5, 6].flatMap((d) => [
+      meal({ foodName: d % 2 === 0 ? 'Egg scramble' : 'Toast', proteinGPerServing: d % 2 === 0 ? 30 : 5, proteinGAtLog: d % 2 === 0 ? 30 : 5, loggedAt: `2026-12-0${7 - d}T14:00:00.000Z` }),
+      meal({ foodName: 'Chicken rice', proteinGPerServing: 40, proteinGAtLog: 40, loggedAt: `2026-12-0${7 - d}T18:00:00.000Z` }),
+    ]);
+    seed(past);
+    await open();
+    expect(text()).toContain('I spotted a pattern in your logs too.');
+    await press('coach-move-noticed');
+    expect(text()).toContain(copy.coachChat.noticed.intro);
+    expect(label('insight-mvp')).toBe('Chicken rice');
+    expect(text()).toContain('240g of protein over 6 logs.');
+    expect(label('insight-consistency')).toBe('6 of 14');
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('rate my plate: the last meal by protein, and a boost that logs in one tap and levels the plate up', async () => {
+    seed([meal({ foodName: 'Toast', proteinGPerServing: 8, proteinGAtLog: 8, caloriesPerServing: 160, loggedAt: '2026-12-07T17:30:00.000Z' })]);
+    await open();
+    await press('coach-move-plate');
+    expect(text()).toContain('Toast: 8g of protein.');
+    expect(label('plate-tier')).toBe('Room to boost');
+    expect(text()).toContain('Add 22g and this plate hits the 30g sweet spot.');
+    expect(screen.getByTestId('plate-boost-tempeh')).toBeTruthy();
+    expect(screen.getByTestId('plate-boost-tuna')).toBeTruthy();
+    await press('plate-boost-greek-yogurt');
+    expect(label('plate-boost-greek-yogurt')).toBe('Logged +24g');
+    expect(label('plate-tier')).toBe('Protein powerhouse');
+    expect(text()).toContain('92g of 112g protein');
+    expect(track).toHaveBeenCalledWith('coach_action_tapped', { kind: 'boost' });
+    // Once only.
+    await press('plate-boost-greek-yogurt');
+    expect(text()).toContain('92g of 112g protein');
+  });
+
+  it('rate my plate with nothing logged yet points to logging', async () => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-07T17:00:00.000Z'), recentFrom: '2026-11-01T18:00:00.000Z', recentMeals: [] }, status: 'ready', loads: 1 });
+    await open();
+    expect(text()).toContain('Nothing logged yet. A 30g start is 27% of your 112g already.');
+    await press('coach-move-plate');
+    expect(text()).toContain(copy.coachChat.plate.none);
+    expect(screen.getByTestId('coach-action-log')).toBeTruthy();
+  });
+
+  it("Claude's answer can come with a dish to cook, and hard moments never turn into a game", async () => {
+    const dish = { name: 'Tuna white bean salad', proteinG: 34, calories: 420, minutes: 10, ingredients: ['1 can tuna', '1 cup white beans'], steps: ['Mix.'] };
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'Try this one!', actions: ['quiz'], suggestions: [], dish }, error: null });
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'Something new for dinner?');
+    await press('coach-send');
+    expect(label('dish-name')).toBe('Tuna white bean salad');
+    await press('dish-cook');
+    expect(chefSessionStore.get()?.recipe.name).toBe('Tuna white bean salad');
+    await press('coach-action-quiz');
+    expect(screen.getByTestId('coach-quiz')).toBeTruthy();
+
+    invoke.mockClear();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'I want to stop eating, quiz me');
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalled();
+    expect(text()).toContain(r.care);
+    expect(coachStore.get().messages.filter((m) => m.card?.kind === 'quiz')).toHaveLength(1);
+  });
+});
+
 describe('the built-in coach', () => {
   const ctx: CoachContext = {
     today: '2026-12-07',
@@ -251,6 +540,8 @@ describe('the built-in coach', () => {
     proteinDaysWeek: 1,
     powerUpsWeek: 1,
     waterGlasses: 2,
+    vibe: 'hype',
+    patterns: { mvp: null, bestWeekday: null, firstMealAvgG: null, latePct: null, loggedDays14: null },
   };
   const extras = { name: null, gentle: false, prefs: { diet: 'any' as const, avoid: [], focus: null } };
   const vegan = { ...extras, prefs: { diet: 'vegan' as const, avoid: [], focus: null } };
@@ -259,7 +550,7 @@ describe('the built-in coach', () => {
     expect(builtInCoachReply('how is my protein', { ...ctx, proteinG: 120 }, extras)).toEqual({ text: r.proteinHit(120, 112), actions: [{ kind: 'progress' }], topic: 'protein' });
     const start = builtInCoachReply('how is my protein', { ...ctx, proteinG: 0, meals: 0, loggedToday: false }, extras);
     expect(start.text).toMatch(/^Nothing logged yet today, so let's start strong: .+ has \d+g of protein toward your 112g\.$/);
-    expect(start.actions.map((a) => a.kind)).toEqual(['cook', 'log']);
+    expect(start.actions.map((a) => a.kind)).toEqual(['cook', 'plan']);
   });
 
   it('gives calories the way Home shows them', () => {
@@ -277,7 +568,7 @@ describe('the built-in coach', () => {
     expect(names).toContain(dish(first.text));
     expect(names).toContain(dish(second.text));
     expect(dish(first.text)).not.toBe(dish(second.text));
-    expect(first.actions.map((a) => a.kind)).toEqual(['cook', 'ideas']);
+    expect(first.actions.map((a) => a.kind)).toEqual(['cook', 'fridge']);
   });
 
   it('flips a craving with a flip that suits them', () => {
@@ -295,6 +586,12 @@ describe('the built-in coach', () => {
     expect(builtInCoachReply('how was my week', { ...ctx, loggedDaysWeek: 1, proteinDaysWeek: 0, powerUpsWeek: 0 }, extras).text).toBe(`This week so far: 1 day logged. ${r.weekBuilding}`);
     expect(builtInCoachReply('how was my week', { ...ctx, loggedDaysWeek: 5, proteinDaysWeek: 0, powerUpsWeek: 3 }, extras).text).toBe(`This week so far: 5 days logged and 3 Power Ups. ${r.weekStrong}`);
     expect(builtInCoachReply('how was my week', { ...ctx, loggedDaysWeek: 0, proteinDaysWeek: 0, powerUpsWeek: 0 }, extras).text).toBe(`This week is just getting started. ${r.weekBuilding}`);
+  });
+
+  it('leads with its moves when there is nothing specific to answer', () => {
+    expect(builtInCoachReply('hey coach', ctx, extras).actions.map((a) => a.kind)).toEqual(['plan', 'quiz']);
+    expect(builtInCoachReply('what is love', ctx, extras)).toEqual({ text: r.other, actions: [{ kind: 'plan' }, { kind: 'fridge' }], topic: 'other' });
+    expect(builtInCoachReply('how was my week', ctx, extras).actions.map((a) => a.kind)).toEqual(['noticed', 'progress']);
   });
 
   it('keeps weight talk gentle, and keeps the streak safe', () => {

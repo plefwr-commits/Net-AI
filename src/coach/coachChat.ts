@@ -5,21 +5,61 @@
 // three AI actions for photo scans), the built-in coach answers from the same
 // day with the app's own recipes and craving flips. The person always gets an
 // answer.
+//
+// Stage 33, the coach leads: it opens with a read of the day in the vibe they
+// pick (hype, chill or science) and offers moves to tap instead of questions
+// to think up. Each move answers with a card that does something: a protein
+// path for the rest of the day, a fridge raid, a surprise dish, a protein quiz,
+// patterns in the logs, and a rating of the last plate with one-tap boosts.
+// Moves run on the phone, so they work with or without AI.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 
-import { type CoachActionKind, COACH_ACTIONS, COACH_HISTORY_SENT, type CoachContext, coachTopic, type CoachTopic, mealForDayPart } from '@core/coachChat.ts';
+import {
+  type CoachActionKind,
+  COACH_ACTIONS,
+  COACH_HISTORY_SENT,
+  COACH_VIBES,
+  type CoachContext,
+  type CoachDish,
+  coachTopic,
+  type CoachTopic,
+  type CoachVibe,
+  mealForDayPart,
+} from '@core/coachChat.ts';
+import {
+  boostByKey,
+  type CoachMove,
+  coachMoveFor,
+  type FridgeMatch,
+  fridgeItemsIn,
+  fridgeItemsUsed,
+  fridgeMatches,
+  type Insight,
+  isCoachMove,
+  plateBoosts,
+  type ProteinPath,
+  proteinPath,
+  quizAnswer,
+  type QuizRound,
+  quizRounds,
+  surpriseDish,
+} from '@core/coachMoves.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId, sessionStore } from '@/auth/session.ts';
+import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
+import { logMeal } from '@/meals/mealActions.ts';
 import { createStore, useStore } from '@/state/store.ts';
+
+import type { CoachDay } from './myCoachContext.ts';
 
 const KEY = 'net-ai/coach/v1';
 /** The most messages kept for a day. */
@@ -31,12 +71,25 @@ export interface CoachAction {
   recipeKey?: string;
 }
 
+/** A dish the AI made up, kept whole so it can be cooked later. */
+export type InlineRecipe = CoachDish;
+
+/** Stage 33: what a move answers with. Interactive state lives here, so it survives a reopen. */
+export type CoachCard =
+  | { kind: 'path'; path: ProteinPath; reroll: number }
+  | { kind: 'fridge'; selected: string[]; done: boolean }
+  | { kind: 'dish'; from: 'fridge' | 'surprise' | 'ai'; options: FridgeMatch[]; index: number; recipe: InlineRecipe | null; listed: boolean; spin: number }
+  | { kind: 'quiz'; rounds: QuizRound[]; picks: (0 | 1)[]; bestBefore: number }
+  | { kind: 'noticed'; insights: Insight[] }
+  | { kind: 'plate'; meal: string; proteinG: number; boosts: string[]; added: string[] };
+
 export interface CoachMessage {
   id: string;
   role: 'user' | 'coach';
   text: string;
   actions: CoachAction[];
   at: string;
+  card?: CoachCard;
 }
 
 export interface CoachState {
@@ -48,9 +101,12 @@ export interface CoachState {
   suggestions: string[];
   /** The day's AI answers ran out; the built-in coach is answering. */
   limited: boolean;
+  /** Stage 33: how the coach talks, and the best protein quiz score (both kept across days). */
+  vibe: CoachVibe;
+  quizBest: number;
 }
 
-const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false };
+const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false, vibe: 'hype', quizBest: 0 };
 export const coachStore = createStore<CoachState>(EMPTY);
 
 export function useCoach(): CoachState {
@@ -70,8 +126,56 @@ export function setCoachTypingForTests(ms: number): void {
   typingMs = ms;
 }
 
-export function recipeByKey(key: string | undefined): Recipe | null {
+export function recipeByKey(key: string | undefined | null): Recipe | null {
   return key ? (RECIPES.find((r) => r.key === key) ?? null) : null;
+}
+
+// ---------- Saving ----------
+
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
+const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+
+function parseRecipe(v: unknown): InlineRecipe | null {
+  const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  if (!r || typeof r.name !== 'string') return null;
+  return { name: r.name, proteinG: num(r.proteinG), calories: num(r.calories), minutes: num(r.minutes), ingredients: strings(r.ingredients), steps: strings(r.steps) };
+}
+
+/** Cards come back from this phone's own storage; anything off is dropped, not trusted. */
+function parseCard(v: unknown): CoachCard | undefined {
+  const c = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  if (!c) return undefined;
+  switch (c.kind) {
+    case 'path': {
+      const p = c.path as Record<string, unknown> | undefined;
+      if (!p || !Array.isArray(p.stops)) return undefined;
+      const stops = (p.stops as Record<string, unknown>[]).filter((s) => recipeByKey(s.recipeKey as string)) as unknown as ProteinPath['stops'];
+      return { kind: 'path', reroll: num(c.reroll), path: { fromG: num(p.fromG), targetG: num(p.targetG), landsAtG: num(p.landsAtG), stops } };
+    }
+    case 'fridge':
+      return { kind: 'fridge', selected: strings(c.selected), done: c.done === true };
+    case 'dish': {
+      const options = (Array.isArray(c.options) ? c.options : [])
+        .map((o) => (o && typeof o === 'object' ? (o as Record<string, unknown>) : {}))
+        .filter((o) => recipeByKey(o.recipeKey as string))
+        .map((o) => ({ recipeKey: o.recipeKey as string, have: strings(o.have), need: strings(o.need) }));
+      const recipe = parseRecipe(c.recipe);
+      if (options.length === 0 && !recipe) return undefined;
+      const from = c.from === 'surprise' || c.from === 'ai' ? c.from : 'fridge';
+      return { kind: 'dish', from, options, index: Math.min(Math.max(num(c.index), 0), Math.max(options.length - 1, 0)), recipe, listed: c.listed === true, spin: num(c.spin) };
+    }
+    case 'quiz': {
+      const rounds = (Array.isArray(c.rounds) ? c.rounds : []).filter((r): r is QuizRound => !!r && typeof r === 'object' && typeof (r as QuizRound).a === 'string' && typeof (r as QuizRound).b === 'string');
+      const picks = (Array.isArray(c.picks) ? c.picks : []).filter((x): x is 0 | 1 => x === 0 || x === 1).slice(0, rounds.length);
+      return rounds.length > 0 ? { kind: 'quiz', rounds, picks, bestBefore: num(c.bestBefore) } : undefined;
+    }
+    case 'noticed':
+      return Array.isArray(c.insights) ? { kind: 'noticed', insights: c.insights as Insight[] } : undefined;
+    case 'plate':
+      return typeof c.meal === 'string' ? { kind: 'plate', meal: c.meal, proteinG: num(c.proteinG), boosts: strings(c.boosts).filter((k) => boostByKey(k)), added: strings(c.added) } : undefined;
+    default:
+      return undefined;
+  }
 }
 
 function parseMessages(raw: unknown): CoachMessage[] {
@@ -85,31 +189,63 @@ function parseMessages(raw: unknown): CoachMessage[] {
         if (y.kind === 'cook' && recipeByKey(y.recipeKey as string)) return [{ kind: 'cook', recipeKey: y.recipeKey as string }];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
-      return [{ id: x.id, role: x.role, text: x.text, actions, at: typeof x.at === 'string' ? x.at : '' }];
+      const card = parseCard(x.card);
+      return [{ id: x.id, role: x.role, text: x.text, actions, at: typeof x.at === 'string' ? x.at : '', ...(card ? { card } : {}) }];
     })
     .slice(-COACH_KEEP);
 }
 
-/** Loads today's chat for the signed-in user (a new app day starts fresh). */
+/** Loads today's chat for the signed-in user (a new app day starts fresh; the vibe and quiz best stay). */
 export async function loadCoach(today: LocalDate): Promise<void> {
   const userId = currentUserId();
   if (!userId) return;
   const s = coachStore.get();
   if (s.userId === userId && s.date === today) return;
   let messages: CoachMessage[] = [];
+  let vibe: CoachVibe = 'hype';
+  let quizBest = 0;
   try {
     const raw = await AsyncStorage.getItem(`${KEY}/${userId}`);
-    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown }) : null;
+    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown; vibe?: unknown; quizBest?: unknown }) : null;
     if (v?.date === today) messages = parseMessages(v.messages);
+    if (COACH_VIBES.includes(v?.vibe as CoachVibe)) vibe = v?.vibe as CoachVibe;
+    quizBest = Math.min(Math.max(Math.round(num(v?.quizBest)), 0), 5);
   } catch {
     // start fresh
   }
-  coachStore.set({ ...EMPTY, userId, date: today, messages });
+  coachStore.set({ ...EMPTY, userId, date: today, messages, vibe, quizBest });
 }
 
 function save(): void {
   const s = coachStore.get();
-  if (s.userId && s.date) void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP) })).catch(() => {});
+  if (s.userId && s.date) {
+    void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP), vibe: s.vibe, quizBest: s.quizBest })).catch(() => {});
+  }
+}
+
+/** Changes how the coach talks. */
+export function setCoachVibe(vibe: CoachVibe): void {
+  if (coachStore.get().vibe === vibe) return;
+  coachStore.set((s) => ({ ...s, vibe }));
+  save();
+  track('coach_vibe_set', { vibe });
+}
+
+// ---------- The coach's read of the day (the opener) ----------
+
+/** The opener: a hello in the coach's vibe, where the day stands, and what's worth doing. */
+export function coachRead(day: CoachDay, vibe: CoachVibe, name: string | null): string {
+  const c = copy.coachChat;
+  const ctx = day.ctx;
+  const toGo = Math.max(ctx.proteinTargetG - ctx.proteinG, 0);
+  const hit = ctx.proteinTargetG > 0 && toGo === 0;
+  const parts = [c.greet[vibe][ctx.dayPart](name)];
+  if (ctx.meals === 0 && !hit) parts.push(c.read.nothing(Math.round((30 / Math.max(ctx.proteinTargetG, 1)) * 100), ctx.proteinTargetG));
+  else if (hit) parts.push(c.read.hit(ctx.proteinG, ctx.proteinTargetG));
+  else parts.push(c.read.going(ctx.proteinG, toGo), toGo <= 25 ? c.read.close : c.read.plan);
+  if (vibe === 'science') parts.push(c.read.facts[Math.abs(ctx.today.split('-').reduce((n, x) => n + Number(x), 0)) % c.read.facts.length]);
+  else if (day.insights.some((i) => i.kind === 'firstMeal' || i.kind === 'mvp')) parts.push(c.read.noticed);
+  return parts.join(' ');
 }
 
 // ---------- The built-in coach ----------
@@ -153,9 +289,9 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     if (hit) return { text: r.proteinHit(ctx.proteinG, ctx.proteinTargetG), actions: [{ kind: 'progress' }] };
     const dish = proteinRecipe(ctx, extras.prefs, toGo);
     if (!dish) return { text: r.mealNone(r.mealNames[mealForDayPart(ctx.dayPart)]), actions: [{ kind: 'ideas' }] };
-    if (ctx.meals === 0) return { text: r.proteinStart(ctx.proteinTargetG, dish.name, dish.proteinG), actions: [...cook(dish), { kind: 'log' }] };
+    if (ctx.meals === 0) return { text: r.proteinStart(ctx.proteinTargetG, dish.name, dish.proteinG), actions: [...cook(dish), { kind: 'plan' }] };
     const line = dish.proteinG >= toGo ? r.proteinThere : r.proteinPart;
-    return { text: line(ctx.proteinG, ctx.proteinTargetG, toGo, dish.name, dish.proteinG), actions: [...cook(dish), { kind: 'log' }] };
+    return { text: line(ctx.proteinG, ctx.proteinTargetG, toGo, dish.name, dish.proteinG), actions: [...cook(dish), { kind: 'plan' }] };
   };
   const out = (t: string, actions: CoachAction[] = []): CoachReply => ({ text: t, actions, topic });
 
@@ -191,7 +327,7 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
       const meal = /\bbreakfast\b/.test(t) ? 'breakfast' : /\blunch\b/.test(t) ? 'lunch' : /\b(dinner|tonight|supper)\b/.test(t) ? 'dinner' : mealForDayPart(ctx.dayPart);
       const dish = pickRecipe(meal, ctx.today, extras.prefs, turn);
       return dish
-        ? out(r.meal(r.mealNames[meal], dish.name, dish.proteinG, dish.minutes, dish.hook), [...cook(dish), { kind: 'ideas' }])
+        ? out(r.meal(r.mealNames[meal], dish.name, dish.proteinG, dish.minutes, dish.hook), [...cook(dish), { kind: 'fridge' }])
         : out(r.mealNone(r.mealNames[meal]), [{ kind: 'ideas' }]);
     }
     case 'workout': {
@@ -200,7 +336,7 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     }
     case 'week': {
       const strong = ctx.loggedDaysWeek >= 4 || ctx.proteinDaysWeek >= 3;
-      return out(`${r.week(ctx.loggedDaysWeek, ctx.proteinDaysWeek, ctx.powerUpsWeek)} ${strong ? r.weekStrong : r.weekBuilding}`, [{ kind: 'progress' }]);
+      return out(`${r.week(ctx.loggedDaysWeek, ctx.proteinDaysWeek, ctx.powerUpsWeek)} ${strong ? r.weekStrong : r.weekBuilding}`, [{ kind: 'noticed' }, { kind: 'progress' }]);
     }
     case 'streak':
       return out(ctx.streak === 0 ? r.streakNone : ctx.loggedToday ? r.streak(ctx.streak) : r.streakToday(ctx.streak), ctx.loggedToday ? [] : [{ kind: 'log' }]);
@@ -211,11 +347,11 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     case 'weight':
       return out(extras.gentle ? r.weightGentle : r.weight, [{ kind: 'progress' }]);
     case 'hello':
-      return out(r.hello(extras.name));
+      return out(r.hello(extras.name), [{ kind: 'plan' }, { kind: 'quiz' }]);
     case 'thanks':
       return out(r.thanks);
     default:
-      return out(r.other);
+      return out(r.other, [{ kind: 'plan' }, { kind: 'fridge' }]);
   }
 }
 
@@ -236,20 +372,60 @@ export function coachSuggestions(ctx: CoachContext, last: CoachTopic | null = nu
   return list.filter(([t]) => t !== last).slice(0, 4).map(([, s]) => s);
 }
 
-// ---------- Asking ----------
+// ---------- Messages ----------
 
-type AiAnswer = { status: 'ok'; reply: string; actions: CoachActionKind[]; suggestions: string[] } | { status: 'limit' } | { status: 'fallback' };
+const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const msg = (role: CoachMessage['role'], text: string, actions: CoachAction[] = [], card?: CoachCard): CoachMessage => ({
+  id: randomUUID(),
+  role,
+  text,
+  actions,
+  at: new Date().toISOString(),
+  ...(card ? { card } : {}),
+});
 
-async function askAi(messages: CoachMessage[], ctx: CoachContext): Promise<AiAnswer> {
+function push(...messages: CoachMessage[]): void {
+  coachStore.set((s) => ({ ...s, messages: [...s.messages, ...messages].slice(-COACH_KEEP) }));
+  save();
+}
+
+/** Shows the person's message, types for a moment, then adds the coach's answer (if still the same chat). */
+async function exchange(mine: CoachMessage | null, answer: () => Promise<CoachMessage[]> | CoachMessage[]): Promise<boolean> {
+  const start = coachStore.get();
+  if (start.typing || !start.userId) return false;
+  coachStore.set((s) => ({ ...s, messages: mine ? [...s.messages, mine].slice(-COACH_KEEP) : s.messages, typing: true, suggestions: [] }));
+  save();
+  const [replies] = await Promise.all([answer(), wait(typingMs)]);
+  if (coachStore.get().userId !== start.userId) return false;
+  coachStore.set((s) => ({ ...s, typing: false }));
+  push(...replies);
+  return true;
+}
+
+function updateCard(id: string, change: (card: CoachCard) => CoachCard): void {
+  coachStore.set((s) => ({ ...s, messages: s.messages.map((m) => (m.id === id && m.card ? { ...m, card: change(m.card) } : m)) }));
+  save();
+}
+
+// ---------- Asking the AI ----------
+
+type AiAnswer = { status: 'ok'; reply: string; actions: CoachActionKind[]; suggestions: string[]; dish: InlineRecipe | null } | { status: 'limit' } | { status: 'fallback' };
+
+function aiAllowed(): boolean {
+  return !sessionStore.get().isGuest && !coachStore.get().limited;
+}
+
+async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {
   try {
     const { data, error } = await getSupabase().functions.invoke('coach-chat', {
-      body: { tz: deviceTimeZone(), context: ctx, messages: messages.slice(-COACH_HISTORY_SENT).map((m) => ({ role: m.role, text: m.text })) },
+      body: { tz: deviceTimeZone(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT) },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && typeof data.reply === 'string' && data.reply.trim()) {
       const actions = (Array.isArray(data.actions) ? data.actions : []).filter((a: unknown): a is CoachActionKind => (COACH_ACTIONS as readonly unknown[]).includes(a));
       const suggestions = (Array.isArray(data.suggestions) ? data.suggestions : []).filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 3);
-      return { status: 'ok', reply: data.reply.trim(), actions: actions.slice(0, 2), suggestions };
+      const dish = parseRecipe(data.dish);
+      return { status: 'ok', reply: data.reply.trim(), actions: actions.slice(0, 2), suggestions, dish: dish && dish.ingredients.length > 0 && dish.steps.length > 0 ? dish : null };
     }
     return data.status === 'limit' ? { status: 'limit' } : { status: 'fallback' };
   } catch {
@@ -257,37 +433,221 @@ async function askAi(messages: CoachMessage[], ctx: CoachContext): Promise<AiAns
   }
 }
 
-const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
+const history = () => coachStore.get().messages.map((m) => ({ role: m.role, text: m.text }));
 
-/** Sends a message and adds the coach's answer. */
-export async function askCoach(raw: string, ctx: CoachContext, extras: CoachExtras): Promise<void> {
+/** Sends a message and adds the coach's answer. A move asked in words runs the move. */
+export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras): Promise<void> {
   const text = raw.replace(/\s+/g, ' ').trim().slice(0, 400);
   const start = coachStore.get();
   if (!text || start.typing || !start.userId) return;
-  const mine: CoachMessage = { id: randomUUID(), role: 'user', text, actions: [], at: new Date().toISOString() };
-  coachStore.set((s) => ({ ...s, messages: [...s.messages, mine].slice(-COACH_KEEP), typing: true, suggestions: [] }));
-  save();
-
+  const ctx = day.ctx;
   const turn = start.messages.filter((m) => m.role === 'coach').length;
   const local = builtInCoachReply(text, ctx, extras, turn);
-  // Guests keep their few AI actions for photo scans; the built-in coach answers them.
-  const useAi = !sessionStore.get().isGuest && !start.limited && local.topic !== 'care';
-  const [ai] = await Promise.all([useAi ? askAi(coachStore.get().messages, ctx) : Promise.resolve<AiAnswer>({ status: 'fallback' }), wait(typingMs)]);
+  // Hard moments and medical questions never turn into a game.
+  const move = local.topic === 'care' || local.topic === 'medical' ? null : coachMoveFor(text);
+  if (move) {
+    await runMove(move, day, extras, { text });
+    return;
+  }
 
-  const fromAi = ai.status === 'ok';
-  const reply: CoachMessage = {
-    id: randomUUID(),
-    role: 'coach',
-    text: fromAi ? ai.reply : ai.status === 'limit' ? `${copy.coachChat.limit} ${local.text}` : local.text,
-    actions: fromAi ? ai.actions.map((kind) => ({ kind })) : local.actions,
-    at: new Date().toISOString(),
-  };
-  const suggestions = fromAi && ai.suggestions.length > 0 ? ai.suggestions : coachSuggestions(ctx, local.topic);
-  // Still the same person's chat (they could have signed out while it typed).
-  if (coachStore.get().userId !== start.userId) return;
-  coachStore.set((s) => ({ ...s, messages: [...s.messages, reply].slice(-COACH_KEEP), typing: false, suggestions, limited: s.limited || ai.status === 'limit' }));
+  let ai: AiAnswer = { status: 'fallback' };
+  const mine = msg('user', text);
+  const ok = await exchange(mine, async () => {
+    // Guests keep their few AI actions for photo scans; the built-in coach answers them.
+    if (aiAllowed() && local.topic !== 'care') ai = await askAi(history(), ctx);
+    if (ai.status === 'ok') {
+      const actions: CoachAction[] = ai.actions.map((kind) => ({ kind }));
+      const card: CoachCard | undefined = ai.dish ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
+      return [msg('coach', ai.reply, actions, card)];
+    }
+    return [msg('coach', ai.status === 'limit' ? `${copy.coachChat.limit} ${local.text}` : local.text, local.actions)];
+  });
+  if (!ok) return;
+  const answered = ai as AiAnswer;
+  coachStore.set((s) => ({
+    ...s,
+    suggestions: answered.status === 'ok' && answered.suggestions.length > 0 ? answered.suggestions : coachSuggestions(ctx, local.topic),
+    limited: s.limited || answered.status === 'limit',
+  }));
+  track('coach_asked', { topic: local.topic, source: answered.status === 'ok' ? 'ai' : 'built_in' });
+}
+
+// ---------- Moves ----------
+
+const seedNow = () => Date.now() % 1_000_000_007;
+
+/** Runs a move: the person's tap (or words) as their message, then the coach's card. */
+export async function runMove(move: CoachMove, day: CoachDay, extras: CoachExtras, options: { text?: string } = {}): Promise<void> {
+  const c = copy.coachChat;
+  const ctx = day.ctx;
+  const mine = msg('user', options.text ?? c.moves[move].ask);
+  const ok = await exchange(mine, async (): Promise<CoachMessage[]> => {
+    switch (move) {
+      case 'plan': {
+        const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: ctx.proteinG, targetG: ctx.proteinTargetG, prefs: extras.prefs });
+        const text = path.stops.length > 0 ? c.path.intro(path.landsAtG, path.targetG) : path.fromG >= path.targetG ? c.path.done(path.fromG) : c.path.none;
+        return [msg('coach', text, path.stops.length > 0 ? [] : [{ kind: path.fromG >= path.targetG ? 'quiz' : 'ideas' }], { kind: 'path', path, reroll: 0 })];
+      }
+      case 'fridge': {
+        const named = options.text ? fridgeItemsIn(options.text, extras.prefs.diet, extras.prefs.avoid) : [];
+        if (named.length === 0) return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: [], done: false })];
+        // Their own words go to Claude when the cookbook can't use enough of it.
+        return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: named, done: true }), await fridgeDish(named, day, extras, history())];
+      }
+      case 'surprise': {
+        const dish = surpriseDish(extras.prefs, seedNow());
+        if (!dish) return [msg('coach', c.surprise.none, [{ kind: 'ideas' }])];
+        return [msg('coach', c.surprise.intro, [], { kind: 'dish', from: 'surprise', options: [{ recipeKey: dish.key, have: [], need: [] }], index: 0, recipe: null, listed: false, spin: 0 })];
+      }
+      case 'quiz':
+        return [msg('coach', c.quiz.intro, [], { kind: 'quiz', rounds: quizRounds(seedNow(), extras.prefs.diet, extras.prefs.avoid), picks: [], bestBefore: coachStore.get().quizBest })];
+      case 'noticed': {
+        const early = day.insights.find((i) => i.kind === 'early');
+        return [msg('coach', early && early.kind === 'early' ? c.noticed.early(early.days) : c.noticed.intro, early ? [{ kind: 'log' }] : [], early ? undefined : { kind: 'noticed', insights: day.insights })];
+      }
+      case 'plate': {
+        const last = day.mealsToday[0];
+        if (!last) return [msg('coach', c.plate.none, [{ kind: 'log' }])];
+        return [
+          msg('coach', c.plate.text(last.name, last.proteinG), [], {
+            kind: 'plate',
+            meal: last.name,
+            proteinG: last.proteinG,
+            boosts: plateBoosts(last.proteinG, extras.prefs.diet, extras.prefs.avoid),
+            added: [],
+          }),
+        ];
+      }
+    }
+  });
+  if (!ok) return;
+  coachStore.set((s) => ({ ...s, suggestions: coachSuggestions(ctx) }));
+  track('coach_move_used', { move, typed: options.text !== undefined });
+}
+
+/** A coach action chip that is a move runs it; anything else is a place in the app (the screen handles those). */
+export function isMoveAction(kind: CoachAction['kind']): kind is CoachMove {
+  return isCoachMove(kind);
+}
+
+/**
+ * Fridge raid's answer: the cookbook's best match when it uses two or more of
+ * what they picked (or the one thing, when that's all); otherwise Claude (when
+ * it can) makes a dish up from it.
+ */
+async function fridgeDish(selected: readonly string[], day: CoachDay, extras: CoachExtras, turns: { role: 'user' | 'coach'; text: string }[]): Promise<CoachMessage> {
+  const best = fridgeMatches(selected, extras.prefs)[0];
+  const weak = !best || fridgeItemsUsed(best, selected).length < Math.min(selected.length, 2);
+  if (weak && aiAllowed()) {
+    const ai = await askAi(turns, day.ctx);
+    if (ai.status === 'ok' && ai.dish) return msg('coach', copy.coachChat.fridge.madeUp, [], { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 });
+    if (ai.status === 'limit') coachStore.set((s) => ({ ...s, limited: true }));
+  }
+  return fridgeAnswer(selected, extras);
+}
+
+function fridgeAnswer(selected: readonly string[], extras: CoachExtras): CoachMessage {
+  const c = copy.coachChat.fridge;
+  const matches = fridgeMatches(selected, extras.prefs).slice(0, 5);
+  const best = matches[0];
+  if (!best) return msg('coach', c.none, [{ kind: 'ideas' }]);
+  return msg('coach', c.found(best.have.length, best.have.length + best.need.length), [], { kind: 'dish', from: 'fridge', options: matches, index: 0, recipe: null, listed: false, spin: 0 });
+}
+
+/** Fridge raid: toggles a kitchen item on the picker. */
+export function toggleFridgeItem(messageId: string, key: string): void {
+  updateCard(messageId, (card) =>
+    card.kind === 'fridge' && !card.done ? { ...card, selected: card.selected.includes(key) ? card.selected.filter((k) => k !== key) : [...card.selected, key] } : card,
+  );
+}
+
+/** Fridge raid: builds the dish from what was tapped. */
+export async function buildFridgeDish(messageId: string, day: CoachDay, extras: CoachExtras): Promise<void> {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'fridge' || card.done || card.selected.length === 0) return;
+  updateCard(messageId, (c) => (c.kind === 'fridge' ? { ...c, done: true } : c));
+  const names = card.selected.map((k) => copy.coachChat.fridge.items[k] ?? k).join(', ');
+  await exchange(null, async () => [await fridgeDish(card.selected, day, extras, [...history(), { role: 'user', text: `I have: ${names}. Make me one high-protein dish mostly from these.` }])]);
+}
+
+/** The next fridge match, or (for a surprise) a new spin. */
+export function nextDish(messageId: string, extras: CoachExtras): void {
+  updateCard(messageId, (card) => {
+    if (card.kind !== 'dish') return card;
+    if (card.from === 'surprise') {
+      const current = card.options[card.index]?.recipeKey ?? null;
+      const dish = surpriseDish(extras.prefs, seedNow() + card.spin + 1, current);
+      return dish ? { ...card, options: [...card.options, { recipeKey: dish.key, have: [], need: [] }].slice(-10), index: Math.min(card.options.length, 9), spin: card.spin + 1 } : card;
+    }
+    return card.options.length > 1 ? { ...card, index: (card.index + 1) % card.options.length, listed: false } : card;
+  });
+}
+
+/** Puts what the dish still needs on the shopping list. */
+export async function listDishNeeds(messageId: string): Promise<void> {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'dish' || card.listed) return;
+  const option = card.options[card.index];
+  const name = card.recipe?.name ?? recipeByKey(option?.recipeKey)?.name ?? null;
+  const need = option?.need ?? [];
+  if (need.length === 0) return;
+  updateCard(messageId, (c) => (c.kind === 'dish' ? { ...c, listed: true } : c));
+  await addToShoppingList(need, name, 'coach');
+}
+
+/** Plan my day: a different set of dishes for the same path. */
+export function rerollPath(messageId: string, day: CoachDay, extras: CoachExtras): void {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'path') return;
+  const reroll = card.reroll + 1;
+  const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: day.ctx.proteinG, targetG: day.ctx.proteinTargetG, prefs: extras.prefs, reroll });
+  if (path.stops.length === 0) return;
+  // The line above the card says where the path lands, so it changes with it.
+  coachStore.set((s) => ({
+    ...s,
+    messages: s.messages.map((m) => (m.id === messageId ? { ...m, text: copy.coachChat.path.intro(path.landsAtG, path.targetG), card: { kind: 'path', path, reroll } } : m)),
+  }));
   save();
-  track('coach_asked', { topic: local.topic, source: fromAi ? 'ai' : 'built_in' });
+}
+
+/** Protein quiz: answers the current round. Resolves to whether it was right. */
+export function answerQuiz(messageId: string, pick: 0 | 1): boolean | null {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'quiz' || card.picks.length >= card.rounds.length) return null;
+  const round = card.rounds[card.picks.length];
+  const right = quizAnswer(round) === pick;
+  const picks = [...card.picks, pick];
+  updateCard(messageId, (c) => (c.kind === 'quiz' ? { ...c, picks } : c));
+  if (picks.length === card.rounds.length) {
+    const score = quizScore({ ...card, picks });
+    const best = coachStore.get().quizBest;
+    if (score > best) coachStore.set((s) => ({ ...s, quizBest: score }));
+    save();
+    track('coach_quiz_done', { score, rounds: card.rounds.length, new_best: score > best });
+  }
+  return right;
+}
+
+export function quizScore(card: { rounds: QuizRound[]; picks: (0 | 1)[] }): number {
+  return card.picks.filter((p, i) => card.rounds[i] && quizAnswer(card.rounds[i]) === p).length;
+}
+
+/** Right answers in a row, counting back from the latest. */
+export function quizCombo(card: { rounds: QuizRound[]; picks: (0 | 1)[] }): number {
+  let n = 0;
+  for (let i = card.picks.length - 1; i >= 0 && quizAnswer(card.rounds[i]) === card.picks[i]; i--) n++;
+  return n;
+}
+
+/** Rate my plate: logs an easy boost as its own meal. */
+export function addPlateBoost(messageId: string, key: string): void {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  const boost = boostByKey(key);
+  if (!card || card.kind !== 'plate' || !boost || card.added.includes(key)) return;
+  const meal = logMeal({ foodName: boost.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: boost.calories, proteinGPerServing: boost.proteinG, isEstimate: true, source: 'idea' });
+  if (!meal) return;
+  updateCard(messageId, (c) => (c.kind === 'plate' ? { ...c, added: [...c.added, key] } : c));
+  track('coach_action_tapped', { kind: 'boost' });
 }
 
 export async function clearCoach(userId: string | null, options: { erase: boolean }): Promise<void> {

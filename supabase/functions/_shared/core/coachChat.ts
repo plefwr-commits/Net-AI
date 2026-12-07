@@ -9,6 +9,7 @@
 // brings up calories for someone whose Home is protein only.
 
 import { type AiResponseSpec } from './aiSchemas.ts';
+import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
 
@@ -69,6 +70,10 @@ export function coachTopic(text: string, isCraving: (text: string) => boolean = 
 
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
+/** Stage 33: how the coach talks. */
+export const COACH_VIBES = ['hype', 'chill', 'science'] as const;
+export type CoachVibe = (typeof COACH_VIBES)[number];
+
 /** What the coach knows about the day: numbers only, never the person's name. */
 export interface CoachContext {
   today: LocalDate;
@@ -88,6 +93,9 @@ export interface CoachContext {
   proteinDaysWeek: number;
   powerUpsWeek: number;
   waterGlasses: number;
+  /** Stage 33: how the coach talks, and patterns from the last four weeks. */
+  vibe: CoachVibe;
+  patterns: CoachPatterns;
 }
 
 export const COACH_MESSAGE_MAX = 400;
@@ -121,6 +129,20 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     proteinDaysWeek: int(r.proteinDaysWeek, 0, 7),
     powerUpsWeek: int(r.powerUpsWeek, 0, 100),
     waterGlasses: int(r.waterGlasses, 0, 40),
+    vibe: COACH_VIBES.includes(r.vibe as CoachVibe) ? (r.vibe as CoachVibe) : 'hype',
+    patterns: cleanPatterns(r.patterns),
+  };
+}
+
+function cleanPatterns(raw: unknown): CoachPatterns {
+  const p = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {};
+  const n = (v: unknown, min: number, max: number) => (typeof v === 'number' && Number.isFinite(v) ? int(v, min, max) : null);
+  return {
+    mvp: typeof p.mvp === 'string' && p.mvp.trim() ? p.mvp.replace(/\s+/g, ' ').trim().slice(0, 60) : null,
+    bestWeekday: n(p.bestWeekday, 1, 7),
+    firstMealAvgG: n(p.firstMealAvgG, 0, 300),
+    latePct: n(p.latePct, 0, 100),
+    loggedDays14: n(p.loggedDays14, 0, 14),
   };
 }
 
@@ -143,15 +165,27 @@ export function cleanCoachHistory(raw: unknown): CoachTurn[] {
   return turns.length > 0 && turns[turns.length - 1].role === 'user' ? turns : [];
 }
 
-/** Places in the app an answer can point to. */
-export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal'] as const;
+/** Places in the app an answer can point to, and (Stage 33) the coach's moves. */
+export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', ...COACH_MOVES] as const;
 export type CoachActionKind = (typeof COACH_ACTIONS)[number];
+
+/** Stage 33: a dish the coach made up (from what's in the fridge, say), ready for Chef mode. */
+export interface CoachDish {
+  name: string;
+  proteinG: number;
+  calories: number;
+  minutes: number;
+  ingredients: string[];
+  steps: string[];
+}
 
 export interface CoachAiReply {
   reply: string;
   actions: CoachActionKind[];
   /** Short follow-up questions the person might tap next. */
   suggestions: string[];
+  /** At most one dish. */
+  dish: CoachDish[];
 }
 
 export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
@@ -161,9 +195,22 @@ export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
       reply: s.string({ minLength: 1, maxLength: COACH_REPLY_MAX }),
       actions: s.array(s.enum(COACH_ACTIONS), { minItems: 0, maxItems: 2 }),
       suggestions: s.array(s.string({ minLength: 2, maxLength: 48 }), { minItems: 0, maxItems: 3 }),
+      dish: s.array(
+        s.object({
+          name: s.string({ minLength: 2, maxLength: 60 }),
+          proteinG: s.integer({ min: 1, max: 120 }),
+          calories: s.integer({ min: 20, max: 2000 }),
+          minutes: s.integer({ min: 1, max: 180 }),
+          ingredients: s.array(s.string({ minLength: 2, maxLength: 80 }), { minItems: 2, maxItems: 12 }),
+          steps: s.array(s.string({ minLength: 2, maxLength: 200 }), { minItems: 1, maxItems: 10 }),
+        }),
+        { minItems: 0, maxItems: 1 },
+      ),
     }),
     check: (v) => {
       if (new Set(v.actions).size !== v.actions.length) return 'actions repeat';
+      // Protein can't be more of a dish's energy than the dish has.
+      if (v.dish.some((d) => d.proteinG * 4 > d.calories + 20)) return 'dish protein and calories disagree';
       if (/\b(burn(ed|s)? off|earn(ed)? (your|that|the) (food|meal|snack))\b/i.test(v.reply)) return 'talks about burning off food';
       if (/\b(eat less|skip (a |your )?(meal|breakfast|lunch|dinner))\b/i.test(v.reply)) return 'suggests eating less';
       return null;

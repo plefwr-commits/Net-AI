@@ -69,9 +69,22 @@ describe('what the coach knows about the day', () => {
       proteinDaysWeek: 0,
       powerUpsWeek: 0,
       waterGlasses: 0,
+      vibe: 'hype',
+      patterns: { mvp: null, bestWeekday: null, firstMealAvgG: null, latePct: null, loggedDays14: null },
     });
     expect(cleanCoachContext(null, '2026-12-07').calories).toBeNull();
     expect(cleanCoachContext({ calories: { eaten: 5, max: 9, mode: 'nope' } }, '2026-12-07').calories?.mode).toBe('max');
+  });
+
+  it('keeps a known vibe and patterns in range', () => {
+    const ctx = cleanCoachContext(
+      { vibe: 'science', patterns: { mvp: '  Greek   yogurt ', bestWeekday: 9, firstMealAvgG: 31.6, latePct: -4, loggedDays14: 'x' } },
+      '2026-12-07',
+    );
+    expect(ctx.vibe).toBe('science');
+    expect(ctx.patterns).toEqual({ mvp: 'Greek yogurt', bestWeekday: 7, firstMealAvgG: 32, latePct: 0, loggedDays14: null });
+    expect(cleanCoachContext({ vibe: 'angry' }, '2026-12-07').vibe).toBe('hype');
+    expect(cleanCoachContext({ patterns: { mvp: '   ' } }, '2026-12-07').patterns.mvp).toBeNull();
   });
 
   it('keeps the last few turns, ending with the person', () => {
@@ -87,8 +100,9 @@ describe('what the coach knows about the day', () => {
 });
 
 describe("the coach's answer", () => {
-  const check = (v: { reply: string; actions: string[]; suggestions?: string[] }) =>
-    coachReplySpec().check?.({ reply: v.reply, actions: v.actions as never, suggestions: v.suggestions ?? [] });
+  const dish = (proteinG: number, calories: number) => ({ name: 'Bean bowl', proteinG, calories, minutes: 10, ingredients: ['beans', 'rice'], steps: ['Warm and mix.'] });
+  const check = (v: { reply: string; actions: string[]; suggestions?: string[]; dish?: ReturnType<typeof dish>[] }) =>
+    coachReplySpec().check?.({ reply: v.reply, actions: v.actions as never, suggestions: v.suggestions ?? [], dish: v.dish ?? [] });
 
   it('points to the app without repeating, and never talks about burning off or eating less', () => {
     expect(check({ reply: 'Chicken wrap, 38g of protein. That gets you there!', actions: ['log', 'ideas'] })).toBeNull();
@@ -97,6 +111,15 @@ describe("the coach's answer", () => {
     expect(check({ reply: 'You earned that snack with the workout.', actions: [] })).toBe('talks about burning off food');
     expect(check({ reply: 'Maybe eat less at dinner.', actions: [] })).toBe('suggests eating less');
     expect(check({ reply: 'You could skip breakfast tomorrow.', actions: [] })).toBe('suggests eating less');
+  });
+
+  it('can point to its own moves, and a dish has to add up', () => {
+    expect(check({ reply: 'Lets map it out.', actions: ['plan', 'quiz'] })).toBeNull();
+    expect(check({ reply: 'Try this.', actions: [], dish: [dish(30, 450)] })).toBeNull();
+    // 50g protein is 200 calories on its own, more than the dish has.
+    expect(check({ reply: 'Try this.', actions: [], dish: [dish(50, 150)] })).toBe('dish protein and calories disagree');
+    const spec = coachReplySpec().schema as { properties: Record<string, { maxItems?: number }> };
+    expect(spec.properties.dish.maxItems).toBe(1);
   });
 
   it('suggests the meal for the time of day, a snack late at night', () => {

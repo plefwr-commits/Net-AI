@@ -12,8 +12,16 @@ const profile: BodyProfile = {
   pregnantOrBreastfeeding: false,
 };
 
-const answer = (reply = "You're at 60g of 112g. A tuna melt has 38g, so that nearly gets you there!", actions = ['log'], suggestions = ['Something faster?']) =>
-  JSON.stringify({ reply, actions, suggestions });
+const answer = (reply = "You're at 60g of 112g. A tuna melt has 38g, so that nearly gets you there!", actions = ['log'], suggestions = ['Something faster?'], dish: unknown[] = []) =>
+  JSON.stringify({ reply, actions, suggestions, dish });
+const fridgeDish = {
+  name: 'Spinach egg fried rice',
+  proteinG: 26,
+  calories: 480,
+  minutes: 15,
+  ingredients: ['3 eggs', '1 cup cooked rice', '2 handfuls spinach', '1 tbsp soy sauce'],
+  steps: ['Scramble the eggs.', 'Add rice and spinach, toss with soy sauce.'],
+};
 
 function harness(replies: FakeReply[], caller = { userId: 'u1', isGuest: false }, who: (BodyProfile & { eating?: unknown }) | null = profile) {
   const claude = new ScriptedClaude(replies);
@@ -53,6 +61,8 @@ const context = {
   proteinDaysWeek: 0,
   powerUpsWeek: 1,
   waterGlasses: 3,
+  vibe: 'science',
+  patterns: { mvp: 'Greek yogurt bowl', bestWeekday: 6, firstMealAvgG: 18, latePct: 64, loggedDays14: 11 },
 };
 const ask = (text = 'What should I have for lunch?', extra: Record<string, unknown> = {}) => ({
   tz: 'America/Chicago',
@@ -75,6 +85,7 @@ describe('Ask Coach (Edge Function)', () => {
       reply: "You're at 60g of 112g. A tuna melt has 38g, so that nearly gets you there!",
       actions: ['log'],
       suggestions: ['Something faster?'],
+      dish: null,
     });
     const prompt = JSON.stringify(claude.requests[0].messages);
     expect(prompt).toContain('It is the middle of the day (lunch time).');
@@ -86,7 +97,37 @@ describe('Ask Coach (Edge Function)', () => {
     expect(prompt).toContain('Coach: Hey! Ask me anything.');
     expect(prompt).not.toContain('pregnant');
     expect(JSON.stringify(claude.requests[0].system)).toContain('Never estimate calories burned');
+    // Stage 33: the vibe and the patterns.
+    expect(prompt).toContain('Your tone: science: curious and precise');
+    expect(prompt).toContain('Patterns from their last four weeks:');
+    expect(prompt).toContain('- Their top protein food lately: Greek yogurt bowl.');
+    expect(prompt).toContain('- Their strongest protein day of the week: Saturday.');
+    expect(prompt).toContain('- Their first meal of the day averages 18g of protein.');
+    expect(prompt).toContain('- 64% of their protein comes after 5pm.');
+    expect(prompt).toContain('- Days logged in the last two weeks: 11.');
     expect(usage.used('u1', 'user_daily', '2026-12-07')).toBe(1);
+  });
+
+  it('leads with moves and can make up a dish, ready to cook', async () => {
+    const { call, claude } = harness([{ text: answer('Eggs, rice and spinach? That is a 26g fried rice in 15 minutes!', ['plan'], [], [fridgeDish]) }]);
+    const res = await call(ask('I have eggs, rice and spinach', { context: { ...context, vibe: 'hype' } }));
+    expect(res.body).toEqual({ status: 'ok', reply: 'Eggs, rice and spinach? That is a 26g fried rice in 15 minutes!', actions: ['plan'], suggestions: [], dish: fridgeDish });
+    const system = JSON.stringify(claude.requests[0].system);
+    expect(system).toContain('Be creative and lead');
+    expect(system).toContain('quiz: a protein quiz game');
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('Your tone: hype: high energy');
+  });
+
+  it("retries a dish whose protein doesn't fit its calories", async () => {
+    const bad = answer('Try this.', [], [], [{ ...fridgeDish, proteinG: 60, calories: 150 }]);
+    const { call } = harness([{ text: bad }, { text: answer('Try this.', [], [], [fridgeDish]) }]);
+    expect((await call(ask())).body.dish).toEqual(fridgeDish);
+  });
+
+  it('leaves patterns out when there are none yet', async () => {
+    const { call, claude } = harness([{ text: answer() }]);
+    await call(ask(undefined, { context: { ...context, patterns: undefined } }));
+    expect(JSON.stringify(claude.requests[0].messages)).not.toContain('Patterns from');
   });
 
   it('leaves calories out when Home is protein only', async () => {

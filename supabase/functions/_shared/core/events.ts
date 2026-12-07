@@ -99,6 +99,10 @@ export const ANALYTICS_EVENTS = [
   'coach_opened',
   'coach_asked',
   'coach_action_tapped',
+  // Stage 33
+  'coach_move_used',
+  'coach_vibe_set',
+  'coach_quiz_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

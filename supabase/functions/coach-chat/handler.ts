@@ -55,7 +55,7 @@ export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promis
 
   switch (outcome.status) {
     case 'ok':
-      return json({ status: 'ok', reply: outcome.value.reply, actions: outcome.value.actions, suggestions: outcome.value.suggestions });
+      return json({ status: 'ok', reply: outcome.value.reply, actions: outcome.value.actions, suggestions: outcome.value.suggestions, dish: outcome.value.dish[0] ?? null });
     case 'limit':
       return json({ status: 'limit', scope: outcome.scope });
     case 'fallback':

@@ -2,14 +2,20 @@
 //   The coach (a breathing avatar, "Here for you"), today's protein and streak,
 //   then the chat: answers type in word by word, with chips that go where they
 //   point (cook this dish in Chef mode, Craving Flip, log food, a Power Up...).
-//   Questions to tap sit above the box. Today's chat stays on this phone; a new
-//   day starts fresh. Reduce Motion: answers appear whole and nothing breathes.
+//   Today's chat stays on this phone; a new day starts fresh. Reduce Motion:
+//   answers appear whole and nothing breathes.
+// Stage 33, the coach leads: it opens with a read of the day in its vibe (tap
+//   the vibe to switch between Hype, Chill and Science) and six moves to tap,
+//   each answering with a card that does something (CoachCards.tsx). The moves
+//   sit above the box too, with questions worth asking.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
+import type { CoachMove } from '@core/coachMoves.ts';
 import { toAppDay } from '@core/days.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 
@@ -20,8 +26,30 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { askCoach, type CoachAction, type CoachMessage, coachSuggestions, loadCoach, recipeByKey, useCoach } from '@/coach/coachChat.ts';
-import { myCoachContext } from '@/coach/myCoachContext.ts';
+import {
+  addPlateBoost,
+  answerQuiz,
+  askCoach,
+  buildFridgeDish,
+  type CoachAction,
+  type CoachCard,
+  type CoachExtras,
+  type CoachMessage,
+  coachRead,
+  coachSuggestions,
+  type InlineRecipe,
+  isMoveAction,
+  listDishNeeds,
+  loadCoach,
+  nextDish,
+  recipeByKey,
+  rerollPath,
+  runMove,
+  setCoachVibe,
+  toggleFridgeItem,
+  useCoach,
+} from '@/coach/coachChat.ts';
+import { type CoachDay, myCoachDay } from '@/coach/myCoachContext.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { waterStore } from '@/health/water.ts';
@@ -38,9 +66,11 @@ import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
 import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, PlateCard, QuizCard } from './CoachCards.tsx';
+
 const MINUTE_MS = 60_000;
 
-const ACTION_ICON: Record<CoachAction['kind'], IconName> = {
+const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   cook: 'restaurant',
   log: 'add-circle',
   ideas: 'bulb',
@@ -53,7 +83,7 @@ const ACTION_ICON: Record<CoachAction['kind'], IconName> = {
   personal: 'person',
 };
 
-const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook'>, Href> = {
+const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Href> = {
   log: '/log',
   ideas: '/ideas',
   flip: '/swap',
@@ -65,31 +95,57 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook'>, Href> = {
   personal: '/settings/personal',
 };
 
+/** Each vibe has its own look. */
+const VIBE_LOOK: Record<CoachVibe, { colors: readonly [string, string]; icon: IconName }> = {
+  hype: { colors: gradient.energy, icon: 'flash' },
+  chill: { colors: gradient.swap, icon: 'leaf' },
+  science: { colors: gradient.moveQuiz, icon: 'flask' },
+};
+
 function goBack() {
   if (router.canGoBack()) router.back();
   else router.replace('/home');
 }
 
-function runAction(action: CoachAction) {
-  playHaptic('select');
-  track('coach_action_tapped', { kind: action.kind });
-  if (action.kind !== 'cook') {
-    router.push(ACTION_ROUTE[action.kind]);
-    return;
-  }
-  const recipe = recipeByKey(action.recipeKey);
-  if (!recipe) return;
+/** Cooks a dish in Chef mode; finishing it logs it. */
+function cookDish(dish: InlineRecipe, meal: string) {
   startChef({
-    recipe: { name: recipe.name, proteinG: recipe.proteinG, calories: recipe.calories, minutes: recipe.minutes, ingredients: recipe.ingredients, steps: recipe.steps },
+    recipe: { name: dish.name, proteinG: dish.proteinG, calories: dish.calories, minutes: dish.minutes, ingredients: dish.ingredients, steps: dish.steps },
     onMade: () => {
-      logMeal({ foodName: recipe.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: recipe.calories, proteinGPerServing: recipe.proteinG, isEstimate: true, source: 'idea' });
-      track('meal_idea_logged', { meal: recipe.meal, from: 'coach' });
+      logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea' });
+      track('meal_idea_logged', { meal, from: 'coach' });
     },
   });
 }
 
-/** The coach: a glowing disc with sparkles that breathes (still with Reduce Motion). */
-export function CoachAvatar({ small = false }: { small?: boolean }) {
+function cookRecipe(key: string | undefined) {
+  const r = recipeByKey(key);
+  if (r) cookDish({ name: r.name, proteinG: r.proteinG, calories: r.calories, minutes: r.minutes, ingredients: [...r.ingredients], steps: [...r.steps] }, r.meal);
+}
+
+/** What every bubble needs to act on today. */
+interface Kit {
+  day: CoachDay;
+  extras: CoachExtras;
+  move: (m: CoachMove) => void;
+}
+
+function runAction(action: CoachAction, kit: Kit) {
+  playHaptic('select');
+  track('coach_action_tapped', { kind: action.kind });
+  if (isMoveAction(action.kind)) kit.move(action.kind);
+  else if (action.kind === 'cook') cookRecipe(action.recipeKey);
+  else router.push(ACTION_ROUTE[action.kind]);
+}
+
+function actionLabel(a: CoachAction): string {
+  if (a.kind === 'cook') return copy.coachChat.actions.cook(recipeByKey(a.recipeKey)?.name ?? '');
+  if (isMoveAction(a.kind)) return copy.coachChat.moves[a.kind].title;
+  return copy.coachChat.actions[a.kind];
+}
+
+/** The coach: a glowing disc that breathes (still with Reduce Motion), in its vibe's colors. */
+export function CoachAvatar({ small = false, vibe = null }: { small?: boolean; vibe?: CoachVibe | null }) {
   const reduceMotion = useReduceMotion();
   const [breath] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -105,16 +161,17 @@ export function CoachAvatar({ small = false }: { small?: boolean }) {
   }, [breath, reduceMotion, small]);
   const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, size.coachBreath] });
   const dim = small ? size.coachAvatarSmall : size.coachAvatar;
+  const look = vibe ? VIBE_LOOK[vibe] : { colors: gradient.swap, icon: 'sparkles' as IconName };
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.avatar, { width: dim, height: dim }]}>
-        <Icon name="sparkles" tint={color.onPrimary} small={small} />
+      <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.avatar, { width: dim, height: dim }]}>
+        <Icon name={look.icon} tint={color.onPrimary} small={small} />
       </LinearGradient>
     </Animated.View>
   );
 }
 
-function TypingDots() {
+function TypingDots({ vibe }: { vibe: CoachVibe }) {
   const reduceMotion = useReduceMotion();
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -125,7 +182,7 @@ function TypingDots() {
   }, [t, reduceMotion]);
   return (
     <View style={styles.coachRow} accessible accessibilityLabel={copy.coachChat.typing} testID="coach-typing">
-      <CoachAvatar small />
+      <CoachAvatar small vibe={vibe} />
       <View style={[styles.bubble, styles.coachBubble, styles.dots]}>
         {[0, 1, 2].map((i) => {
           const translateY = t.interpolate({ inputRange: [i, i + 0.5, i + 1, 3], outputRange: [0, -size.coachHop, 0, 0], extrapolate: 'clamp' });
@@ -136,8 +193,34 @@ function TypingDots() {
   );
 }
 
-/** An answer, typed in word by word when it's new. */
-function CoachBubble({ message, animate }: { message: CoachMessage; animate: boolean }) {
+function CardFor({ message, card, kit, animate }: { message: CoachMessage; card: CoachCard; kit: Kit; animate: boolean }) {
+  switch (card.kind) {
+    case 'path':
+      return <PathCard card={card} onReroll={() => rerollPath(message.id, kit.day, kit.extras)} onCook={(key) => cookRecipe(key)} />;
+    case 'fridge':
+      return <FridgeCard card={card} prefs={kit.extras.prefs} onToggle={(key) => toggleFridgeItem(message.id, key)} onBuild={() => void buildFridgeDish(message.id, kit.day, kit.extras)} />;
+    case 'dish':
+      return (
+        <DishCard
+          card={card}
+          prefs={kit.extras.prefs}
+          animate={animate}
+          onCook={() => (card.recipe ? cookDish(card.recipe, 'ai') : cookRecipe(card.options[card.index]?.recipeKey))}
+          onNext={() => nextDish(message.id, kit.extras)}
+          onList={() => void listDishNeeds(message.id)}
+        />
+      );
+    case 'quiz':
+      return <QuizCard card={card} onPick={(pick) => answerQuiz(message.id, pick)} onAgain={() => kit.move('quiz')} />;
+    case 'noticed':
+      return <NoticedCard insights={card.insights} />;
+    case 'plate':
+      return <PlateCard card={card} onAdd={(key) => addPlateBoost(message.id, key)} />;
+  }
+}
+
+/** An answer, typed in word by word when it's new, then its card and chips. */
+function CoachBubble({ message, animate, kit, vibe, children }: { message: CoachMessage; animate: boolean; kit: Kit; vibe: CoachVibe; children?: React.ReactNode }) {
   const words = message.text.split(' ');
   const [shown, setShown] = useState(animate ? 0 : words.length);
   useEffect(() => {
@@ -147,36 +230,44 @@ function CoachBubble({ message, animate }: { message: CoachMessage; animate: boo
   }, [shown, words.length]);
   const done = shown >= words.length;
   return (
-    <View style={styles.coachRow}>
-      <CoachAvatar small />
-      <View style={styles.coachCol}>
-        <View style={[styles.bubble, styles.coachBubble]} accessible accessibilityLabel={message.text}>
-          <AppText testID={`coach-msg-${message.id}`}>{done ? message.text : words.slice(0, shown).join(' ')}</AppText>
+    <View style={styles.coachBlock}>
+      <View style={styles.coachRow}>
+        <CoachAvatar small vibe={vibe} />
+        <View style={styles.coachCol}>
+          <View style={[styles.bubble, styles.coachBubble]} accessible accessibilityLabel={message.text}>
+            <AppText testID={`coach-msg-${message.id}`}>{done ? message.text : words.slice(0, shown).join(' ')}</AppText>
+          </View>
+          {done && message.actions.length > 0 ? (
+            <FadeIn style={styles.actions}>
+              {message.actions.map((a) => {
+                const label = actionLabel(a);
+                const move = isMoveAction(a.kind);
+                return (
+                  <Pressable
+                    key={`${a.kind}-${a.recipeKey ?? ''}`}
+                    testID={`coach-action-${a.kind}`}
+                    accessibilityRole="button"
+                    accessibilityLabel={label}
+                    onPress={() => runAction(a, kit)}
+                    style={({ pressed }) => [styles.actionChip, a.kind === 'cook' && styles.actionCook, move && styles.actionMove, { opacity: pressed ? opacity.pressed : opacity.full }]}
+                  >
+                    <Icon name={isMoveAction(a.kind) ? MOVE_ICON[a.kind] : ACTION_ICON[a.kind]} tint={a.kind === 'cook' ? color.onPrimary : move ? color.energy : color.swap} small />
+                    <AppText variant="small" weight="extrabold" tone={a.kind === 'cook' ? 'onPrimary' : move ? 'energy' : 'swap'} numberOfLines={1}>
+                      {label}
+                    </AppText>
+                  </Pressable>
+                );
+              })}
+            </FadeIn>
+          ) : null}
         </View>
-        {done && message.actions.length > 0 ? (
-          <FadeIn style={styles.actions}>
-            {message.actions.map((a) => {
-              const recipe = a.kind === 'cook' ? recipeByKey(a.recipeKey) : null;
-              const label = a.kind === 'cook' ? copy.coachChat.actions.cook(recipe?.name ?? '') : copy.coachChat.actions[a.kind];
-              return (
-                <Pressable
-                  key={`${a.kind}-${a.recipeKey ?? ''}`}
-                  testID={`coach-action-${a.kind}`}
-                  accessibilityRole="button"
-                  accessibilityLabel={label}
-                  onPress={() => runAction(a)}
-                  style={({ pressed }) => [styles.actionChip, a.kind === 'cook' && styles.actionCook, { opacity: pressed ? opacity.pressed : opacity.full }]}
-                >
-                  <Icon name={ACTION_ICON[a.kind]} tint={a.kind === 'cook' ? color.onPrimary : color.swap} small />
-                  <AppText variant="small" weight="extrabold" tone={a.kind === 'cook' ? 'onPrimary' : 'swap'} numberOfLines={1}>
-                    {label}
-                  </AppText>
-                </Pressable>
-              );
-            })}
-          </FadeIn>
-        ) : null}
       </View>
+      {done && message.card ? (
+        <FadeIn>
+          <CardFor message={message} card={message.card} kit={kit} animate={animate} />
+        </FadeIn>
+      ) : null}
+      {done ? children : null}
     </View>
   );
 }
@@ -213,7 +304,7 @@ export function CoachScreen() {
   if (!profile) return <Screen glow="swap">{null}</Screen>;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
-  const ctx = myCoachContext({
+  const day = myCoachDay({
     today,
     appMinutes: appTime.minutes,
     merged,
@@ -221,17 +312,30 @@ export function CoachScreen() {
     timeZone,
     showCalories: profile.calorieView !== 'protein_only',
     waterGlasses: water.date === today ? water.glasses : 0,
+    vibe: coach.vibe,
   });
+  const ctx = day.ctx;
   const prefs: RecipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
-  const extras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs };
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs };
   const ready = coach.userId === userId && coach.date === today;
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
+  const move = (m: CoachMove) => {
+    if (coach.typing) return;
+    playHaptic('select');
+    void runMove(m, day, extras);
+  };
+  const kit: Kit = { day, extras, move };
 
   function send(text: string) {
     if (!text.trim() || coach.typing) return;
     playHaptic('tick');
     setDraft('');
-    void askCoach(text, ctx, extras);
+    void askCoach(text, day, extras);
+  }
+
+  function nextVibe() {
+    playHaptic('select');
+    setCoachVibe(COACH_VIBES[(COACH_VIBES.indexOf(coach.vibe) + 1) % COACH_VIBES.length]);
   }
 
   return (
@@ -242,6 +346,7 @@ export function CoachScreen() {
         <>
           {!coach.typing ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestions} keyboardShouldPersistTaps="handled" testID="coach-suggestions">
+              {coach.messages.length > 0 ? <MoveChips onMove={move} disabled={coach.typing} /> : null}
               {suggestions.map((q) => (
                 <Pressable
                   key={q}
@@ -282,7 +387,7 @@ export function CoachScreen() {
               onPress={() => send(draft)}
               style={({ pressed }) => [styles.sendWrap, { opacity: !draft.trim() || coach.typing ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
             >
-              <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
+              <LinearGradient colors={VIBE_LOOK[coach.vibe].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.send}>
                 <Icon name="arrow-up" tint={color.onPrimary} />
               </LinearGradient>
             </Pressable>
@@ -293,7 +398,7 @@ export function CoachScreen() {
     >
       <View style={styles.header}>
         <View>
-          <CoachAvatar />
+          <CoachAvatar vibe={coach.vibe} />
           <View style={styles.online} />
         </View>
         <View style={styles.flex}>
@@ -304,6 +409,21 @@ export function CoachScreen() {
             {copy.coachChat.online}
           </AppText>
         </View>
+        <Pressable
+          testID="coach-vibe"
+          accessibilityRole="button"
+          accessibilityLabel={copy.coachChat.vibeLabel(copy.coachChat.vibes[coach.vibe])}
+          hitSlop={size.hitSlop}
+          onPress={nextVibe}
+          style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
+        >
+          <LinearGradient colors={VIBE_LOOK[coach.vibe].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.vibe}>
+            <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.onPrimary} small />
+            <AppText variant="small" weight="extrabold" tone="onPrimary">
+              {copy.coachChat.vibes[coach.vibe]}
+            </AppText>
+          </LinearGradient>
+        </Pressable>
       </View>
       <View style={styles.pills} testID="coach-today">
         <View style={[styles.pill, styles.pillProtein]}>
@@ -328,11 +448,26 @@ export function CoachScreen() {
         contentContainerStyle={styles.chat}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        // Follows the chat as answers type in and their chips appear.
-        onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: !reduceMotion })}
+        // Follows the chat as answers type in and their cards appear (the opener stays at the top until there's a chat).
+        onContentSizeChange={() => {
+          if (coach.messages.length > 0) scroll.current?.scrollToEnd({ animated: !reduceMotion });
+        }}
         testID="coach-chat"
       >
-        <CoachBubble message={{ id: 'hello', role: 'coach', text: `${copy.coachChat.reply.hello(profile.displayName)}`, actions: [], at: '' }} animate={false} />
+        <CoachBubble
+          key={`read-${coach.vibe}`}
+          message={{ id: 'read', role: 'coach', text: coachRead(day, coach.vibe, profile.displayName), actions: [], at: '' }}
+          animate={false}
+          kit={kit}
+          vibe={coach.vibe}
+        >
+          <View style={styles.movesBlock}>
+            <AppText variant="caption" weight="extrabold" tone="muted">
+              {copy.coachChat.movesTitle}
+            </AppText>
+            <MovesGrid onMove={move} targetG={ctx.proteinTargetG} quizBest={coach.quizBest} />
+          </View>
+        </CoachBubble>
         {ready
           ? coach.messages.map((m) =>
               m.role === 'user' ? (
@@ -344,11 +479,11 @@ export function CoachScreen() {
                   </LinearGradient>
                 </View>
               ) : (
-                <CoachBubble key={m.id} message={m} animate={!reduceMotion && !seenAtOpen.has(m.id)} />
+                <CoachBubble key={m.id} message={m} animate={!reduceMotion && !seenAtOpen.has(m.id)} kit={kit} vibe={coach.vibe} />
               ),
             )
           : null}
-        {coach.typing ? <TypingDots /> : null}
+        {coach.typing ? <TypingDots vibe={coach.vibe} /> : null}
       </ScrollView>
     </Screen>
   );
@@ -388,13 +523,16 @@ const styles = StyleSheet.create({
     borderColor: color.background,
     backgroundColor: color.energy,
   },
+  vibe: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin, borderRadius: radius.pill, paddingHorizontal: spacing.md },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: -spacing.md },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   pillProtein: { backgroundColor: color.proteinSoft },
   pillStreak: { backgroundColor: color.goldSoft },
   chat: { gap: spacing.md, paddingBottom: spacing.md },
+  coachBlock: { gap: spacing.sm },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, maxWidth: '92%' },
   coachCol: { flexShrink: 1, gap: spacing.xs },
+  movesBlock: { gap: spacing.sm },
   userRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   bubble: { borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   coachBubble: { borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, borderBottomLeftRadius: radius.sm },
@@ -415,6 +553,7 @@ const styles = StyleSheet.create({
     flexShrink: 1,
   },
   actionCook: { borderColor: color.protein, backgroundColor: color.protein },
+  actionMove: { borderColor: color.energy, backgroundColor: color.accentSoft },
   suggestions: { gap: spacing.xs, paddingRight: spacing.md },
   suggestion: {
     justifyContent: 'center',

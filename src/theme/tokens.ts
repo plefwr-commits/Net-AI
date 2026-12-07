@@ -133,6 +133,13 @@ export const gradient = {
   border: [withOpacity(palette.mint, opacity.soft), withOpacity(palette.aqua, opacity.track)],
   /** The band of light that sweeps across a badge. */
   shine: [withOpacity(palette.snow, opacity.none), withOpacity(palette.snow, opacity.muted), withOpacity(palette.snow, opacity.none)],
+  /** Stage 33: the coach's moves, each its own color. */
+  movePlan: [palette.lime, palette.mint],
+  moveFridge: [palette.orange, palette.gold],
+  moveSurprise: [palette.gold, palette.lime],
+  moveQuiz: [palette.blue, palette.aqua],
+  moveNoticed: [palette.aqua, palette.mint],
+  movePlate: [palette.mint, palette.lime],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -382,6 +389,16 @@ export const size = {
   coachDot: 8,
   coachHop: 5,
   coachBreath: 1.06,
+  /** Stage 33: a move tile, its icon disc, a protein-path dot and line, a quiz option, the plate gauge, an insight card and a confetti-free pop. */
+  coachTile: 104,
+  coachTileIcon: 36,
+  coachPathDot: 14,
+  coachPathLine: 2,
+  coachQuizOption: 104,
+  coachGauge: 12,
+  coachGaugeMark: 3,
+  coachInsight: 228,
+  coachPop: 1.08,
   /** The aisle's icon, big and faint in the corner of the item card. */
   cartWatermark: 4,
   cartWatermarkInset: 36,
@@ -468,6 +485,11 @@ export const duration = {
   coachBreath: 2400,
   coachHop: 360,
   coachWord: 45,
+  /** Stage 33: the surprise wheel spins this long, a tick at a time; path stops and cards appear one after another. */
+  coachReel: 1300,
+  coachReelTick: 75,
+  coachStagger: 110,
+  coachFill: 700,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */
