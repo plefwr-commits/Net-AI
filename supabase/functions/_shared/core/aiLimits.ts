@@ -11,12 +11,15 @@
 // the phone looks each food up in the food list instead.
 // Eating out reads one place or one menu photo as one action (Stage 36); past
 // the limit, the built-in guide for that kind of place answers instead.
+// Recipe from a link reads one link or pasted caption as one action (Stage 38);
+// a link that can't be opened costs nothing, and past the limit a page's own
+// recipe and numbers are shown when it has them.
 
 export const GUEST_AI_ACTIONS_TOTAL = 3;
 export const USER_AI_ACTIONS_PER_DAY = 40;
 
 /** Calls that use up an AI action. */
-export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out'] as const;
+export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out', 'recipe_link'] as const;
 export type CountedAiAction = (typeof COUNTED_AI_ACTIONS)[number];
 
 export type AiLimitScope = 'guest_lifetime' | 'user_daily';

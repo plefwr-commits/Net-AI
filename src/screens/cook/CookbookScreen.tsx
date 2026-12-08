@@ -3,11 +3,13 @@
 // it again (logging it at the end, like Cook this). Filter by all, saved, or
 // most cooked. The heart takes a dish out of the saved ones; cooked dishes stay.
 
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { CookbookEntry } from '@core/homeSnapshot.ts';
+import type { LinkSite } from '@core/recipeLink.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -23,12 +25,14 @@ import { copy } from '@/copy/en-US.ts';
 import { homeDataStore, loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { logMeal } from '@/meals/mealActions.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CookItButton } from './CookItButton.tsx';
+import { SITE_ICON, SourceRow } from './GrabParts.tsx';
 
 type Filter = 'all' | 'saved' | 'most';
 const FILTERS: Filter[] = ['all', 'saved', 'most'];
+const GRAB_SITES: readonly LinkSite[] = ['tiktok', 'instagram', 'youtube'];
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -85,6 +89,28 @@ export function CookbookScreen() {
         {copy.cookbook.title}
       </AppText>
       <AppText tone="muted">{copy.cookbook.subtitle}</AppText>
+      <Pressable
+        testID="cookbook-grab"
+        accessibilityRole="button"
+        onPress={() => router.push({ pathname: '/grab', params: { from: 'cookbook' } })}
+        style={({ pressed }) => [styles.grabRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      >
+        <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.grabIcon}>
+          <Icon name="link" tint={color.onPrimary} />
+        </LinearGradient>
+        <View style={styles.flex}>
+          <AppText weight="extrabold">{copy.grab.open}</AppText>
+          <View style={styles.grabSites}>
+            {GRAB_SITES.map((s) => (
+              <Icon key={s} name={SITE_ICON[s]} tint={color.protein} small />
+            ))}
+            <AppText variant="small" tone="muted" style={styles.flex} numberOfLines={1}>
+              {copy.grab.openDetail}
+            </AppText>
+          </View>
+        </View>
+        <Icon name="chevron-forward" tint={color.protein} />
+      </Pressable>
       <Pressable
         testID="cookbook-shopping"
         accessibilityRole="button"
@@ -155,6 +181,7 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
       <AppText variant="bodyLarge" weight="extrabold">
         {r.name}
       </AppText>
+      {r.source ? <SourceRow source={r.source} testID={`cookbook-${entry.slug}-source`} /> : null}
       <View style={styles.chips}>
         <View style={[styles.chip, styles.protein]}>
           <AppText variant="caption" weight="extrabold" tone="protein">
@@ -222,6 +249,20 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  grabRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: size.touchMin,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderColor: color.protein,
+    backgroundColor: color.surfaceRaised,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.md,
+  },
+  grabIcon: { width: size.grabRowIcon, height: size.grabRowIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  grabSites: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   shopRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, minHeight: size.touchMin },
   list: { gap: spacing.lg },
   card: {

@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
+import { Linking } from 'react-native';
 
 import { type CookbookRecipe, emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
@@ -114,6 +115,33 @@ describe('Your cookbook (Stage 17)', () => {
     await fireEvent.press(screen.getByTestId('cookbook-greek-yogurt-bowl-heart'));
     expect(screen.queryByTestId('cookbook-greek-yogurt-bowl')).toBeNull(); // never cooked, no heart: gone
     expect(screen.getByTestId('cookbook-chicken-pesto-flatbread')).toBeTruthy();
+  });
+
+  it('opens Recipe from a link from the top, and credits a grabbed recipe to its creator (Stage 38)', async () => {
+    homeDataStore.set({
+      server: {
+        ...emptyServerSnapshot('2026-12-02T18:00:00.000Z'),
+        cookbook: [
+          {
+            slug: 'crispy-chicken-tacos',
+            recipe: { ...recipe('Crispy chicken tacos', 31), servings: 4, source: { site: 'tiktok', url: 'https://www.tiktok.com/@chefmaya/video/7301', author: 'Chef Maya' } },
+            saved: true,
+            updatedAt: '2026-12-01T08:00:00.000Z',
+          },
+        ],
+      },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<CookbookScreen />);
+    expect(within(screen.getByTestId('cookbook-grab')).getByText('Recipe from a link')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('cookbook-grab'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/grab', params: { from: 'cookbook' } });
+    expect(allText(screen.getByTestId('cookbook-crispy-chicken-tacos-source'))).toContain('From Chef Maya on TikTok');
+    const openURL = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await fireEvent.press(screen.getByTestId('cookbook-crispy-chicken-tacos-source'));
+    expect(openURL).toHaveBeenCalledWith('https://www.tiktok.com/@chefmaya/video/7301');
+    expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
   });
 
   it('cooks a dish again in Chef mode, and cooking it through logs it', async () => {

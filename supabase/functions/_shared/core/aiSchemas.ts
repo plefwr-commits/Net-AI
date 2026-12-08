@@ -2,6 +2,7 @@
 // meet beyond its shape. A response that fails either is invalid: retried
 // once, then the screen shows its fallback.
 
+import { LINK_MAX_INGREDIENTS, LINK_MAX_POWER_UPS, LINK_MAX_STEPS } from './recipeLink.ts';
 import { type Schema, s } from './schema.ts';
 import { VOICE_MAX_ITEMS } from './voiceMeal.ts';
 import { INTENSITIES, type Intensity, WORKOUT_ACTIVITIES, type WorkoutActivity } from './workouts.ts';
@@ -140,6 +141,76 @@ export const eatingOutSpec: AiResponseSpec<EatingOutResult> = {
     ),
   }),
   check: (v) => (v.picks.some((p) => !fitsCalories(p) || p.power_ups.some((u) => !fitsCalories(u))) ? 'protein above calories' : null),
+};
+
+// ---------- Recipe from a link (Stage 38) ----------
+
+export interface RecipeLinkPowerUp {
+  name: string;
+  ingredient: string;
+  /** The index of the ingredient it takes the place of, or -1 when it's added. */
+  replaces: number;
+  how: string;
+  /** The change for one serving. */
+  protein_g: number;
+  calories: number;
+}
+
+export interface RecipeLinkResult {
+  /** "recipe": the post or page has it; "dish": only the dish (a classic version of it); "none": not food. */
+  found: 'recipe' | 'dish' | 'none';
+  name: string;
+  servings: number;
+  minutes: number;
+  ingredients: string[];
+  steps: string[];
+  /** For one serving. */
+  calories: number;
+  protein_g: number;
+  hook: string;
+  /** Empty when everything in it fits how they eat. */
+  heads_up: string;
+  power_ups: RecipeLinkPowerUp[];
+}
+
+export const recipeLinkSpec: AiResponseSpec<RecipeLinkResult> = {
+  name: 'recipe_link',
+  schema: s.object({
+    found: s.enum(['recipe', 'dish', 'none']),
+    name: s.string({ minLength: 1, maxLength: 80 }),
+    servings: s.integer({ min: 1, max: 16 }),
+    minutes: s.integer({ min: 1, max: 720 }),
+    ingredients: s.array(s.string({ minLength: 1, maxLength: 140 }), { minItems: 0, maxItems: LINK_MAX_INGREDIENTS }),
+    steps: s.array(s.string({ minLength: 1, maxLength: 260 }), { minItems: 0, maxItems: LINK_MAX_STEPS }),
+    calories: s.integer({ min: 0, max: 3000 }),
+    protein_g: s.number({ min: 0, max: 250 }),
+    hook: s.string({ minLength: 0, maxLength: 60 }),
+    heads_up: s.string({ minLength: 0, maxLength: 90 }),
+    power_ups: s.array(
+      s.object({
+        name: s.string({ minLength: 1, maxLength: 40 }),
+        ingredient: s.string({ minLength: 1, maxLength: 120 }),
+        replaces: s.integer({ min: -1, max: LINK_MAX_INGREDIENTS - 1 }),
+        how: s.string({ minLength: 1, maxLength: 160 }),
+        // A power-up only ever adds protein.
+        protein_g: s.number({ min: 1, max: 80 }),
+        calories: s.integer({ min: -400, max: 800 }),
+      }),
+      { minItems: 0, maxItems: LINK_MAX_POWER_UPS },
+    ),
+  }),
+  check: (v) => {
+    if (v.found === 'none') return null;
+    if (v.ingredients.length < 2 || v.steps.length < 1) return 'a recipe needs ingredients and steps';
+    if (v.calories < 50) return 'too few calories for a serving';
+    if (!fitsCalories(v)) return 'protein above calories';
+    for (const u of v.power_ups) {
+      if (u.replaces >= v.ingredients.length) return 'power-up replaces an ingredient that is not there';
+      const after = { protein_g: v.protein_g + u.protein_g, calories: v.calories + u.calories };
+      if (after.calories < 50 || !fitsCalories(after)) return 'power-up protein above calories';
+    }
+    return null;
+  },
 };
 
 // ---------- What fits next ----------

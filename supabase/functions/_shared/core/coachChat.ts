@@ -177,7 +177,7 @@ export function cleanCoachHistory(raw: unknown): CoachTurn[] {
 }
 
 /** Places in the app an answer can point to, and (Stage 33) the coach's moves. */
-export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', 'out', ...COACH_MOVES] as const;
+export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', 'out', 'grab', ...COACH_MOVES] as const;
 export type CoachActionKind = (typeof COACH_ACTIONS)[number];
 
 /** Stage 33: a dish the coach made up (from what's in the fridge, say), ready for Chef mode. */

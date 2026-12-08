@@ -52,6 +52,7 @@ import {
 import { baseReroll } from '@core/coachNudges.ts';
 import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
+import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
@@ -76,6 +77,8 @@ export interface CoachAction {
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
   place?: string;
+  /** For "grab" (Stage 38): the recipe link they pasted. */
+  url?: string;
 }
 
 /** A dish the AI made up, kept whole so it can be cooked later. */
@@ -217,6 +220,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
           const place = cleanPlace(y.place);
           return [place ? { kind: 'out', place } : { kind: 'out' }];
         }
+        if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -482,6 +486,13 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
   const turn = start.messages.filter((m) => m.role === 'coach').length;
   const local = builtInCoachReply(text, ctx, extras, turn);
   // Hard moments and medical questions never turn into a game.
+  // Stage 38: a recipe link pasted in is grabbed, no AI needed to see that.
+  const link = local.topic === 'care' ? null : findLink(raw);
+  if (link && isOpenableLink(link)) {
+    const ok = await exchange(msg('user', text), () => [msg('coach', copy.grab.coachLink, [{ kind: 'grab', url: link }])]);
+    if (ok) track('coach_asked', { topic: 'link', source: 'built_in' });
+    return;
+  }
   const move = local.topic === 'care' || local.topic === 'medical' ? null : coachMoveFor(text);
   if (move) {
     await runMove(move, day, extras, { text });

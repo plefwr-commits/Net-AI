@@ -15,6 +15,7 @@ import { addDays, toAppDay } from './days.ts';
 import type { HabitSnapshot } from './homeState.ts';
 import { daysFromMeals, type MealRecord } from './meals.ts';
 import type { MilestoneKey } from './milestones.ts';
+import type { RecipeSource } from './recipeLink.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
 import { type DistanceWorkout, type WorkoutDay, workoutDaysFrom, type WorkoutRecord } from './workouts.ts';
 
@@ -68,6 +69,37 @@ export interface CookbookRecipe {
   minutes?: number | null;
   ingredients: string[];
   steps: string[];
+  /** Stage 38: how many it serves (the numbers are for one), when a recipe says. */
+  servings?: number | null;
+  /** Stage 38: the post or page it came from, to credit the creator. */
+  source?: RecipeSource | null;
+}
+
+/**
+ * The cookbook table keeps a recipe under 8000 bytes (stored with spaces
+ * added), so a long one (a grabbed recipe with its credit, Stage 38) is kept
+ * under this by dropping its last steps, then its last ingredients.
+ */
+export const COOKBOOK_RECIPE_BYTES = 7000;
+
+function utf8Bytes(text: string): number {
+  let bytes = 0;
+  for (const ch of text) {
+    const code = ch.codePointAt(0) ?? 0;
+    bytes += code < 0x80 ? 1 : code < 0x800 ? 2 : code < 0x10000 ? 3 : 4;
+  }
+  return bytes;
+}
+
+/** The recipe, made to fit the cookbook table (at least one step stays). */
+export function fitCookbookRecipe(recipe: CookbookRecipe): CookbookRecipe {
+  let fitted = recipe;
+  while (utf8Bytes(JSON.stringify(fitted)) > COOKBOOK_RECIPE_BYTES) {
+    if (fitted.steps.length > 1) fitted = { ...fitted, steps: fitted.steps.slice(0, -1) };
+    else if (fitted.ingredients.length > 0) fitted = { ...fitted, ingredients: fitted.ingredients.slice(0, -1) };
+    else break;
+  }
+  return fitted;
 }
 
 export interface CookbookRow {

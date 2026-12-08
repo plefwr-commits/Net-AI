@@ -444,6 +444,17 @@ export const size = {
   widgetPreviewStroke: 8,
   widgetLockRing: 54,
   widgetLockStroke: 5,
+  /** Stage 38: Recipe from a link. The site badges, the link orb while it's read, and the protein number. */
+  grabSite: 52,
+  grabOrb: 112,
+  grabOrbRing: 156,
+  grabSpark: 10,
+  grabInputMin: 140,
+  grabLitScale: 1.12,
+  grabBumpScale: 1.22,
+  grabHeartBurst: 1.5,
+  grabPasteWidth: 96,
+  grabRowIcon: 44,
 } as const;
 
 /** Milliseconds. */
@@ -549,6 +560,12 @@ export const duration = {
   outReadingLine: 1100,
   outSpin: 2400,
   outBump: 420,
+  /** Stage 38: the site badges popping in, each "grabbing" step, the orb's spin, and the saved heart. */
+  grabSiteStagger: 70,
+  grabStep: 1100,
+  grabSpin: 1800,
+  grabHeart: 520,
+  grabGotIt: 650,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

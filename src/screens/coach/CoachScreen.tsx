@@ -87,6 +87,7 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   health: 'water',
   personal: 'person',
   out: 'restaurant',
+  grab: 'link',
 };
 
 const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Href> = {
@@ -100,6 +101,7 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Hre
   health: '/health',
   personal: '/settings/personal',
   out: '/out',
+  grab: { pathname: '/grab', params: { from: 'coach' } },
 };
 
 /** Each vibe has its own look. */
@@ -154,6 +156,7 @@ function runAction(action: CoachAction, kit: Kit) {
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
   else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
+  else if (action.kind === 'grab' && action.url) router.push({ pathname: '/grab', params: { from: 'coach', url: action.url } });
   else router.push(ACTION_ROUTE[action.kind]);
 }
 
@@ -161,6 +164,7 @@ function actionLabel(a: CoachAction): string {
   if (a.kind === 'cook') return copy.coachChat.actions.cook(recipeByKey(a.recipeKey)?.name ?? '');
   if (isMoveAction(a.kind)) return copy.coachChat.moves[a.kind].title;
   if (a.kind === 'out' && a.place) return copy.coachChat.actions.outAt(a.place);
+  if (a.kind === 'grab' && a.url) return copy.coachChat.actions.grabThis;
   return copy.coachChat.actions[a.kind];
 }
 

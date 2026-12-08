@@ -25,6 +25,7 @@ import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
+import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
@@ -1294,6 +1295,8 @@ export const copy = {
       personal: 'Make it yours',
       out: 'Eating out',
       outAt: (place: string) => `Power order at ${place}`,
+      grab: 'Recipe from a link',
+      grabThis: 'Grab this recipe',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {
@@ -2134,6 +2137,7 @@ export const copy = {
   },
   /** Stage 37: the home screen widget (its words live in widgetCopy.ts so the widget's first look can use them). */
   widget: widgetCopy,
+  grab: grabCopy,
   common: {
     tryAgain: 'Try again',
   },

@@ -9,9 +9,14 @@ import { rpcUsageStore, type ServerTrack } from './aiGate.ts';
 import { bearerToken, type Caller } from './caller.ts';
 import { type ClaudeMessagesApi, type ModelRole, resolveModel } from './claude.ts';
 import { FOOD_IMAGE_BUCKET } from './core/foodImage.ts';
+import { isPrivateAddress, isPublicHost, type ParsedLink, parseLink, resolveLocation } from './core/recipeLink.ts';
 import type { BodyProfile } from './core/types.ts';
 
-declare const Deno: { env: { get(name: string): string | undefined } };
+declare const Deno: {
+  env: { get(name: string): string | undefined };
+  /** Not on every runtime: checked before use. */
+  resolveDns?: (host: string, type: 'A' | 'AAAA') => Promise<string[]>;
+};
 
 let admin: SupabaseClient | null = null;
 
@@ -59,6 +64,16 @@ export async function loadEating(userId: string): Promise<EatingStyle | null> {
   const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices').eq('id', userId).maybeSingle();
   if (error || !data) return null;
   return { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices) };
+}
+
+/** The eating style, and whether they're pregnant or breastfeeding (Recipe from a link). */
+export async function loadEater(userId: string): Promise<{ eating: EatingStyle; gentle: boolean } | null> {
+  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, pregnant_or_breastfeeding').eq('id', userId).maybeSingle();
+  if (error || !data) return null;
+  return {
+    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices) },
+    gentle: data.pregnant_or_breastfeeding === true,
+  };
 }
 
 export function usageStore() {
@@ -218,4 +233,77 @@ export function foodImageGenerator(): ((prompt: string) => Promise<{ bytes: Uint
     }
     throw new Error('no image in the answer');
   };
+}
+
+// ---------- Stage 38: opening a recipe link ----------
+
+const PAGE_TIMEOUT_MS = 8_000;
+const PAGE_MAX_BYTES = 1_500_000;
+const PAGE_MAX_HOPS = 5;
+const PAGE_AGENT = 'Mozilla/5.0 (compatible; NetAI-RecipeReader/1.0)';
+
+/** Whether a host's addresses are all on the public web (when this runtime can look them up). */
+async function resolvesPublic(host: string): Promise<boolean> {
+  if (!Deno.resolveDns) return true;
+  const found: string[] = [];
+  for (const type of ['A', 'AAAA'] as const) {
+    try {
+      found.push(...(await Deno.resolveDns(host, type)));
+    } catch {
+      // No records of this type.
+    }
+  }
+  return found.length > 0 && !found.some(isPrivateAddress);
+}
+
+async function readCapped(res: Response, max: number): Promise<string> {
+  const reader = res.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  while (size < max) {
+    const { done, value } = await reader.read();
+    if (done || !value) break;
+    chunks.push(value);
+    size += value.byteLength;
+  }
+  await reader.cancel().catch(() => {});
+  const bytes = new Uint8Array(Math.min(size, max));
+  let at = 0;
+  for (const c of chunks) {
+    const part = c.subarray(0, Math.min(c.byteLength, bytes.length - at));
+    bytes.set(part, at);
+    at += part.byteLength;
+    if (at >= bytes.length) break;
+  }
+  return new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+}
+
+/**
+ * Opens a public web page for its recipe: GET only, no cookies, at most 1.5 MB,
+ * and each redirect checked before it's followed. Null when it can't be read.
+ */
+export async function fetchPublicPage(url: string): Promise<{ finalUrl: string; contentType: string; body: string } | null> {
+  const signal = AbortSignal.timeout(PAGE_TIMEOUT_MS);
+  let at: ParsedLink | null = parseLink(url);
+  for (let hop = 0; hop < PAGE_MAX_HOPS && at; hop++) {
+    if (!isPublicHost(at.host) || !(await resolvesPublic(at.host))) return null;
+    const res = await fetch(at.href, {
+      method: 'GET',
+      redirect: 'manual',
+      signal,
+      headers: { 'user-agent': PAGE_AGENT, accept: 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.5', 'accept-language': 'en-US,en;q=0.8' },
+    });
+    if (res.status >= 300 && res.status < 400) {
+      await res.body?.cancel().catch(() => {});
+      at = resolveLocation(at, res.headers.get('location'));
+      continue;
+    }
+    if (!res.ok) {
+      await res.body?.cancel().catch(() => {});
+      return null;
+    }
+    return { finalUrl: at.href, contentType: res.headers.get('content-type') ?? '', body: await readCapped(res, PAGE_MAX_BYTES) };
+  }
+  return null;
 }

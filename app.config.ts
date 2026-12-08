@@ -109,6 +109,20 @@ const config: ExpoConfig = {
         ],
       },
     ],
+    // Stage 38: "Share, then Net AI" from TikTok, Instagram, YouTube or Safari opens
+    // Recipe from a link (src/app/+native-intent.tsx sends it there). Links and
+    // words only. The app group is the one the widget uses.
+    [
+      'expo-sharing',
+      {
+        ios: {
+          enabled: true,
+          appGroupId: 'group.app.netai.nutrition',
+          activationRule: { supportsText: true, supportsWebUrlWithMaxCount: 1, supportsWebPageWithMaxCount: 1 },
+        },
+        android: { enabled: true, singleShareMimeTypes: ['text/plain'] },
+      },
+    ],
   ],
 };
 

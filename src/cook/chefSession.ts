@@ -4,6 +4,8 @@
 
 import { router } from 'expo-router';
 
+import type { RecipeSource } from '@core/recipeLink.ts';
+
 import { createStore, useStore } from '@/state/store.ts';
 
 export interface ChefRecipe {
@@ -15,6 +17,9 @@ export interface ChefRecipe {
   minutes?: number | null;
   ingredients: readonly string[];
   steps: readonly string[];
+  /** Stage 38: how many it serves (the numbers are for one), and where it came from. */
+  servings?: number | null;
+  source?: RecipeSource | null;
 }
 
 export interface ChefSession {

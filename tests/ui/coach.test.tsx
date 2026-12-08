@@ -203,6 +203,25 @@ describe('Ask Coach (Stage 32)', () => {
     ]);
   });
 
+  it('a recipe link pasted in offers to grab it, with no AI needed (Stage 38)', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'can you make this healthier https://vm.tiktok.com/ZMabc/ ?');
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalledWith('coach-chat', expect.anything());
+    expect(text()).toContain(copy.grab.coachLink);
+    expect(track).toHaveBeenCalledWith('coach_asked', { topic: 'link', source: 'built_in' });
+    expect(text()).toContain(copy.coachChat.actions.grabThis);
+    await press('coach-action-grab');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/grab', params: { from: 'coach', url: 'https://vm.tiktok.com/ZMabc/' } });
+    // A link that isn't on the public web is just words.
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'what about http://localhost/x');
+    await press('coach-send');
+    expect(screen.getAllByTestId('coach-action-grab')).toHaveLength(1);
+    // Kept for today, link and all.
+    const saved = JSON.parse((await AsyncStorage.getItem('net-ai/coach/v1/user-1'))!);
+    expect(saved.messages.flatMap((m: { actions: unknown[] }) => m.actions)).toContainEqual({ kind: 'grab', url: 'https://vm.tiktok.com/ZMabc/' });
+  });
+
   it("uses Claude's answer, chips and follow-ups when it answers", async () => {
     invoke.mockResolvedValue({
       data: { status: 'ok', reply: 'A tuna melt has 38g of protein and takes 10 minutes.', actions: ['ideas', 'teleport'], suggestions: ['Something faster?'] },

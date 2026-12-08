@@ -4,6 +4,7 @@
 import type { CoachTemplateKey, CookbookRecipe, MomentSeenKind, ServerSnapshot } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
+import { parseRecipeSource } from '@core/recipeLink.ts';
 import type { DayTotals, MealSource } from '@core/types.ts';
 import { isIntensity, isWorkoutActivity, type WorkoutRecord } from '@core/workouts.ts';
 
@@ -80,6 +81,9 @@ export function parseCookbookRecipe(value: unknown): CookbookRecipe | null {
   const r = value as Json;
   const steps = strings(r.steps);
   if (typeof r.name !== 'string' || steps.length === 0) return null;
+  // Only grabbed recipes (Stage 38) carry these; older ones stay as they were saved.
+  const servings = typeof r.servings === 'number' && r.servings >= 1 && r.servings <= 16 ? Math.round(r.servings) : null;
+  const source = parseRecipeSource(r.source);
   return {
     name: r.name,
     emoji: typeof r.emoji === 'string' ? r.emoji : null,
@@ -88,6 +92,8 @@ export function parseCookbookRecipe(value: unknown): CookbookRecipe | null {
     minutes: r.minutes === null || r.minutes === undefined ? null : num(r.minutes),
     ingredients: strings(r.ingredients),
     steps,
+    ...(servings ? { servings } : {}),
+    ...(source ? { source } : {}),
   };
 }
 

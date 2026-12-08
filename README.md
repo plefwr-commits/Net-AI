@@ -53,6 +53,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 35: Coach nudges: meal reminders name the next dish on your protein path and how far it gets you, in your coach's vibe, and open the next stop to log, cook or swap it | Done |
 | Stage 36: Eating out: snap the menu, type the place or tap the kind of food, and get your top protein order with power-ups, logged in one tap and saved to Your spots | Done |
 | Stage 37: Home screen widget: your protein ring, streak flame and next dish on the home screen and Lock Screen, filling up as you log and fresh at 2am (needs a new build) | Done |
+| Stage 38: Recipe from a link: paste or share a TikTok, Instagram, YouTube or recipe link and get the recipe with its protein, power-ups that add more, Chef mode and your Cookbook (the share sheet needs a new build) | Done |
 
 ## Web preview
 

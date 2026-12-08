@@ -116,6 +116,11 @@ export const ANALYTICS_EVENTS = [
   'eating_out_opened',
   'eating_out_read',
   'eating_out_logged',
+  // Stage 38
+  'recipe_link_opened',
+  'recipe_link_read',
+  'recipe_link_saved',
+  'recipe_link_cooked',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];
