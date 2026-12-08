@@ -112,6 +112,10 @@ export const ANALYTICS_EVENTS = [
   'coach_nudges_set',
   'coach_stop_opened',
   'coach_stop_logged',
+  // Stage 36
+  'eating_out_opened',
+  'eating_out_read',
+  'eating_out_logged',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

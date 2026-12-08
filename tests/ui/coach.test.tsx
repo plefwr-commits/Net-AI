@@ -180,6 +180,29 @@ describe('Ask Coach (Stage 32)', () => {
     expect(saved.vibe).toBe('hype');
   });
 
+  it('eating out: a place in the question opens its power order (Stage 36)', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'What should I get at chipotle tonight?');
+    await press('coach-send');
+    expect(text()).toContain(r.out('Chipotle'));
+    expect(track).toHaveBeenCalledWith('coach_asked', { topic: 'out', source: 'built_in' });
+    expect(text()).toContain(copy.coachChat.actions.outAt('Chipotle'));
+    await press('coach-action-out');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/out', params: { from: 'coach', place: 'Chipotle' } });
+
+    // Claude's eating-out button keeps the place too.
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'Go for a double chicken bowl there.', actions: ['out'], suggestions: [] }, error: null });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'ordering from Five Guys later');
+    await press('coach-send');
+    expect(text()).toContain(copy.coachChat.actions.outAt('Five Guys'));
+    // Kept for today, place and all.
+    const saved = JSON.parse((await AsyncStorage.getItem('net-ai/coach/v1/user-1'))!);
+    expect(saved.messages.flatMap((m: { actions: unknown[] }) => m.actions)).toEqual([
+      { kind: 'out', place: 'Chipotle' },
+      { kind: 'out', place: 'Five Guys' },
+    ]);
+  });
+
   it("uses Claude's answer, chips and follow-ups when it answers", async () => {
     invoke.mockResolvedValue({
       data: { status: 'ok', reply: 'A tuna melt has 38g of protein and takes 10 minutes.', actions: ['ideas', 'teleport'], suggestions: ['Something faster?'] },
@@ -663,7 +686,7 @@ describe('the built-in coach', () => {
   it('never talks about eating less, burning food off, or anything off the rules', () => {
     const asks = [
       'hi', 'thanks', 'how is my protein', 'calories?', 'snack', 'breakfast?', 'lunch', 'dinner', 'after the gym', 'my week', 'streak',
-      'water', 'tired', 'lose weight', 'stop eating', 'my meds', 'vegan', 'craving chips', 'craving', 'what is love',
+      'water', 'tired', 'lose weight', 'stop eating', 'my meds', 'vegan', 'craving chips', 'craving', 'what is love', 'eating out', 'lunch at Subway',
     ];
     for (const part of ['morning', 'midday', 'evening', 'night'] as const) {
       for (const ask of asks) {

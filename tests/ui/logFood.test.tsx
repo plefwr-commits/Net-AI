@@ -112,6 +112,13 @@ describe('Log food: Just say it (Stage 34)', () => {
     expect(router.push).toHaveBeenCalledWith('/say');
   });
 
+  it('opens Eating out from Log food (Stage 36)', async () => {
+    await render(<LogFoodScreen />);
+    expect(text()).toContain('Eating out?');
+    await fireEvent.press(screen.getByTestId('log-out'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/out', params: { from: 'log' } });
+  });
+
   it('starts a search for a food Talk to log could not find', async () => {
     (searchFoods as jest.Mock).mockResolvedValue([banana]);
     mockParams = { mode: 'search', q: 'a kombucha' };

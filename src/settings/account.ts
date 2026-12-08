@@ -16,6 +16,7 @@ import { resetBadgeState } from '@/badges/badgeState.ts';
 import { resetLevelState } from '@/levels/levelState.ts';
 import { resetQuestState } from '@/quests/questState.ts';
 import { clearCoachNudgePrefs } from '@/reminders/coachNudgePrefs.ts';
+import { clearSpots } from '@/eatingOut/spots.ts';
 import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
 import { resetDraft } from '@/screens/setup/draftStore.ts';
 import { handsFreeStore } from '@/cook/chefStore.ts';
@@ -46,6 +47,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCoach(userId, { erase: options.eraseOutbox });
   await clearLearning(userId, { erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
+  await clearSpots(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);
   earlierLogStore.set(null);

@@ -1,6 +1,6 @@
 // The "+" menu: every way to log, as big glowing tiles that pop in one after
 // another (all at once with Reduce Motion). Talk to log (Stage 34) leads, as a
-// wide card. Tap outside or Close to leave.
+// wide card, with Eating out (Stage 36) under it. Tap outside or Close to leave.
 
 import { type Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 
@@ -84,6 +84,19 @@ export function QuickAddSheet() {
           onPress={() => {
             quickAddStore.set(false);
             router.push('/say');
+          }}
+        />
+        <SayHero
+          testID="quick-out"
+          title={copy.eatingOut.quickTitle}
+          hint={copy.eatingOut.quickHint}
+          icon="restaurant"
+          colors={gradient.protein}
+          edge={color.protein}
+          glow={color.proteinSoft}
+          onPress={() => {
+            quickAddStore.set(false);
+            router.push({ pathname: '/out', params: { from: 'quick' } });
           }}
         />
         <View style={styles.grid}>

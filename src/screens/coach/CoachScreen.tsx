@@ -86,6 +86,7 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   progress: 'trending-up',
   health: 'water',
   personal: 'person',
+  out: 'restaurant',
 };
 
 const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Href> = {
@@ -98,6 +99,7 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Hre
   progress: '/progress',
   health: '/health',
   personal: '/settings/personal',
+  out: '/out',
 };
 
 /** Each vibe has its own look. */
@@ -151,12 +153,14 @@ function runAction(action: CoachAction, kit: Kit) {
   track('coach_action_tapped', { kind: action.kind });
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
+  else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
   else router.push(ACTION_ROUTE[action.kind]);
 }
 
 function actionLabel(a: CoachAction): string {
   if (a.kind === 'cook') return copy.coachChat.actions.cook(recipeByKey(a.recipeKey)?.name ?? '');
   if (isMoveAction(a.kind)) return copy.coachChat.moves[a.kind].title;
+  if (a.kind === 'out' && a.place) return copy.coachChat.actions.outAt(a.place);
   return copy.coachChat.actions[a.kind];
 }
 

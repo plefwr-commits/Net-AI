@@ -85,7 +85,7 @@ describe('AI limits', () => {
   });
 
   it('counts photo scans, swaps, What fits next, meal idea decks and workout ideas together; recipes are not counted', () => {
-    expect([...COUNTED_AI_ACTIONS]).toEqual(['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log']);
+    expect([...COUNTED_AI_ACTIONS]).toEqual(['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out']);
   });
 
   it('pure limit helpers agree with the gate', () => {

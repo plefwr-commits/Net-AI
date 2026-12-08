@@ -420,6 +420,11 @@ export const size = {
   stopGlow: 1.35,
   stopLine: 3,
   stopBadge: 72,
+  /** Eating out (Stage 36): a kind-of-food tile's icon circle, the spinning plate while a menu is read, and the camera frame for a menu. */
+  outTileIcon: 44,
+  outPlate: 120,
+  outPlateRing: 164,
+  outCamera: 420,
 } as const;
 
 /** Milliseconds. */
@@ -520,6 +525,11 @@ export const duration = {
   stopGlow: 1600,
   stopStagger: 80,
   stopBadge: 520,
+  /** Eating out: each tile popping in, each reading line, the plate's ring turning, and a power-up's "+32g" bump. */
+  outTileStagger: 30,
+  outReadingLine: 1100,
+  outSpin: 2400,
+  outBump: 420,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

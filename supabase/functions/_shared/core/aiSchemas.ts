@@ -82,6 +82,66 @@ export const voiceLogSpec: AiResponseSpec<VoiceLogResult> = {
   check: (v) => (v.items.some((i) => i.protein_g * 4 > i.calories + 20) ? 'protein above calories' : null),
 };
 
+// ---------- Eating out (Stage 36) ----------
+
+export interface EatingOutPowerUp {
+  /** On the chip: "Double chicken". */
+  name: string;
+  /** After "with" in the logged meal: "double chicken". */
+  adds: string;
+  calories: number;
+  protein_g: number;
+}
+
+export interface EatingOutPick {
+  name: string;
+  portion: string;
+  calories: number;
+  protein_g: number;
+  /** One short line on why it's a strong protein order. */
+  why: string;
+  power_ups: EatingOutPowerUp[];
+}
+
+export interface EatingOutResult {
+  /** The place as people say it, or the kind of food ("Chipotle", "Thai food"). */
+  place: string;
+  /** Empty when it isn't a place to eat or a menu. */
+  picks: EatingOutPick[];
+}
+
+export const EATING_OUT_MAX_PICKS = 6;
+
+const fitsCalories = (x: { protein_g: number; calories: number }) => x.protein_g * 4 <= x.calories + 20;
+
+export const eatingOutSpec: AiResponseSpec<EatingOutResult> = {
+  name: 'eating_out',
+  schema: s.object({
+    place: s.string({ minLength: 1, maxLength: 60 }),
+    picks: s.array(
+      s.object({
+        name: foodName,
+        portion,
+        calories: s.integer({ min: 50, max: 3000 }),
+        protein_g: s.number({ min: 0, max: 250 }),
+        why: s.string({ minLength: 1, maxLength: 70 }),
+        power_ups: s.array(
+          s.object({
+            name: s.string({ minLength: 1, maxLength: 40 }),
+            adds: s.string({ minLength: 1, maxLength: 40 }),
+            calories: s.integer({ min: 0, max: 1500 }),
+            // A power-up only ever adds protein.
+            protein_g: s.number({ min: 1, max: 150 }),
+          }),
+          { minItems: 0, maxItems: 3 },
+        ),
+      }),
+      { minItems: 0, maxItems: EATING_OUT_MAX_PICKS },
+    ),
+  }),
+  check: (v) => (v.picks.some((p) => !fitsCalories(p) || p.power_ups.some((u) => !fitsCalories(u))) ? 'protein above calories' : null),
+};
+
 // ---------- What fits next ----------
 
 export interface WhatFitsResult {

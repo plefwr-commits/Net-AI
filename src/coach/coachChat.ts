@@ -50,6 +50,7 @@ import {
   surpriseDish,
 } from '@core/coachMoves.ts';
 import { baseReroll } from '@core/coachNudges.ts';
+import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -73,6 +74,8 @@ export interface CoachAction {
   kind: CoachActionKind | 'cook';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
+  /** For "out" (Stage 36): the place named, when there was one. */
+  place?: string;
 }
 
 /** A dish the AI made up, kept whole so it can be cooked later. */
@@ -210,6 +213,10 @@ function parseMessages(raw: unknown): CoachMessage[] {
       const actions = (Array.isArray(x.actions) ? x.actions : []).flatMap((a): CoachAction[] => {
         const y = a && typeof a === 'object' ? (a as Record<string, unknown>) : {};
         if (y.kind === 'cook' && recipeByKey(y.recipeKey as string)) return [{ kind: 'cook', recipeKey: y.recipeKey as string }];
+        if (y.kind === 'out') {
+          const place = cleanPlace(y.place);
+          return [place ? { kind: 'out', place } : { kind: 'out' }];
+        }
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -327,6 +334,10 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
       return out(r.care);
     case 'medical':
       return out(r.medical, [{ kind: 'ideas' }]);
+    case 'out': {
+      const place = placeIn(text);
+      return place ? out(r.out(place), [{ kind: 'out', place }]) : out(r.outAny, [{ kind: 'out' }]);
+    }
     case 'style':
       return out(r.style, [{ kind: 'personal' }]);
     case 'craving': {
@@ -483,7 +494,9 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
     // Guests keep their few AI actions for photo scans; the built-in coach answers them.
     if (aiAllowed() && local.topic !== 'care') ai = await askAi(history(), ctx);
     if (ai.status === 'ok') {
-      const actions: CoachAction[] = ai.actions.map((kind) => ({ kind }));
+      // An eating-out button opens the power order at the place they named.
+      const place = placeIn(text);
+      const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
       const card: CoachCard | undefined = ai.dish ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
       return [msg('coach', ai.reply, actions, card)];
     }

@@ -8,6 +8,7 @@ import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { photoScanSpec } from '../_shared/core/aiSchemas.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
+import { isUsableJpeg } from '../_shared/image.ts';
 import { AI_CALL_LIMITS, PHOTO_SCAN_SYSTEM, photoScanContent } from '../_shared/prompts.ts';
 
 export interface ScanPhotoDeps {
@@ -19,20 +20,7 @@ export interface ScanPhotoDeps {
   nowMs: () => number;
 }
 
-/** A 1024 px JPEG is well under this; anything bigger was not resized. */
-export const MAX_IMAGE_BASE64_CHARS = 3_000_000;
-/** Every JPEG starts with FF D8 FF, which is "/9j/" in base64. */
-const JPEG_BASE64_PREFIX = '/9j/';
-
-export function isUsableJpeg(value: unknown): value is string {
-  return (
-    typeof value === 'string' &&
-    value.length > 100 &&
-    value.length <= MAX_IMAGE_BASE64_CHARS &&
-    value.startsWith(JPEG_BASE64_PREFIX) &&
-    /^[A-Za-z0-9+/]+={0,2}$/.test(value)
-  );
-}
+export { isUsableJpeg, MAX_IMAGE_BASE64_CHARS } from '../_shared/image.ts';
 
 export async function handleScanPhoto(req: Request, deps: ScanPhotoDeps): Promise<Response> {
   const early = preflight(req);

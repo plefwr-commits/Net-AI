@@ -1,5 +1,6 @@
 // The way into Talk to log: a wide glowing card with a small breathing mic orb.
-// Used on Log food and at the top of the "+" menu.
+// Used on Log food and at the top of the "+" menu, and (with its own icon and
+// colors) for Eating out's "Snap the menu" (Stage 36).
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -7,12 +8,31 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
-import { Icon } from '@/components/Icon.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function SayHero({ title, hint, onPress, testID }: { title: string; hint: string; onPress: () => void; testID: string }) {
+export function SayHero({
+  title,
+  hint,
+  onPress,
+  testID,
+  icon = 'mic',
+  colors = gradient.energy,
+  edge = color.accent,
+  glow = color.accentSoft,
+}: {
+  title: string;
+  hint: string;
+  onPress: () => void;
+  testID: string;
+  icon?: IconName;
+  colors?: readonly [string, string];
+  edge?: string;
+  /** The soft halo behind the orb. */
+  glow?: string;
+}) {
   const reduceMotion = useReduceMotion();
   const [breath] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -36,13 +56,13 @@ export function SayHero({ title, hint, onPress, testID }: { title: string; hint:
         playHaptic('select');
         onPress();
       }}
-      style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      style={({ pressed }) => [styles.card, { borderColor: edge, opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <View style={styles.orbWrap}>
-        <Animated.View style={[styles.halo, { opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [opacity.soft, opacity.muted] }) }]} />
+        <Animated.View style={[styles.halo, { backgroundColor: glow, opacity: breath.interpolate({ inputRange: [0, 1], outputRange: [opacity.soft, opacity.muted] }) }]} />
         <Animated.View style={{ transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, size.voiceBreath] }) }] }}>
-          <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.orb}>
-            <Ionicons name="mic" size={size.iconLg} color={color.onPrimary} />
+          <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.orb}>
+            <Ionicons name={icon} size={size.iconLg} color={color.onPrimary} />
           </LinearGradient>
         </Animated.View>
       </View>
@@ -54,7 +74,7 @@ export function SayHero({ title, hint, onPress, testID }: { title: string; hint:
           {hint}
         </AppText>
       </View>
-      <Icon name="chevron-forward" tint={color.accent} />
+      <Icon name="chevron-forward" tint={edge} />
     </Pressable>
   );
 }
@@ -71,7 +91,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
   },
   orbWrap: { width: size.voiceHeroOrb, height: size.voiceHeroOrb, alignItems: 'center', justifyContent: 'center' },
-  halo: { position: 'absolute', width: size.voiceHeroOrb, height: size.voiceHeroOrb, borderRadius: radius.pill, backgroundColor: color.accentSoft },
+  halo: { position: 'absolute', width: size.voiceHeroOrb, height: size.voiceHeroOrb, borderRadius: radius.pill },
   orb: { width: size.touchMin + spacing.sm, height: size.touchMin + spacing.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xxs },
 });

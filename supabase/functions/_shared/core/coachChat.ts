@@ -10,12 +10,14 @@
 
 import { type AiResponseSpec } from './aiSchemas.ts';
 import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
+import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
 
 export const COACH_TOPICS = [
   'care',
   'medical',
+  'out',
   'style',
   'craving',
   'protein',
@@ -41,6 +43,7 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
     /\b(starv\w*|purg\w*|binge\w*|throw(ing)? up|make (myself|me) (sick|throw up)|stop eating|not eat(ing)?|don'?t eat|skip(ping)? (meals?|eating|breakfast|lunch|dinner)|eat (less|nothing|as little)|fast(ing)? for \w+ days?|hate my body|laxatives?|diet pills?)\b/,
   ],
   ['medical', /\b(diabet\w*|insulin|medications?|meds|blood pressure|cholesterol|kidneys?|chest pain|disease|ibs|crohn'?s|gout|thyroid|prescri\w*|supplement dose)\b/],
+  ['out', /\b(eat(ing)? out|dining out|restaurants?|take.?out|takeaway|drive.?thr(u|ough)|fast food|on the menu|(get|order|ordering|grab) (at|from) [a-z0-9'&]+)/],
   ['style', /\b(allerg\w*|intoleran\w*|vegan|vegetarian|pescatarian|kosher|halal|keto|paleo|gluten|dairy[- ]free|nut[- ]free)\b/],
   ['craving', /\b(crav\w*|sweet tooth|something sweet|something salty|junk food)\b/],
   ['protein', /\b(protein|grams|how am i doing|how'?s my day|how is my day|today so far)\b/],
@@ -57,12 +60,20 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
   ['thanks', /\b(thanks|thank you|thx|ty|appreciate)\b/],
 ];
 
+/** "Having lunch at Chipotle": eating at a place the guide knows by name. */
+function eatingAtAPlace(t: string): boolean {
+  if (!/\b(eat|eating|have|having|breakfast|brunch|lunch|dinner|out)\b/.test(t)) return false;
+  const place = placeIn(t);
+  return place !== null && cuisineFor(place) !== null;
+}
+
 /** What a message is about (for the built-in coach, and the event). */
 export function coachTopic(text: string, isCraving: (text: string) => boolean = () => false): CoachTopic {
   const t = text.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
   if (!t) return 'other';
   for (const [topic, words] of TOPIC_WORDS) {
     if (topic === 'craving' && isCraving(t)) return 'craving';
+    if (topic === 'out' && eatingAtAPlace(t)) return 'out';
     if (words.test(t)) return topic;
   }
   return isCraving(t) ? 'craving' : 'other';
@@ -166,7 +177,7 @@ export function cleanCoachHistory(raw: unknown): CoachTurn[] {
 }
 
 /** Places in the app an answer can point to, and (Stage 33) the coach's moves. */
-export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', ...COACH_MOVES] as const;
+export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', 'out', ...COACH_MOVES] as const;
 export type CoachActionKind = (typeof COACH_ACTIONS)[number];
 
 /** Stage 33: a dish the coach made up (from what's in the fridge, say), ready for Chef mode. */
