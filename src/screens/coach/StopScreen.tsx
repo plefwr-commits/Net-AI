@@ -8,7 +8,7 @@
 // next one, and a day that's hit its target celebrates instead. Swapping keeps
 // Plan my day and the nudges on the same dish. Reduce Motion: nothing moves.
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
@@ -18,6 +18,7 @@ import { toAppDay } from '@core/days.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
@@ -168,6 +169,7 @@ export function StopScreen() {
   const learning = useTaste();
   const coach = useCoach();
   const water = useStore(waterStore);
+  const boot = useStore(bootStore);
   const appTime = toAppDay(nowMs, timeZone);
   const today = appTime.date;
   const userId = currentUserId();
@@ -184,7 +186,8 @@ export function StopScreen() {
     void loadCoach(today);
   }, [today, userId]);
 
-  if (!profile) return <Screen glow="energy">{null}</Screen>;
+  // Opened from a nudge with no account on the phone (signed out since): start from the top.
+  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="energy">{null}</Screen>;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const coachReady = coach.userId === userId && coach.date === today;

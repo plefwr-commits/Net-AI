@@ -9,6 +9,7 @@ import { RECIPES } from '@core/recipes.ts';
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { clearCoach, coachStore } from '@/coach/coachChat.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearPlan, planStore } from '@/cook/weekPlan.ts';
@@ -17,7 +18,7 @@ import { homeDataStore } from '@/home/homeData.ts';
 import { setLearning } from '@/learn/taste.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
-import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { StopScreen } from '@/screens/coach/StopScreen.tsx';
 
 import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -204,6 +205,29 @@ describe('the next stop (Stage 35)', () => {
     expect(track).toHaveBeenCalledWith('coach_stop_opened', { slot: 'next', from: 'coach' });
     await press('stop-say');
     expect(router.push).toHaveBeenCalledWith('/say');
+  });
+
+  it('sends a tap with no account on the phone (signed out since) back to the start', async () => {
+    const routerMock = jest.requireMock('expo-router') as { Redirect: unknown };
+    const original = routerMock.Redirect;
+    const redirect = jest.fn(() => null);
+    routerMock.Redirect = redirect;
+    try {
+      params.useLocalSearchParams.mockReturnValue({ slot: 'lunch', from: 'nudge' });
+      profileStore.set(null);
+      bootStore.set({ ready: false, hasProfile: false });
+      await render(<StopScreen />);
+      await settle();
+      expect(redirect).not.toHaveBeenCalled(); // still starting up: wait
+      await act(async () => {
+        bootStore.set({ ready: true, hasProfile: false });
+      });
+      expect(redirect).toHaveBeenCalledWith(expect.objectContaining({ href: '/' }), undefined);
+      expect(screen.queryByTestId('stop-dish')).toBeNull();
+    } finally {
+      routerMock.Redirect = original;
+      bootStore.set({ ready: true, hasProfile: true });
+    }
   });
 
   it('keeps still with Reduce Motion', async () => {
