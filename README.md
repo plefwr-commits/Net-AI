@@ -55,6 +55,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 37: Home screen widget: your protein ring, streak flame and next dish on the home screen and Lock Screen, filling up as you log and fresh at 2am (needs a new build) | Done |
 | Stage 38: Recipe from a link: paste or share a TikTok, Instagram, YouTube or recipe link and get the recipe with its protein, power-ups that add more, Chef mode and your Cookbook (the share sheet needs a new build) | Done |
 | Stage 39: The coach remembers you: foods you love and leave out, your routine and what worked, used in every pick, with What I remember to see and forget it all; Sunday notes with your best day, MVP food and one experiment the coach keeps score on | Done |
+| Stage 40: Chef mode on your Lock Screen: the step and a live countdown in a Live Activity and the Dynamic Island on iPhone, and a notification that stays put on Android, with Time's up! even while the app sleeps (needs a development build from Stage 37 or later) | Done |
 
 ## Web preview
 

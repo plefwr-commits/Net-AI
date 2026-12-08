@@ -20,6 +20,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startBoot } from '@/boot/boot.ts';
 import { startReminders } from '@/reminders/index.ts';
 import { color } from '@/theme/tokens.ts';
+import { startCookAlongSync } from '@/widget/syncCookAlong';
 import { startWidgetSync } from '@/widget/syncWidget';
 
 export default function RootLayout() {
@@ -35,6 +36,7 @@ export default function RootLayout() {
     void startBoot();
     startReminders();
     startWidgetSync();
+    startCookAlongSync();
   }, []);
   // Hold on the background until the fonts are in, so text never jumps to another face.
   if (!fontsLoaded && !fontError) return <View style={styles.root} />;

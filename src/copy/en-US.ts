@@ -26,6 +26,7 @@ import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 import { coachMemoryCopy } from './coachMemoryCopy.ts';
+import { cookAlongCopy } from './cookAlongCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
@@ -2141,6 +2142,8 @@ export const copy = {
   grab: grabCopy,
   /** Stage 39: what the coach remembers, and Sunday notes. */
   coachMemory: coachMemoryCopy,
+  /** Stage 40: Chef mode on the Lock Screen (its words go to the phone as props). */
+  cookAlong: cookAlongCopy,
   common: {
     tryAgain: 'Try again',
   },

@@ -8,13 +8,15 @@
 //      rank it grows, then one tap logs it the way the screen that opened it
 //      does (a flip logs as a flip).
 // One amber button per stage. Reduce Motion: no slides, pops or confetti.
+// Stage 40: while cooking, the step and its timer also show on the Lock Screen
+// (a Live Activity on iPhone, a notification on Android), with a "Live" pill here.
 
 import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
@@ -28,6 +30,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { loadHandsFree, setHandsFree, useHandsFree } from '@/cook/chefStore.ts';
 import { cookbookSlug, recordCook, setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
 import { type ChefRecipe, chefSessionStore, useChefSession } from '@/cook/chefSession.ts';
+import { type CookTimer, setCookAlong, setCookTimer, useCookAlongLive } from '@/cook/cookAlong.ts';
 import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -100,6 +103,25 @@ export function ChefMode({
       void Speech.stop();
     };
   }, [stage, step, handsFree, recipe.steps]);
+
+  // Stage 40: the Lock Screen follows the cook: each step (its timer starts fresh), then
+  // the plated dish. It's gone while gathering and once Chef mode closes.
+  useEffect(() => {
+    if (stage === 'gather') {
+      setCookAlong(null);
+      return;
+    }
+    setCookAlong({
+      dish: recipe.name,
+      proteinG: recipe.proteinG,
+      step,
+      total,
+      stepText: recipe.steps[step] ?? '',
+      timer: null,
+      plated: stage === 'plated',
+    });
+  }, [stage, step, total, recipe.name, recipe.proteinG, recipe.steps]);
+  useEffect(() => () => setCookAlong(null), []);
 
   function tick(i: number) {
     const next = new Set(have);
@@ -247,6 +269,7 @@ export function ChefMode({
           </Pressable>
         </View>
         <Segments total={total} done={step} />
+        <LivePill />
         {cheer ? (
           <AppText weight="extrabold" tone="gold" testID="chef-cheer">
             {cheer}
@@ -454,6 +477,34 @@ function StepCard({ number, text }: { number: number; text: string }) {
   );
 }
 
+/** Stage 40: shows while the Lock Screen has Chef mode on it, with a dot that breathes (still with Reduce Motion). */
+function LivePill() {
+  const live = useCookAlongLive();
+  const reduceMotion = useReduceMotion();
+  const [breath] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!live || reduceMotion) return;
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(breath, { toValue: opacity.muted, duration: duration.cookLive / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+        Animated.timing(breath, { toValue: opacity.full, duration: duration.cookLive / 2, easing: Easing.inOut(Easing.sin), useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [breath, live, reduceMotion]);
+  if (!live) return null;
+  return (
+    <View style={styles.live} testID="chef-live" accessible accessibilityLabel={Platform.OS === 'android' ? copy.cookAlong.liveAndroid : copy.cookAlong.liveIos} accessibilityHint={copy.cookAlong.liveHint}>
+      <Animated.View style={[styles.liveDot, { opacity: breath }]} />
+      <Icon name={Platform.OS === 'android' ? 'notifications' : 'lock-closed'} tint={color.gold} small />
+      <AppText variant="caption" weight="extrabold" tone="gold">
+        {Platform.OS === 'android' ? copy.cookAlong.liveAndroid : copy.cookAlong.liveIos}
+      </AppText>
+    </View>
+  );
+}
+
 type TimerState = { status: 'idle' | 'running' | 'paused' | 'done'; remaining: number; endsAt: number | null };
 
 /** A countdown for a step that names a time. It runs by the clock, so it stays right after a pause in the app. */
@@ -499,6 +550,20 @@ function StepTimer({ seconds, step, readAloud }: { seconds: number; step: string
         : { status: 'running', remaining: t.remaining + 60, endsAt: Date.now() + (t.remaining + 60) * 1000 },
     );
   };
+
+  // Stage 40: the Lock Screen gets each start, pause, extra minute, reset and end (a running
+  // timer counts down there by itself, so the seconds aren't sent).
+  const cookTimer: CookTimer | null =
+    timer.status === 'running' && timer.endsAt !== null
+      ? { status: 'running', seconds, endsAt: timer.endsAt }
+      : timer.status === 'paused'
+        ? { status: 'paused', seconds, remaining: timer.remaining }
+        : timer.status === 'done'
+          ? { status: 'done', seconds }
+          : null;
+  useEffect(() => {
+    setCookTimer(step, cookTimer);
+  });
 
   const shown = formatTimer(timer.remaining);
   const done = timer.status === 'done';
@@ -639,6 +704,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   readAloudOn: { backgroundColor: color.protein },
+  live: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+  },
+  liveDot: { width: size.cookLiveDot, height: size.cookLiveDot, borderRadius: radius.pill, backgroundColor: color.gold },
   heart: {
     position: 'absolute',
     top: spacing.sm,

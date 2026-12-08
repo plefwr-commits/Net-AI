@@ -448,6 +448,18 @@ export const size = {
   widgetPreviewStroke: 8,
   widgetLockRing: 54,
   widgetLockStroke: 5,
+  /**
+   * Chef mode on the Lock Screen (Stage 40): the circle around the flame, the
+   * countdown's width in the Dynamic Island and on the Lock Screen (a running
+   * timer otherwise takes all the room it can), and how many lines a step gets.
+   */
+  cookIcon: 40,
+  cookTimerCompact: 52,
+  cookTimerWide: 104,
+  cookStepLines: 2,
+  cookStepLinesAndroid: 3,
+  /** The pulsing dot on Chef mode's "Live on your Lock Screen" pill. */
+  cookLiveDot: 8,
   /** Stage 38: Recipe from a link. The site badges, the link orb while it's read, and the protein number. */
   grabSite: 52,
   grabOrb: 112,
@@ -520,6 +532,8 @@ export const duration = {
   /** Chef mode: a step sliding in, and how often a running timer ticks. */
   chefStepIn: 280,
   chefTimerTick: 250,
+  /** Stage 40: one breath of the "Live on your Lock Screen" dot. */
+  cookLive: 1600,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

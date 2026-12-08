@@ -7,10 +7,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import ts from 'typescript';
-
 import { widgetCopy } from '@/copy/widgetCopy.ts';
 import { type WidgetFace, type WidgetProps, widgetSignedIn, widgetStart, WIDGET_LINKS } from '@/widget/widgetShape.ts';
+
+import { BANNED, CALORIES, COMPOSE_FILES, exportsOf, GLANCE, type Mod, modifiers, type Node, run as runLayout, SWIFT_FILES, texts, walk } from './layoutHarness.ts';
 
 jest.mock('@expo/ui/swift-ui', () => ({}));
 jest.mock('@expo/ui/swift-ui/modifiers', () => ({}));
@@ -21,86 +21,7 @@ jest.mock('@expo/ui/jetpack-compose/modifiers', () => ({}));
 const IOS = require('@/widget/todayLayout').todayLayout as unknown as string;
 const ANDROID = require('@/widget/todayLayout.android.tsx').todayLayout as unknown as string;
 
-interface Node {
-  type: string;
-  props: Record<string, unknown>;
-}
-interface Mod {
-  $modifier: string;
-  args: unknown[];
-}
-
-/** JavaScript's own names stay real; everything else is a name the widget host provides. */
-const JS_GLOBALS = new Set(['Date', 'Math', 'String', 'Number', 'Array', 'Object', 'JSON', 'undefined', 'NaN', 'Infinity', 'Boolean']);
-
-function stub(name: string): unknown {
-  const fn = (...args: unknown[]): Mod => ({ $modifier: name, args });
-  return new Proxy(fn, {
-    get: (target, key) => (key === '$name' ? name : typeof key === 'string' ? stub(`${name}.${key}`) : Reflect.get(target, key)),
-  });
-}
-
-function run(layout: string, props: WidgetProps, env: Record<string, unknown>) {
-  const used = new Set<string>();
-  const jsx = (type: unknown, p: Record<string, unknown>): Node => ({ type: (type as { $name?: string }).$name ?? String(type), props: p });
-  const provided: Record<string, unknown> = { _jsx: jsx, _jsxs: jsx, jsx, jsxs: jsx };
-  const scope = new Proxy(
-    {},
-    {
-      has: (_t, key) => typeof key === 'string' && !JS_GLOBALS.has(key),
-      get: (_t, key) => {
-        if (typeof key !== 'string') return undefined;
-        if (key in provided) return provided[key];
-        used.add(key);
-        return stub(key);
-      },
-    },
-  );
-  // eslint-disable-next-line @typescript-eslint/no-implied-eval
-  const make = new Function('scope', `with (scope) { return (${layout}); }`) as (s: object) => (p: WidgetProps, e: object) => Node;
-  const tree = make(scope)(JSON.parse(JSON.stringify(props)) as WidgetProps, env);
-  return { tree, used };
-}
-
-function walk(node: unknown, visit: (n: Node) => void): void {
-  if (Array.isArray(node)) return node.forEach((c) => walk(c, visit));
-  if (!node || typeof node !== 'object' || !('type' in node)) return;
-  const n = node as Node;
-  visit(n);
-  walk(n.props.children, visit);
-  walk(n.props.currentValueLabel, visit);
-}
-
-function texts(tree: Node): string[] {
-  const out: string[] = [];
-  walk(tree, (n) => {
-    const c = n.props.children;
-    if (typeof c === 'string' || typeof c === 'number') out.push(String(c));
-  });
-  return out;
-}
-
-function modifiers(tree: Node): Mod[] {
-  const out: Mod[] = [];
-  walk(tree, (n) => {
-    for (const m of (n.props.modifiers as Mod[] | undefined) ?? []) out.push(m);
-  });
-  return out;
-}
-
-/** Every name a module exports, read from its type declarations. */
-function exportsOf(files: string[]): Set<string> {
-  const full = files.map((f) => path.join(process.cwd(), 'node_modules', f));
-  const program = ts.createProgram(full, { noEmit: true, skipLibCheck: true, types: [] });
-  const checker = program.getTypeChecker();
-  const names = new Set<string>();
-  for (const f of full) {
-    const source = program.getSourceFile(f);
-    const symbol = source ? checker.getSymbolAtLocation(source) : undefined;
-    if (symbol) for (const s of checker.getExportsOfModule(symbol)) names.add(s.name);
-  }
-  return names;
-}
+const run = (layout: string, props: WidgetProps, env: Record<string, unknown>) => runLayout<WidgetProps>(layout, props, env);
 
 const NOW = Date.UTC(2026, 11, 8, 18, 0);
 
@@ -134,11 +55,9 @@ const CASES: [string, WidgetProps][] = [
 ];
 
 const IOS_FAMILIES = ['systemSmall', 'systemMedium', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline', undefined];
-const CALORIES = /\b(k?cal|calories?)\b/i;
-const BANNED = /\b(left|remaining|budgets?|goals?|guilt-free|cheat|bad food)\b/i;
 
 describe('iPhone widget layout', () => {
-  const swift = exportsOf(['@expo/ui/build/swift-ui/index.d.ts', '@expo/ui/build/swift-ui/modifiers/index.d.ts']);
+  const swift = exportsOf(SWIFT_FILES);
 
   it('reads the SwiftUI names from @expo/ui', () => {
     expect(swift.has('VStack')).toBe(true);
@@ -202,29 +121,7 @@ describe('iPhone widget layout', () => {
 });
 
 describe('Android widget layout', () => {
-  // What expo-widgets' Glance renderer draws (ExpoWidgetEmittableTree.kt); it ignores anything else.
-  const GLANCE = new Set([
-    'Box',
-    'Column',
-    'Row',
-    'Text',
-    'Spacer',
-    'CircularProgressIndicator',
-    'LinearProgressIndicator',
-    'paddingAll',
-    'padding',
-    'size',
-    'width',
-    'height',
-    'fillMaxSize',
-    'fillMaxWidth',
-    'fillMaxHeight',
-    'wrapContentWidth',
-    'wrapContentHeight',
-    'background',
-    'cornerRadius',
-  ]);
-  const compose = exportsOf(['@expo/ui/build/jetpack-compose/index.d.ts', '@expo/ui/build/jetpack-compose/modifiers/index.d.ts']);
+  const compose = exportsOf(COMPOSE_FILES);
 
   afterEach(() => jest.restoreAllMocks());
 
