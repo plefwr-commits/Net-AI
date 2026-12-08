@@ -134,7 +134,7 @@ page:
   - `tests/core/recipeLink.test.ts` and `tests/edge/recipeLink.test.ts` (a blog's
     recipe, a TikTok short link with its preview, locked links costing nothing,
     captions, refused private links and redirects, retries, limits).
-  - `tests/ui/grab.test.tsx` (15 screen tests).
+  - `tests/ui/grab.test.tsx` (16 screen tests).
   - The coach and Cookbook tests.
   - `tests/guards/sharing.test.ts` (the share config and the link redirect).
   - `tests/db/stage38.test.ts` (credits come back with Home, and the longest recipe

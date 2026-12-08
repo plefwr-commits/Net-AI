@@ -198,9 +198,16 @@ export function GrabScreen() {
     void grabRecipe(input).then(show);
   }
 
-  // Opened from a share, the coach's button, or anywhere else.
+  // Opened from a share, the coach's button, or anywhere else. Not before
+  // there's a profile (a share can open the app before it has loaded one).
+  const hasProfile = profile !== null;
   useEffect(() => {
     alive.current = true;
+    if (!hasProfile) {
+      return () => {
+        alive.current = false;
+      };
+    }
     const from = params.from === 'share' || params.from === 'coach' || params.from === 'cookbook' ? params.from : 'other';
     track('recipe_link_opened', { from });
     if (!data.server) void refreshHome();
@@ -221,7 +228,7 @@ export function GrabScreen() {
     };
     // Once per visit (a new share is a new visit: its time changes).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.at]);
+  }, [params.at, hasProfile]);
 
   if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="protein">{null}</Screen>;
 

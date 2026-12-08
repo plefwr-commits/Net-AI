@@ -16,7 +16,7 @@ import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
-import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { GrabScreen } from '@/screens/cook/GrabScreen.tsx';
 import { duration } from '@/theme/tokens.ts';
 
@@ -408,6 +408,26 @@ describe('Recipe from a link (Stage 38)', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(label('grab-notice')).toBe(copy.grab.sharedNothing);
     expect(screen.getByTestId('grab-input')).toBeTruthy();
+  });
+
+  it('waits for the profile before grabbing a share, and never grabs for someone with no profile', async () => {
+    (Sharing.getSharedPayloads as jest.Mock).mockReturnValue([{ shareType: 'url', value: TIKTOK }]);
+    params.useLocalSearchParams.mockReturnValue({ from: 'share', at: '104' });
+    profileStore.set(null);
+    await render(<GrabScreen />);
+    await settle();
+    expect(invoke).not.toHaveBeenCalled();
+    expect(track).not.toHaveBeenCalledWith('recipe_link_opened', expect.anything());
+    // The profile loads: the share (read once) is grabbed then.
+    invoke.mockResolvedValueOnce(ok());
+    await act(async () => {
+      await cacheProfile(sam);
+    });
+    await settle();
+    expect(invoke).toHaveBeenCalledTimes(1);
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: TIKTOK } });
+    expect(Sharing.getSharedPayloads).toHaveBeenCalledTimes(1);
+    (Sharing.getSharedPayloads as jest.Mock).mockReturnValue([]);
   });
 
   it("the coach's button opens with the link and grabs it; a private link just opens the paste screen", async () => {
