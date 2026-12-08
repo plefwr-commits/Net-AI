@@ -3,6 +3,7 @@
 // once, then the screen shows its fallback.
 
 import { type Schema, s } from './schema.ts';
+import { VOICE_MAX_ITEMS } from './voiceMeal.ts';
 import { INTENSITIES, type Intensity, WORKOUT_ACTIVITIES, type WorkoutActivity } from './workouts.ts';
 
 export interface AiResponseSpec<T> {
@@ -46,6 +47,39 @@ export const photoScanSpec: AiResponseSpec<PhotoScanResult> = {
     ),
   }),
   check: (v) => (v.confident && v.guesses.length === 0 ? 'confident with no guess' : null),
+};
+
+// ---------- Talk to log (Stage 34) ----------
+
+export interface VoiceLogItem {
+  food_name: string;
+  /** The whole amount said ("2 large", "1 cup"). */
+  portion: string;
+  /** For that whole amount. */
+  calories: number;
+  protein_g: number;
+}
+
+export interface VoiceLogResult {
+  /** In the order said. Empty when nothing said was food or drink. */
+  items: VoiceLogItem[];
+}
+
+export const voiceLogSpec: AiResponseSpec<VoiceLogResult> = {
+  name: 'voice_log',
+  schema: s.object({
+    items: s.array(
+      s.object({
+        food_name: foodName,
+        portion,
+        calories: s.integer({ min: 0, max: 3000 }),
+        protein_g: s.number({ min: 0, max: 250 }),
+      }),
+      { minItems: 0, maxItems: VOICE_MAX_ITEMS },
+    ),
+  }),
+  // 4 calories a gram: protein can't hold more energy than the food does.
+  check: (v) => (v.items.some((i) => i.protein_g * 4 > i.calories + 20) ? 'protein above calories' : null),
 };
 
 // ---------- What fits next ----------

@@ -5,6 +5,9 @@ import type { ExpoConfig } from 'expo/config';
 // color.background.
 const BACKGROUND = '#07130E';
 
+// Shown when the phone asks to use the microphone (Talk to log, Stage 34).
+const MICROPHONE = 'Net AI uses the microphone so you can say what you ate.';
+
 // Reminders are local notifications only, so the push entitlement is left off.
 // The icon and splash art come from assets/source/*.svg (see README).
 const config: ExpoConfig = {
@@ -45,7 +48,9 @@ const config: ExpoConfig = {
       'expo-camera',
       {
         cameraPermission: 'Net AI uses the camera to read your meals and barcodes.',
-        microphonePermission: false,
+        // Stage 34 adds Talk to log, which uses the mic. Every plugin that writes the
+        // iPhone microphone message has to agree, because `false` deletes it.
+        microphonePermission: MICROPHONE,
         recordAudioAndroid: false,
         barcodeScannerEnabled: true,
       },
@@ -53,8 +58,17 @@ const config: ExpoConfig = {
     'expo-web-browser',
     'expo-apple-authentication',
     ['expo-notifications', { enableRemoteNotifications: false }],
-    // Short in-app sounds only: no microphone and no background audio.
-    ['expo-audio', { microphonePermission: false, recordAudioAndroid: false, enableBackgroundPlayback: false }],
+    // Short in-app sounds only: no recording and no background audio. The mic
+    // message matches the one above (the speech plugin below is what records).
+    ['expo-audio', { microphonePermission: MICROPHONE, recordAudioAndroid: false, enableBackgroundPlayback: false }],
+    // Stage 34: Talk to log. Speech is turned into words on the phone.
+    [
+      'expo-speech-recognition',
+      {
+        microphonePermission: MICROPHONE,
+        speechRecognitionPermission: 'Net AI turns what you say into the foods you ate.',
+      },
+    ],
     // Stage 26: steps and sleep, read only. Apple Health on iPhone...
     [
       '@kingstinct/react-native-healthkit',

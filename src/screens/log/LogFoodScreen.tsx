@@ -1,4 +1,6 @@
 // Log food: four ways in (photo, search, barcode, type it in), then one confirm step.
+// Talk to log (Stage 34) sits on top as its own screen, since it logs several
+// foods at once. ?q= starts a search (from a food Talk to log couldn't find).
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
 // and saves in the background through the outbox. Opened with ?day= (from a
 // day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
@@ -26,6 +28,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { spacing } from '@/theme/tokens.ts';
 
 import { BarcodePanel } from './BarcodePanel.tsx';
@@ -54,7 +57,7 @@ function dayTitle(date: LocalDate) {
 }
 
 export function LogFoodScreen() {
-  const params = useLocalSearchParams<{ mode?: string; day?: string }>();
+  const params = useLocalSearchParams<{ mode?: string; day?: string; q?: string }>();
   const session = useSession();
   const timeZone = useTimeZone();
   const [today] = useState(() => toAppDay(Date.now(), timeZone).date);
@@ -153,6 +156,12 @@ export function LogFoodScreen() {
           <Segmented testID="earlier-meal" options={MEAL_KINDS.map((k) => ({ value: k, label: copy.ideas.meals[k] }))} value={mealKind} onChange={setMealKind} />
         </View>
       ) : null}
+      <SayHero
+        testID="log-say"
+        title={copy.voice.heroTitle}
+        hint={copy.voice.heroHint}
+        onPress={() => router.push(earlierDay ? { pathname: '/say', params: { day: earlierDay, meal: mealKind } } : '/say')}
+      />
       <UsualsRow usuals={usuals} onLog={logUsual} />
       <Segmented
         testID="log-mode"
@@ -161,7 +170,7 @@ export function LogFoodScreen() {
         onChange={setMode}
       />
       {mode === 'photo' ? <PhotoPanel onPick={pick} isGuest={session.isGuest} /> : null}
-      {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus /> : null}
+      {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
     </Screen>

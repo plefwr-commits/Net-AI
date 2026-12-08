@@ -33,6 +33,26 @@ export function photoScanContent(jpegBase64: string): BetaContentBlockParam[] {
   ];
 }
 
+// ---------- Talk to log (text model, Stage 34) ----------
+
+export const VOICE_LOG_SYSTEM = `${HOUSE_RULES}
+
+You turn what someone said they ate or drank into foods to log.
+- One item per food or drink, in the order said, at most 8. A dish said as one thing ("chicken burrito",
+  "mac and cheese", "a latte") is one item.
+- food_name is short and plain with a capital first letter ("Scrambled eggs", "Oat milk latte").
+- portion is the whole amount they said, in plain words ("2 large", "1 cup", "1 bowl, about 350 g").
+  When they gave no amount, use one typical serving and say it ("1 medium", "1 slice").
+- calories and protein_g are for that whole portion, typical US values.
+- If they named a restaurant or brand, use that item's typical numbers.
+- The text comes from speech recognition and can mishear a word. Read it as the food it most likely is.
+- Words that are not food or drink (times, places, feelings, filler) are not items. If nothing said is
+  food or drink, return no items.`;
+
+export function voiceLogContent(text: string): BetaContentBlockParam[] {
+  return [{ type: 'text', text: `What they said: ${JSON.stringify(text)}` }];
+}
+
 // ---------- What fits next? (text model) ----------
 
 export const WHAT_FITS_SYSTEM = `${HOUSE_RULES}
@@ -290,4 +310,5 @@ export const AI_CALL_LIMITS = {
   meal_ideas: { maxTokens: 3000, timeoutMs: 12_000 },
   workout_ideas: { maxTokens: 2500, timeoutMs: 12_000 },
   coach_chat: { maxTokens: 1200, timeoutMs: 10_000 },
+  voice_log: { maxTokens: 1000, timeoutMs: 9_000 },
 } as const;

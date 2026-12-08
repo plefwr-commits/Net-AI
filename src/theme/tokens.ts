@@ -404,6 +404,16 @@ export const size = {
   cartWatermarkInset: 36,
   /** How much the Home card's gift swells as it breathes. */
   wrappedGlow: 1.08,
+  /** Talk to log (Stage 34): the mic orb, its glow, how far a sound ring spreads, how much loudness swells it, its icon, the protein badge on a food card and the protein bar. */
+  voiceOrb: 148,
+  voiceGlow: 196,
+  voiceRingScale: 1.9,
+  voiceLevelScale: 0.28,
+  voiceBreath: 1.05,
+  voiceIcon: 52,
+  voiceBadge: 58,
+  voiceBar: 12,
+  voiceHeroOrb: 64,
 } as const;
 
 /** Milliseconds. */
@@ -490,6 +500,16 @@ export const duration = {
   coachReelTick: 75,
   coachStagger: 110,
   coachFill: 700,
+  /** Talk to log: silence this long after words means done; never listen longer than the max; how long to wait for the engine after Done; a sound ring's spread and the gap between rings; the reading spin; each Try line; food cards popping in. */
+  voiceSilence: 1900,
+  voiceMaxListen: 30000,
+  voiceStopWait: 1500,
+  voiceRing: 1800,
+  voiceRingStagger: 600,
+  voiceSpin: 1400,
+  voiceTry: 2800,
+  voiceCardStagger: 90,
+  voiceLevel: 90,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

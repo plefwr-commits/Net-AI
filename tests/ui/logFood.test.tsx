@@ -103,6 +103,25 @@ describe('Log food: search', () => {
   });
 });
 
+describe('Log food: Just say it (Stage 34)', () => {
+  it('opens Talk to log from the top of Log food', async () => {
+    await render(<LogFoodScreen />);
+    expect(text()).toContain('Just say it');
+    expect(text()).toContain('Say everything you ate in one go.');
+    await fireEvent.press(screen.getByTestId('log-say'));
+    expect(router.push).toHaveBeenCalledWith('/say');
+  });
+
+  it('starts a search for a food Talk to log could not find', async () => {
+    (searchFoods as jest.Mock).mockResolvedValue([banana]);
+    mockParams = { mode: 'search', q: 'a kombucha' };
+    await render(<LogFoodScreen />);
+    expect(screen.getByTestId('search-input').props.value).toBe('a kombucha');
+    await wait(300);
+    expect(searchFoods).toHaveBeenCalledWith('a kombucha');
+  });
+});
+
 describe('Log food: photo', () => {
   it('resizes, scans and confirms a confident guess as an estimate', async () => {
     (scanPhoto as jest.Mock).mockResolvedValue({
@@ -306,6 +325,14 @@ describe('Log food: a forgotten meal on an earlier day (Stage 8)', () => {
     expect(earlierLogStore.get()).toEqual({ mealId: logged.id, day: '2026-11-28' });
     expect(lastLogStore.get()).toBeNull();
     expect(router.back).toHaveBeenCalled();
+  });
+
+  it('sends Just say it to the same day and meal (Stage 34)', async () => {
+    mockParams = { day: '2026-11-28' };
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('earlier-meal-dinner'));
+    await fireEvent.press(screen.getByTestId('log-say'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/say', params: { day: '2026-11-28', meal: 'dinner' } });
   });
 
   it('is the normal Log food for today, a day more than 6 back, the future or junk', async () => {

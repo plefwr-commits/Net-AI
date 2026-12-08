@@ -1,5 +1,6 @@
 // The "+" menu: every way to log, as big glowing tiles that pop in one after
-// another (all at once with Reduce Motion). Tap outside or Close to leave.
+// another (all at once with Reduce Motion). Talk to log (Stage 34) leads, as a
+// wide card. Tap outside or Close to leave.
 
 import { type Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -12,6 +13,8 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { SayHero } from '@/screens/voice/SayHero.tsx';
 
 import { quickAddStore } from './quickAdd.ts';
 
@@ -74,6 +77,15 @@ export function QuickAddSheet() {
         <AppText variant="title" weight="extrabold" accessibilityRole="header">
           {copy.quickAdd.title}
         </AppText>
+        <SayHero
+          testID="quick-say"
+          title={copy.quickAdd.say}
+          hint={copy.quickAdd.sayHint}
+          onPress={() => {
+            quickAddStore.set(false);
+            router.push('/say');
+          }}
+        />
         <View style={styles.grid}>
           {CHOICES.map((c, i) => (
             <Tile key={c.key} choice={c} index={i} />

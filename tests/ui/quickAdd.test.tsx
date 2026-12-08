@@ -20,6 +20,16 @@ describe('the "+" quick-log menu', () => {
     expect(text).not.toMatch(/\b(left|remaining|budgets?|goals?)\b/i);
   });
 
+  it('leads with Just say it (Stage 34)', async () => {
+    await render(<QuickAddSheet />);
+    const text = allText(screen.toJSON()).join(' | ');
+    expect(text).toContain('Just say it');
+    expect(text).toContain('Two eggs, toast and a latte. Done.');
+    await fireEvent.press(screen.getByTestId('quick-say'));
+    expect(router.push).toHaveBeenCalledWith('/say');
+    expect(quickAddStore.get()).toBe(false);
+  });
+
   it('opens the right screen and closes', async () => {
     await render(<QuickAddSheet />);
     await fireEvent.press(screen.getByTestId('quick-search'));

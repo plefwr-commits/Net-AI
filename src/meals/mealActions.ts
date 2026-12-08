@@ -23,8 +23,12 @@ export interface NewMeal {
   swapOption?: number | null;
 }
 
-/** The last meal logged on this phone: Home plays its ripple, haptic and count-up once per log. */
-export const lastLogStore = createStore<{ mealId: string; at: number } | null>(null);
+/**
+ * The last meal logged on this phone: Home plays its ripple, haptic and count-up
+ * once per log. `together` lists every meal logged in the same tap (Talk to log),
+ * so Home's "+protein" chip counts all of them.
+ */
+export const lastLogStore = createStore<{ mealId: string; at: number; together?: string[] } | null>(null);
 
 /** A meal just added to an earlier day: Home opens that day's sheet to show it landing. */
 export const earlierLogStore = createStore<{ mealId: string; day: LocalDate } | null>(null);
@@ -74,6 +78,14 @@ export function logMeal(input: NewMeal, earlier?: { day: LocalDate; atMs: number
   momentTriggerStore.set({ trigger: 'meal_logged', at: Date.now() });
   for (const listener of logListeners) listener(meal);
   return meal;
+}
+
+/** Several foods in one tap (Talk to log): each is its own meal, and Home reacts once, to all of them. */
+export function logMeals(inputs: readonly NewMeal[], earlier?: { day: LocalDate; atMs: number }): MealRecord[] {
+  const meals = inputs.map((input) => logMeal(input, earlier)).filter((m): m is MealRecord => m !== null);
+  const last = meals[meals.length - 1];
+  if (last && meals.length > 1 && !earlier) lastLogStore.set({ mealId: last.id, at: Date.now(), together: meals.map((m) => m.id) });
+  return meals;
 }
 
 /** Changes a logged meal's portion. Never triggers a celebration or milestone. */

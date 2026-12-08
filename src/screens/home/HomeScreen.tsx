@@ -523,8 +523,14 @@ export function HomeScreen() {
     else setWhatFits({ kind: 'fallback' });
   }
 
-  // The meal this phone just reacted to, for the floating "+cal / +protein" chips.
+  // The meal this phone just reacted to, for the floating "+cal / +protein" chips,
+  // with every meal logged in the same tap (Talk to log) counted in.
   const reacted = reactedMealId ? merged.meals.get(reactedMealId) : undefined;
+  const reactedGroup = reacted
+    ? lastLog?.mealId === reacted.id && lastLog.together
+      ? lastLog.together.flatMap((id) => merged.meals.get(id) ?? [])
+      : [reacted]
+    : [];
   const reactedWorkout = reactedMealId ? merged.workouts.get(reactedMealId) : undefined;
   const workoutAdded = reactedWorkout ? workoutBonusKcal(reactedWorkout.burnLogged, burnShare) : 0;
   // Stage 29: what leads on Home. "Protein only" shows no calorie numbers here.
@@ -533,8 +539,8 @@ export function HomeScreen() {
   const delta: Delta | null = reacted
     ? {
         key: `${reacted.id}-${ripple}`,
-        calories: showCalories ? copy.home.deltaCalories(mealCalories(reacted)) : undefined,
-        protein: copy.home.deltaProtein(mealProtein(reacted)),
+        calories: showCalories ? copy.home.deltaCalories(reactedGroup.reduce((sum, m) => sum + mealCalories(m), 0)) : undefined,
+        protein: copy.home.deltaProtein(reactedGroup.reduce((sum, m) => sum + mealProtein(m), 0)),
         xp: xpGain && nowMs - xpGain.at < XP_CHIP_MS ? copy.levels.xpGain(xpGain.amount) : undefined,
       }
     : reactedWorkout && workoutAdded > 0 && showCalories

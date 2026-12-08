@@ -644,7 +644,9 @@ export function addPlateBoost(messageId: string, key: string): void {
   const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
   const boost = boostByKey(key);
   if (!card || card.kind !== 'plate' || !boost || card.added.includes(key)) return;
-  const meal = logMeal({ foodName: boost.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: boost.calories, proteinGPerServing: boost.proteinG, isEstimate: true, source: 'idea' });
+  // A boost is a plain food with typical numbers, not a cooked idea, so it
+  // doesn't count toward cooking quests, seasons or Wrapped.
+  const meal = logMeal({ foodName: boost.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: boost.calories, proteinGPerServing: boost.proteinG, isEstimate: true, source: 'search' });
   if (!meal) return;
   updateCard(messageId, (c) => (c.kind === 'plate' ? { ...c, added: [...c.added, key] } : c));
   track('coach_action_tapped', { kind: 'boost' });

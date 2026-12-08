@@ -7,7 +7,7 @@ import { momentStore } from '@/moments/momentStore.ts';
 import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
-import { earlierLogStore, lastLogStore, logMeal, momentTriggerStore } from '@/meals/mealActions.ts';
+import { earlierLogStore, lastLogStore, logMeal, logMeals, momentTriggerStore } from '@/meals/mealActions.ts';
 import { resetQuestState, weekDoneStore } from '@/quests/questState.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
@@ -29,7 +29,7 @@ import { moreOpenStore } from '@/screens/home/NowFeed.tsx';
 import { nudgeDismissedStore } from '@/personal/nudge.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox, workout } from './fixtures.ts';
-import { allText, countPrimaryButtons } from './helpers.ts';
+import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
   const rpc = jest.fn();
@@ -117,6 +117,29 @@ describe('Home', () => {
     expect(screen.getByTestId('streak').props.accessibilityLabel).toContain('1 day');
     expect(text()).toContain('Greek yogurt bowl');
     expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
+  });
+
+  it('Stage 34: foods logged together (Talk to log) get one burst that counts them all', async () => {
+    // The chips float up only with motion on.
+    await setReduceMotion(false);
+    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    const food = (foodName: string, kcal: number, protein: number) => ({
+      foodName,
+      portion: '1 serving',
+      servings: 1,
+      caloriesPerServing: kcal,
+      proteinGPerServing: protein,
+      isEstimate: true,
+      source: 'manual' as const,
+    });
+    await act(async () => {
+      logMeals([food('Scrambled eggs', 182, 12), food('Toast', 160, 4), food('Protein shake', 160, 30)]);
+    });
+    expect(text()).toContain('+46g protein');
+    expect(text()).toContain('+502 cal');
+    expect(text()).toContain('66g to go');
+    expect(lastLogStore.get()?.together).toHaveLength(3);
+    await setReduceMotion(true);
   });
 
   it('Stage 15: What fits next shows how to make it, and cooking it in Chef mode logs it', async () => {

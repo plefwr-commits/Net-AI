@@ -7,12 +7,14 @@
 // A meal ideas deck (five ideas, recipes included) is one action, and so is a
 // set of three workout ideas (Stage 20). Each message to Ask Coach is one
 // (Stage 32); past the limit, the phone's built-in coach answers instead.
+// Talk to log reads one thing said as one action (Stage 34); past the limit,
+// the phone looks each food up in the food list instead.
 
 export const GUEST_AI_ACTIONS_TOTAL = 3;
 export const USER_AI_ACTIONS_PER_DAY = 40;
 
 /** Calls that use up an AI action. */
-export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat'] as const;
+export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log'] as const;
 export type CountedAiAction = (typeof COUNTED_AI_ACTIONS)[number];
 
 export type AiLimitScope = 'guest_lifetime' | 'user_daily';

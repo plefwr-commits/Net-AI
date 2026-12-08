@@ -49,6 +49,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 31: Cart Run: get the shopping list delivered from your store, card by card against the clock | Done |
 | Stage 32: Ask Coach: a chat that knows your day, with Claude or the built-in coach, and buttons that go straight there | Done |
 | Stage 33: Coach leveled up: it opens with a read of your day, a vibe you pick, and six moves to tap (plan my day, fridge raid, surprise me, protein quiz, what I noticed, rate my plate) | Done |
+| Stage 34: Talk to log: say everything you ate in one go, watch the foods pop up live, tweak the amounts and log them all with one tap | Done |
 
 ## Web preview
 
