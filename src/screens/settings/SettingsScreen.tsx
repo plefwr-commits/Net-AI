@@ -1,7 +1,7 @@
 // Settings: the plan (with its numbers), units, the meal reminder, the account,
 // the privacy policy, and Delete account (asks once, then deletes everything).
 
-import { toAppDay } from '@core/days.ts';
+import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
@@ -34,7 +34,8 @@ import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
-import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
+import { nextNudgeStore, useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnOnReminders } from '@/reminders/index.ts';
 import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { formatTarget } from '@/settings/plan.ts';
 import { useHomeData } from '@/home/homeData.ts';
@@ -51,6 +52,7 @@ import { sourceName } from '@/screens/health/HealthSync.tsx';
 
 import { LookPicker } from './LookPicker.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
+import { useStore } from '@/state/store.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const UNITS: UnitPreference[] = ['imperial', 'metric'];
@@ -59,6 +61,15 @@ const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pa
 function goBack() {
   if (router.canGoBack()) router.back();
   else router.replace('/home');
+}
+
+/** When the next nudge comes: "12:30pm", or "Tuesday 8am" on another day. */
+function nudgeWhen(at: Date, timeZone: string, today: string): string {
+  const when = toAppDay(at.getTime(), timeZone);
+  const clock = formatClock(when.minutes);
+  if (when.date === today) return clock;
+  if (when.date === addDays(today, 1)) return copy.settings.nudgeTomorrow(clock);
+  return copy.settings.nudgeDay(copy.weekdays[isoWeekday(when.date) - 1], clock);
 }
 
 export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
@@ -79,6 +90,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const timeZone = useTimeZone();
   const nowMs = useNow(60_000);
   const slotsOff = useSlotsOff();
+  const coachNudgesOn = useCoachNudgesOn();
+  const nextNudge = useStore(nextNudgeStore);
   const cookbook = useCookbook();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
   const learned = useTaste();
@@ -413,6 +426,22 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
                 onChange={(on) => void setSlot(key, on)}
               />
             ))}
+          </View>
+        ) : null}
+        {remindersOn ? (
+          <View style={styles.slots}>
+            <Toggle
+              testID="coach-nudges-toggle"
+              label={copy.settings.coachNudgesLabel}
+              detail={copy.settings.coachNudgesDetail}
+              value={coachNudgesOn}
+              onChange={(on) => void setCoachNudges(on)}
+            />
+            {coachNudgesOn && nextNudge ? (
+              <AppText variant="small" tone="muted" testID="next-nudge">
+                {copy.settings.nextNudge(nudgeWhen(nextNudge.at, timeZone, todayDate), nextNudge.title, nextNudge.body)}
+              </AppText>
+            ) : null}
           </View>
         ) : null}
         {remindersOn && remindersBlocked ? (

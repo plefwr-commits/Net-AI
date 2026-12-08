@@ -7,7 +7,6 @@
 // thing typed, or said with the keyboard's own mic. Opened with ?day=&meal=
 // from an earlier day, it adds to that day.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -22,6 +21,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -33,7 +33,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { logMeals } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { speechEngine } from '@/voice/speechEngine';
 import type { SpeechProblem } from '@/voice/speechCore.ts';
 import { readSpoken, VOICE_HINTS, type VoiceItem, voiceTotals } from '@/voice/voiceRead.ts';
@@ -91,26 +91,6 @@ function HeardFoods({ text }: { text: string }) {
         </FadeIn>
       ))}
     </View>
-  );
-}
-
-/** Where today's protein lands: what's in already, what this adds, and the target's mark once it's passed. */
-function Landing({ before, added, target }: { before: number; added: number; target: number }) {
-  const after = before + added;
-  const scale = Math.max(target, after);
-  const pct = (n: number) => `${Math.min(100, (100 * n) / scale)}%` as const;
-  const line = before >= target ? copy.voice.bonus(after, target) : after >= target ? copy.voice.hitsTarget(after, target) : copy.voice.getsYouTo(after, target);
-  return (
-    <>
-      <View style={styles.bar} testID="voice-bar">
-        <View style={[styles.barFill, styles.barBefore, { width: pct(before) }]} />
-        <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.barFill, { left: pct(before), width: pct(added) }]} />
-        {after > target ? <View style={[styles.barMark, { left: pct(target) }]} testID="voice-bar-target" /> : null}
-      </View>
-      <AppText weight="semibold" testID="voice-gets-you">
-        {line}
-      </AppText>
-    </>
   );
 }
 
@@ -424,7 +404,7 @@ export function SayScreen() {
                 {copy.voice.proteinWord}
               </AppText>
             </View>
-            {before !== null && target !== null && target > 0 ? <Landing before={before} added={totals.proteinG} target={target} /> : null}
+            {before !== null && target !== null && target > 0 ? <ProteinLanding testID="voice" before={before} added={totals.proteinG} target={target} /> : null}
             {showCalories && totals.calories > 0 ? (
               <AppText variant="small" tone="muted">
                 {copy.voice.calories(totals.calories)}
@@ -534,10 +514,6 @@ const styles = StyleSheet.create({
   review: { gap: spacing.md },
   total: { gap: spacing.sm },
   totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
-  bar: { height: size.voiceBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
-  barFill: { position: 'absolute', top: 0, bottom: 0 },
-  barBefore: { left: 0, backgroundColor: color.proteinSoft },
-  barMark: { position: 'absolute', top: 0, bottom: 0, width: size.coachGaugeMark, backgroundColor: color.text },
   missed: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border },
   missedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   missedText: { flex: 1 },

@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { boostByKey, type CoachMove, COACH_MOVES, fridgeItemsFor, type Insight, PLATE_AIM_G, plateTier, quizAnswer, quizFood, quizTier } from '@core/coachMoves.ts';
+import { boostByKey, type CoachMove, COACH_MOVES, fridgeItemsFor, type Insight, type PathStop, PLATE_AIM_G, plateTier, quizAnswer, quizFood, quizTier } from '@core/coachMoves.ts';
 import { type RecipePrefs, RECIPES, recipesFor } from '@core/recipes.ts';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -15,6 +15,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { type CoachCard, quizCombo, quizScore, recipeByKey } from '@/coach/coachChat.ts';
+import type { StopDish } from '@/coach/nextStop.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -155,7 +156,30 @@ function Fill({ share, colors, testID }: { share: number; colors: readonly [stri
 
 // ---------- Plan my day ----------
 
-export function PathCard({ card, onReroll, onCook }: { card: Extract<CoachCard, { kind: 'path' }>; onReroll: () => void; onCook: (recipeKey: string) => void }) {
+/** Plan my day's "Nudge me at each stop" (phones only: the web has no reminders). */
+export interface PathNudge {
+  on: boolean;
+  /** What happened after a tap: on, the phone said no, or it couldn't be saved. */
+  result: 'on' | 'blocked' | 'failed' | null;
+  onTurnOn: () => void;
+  onOpenSettings: () => void;
+}
+
+export function PathCard({
+  card,
+  dishFor,
+  onReroll,
+  onCook,
+  onOpen,
+  nudge,
+}: {
+  card: Extract<CoachCard, { kind: 'path' }>;
+  dishFor: (stop: PathStop) => StopDish | null;
+  onReroll: () => void;
+  onCook: (stop: PathStop) => void;
+  onOpen: (stop: PathStop) => void;
+  nudge: PathNudge | null;
+}) {
   const p = card.path;
   if (p.stops.length === 0) {
     return p.fromG >= p.targetG ? (
@@ -186,8 +210,8 @@ export function PathCard({ card, onReroll, onCook }: { card: Extract<CoachCard, 
       </View>
       <View>
         {p.stops.map((s, i) => {
-          const r = recipeByKey(s.recipeKey);
-          if (!r) return null;
+          const dish = dishFor(s);
+          if (!dish) return null;
           const last = i === p.stops.length - 1;
           return (
             <FadeIn key={`${card.reroll}-${s.slot}`} delayMs={i * duration.coachStagger} style={styles.stop}>
@@ -195,19 +219,33 @@ export function PathCard({ card, onReroll, onCook }: { card: Extract<CoachCard, 
                 <View style={[styles.stopDot, s.now && styles.stopDotNow]} />
                 {!last ? <View style={styles.stopLine} /> : null}
               </View>
-              <View style={styles.stopBody} testID={`path-stop-${i}`}>
+              <Pressable
+                testID={`path-stop-${i}`}
+                accessibilityRole="button"
+                accessibilityLabel={c.path.openStop(c.path.slots[s.slot], dish.name)}
+                onPress={() => onOpen(s)}
+                style={({ pressed }) => [styles.stopBody, { opacity: pressed ? opacity.pressed : opacity.full }]}
+              >
                 <AppText variant="caption" weight="extrabold" tone={s.now ? 'energy' : 'muted'}>
                   {`${s.now ? c.path.now : c.path.times[s.slot]}  ${c.path.slots[s.slot]}`}
                 </AppText>
                 <AppText weight="bold" numberOfLines={2}>
-                  {r.name}
+                  {dish.name}
                 </AppText>
-              </View>
+                {dish.planned ? (
+                  <View style={styles.plannedTag} testID={`path-planned-${i}`}>
+                    <Icon name="calendar" tint={color.swap} small />
+                    <AppText variant="small" weight="bold" tone="swap">
+                      {c.path.planned}
+                    </AppText>
+                  </View>
+                ) : null}
+              </Pressable>
               <View style={styles.stopEnd}>
                 <AppText variant="small" weight="extrabold" tone="protein">
                   {c.path.plus(s.proteinG)}
                 </AppText>
-                <Pressable testID={`path-cook-${i}`} accessibilityRole="button" accessibilityLabel={c.path.cookStop(r.name)} hitSlop={size.hitSlop} onPress={() => onCook(r.key)} style={pressedStyle}>
+                <Pressable testID={`path-cook-${i}`} accessibilityRole="button" accessibilityLabel={c.path.cookStop(dish.name)} hitSlop={size.hitSlop} onPress={() => onCook(s)} style={pressedStyle}>
                   <View style={styles.cookPill}>
                     <Icon name="flame" tint={color.onPrimary} small />
                     <AppText variant="small" weight="extrabold" tone="onPrimary">
@@ -220,9 +258,43 @@ export function PathCard({ card, onReroll, onCook }: { card: Extract<CoachCard, 
           );
         })}
       </View>
-      <View style={styles.row}>
+      <View style={styles.wrap}>
         <Chip label={c.path.reroll} icon="shuffle" onPress={onReroll} testID="path-reroll" />
+        {nudge ? (
+          nudge.on ? (
+            <View style={styles.nudgeOn} testID="path-nudges-on">
+              <Icon name="notifications" tint={color.energy} small />
+              <AppText variant="small" weight="extrabold" tone="energy">
+                {copy.stop.nudgesOn}
+              </AppText>
+            </View>
+          ) : (
+            <Chip label={copy.stop.nudgeMe} icon="notifications" onPress={nudge.onTurnOn} testID="path-nudge-me" />
+          )
+        ) : null}
       </View>
+      {nudge?.result === 'on' ? (
+        <FadeIn>
+          <AppText variant="small" tone="muted" testID="path-nudge-result">
+            {copy.stop.nudgesOnToast}
+          </AppText>
+        </FadeIn>
+      ) : nudge?.result === 'blocked' ? (
+        <View style={styles.row}>
+          <AppText variant="small" tone="muted" testID="path-nudge-result">
+            {copy.stop.nudgesBlocked}
+          </AppText>
+          <Pressable accessibilityRole="link" onPress={nudge.onOpenSettings} hitSlop={size.hitSlop} testID="path-nudge-settings" style={pressedStyle}>
+            <AppText variant="small" weight="extrabold" tone="energy">
+              {copy.settings.openPhoneSettings}
+            </AppText>
+          </Pressable>
+        </View>
+      ) : nudge?.result === 'failed' ? (
+        <AppText variant="small" tone="muted" testID="path-nudge-result">
+          {copy.stop.nudgesFailed}
+        </AppText>
+      ) : null}
     </CardShell>
   );
 }
@@ -696,6 +768,17 @@ const styles = StyleSheet.create({
   stopLine: { flex: 1, width: size.coachPathLine, backgroundColor: color.border, marginVertical: spacing.xxs },
   stopBody: { flex: 1, paddingBottom: spacing.md, gap: spacing.xxs },
   stopEnd: { alignItems: 'flex-end', gap: spacing.xs },
+  plannedTag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  nudgeOn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    minHeight: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.energy,
+    paddingHorizontal: spacing.md,
+  },
   cookPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: size.touchMin, borderRadius: radius.pill, backgroundColor: color.protein, paddingHorizontal: spacing.md },
   food: {
     flexDirection: 'row',

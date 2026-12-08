@@ -2,7 +2,9 @@
 // the moments that resync them (start, each app open, each Home load, each log,
 // the Settings switches). Meal slots and the streak come from Home's meals plus
 // the ones still waiting to send, so no new request. Tapping a reminder opens
-// Log food.
+// Log food. Stage 35: with Coach nudges on, a meal reminder names the next stop
+// on the coach's path (the same dish Plan my day shows), and tapping it opens
+// that stop. A Reroll, a vibe change or a change to Plan your week plans again.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Notifications from 'expo-notifications';
@@ -13,6 +15,7 @@ import { Linking, Platform } from 'react-native';
 import { toAppDay } from '@core/days.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
+import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
 
@@ -20,12 +23,18 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
+import { coachStore, loadCoach } from '@/coach/coachChat.ts';
+import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.ts';
+import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { homeDataStore } from '@/home/homeData.ts';
+import { homeNow } from '@/home/today.ts';
+import { currentTasteLikes, loadLearning } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { onMealLogged } from '@/meals/mealActions.ts';
 import { getOutbox } from '@/offline/index.ts';
 import { profileStore } from '@/profile/profile.ts';
+import { savePreferences } from '@/settings/preferences.ts';
 
 import {
   askAfterFirstMeal,
@@ -35,6 +44,7 @@ import {
   type ReminderDeps,
   syncReminders,
 } from './reminders.ts';
+import { coachNudgesStore, loadCoachNudgePrefs, nextNudgeStore, setCoachNudgesOn } from './coachNudgePrefs.ts';
 import { loadSlotPrefs, rememberedSlots, rememberSlots, slotsOffStore } from './slotPrefs.ts';
 
 const CHANNEL_ID = 'reminders';
@@ -68,11 +78,11 @@ export const expoNotifier: Notifier = {
   async scheduled() {
     return (await Notifications.getAllScheduledNotificationsAsync()).map((n) => n.identifier);
   },
-  async schedule(id, at, body) {
+  async schedule(id, at, body, title) {
     await ensureChannel();
     await Notifications.scheduleNotificationAsync({
       identifier: id,
-      content: { body },
+      content: title ? { title, body } : { body },
       trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: at, channelId: CHANNEL_ID },
     });
   },
@@ -92,9 +102,36 @@ function knownMeals(timeZone: string) {
   return home ? [...home.meals.values()] : null;
 }
 
+/**
+ * What the coach's path needs for today, worked out once per sync; null while
+ * nudges are off or Home's data and the profile aren't loaded (plain lines then).
+ */
+function nudgeDay(userId: string | null, timeZone: string): NudgeDay | null {
+  const profile = profileStore.get();
+  const server = homeDataStore.get().server;
+  if (!coachNudgesStore.get().on || !profile || !server) return null;
+  const nowMs = Date.now();
+  const at = toAppDay(nowMs, timeZone);
+  const { merged, state } = homeNow(profile, server, getOutbox()?.ops() ?? [], timeZone, nowMs);
+  const coach = coachStore.get();
+  const plan = planStore.get();
+  const dishes = plan.userId === userId ? plan.dishes : [];
+  return {
+    today: at.date,
+    nowMinutes: at.minutes,
+    todayLogMinutes: [...merged.meals.values()].map((m) => toAppDay(m.loggedAt, timeZone)).filter((m) => m.date === at.date).map((m) => m.minutes),
+    todayProteinG: state.today.proteinG,
+    targetG: state.targets.proteinG,
+    prefs: coachPrefs(profile, currentTasteLikes()),
+    todayReroll: coach.userId === userId && coach.date === at.date ? coach.pathReroll : baseReroll(at.date),
+    fixed: (date) => fixedStops(dishes, date),
+  };
+}
+
 function deps(): ReminderDeps {
   const userId = currentUserId();
   const timeZone = deviceTimeZone();
+  let day: NudgeDay | null | undefined;
   return {
     notifier: expoNotifier,
     now: () => Date.now(),
@@ -124,17 +161,34 @@ function deps(): ReminderDeps {
       return { days: streak.current, loggedToday: streak.loggedToday };
     },
     streakMessages: copy.streakSaver,
+    nudge: (reminder) => {
+      if (day === undefined) day = nudgeDay(userId, timeZone);
+      const nudge = day ? nudgeFor(reminder, day) : null;
+      const plan = planStore.get();
+      const dish = nudge ? stopDish(nudge.stop, plan.userId === userId ? plan.dishes : []) : null;
+      const profile = profileStore.get();
+      if (!nudge || !dish || !profile) return null;
+      const coach = coachStore.get();
+      const words = nudgeWords(nudge, dish.name, coach.userId === userId ? coach.vibe : 'hype', profile.displayName, profile.pregnantOrBreastfeeding === true);
+      return { id: nudgeIdFor(reminder.id, nudge.slot, `${words.title}|${words.body}`), ...words };
+    },
     track: (event, props) => track(event, props),
   };
 }
+
 
 let queue: Promise<unknown> = Promise.resolve();
 /** Syncs one at a time, in order. */
 export function resyncReminders(): Promise<unknown> {
   queue = queue
     .then(async () => {
-      await loadSlotPrefs(currentUserId());
-      return syncReminders(deps());
+      const userId = currentUserId();
+      const today = toAppDay(Date.now(), deviceTimeZone()).date;
+      // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today)]);
+      const result = await syncReminders(deps());
+      nextNudgeStore.set(result.nextNudge);
+      return result;
     })
     .catch(() => null);
   return queue;
@@ -158,16 +212,40 @@ export async function turnOnReminders(): Promise<'on' | 'blocked'> {
   return permission === 'granted' ? 'on' : 'blocked';
 }
 
+/** The Settings switch for Coach nudges. */
+export async function setCoachNudges(on: boolean): Promise<void> {
+  await setCoachNudgesOn(currentUserId(), on);
+  track('coach_nudges_set', { on, from: 'settings' });
+  await resyncReminders();
+}
+
+/**
+ * Plan my day's "Nudge me at each stop": Coach nudges on, and meal reminders
+ * with them (asking the phone if it hasn't been asked). 'blocked': the phone
+ * says no; 'failed': the reminder switch couldn't be saved.
+ */
+export async function turnOnCoachNudges(): Promise<'on' | 'blocked' | 'failed'> {
+  await setCoachNudgesOn(currentUserId(), true);
+  track('coach_nudges_set', { on: true, from: 'coach' });
+  if (profileStore.get()?.reminderEnabled !== true && !(await savePreferences({ reminderEnabled: true }))) return 'failed';
+  return turnOnReminders();
+}
+
 export function openPhoneSettings(): void {
   void Linking.openSettings();
 }
 
 function handleTap(response: Notifications.NotificationResponse | null) {
   if (!response) return;
-  const date = reminderDateFromId(response.notification.request.identifier);
+  const id = response.notification.request.identifier;
+  const date = reminderDateFromId(id);
   if (!date) return;
-  track('reminder_opened', isStreakSaverId(response.notification.request.identifier) ? { date, kind: 'streak' } : { date });
-  if (bootStore.get().hasProfile) router.push('/log');
+  const slot = nudgeSlotFromId(id);
+  track('reminder_opened', slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : { date });
+  if (!bootStore.get().hasProfile) return;
+  // A nudge opens its stop; any other reminder opens Log food.
+  if (slot) router.push({ pathname: '/stop', params: { slot, from: 'nudge' } });
+  else router.push('/log');
 }
 
 let started = false;
@@ -192,6 +270,22 @@ export function startReminders(): void {
   });
 
   appOpenStore.subscribe(() => void resyncReminders());
+  // A Reroll or a new vibe changes the nudges' words; a change to Plan your week changes their dishes.
+  let coachKey = '';
+  coachStore.subscribe(() => {
+    const c = coachStore.get();
+    const next = `${c.userId}|${c.date}|${c.vibe}|${c.pathReroll}`;
+    if (next === coachKey) return;
+    const first = coachKey === '';
+    coachKey = next;
+    if (!first) void resyncReminders();
+  });
+  let dishes = planStore.get().dishes;
+  planStore.subscribe(() => {
+    if (planStore.get().dishes === dishes) return;
+    dishes = planStore.get().dishes;
+    void resyncReminders();
+  });
   let loads = homeDataStore.get().loads;
   homeDataStore.subscribe(() => {
     const next = homeDataStore.get().loads;

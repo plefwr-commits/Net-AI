@@ -414,6 +414,12 @@ export const size = {
   voiceBadge: 58,
   voiceBar: 12,
   voiceHeroOrb: 64,
+  /** The next stop (Stage 35): a stop on the day's route, the current one (with its glow), the line between them, and the protein badge on the dish. */
+  stopNode: 28,
+  stopNodeNow: 40,
+  stopGlow: 1.35,
+  stopLine: 3,
+  stopBadge: 72,
 } as const;
 
 /** Milliseconds. */
@@ -510,6 +516,10 @@ export const duration = {
   voiceTry: 2800,
   voiceCardStagger: 90,
   voiceLevel: 90,
+  /** The next stop: the current stop's glow breathing, the route's stops appearing one after another, and the badge popping onto the dish. */
+  stopGlow: 1600,
+  stopStagger: 80,
+  stopBadge: 520,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

@@ -32,12 +32,15 @@ import {
   boostByKey,
   type CoachMove,
   coachMoveFor,
+  type FixedStop,
   type FridgeMatch,
   fridgeItemsIn,
   fridgeItemsUsed,
   fridgeMatches,
   type Insight,
   isCoachMove,
+  type PathSlot,
+  type PathStop,
   plateBoosts,
   type ProteinPath,
   proteinPath,
@@ -46,6 +49,7 @@ import {
   quizRounds,
   surpriseDish,
 } from '@core/coachMoves.ts';
+import { baseReroll } from '@core/coachNudges.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -104,9 +108,11 @@ export interface CoachState {
   /** Stage 33: how the coach talks, and the best protein quiz score (both kept across days). */
   vibe: CoachVibe;
   quizBest: number;
+  /** Stage 35: today's Plan my day reroll, so the coach's nudges name the same dishes (a new day starts from its own). */
+  pathReroll: number;
 }
 
-const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false, vibe: 'hype', quizBest: 0 };
+const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false, vibe: 'hype', quizBest: 0, pathReroll: 0 };
 export const coachStore = createStore<CoachState>(EMPTY);
 
 export function useCoach(): CoachState {
@@ -118,6 +124,8 @@ export interface CoachExtras {
   name: string | null;
   gentle: boolean;
   prefs: RecipePrefs;
+  /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
+  fixed?: readonly FixedStop[];
 }
 
 let typingMs = 650;
@@ -141,6 +149,18 @@ function parseRecipe(v: unknown): InlineRecipe | null {
   return { name: r.name, proteinG: num(r.proteinG), calories: num(r.calories), minutes: num(r.minutes), ingredients: strings(r.ingredients), steps: strings(r.steps) };
 }
 
+const PATH_SLOTS: readonly PathSlot[] = ['breakfast', 'lunch', 'snack', 'dinner', 'late'];
+
+/** A path stop: a built-in recipe, or a dish from Plan your week (Stage 35). */
+function parseStop(v: unknown): PathStop | null {
+  const s = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
+  if (!s || !PATH_SLOTS.includes(s.slot as PathSlot)) return null;
+  const base = { slot: s.slot as PathSlot, now: s.now === true, proteinG: num(s.proteinG) };
+  const planned = s.planned && typeof s.planned === 'object' ? (s.planned as Record<string, unknown>) : null;
+  if (planned && typeof planned.id === 'string' && typeof planned.name === 'string') return { ...base, recipeKey: '', planned: { id: planned.id, name: planned.name } };
+  return recipeByKey(s.recipeKey as string) ? { ...base, recipeKey: s.recipeKey as string } : null;
+}
+
 /** Cards come back from this phone's own storage; anything off is dropped, not trusted. */
 function parseCard(v: unknown): CoachCard | undefined {
   const c = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
@@ -149,7 +169,10 @@ function parseCard(v: unknown): CoachCard | undefined {
     case 'path': {
       const p = c.path as Record<string, unknown> | undefined;
       if (!p || !Array.isArray(p.stops)) return undefined;
-      const stops = (p.stops as Record<string, unknown>[]).filter((s) => recipeByKey(s.recipeKey as string)) as unknown as ProteinPath['stops'];
+      const stops = (p.stops as unknown[]).flatMap((x) => {
+        const stop = parseStop(x);
+        return stop ? [stop] : [];
+      });
       return { kind: 'path', reroll: num(c.reroll), path: { fromG: num(p.fromG), targetG: num(p.targetG), landsAtG: num(p.landsAtG), stops } };
     }
     case 'fridge':
@@ -204,22 +227,26 @@ export async function loadCoach(today: LocalDate): Promise<void> {
   let messages: CoachMessage[] = [];
   let vibe: CoachVibe = 'hype';
   let quizBest = 0;
+  let pathReroll = baseReroll(today);
   try {
     const raw = await AsyncStorage.getItem(`${KEY}/${userId}`);
-    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown; vibe?: unknown; quizBest?: unknown }) : null;
-    if (v?.date === today) messages = parseMessages(v.messages);
+    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown; vibe?: unknown; quizBest?: unknown; pathReroll?: unknown }) : null;
+    if (v?.date === today) {
+      messages = parseMessages(v.messages);
+      if (typeof v.pathReroll === 'number' && Number.isInteger(v.pathReroll) && v.pathReroll >= 0) pathReroll = v.pathReroll;
+    }
     if (COACH_VIBES.includes(v?.vibe as CoachVibe)) vibe = v?.vibe as CoachVibe;
     quizBest = Math.min(Math.max(Math.round(num(v?.quizBest)), 0), 5);
   } catch {
     // start fresh
   }
-  coachStore.set({ ...EMPTY, userId, date: today, messages, vibe, quizBest });
+  coachStore.set({ ...EMPTY, userId, date: today, messages, vibe, quizBest, pathReroll });
 }
 
 function save(): void {
   const s = coachStore.get();
   if (s.userId && s.date) {
-    void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP), vibe: s.vibe, quizBest: s.quizBest })).catch(() => {});
+    void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP), vibe: s.vibe, quizBest: s.quizBest, pathReroll: s.pathReroll })).catch(() => {});
   }
 }
 
@@ -484,9 +511,10 @@ export async function runMove(move: CoachMove, day: CoachDay, extras: CoachExtra
   const ok = await exchange(mine, async (): Promise<CoachMessage[]> => {
     switch (move) {
       case 'plan': {
-        const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: ctx.proteinG, targetG: ctx.proteinTargetG, prefs: extras.prefs });
+        const reroll = coachStore.get().pathReroll;
+        const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: ctx.proteinG, targetG: ctx.proteinTargetG, prefs: extras.prefs, reroll, fixed: extras.fixed });
         const text = path.stops.length > 0 ? c.path.intro(path.landsAtG, path.targetG) : path.fromG >= path.targetG ? c.path.done(path.fromG) : c.path.none;
-        return [msg('coach', text, path.stops.length > 0 ? [] : [{ kind: path.fromG >= path.targetG ? 'quiz' : 'ideas' }], { kind: 'path', path, reroll: 0 })];
+        return [msg('coach', text, path.stops.length > 0 ? [] : [{ kind: path.fromG >= path.targetG ? 'quiz' : 'ideas' }], { kind: 'path', path, reroll })];
       }
       case 'fridge': {
         const named = options.text ? fridgeItemsIn(options.text, extras.prefs.diet, extras.prefs.avoid) : [];
@@ -595,19 +623,35 @@ export async function listDishNeeds(messageId: string): Promise<void> {
   await addToShoppingList(need, name, 'coach');
 }
 
-/** Plan my day: a different set of dishes for the same path. */
-export function rerollPath(messageId: string, day: CoachDay, extras: CoachExtras): void {
-  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
-  if (!card || card.kind !== 'path') return;
-  const reroll = card.reroll + 1;
-  const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: day.ctx.proteinG, targetG: day.ctx.proteinTargetG, prefs: extras.prefs, reroll });
+/** Plan my day's path for today at a reroll. */
+function pathAt(day: CoachDay, extras: CoachExtras, reroll: number): ProteinPath {
+  return proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: day.ctx.proteinG, targetG: day.ctx.proteinTargetG, prefs: extras.prefs, reroll, fixed: extras.fixed });
+}
+
+/** Sets today's reroll, and the path card (if any) with it: the line above it says where the path lands, so it changes too. */
+function applyReroll(messageId: string | null, reroll: number, day: CoachDay, extras: CoachExtras): void {
+  const path = pathAt(day, extras, reroll);
   if (path.stops.length === 0) return;
-  // The line above the card says where the path lands, so it changes with it.
   coachStore.set((s) => ({
     ...s,
+    pathReroll: reroll,
     messages: s.messages.map((m) => (m.id === messageId ? { ...m, text: copy.coachChat.path.intro(path.landsAtG, path.targetG), card: { kind: 'path', path, reroll } } : m)),
   }));
   save();
+}
+
+/** Plan my day: a different set of dishes for the same path. The nudges follow the new dishes. */
+export function rerollPath(messageId: string, day: CoachDay, extras: CoachExtras): void {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'path') return;
+  applyReroll(messageId, card.reroll + 1, day, extras);
+}
+
+/** Stage 35, "Swap dish" on the next stop: today's next reroll, with the latest Plan my day card (if any) following it. */
+export function rerollToday(day: CoachDay, extras: CoachExtras): void {
+  const s = coachStore.get();
+  const last = [...s.messages].reverse().find((m) => m.card?.kind === 'path');
+  applyReroll(last?.id ?? null, s.pathReroll + 1, day, extras);
 }
 
 /** Protein quiz: answers the current round. Resolves to whether it was right. */

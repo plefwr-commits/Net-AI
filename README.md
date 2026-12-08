@@ -50,6 +50,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 32: Ask Coach: a chat that knows your day, with Claude or the built-in coach, and buttons that go straight there | Done |
 | Stage 33: Coach leveled up: it opens with a read of your day, a vibe you pick, and six moves to tap (plan my day, fridge raid, surprise me, protein quiz, what I noticed, rate my plate) | Done |
 | Stage 34: Talk to log: say everything you ate in one go, watch the foods pop up live, tweak the amounts and log them all with one tap | Done |
+| Stage 35: Coach nudges: meal reminders name the next dish on your protein path and how far it gets you, in your coach's vibe, and open the next stop to log, cook or swap it | Done |
 
 ## Web preview
 

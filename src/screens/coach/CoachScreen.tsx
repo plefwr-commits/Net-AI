@@ -12,12 +12,13 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
-import type { CoachMove } from '@core/coachMoves.ts';
+import type { CoachMove, PathStop } from '@core/coachMoves.ts';
 import { toAppDay } from '@core/days.ts';
-import type { RecipePrefs } from '@core/recipes.ts';
+import type { LocalDate } from '@core/types.ts';
+import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
@@ -50,7 +51,9 @@ import {
   useCoach,
 } from '@/coach/coachChat.ts';
 import { type CoachDay, myCoachDay } from '@/coach/myCoachContext.ts';
+import { coachPrefs, cookStop, fixedStops, stopDish } from '@/coach/nextStop.ts';
 import { startChef } from '@/cook/chefSession.ts';
+import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { waterStore } from '@/health/water.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
@@ -63,10 +66,12 @@ import { useTaste } from '@/learn/taste.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
+import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, PlateCard, QuizCard } from './CoachCards.tsx';
+import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
 
 const MINUTE_MS = 60_000;
 
@@ -128,6 +133,17 @@ interface Kit {
   day: CoachDay;
   extras: CoachExtras;
   move: (m: CoachMove) => void;
+  today: LocalDate;
+  /** Plan your week's dishes, for planned stops on the path. */
+  dishes: readonly PlannedDish[];
+  /** "Nudge me at each stop" (null on the web, which has no reminders). */
+  nudge: PathNudge | null;
+}
+
+/** A stop on the path opens its own screen. */
+function openStop(stop: PathStop) {
+  playHaptic('select');
+  router.push({ pathname: '/stop', params: { slot: stop.slot, from: 'coach' } });
 }
 
 function runAction(action: CoachAction, kit: Kit) {
@@ -196,7 +212,19 @@ function TypingDots({ vibe }: { vibe: CoachVibe }) {
 function CardFor({ message, card, kit, animate }: { message: CoachMessage; card: CoachCard; kit: Kit; animate: boolean }) {
   switch (card.kind) {
     case 'path':
-      return <PathCard card={card} onReroll={() => rerollPath(message.id, kit.day, kit.extras)} onCook={(key) => cookRecipe(key)} />;
+      return (
+        <PathCard
+          card={card}
+          dishFor={(stop) => stopDish(stop, kit.dishes)}
+          onReroll={() => rerollPath(message.id, kit.day, kit.extras)}
+          onCook={(stop) => {
+            const dish = stopDish(stop, kit.dishes);
+            if (dish) cookStop(dish, kit.today);
+          }}
+          onOpen={openStop}
+          nudge={kit.nudge}
+        />
+      );
     case 'fridge':
       return <FridgeCard card={card} prefs={kit.extras.prefs} onToggle={(key) => toggleFridgeItem(message.id, key)} onBuild={() => void buildFridgeDish(message.id, kit.day, kit.extras)} />;
     case 'dish':
@@ -283,6 +311,8 @@ export function CoachScreen() {
   const coach = useCoach();
   const reduceMotion = useReduceMotion();
   const [draft, setDraft] = useState('');
+  const nudgesOn = useCoachNudgesOn();
+  const [nudgeResult, setNudgeResult] = useState<'on' | 'blocked' | 'failed' | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   // Answers that arrive while the screen is open type in; older ones are just there.
   const [seenAtOpen] = useState(() => new Set(coach.messages.map((m) => m.id)));
@@ -290,6 +320,7 @@ export function CoachScreen() {
   const appTime = toAppDay(nowMs, timeZone);
   const today = appTime.date;
   const userId = currentUserId();
+  const dishes = usePlan(today);
 
   useEffect(() => {
     track('coach_opened');
@@ -315,8 +346,8 @@ export function CoachScreen() {
     vibe: coach.vibe,
   });
   const ctx = day.ctx;
-  const prefs: RecipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs };
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : []);
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today) };
   const ready = coach.userId === userId && coach.date === today;
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
@@ -324,7 +355,19 @@ export function CoachScreen() {
     playHaptic('select');
     void runMove(m, day, extras);
   };
-  const kit: Kit = { day, extras, move };
+  const nudge: PathNudge | null =
+    Platform.OS === 'web'
+      ? null
+      : {
+          on: nudgeResult === 'on' || (nudgesOn && profile.reminderEnabled && nudgeResult !== 'blocked'),
+          result: nudgeResult,
+          onTurnOn: () => {
+            playHaptic('milestone');
+            void turnOnCoachNudges().then(setNudgeResult);
+          },
+          onOpenSettings: openPhoneSettings,
+        };
+  const kit: Kit = { day, extras, move, today, dishes, nudge };
 
   function send(text: string) {
     if (!text.trim() || coach.typing) return;

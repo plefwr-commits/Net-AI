@@ -6,12 +6,13 @@
 // start of the user's meal slots (up to 2 a day), each skipped once a meal is
 // logged near it; until slots are found, one a day at 12:30pm. If the app isn't
 // opened for 7 days, reminders run out. Stage 8 adds the evening streak saver
-// (core/reminders.ts says when).
+// (core/reminders.ts says when). Stage 35: a meal reminder can carry the coach's
+// next stop instead of a plain line (core/coachNudges.ts), never adding one.
 
 import { localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
-import { isStreakSaverId, planReminders, REMINDER_ID_PREFIX, type StreakForReminders } from '@core/reminders.ts';
+import { isStreakSaverId, type PlannedReminder, planReminders, REMINDER_ID_PREFIX, type StreakForReminders } from '@core/reminders.ts';
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
 
@@ -22,7 +23,7 @@ export interface Notifier {
   request(): Promise<boolean>;
   /** Identifiers of everything scheduled. */
   scheduled(): Promise<string[]>;
-  schedule(id: string, at: Date, body: string): Promise<void>;
+  schedule(id: string, at: Date, body: string, title?: string): Promise<void>;
   cancel(id: string): Promise<void>;
 }
 
@@ -45,6 +46,8 @@ export interface ReminderDeps {
   streak(): StreakForReminders | null;
   /** The streak saver's lines, rotated by day. */
   streakMessages: readonly ((streakDays: number) => string)[];
+  /** Stage 35: the coach's words for a meal reminder, with their own id; null keeps the plain line. */
+  nudge?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -53,6 +56,8 @@ export interface SyncResult {
   scheduled: number;
   /** The meal slots they follow ([]: the 12:30pm default). */
   slots: MealSlot[];
+  /** Stage 35: the next coach nudge, for Settings to show. */
+  nextNudge: { at: Date; title: string; body: string } | null;
 }
 
 /**
@@ -95,28 +100,41 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         streak,
       })
     : [];
-  const wanted = new Set(plan.map((r) => r.id));
+  // Each reminder with its words: the coach's next stop on a meal reminder when there is one.
+  const ready = plan.map((reminder) => {
+    const nudge = reminder.streakDays === undefined ? (deps.nudge?.(reminder) ?? null) : null;
+    const body = nudge
+      ? nudge.body
+      : reminder.streakDays === undefined
+        ? deps.messages[reminder.messageIndex % deps.messages.length]
+        : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
+    return { reminder, id: nudge?.id ?? reminder.id, title: nudge?.title, body };
+  });
+  const wanted = new Set(ready.map((r) => r.id));
   // While the streak isn't known (a cold start before the logs load), a saver already set stays.
   const keep = (id: string) => wanted.has(id) || (allowed && streak === null && isStreakSaverId(id));
   for (const id of ours) if (!keep(id)) await deps.notifier.cancel(id);
 
   const have = new Set(ours);
   let added = 0;
+  let nudges = 0;
   let saverDays: number | null = null;
-  for (const reminder of plan) {
-    if (have.has(reminder.id)) continue;
+  for (const { reminder, id, title, body } of ready) {
+    if (have.has(id)) continue;
     const at = localTimeToInstant(reminder.date, reminder.minutes, deps.timeZone());
     if (at.getTime() <= deps.now()) continue;
-    const body =
-      reminder.streakDays === undefined
-        ? deps.messages[reminder.messageIndex % deps.messages.length]
-        : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
-    await deps.notifier.schedule(reminder.id, at, body);
+    if (title === undefined) await deps.notifier.schedule(id, at, body);
+    else await deps.notifier.schedule(id, at, body, title);
     added += 1;
+    if (title !== undefined) nudges += 1;
     if (reminder.streakDays !== undefined) saverDays = reminder.streakDays;
   }
   if (added > 0) deps.track('reminder_scheduled', saverDays === null ? { count: added } : { count: added, streakDays: saverDays });
-  return { scheduled: plan.length, slots };
+  if (nudges > 0) deps.track('coach_nudge_scheduled', { count: nudges });
+  const next = ready
+    .map((r) => ({ ...r, at: localTimeToInstant(r.reminder.date, r.reminder.minutes, deps.timeZone()) }))
+    .find((r) => r.title !== undefined && r.at.getTime() > deps.now());
+  return { scheduled: plan.length, slots, nextNudge: next?.title === undefined ? null : { at: next.at, title: next.title, body: next.body } };
 }
 
 /**

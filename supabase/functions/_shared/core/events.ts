@@ -107,6 +107,11 @@ export const ANALYTICS_EVENTS = [
   'voice_started',
   'voice_parsed',
   'voice_logged',
+  // Stage 35
+  'coach_nudge_scheduled',
+  'coach_nudges_set',
+  'coach_stop_opened',
+  'coach_stop_logged',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -81,9 +81,33 @@ export interface PathStop {
   slot: PathSlot;
   /** The stop is happening now (its window is open). */
   now: boolean;
+  /** A built-in recipe ('' for a planned dish). */
   recipeKey: string;
   proteinG: number;
+  /** A dish from Plan your week, in place of a recipe (Stage 35). */
+  planned?: { id: string; name: string };
 }
+
+/** A dish already planned for a meal (Plan your week): the path keeps it. */
+export interface FixedStop {
+  slot: PathSlot;
+  id: string;
+  name: string;
+  proteinG: number;
+}
+
+/** The meal window a time falls in (app-day minutes), or null between 2am and the first. */
+export function pathSlotAt(minutes: number): PathSlot | null {
+  return SLOTS.find((s) => minutes >= s.start && minutes < s.end)?.slot ?? null;
+}
+
+/** When a meal window opens (app-day minutes). */
+export function pathSlotStart(slot: PathSlot): number {
+  return SLOTS.find((s) => s.slot === slot)?.start ?? 0;
+}
+
+/** The start of the app day, for a path planned before the day begins. */
+export const PATH_DAY_START = 120;
 
 export interface ProteinPath {
   fromG: number;
@@ -108,7 +132,9 @@ function pickFor(meal: Recipe['meal'], wantG: number, prefs: RecipePrefs, used: 
 /**
  * The rest of today, mapped: the meals still ahead (a window that's passed or
  * already has a meal in it is skipped, never made up), with a snack only when
- * the meals don't get there. A small gap is one stop.
+ * the meals don't get there. A small gap is one stop. A dish planned for a
+ * meal still ahead (Plan your week) stays in its place, and the dishes picked
+ * around it cover the rest.
  */
 export function proteinPath(input: {
   appMinutes: number;
@@ -118,6 +144,7 @@ export function proteinPath(input: {
   targetG: number;
   prefs: RecipePrefs;
   reroll?: number;
+  fixed?: readonly FixedStop[];
 }): ProteinPath {
   const { appMinutes, proteinG, targetG, prefs } = input;
   const reroll = input.reroll ?? 0;
@@ -131,25 +158,38 @@ export function proteinPath(input: {
   const open = notDone.length > 0 ? notDone : ahead.slice(-1);
   const used = new Set<string>();
   const stops: PathStop[] = [];
+  const isNow = (s: (typeof SLOTS)[number]) => appMinutes >= s.start && appMinutes < s.end;
   const add = (s: (typeof SLOTS)[number] | undefined, want: number) => {
     if (!s) return 0;
     const r = pickFor(s.meal, want, prefs, used, reroll);
     if (!r) return 0;
     used.add(r.key);
-    stops.push({ slot: s.slot, now: appMinutes >= s.start && appMinutes < s.end, recipeKey: r.key, proteinG: r.proteinG });
+    stops.push({ slot: s.slot, now: isNow(s), recipeKey: r.key, proteinG: r.proteinG });
     return r.proteinG;
   };
 
-  if (toGo <= 20) {
-    add(open[0], toGo);
+  let need = toGo;
+  const fixedSlots = new Set<PathSlot>();
+  for (const s of open) {
+    const f = input.fixed?.find((x) => x.slot === s.slot);
+    if (!f) continue;
+    fixedSlots.add(s.slot);
+    stops.push({ slot: s.slot, now: isNow(s), recipeKey: '', proteinG: Math.round(f.proteinG), planned: { id: f.id, name: f.name } });
+    need -= Math.round(f.proteinG);
+  }
+  const free = open.filter((s) => !fixedSlots.has(s.slot));
+
+  if (need <= 0) {
+    // The planned dishes get there on their own.
+  } else if (need <= 20) {
+    add(free[0], need);
   } else {
-    const mains = open.filter((s) => s.main);
-    let need = toGo;
+    const mains = free.filter((s) => s.main);
     mains.forEach((s, i) => {
       need -= add(s, Math.max(Math.ceil(need / (mains.length - i)), 15));
     });
     // A snack (the soonest open one) only when the meals fall short.
-    for (const s of open.filter((x) => !x.main)) {
+    for (const s of free.filter((x) => !x.main)) {
       if (need <= 5) break;
       need -= add(s, need);
     }

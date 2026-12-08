@@ -19,7 +19,7 @@ class FakeNotifier implements Notifier {
   status: NotificationPermission = 'granted';
   requests = 0;
   grantOnRequest = true;
-  items = new Map<string, { at: Date; body: string }>();
+  items = new Map<string, { at: Date; body: string; title?: string }>();
 
   async permission() {
     return this.status;
@@ -32,8 +32,8 @@ class FakeNotifier implements Notifier {
   async scheduled() {
     return [...this.items.keys()];
   }
-  async schedule(id: string, at: Date, body: string) {
-    this.items.set(id, { at, body });
+  async schedule(id: string, at: Date, body: string, title?: string) {
+    this.items.set(id, title === undefined ? { at, body } : { at, body, title });
   }
   async cancel(id: string) {
     this.items.delete(id);
@@ -74,7 +74,7 @@ const reminderEvents = (events: [string, unknown][]) => events.filter(([e]) => e
 describe('reminders', () => {
   it('schedules the next 7 days at 12:30pm local, rotating the three lines, never about calories', async () => {
     const { deps, notifier, events } = setup('2026-11-30T15:00:00Z'); // 9am in Chicago
-    expect(await syncReminders(deps)).toEqual({ scheduled: 7, slots: [] });
+    expect(await syncReminders(deps)).toEqual({ scheduled: 7, slots: [], nextNudge: null });
     const items = [...notifier.items.entries()].sort(([a], [b]) => a.localeCompare(b));
     expect(items.map(([id]) => id)).toEqual(
       ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'].map((d) => reminderIdFor(d)),
@@ -149,7 +149,7 @@ describe('meal-slot reminders', () => {
     expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(true);
 
     slots = [BREAKFAST, DINNER];
-    expect(await syncReminders(deps)).toEqual({ scheduled: 14, slots });
+    expect(await syncReminders(deps)).toEqual({ scheduled: 14, slots, nextNudge: null });
     expect(notifier.items.has(reminderIdFor('2026-11-30'))).toBe(false);
     expect(notifier.items.get(reminderIdFor('2026-11-30', 480))?.at.toISOString()).toBe(
       localTimeToInstant('2026-11-30', 480, TZ).toISOString(),
@@ -289,5 +289,61 @@ describe('asking for notifications', () => {
   it('knows its own reminders when one is tapped', () => {
     expect(reminderDateFromId(reminderIdFor('2026-11-30'))).toBe('2026-11-30');
     expect(reminderDateFromId('something-else')).toBeNull();
+  });
+});
+
+describe('coach nudges (Stage 35)', () => {
+  /** A nudge for every meal reminder: its words change with the dish. */
+  const nudging = (dish: () => string) => (reminder: { id: string; date: string; minutes: number }) => ({
+    id: `${reminder.id}-coach-lunch-${dish().length}`,
+    title: 'Lunch is up!',
+    body: `${dish()}, +42g puts you at 74g of 112g.`,
+  });
+
+  it('puts the coach\'s words on meal reminders, never adding one', async () => {
+    const plain = setup('2026-12-07T14:00:00Z');
+    await syncReminders(plain.deps);
+    const dish = 'Chicken burrito bowl';
+    const { deps, notifier, events } = setup('2026-12-07T14:00:00Z', { nudge: nudging(() => dish) });
+    const result = await syncReminders(deps);
+    expect(notifier.items.size).toBe(plain.notifier.items.size);
+    const first = [...notifier.items.entries()][0];
+    expect(first[0]).toBe(`${reminderIdFor('2026-12-07')}-coach-lunch-${dish.length}`);
+    expect(first[1]).toEqual(expect.objectContaining({ title: 'Lunch is up!', body: 'Chicken burrito bowl, +42g puts you at 74g of 112g.' }));
+    expect(reminderDateFromId(first[0])).toBe('2026-12-07');
+    expect(events).toContainEqual(['coach_nudge_scheduled', { count: 7 }]);
+    expect(result.nextNudge).toEqual({ at: localTimeToInstant('2026-12-07', 12 * 60 + 30, TZ), title: 'Lunch is up!', body: 'Chicken burrito bowl, +42g puts you at 74g of 112g.' });
+  });
+
+  it('swaps a nudge when its dish changes, and leaves the rest alone', async () => {
+    let dish = 'Chicken burrito bowl';
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { nudge: nudging(() => dish) });
+    await syncReminders(deps);
+    const before = [...notifier.items.keys()];
+    dish = 'Greek chicken pita';
+    await syncReminders(deps);
+    const after = [...notifier.items.keys()];
+    expect(after).toHaveLength(before.length);
+    expect(after.some((id) => before.includes(id))).toBe(false);
+    expect([...notifier.items.values()][0].body).toBe('Greek chicken pita, +42g puts you at 74g of 112g.');
+  });
+
+  it('keeps the plain line where the coach has nothing (and never on the streak saver)', async () => {
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', {
+      nudge: (reminder) => (reminder.date === '2026-12-07' ? null : { id: `${reminder.id}-coach-lunch-x`, title: 'Lunch is up!', body: 'Turkey hummus wrap, +30g protein.' }),
+      streak: () => ({ days: 4, loggedToday: false }),
+    });
+    await syncReminders(deps);
+    const today = [...notifier.items.entries()].filter(([id]) => id.includes('2026-12-07'));
+    expect(today.find(([id]) => id === reminderIdFor('2026-12-07'))?.[1].title).toBeUndefined();
+    const saver = today.find(([id]) => isStreakSaverId(id))!;
+    expect(saver[1].title).toBeUndefined();
+    expect(copy.streakSaver.map((line) => line(4))).toContain(saver[1].body);
+    expect(notifier.items.get(`${reminderIdFor('2026-12-08')}-coach-lunch-x`)?.title).toBe('Lunch is up!');
+  });
+
+  it('says there is no next nudge when nudges are off', async () => {
+    const { deps } = setup('2026-12-07T14:00:00Z', { nudge: () => null });
+    expect((await syncReminders(deps)).nextNudge).toBeNull();
   });
 });

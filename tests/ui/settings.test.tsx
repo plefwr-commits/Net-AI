@@ -10,7 +10,8 @@ import { config } from '@/config.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
-import { expoNotifier, openPhoneSettings, resyncReminders, turnOnReminders } from '@/reminders/index.ts';
+import { coachNudgesStore, nextNudgeStore, setCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnOnReminders } from '@/reminders/index.ts';
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -36,6 +37,7 @@ jest.mock('@/reminders/index.ts', () => ({
   expoNotifier: { permission: jest.fn(async () => 'granted') },
   turnOnReminders: jest.fn(async () => 'on'),
   resyncReminders: jest.fn(async () => 0),
+  setCoachNudges: jest.fn(async () => {}),
   openPhoneSettings: jest.fn(),
 }));
 
@@ -57,6 +59,8 @@ beforeEach(async () => {
   save.mockImplementation(async (_id: string, p: Profile) => ({ ...p }));
   await cacheProfile(profile); // Lose: max 1,590, protein 112g
   resetSlotPrefs();
+  coachNudgesStore.set({ userId: 'user-1', on: true });
+  nextNudgeStore.set(null);
 });
 
 describe('Settings', () => {
@@ -194,6 +198,37 @@ describe('Settings', () => {
     await fireEvent.press(screen.getByTestId('reminder-toggle'));
     await flush();
     expect(screen.queryByTestId('reminder-slots')).toBeNull();
+  });
+
+  it('has a Coach nudges switch under reminders, showing the next nudge word for word (Stage 35)', async () => {
+    jest.useFakeTimers({ now: new Date('2026-12-07T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
+    try {
+      (setCoachNudges as jest.Mock).mockImplementation((on: boolean) => setCoachNudgesOn('user-1', on));
+      await render(<SettingsScreen />);
+      await flush();
+      expect(screen.getByTestId('coach-nudges-toggle').props.accessibilityState).toEqual({ checked: true });
+      expect(screen.queryByTestId('next-nudge')).toBeNull();
+      // 12:30pm Chicago today, then 7:30am tomorrow.
+      await act(async () => {
+        nextNudgeStore.set({ at: new Date('2026-12-07T18:30:00Z'), title: 'Lunch is up, Sam!', body: 'Chicken burrito bowl, +42g puts you at 74g of 112g. Let\'s go!' });
+      });
+      expect(allText(screen.getByTestId('next-nudge')).join('')).toBe("Next nudge, 12:30pm: Lunch is up, Sam! Chicken burrito bowl, +42g puts you at 74g of 112g. Let's go!");
+      await act(async () => {
+        nextNudgeStore.set({ at: new Date('2026-12-08T13:30:00Z'), title: 'Breakfast is up!', body: 'Egg wrap, +30g protein. Let\'s go!' });
+      });
+      expect(allText(screen.getByTestId('next-nudge')).join('')).toContain('Next nudge, tomorrow 7:30am: Breakfast is up!');
+      await fireEvent.press(screen.getByTestId('coach-nudges-toggle'));
+      await flush();
+      expect(setCoachNudges).toHaveBeenCalledWith(false);
+      expect(screen.getByTestId('coach-nudges-toggle').props.accessibilityState).toEqual({ checked: false });
+      expect(screen.queryByTestId('next-nudge')).toBeNull();
+      // With reminders off, there is nothing to nudge with.
+      await fireEvent.press(screen.getByTestId('reminder-toggle'));
+      await flush();
+      expect(screen.queryByTestId('coach-nudges-toggle')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it("says when the phone blocks notifications, with a way to its settings", async () => {

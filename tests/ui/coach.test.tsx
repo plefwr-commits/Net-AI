@@ -12,12 +12,14 @@ import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { builtInCoachReply, type CoachCard, clearCoach, coachStore, coachSuggestions, setCoachTypingForTests } from '@/coach/coachChat.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
+import { clearPlan, planStore } from '@/cook/weekPlan.ts';
 import { shoppingStore } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { CoachButton, CoachScreen } from '@/screens/coach/CoachScreen.tsx';
 
 import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -29,6 +31,11 @@ jest.mock('@/lib/supabase.ts', () => {
   return { getSupabase: () => ({ rpc, functions: { invoke } }) };
 });
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
+jest.mock('@/reminders/index.ts', () => ({
+  ...jest.requireActual('@/reminders/index.ts'),
+  turnOnCoachNudges: jest.fn(async () => 'on'),
+  openPhoneSettings: jest.fn(),
+}));
 
 const invoke = getSupabase().functions.invoke as unknown as jest.Mock;
 const r = copy.coachChat.reply;
@@ -102,6 +109,7 @@ beforeEach(async () => {
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
   setOutboxForTests('user-1', testOutbox(new SwitchableServer()));
   await clearCoach(null, { erase: false });
+  await clearPlan(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -292,7 +300,8 @@ describe('the coach leads (Stage 33)', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(text()).toContain('Plan the rest of my day');
     expect(track).toHaveBeenCalledWith('coach_move_used', { move: 'plan', typed: false });
-    const path = lastCard('path').path;
+    const first = lastCard('path');
+    const path = first.path;
     // Breakfast is over: lunch is now, then dinner.
     expect(path.stops[0]).toMatchObject({ slot: 'lunch', now: true });
     expect(path.stops.map((x) => x.slot)).toContain('dinner');
@@ -303,7 +312,9 @@ describe('the coach leads (Stage 33)', () => {
 
     await press('path-reroll');
     const next = lastCard('path');
-    expect(next.reroll).toBe(1);
+    expect(next.reroll).toBe(first.reroll + 1);
+    // Today's reroll is kept, so the nudges name the same dishes.
+    expect(coachStore.get().pathReroll).toBe(next.reroll);
     // The coach's line moves with the path.
     expect(text()).toContain(copy.coachChat.path.intro(next.path.landsAtG, 112));
     expect(next.path.stops.map((x) => x.recipeKey)).not.toEqual(path.stops.map((x) => x.recipeKey));
@@ -317,6 +328,53 @@ describe('the coach leads (Stage 33)', () => {
     await open();
     expect(screen.getByTestId('coach-path')).toBeTruthy();
     expect(screen.getByTestId('coach-chip-quiz')).toBeTruthy();
+  });
+
+  it('each stop on the path opens as the next stop, and a dish from Plan your week keeps its meal (Stage 35)', async () => {
+    planStore.set({
+      userId: 'user-1',
+      dishes: [{ id: 'plan-1', date: '2026-12-07', slot: 'dinner', cooked: false, recipe: { name: 'Grandma lasagna', proteinG: 45, calories: 700, minutes: 50, ingredients: ['pasta'], steps: ['Bake it.'] } }],
+    });
+    await open();
+    await press('coach-move-plan');
+    const card = lastCard('path');
+    const dinner = card.path.stops.findIndex((s) => s.slot === 'dinner');
+    expect(card.path.stops[dinner].planned).toEqual({ id: 'plan-1', name: 'Grandma lasagna' });
+    expect(label(`path-stop-${dinner}`)).toContain('Grandma lasagna');
+    expect(screen.getByTestId(`path-planned-${dinner}`)).toBeTruthy();
+    expect(screen.queryByTestId('path-planned-0')).toBeNull();
+    await press('path-stop-0');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/stop', params: { slot: 'lunch', from: 'coach' } });
+  });
+
+  it('"Nudge me at each stop" turns on meal reminders that name the next dish (Stage 35)', async () => {
+    await open({ ...sam, reminderEnabled: false });
+    await press('coach-move-plan');
+    expect(screen.queryByTestId('path-nudges-on')).toBeNull();
+    await press('path-nudge-me');
+    expect(turnOnCoachNudges).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId('path-nudges-on')).toBeTruthy();
+    expect(label('path-nudge-result')).toBe(copy.stop.nudgesOnToast);
+  });
+
+  it("says how to fix it when the phone blocks notifications or it can't save (Stage 35)", async () => {
+    (turnOnCoachNudges as jest.Mock).mockResolvedValueOnce('blocked').mockResolvedValueOnce('failed');
+    await open({ ...sam, reminderEnabled: false });
+    await press('coach-move-plan');
+    await press('path-nudge-me');
+    expect(label('path-nudge-result')).toBe(copy.stop.nudgesBlocked);
+    await press('path-nudge-settings');
+    expect(openPhoneSettings).toHaveBeenCalled();
+    await press('path-nudge-me');
+    expect(label('path-nudge-result')).toBe(copy.stop.nudgesFailed);
+    expect(screen.queryByTestId('path-nudges-on')).toBeNull();
+  });
+
+  it('already-on nudges show as on', async () => {
+    await open();
+    await press('coach-move-plan');
+    expect(screen.getByTestId('path-nudges-on')).toBeTruthy();
+    expect(screen.queryByTestId('path-nudge-me')).toBeNull();
   });
 
   it('fridge raid: tap what you have, get the dish that uses the most of it, list the rest', async () => {

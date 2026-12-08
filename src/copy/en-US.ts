@@ -6,6 +6,8 @@
 // - Never praise eating less.
 
 import type { CoachPick } from '@core/coach.ts';
+import type { CoachVibe } from '@core/coachChat.ts';
+import type { PathSlot } from '@core/coachMoves.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
 import type { SlotName } from '@core/mealSlots.ts';
 import type { ActivityLevel } from '@core/types.ts';
@@ -1412,6 +1414,8 @@ export const copy = {
       reroll: 'Reroll',
       cook: 'Cook',
       cookStop: (dish: string) => `Cook ${dish}`,
+      openStop: (meal: string, dish: string) => `${meal}: ${dish}. Open this stop`,
+      planned: 'Planned',
     },
     fridge: {
       ask: "What's in your kitchen? Tap everything you've got.",
@@ -1830,6 +1834,11 @@ export const copy = {
     slotNames: { breakfast: 'Breakfast', lunch: 'Lunch', dinner: 'Dinner', snack: 'Snack' } as Record<SlotName, string>,
     slotToggle: (name: string, time: string) => `${name}, around ${time}`,
     slotsCaption: 'Your meal times',
+    coachNudgesLabel: 'Coach nudges',
+    coachNudgesDetail: "Meal reminders name the next dish on your protein path and how far it gets you, in your coach's vibe.",
+    nextNudge: (time: string, title: string, body: string) => `Next nudge, ${time}: ${title} ${body}`,
+    nudgeDay: (day: string, clock: string) => `${day} ${clock}`,
+    nudgeTomorrow: (clock: string) => `tomorrow ${clock}`,
     remindersBlocked: "Notifications are off for Net AI. Turn them on in your phone's settings to get reminders.",
     openPhoneSettings: 'Open phone settings',
     accountSection: 'Account',
@@ -1984,6 +1993,64 @@ export const copy = {
     sayMore: 'Say more',
     addMore: 'Add more',
     startOver: 'Start over',
+  },
+  /** Stage 35: a meal reminder that names the next stop on the protein path, in the coach's vibe. */
+  coachNudge: {
+    slots: { breakfast: 'Breakfast', lunch: 'Lunch', snack: 'Snack', dinner: 'Dinner', late: 'Late snack' } as Record<PathSlot, string>,
+    title: (vibe: CoachVibe, slot: PathSlot, name: string | null) => {
+      const meal = copy.coachNudge.slots[slot];
+      if (vibe === 'chill') return `${meal} time`;
+      if (vibe === 'science') return `${meal} window open`;
+      return name ? `${meal} is up, ${name}!` : `${meal} is up!`;
+    },
+    /** A nudge's line: the dish, its protein, and where it gets today (afterG null: a day not started yet). */
+    body: (vibe: CoachVibe, dish: string, plusG: number, afterG: number | null, targetG: number, planned: boolean) => {
+      const plus = formatNumber(plusG);
+      const target = formatNumber(targetG);
+      const hit = afterG !== null && afterG >= targetG;
+      const after = afterG === null ? '' : formatNumber(afterG);
+      if (vibe === 'chill') {
+        const lead = planned ? `${dish} is on your plan.` : `How about ${dish}?`;
+        if (afterG === null) return `${lead} +${plus}g protein, nice and easy.`;
+        return hit ? `${lead} That lands you at ${after}g, past ${target}g.` : `${lead} It gets you to ${after}g of ${target}g.`;
+      }
+      const name = planned ? `Planned: ${dish}` : dish;
+      if (vibe === 'science') {
+        const pct = Math.round((100 * (afterG ?? plusG)) / Math.max(targetG, 1));
+        if (afterG === null) return `${name}: ${plus}g protein, ${pct}% of your ${target}g.`;
+        return `${name}: ${plus}g protein, taking you to ${after}g (${pct}% of ${target}g).`;
+      }
+      if (afterG === null) return `${name}, +${plus}g protein. Let's go!`;
+      return hit ? `${name}, +${plus}g and you hit ${target}g. Target day!` : `${name}, +${plus}g puts you at ${after}g of ${target}g. Let's go!`;
+    },
+  },
+  /** Stage 35: the next stop on the protein path, opened from a nudge or the coach's plan. */
+  stop: {
+    heading: { breakfast: 'Breakfast is up', lunch: 'Lunch is up', snack: 'Snack time', dinner: 'Dinner is up', late: 'Late snack time' } as Record<PathSlot, string>,
+    kicker: 'Next stop',
+    plannedTag: 'From your week plan',
+    minutes: (min: number) => `${formatNumber(min)} min`,
+    proteinWord: 'protein',
+    routeTitle: 'Your day',
+    logged: 'Logged',
+    grams: (g: number) => `${formatNumber(g)}g`,
+    nowTag: 'Now',
+    lands: (g: number, target: number) => (g >= target ? `Lands at ${formatNumber(g)}g. Target hit!` : `Lands at ${formatNumber(g)}g of ${formatNumber(target)}g`),
+    logIt: 'Log it',
+    cookIt: 'Cook it',
+    swap: 'Swap dish',
+    swapLabel: (dish: string) => `Swap ${dish} for another dish`,
+    sayElse: 'Ate something else? Just say it',
+    hitTitle: 'Protein target hit!',
+    hitLine: (g: number, target: number) => `${formatNumber(g)}g of ${formatNumber(target)}g today. Anything more is a bonus.`,
+    noneTitle: 'Your plan is clear for now',
+    noneLine: 'Log what you eat and the coach maps the rest of your day.',
+    backHome: 'Back to Home',
+    nudgeMe: 'Nudge me at each stop',
+    nudgesOn: 'Nudges on',
+    nudgesOnToast: "I'll nudge you at your meal times with the next dish.",
+    nudgesBlocked: 'Notifications are off for Net AI. Turn them on in Settings.',
+    nudgesFailed: "Couldn't turn nudges on just now. Check your connection and tap again.",
   },
   common: {
     tryAgain: 'Try again',
