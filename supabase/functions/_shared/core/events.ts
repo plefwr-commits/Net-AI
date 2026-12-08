@@ -121,6 +121,13 @@ export const ANALYTICS_EVENTS = [
   'recipe_link_read',
   'recipe_link_saved',
   'recipe_link_cooked',
+  'coach_memory_saved',
+  'coach_memory_forgotten',
+  'coach_memory_set',
+  'coach_memory_opened',
+  'coach_notes_viewed',
+  'coach_experiment_started',
+  'coach_experiment_done',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -3,6 +3,8 @@
 // (core/aiText.ts), so these only steer.
 
 import { type CoachContext, type CoachTurn } from './core/coachChat.ts';
+import { type MemoryFact, memoryPromptLines } from './core/coachMemory.ts';
+import type { ExperimentKey } from './core/coachWeek.ts';
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -319,11 +321,21 @@ their day.
 - suggestions: up to 3 short follow-up questions they might ask you next, in their voice.
 - dish: when you suggest one specific thing to make (especially from ingredients they name), add it
   here once, with real amounts, honest protein and calories, and 2 to 6 short steps, so they can cook
-  it in the app. Otherwise leave dish empty.`;
+  it in the app. Otherwise leave dish empty.
+- remember: when they tell you something lasting about themselves that will help later, up to 2 short
+  facts in second person, under 60 characters each. kind love: "You love <food>"; nope: "No <food>"
+  (foods to leave out); routine: "You train at 6am"; aim: what they're working toward ("You want to
+  build muscle"); win: a dish that worked for them; note: anything else they ask you to remember.
+  Never weight, body size, calories, health conditions, medications or hard moments with food. Skip
+  anything already in what you remember. Usually empty.
+- Use what you remember about them naturally: never suggest a food they leave out, lean on foods they
+  love and dishes that worked, and fit their routine.`;
 
 export interface CoachChatInput {
   context: CoachContext;
   history: CoachTurn[];
+  /** Stage 39: what the coach remembers about them (cleaned). */
+  memory?: readonly MemoryFact[];
   eating: EatingStyle | null;
   /** Pregnant or breastfeeding: no talk of losing weight, and their doctor or midwife for specifics. */
   gentle: boolean;
@@ -335,6 +347,16 @@ const VIBE_WORDS: Record<CoachContext['vibe'], string> = {
   science: 'science: curious and precise, give the why in one plain sentence with a number, no jargon',
 };
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/** Stage 39: the week's experiment, for the prompt. */
+const EXPERIMENT_WORDS: Record<ExperimentKey, (target: number) => string> = {
+  steady: (n) => `logging ${n} days`,
+  strong_start: (n) => `strong starts (a first meal with 25g+ protein on ${n} days)`,
+  front_load: (n) => `front-loading protein (half their target before 5pm on ${n} days)`,
+  protein_days: (n) => `hitting their protein target on ${n} days`,
+  train_refuel: (n) => `train and refuel (${n} workout days with their protein target hit)`,
+  chef_week: (n) => `a chef week (cooking ${n} different dishes in Chef mode)`,
+};
 
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
@@ -368,8 +390,10 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
     p.loggedDays14 !== null ? `- Days logged in the last two weeks: ${p.loggedDays14}.` : null,
   ].filter((l): l is string => l !== null);
   if (input.gentle) lines.push('- They are pregnant or breastfeeding: never talk about losing weight; for anything specific, their doctor or midwife.');
+  if (c.experiment) lines.push(`- This week they're trying ${EXPERIMENT_WORDS[c.experiment.key](c.experiment.target)}: ${c.experiment.done} of ${c.experiment.target} so far. Cheer it on when it fits.`);
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
+  lines.push(...memoryPromptLines(input.memory ?? []));
   lines.push('', 'The chat so far (answer the last message from them):');
   for (const t of input.history) lines.push(`${t.role === 'user' ? 'Them' : 'Coach'}: ${t.text}`);
   return [{ type: 'text', text: lines.join('\n') }];

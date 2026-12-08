@@ -8,6 +8,10 @@
 //   the vibe to switch between Hype, Chill and Science) and six moves to tap,
 //   each answering with a card that does something (CoachCards.tsx). The moves
 //   sit above the box too, with questions worth asking.
+// Stage 39, the coach remembers: a memory button with a count in the header
+//   (What I remember), "Saved to memory" with Undo under an answer that kept
+//   something, this week's experiment as a pill, and Sunday notes that show
+//   up on their own when they're ready.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
@@ -32,6 +36,7 @@ import {
   answerQuiz,
   askCoach,
   buildFridgeDish,
+  cheerIfDone,
   type CoachAction,
   type CoachCard,
   type CoachExtras,
@@ -43,13 +48,18 @@ import {
   listDishNeeds,
   loadCoach,
   nextDish,
+  notesFor,
   recipeByKey,
   rerollPath,
   runMove,
   setCoachVibe,
+  showNotes,
+  startNotesExperiment,
   toggleFridgeItem,
+  undoRemembered,
   useCoach,
 } from '@/coach/coachChat.ts';
+import { type CoachMemoryState, loadCoachMemory, memoryPicks, notesDue, rememberWin, useCoachMemory } from '@/coach/coachMemory.ts';
 import { type CoachDay, myCoachDay } from '@/coach/myCoachContext.ts';
 import { coachPrefs, cookStop, fixedStops, stopDish } from '@/coach/nextStop.ts';
 import { startChef } from '@/cook/chefSession.ts';
@@ -72,6 +82,7 @@ import { useStore } from '@/state/store.ts';
 import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
+import { EXPERIMENT_ICON, NotesCard } from './CoachNotes.tsx';
 
 const MINUTE_MS = 60_000;
 
@@ -116,12 +127,13 @@ function goBack() {
   else router.replace('/home');
 }
 
-/** Cooks a dish in Chef mode; finishing it logs it. */
-function cookDish(dish: InlineRecipe, meal: string) {
+/** Cooks a dish in Chef mode; finishing it logs it, and the coach remembers it worked. */
+function cookDish(dish: InlineRecipe, meal: string, recipeKey: string | null = null) {
   startChef({
     recipe: { name: dish.name, proteinG: dish.proteinG, calories: dish.calories, minutes: dish.minutes, ingredients: dish.ingredients, steps: dish.steps },
     onMade: () => {
       logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea' });
+      rememberWin(dish.name, dish.proteinG, recipeKey);
       track('meal_idea_logged', { meal, from: 'coach' });
     },
   });
@@ -129,7 +141,7 @@ function cookDish(dish: InlineRecipe, meal: string) {
 
 function cookRecipe(key: string | undefined) {
   const r = recipeByKey(key);
-  if (r) cookDish({ name: r.name, proteinG: r.proteinG, calories: r.calories, minutes: r.minutes, ingredients: [...r.ingredients], steps: [...r.steps] }, r.meal);
+  if (r) cookDish({ name: r.name, proteinG: r.proteinG, calories: r.calories, minutes: r.minutes, ingredients: [...r.ingredients], steps: [...r.steps] }, r.meal, r.key);
 }
 
 /** What every bubble needs to act on today. */
@@ -142,6 +154,9 @@ interface Kit {
   dishes: readonly PlannedDish[];
   /** "Nudge me at each stop" (null on the web, which has no reminders). */
   nudge: PathNudge | null;
+  /** Stage 39: what the coach remembers, and the newest notes card (the only one with "I'm in"). */
+  memory: CoachMemoryState;
+  lastNotesId: string | null;
 }
 
 /** A stop on the path opens its own screen. */
@@ -252,7 +267,64 @@ function CardFor({ message, card, kit, animate }: { message: CoachMessage; card:
       return <NoticedCard insights={card.insights} />;
     case 'plate':
       return <PlateCard card={card} onAdd={(key) => addPlateBoost(message.id, key)} />;
+    case 'notes':
+      return (
+        <NotesCard
+          card={card}
+          notes={notesFor(card.frame, kit.day)}
+          today={kit.today}
+          started={card.started || kit.memory.experiments.some((e) => e.week === card.frame.nextWeek && e.key === card.next)}
+          canStart={message.id === kit.lastNotesId}
+          onStart={() => {
+            playHaptic('milestone');
+            startNotesExperiment(message.id);
+          }}
+        />
+      );
   }
+}
+
+/** "Saved to memory" under an answer that kept something, with Undo. */
+function RememberedChip({ message }: { message: CoachMessage }) {
+  const m = copy.coachMemory;
+  const facts = (message.remembered ?? []).map((r) => r.text).join(', ');
+  return (
+    <FadeIn style={styles.memoryRow}>
+      <Pressable
+        testID={`coach-remembered-${message.id}`}
+        accessibilityRole="button"
+        accessibilityLabel={message.forgotten ? m.undone : `${m.saved}: ${facts}`}
+        onPress={() => {
+          playHaptic('select');
+          router.push('/coach-memory');
+        }}
+        style={({ pressed }) => [styles.memoryChip, message.forgotten && styles.memoryChipOff, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      >
+        <Icon name={message.forgotten ? 'close-circle' : 'bookmark'} tint={message.forgotten ? color.textMuted : color.gold} small />
+        <View style={styles.flexShrink}>
+          <AppText variant="caption" weight="extrabold" tone={message.forgotten ? 'muted' : 'gold'}>
+            {message.forgotten ? m.undone : m.saved}
+          </AppText>
+          {!message.forgotten ? (
+            <AppText variant="small" weight="bold" numberOfLines={2}>
+              {facts}
+            </AppText>
+          ) : null}
+        </View>
+      </Pressable>
+      {!message.forgotten ? (
+        <TextLink
+          label={m.undo}
+          inline
+          testID={`coach-undo-${message.id}`}
+          onPress={() => {
+            playHaptic('select');
+            undoRemembered(message.id);
+          }}
+        />
+      ) : null}
+    </FadeIn>
+  );
 }
 
 /** An answer, typed in word by word when it's new, then its card and chips. */
@@ -296,6 +368,7 @@ function CoachBubble({ message, animate, kit, vibe, children }: { message: Coach
               })}
             </FadeIn>
           ) : null}
+          {done && message.remembered && message.remembered.length > 0 ? <RememberedChip message={message} /> : null}
         </View>
       </View>
       {done && message.card ? (
@@ -317,6 +390,7 @@ export function CoachScreen() {
   const learning = useTaste();
   const water = useStore(waterStore);
   const coach = useCoach();
+  const memory = useCoachMemory();
   const reduceMotion = useReduceMotion();
   const [draft, setDraft] = useState('');
   const nudgesOn = useCoachNudgesOn();
@@ -339,24 +413,50 @@ export function CoachScreen() {
   useEffect(() => {
     void loadCoach(today);
   }, [today, userId]);
+  useEffect(() => {
+    void loadCoachMemory();
+  }, [userId]);
 
-  if (!profile) return <Screen glow="swap">{null}</Screen>;
-
-  const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
-  const day = myCoachDay({
-    today,
-    appMinutes: appTime.minutes,
-    merged,
-    state,
-    timeZone,
-    showCalories: profile.calorieView !== 'protein_only',
-    waterGlasses: water.date === today ? water.glasses : 0,
-    vibe: coach.vibe,
-  });
-  const ctx = day.ctx;
-  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : []);
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today) };
+  const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
+  const maybeDay =
+    profile && home
+      ? myCoachDay({
+          today,
+          appMinutes: appTime.minutes,
+          merged: home.merged,
+          state: home.state,
+          timeZone,
+          showCalories: profile.calorieView !== 'protein_only',
+          waterGlasses: water.date === today ? water.glasses : 0,
+          vibe: coach.vibe,
+          experiments: memory.experiments,
+          memory: memory.on ? memory.items : [],
+        })
+      : null;
   const ready = coach.userId === userId && coach.date === today;
+  const memoryReady = memory.userId !== null && memory.userId === userId;
+  // Stage 39: Sunday notes show up on their own once they're ready (once a week), and a finished experiment gets its cheer.
+  const dueWeek = home && ready ? notesDue(memory, today, appTime.minutes, home.merged.days) : null;
+  const dayRef = useRef(maybeDay);
+  useEffect(() => {
+    dayRef.current = maybeDay;
+  });
+  useEffect(() => {
+    if (!dueWeek || coach.typing || !dayRef.current) return;
+    void showNotes(dayRef.current, { auto: true });
+  }, [dueWeek, coach.typing]);
+  const experimentHit = maybeDay?.experiment?.hit === true;
+  useEffect(() => {
+    if (!experimentHit || !ready || !memoryReady || coach.typing || !dayRef.current) return;
+    if (cheerIfDone(dayRef.current)) playHaptic('milestone');
+  }, [experimentHit, ready, memoryReady, coach.typing]);
+
+  if (!profile || !maybeDay) return <Screen glow="swap">{null}</Screen>;
+
+  const day = maybeDay;
+  const ctx = day.ctx;
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory));
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today) };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
     if (coach.typing) return;
@@ -375,7 +475,10 @@ export function CoachScreen() {
           },
           onOpenSettings: openPhoneSettings,
         };
-  const kit: Kit = { day, extras, move, today, dishes, nudge };
+  const lastNotesId = [...coach.messages].reverse().find((m) => m.card?.kind === 'notes')?.id ?? null;
+  const kit: Kit = { day, extras, move, today, dishes, nudge, memory, lastNotesId };
+  const memoryCount = memory.on ? memory.items.length : 0;
+  const experiment = day.experiment;
 
   function send(text: string) {
     if (!text.trim() || coach.typing) return;
@@ -461,6 +564,26 @@ export function CoachScreen() {
           </AppText>
         </View>
         <Pressable
+          testID="coach-memory-open"
+          accessibilityRole="button"
+          accessibilityLabel={copy.coachMemory.open(memoryCount)}
+          hitSlop={size.hitSlop}
+          onPress={() => {
+            playHaptic('select');
+            router.push('/coach-memory');
+          }}
+          style={({ pressed }) => [styles.memoryButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="bookmark" tint={color.gold} small />
+          {memoryCount > 0 ? (
+            <View style={styles.memoryBadge}>
+              <AppText variant="caption" weight="extrabold" tone="onPrimary" testID="coach-memory-count">
+                {String(memoryCount)}
+              </AppText>
+            </View>
+          ) : null}
+        </Pressable>
+        <Pressable
           testID="coach-vibe"
           accessibilityRole="button"
           accessibilityLabel={copy.coachChat.vibeLabel(copy.coachChat.vibes[coach.vibe])}
@@ -491,6 +614,14 @@ export function CoachScreen() {
             </AppText>
           </View>
         ) : null}
+        {experiment ? (
+          <View style={[styles.pill, experiment.hit ? styles.pillStreak : styles.pillExperiment]} testID="coach-experiment">
+            <Icon name={experiment.hit ? 'trophy' : EXPERIMENT_ICON[experiment.key]} tint={experiment.hit ? color.gold : color.energy} small />
+            <AppText variant="small" weight="extrabold" tone={experiment.hit ? 'gold' : 'energy'}>
+              {copy.coachMemory.pill(copy.coachMemory.experiments[experiment.key].title, experiment.done, experiment.target)}
+            </AppText>
+          </View>
+        ) : null}
       </View>
 
       <ScrollView
@@ -507,7 +638,7 @@ export function CoachScreen() {
       >
         <CoachBubble
           key={`read-${coach.vibe}`}
-          message={{ id: 'read', role: 'coach', text: coachRead(day, coach.vibe, profile.displayName), actions: [], at: '' }}
+          message={{ id: 'read', role: 'coach', text: coachRead(day, coach.vibe, profile.displayName, memory.on ? memory.items : []), actions: [], at: '' }}
           animate={false}
           kit={kit}
           vibe={coach.vibe}
@@ -540,13 +671,13 @@ export function CoachScreen() {
   );
 }
 
-/** Home's way in: the coach's face in the header. */
-export function CoachButton() {
+/** Home's way in: the coach's face in the header, with a gold dot when Sunday notes are ready (Stage 39). */
+export function CoachButton({ notes = false }: { notes?: boolean }) {
   return (
     <Pressable
       testID="coach-open"
       accessibilityRole="button"
-      accessibilityLabel={copy.coachChat.open}
+      accessibilityLabel={notes ? `${copy.coachChat.open}. ${copy.coachMemory.notesReady}` : copy.coachChat.open}
       hitSlop={size.hitSlop}
       onPress={() => {
         playHaptic('select');
@@ -555,6 +686,7 @@ export function CoachButton() {
       style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
     >
       <CoachAvatar small />
+      {notes ? <View style={styles.notesDot} testID="coach-notes-dot" /> : null}
     </Pressable>
   );
 }
@@ -579,6 +711,56 @@ const styles = StyleSheet.create({
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   pillProtein: { backgroundColor: color.proteinSoft },
   pillStreak: { backgroundColor: color.goldSoft },
+  pillExperiment: { backgroundColor: color.accentSoft },
+  memoryButton: {
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  memoryBadge: {
+    position: 'absolute',
+    top: -spacing.xxs,
+    right: -spacing.xxs,
+    minWidth: size.coachMemoryBadge,
+    height: size.coachMemoryBadge,
+    borderRadius: radius.pill,
+    backgroundColor: color.protein,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: spacing.xxs,
+  },
+  notesDot: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    width: size.coachNotesDot,
+    height: size.coachNotesDot,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.background,
+    backgroundColor: color.gold,
+  },
+  memoryRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  memoryChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.gold,
+    backgroundColor: color.goldSoft,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    flexShrink: 1,
+  },
+  memoryChipOff: { borderColor: color.border, backgroundColor: color.surface },
+  flexShrink: { flexShrink: 1 },
   chat: { gap: spacing.md, paddingBottom: spacing.md },
   coachBlock: { gap: spacing.sm },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, maxWidth: '92%' },

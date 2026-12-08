@@ -1,10 +1,13 @@
 // What the coach knows about today (Stage 32), from Home's data: numbers and
 // food names only, never the person's name, and calories only when Home shows
 // them. Stage 33 adds today's meal times (for the protein path), the last four
-// weeks of meals (for what the coach noticed), and the coach's vibe.
+// weeks of meals (for what the coach noticed), and the coach's vibe. Stage 39
+// adds the weeks' numbers for Sunday notes and this week's experiment.
 
 import type { CoachContext, CoachVibe } from '@core/coachChat.ts';
 import { coachInsights, coachPatterns, type Insight, INSIGHT_DAYS, type LoggedMeal } from '@core/coachMoves.ts';
+import type { MemoryItem } from '@core/coachMemory.ts';
+import { type Experiment, experimentProgress, type ExperimentProgress, type WeekData, type WeekWin } from '@core/coachWeek.ts';
 import { addDays, toAppDay, weekStart } from '@core/days.ts';
 import type { HomeState } from '@core/homeState.ts';
 import type { MergedHome } from '@core/homeSnapshot.ts';
@@ -21,6 +24,12 @@ export interface CoachDay {
   /** Today's meals, newest first. */
   mealsToday: { name: string; proteinG: number; minutes: number }[];
   insights: Insight[];
+  /** Stage 39: the last four weeks, for Sunday notes. */
+  week: WeekData;
+  /** This week's experiment and how far it's got. */
+  experiment: ExperimentProgress | null;
+  /** Dishes from the coach that got made, newest first (from its memory). */
+  wins: WeekWin[];
 }
 
 export function myCoachDay(input: {
@@ -32,6 +41,10 @@ export function myCoachDay(input: {
   showCalories: boolean;
   waterGlasses: number;
   vibe: CoachVibe;
+  /** Sunday notes experiments (from the coach's memory). */
+  experiments?: readonly Experiment[];
+  /** What the coach remembers (for the dishes that worked). */
+  memory?: readonly MemoryItem[];
 }): CoachDay {
   const { today, merged, state } = input;
   const week = weekStart(today);
@@ -47,7 +60,17 @@ export function myCoachDay(input: {
     .sort((a, b) => b.loggedAt.localeCompare(a.loggedAt))
     .map(({ date, minutes, name, proteinG }) => ({ date, minutes, name, proteinG }));
   const mealsToday = logged.filter((m) => m.date === today).map(({ name, proteinG, minutes }) => ({ name, proteinG: Math.round(proteinG), minutes }));
-  const insights = coachInsights({ meals: logged, workoutDates: merged.workoutDays.filter((w) => w.count > 0).map((w) => w.date), targetG: target, today });
+  const workoutDates = merged.workoutDays.filter((w) => w.count > 0).map((w) => w.date);
+  const insights = coachInsights({ meals: logged, workoutDates, targetG: target, today });
+  const weekData: WeekData = {
+    meals: logged,
+    workoutDates,
+    cookDates: merged.cookbook.flatMap((e) => (e.lastCookedAt ? [toAppDay(e.lastCookedAt, input.timeZone).date] : [])),
+    targetG: Math.round(target),
+  };
+  const current = (input.experiments ?? []).find((e) => e.week === week) ?? null;
+  const experiment = current ? experimentProgress(current, today, weekData) : null;
+  const wins = (input.memory ?? []).flatMap((i): WeekWin[] => (i.kind === 'win' && i.dish && i.at ? [{ name: i.dish.name, proteinG: i.dish.proteinG, date: toAppDay(i.at, input.timeZone).date }] : []));
 
   const ctx: CoachContext = {
     today,
@@ -66,6 +89,7 @@ export function myCoachDay(input: {
     waterGlasses: input.waterGlasses,
     vibe: input.vibe,
     patterns: coachPatterns(insights),
+    experiment: experiment ? { key: experiment.key, done: experiment.done, target: experiment.target } : null,
   };
-  return { ctx, appMinutes: input.appMinutes, mealsToday, insights };
+  return { ctx, appMinutes: input.appMinutes, mealsToday, insights, week: weekData, experiment, wins };
 }

@@ -7,6 +7,7 @@ import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_sha
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { cleanCoachContext, cleanCoachHistory, coachReplySpec } from '../_shared/core/coachChat.ts';
+import { cleanCoachMemory, cleanMemoryText } from '../_shared/core/coachMemory.ts';
 import type { EatingStyle } from '../_shared/core/personal.ts';
 import type { BodyProfile } from '../_shared/core/types.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
@@ -36,6 +37,8 @@ export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promis
   const profile = await deps.loadProfile(caller.userId);
   if (!profile) return json({ error: 'no_profile' }, 409);
   const context = cleanCoachContext(body.context, ctx.now.date);
+  // Stage 39: what the coach remembers (kept on the phone), cleaned like everything it sends.
+  const memory = cleanCoachMemory(body.memory);
 
   const outcome = await runCountedAiAction({
     store: deps.usage,
@@ -48,14 +51,20 @@ export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promis
         model: deps.model,
         spec: coachReplySpec(),
         system: COACH_CHAT_SYSTEM,
-        content: coachChatContent({ context, history, eating: profile.eating ?? null, gentle: profile.pregnantOrBreastfeeding === true }),
+        content: coachChatContent({ context, history, memory, eating: profile.eating ?? null, gentle: profile.pregnantOrBreastfeeding === true }),
         ...AI_CALL_LIMITS.coach_chat,
       }),
   });
 
   switch (outcome.status) {
-    case 'ok':
-      return json({ status: 'ok', reply: outcome.value.reply, actions: outcome.value.actions, suggestions: outcome.value.suggestions, dish: outcome.value.dish[0] ?? null });
+    case 'ok': {
+      // Only facts the phone would keep (never weight, health or eating less).
+      const remember = outcome.value.remember.flatMap((f) => {
+        const text = cleanMemoryText(f.text);
+        return text ? [{ kind: f.kind, text }] : [];
+      });
+      return json({ status: 'ok', reply: outcome.value.reply, actions: outcome.value.actions, suggestions: outcome.value.suggestions, dish: outcome.value.dish[0] ?? null, remember });
+    }
     case 'limit':
       return json({ status: 'limit', scope: outcome.scope });
     case 'fallback':

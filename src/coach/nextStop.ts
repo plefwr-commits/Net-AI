@@ -5,6 +5,7 @@
 import type { CoachVibe } from '@core/coachChat.ts';
 import type { FixedStop, PathSlot, PathStop } from '@core/coachMoves.ts';
 import type { Nudge } from '@core/coachNudges.ts';
+import type { Avoid } from '@core/personal.ts';
 import type { Recipe, RecipePrefs } from '@core/recipes.ts';
 import type { ProteinKey } from '@core/taste.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -12,15 +13,32 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { recipeByKey } from '@/coach/coachChat.ts';
+import { memoryPicks, rememberWin } from '@/coach/coachMemory.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { cookPlanned, markCooked } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import type { Profile } from '@/profile/profile.ts';
 
-/** How they eat, plus what the app has learned they like (when learning is on). */
-export function coachPrefs(profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'>, likes: readonly ProteinKey[]): RecipePrefs {
-  return { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: [...likes] };
+/**
+ * How they eat, plus what the app has learned they like (when learning is on)
+ * and (Stage 39) what they told the coach: foods to leave out and foods they
+ * love. The coach, its nudges, the next stop and the widget all pick with this.
+ */
+export function coachPrefs(
+  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'>,
+  likes: readonly ProteinKey[],
+  memory: { leaveOut: readonly string[]; avoid: readonly Avoid[]; loves: readonly string[] } = memoryPicks(),
+): RecipePrefs {
+  return {
+    diet: profile.diet,
+    avoid: [...new Set([...profile.avoid, ...memory.avoid])],
+    focus: profile.focus,
+    practices: profile.practices,
+    likes: [...likes],
+    ...(memory.leaveOut.length > 0 ? { leaveOut: [...memory.leaveOut] } : {}),
+    ...(memory.loves.length > 0 ? { loves: [...memory.loves] } : {}),
+  };
 }
 
 /** A date's dishes from Plan your week that aren't cooked yet, for the path to keep in place. */
@@ -72,6 +90,8 @@ export function cookStop(dish: StopDish, today: LocalDate): void {
     onMade: () => {
       logMeal({ foodName: r.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: r.calories, proteinGPerServing: r.proteinG, isEstimate: true, source: 'idea' });
       track('meal_idea_logged', { meal: r.meal, from: 'coach' });
+      // Stage 39: the coach remembers what worked.
+      rememberWin(r.name, r.proteinG, r.key);
     },
   });
 }

@@ -57,6 +57,7 @@ import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
 import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, weekDoneStore } from '@/quests/questState.ts';
 import { currentUserId } from '@/auth/session.ts';
+import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -183,6 +184,12 @@ export function HomeScreen() {
   const ripple = useStore(logReactions);
   const reactedMealId = useStore(reactedMealStore);
   const [loadedForOpen, setLoadedForOpen] = useState<number | null>(null);
+  // Stage 39: a gold dot on the coach when Sunday notes are ready.
+  const coachMemory = useCoachMemory();
+  const signedIn = currentUserId();
+  useEffect(() => {
+    void loadCoachMemory();
+  }, [signedIn]);
 
   const merged = useMemo(
     () => mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone),
@@ -744,7 +751,7 @@ export function HomeScreen() {
             ) : null}
           </View>
           <View style={styles.headerButtons}>
-            <CoachButton />
+            <CoachButton notes={notesDue(coachMemory, appTime.date, appTime.minutes, merged.days) !== null} />
             <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
           </View>
         </View>

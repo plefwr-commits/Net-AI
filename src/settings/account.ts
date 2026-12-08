@@ -30,6 +30,7 @@ import { clearSeasonState } from '@/seasons/seasonState.ts';
 import { clearCrewState } from '@/crews/crews.ts';
 import { clearGrocery } from '@/grocery/grocery.ts';
 import { clearCoach } from '@/coach/coachChat.ts';
+import { clearCoachMemory } from '@/coach/coachMemory.ts';
 import { clearLearning } from '@/learn/taste.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -45,6 +46,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCrewState(userId, { erase: options.eraseOutbox });
   await clearGrocery(userId, { erase: options.eraseOutbox });
   await clearCoach(userId, { erase: options.eraseOutbox });
+  await clearCoachMemory(userId, { erase: options.eraseOutbox });
   await clearLearning(userId, { erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });

@@ -40,6 +40,14 @@ describe('what a message to the coach is about', () => {
     expect(coachTopic('pizza please', pizza)).toBe('craving');
     expect(coachTopic('no pizza, I want to stop eating', pizza)).toBe('care');
   });
+
+  it('Stage 39: leaving a food out is a preference, not a hard moment', () => {
+    const none = () => false;
+    expect(coachTopic("I don't eat pork", none)).not.toBe('care');
+    expect(coachTopic("I can't eat peanuts, I'm allergic", none)).not.toBe('care');
+    expect(coachTopic("I don't eat anything all day", none)).toBe('care');
+    expect(coachTopic("I don't eat until I feel sick", none)).toBe('care');
+  });
 });
 
 describe('what the coach knows about the day', () => {
@@ -77,6 +85,7 @@ describe('what the coach knows about the day', () => {
       waterGlasses: 0,
       vibe: 'hype',
       patterns: { mvp: null, bestWeekday: null, firstMealAvgG: null, latePct: null, loggedDays14: null },
+      experiment: null,
     });
     expect(cleanCoachContext(null, '2026-12-07').calories).toBeNull();
     expect(cleanCoachContext({ calories: { eaten: 5, max: 9, mode: 'nope' } }, '2026-12-07').calories?.mode).toBe('max');
@@ -108,7 +117,7 @@ describe('what the coach knows about the day', () => {
 describe("the coach's answer", () => {
   const dish = (proteinG: number, calories: number) => ({ name: 'Bean bowl', proteinG, calories, minutes: 10, ingredients: ['beans', 'rice'], steps: ['Warm and mix.'] });
   const check = (v: { reply: string; actions: string[]; suggestions?: string[]; dish?: ReturnType<typeof dish>[] }) =>
-    coachReplySpec().check?.({ reply: v.reply, actions: v.actions as never, suggestions: v.suggestions ?? [], dish: v.dish ?? [] });
+    coachReplySpec().check?.({ reply: v.reply, actions: v.actions as never, suggestions: v.suggestions ?? [], dish: v.dish ?? [], remember: [] });
 
   it('points to the app without repeating, and never talks about burning off or eating less', () => {
     expect(check({ reply: 'Chicken wrap, 38g of protein. That gets you there!', actions: ['log', 'ideas'] })).toBeNull();

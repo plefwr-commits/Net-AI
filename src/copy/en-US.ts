@@ -25,6 +25,7 @@ import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
+import { coachMemoryCopy } from './coachMemoryCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
@@ -2138,6 +2139,8 @@ export const copy = {
   /** Stage 37: the home screen widget (its words live in widgetCopy.ts so the widget's first look can use them). */
   widget: widgetCopy,
   grab: grabCopy,
+  /** Stage 39: what the coach remembers, and Sunday notes. */
+  coachMemory: coachMemoryCopy,
   common: {
     tryAgain: 'Try again',
   },

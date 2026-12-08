@@ -9,7 +9,9 @@
 // brings up calories for someone whose Home is protein only.
 
 import { type AiResponseSpec } from './aiSchemas.ts';
+import { MEMORY_KINDS, MEMORY_TEXT_MAX, type MemoryFact, startsWithFood } from './coachMemory.ts';
 import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
+import { EXPERIMENT_TARGET, EXPERIMENTS, type ExperimentKey } from './coachWeek.ts';
 import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
@@ -71,7 +73,14 @@ function eatingAtAPlace(t: string): boolean {
 export function coachTopic(text: string, isCraving: (text: string) => boolean = () => false): CoachTopic {
   const t = text.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
   if (!t) return 'other';
+  // Stage 39: "I don't eat pork" is a food they leave out, not a hard moment
+  // ("I don't eat anything all day" still is).
+  const forCare = t.replace(/\b(?:don'?t|do not|never|can'?t|cannot|won'?t) eat(?:ing)? ([a-z' ]{2,40})/g, (all, rest: string) => (startsWithFood(rest) ? `leave out ${rest}` : all));
   for (const [topic, words] of TOPIC_WORDS) {
+    if (topic === 'care') {
+      if (words.test(forCare)) return 'care';
+      continue;
+    }
     if (topic === 'craving' && isCraving(t)) return 'craving';
     if (topic === 'out' && eatingAtAPlace(t)) return 'out';
     if (words.test(t)) return topic;
@@ -107,6 +116,8 @@ export interface CoachContext {
   /** Stage 33: how the coach talks, and patterns from the last four weeks. */
   vibe: CoachVibe;
   patterns: CoachPatterns;
+  /** Stage 39: this week's experiment from Sunday notes, and how far it's got. */
+  experiment: { key: ExperimentKey; done: number; target: number } | null;
 }
 
 export const COACH_MESSAGE_MAX = 400;
@@ -142,7 +153,16 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     waterGlasses: int(r.waterGlasses, 0, 40),
     vibe: COACH_VIBES.includes(r.vibe as CoachVibe) ? (r.vibe as CoachVibe) : 'hype',
     patterns: cleanPatterns(r.patterns),
+    experiment: cleanExperiment(r.experiment),
   };
+}
+
+function cleanExperiment(raw: unknown): CoachContext['experiment'] {
+  const e = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!e || !(EXPERIMENTS as readonly unknown[]).includes(e.key)) return null;
+  const key = e.key as ExperimentKey;
+  const target = EXPERIMENT_TARGET[key];
+  return { key, done: int(e.done, 0, target), target };
 }
 
 function cleanPatterns(raw: unknown): CoachPatterns {
@@ -197,6 +217,8 @@ export interface CoachAiReply {
   suggestions: string[];
   /** At most one dish. */
   dish: CoachDish[];
+  /** Stage 39: up to 2 things worth remembering about them (usually none). */
+  remember: MemoryFact[];
 }
 
 export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
@@ -217,6 +239,7 @@ export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
         }),
         { minItems: 0, maxItems: 1 },
       ),
+      remember: s.array(s.object({ kind: s.enum(MEMORY_KINDS), text: s.string({ minLength: 3, maxLength: MEMORY_TEXT_MAX }) }), { minItems: 0, maxItems: 2 }),
     }),
     check: (v) => {
       if (new Set(v.actions).size !== v.actions.length) return 'actions repeat';

@@ -11,6 +11,7 @@ import { RECIPES, recipesFor } from '@core/recipes.ts';
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { builtInCoachReply, type CoachCard, clearCoach, coachStore, coachSuggestions, setCoachTypingForTests } from '@/coach/coachChat.ts';
+import { clearCoachMemory } from '@/coach/coachMemory.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearPlan, planStore } from '@/cook/weekPlan.ts';
 import { shoppingStore } from '@/cook/shoppingList.ts';
@@ -109,6 +110,7 @@ beforeEach(async () => {
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
   setOutboxForTests('user-1', testOutbox(new SwitchableServer()));
   await clearCoach(null, { erase: false });
+  await clearCoachMemory(null, { erase: false });
   await clearPlan(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
@@ -156,6 +158,7 @@ describe('Ask Coach (Stage 32)', () => {
           patterns: expect.objectContaining({ mvp: null }),
         }),
         messages: [{ role: 'user', text: 'How do I hit my protein?' }],
+        memory: [],
       },
     });
     expect(text()).toContain("You're at 60g of 112g protein");
@@ -642,6 +645,7 @@ describe('the built-in coach', () => {
     waterGlasses: 2,
     vibe: 'hype',
     patterns: { mvp: null, bestWeekday: null, firstMealAvgG: null, latePct: null, loggedDays14: null },
+    experiment: null,
   };
   const extras = { name: null, gentle: false, prefs: { diet: 'any' as const, avoid: [], focus: null } };
   const vegan = { ...extras, prefs: { diet: 'vegan' as const, avoid: [], focus: null } };

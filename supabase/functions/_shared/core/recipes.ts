@@ -3,6 +3,7 @@
 // per serving and are estimates, so a cooked recipe logs as one. The Meal ideas
 // deck (Claude) stays on the Ideas tab for more.
 
+import { mentionsFood } from './coachMemory.ts';
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
@@ -471,6 +472,9 @@ export interface RecipePrefs {
   likes?: readonly ProteinKey[];
   /** Stage 24: kosher, halal, keto and the rest. */
   practices?: readonly Practice[];
+  /** Stage 39: foods they told the coach to leave out (never picked), and foods they love (first). */
+  leaveOut?: readonly string[];
+  loves?: readonly string[];
 }
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
@@ -486,14 +490,22 @@ const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
 
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
+  const leaveOut = prefs.leaveOut ?? [];
+  const words = (r: Recipe) => `${r.name} ${r.ingredients.join(' ')}`;
   const fit = RECIPES.filter(
-    (r) => r.meal === meal && suitsDiet(r.diet, prefs.diet) && !r.contains.some((c) => prefs.avoid.includes(c)) && suitsPractices(r.name, r.ingredients, prefs.practices ?? []),
+    (r) =>
+      r.meal === meal &&
+      suitsDiet(r.diet, prefs.diet) &&
+      !r.contains.some((c) => prefs.avoid.includes(c)) &&
+      suitsPractices(r.name, r.ingredients, prefs.practices ?? []) &&
+      !leaveOut.some((food) => mentionsFood(words(r), food)),
   );
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
   const likes = prefs.likes ?? [];
-  if (likes.length === 0) return ordered;
+  const loves = prefs.loves ?? [];
+  if (likes.length === 0 && loves.length === 0) return ordered;
   // What they love first (the sort is stable, so the focus order holds within each).
-  const loved = (r: Recipe) => (mentionsProtein(`${r.name} ${r.ingredients.join(' ')}`, likes) ? 0 : 1);
+  const loved = (r: Recipe) => (mentionsProtein(words(r), likes) || loves.some((food) => mentionsFood(words(r), food)) ? 0 : 1);
   return [...ordered].sort((a, b) => loved(a) - loved(b));
 }
 

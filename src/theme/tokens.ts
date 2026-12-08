@@ -399,6 +399,10 @@ export const size = {
   coachGaugeMark: 3,
   coachInsight: 228,
   coachPop: 1.08,
+  /** Stage 39: a Sunday notes tile, the memory count badge on the coach's header, and the dot on Home's coach when notes are ready. */
+  coachNotesTile: 96,
+  coachMemoryBadge: 18,
+  coachNotesDot: 10,
   /** The aisle's icon, big and faint in the corner of the item card. */
   cartWatermark: 4,
   cartWatermarkInset: 36,
@@ -553,6 +557,8 @@ export const duration = {
   voiceLevel: 90,
   /** The next stop: the current stop's glow breathing, the route's stops appearing one after another, and the badge popping onto the dish. */
   stopGlow: 1600,
+  /** Stage 39: how long "Tap again to forget all" waits for the second tap. */
+  memoryConfirm: 4000,
   stopStagger: 80,
   stopBadge: 520,
   /** Eating out: each tile popping in, each reading line, the plate's ring turning, and a power-up's "+32g" bump. */

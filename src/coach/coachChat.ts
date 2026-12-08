@@ -12,6 +12,11 @@
 // path for the rest of the day, a fridge raid, a surprise dish, a protein quiz,
 // patterns in the logs, and a rating of the last plate with one-tap boosts.
 // Moves run on the phone, so they work with or without AI.
+//
+// Stage 39, the coach remembers: what someone tells it (foods they love, what
+// to leave out, their routine, what they're working toward) is kept on this
+// phone, shown under the answer with an Undo, and used in every pick and every
+// question to Claude. "How's my week?" answers with Sunday notes.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
@@ -49,9 +54,12 @@ import {
   quizRounds,
   surpriseDish,
 } from '@core/coachMoves.ts';
+import { MEMORY_KINDS, memoryFromMessage, memoryKey, type MemoryFact, type MemoryItem } from '@core/coachMemory.ts';
 import { baseReroll } from '@core/coachNudges.ts';
+import { type ExperimentKey, EXPERIMENTS, notesWeek, type NotesFrame, weekNotes } from '@core/coachWeek.ts';
 import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
+import { weekStart } from '@core/days.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -65,6 +73,7 @@ import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
+import { cheerExperiment, coachMemoryStore, forgetMemory, markNotesSeen, memoryForCoach, memoryPicks, remember, startExperiment } from './coachMemory.ts';
 import type { CoachDay } from './myCoachContext.ts';
 
 const KEY = 'net-ai/coach/v1';
@@ -91,7 +100,15 @@ export type CoachCard =
   | { kind: 'dish'; from: 'fridge' | 'surprise' | 'ai'; options: FridgeMatch[]; index: number; recipe: InlineRecipe | null; listed: boolean; spin: number }
   | { kind: 'quiz'; rounds: QuizRound[]; picks: (0 | 1)[]; bestBefore: number }
   | { kind: 'noticed'; insights: Insight[] }
-  | { kind: 'plate'; meal: string; proteinG: number; boosts: string[]; added: string[] };
+  | { kind: 'plate'; meal: string; proteinG: number; boosts: string[]; added: string[] }
+  /** Stage 39: Sunday notes for a week (worked out from the logs when shown), and the one thing to try. */
+  | { kind: 'notes'; frame: NotesFrame; next: ExperimentKey | null; started: boolean };
+
+/** What an answer saved to the coach's memory. */
+export interface Remembered {
+  id: string;
+  text: string;
+}
 
 export interface CoachMessage {
   id: string;
@@ -100,6 +117,9 @@ export interface CoachMessage {
   actions: CoachAction[];
   at: string;
   card?: CoachCard;
+  /** Stage 39: saved to memory with this answer, and whether Undo forgot it. */
+  remembered?: Remembered[];
+  forgotten?: boolean;
 }
 
 export interface CoachState {
@@ -148,6 +168,15 @@ export function recipeByKey(key: string | undefined | null): Recipe | null {
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : []);
 const num = (v: unknown, fallback = 0): number => (typeof v === 'number' && Number.isFinite(v) ? v : fallback);
+const isDate = (v: unknown): v is LocalDate => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v);
+
+function parseRemembered(v: unknown): Remembered[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x): Remembered[] => {
+    const r = x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
+    return typeof r.id === 'string' && typeof r.text === 'string' ? [{ id: r.id, text: r.text.slice(0, 80) }] : [];
+  }).slice(0, 4);
+}
 
 function parseRecipe(v: unknown): InlineRecipe | null {
   const r = v && typeof v === 'object' ? (v as Record<string, unknown>) : null;
@@ -202,6 +231,12 @@ function parseCard(v: unknown): CoachCard | undefined {
       return Array.isArray(c.insights) ? { kind: 'noticed', insights: c.insights as Insight[] } : undefined;
     case 'plate':
       return typeof c.meal === 'string' ? { kind: 'plate', meal: c.meal, proteinG: num(c.proteinG), boosts: strings(c.boosts).filter((k) => boostByKey(k)), added: strings(c.added) } : undefined;
+    case 'notes': {
+      const f = c.frame && typeof c.frame === 'object' ? (c.frame as Record<string, unknown>) : {};
+      if (!isDate(f.weekStart) || !isDate(f.through) || !isDate(f.nextWeek)) return undefined;
+      const next = (EXPERIMENTS as readonly unknown[]).includes(c.next) ? (c.next as ExperimentKey) : null;
+      return { kind: 'notes', frame: { weekStart: f.weekStart, through: f.through, soFar: f.soFar === true, nextWeek: f.nextWeek }, next, started: c.started === true };
+    }
     default:
       return undefined;
   }
@@ -224,7 +259,18 @@ function parseMessages(raw: unknown): CoachMessage[] {
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
-      return [{ id: x.id, role: x.role, text: x.text, actions, at: typeof x.at === 'string' ? x.at : '', ...(card ? { card } : {}) }];
+      const remembered = parseRemembered(x.remembered);
+      return [
+        {
+          id: x.id,
+          role: x.role,
+          text: x.text,
+          actions,
+          at: typeof x.at === 'string' ? x.at : '',
+          ...(card ? { card } : {}),
+          ...(remembered.length > 0 ? { remembered, ...(x.forgotten === true ? { forgotten: true } : {}) } : {}),
+        },
+      ];
     })
     .slice(-COACH_KEEP);
 }
@@ -271,8 +317,23 @@ export function setCoachVibe(vibe: CoachVibe): void {
 
 // ---------- The coach's read of the day (the opener) ----------
 
+/** Stage 39: one thing the coach remembers, worked into the opener (this week's experiment first). */
+export function memoryLine(day: CoachDay, memory: readonly MemoryItem[]): string | null {
+  const m = copy.coachMemory;
+  const e = day.experiment;
+  if (e) return e.hit ? m.experimentDone(m.experiments[e.key].title) : m.experimentLine(m.experiments[e.key].title, e.done, e.target);
+  const win = memory.find((i) => i.kind === 'win' && i.dish);
+  const lines = [
+    ...(win?.dish ? [m.winBack(win.dish.name, win.dish.proteinG)] : []),
+    ...memory.filter((i) => i.kind === 'love').slice(0, 1).map((i) => m.loveLine(i.text)),
+    ...memory.filter((i) => i.kind === 'aim').slice(0, 1).map((i) => m.aimLine(i.text)),
+  ];
+  if (lines.length === 0) return null;
+  return lines[day.ctx.today.split('-').reduce((n, x) => n + Number(x), 0) % lines.length];
+}
+
 /** The opener: a hello in the coach's vibe, where the day stands, and what's worth doing. */
-export function coachRead(day: CoachDay, vibe: CoachVibe, name: string | null): string {
+export function coachRead(day: CoachDay, vibe: CoachVibe, name: string | null, memory: readonly MemoryItem[] = []): string {
   const c = copy.coachChat;
   const ctx = day.ctx;
   const toGo = Math.max(ctx.proteinTargetG - ctx.proteinG, 0);
@@ -281,8 +342,10 @@ export function coachRead(day: CoachDay, vibe: CoachVibe, name: string | null): 
   if (ctx.meals === 0 && !hit) parts.push(c.read.nothing(Math.round((30 / Math.max(ctx.proteinTargetG, 1)) * 100), ctx.proteinTargetG));
   else if (hit) parts.push(c.read.hit(ctx.proteinG, ctx.proteinTargetG));
   else parts.push(c.read.going(ctx.proteinG, toGo), toGo <= 25 ? c.read.close : c.read.plan);
+  const remembered = memoryLine(day, memory);
   if (vibe === 'science') parts.push(c.read.facts[Math.abs(ctx.today.split('-').reduce((n, x) => n + Number(x), 0)) % c.read.facts.length]);
-  else if (day.insights.some((i) => i.kind === 'firstMeal' || i.kind === 'mvp')) parts.push(c.read.noticed);
+  if (remembered) parts.push(remembered);
+  else if (vibe !== 'science' && day.insights.some((i) => i.kind === 'firstMeal' || i.kind === 'mvp')) parts.push(c.read.noticed);
   return parts.join(' ');
 }
 
@@ -451,7 +514,20 @@ function updateCard(id: string, change: (card: CoachCard) => CoachCard): void {
 
 // ---------- Asking the AI ----------
 
-type AiAnswer = { status: 'ok'; reply: string; actions: CoachActionKind[]; suggestions: string[]; dish: InlineRecipe | null } | { status: 'limit' } | { status: 'fallback' };
+type AiAnswer =
+  | { status: 'ok'; reply: string; actions: CoachActionKind[]; suggestions: string[]; dish: InlineRecipe | null; remember: MemoryFact[] }
+  | { status: 'limit' }
+  | { status: 'fallback' };
+
+function parseFacts(v: unknown): MemoryFact[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .flatMap((x): MemoryFact[] => {
+      const f = x && typeof x === 'object' ? (x as Record<string, unknown>) : {};
+      return (MEMORY_KINDS as readonly unknown[]).includes(f.kind) && typeof f.text === 'string' ? [{ kind: f.kind as MemoryFact['kind'], text: f.text }] : [];
+    })
+    .slice(0, 2);
+}
 
 function aiAllowed(): boolean {
   return !sessionStore.get().isGuest && !coachStore.get().limited;
@@ -460,14 +536,21 @@ function aiAllowed(): boolean {
 async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {
   try {
     const { data, error } = await getSupabase().functions.invoke('coach-chat', {
-      body: { tz: deviceTimeZone(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT) },
+      body: { tz: deviceTimeZone(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT), memory: memoryForCoach() },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && typeof data.reply === 'string' && data.reply.trim()) {
       const actions = (Array.isArray(data.actions) ? data.actions : []).filter((a: unknown): a is CoachActionKind => (COACH_ACTIONS as readonly unknown[]).includes(a));
       const suggestions = (Array.isArray(data.suggestions) ? data.suggestions : []).filter((x: unknown): x is string => typeof x === 'string' && x.trim().length > 0).slice(0, 3);
       const dish = parseRecipe(data.dish);
-      return { status: 'ok', reply: data.reply.trim(), actions: actions.slice(0, 2), suggestions, dish: dish && dish.ingredients.length > 0 && dish.steps.length > 0 ? dish : null };
+      return {
+        status: 'ok',
+        reply: data.reply.trim(),
+        actions: actions.slice(0, 2),
+        suggestions,
+        dish: dish && dish.ingredients.length > 0 && dish.steps.length > 0 ? dish : null,
+        remember: parseFacts(data.remember),
+      };
     }
     return data.status === 'limit' ? { status: 'limit' } : { status: 'fallback' };
   } catch {
@@ -476,6 +559,93 @@ async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: Coa
 }
 
 const history = () => coachStore.get().messages.map((m) => ({ role: m.role, text: m.text }));
+
+// ---------- Memory (Stage 39) ----------
+
+/** The prefs with what the coach remembers right now (just after something new was told). */
+function freshExtras(extras: CoachExtras): CoachExtras {
+  const picks = memoryPicks();
+  return { ...extras, prefs: { ...extras.prefs, avoid: [...new Set([...extras.prefs.avoid, ...picks.avoid])], leaveOut: picks.leaveOut, loves: picks.loves } };
+}
+
+/** Facts Claude noticed that aren't kept yet (told twice, a fact stays where it is). */
+function newFacts(facts: readonly MemoryFact[]): MemoryFact[] {
+  const known = new Set(coachMemoryStore.get().items.map(memoryKey));
+  return facts.filter((f) => !known.has(memoryKey(f)));
+}
+
+/** What's still kept of what an answer saved (a later fact about the same food replaces an earlier one). */
+function stillKept(items: readonly MemoryItem[]): Remembered[] {
+  const kept = coachMemoryStore.get().items;
+  return items.filter((i) => kept.some((k) => k.id === i.id)).map(({ id, text }) => ({ id, text }));
+}
+
+function withRemembered(message: CoachMessage, items: readonly MemoryItem[]): CoachMessage {
+  const remembered = stillKept(items);
+  return remembered.length > 0 ? { ...message, remembered } : message;
+}
+
+/** The built-in coach, just told something worth keeping: says it's noted, then answers with the new picks. */
+function notedReply(text: string, ctx: CoachContext, extras: CoachExtras, turn: number, kept: readonly MemoryItem[]): { text: string; actions: CoachAction[] } {
+  const m = copy.coachMemory;
+  const local = builtInCoachReply(text, ctx, extras, turn);
+  if (local.topic !== 'other' && local.topic !== 'hello' && local.topic !== 'thanks') return { text: `${m.ackShort} ${local.text}`, actions: local.actions };
+  const kind = kept[0].kind;
+  if (kind === 'love' || kind === 'nope') {
+    const dish = recipesFor(mealForDayPart(ctx.dayPart), extras.prefs)[0] ?? null;
+    return { text: m.ack[kind], actions: [...cook(dish), { kind: 'plan' }] };
+  }
+  return { text: m.ack[kind], actions: [{ kind: 'plan' }] };
+}
+
+/** Undo on "Saved to memory": forgets what that answer saved. */
+export function undoRemembered(messageId: string): void {
+  const message = coachStore.get().messages.find((m) => m.id === messageId);
+  if (!message?.remembered || message.forgotten) return;
+  forgetMemory(message.remembered.map((r) => r.id));
+  coachStore.set((s) => ({ ...s, messages: s.messages.map((m) => (m.id === messageId ? { ...m, forgotten: true } : m)) }));
+  save();
+}
+
+// ---------- Sunday notes (Stage 39) ----------
+
+/** Sunday notes as an answer: the person's question (if they asked), then the notes card. */
+export async function showNotes(day: CoachDay, options: { text?: string; auto?: boolean } = {}): Promise<boolean> {
+  const m = copy.coachMemory;
+  const w = notesWeek(day.ctx.today, day.appMinutes);
+  const frame: NotesFrame = { weekStart: w.weekStart, through: w.through, soFar: w.soFar, nextWeek: w.nextWeek };
+  const { next } = notesFor(frame, day);
+  if (!w.soFar) markNotesSeen(w.weekStart);
+  const intro = w.soFar ? m.introSoFar : w.weekStart === weekStart(day.ctx.today) ? m.introDue : m.introLast;
+  const ok = await exchange(options.text ? msg('user', options.text) : null, () => [msg('coach', intro, [], { kind: 'notes', frame, next, started: false })]);
+  if (!ok) return false;
+  coachStore.set((s) => ({ ...s, suggestions: coachSuggestions(day.ctx, 'week') }));
+  track('coach_notes_viewed', { auto: options.auto === true, so_far: w.soFar });
+  return true;
+}
+
+/** A notes card's numbers, worked out from the logs now (so a meal fixed later counts). */
+export function notesFor(frame: NotesFrame, day: CoachDay) {
+  return weekNotes(frame, day.week, coachMemoryStore.get().experiments, day.wins);
+}
+
+/** "I'm in": starts the experiment on a notes card. */
+export function startNotesExperiment(messageId: string): void {
+  const card = coachStore.get().messages.find((m) => m.id === messageId)?.card;
+  if (!card || card.kind !== 'notes' || !card.next || card.started) return;
+  startExperiment(card.next, card.frame.nextWeek);
+  updateCard(messageId, (c) => (c.kind === 'notes' ? { ...c, started: true } : c));
+}
+
+/** This week's experiment, done: the coach says so, once. Returns whether it did. */
+export function cheerIfDone(day: CoachDay): boolean {
+  const e = day.experiment;
+  const s = coachStore.get();
+  if (!e || !e.hit || !s.userId || s.date !== day.ctx.today || s.typing) return false;
+  if (!cheerExperiment(e)) return false;
+  push(msg('coach', copy.coachMemory.experimentDone(copy.coachMemory.experiments[e.key].title), [{ kind: 'progress' }]));
+  return true;
+}
 
 /** Sends a message and adds the coach's answer. A move asked in words runs the move. */
 export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras): Promise<void> {
@@ -493,25 +663,35 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
     if (ok) track('coach_asked', { topic: 'link', source: 'built_in' });
     return;
   }
-  const move = local.topic === 'care' || local.topic === 'medical' ? null : coachMoveFor(text);
+  const sensitive = local.topic === 'care' || local.topic === 'medical';
+  // Stage 39: what they tell the coach about themselves is kept (never in a hard moment or a medical question).
+  const told = sensitive ? [] : memoryFromMessage(text);
+  const move = sensitive ? null : coachMoveFor(text);
   if (move) {
-    await runMove(move, day, extras, { text });
+    await runMove(move, day, extras, { text, told });
+    return;
+  }
+  if (local.topic === 'week') {
+    if (await showNotes(day, { text })) track('coach_asked', { topic: 'week', source: 'built_in' });
     return;
   }
 
   let ai: AiAnswer = { status: 'fallback' };
   const mine = msg('user', text);
   const ok = await exchange(mine, async () => {
+    const keptNow = told.length > 0 ? remember(told, 'built_in') : [];
     // Guests keep their few AI actions for photo scans; the built-in coach answers them.
     if (aiAllowed() && local.topic !== 'care') ai = await askAi(history(), ctx);
     if (ai.status === 'ok') {
+      const kept = [...keptNow, ...(sensitive ? [] : remember(newFacts(ai.remember), 'ai'))];
       // An eating-out button opens the power order at the place they named.
       const place = placeIn(text);
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
       const card: CoachCard | undefined = ai.dish ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
-      return [msg('coach', ai.reply, actions, card)];
+      return [withRemembered(msg('coach', ai.reply, actions, card), kept)];
     }
-    return [msg('coach', ai.status === 'limit' ? `${copy.coachChat.limit} ${local.text}` : local.text, local.actions)];
+    const answer = keptNow.length > 0 ? notedReply(text, ctx, freshExtras(extras), turn, keptNow) : local;
+    return [withRemembered(msg('coach', ai.status === 'limit' ? `${copy.coachChat.limit} ${answer.text}` : answer.text, answer.actions), keptNow)];
   });
   if (!ok) return;
   const answered = ai as AiAnswer;
@@ -528,53 +708,63 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
 const seedNow = () => Date.now() % 1_000_000_007;
 
 /** Runs a move: the person's tap (or words) as their message, then the coach's card. */
-export async function runMove(move: CoachMove, day: CoachDay, extras: CoachExtras, options: { text?: string } = {}): Promise<void> {
+export async function runMove(move: CoachMove, day: CoachDay, given: CoachExtras, options: { text?: string; told?: readonly MemoryFact[] } = {}): Promise<void> {
   const c = copy.coachChat;
   const ctx = day.ctx;
   const mine = msg('user', options.text ?? c.moves[move].ask);
   const ok = await exchange(mine, async (): Promise<CoachMessage[]> => {
-    switch (move) {
-      case 'plan': {
-        const reroll = coachStore.get().pathReroll;
-        const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: ctx.proteinG, targetG: ctx.proteinTargetG, prefs: extras.prefs, reroll, fixed: extras.fixed });
-        const text = path.stops.length > 0 ? c.path.intro(path.landsAtG, path.targetG) : path.fromG >= path.targetG ? c.path.done(path.fromG) : c.path.none;
-        return [msg('coach', text, path.stops.length > 0 ? [] : [{ kind: path.fromG >= path.targetG ? 'quiz' : 'ideas' }], { kind: 'path', path, reroll })];
-      }
-      case 'fridge': {
-        const named = options.text ? fridgeItemsIn(options.text, extras.prefs.diet, extras.prefs.avoid) : [];
-        if (named.length === 0) return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: [], done: false })];
-        // Their own words go to Claude when the cookbook can't use enough of it.
-        return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: named, done: true }), await fridgeDish(named, day, extras, history())];
-      }
-      case 'surprise': {
-        const dish = surpriseDish(extras.prefs, seedNow());
-        if (!dish) return [msg('coach', c.surprise.none, [{ kind: 'ideas' }])];
-        return [msg('coach', c.surprise.intro, [], { kind: 'dish', from: 'surprise', options: [{ recipeKey: dish.key, have: [], need: [] }], index: 0, recipe: null, listed: false, spin: 0 })];
-      }
-      case 'quiz':
-        return [msg('coach', c.quiz.intro, [], { kind: 'quiz', rounds: quizRounds(seedNow(), extras.prefs.diet, extras.prefs.avoid), picks: [], bestBefore: coachStore.get().quizBest })];
-      case 'noticed': {
-        const early = day.insights.find((i) => i.kind === 'early');
-        return [msg('coach', early && early.kind === 'early' ? c.noticed.early(early.days) : c.noticed.intro, early ? [{ kind: 'log' }] : [], early ? undefined : { kind: 'noticed', insights: day.insights })];
-      }
-      case 'plate': {
-        const last = day.mealsToday[0];
-        if (!last) return [msg('coach', c.plate.none, [{ kind: 'log' }])];
-        return [
-          msg('coach', c.plate.text(last.name, last.proteinG), [], {
-            kind: 'plate',
-            meal: last.name,
-            proteinG: last.proteinG,
-            boosts: plateBoosts(last.proteinG, extras.prefs.diet, extras.prefs.avoid),
-            added: [],
-          }),
-        ];
-      }
-    }
+    // Stage 39: something told along with a move is kept, and the move's picks use it.
+    const kept = options.told && options.told.length > 0 ? remember(options.told, 'built_in') : [];
+    const extras = kept.length > 0 ? freshExtras(given) : given;
+    const answer = await moveAnswer(move, day, extras, options.text);
+    return answer.length > 0 && kept.length > 0 ? [withRemembered(answer[0], kept), ...answer.slice(1)] : answer;
   });
   if (!ok) return;
   coachStore.set((s) => ({ ...s, suggestions: coachSuggestions(ctx) }));
   track('coach_move_used', { move, typed: options.text !== undefined });
+}
+
+async function moveAnswer(move: CoachMove, day: CoachDay, extras: CoachExtras, typed: string | undefined): Promise<CoachMessage[]> {
+  const c = copy.coachChat;
+  const ctx = day.ctx;
+  switch (move) {
+    case 'plan': {
+      const reroll = coachStore.get().pathReroll;
+      const path = proteinPath({ appMinutes: day.appMinutes, mealMinutes: day.mealsToday.map((m) => m.minutes), proteinG: ctx.proteinG, targetG: ctx.proteinTargetG, prefs: extras.prefs, reroll, fixed: extras.fixed });
+      const text = path.stops.length > 0 ? c.path.intro(path.landsAtG, path.targetG) : path.fromG >= path.targetG ? c.path.done(path.fromG) : c.path.none;
+      return [msg('coach', text, path.stops.length > 0 ? [] : [{ kind: path.fromG >= path.targetG ? 'quiz' : 'ideas' }], { kind: 'path', path, reroll })];
+    }
+    case 'fridge': {
+      const named = typed ? fridgeItemsIn(typed, extras.prefs.diet, extras.prefs.avoid) : [];
+      if (named.length === 0) return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: [], done: false })];
+      // Their own words go to Claude when the cookbook can't use enough of it.
+      return [msg('coach', c.fridge.ask, [], { kind: 'fridge', selected: named, done: true }), await fridgeDish(named, day, extras, history())];
+    }
+    case 'surprise': {
+      const dish = surpriseDish(extras.prefs, seedNow());
+      if (!dish) return [msg('coach', c.surprise.none, [{ kind: 'ideas' }])];
+      return [msg('coach', c.surprise.intro, [], { kind: 'dish', from: 'surprise', options: [{ recipeKey: dish.key, have: [], need: [] }], index: 0, recipe: null, listed: false, spin: 0 })];
+    }
+    case 'quiz':
+      return [msg('coach', c.quiz.intro, [], { kind: 'quiz', rounds: quizRounds(seedNow(), extras.prefs.diet, extras.prefs.avoid), picks: [], bestBefore: coachStore.get().quizBest })];
+    case 'noticed': {
+      const early = day.insights.find((i) => i.kind === 'early');
+      return [msg('coach', early && early.kind === 'early' ? c.noticed.early(early.days) : c.noticed.intro, early ? [{ kind: 'log' }] : [], early ? undefined : { kind: 'noticed', insights: day.insights })];
+    }
+    case 'plate': {
+      const last = day.mealsToday[0];
+      if (!last) return [msg('coach', c.plate.none, [{ kind: 'log' }])];
+      return [
+        msg('coach', c.plate.text(last.name, last.proteinG), [], {
+          kind: 'plate',
+          meal: last.name,
+          proteinG: last.proteinG,
+          boosts: plateBoosts(last.proteinG, extras.prefs.diet, extras.prefs.avoid),
+          added: [],
+        }),
+      ];
+    }
+  }
 }
 
 /** A coach action chip that is a move runs it; anything else is a place in the app (the screen handles those). */
