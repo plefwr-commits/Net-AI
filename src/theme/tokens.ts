@@ -425,6 +425,25 @@ export const size = {
   outPlate: 120,
   outPlateRing: 164,
   outCamera: 420,
+  /**
+   * The home screen widget (Stage 37): the ring on the small and wide iPhone
+   * widgets and on Android, the size SwiftUI draws its circular gauge at (the
+   * ring scales it up), the glow behind the ring and its blur, the smallest a
+   * line may shrink to, and the flame and button icons.
+   */
+  widgetRingSmall: 72,
+  widgetRingMedium: 104,
+  widgetRingAndroid: 76,
+  widgetGauge: 58,
+  widgetGlow: 0.9,
+  widgetGlowBlur: 16,
+  widgetTextShrink: 0.7,
+  widgetIcon: 13,
+  /** Settings' preview of it: the small tile, its ring's stroke, and the Lock Screen ring. */
+  widgetPreview: 152,
+  widgetPreviewStroke: 8,
+  widgetLockRing: 54,
+  widgetLockStroke: 5,
 } as const;
 
 /** Milliseconds. */

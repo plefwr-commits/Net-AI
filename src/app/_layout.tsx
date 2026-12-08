@@ -20,6 +20,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { startBoot } from '@/boot/boot.ts';
 import { startReminders } from '@/reminders/index.ts';
 import { color } from '@/theme/tokens.ts';
+import { startWidgetSync } from '@/widget/syncWidget';
 
 export default function RootLayout() {
   // The app's one typeface, bundled with the app (nothing is downloaded).
@@ -33,6 +34,7 @@ export default function RootLayout() {
   useEffect(() => {
     void startBoot();
     startReminders();
+    startWidgetSync();
   }, []);
   // Hold on the background until the fonts are in, so text never jumps to another face.
   if (!fontsLoaded && !fontError) return <View style={styles.root} />;

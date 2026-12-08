@@ -25,6 +25,8 @@ import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
+import { widgetCopy } from './widgetCopy.ts';
+
 /** 1420 -> "1,420". Written out so it is identical on every JS engine. */
 /** Stage 21: how each protein the app learns is named. */
 const PROTEIN_NAMES = {
@@ -2130,6 +2132,8 @@ export const copy = {
     logTitle: 'Eating out?',
     logHint: 'Your top protein order, wherever you are',
   },
+  /** Stage 37: the home screen widget (its words live in widgetCopy.ts so the widget's first look can use them). */
+  widget: widgetCopy,
   common: {
     tryAgain: 'Try again',
   },

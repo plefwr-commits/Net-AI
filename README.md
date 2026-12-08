@@ -52,6 +52,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 34: Talk to log: say everything you ate in one go, watch the foods pop up live, tweak the amounts and log them all with one tap | Done |
 | Stage 35: Coach nudges: meal reminders name the next dish on your protein path and how far it gets you, in your coach's vibe, and open the next stop to log, cook or swap it | Done |
 | Stage 36: Eating out: snap the menu, type the place or tap the kind of food, and get your top protein order with power-ups, logged in one tap and saved to Your spots | Done |
+| Stage 37: Home screen widget: your protein ring, streak flame and next dish on the home screen and Lock Screen, filling up as you log and fresh at 2am (needs a new build) | Done |
 
 ## Web preview
 

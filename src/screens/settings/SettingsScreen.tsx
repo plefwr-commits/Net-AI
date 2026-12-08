@@ -51,6 +51,7 @@ import { connectHealth, disconnectHealth, useHealth } from '@/health/health.ts';
 import { sourceName } from '@/screens/health/HealthSync.tsx';
 
 import { LookPicker } from './LookPicker.tsx';
+import { WidgetCard } from './WidgetCard.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
 import { useStore } from '@/state/store.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -355,6 +356,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           onTheme={(v) => void setTheme(v)}
         />
       </View>
+
+      <WidgetCard />
 
       <View style={styles.section}>
         <SectionLabel>{copy.settings.preferencesSection}</SectionLabel>

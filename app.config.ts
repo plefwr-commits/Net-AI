@@ -81,6 +81,34 @@ const config: ExpoConfig = {
     // ...and Health Connect on Android (needs Android 8 or newer).
     'react-native-health-connect',
     ['expo-build-properties', { android: { minSdkVersion: 26 } }],
+    // Stage 37: the home screen widget (and Lock Screen on iPhone). Its name and
+    // line repeat src/copy/widgetCopy.ts (tests/guards/widget.test.ts keeps them
+    // equal). The first look before the app runs comes from todayInitial.ts.
+    [
+      'expo-widgets',
+      {
+        enableAndroid: true,
+        widgets: [
+          {
+            name: 'NetToday',
+            displayName: 'Protein today',
+            description: 'Your protein ring and streak, right on your home screen.',
+            ios: {
+              supportedFamilies: ['systemSmall', 'systemMedium', 'accessoryCircular', 'accessoryRectangular', 'accessoryInline'],
+              initialLayout: './src/widget/todayInitial.ts',
+            },
+            android: {
+              minWidth: 110,
+              minHeight: 110,
+              targetCellWidth: 2,
+              targetCellHeight: 2,
+              resizeMode: 'both',
+              initialLayout: './src/widget/todayInitial.ts',
+            },
+          },
+        ],
+      },
+    ],
   ],
 };
 

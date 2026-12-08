@@ -66,6 +66,11 @@ function hookConnectivity() {
   });
 }
 
+/** Calls back whenever the outbox changes (a log, an edit or a delete waiting to send, or one that sent). */
+export function onOutboxChange(listener: () => void): () => void {
+  return subscribeVersion(listener);
+}
+
 function subscribeVersion(listener: () => void): () => void {
   versionListeners.add(listener);
   return () => {
