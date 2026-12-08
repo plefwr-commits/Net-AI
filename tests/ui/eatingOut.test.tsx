@@ -7,6 +7,7 @@ import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { copy } from '@/copy/en-US.ts';
 import { clearSpots, saveSpot, spotsStore } from '@/eatingOut/spots.ts';
 import { homeDataStore } from '@/home/homeData.ts';
@@ -14,7 +15,7 @@ import { getSupabase } from '@/lib/supabase.ts';
 import { preparePhoto } from '@/log/api.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
-import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { EatingOutScreen } from '@/screens/eatingOut/EatingOutScreen.tsx';
 
 import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -345,6 +346,31 @@ describe('Eating out (Stage 36)', () => {
     // No bar from a made-up zero.
     expect(screen.queryByTestId('out-bar')).toBeNull();
     expect(label('out-order')).toBe('1 order, +44g protein');
+  });
+
+  it('signed out (a link opened on its own), it goes back to the start', async () => {
+    const routerMock = jest.requireMock('expo-router') as { Redirect: unknown };
+    const original = routerMock.Redirect;
+    const redirect = jest.fn(() => null);
+    routerMock.Redirect = redirect;
+    try {
+      params.useLocalSearchParams.mockReturnValue({});
+      profileStore.set(null);
+      bootStore.set({ ready: false, hasProfile: false });
+      await render(<EatingOutScreen />);
+      await settle();
+      expect(redirect).not.toHaveBeenCalled(); // still starting up: wait
+      await act(async () => {
+        bootStore.set({ ready: true, hasProfile: false });
+      });
+      expect(redirect).toHaveBeenCalledWith(expect.objectContaining({ href: '/' }), undefined);
+      expect(screen.queryByTestId('out-input')).toBeNull();
+    } finally {
+      routerMock.Redirect = original;
+      await act(async () => {
+        bootStore.set({ ready: true, hasProfile: true });
+      });
+    }
   });
 
   it('Back goes home without logging', async () => {

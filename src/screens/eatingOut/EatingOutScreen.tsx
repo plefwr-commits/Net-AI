@@ -5,13 +5,14 @@
 // tap; the bar shows where it gets today. Logging goes back to Home, which
 // celebrates the whole order at once.
 
-import { router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '@core/eatingOut.ts';
 
 import { track } from '@/analytics/index.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -29,6 +30,7 @@ import { preparePhoto } from '@/log/api.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
+import { useStore } from '@/state/store.ts';
 import { color, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
@@ -58,6 +60,7 @@ export function EatingOutScreen() {
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const spots = useSpots();
+  const boot = useStore(bootStore);
   // Opened with a place (from the coach): it's being read from the start.
   const [phase, setPhase] = useState<Phase>(() => (params.place?.trim() ? { kind: 'reading', menu: false } : { kind: 'pick', notice: null }));
   const [draft, setDraft] = useState(() => params.place ?? '');
@@ -134,11 +137,14 @@ export function EatingOutScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // Signed out (a link opened on its own): back to the start.
+  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="protein">{null}</Screen>;
+
   // Where the order lands today, once today's meals are in.
-  const state = profile && data.server ? todayState(profile, data.server, ops, timeZone) : null;
+  const state = data.server ? todayState(profile, data.server, ops, timeZone) : null;
   const before = state ? Math.round(state.today.proteinG) : null;
   const target = state ? Math.round(state.targets.proteinG) : null;
-  const showCalories = profile?.calorieView !== 'protein_only';
+  const showCalories = profile.calorieView !== 'protein_only';
 
   // ---------- Results ----------
   if (phase.kind === 'results') {
