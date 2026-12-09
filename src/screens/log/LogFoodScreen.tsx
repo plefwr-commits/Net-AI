@@ -92,6 +92,8 @@ export function LogFoodScreen() {
       proteinGPerServing: portion.proteinGPerServing,
       isEstimate: item.isEstimate,
       source: item.source,
+      plants: item.plants,
+      fiberGPerServing: portion.fiberGPerServing,
     }, earlier);
     if (meal) goHome();
   }
@@ -106,6 +108,8 @@ export function LogFoodScreen() {
       proteinGPerServing: usual.proteinGPerServing,
       isEstimate: usual.isEstimate,
       source: 'recent',
+      plants: usual.plants,
+      fiberGPerServing: usual.fiberGPerServing,
     }, earlier);
     if (meal) goHome();
   }

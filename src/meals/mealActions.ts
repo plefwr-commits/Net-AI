@@ -4,6 +4,7 @@
 import { randomUUID } from 'expo-crypto';
 
 import { mealProtein, type MealRecord } from '@core/meals.ts';
+import { cleanPlantKeys, clampFiber, plantsAndFiber } from '@core/plants.ts';
 import type { LocalDate, MealSource } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -21,6 +22,26 @@ export interface NewMeal {
   source: MealSource;
   swapId?: string | null;
   swapOption?: number | null;
+  /** Stage 43: a recipe's ingredients, to find the plants a dish's name doesn't say. */
+  ingredients?: readonly string[];
+  /** Stage 43: plants and fiber per serving from the AI's estimate, when it gave them. */
+  plants?: readonly string[] | null;
+  fiberGPerServing?: number | null;
+}
+
+/**
+ * Stage 43: what a new meal stores about plants and fiber. Only what the name
+ * alone can't tell (the AI's estimate, a recipe's ingredients) is stored; for
+ * anything else the phone finds plants in the name whenever it needs them.
+ */
+export function plantFields(input: Pick<NewMeal, 'foodName' | 'ingredients' | 'plants' | 'fiberGPerServing'>): Pick<MealRecord, 'plants' | 'fiberGPerServing'> {
+  const given = input.plants ? cleanPlantKeys(input.plants) : [];
+  const hasIngredients = (input.ingredients?.length ?? 0) > 0;
+  const hasFiber = typeof input.fiberGPerServing === 'number' && Number.isFinite(input.fiberGPerServing);
+  if (given.length === 0 && !hasIngredients && !hasFiber) return { plants: null, fiberGPerServing: null };
+  const found = plantsAndFiber(input.foodName, input.ingredients ?? []);
+  const plants = given.length > 0 ? given : found.plants;
+  return { plants, fiberGPerServing: hasFiber ? clampFiber(input.fiberGPerServing as number) : found.fiberG };
 }
 
 /**
@@ -62,6 +83,7 @@ export function buildMeal(input: NewMeal, nowMs: number = Date.now(), timeZone: 
     countsAsSwap: input.source === 'swap' && swapOption !== null,
     loggedAt: new Date(nowMs).toISOString(),
     timezone: timeZone,
+    ...plantFields(input),
   };
 }
 

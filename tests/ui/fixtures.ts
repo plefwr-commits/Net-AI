@@ -108,6 +108,8 @@ export function snapshotJson(over: {
       counts_as_swap: m.countsAsSwap,
       logged_at: m.loggedAt,
       timezone: m.timezone,
+      plants: m.plants ?? null,
+      fiber_g_per_serving: m.fiberGPerServing ?? null,
     })),
     swap_count_before: 0,
     milestones: over.milestones ?? [],

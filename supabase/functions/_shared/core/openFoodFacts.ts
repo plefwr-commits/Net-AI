@@ -8,6 +8,8 @@ export interface BarcodeFood {
   portion: string;
   caloriesPerServing: number;
   proteinGPerServing: number;
+  /** Set only when the package lists fiber (Stage 43). */
+  fiberGPerServing?: number;
 }
 
 type Json = Record<string, unknown>;
@@ -53,19 +55,29 @@ export function parseOpenFoodFacts(json: unknown): BarcodeFood | null {
   const kcalServing = kcal(nutriments, '_serving');
   const kcal100 = kcal(nutriments, '_100g');
   const protein100 = num(nutriments.proteins_100g);
+  const fiber100 = num(nutriments.fiber_100g);
+  const tenth = (n: number) => Math.round(n * 10) / 10;
 
   if (servingGrams && servingGrams > 0 && (kcalServing !== null || kcal100 !== null)) {
     const calories = kcalServing ?? (kcal100 as number) * (servingGrams / 100);
     const protein = num(nutriments.proteins_serving) ?? (protein100 ?? 0) * (servingGrams / 100);
+    const fiber = num(nutriments.fiber_serving) ?? (fiber100 === null ? null : fiber100 * (servingGrams / 100));
     return {
       name,
       portion: (servingLabel || `${servingGrams} g`).slice(0, 80),
       caloriesPerServing: Math.round(calories),
-      proteinGPerServing: Math.round(protein * 10) / 10,
+      proteinGPerServing: tenth(protein),
+      ...(fiber === null ? {} : { fiberGPerServing: tenth(fiber) }),
     };
   }
   if (kcal100 !== null) {
-    return { name, portion: '100 g', caloriesPerServing: Math.round(kcal100), proteinGPerServing: Math.round((protein100 ?? 0) * 10) / 10 };
+    return {
+      name,
+      portion: '100 g',
+      caloriesPerServing: Math.round(kcal100),
+      proteinGPerServing: tenth(protein100 ?? 0),
+      ...(fiber100 === null ? {} : { fiberGPerServing: tenth(fiber100) }),
+    };
   }
   return null;
 }

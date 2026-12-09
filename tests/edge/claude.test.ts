@@ -96,9 +96,9 @@ describe('invalid Claude JSON: one retry, then the fallback', () => {
     const unsure = JSON.stringify({
       confident: false,
       guesses: [
-        { food_name: 'Chicken curry', portion: '1 bowl', calories: 520, protein_g: 32 },
-        { food_name: 'Lentil dal', portion: '1 bowl', calories: 380, protein_g: 18 },
-        { food_name: 'Butter chicken', portion: '1 bowl', calories: 610, protein_g: 35 },
+        { food_name: 'Chicken curry', portion: '1 bowl', calories: 520, protein_g: 32, fiber_g: 4, plants: ['onion', 'tomato'] },
+        { food_name: 'Lentil dal', portion: '1 bowl', calories: 380, protein_g: 18, fiber_g: 11, plants: ['lentil', 'onion'] },
+        { food_name: 'Butter chicken', portion: '1 bowl', calories: 610, protein_g: 35, fiber_g: 2, plants: ['tomato'] },
       ],
     });
     const result = await call([{ text: unsure }], { spec: photoScanSpec as never, model: 'claude-sonnet-5-5' }).run();

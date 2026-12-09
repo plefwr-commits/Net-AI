@@ -112,6 +112,20 @@ export const color = {
   /** Week Wrapped (Stage 27): a dark wash on the bright story colors. */
   onPrimarySoft: withOpacity(palette.ink950, opacity.soft),
 
+  /** Stage 43: fiber, the second star, and the garden's six plant groups. */
+  fiber: palette.aqua,
+  fiberSoft: withOpacity(palette.aqua, opacity.soft),
+  fiberTrack: withOpacity(palette.aqua, opacity.track),
+  plantVeg: palette.lime,
+  plantFruit: palette.orange,
+  plantBeans: palette.gold,
+  plantGrains: palette.citrus,
+  plantNuts: palette.aqua,
+  plantHerbs: palette.blue,
+  soil: withOpacity(palette.mint, opacity.track),
+  soilEdge: withOpacity(palette.mint, opacity.hairline),
+  stem: palette.mint,
+
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
   scrim: withOpacity(palette.ink950, opacity.scrim),
@@ -140,6 +154,9 @@ export const gradient = {
   moveQuiz: [palette.blue, palette.aqua],
   moveNoticed: [palette.aqua, palette.mint],
   movePlate: [palette.mint, palette.lime],
+  /** Stage 43: fiber's bar, and the garden's hero. */
+  fiber: [palette.blue, palette.aqua],
+  garden: [palette.citrus, palette.mint],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -478,6 +495,19 @@ export const size = {
   grabHeartBurst: 1.5,
   grabPasteWidth: 96,
   grabRowIcon: 44,
+  /** Stage 43, the plant garden: a plot in the big garden, its flower's petal and center, a plot on Home's card, the fiber bar, a group chip's dot. */
+  gardenPlot: 44,
+  gardenPetal: 11,
+  gardenCenter: 9,
+  gardenStem: 3,
+  gardenMiniPlot: 18,
+  gardenMiniPetal: 6,
+  fiberBar: 8,
+  gardenDot: 10,
+  /** How far a flower sways, in degrees, and how big it pops when planted. */
+  gardenSwayDeg: 4,
+  gardenPopScale: 1.25,
+  gardenWeekLabel: 116,
 } as const;
 
 /** Milliseconds. */
@@ -544,6 +574,10 @@ export const duration = {
   /** Privacy and terms (Stage 42): the promise tiles arriving one by one, and the hero icon's slow breath. */
   legalStagger: 70,
   legalBreath: 2400,
+  /** Stage 43: a flower growing in, the wave across the garden, and its slow sway. */
+  gardenGrow: 520,
+  gardenStagger: 28,
+  gardenSway: 3200,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

@@ -16,6 +16,8 @@ export interface AiResponseSpec<T> {
 
 const foodName = s.string({ minLength: 1, maxLength: 80 });
 const portion = s.string({ minLength: 1, maxLength: 60 });
+/** Plain plant names in a food (Stage 43): the app maps them to its plant list. */
+const plantNames = s.array(s.string({ minLength: 1, maxLength: 40 }), { minItems: 0, maxItems: 16 });
 
 // ---------- Photo scan ----------
 
@@ -24,6 +26,10 @@ export interface PhotoGuess {
   portion: string;
   calories: number;
   protein_g: number;
+  /** Stage 43. An older server leaves these out, so the app treats them as optional. */
+  fiber_g: number;
+  /** The plants in it, plain names ("black beans", "spinach"), for the plant garden. */
+  plants: string[];
 }
 
 export interface PhotoScanResult {
@@ -43,6 +49,8 @@ export const photoScanSpec: AiResponseSpec<PhotoScanResult> = {
         portion,
         calories: s.integer({ min: 0, max: 4000 }),
         protein_g: s.number({ min: 0, max: 300 }),
+        fiber_g: s.number({ min: 0, max: 80 }),
+        plants: plantNames,
       }),
       { minItems: 0, maxItems: 3 },
     ),
@@ -59,6 +67,9 @@ export interface VoiceLogItem {
   /** For that whole amount. */
   calories: number;
   protein_g: number;
+  /** Stage 43, for that whole amount. Optional in the app (older server). */
+  fiber_g: number;
+  plants: string[];
 }
 
 export interface VoiceLogResult {
@@ -75,6 +86,8 @@ export const voiceLogSpec: AiResponseSpec<VoiceLogResult> = {
         portion,
         calories: s.integer({ min: 0, max: 3000 }),
         protein_g: s.number({ min: 0, max: 250 }),
+        fiber_g: s.number({ min: 0, max: 80 }),
+        plants: plantNames,
       }),
       { minItems: 0, maxItems: VOICE_MAX_ITEMS },
     ),

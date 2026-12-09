@@ -28,6 +28,7 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   tonight: 'calendar',
   cook: 'restaurant',
   quests: 'flag',
+  garden: 'flower',
   noticed: 'bulb',
   power: 'flash',
   day: 'sparkles',

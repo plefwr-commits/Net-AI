@@ -25,6 +25,10 @@ export interface MealRecord {
   loggedAt: string;
   /** IANA zone the meal was logged in. */
   timezone: string;
+  /** Stage 43: plant keys from the AI or a recipe (null or missing: found in the name). */
+  plants?: readonly string[] | null;
+  /** Stage 43: fiber per serving from the AI or a recipe (null or missing: estimated). */
+  fiberGPerServing?: number | null;
 }
 
 export function roundProtein(g: number): number {

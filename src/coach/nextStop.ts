@@ -88,7 +88,7 @@ export function cookStop(dish: StopDish, today: LocalDate): void {
   startChef({
     recipe: { name: r.name, proteinG: r.proteinG, calories: r.calories, minutes: r.minutes, ingredients: [...r.ingredients], steps: [...r.steps] },
     onMade: () => {
-      logMeal({ foodName: r.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: r.calories, proteinGPerServing: r.proteinG, isEstimate: true, source: 'idea' });
+      logMeal({ foodName: r.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: r.calories, proteinGPerServing: r.proteinG, isEstimate: true, source: 'idea', ingredients: r.ingredients });
       track('meal_idea_logged', { meal: r.meal, from: 'coach' });
       // Stage 39: the coach remembers what worked.
       rememberWin(r.name, r.proteinG, r.key);
@@ -98,7 +98,7 @@ export function cookStop(dish: StopDish, today: LocalDate): void {
 
 /** "Log it": the stop's dish as eaten, without cooking along (a planned dish is ticked off). */
 export function logStop(dish: StopDish, slot: PathSlot, today: LocalDate): void {
-  logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea' });
+  logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea', ingredients: dish.recipe?.ingredients ?? dish.planned?.recipe.ingredients });
   if (dish.planned) void markCooked(today, dish.planned.id);
   track('coach_stop_logged', { slot, planned: dish.planned !== null });
 }

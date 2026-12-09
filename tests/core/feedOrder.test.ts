@@ -21,4 +21,11 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(more).toEqual(['power', 'stats']);
     expect([...now, ...more].sort()).toEqual([...some].sort());
   });
+
+  it('puts the plant garden after the cook card in the morning and after the quests at midday (Stage 43)', () => {
+    const garden = new Set<FeedKey>(['cook', 'garden', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: garden, newInsight: false }).now).toEqual(['cook', 'garden', 'quests']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: garden, newInsight: false }).now).toEqual(['quests', 'garden', 'cook']);
+    expect(feedOrder({ appMinutes: 23 * 60, present: garden, newInsight: false }).more).toEqual(['stats']);
+  });
 });

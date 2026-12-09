@@ -1,0 +1,143 @@
+// Stage 43 on Home: fiber, the second star, sits next to protein as a pill with
+// its own bar, beside this week's plant count. Both open the plant garden. In
+// the feed, a card shows the week's garden in small (30 plots, planted ones in
+// bloom) with one easy plant to try next.
+
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { FULL_BLOOM, type Garden, type EasyAdd } from '@core/plants.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { Card } from '@/components/Card.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { Flower } from './Flower.tsx';
+
+function openGarden(from: 'pill' | 'card') {
+  playHaptic('select');
+  router.push({ pathname: '/garden', params: { from } });
+}
+
+/** Fiber and plants, side by side under the protein line. */
+export function GardenStrip({ fiberToday, fiberTarget, plants }: { fiberToday: number; fiberTarget: number; plants: number }) {
+  const grams = Math.round(fiberToday);
+  const hit = grams >= fiberTarget;
+  const fill = Math.max(0, Math.min(1, fiberToday / fiberTarget));
+  return (
+    <View style={styles.strip}>
+      <Pressable
+        testID="fiber-pill"
+        accessibilityRole="button"
+        accessibilityLabel={copy.garden.fiberLabel(grams, fiberTarget)}
+        accessibilityHint={copy.garden.open}
+        onPress={() => openGarden('pill')}
+        style={({ pressed }) => [styles.pill, hit ? styles.pillHit : null, pressed ? styles.pressed : null]}
+      >
+        <View style={styles.pillTop}>
+          <Icon name="leaf" tint={color.fiber} small />
+          <AppText variant="caption" weight="extrabold" tone="fiber">
+            {copy.garden.fiberPill}
+          </AppText>
+          <RollingNumber
+            testID="fiber-grams"
+            value={grams}
+            format={(n) => (hit ? copy.garden.fiberHit(n) : copy.garden.fiberOf(n, fiberTarget))}
+            variant="caption"
+            weight="extrabold"
+          />
+        </View>
+        <View style={styles.track}>
+          <LinearGradient colors={gradient.fiber} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(fill * 100)}%` }]} />
+        </View>
+      </Pressable>
+      <Pressable
+        testID="plants-pill"
+        accessibilityRole="button"
+        accessibilityLabel={copy.garden.plantsLabel(plants)}
+        accessibilityHint={copy.garden.open}
+        onPress={() => openGarden('pill')}
+        style={({ pressed }) => [styles.pill, styles.plantsPill, pressed ? styles.pressed : null]}
+      >
+        <Icon name="flower" tint={color.plantVeg} small />
+        <View>
+          <RollingNumber testID="plants-count" value={plants} variant="bodyLarge" weight="extrabold" tone="energy" />
+          <AppText variant="caption" weight="semibold" tone="muted">
+            {copy.garden.plantsCount(plants)}
+          </AppText>
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+/** The week's garden, in small: 30 plots, each planted one in bloom. */
+export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | null }) {
+  const plots = Math.max(FULL_BLOOM, garden.count);
+  return (
+    <Pressable testID="garden-card" accessibilityRole="button" accessibilityHint={copy.garden.open} onPress={() => openGarden('card')}>
+      <Card accent={garden.stage >= FULL_BLOOM ? color.plantVeg : undefined}>
+        <View style={styles.cardHead}>
+          <AppText variant="bodyLarge" weight="extrabold">
+            {copy.garden.cardTitle}
+          </AppText>
+          <AppText variant="small" weight="extrabold" tone="energy" testID="garden-card-count">
+            {copy.garden.count(garden.count)}
+          </AppText>
+        </View>
+        <View style={styles.mini} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          {Array.from({ length: plots }, (_, i) => {
+            const flower = garden.flowers[i];
+            return (
+              <View key={i} style={styles.miniPlot}>
+                {flower ? (
+                  <Flower group={flower.plant.group} size={size.gardenMiniPlot} petal={size.gardenMiniPetal} center={size.gardenMiniPetal / 2} stem={size.gardenStem / 2} />
+                ) : (
+                  <View style={styles.miniSoil} />
+                )}
+              </View>
+            );
+          })}
+        </View>
+        <AppText tone="muted" testID="garden-card-line">
+          {copy.garden.cardLine(garden.count)}
+        </AppText>
+        {next && garden.count < FULL_BLOOM ? (
+          <AppText variant="small" weight="semibold" tone="accent" testID="garden-card-next">
+            {copy.garden.tryNext(next.idea)}
+          </AppText>
+        ) : null}
+      </Card>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  strip: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
+  pill: {
+    flex: 1,
+    borderRadius: radius.md,
+    borderWidth: size.borderWidth,
+    borderColor: color.fiberSoft,
+    backgroundColor: color.glass,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+  },
+  pillHit: { borderColor: color.fiber },
+  plantsPill: { flex: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: color.border },
+  pressed: { transform: [{ scale: size.pressScale }] },
+  pillTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
+  track: { height: size.fiberBar, borderRadius: radius.pill, backgroundColor: color.fiberTrack, overflow: 'hidden' },
+  bar: { height: '100%', borderRadius: radius.pill },
+  cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
+  mini: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  miniPlot: { width: size.gardenMiniPlot, height: size.gardenMiniPlot, alignItems: 'center', justifyContent: 'center' },
+  miniSoil: { width: size.gardenMiniPetal, height: size.gardenMiniPetal, borderRadius: radius.pill, backgroundColor: color.soil, borderWidth: size.borderWidth, borderColor: color.soilEdge },
+});

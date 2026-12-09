@@ -21,6 +21,9 @@ export interface Usual {
   caloriesPerServing: number;
   proteinGPerServing: number;
   isEstimate: boolean;
+  /** Stage 43: carried over so a re-log grows the same plants. */
+  plants?: readonly string[];
+  fiberGPerServing?: number;
   /** Times logged in the window. */
   count: number;
   lastLoggedAt: string;
@@ -33,6 +36,13 @@ export function usualKey(meal: Pick<MealRecord, 'foodName' | 'portion'>): string
 }
 
 /** Minutes between two app-day times, around the clock. */
+function plantBits(meal: MealRecord): Pick<Usual, 'plants' | 'fiberGPerServing'> {
+  return {
+    ...(meal.plants && meal.plants.length > 0 ? { plants: meal.plants } : {}),
+    ...(typeof meal.fiberGPerServing === 'number' ? { fiberGPerServing: meal.fiberGPerServing } : {}),
+  };
+}
+
 function clockGap(a: number, b: number): number {
   const d = Math.abs((a % 1440) - (b % 1440));
   return Math.min(d, 1440 - d);
@@ -56,6 +66,7 @@ export function findUsuals(meals: Iterable<MealRecord>, nowMs: number, timeZone:
           caloriesPerServing: meal.caloriesPerServing,
           proteinGPerServing: meal.proteinGPerServing,
           isEstimate: meal.isEstimate,
+          ...plantBits(meal),
           count: 1,
           lastLoggedAt: meal.loggedAt,
         },
@@ -66,13 +77,15 @@ export function findUsuals(meals: Iterable<MealRecord>, nowMs: number, timeZone:
     group.usual.count += 1;
     if (Date.parse(meal.loggedAt) > Date.parse(group.usual.lastLoggedAt)) {
       group.usual = {
-        ...group.usual,
+        key: group.usual.key,
+        count: group.usual.count,
         foodName: meal.foodName,
         portion: meal.portion,
         servings: meal.servings,
         caloriesPerServing: meal.caloriesPerServing,
         proteinGPerServing: meal.proteinGPerServing,
         isEstimate: meal.isEstimate,
+        ...plantBits(meal),
         lastLoggedAt: meal.loggedAt,
       };
     }

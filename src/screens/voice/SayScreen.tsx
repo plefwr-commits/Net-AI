@@ -283,6 +283,8 @@ export function SayScreen() {
         proteinGPerServing: i.proteinGPerServing,
         isEstimate: i.isEstimate,
         source: i.source,
+        plants: i.plants,
+        fiberGPerServing: i.fiberGPerServing,
       })),
       earlier,
     );

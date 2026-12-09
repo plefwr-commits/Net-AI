@@ -147,6 +147,36 @@ describe('Log food: photo', () => {
     expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Chicken burrito bowl', source: 'photo', isEstimate: true })]);
   });
 
+  it('keeps the plants and fiber Claude saw, for the plant garden (Stage 43)', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      confident: true,
+      guesses: [
+        { food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42, fiber_g: 12.4, plants: ['black bean', 'brown rice', 'pico de gallo', 'dragonfruit leaf'] },
+      ],
+    });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    const [logged] = loggedMeals();
+    expect(logged.plants).toEqual(['black beans', 'brown rice', 'tomato']);
+    expect(logged.fiberGPerServing).toBe(12.4);
+  });
+
+  it('stores nothing extra for a photo from an older server, and the name still finds plants later', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({
+      status: 'ok',
+      confident: true,
+      guesses: [{ food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 }],
+    });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()[0]).toMatchObject({ plants: null, fiberGPerServing: null });
+  });
+
   it('shows the top 3 guesses and a search box when unsure, and logs nothing until a tap', async () => {
     (scanPhoto as jest.Mock).mockResolvedValue({
       status: 'ok',

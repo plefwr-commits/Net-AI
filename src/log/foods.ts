@@ -9,6 +9,8 @@ export interface PortionOption {
   label: string;
   caloriesPerServing: number;
   proteinGPerServing: number;
+  /** Stage 43: from Claude or the package label, when known. */
+  fiberGPerServing?: number;
 }
 
 export interface ConfirmItem {
@@ -17,6 +19,8 @@ export interface ConfirmItem {
   /** Claude's numbers are estimates; the confirm step says so. */
   isEstimate: boolean;
   portions: PortionOption[];
+  /** Plant names Claude saw (Stage 43); the meal maps them to the plant garden. */
+  plants?: string[];
 }
 
 export interface FoodSearchResult {
@@ -27,12 +31,28 @@ export interface FoodSearchResult {
   portions: { label: string; grams: number }[];
 }
 
+/** Fiber and plants from Claude, left out when an older server didn't send them. */
+export function aiPlantBits(answer: { fiber_g?: unknown; plants?: unknown }): { fiberGPerServing?: number; plants?: string[] } {
+  const fiber = typeof answer.fiber_g === 'number' && Number.isFinite(answer.fiber_g) && answer.fiber_g >= 0 ? answer.fiber_g : null;
+  const plants = Array.isArray(answer.plants) ? answer.plants.filter((p): p is string => typeof p === 'string' && p.trim() !== '') : null;
+  return { ...(fiber === null ? {} : { fiberGPerServing: fiber }), ...(plants === null ? {} : { plants }) };
+}
+
 export function fromPhotoGuess(guess: PhotoGuess): ConfirmItem {
+  const { fiberGPerServing, plants } = aiPlantBits(guess);
   return {
     name: guess.food_name,
     source: 'photo',
     isEstimate: true,
-    portions: [{ label: guess.portion, caloriesPerServing: guess.calories, proteinGPerServing: guess.protein_g }],
+    portions: [
+      {
+        label: guess.portion,
+        caloriesPerServing: guess.calories,
+        proteinGPerServing: guess.protein_g,
+        ...(fiberGPerServing === undefined ? {} : { fiberGPerServing }),
+      },
+    ],
+    ...(plants === undefined ? {} : { plants }),
   };
 }
 
@@ -50,7 +70,14 @@ export function fromBarcode(food: BarcodeFood): ConfirmItem {
     name: food.name,
     source: 'barcode',
     isEstimate: false,
-    portions: [{ label: food.portion, caloriesPerServing: food.caloriesPerServing, proteinGPerServing: food.proteinGPerServing }],
+    portions: [
+      {
+        label: food.portion,
+        caloriesPerServing: food.caloriesPerServing,
+        proteinGPerServing: food.proteinGPerServing,
+        ...(food.fiberGPerServing === undefined ? {} : { fiberGPerServing: food.fiberGPerServing }),
+      },
+    ],
   };
 }
 

@@ -128,6 +128,7 @@ export function cookPlanned(today: LocalDate, dish: PlannedDish): void {
         proteinGPerServing: dish.recipe.proteinG,
         isEstimate: true,
         source: 'idea',
+        ingredients: dish.recipe.ingredients,
       });
       void markCooked(today, dish.id);
       track('meal_idea_logged', { meal: dish.slot, from: 'plan' });

@@ -22,6 +22,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { resetSeasonState } from '@/seasons/seasonState.ts';
+import { gardenStageStore, resetGardenState } from '@/garden/garden.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -81,6 +82,7 @@ beforeEach(() => {
   resetLevelState();
   resetBadgeState();
   resetSeasonState();
+  resetGardenState();
 });
 
 afterEach(() => {
@@ -150,6 +152,7 @@ describe('Home', () => {
     });
     expect(text()).toContain('+46g protein');
     expect(text()).toContain('+502 cal');
+    expect(text()).toContain('+1 new plant'); // Stage 43: the toast is the week's first plant
     expect(text()).toContain('66g to go');
     expect(lastLogStore.get()?.together).toHaveLength(3);
     await setReduceMotion(true);
@@ -974,7 +977,7 @@ describe("Home's Now feed (Stage 25)", () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'] }));
     await act(async () => moreOpenStore.set(false));
     expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
-    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|garden|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
     expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
     expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
     await fireEvent.press(screen.getByTestId('more-toggle'));
@@ -982,3 +985,94 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(allText(screen.toJSON()).join(' ')).toContain('Show less');
   });
 });
+
+describe('Plant garden on Home (Stage 43)', () => {
+  const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
+  const NINE = ['oats', 'banana', 'black beans', 'corn', 'avocado', 'spinach', 'tomato', 'onion', 'apple'];
+  const planted = (keys: string[]) =>
+    keys.map((key, i) => meal({ foodName: `Meal with ${key}`, loggedAt: `2026-11-30T14:${String(i).padStart(2, '0')}:00.000Z`, plants: [key], fiberGPerServing: 3 }));
+  const food = (foodName: string, plants?: string[]) => ({
+    foodName,
+    portion: '1 bowl',
+    servings: 1,
+    caloriesPerServing: 300,
+    proteinGPerServing: 20,
+    isEstimate: true,
+    source: 'manual' as const,
+    ...(plants ? { plants, fiberGPerServing: 6 } : {}),
+  });
+  beforeEach(async () => {
+    // Home keeps its last snapshot on the phone; start each test without one.
+    await AsyncStorage.clear();
+  });
+  async function quietToasts() {
+    await act(async () => {
+      levelUpStore.set(null);
+      badgeQueueStore.set([]);
+      weekDoneStore.set(null);
+      momentStore.set(null);
+    });
+  }
+
+  it("puts today's fiber and the week's plants under protein, each opening the garden", async () => {
+    await renderHome(snapshotJson({ ...seen, meals: planted(['oats', 'black beans']) }));
+    expect(screen.getByTestId('fiber-pill').props.accessibilityLabel).toMatch(/^Fiber today: 6 grams of \d+$/);
+    expect(allText(screen.getByTestId('fiber-grams')).join('')).toMatch(/^6g of \d+g$/);
+    expect(allText(screen.getByTestId('plants-count')).join('')).toBe('2');
+    expect(screen.getByTestId('plants-pill').props.accessibilityLabel).toBe('2 different plants this week');
+    await fireEvent.press(screen.getByTestId('fiber-pill'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/garden', params: { from: 'pill' } });
+    await fireEvent.press(screen.getByTestId('plants-pill'));
+    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
+  it('counts plants the moment a meal is logged, even before it saves', async () => {
+    await renderHome(snapshotJson({ ...seen, meals: planted(['oats']) }));
+    expect(allText(screen.getByTestId('plants-count')).join('')).toBe('1');
+    await act(async () => {
+      logMeal(food('Chickpea curry', ['chickpeas', 'tomato', 'onion']));
+    });
+    expect(allText(screen.getByTestId('plants-count')).join('')).toBe('4');
+    expect(allText(screen.getByTestId('fiber-grams')).join('')).toMatch(/^9g of \d+g$/);
+  });
+
+  it('shows the garden card in the feed with one easy plant to try next', async () => {
+    await renderHome(snapshotJson({ ...seen, meals: planted(['oats', 'banana', 'apple']) }));
+    expect(allText(screen.getByTestId('garden-card-count')).join('')).toBe('3 plants');
+    expect(allText(screen.getByTestId('garden-card-line')).join('')).toBe('3 planted. Every new plant grows another flower.');
+    expect(allText(screen.getByTestId('garden-card-next')).join('')).toMatch(/^Try next: /);
+    await fireEvent.press(screen.getByTestId('garden-card'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/garden', params: { from: 'card' } });
+  });
+
+  it('celebrates 10 plants once, when a log reaches it', async () => {
+    await renderHome(snapshotJson({ ...seen, meals: planted(NINE) }));
+    expect(screen.queryByTestId('garden-stage-toast')).toBeNull();
+    await act(async () => {
+      logMeal(food('Lentil soup', ['lentils', 'carrot']));
+    });
+    await quietToasts();
+    expect(gardenStageStore.get()).toEqual({ weekStart: '2026-11-30', stage: 10 });
+    expect(screen.getByTestId('garden-stage-toast')).toBeTruthy();
+    expect(text()).toContain('10 plants this week');
+    expect(text()).toContain('Your garden is sprouting. Keep the variety coming.');
+    expect(track).toHaveBeenCalledWith('garden_stage', { stage: 10 });
+    // Another plant in the same stage does not celebrate again.
+    await act(async () => gardenStageStore.set(null));
+    await act(async () => {
+      logMeal(food('Kale salad', ['kale']));
+    });
+    await quietToasts();
+    expect(screen.queryByTestId('garden-stage-toast')).toBeNull();
+  });
+
+  it('does not celebrate a stage already reached when Home first loads', async () => {
+    await renderHome(snapshotJson({ ...seen, meals: planted([...NINE, 'kale', 'lentils']) }));
+    await quietToasts();
+    expect(screen.queryByTestId('garden-stage-toast')).toBeNull();
+    expect(track).not.toHaveBeenCalledWith('garden_stage', expect.anything());
+  });
+});
+

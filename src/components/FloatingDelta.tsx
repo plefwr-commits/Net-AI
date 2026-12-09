@@ -18,6 +18,8 @@ export interface Delta {
   protein?: string;
   /** "+38 XP" when the log earned XP (Stage 5). */
   xp?: string;
+  /** "+2 new plants" when the log added plants to the week's garden (Stage 43). */
+  plants?: string;
 }
 
 export function FloatingDelta({ delta }: { delta: Delta | null }) {
@@ -54,6 +56,13 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
             </AppText>
           </View>
         ) : null}
+        {delta.plants ? (
+          <View style={[styles.chip, { borderColor: color.plantVeg }]}>
+            <AppText variant="small" weight="extrabold" tone="energy">
+              {delta.plants}
+            </AppText>
+          </View>
+        ) : null}
         {delta.xp ? (
           <View style={[styles.chip, { borderColor: color.gold }]}>
             <AppText variant="small" weight="extrabold" tone="gold">
@@ -69,7 +78,7 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
 const styles = StyleSheet.create({
   // Starts near the top of the rings and rises out past them, clear of the big number.
   wrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-start', paddingTop: spacing.xl },
-  row: { flexDirection: 'row', gap: spacing.sm },
+  row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
   chip: {
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,

@@ -8,7 +8,7 @@ import {
   OutboxRejectedError,
   STILL_SAVING_AFTER_MS,
 } from '@/offline/outbox.ts';
-import { isRetryable } from '@/offline/supabaseOutboxApi.ts';
+import { isMissingColumn, isRetryable, mealToRow, supabaseOutboxApi } from '@/offline/supabaseOutboxApi.ts';
 
 class MemoryStorage {
   data = new Map<string, string>();
@@ -286,3 +286,56 @@ describe('which server errors are worth retrying', () => {
     expect(isRetryable({ error: { message: 'rls', code: '42501' }, status: 403 })).toBe(false);
   });
 });
+
+describe('plants and fiber on an older server (Stage 43)', () => {
+  const withPlants = (): MealRecord => ({ ...meal(), foodName: 'Burrito bowl', plants: ['black beans', 'corn'], fiberGPerServing: 12.5 });
+
+  /** A Supabase client that records each upsert and answers from a script. */
+  function fakeClient(answers: { error: { message: string; code?: string } | null; status: number }[]) {
+    const rows: Record<string, unknown>[] = [];
+    const client = {
+      from: () => ({
+        upsert: async (row: Record<string, unknown>) => {
+          rows.push(row);
+          return answers.shift() ?? { error: null, status: 201 };
+        },
+      }),
+    };
+    return { rows, client: client as unknown as Parameters<typeof supabaseOutboxApi>[0] extends () => infer C ? C : never };
+  }
+
+  it('sends plants and fiber only when the meal has them', () => {
+    expect(mealToRow(withPlants(), 'u1')).toMatchObject({ plants: ['black beans', 'corn'], fiber_g_per_serving: 12.5 });
+    const plain = mealToRow(meal(), 'u1');
+    expect(plain).not.toHaveProperty('plants');
+    expect(plain).not.toHaveProperty('fiber_g_per_serving');
+  });
+
+  it('knows the server is missing a column', () => {
+    expect(isMissingColumn({ error: { message: 'x', code: 'PGRST204' }, status: 400 })).toBe(true);
+    expect(isMissingColumn({ error: { message: "Could not find the 'plants' column of 'meals' in the schema cache" }, status: 400 })).toBe(true);
+    expect(isMissingColumn({ error: { message: 'bad', code: '23514' }, status: 400 })).toBe(false);
+    expect(isMissingColumn({ error: null, status: 201 })).toBe(false);
+  });
+
+  it('saves the meal without them when the server is older', async () => {
+    const { rows, client } = fakeClient([{ error: { message: "Could not find the 'fiber_g_per_serving' column", code: 'PGRST204' }, status: 400 }]);
+    const api = supabaseOutboxApi(() => client, () => 'u1');
+    await expect(api.apply({ kind: 'meal_insert', meal: withPlants(), opId: 'op-1', createdAt: 0 })).resolves.toBeUndefined();
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveProperty('plants');
+    expect(rows[1]).not.toHaveProperty('plants');
+    expect(rows[1]).not.toHaveProperty('fiber_g_per_serving');
+    expect(rows[1]).toMatchObject({ food_name: 'Burrito bowl', protein_g_per_serving: 12 });
+  });
+
+  it('does not retry a plain meal or a different error', async () => {
+    const plain = fakeClient([{ error: { message: 'x', code: 'PGRST204' }, status: 400 }]);
+    await expect(supabaseOutboxApi(() => plain.client, () => 'u1').apply({ kind: 'meal_insert', meal: meal(), opId: 'op-1', createdAt: 0 })).rejects.toThrow();
+    expect(plain.rows).toHaveLength(1);
+    const check = fakeClient([{ error: { message: 'meals_plant_keys_short', code: '23514' }, status: 400 }]);
+    await expect(supabaseOutboxApi(() => check.client, () => 'u1').apply({ kind: 'meal_insert', meal: withPlants(), opId: 'op-1', createdAt: 0 })).rejects.toBeInstanceOf(OutboxRejectedError);
+    expect(check.rows).toHaveLength(1);
+  });
+});
+

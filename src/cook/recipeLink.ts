@@ -90,6 +90,7 @@ function logServing(chef: ChefRecipe) {
     proteinGPerServing: chef.proteinG,
     isEstimate: true,
     source: 'idea',
+    ingredients: chef.ingredients,
   });
 }
 

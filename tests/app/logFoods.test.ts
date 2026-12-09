@@ -1,4 +1,4 @@
-import { fromBarcode, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
+import { aiPlantBits, fromBarcode, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
 import { fitWithin } from '@/log/resize.ts';
 
 describe('photo resize before upload', () => {
@@ -34,7 +34,7 @@ describe('confirm items', () => {
   });
 
   it('marks photo guesses as estimates, and barcode products as not', () => {
-    expect(fromPhotoGuess({ food_name: 'Burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 })).toMatchObject({
+    expect(fromPhotoGuess({ food_name: 'Burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42, fiber_g: 12, plants: ['black bean'] })).toMatchObject({
       source: 'photo',
       isEstimate: true,
     });
@@ -42,5 +42,25 @@ describe('confirm items', () => {
       source: 'barcode',
       isEstimate: false,
     });
+  });
+});
+
+describe('fiber and plants (Stage 43)', () => {
+  it('carries Claude fiber and plants on a photo guess', () => {
+    const item = fromPhotoGuess({ food_name: 'Burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42, fiber_g: 12.5, plants: ['black bean', 'brown rice', ' '] });
+    expect(item.plants).toEqual(['black bean', 'brown rice']);
+    expect(item.portions[0].fiberGPerServing).toBe(12.5);
+  });
+
+  it('leaves them out when an older server did not send them', () => {
+    const old = { food_name: 'Burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 } as unknown as Parameters<typeof fromPhotoGuess>[0];
+    const item = fromPhotoGuess(old);
+    expect(item).not.toHaveProperty('plants');
+    expect(item.portions[0]).not.toHaveProperty('fiberGPerServing');
+    expect(aiPlantBits({ fiber_g: -1, plants: 'beans' })).toEqual({});
+  });
+
+  it('carries package fiber on a barcode product', () => {
+    expect(fromBarcode({ name: 'Bran flakes', portion: '1 cup', caloriesPerServing: 120, proteinGPerServing: 4, fiberGPerServing: 7 }).portions[0].fiberGPerServing).toBe(7);
   });
 });

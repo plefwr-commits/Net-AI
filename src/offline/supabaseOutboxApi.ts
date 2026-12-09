@@ -25,7 +25,28 @@ export function mealToRow(meal: MealRecord, userId: string) {
     swap_option: meal.swapOption,
     logged_at: meal.loggedAt,
     timezone: meal.timezone,
+    // Stage 43: only sent when there's something to send (see withoutNewColumns).
+    ...(meal.plants ? { plants: [...meal.plants] } : {}),
+    ...(meal.fiberGPerServing !== null && meal.fiberGPerServing !== undefined ? { fiber_g_per_serving: meal.fiberGPerServing } : {}),
   };
+}
+
+/** Columns a server from before Stage 43 doesn't have yet. */
+const NEW_MEAL_COLUMNS = ['plants', 'fiber_g_per_serving'] as const;
+
+/**
+ * True when the server said it has no such column (PostgREST's PGRST204): the
+ * database hasn't had Stage 43's update yet. The meal then saves without its
+ * plants and fiber, which the phone can still find in its name.
+ */
+export function isMissingColumn(result: WriteResult): boolean {
+  return result.error?.code === 'PGRST204' || /could not find the '[a-z_]+' column/i.test(result.error?.message ?? '');
+}
+
+export function withoutNewColumns<T extends Record<string, unknown>>(row: T): T {
+  const copy: Record<string, unknown> = { ...row };
+  for (const column of NEW_MEAL_COLUMNS) delete copy[column];
+  return copy as T;
 }
 
 export function workoutToRow(workout: WorkoutRecord, userId: string) {
@@ -80,9 +101,14 @@ export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => st
       const db = client();
       let result: WriteResult;
       switch (op.kind) {
-        case 'meal_insert':
-          result = await db.from('meals').upsert(mealToRow(op.meal, uid), { onConflict: 'id', ignoreDuplicates: true });
+        case 'meal_insert': {
+          const row = mealToRow(op.meal, uid);
+          result = await db.from('meals').upsert(row, { onConflict: 'id', ignoreDuplicates: true });
+          if (result.error && isMissingColumn(result) && Object.keys(withoutNewColumns(row)).length < Object.keys(row).length) {
+            result = await db.from('meals').upsert(withoutNewColumns(row), { onConflict: 'id', ignoreDuplicates: true });
+          }
           break;
+        }
         case 'meal_update':
           result = await db.from('meals').update({ servings: op.servings }).eq('id', op.mealId);
           break;

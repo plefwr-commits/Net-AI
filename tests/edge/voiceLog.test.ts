@@ -1,9 +1,9 @@
 import { handleVoiceLog, type VoiceLogDeps } from '../../supabase/functions/voice-log/handler.ts';
 import { MemoryUsageStore, ScriptedClaude, type FakeReply } from './fakes.ts';
 
-const eggs = { food_name: 'Scrambled eggs', portion: '2 large', calories: 182, protein_g: 12.2 };
-const toast = { food_name: 'Whole wheat toast', portion: '1 slice', calories: 80, protein_g: 4 };
-const latte = { food_name: 'Oat milk latte', portion: '12 fl oz', calories: 190, protein_g: 4 };
+const eggs = { food_name: 'Scrambled eggs', portion: '2 large', calories: 182, protein_g: 12.2, fiber_g: 0, plants: [] };
+const toast = { food_name: 'Whole wheat toast', portion: '1 slice', calories: 80, protein_g: 4, fiber_g: 2, plants: ['whole wheat'] };
+const latte = { food_name: 'Oat milk latte', portion: '12 fl oz', calories: 190, protein_g: 4, fiber_g: 1, plants: ['oat'] };
 const answer = (items: unknown[]) => JSON.stringify({ items });
 
 function harness(replies: FakeReply[], caller = { userId: 'u1', isGuest: false }) {

@@ -10,7 +10,8 @@ import { Redirect, router, useIsFocused } from 'expo-router';
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { addDays, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
+import { addDays, dayNumber as dayIndex, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
+import { easyAddsFor, plantsAvoided } from '@core/plants.ts';
 import { computeHomeState, type HomeState } from '@core/homeState.ts';
 import { emptyServerSnapshot, mergeLocal, toHabitSnapshot } from '@core/homeSnapshot.ts';
 import { mealCalories, mealProtein, mealsOnDay } from '@core/meals.ts';
@@ -56,6 +57,8 @@ import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelStat
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
 import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, weekDoneStore } from '@/quests/questState.ts';
+import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
+import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
@@ -175,6 +178,7 @@ export function HomeScreen() {
   const badgeQueue = useStore(badgeQueueStore);
   const questsCelebrate = useStore(questsCelebrateStore);
   const weekDone = useStore(weekDoneStore);
+  const gardenStage = useStore(gardenStageStore);
   const seasonTierUp = useStore(seasonTierStore);
   const crewCheers = useStore(crewCheerStore);
   const crew = useCrew();
@@ -504,6 +508,26 @@ export function HomeScreen() {
     recordChallenge();
   }, [challengeKey]);
 
+  // Stage 43: the week's plant garden and today's fiber. Reaching 10, 20 or 30
+  // plants celebrates once (from loaded data; the first look is the baseline).
+  const garden =
+    state && profile
+      ? gardenNow({
+          meals: merged.meals.values(),
+          timeZone,
+          today: appTime.date,
+          maintainCalories: state.targets.maintainCalories,
+          pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+        })
+      : null;
+  const gardenKey = garden && hasData ? `${garden.garden.weekStart}:${garden.garden.stage}` : '';
+  const recordGarden = useEffectEvent(() => {
+    if (garden && hasData) noteGarden(garden.garden);
+  });
+  useEffect(() => {
+    recordGarden();
+  }, [gardenKey]);
+
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
   const floor = safeFloorKcal(profile.sex);
@@ -543,12 +567,14 @@ export function HomeScreen() {
   // Stage 29: what leads on Home. "Protein only" shows no calorie numbers here.
   const proteinLead = profile.calorieView !== 'classic';
   const showCalories = profile.calorieView !== 'protein_only';
+  const newPlants = garden ? newPlantCount(reactedGroup.map((m) => m.id), garden.garden) : 0;
   const delta: Delta | null = reacted
     ? {
         key: `${reacted.id}-${ripple}`,
         calories: showCalories ? copy.home.deltaCalories(reactedGroup.reduce((sum, m) => sum + mealCalories(m), 0)) : undefined,
         protein: copy.home.deltaProtein(reactedGroup.reduce((sum, m) => sum + mealProtein(m), 0)),
         xp: xpGain && nowMs - xpGain.at < XP_CHIP_MS ? copy.levels.xpGain(xpGain.amount) : undefined,
+        plants: newPlants > 0 ? copy.garden.newPlants(newPlants) : undefined,
       }
     : reactedWorkout && workoutAdded > 0 && showCalories
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
@@ -574,6 +600,7 @@ export function HomeScreen() {
           proteinGPerServing: recipe.proteinG,
           isEstimate: true,
           source: 'idea',
+          ingredients: recipe.ingredients,
         });
         track('meal_idea_logged', { meal: recipe.meal, from: 'cook_this' });
       },
@@ -646,6 +673,7 @@ export function HomeScreen() {
         />
     ),
     challenge: challenge ? <WeekChallengeCard challenge={challenge} /> : null,
+    garden: garden ? <GardenCard garden={garden.garden} next={easyAddsFor(garden.garden, plantsAvoided(profile.avoid), dayIndex(appTime.date), 1)[0] ?? null} /> : null,
     stats: (
         <View style={styles.row}>
           <StatTile
@@ -721,6 +749,7 @@ export function HomeScreen() {
                   proteinGPerServing: s.protein_g,
                   isEstimate: true,
                   source: 'what_fits',
+                  ingredients: s.ingredients,
                 });
                 setWhatFits({ kind: 'idle' });
               }}
@@ -841,6 +870,7 @@ export function HomeScreen() {
           <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
             {proteinLine(state.protein)}
           </AppText>
+          {garden ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} /> : null}
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
@@ -937,6 +967,17 @@ export function HomeScreen() {
           title={withName(copy.weekChallenge.toastTitle, profile.displayName)}
           body={copy.weekChallenge.done}
           onDone={() => weekDoneStore.set(null)}
+        />
+      ) : !moment && !shownDay && gardenStage ? (
+        <CelebrationToast
+          key={`garden-${gardenStage.weekStart}-${gardenStage.stage}`}
+          testID="garden-stage-toast"
+          icon="flower"
+          sound="badge"
+          tint={color.plantVeg}
+          title={withName(copy.garden.stageTitle(gardenStage.stage), profile.displayName)}
+          body={copy.garden.stageBody(gardenStage.stage)}
+          onDone={() => gardenStageStore.set(null)}
         />
       ) : !moment && !shownDay && newBest ? (
         <CelebrationToast

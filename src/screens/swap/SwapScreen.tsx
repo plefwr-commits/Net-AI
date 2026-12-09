@@ -203,6 +203,7 @@ export function SwapScreen() {
       servings: 1,
       caloriesPerServing: flip.original.calories,
       proteinGPerServing: flip.original.protein_g,
+      fiberGPerServing: typeof flip.original.fiber_g === 'number' ? flip.original.fiber_g : null,
       isEstimate: true,
       source: 'swap',
       // A built-in flip is only saved once a flip is logged from it.
@@ -229,6 +230,7 @@ export function SwapScreen() {
       servings: 1,
       caloriesPerServing: chosen.calories,
       proteinGPerServing: chosen.protein_g,
+      fiberGPerServing: typeof chosen.fiber_g === 'number' ? chosen.fiber_g : null,
       isEstimate: true,
       source: 'swap',
       swapId: flip.swapId,

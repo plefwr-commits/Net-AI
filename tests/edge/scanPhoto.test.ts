@@ -24,14 +24,14 @@ function harness(replies: FakeReply[], caller = { userId: 'u1', isGuest: false }
 
 const confident = JSON.stringify({
   confident: true,
-  guesses: [{ food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 }],
+  guesses: [{ food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42, fiber_g: 12, plants: ['black bean', 'brown rice', 'corn'] }],
 });
 const unsure = JSON.stringify({
   confident: false,
   guesses: [
-    { food_name: 'Chicken curry', portion: '1 bowl', calories: 520, protein_g: 32 },
-    { food_name: 'Lentil dal', portion: '1 bowl', calories: 380, protein_g: 18 },
-    { food_name: 'Butter chicken', portion: '1 bowl', calories: 610, protein_g: 35 },
+    { food_name: 'Chicken curry', portion: '1 bowl', calories: 520, protein_g: 32, fiber_g: 4, plants: ['onion', 'tomato'] },
+    { food_name: 'Lentil dal', portion: '1 bowl', calories: 380, protein_g: 18, fiber_g: 11, plants: ['lentil', 'onion'] },
+    { food_name: 'Butter chicken', portion: '1 bowl', calories: 610, protein_g: 35, fiber_g: 2, plants: ['tomato'] },
   ],
 });
 

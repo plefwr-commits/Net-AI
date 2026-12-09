@@ -28,6 +28,7 @@ import type { CalorieState, ProteinState } from '@core/status.ts';
 import { coachMemoryCopy } from './coachMemoryCopy.ts';
 import { cookAlongCopy } from './cookAlongCopy.ts';
 import { legalCopy } from './legalCopy.ts';
+import { gardenCopy } from './gardenCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
@@ -2147,6 +2148,7 @@ export const copy = {
   /** Stage 40: Chef mode on the Lock Screen (its words go to the phone as props). */
   cookAlong: cookAlongCopy,
   legal: legalCopy,
+  garden: gardenCopy,
   common: {
     tryAgain: 'Try again',
   },

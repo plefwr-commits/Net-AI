@@ -52,6 +52,7 @@ function cook(entry: CookbookEntry) {
         proteinGPerServing: r.proteinG,
         isEstimate: true,
         source: 'idea',
+        ingredients: r.ingredients,
       });
       track('meal_idea_logged', { from: 'cookbook' });
     },

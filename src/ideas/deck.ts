@@ -80,6 +80,7 @@ export function logTopIdea(from: 'deck' | 'chef' = 'deck'): boolean {
     proteinGPerServing: idea.protein_g,
     isEstimate: true,
     source: 'idea',
+    ingredients: idea.ingredients,
   });
   if (!meal) return false;
   track('meal_idea_logged', from === 'chef' ? { meal: state.meal, position: state.index + 1, cooked: true } : { meal: state.meal, position: state.index + 1 });

@@ -4,7 +4,7 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 import { color, fontFamily, fontSize, letterSpacing, lineHeight } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
-export type TextTone = 'default' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold';
+export type TextTone = 'default' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber';
 
 const toneColor: Record<TextTone, string> = {
   default: color.text,
@@ -15,6 +15,7 @@ const toneColor: Record<TextTone, string> = {
   swap: color.swap,
   energy: color.energy,
   gold: color.gold,
+  fiber: color.fiber,
 };
 
 /** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */

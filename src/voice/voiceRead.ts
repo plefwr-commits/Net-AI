@@ -13,7 +13,7 @@ import { looserQueries, portionNumbers, type SpokenFood, splitSpokenFoods, spoke
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { searchFoods } from '@/log/api.ts';
-import type { FoodSearchResult } from '@/log/foods.ts';
+import { aiPlantBits, type FoodSearchResult } from '@/log/foods.ts';
 
 export interface VoiceItem {
   key: string;
@@ -26,6 +26,9 @@ export interface VoiceItem {
   /** Claude's numbers are estimates; the food list's aren't. */
   isEstimate: boolean;
   source: 'search' | 'manual';
+  /** Stage 43: from Claude, when it gave them. */
+  plants?: string[];
+  fiberGPerServing?: number;
 }
 
 export interface VoiceRead {
@@ -50,6 +53,7 @@ function fromAi(item: VoiceLogItem): VoiceItem {
     servings: 1,
     isEstimate: true,
     source: 'manual',
+    ...aiPlantBits(item),
   };
 }
 

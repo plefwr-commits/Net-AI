@@ -132,7 +132,7 @@ function cookDish(dish: InlineRecipe, meal: string, recipeKey: string | null = n
   startChef({
     recipe: { name: dish.name, proteinG: dish.proteinG, calories: dish.calories, minutes: dish.minutes, ingredients: dish.ingredients, steps: dish.steps },
     onMade: () => {
-      logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea' });
+      logMeal({ foodName: dish.name, portion: copy.cook.portion, servings: 1, caloriesPerServing: dish.calories, proteinGPerServing: dish.proteinG, isEstimate: true, source: 'idea', ingredients: dish.ingredients });
       rememberWin(dish.name, dish.proteinG, recipeKey);
       track('meal_idea_logged', { meal, from: 'coach' });
     },

@@ -59,6 +59,7 @@ export default function RootLayout() {
           <Stack.Screen name="coach-memory" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="privacy" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="terms" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="garden" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grab" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="stop" options={{ animation: 'slide_from_bottom' }} />

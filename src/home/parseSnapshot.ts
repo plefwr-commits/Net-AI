@@ -4,6 +4,7 @@
 import type { CoachTemplateKey, CookbookRecipe, MomentSeenKind, ServerSnapshot } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
 import type { MilestoneKey } from '@core/milestones.ts';
+import { cleanPlantKeys } from '@core/plants.ts';
 import { parseRecipeSource } from '@core/recipeLink.ts';
 import type { DayTotals, MealSource } from '@core/types.ts';
 import { isIntensity, isWorkoutActivity, type WorkoutRecord } from '@core/workouts.ts';
@@ -41,6 +42,9 @@ export function parseMeal(row: Json): MealRecord {
     countsAsSwap: row.counts_as_swap === true,
     loggedAt: iso(row.logged_at),
     timezone: String(row.timezone),
+    // Stage 43: missing on a server from before it, which is fine.
+    plants: Array.isArray(row.plants) ? cleanPlantKeys(row.plants) : null,
+    fiberGPerServing: row.fiber_g_per_serving === null || row.fiber_g_per_serving === undefined ? null : num(row.fiber_g_per_serving),
   };
 }
 

@@ -26,7 +26,12 @@ You estimate the food in a photo.
 - food_name is short and plain ("Chicken burrito bowl"). portion is what you see ("1 bowl, about 450 g").
 - Set confident to true only when the food and portion are clear. If the photo is blurry, dark,
   partly hidden or ambiguous, set confident to false and give your top 3 different guesses.
-- If there is no food in the photo, set confident to false and return no guesses.`;
+- If there is no food in the photo, set confident to false and return no guesses.
+- fiber_g is the dietary fiber in that portion, typical US values.
+- plants lists each plant food you can see or that the dish usually has, in plain singular words
+  ("black bean", "brown rice", "avocado", "red onion"). Vegetables, fruit, beans, whole grains, nuts,
+  seeds, herbs and spices all count. Leave out oils, sugar, refined flour and anything you are guessing.
+  Empty when there are none.`;
 
 export function photoScanContent(jpegBase64: string): BetaContentBlockParam[] {
   return [
@@ -45,7 +50,10 @@ You turn what someone said they ate or drank into foods to log.
 - food_name is short and plain with a capital first letter ("Scrambled eggs", "Oat milk latte").
 - portion is the whole amount they said, in plain words ("2 large", "1 cup", "1 bowl, about 350 g").
   When they gave no amount, use one typical serving and say it ("1 medium", "1 slice").
-- calories and protein_g are for that whole portion, typical US values.
+- calories, protein_g and fiber_g are for that whole portion, typical US values.
+- plants lists each plant food in that item in plain singular words ("banana", "rolled oat", "spinach").
+  Vegetables, fruit, beans, whole grains, nuts, seeds and herbs count. Leave out oils, sugar and refined
+  flour. Empty when there are none.
 - If they named a restaurant or brand, use that item's typical numbers.
 - The text comes from speech recognition and can mishear a word. Read it as the food it most likely is.
 - Words that are not food or drink (times, places, feelings, filler) are not items. If nothing said is

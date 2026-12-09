@@ -7,18 +7,19 @@
 // Stage 28: the season sits after the quests, and jumps to second for the
 // first two days of a new season.
 // Stage 30: the crew sits after the season.
+// Stage 43: the plant garden sits after the cook card in the morning and evening, after the quests otherwise.
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'quests', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

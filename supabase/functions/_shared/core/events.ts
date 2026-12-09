@@ -128,6 +128,8 @@ export const ANALYTICS_EVENTS = [
   'coach_notes_viewed',
   'coach_experiment_started',
   'coach_experiment_done',
+  'garden_opened',
+  'garden_stage',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

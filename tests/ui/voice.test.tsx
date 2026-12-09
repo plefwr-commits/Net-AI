@@ -355,6 +355,27 @@ describe('Talk to log (Stage 34)', () => {
     expect(text()).toContain('Found 4 foods');
   });
 
+  it('keeps the plants and fiber Claude heard, for the plant garden (Stage 43)', async () => {
+    invoke.mockResolvedValue({
+      data: {
+        status: 'ok',
+        items: [
+          { ...toast, fiber_g: 2, plants: ['whole wheat'] },
+          { food_name: 'Overnight oats', portion: '1 jar', calories: 380, protein_g: 18, fiber_g: 9, plants: ['rolled oat', 'blueberry', 'chia seed'] },
+        ],
+      },
+      error: null,
+    });
+    await open();
+    await press('voice-orb');
+    await say('toast and overnight oats');
+    await done();
+    await press('voice-log-all');
+    const [first, second] = loggedMeals();
+    expect(first).toMatchObject({ foodName: 'Whole wheat toast', plants: ['wheat'], fiberGPerServing: 2 });
+    expect(second).toMatchObject({ foodName: 'Overnight oats', plants: ['oats', 'blueberry', 'chia'], fiberGPerServing: 9 });
+  });
+
   it('switches between talking and typing', async () => {
     await open();
     await press('voice-switch');

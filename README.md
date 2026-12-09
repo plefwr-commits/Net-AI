@@ -58,6 +58,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 40: Chef mode on your Lock Screen: the step and a live countdown in a Live Activity and the Dynamic Island on iPhone, and a notification that stays put on Android, with Time's up! even while the app sleeps (needs a development build from Stage 37 or later) | Done |
 | Stage 41: Ship on every push: a GitHub workflow runs every check, then brings the database and all 13 Edge Functions up to date and republishes the web link, once the SUPABASE_ACCESS_TOKEN secret is added | Done |
 | Stage 42: Privacy and terms in plain words: in-app screens with the short version as tiles, tap-open details, a reading bar and an all-caught-up check, an agreement line on setup and sign-in, and matching public pages on the web link for the stores | Done |
+| Stage 43: Plant garden and fiber: every different plant this week grows a flower in a 30-plot garden (Sprouting, Budding, Full bloom), fiber gets its own pill and target next to protein, +new plant chips, easy adds to the shopping list, and photo scans and Talk to log now return plants and fiber | Done |
 
 ## Web preview
 
