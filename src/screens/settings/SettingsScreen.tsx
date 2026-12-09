@@ -46,6 +46,7 @@ import type { ThemeName } from '@/theme/tokens.ts';
 
 import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
 import { setNumbersOff, useNumbersOff } from '@/calm/calm.ts';
+import { setGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { connectHealth, disconnectHealth, useHealth } from '@/health/health.ts';
 import { sourceName } from '@/screens/health/HealthSync.tsx';
 
@@ -86,6 +87,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const soundsOn = useSoundsOn();
   const numbersOff = useNumbersOff();
   const [numbersNote, setNumbersNote] = useState<string | null>(null);
+  const glp1 = useGlp1();
   const health = useHealth();
   const homeData = useHomeData();
   const ops = useOutboxOps();
@@ -373,6 +375,18 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
         ) : null}
         <TextLink inline testID="settings-support" label={copy.calm.supportLink} onPress={() => router.push({ pathname: '/support', params: { from: 'settings' } })} />
+        {/* Stage 46: the GLP-1 companion (kept on the phone, never sent; no event either). */}
+        <Toggle
+          testID="glp1-toggle"
+          label={copy.glp1.title}
+          detail={`${copy.glp1.settingBody} ${copy.glp1.settingNote}`}
+          value={glp1.on}
+          onChange={(on) => {
+            void setGlp1({ on });
+            if (on) router.push('/glp1');
+          }}
+        />
+        {glp1.on ? <TextLink inline testID="settings-glp1-open" label={copy.glp1.open} onPress={() => router.push('/glp1')} /> : null}
       </View>
 
       <WidgetCard />

@@ -136,6 +136,20 @@ export const color = {
   labGlass: withOpacity(palette.mint, opacity.track),
   labGlassEdge: withOpacity(palette.mint, opacity.hairline),
 
+  /** Stage 46, the GLP-1 shield: a color for each quarter, its empty track, the rim, and the rim when the shield is up. */
+  shieldProtein: palette.orange,
+  shieldWater: palette.blue,
+  shieldWaterSoft: withOpacity(palette.blue, opacity.soft),
+  shieldFiber: palette.lime,
+  shieldMeals: palette.gold,
+  shieldProteinTrack: withOpacity(palette.orange, opacity.track),
+  shieldWaterTrack: withOpacity(palette.blue, opacity.track),
+  shieldFiberTrack: withOpacity(palette.lime, opacity.track),
+  shieldMealsTrack: withOpacity(palette.gold, opacity.track),
+  shieldRim: withOpacity(palette.mint, opacity.soft),
+  shieldUp: palette.gold,
+  shieldGlow: withOpacity(palette.gold, opacity.soft),
+
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
   scrim: withOpacity(palette.ink950, opacity.scrim),
@@ -171,6 +185,9 @@ export const gradient = {
   lab: [palette.aqua, palette.lime],
   labTube: [palette.lime, palette.mint],
   labResult: [palette.gold, palette.lime],
+  /** Stage 46: the GLP-1 companion's hero and its shield-up badge. */
+  glp1: [palette.blue, palette.mint],
+  shieldUp: [palette.gold, palette.orange],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -530,6 +547,17 @@ export const size = {
   labBar: 12,
   labBeaker: 56,
   labBubbleDot: 7,
+  /** Stage 46: the GLP-1 shield on Home and on its screen, its check badge, rim widths, and how big it pops when it goes up. */
+  shieldSmall: 72,
+  shieldBig: 196,
+  shieldCheck: 32,
+  shieldCheckSmall: 20,
+  shieldRim: 2,
+  shieldRimUp: 4,
+  shieldGlowWidth: 10,
+  shieldPopScale: 1.12,
+  glp1Chip: 36,
+  glp1WeekDot: 30,
 } as const;
 
 /** Milliseconds. */
@@ -607,6 +635,10 @@ export const duration = {
   labReveal: 900,
   /** Stage 45: how long "I'm okay" stays thanked before the safety net's card steps away. */
   careThanksHold: 4000,
+  /** Stage 46: the shield's quarters filling one after another, and its glow breathing once it's up. */
+  shieldFill: 750,
+  shieldStagger: 120,
+  shieldGlow: 1600,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

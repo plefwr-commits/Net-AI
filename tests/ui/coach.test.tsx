@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import type { CoachContext } from '@core/coachChat.ts';
 import { quizAnswer, type QuizRound } from '@core/coachMoves.ts';
 import { CRAVINGS, suitableFlips } from '@core/flips.ts';
+import { DOSE_TALK } from '@core/glp1.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import { RECIPES, recipesFor } from '@core/recipes.ts';
 
@@ -18,6 +19,7 @@ import { shoppingStore } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
+import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -119,6 +121,7 @@ beforeEach(async () => {
   await clearPlan(null, { erase: false });
   await clearFeel(null, { erase: false });
   await clearCalm(null, { erase: false });
+  await clearGlp1(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -175,6 +178,25 @@ describe('Ask Coach (Stage 32)', () => {
     expect(reply.role).toBe('coach');
     expect(reply.text).toMatch(/^Numbers are off, so no counting\./);
     expect(reply.text).not.toMatch(/\d+\s?g\b|calorie/);
+  });
+
+  it('Stage 46: with the GLP-1 companion on, Coach shows a pill and is told how it is taken and the tummy, never a dose', async () => {
+    // Monday 2026-12-07; a Saturday shot is 2 days back.
+    await act(async () => glp1Store.set({ userId: 'user-1', on: true, form: 'weekly', shotDay: 6, tummy: [{ date: '2026-12-07', kinds: ['nausea'] }], shieldDays: [] }));
+    await open();
+    expect(screen.getByTestId('coach-glp1')).toBeTruthy();
+    await press('coach-suggest-How do I hit my protein?');
+    const context = invoke.mock.calls[0][1].body.context;
+    expect(context.glp1).toEqual({ form: 'weekly', dayAfterShot: 2, tummy: ['nausea'] });
+    expect(JSON.stringify(invoke.mock.calls[0][1].body)).not.toMatch(/shieldDays|dose/);
+  });
+
+  it('Stage 46: says nothing about GLP-1 when the companion is off or not set up', async () => {
+    await act(async () => glp1Store.set({ userId: 'user-1', on: true, form: null, shotDay: null, tummy: [], shieldDays: [] }));
+    await open();
+    expect(screen.queryByTestId('coach-glp1')).toBeNull();
+    await press('coach-suggest-How do I hit my protein?');
+    expect(invoke.mock.calls[0][1].body.context.glp1).toBeNull();
   });
 
   it('Stage 45: after a few light days, Coach goes easy and links to support', async () => {
@@ -726,6 +748,23 @@ describe('the built-in coach', () => {
     const off = { ...ctx, calm: { numbersOff: true, care: false } };
     expect(builtInCoachReply('calories?', off, extras).text).not.toMatch(/\d/);
     expect(builtInCoachReply('how is my protein', off, extras).text).toMatch(/^Numbers are off, so no counting\./);
+  });
+
+  it('Stage 46: dose questions go to the prescriber, GLP-1 questions get the food side, and tummy questions a tip', () => {
+    const g = copy.glp1;
+    expect(builtInCoachReply('Should I up my dose?', ctx, extras)).toEqual({ text: g.coachDose, actions: [{ kind: 'ideas' }], topic: 'medical' });
+    expect(builtInCoachReply('I missed my Ozempic dose', ctx, extras).text).toBe(g.coachDose);
+    expect(builtInCoachReply('What should I eat on Mounjaro?', ctx, extras).text).toBe(g.coachGlp1);
+    expect(builtInCoachReply('what about my blood pressure meds', ctx, extras).text).toBe(r.medical);
+    const on = { ...ctx, glp1: { form: 'weekly' as const, dayAfterShot: 1, tummy: [] } };
+    expect(builtInCoachReply('I feel queasy, what can I eat?', on, extras).text).toBe(g.coachTummy(g.tips.nausea));
+    expect(builtInCoachReply('bad heartburn tonight', on, extras).text).toContain('Stay upright');
+    expect(builtInCoachReply('bad heartburn tonight', on, extras).text).toContain('check in with your doctor');
+    // Without the companion, the same words are an ordinary question.
+    expect(builtInCoachReply('I feel queasy, what can I eat?', ctx, extras).text).not.toBe(g.coachTummy(g.tips.nausea));
+    // A hard moment with food still comes first.
+    expect(builtInCoachReply("I'm not eating because I feel sick", on, extras).topic).toBe('care');
+    for (const t of [g.coachDose, g.coachGlp1, g.coachTummyAny, g.coachTummy(g.tips.constipation)]) expect(DOSE_TALK.test(t)).toBe(false);
   });
 
   it('suggests dishes that fit how they eat, a different one each ask', () => {

@@ -31,6 +31,8 @@ import { type Profile, useProfile } from '@/profile/profile.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 import { currentRun, useFeel } from '@/feel/feel.ts';
+import { useGlp1 } from '@/glp1/glp1.ts';
+import { useGlp1Now } from '@/glp1/glp1Now.ts';
 
 import { ScoreCard } from './ScoreCard.tsx';
 
@@ -248,6 +250,35 @@ function LabEntry({ today }: { today: string }) {
   );
 }
 
+/** Stage 46: the way into the GLP-1 companion, with today's shield once it's on. */
+function Glp1Entry({ done, full }: { done: number | null; full: boolean }) {
+  const glp1 = useGlp1();
+  const on = glp1.on && glp1.form !== null && done !== null;
+  return (
+    <Pressable
+      testID="health-glp1"
+      accessibilityRole="button"
+      accessibilityHint={copy.glp1.open}
+      onPress={() => {
+        playHaptic('select');
+        router.push('/glp1');
+      }}
+      style={({ pressed }) => [styles.card, styles.labEntry, { borderColor: full && on ? color.shieldUp : color.shieldWater, opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <LinearGradient colors={on && full ? gradient.shieldUp : gradient.glp1} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+        <Icon name="shield-checkmark" tint={color.onPrimary} />
+      </LinearGradient>
+      <View style={styles.flex}>
+        <AppText weight="extrabold">{copy.glp1.title}</AppText>
+        <AppText variant="small" tone={on && full ? 'gold' : 'muted'} testID="health-glp1-line">
+          {!on ? copy.glp1.entryOff : full ? copy.glp1.entryFull : copy.glp1.entryOn(done ?? 0)}
+        </AppText>
+      </View>
+      <Icon name="chevron-forward" tint={color.textMuted} small />
+    </Pressable>
+  );
+}
+
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
@@ -263,11 +294,21 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   useEffect(() => {
     void loadWater(day);
   }, [day]);
+  const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
+  const glp1 = useGlp1Now({
+    profile: profile ?? { weightKg: 0, pregnantOrBreastfeeding: false, unitPreference: 'metric' },
+    meals: home ? home.merged.meals.values() : [],
+    workouts: home ? home.merged.workouts.values() : [],
+    timeZone,
+    today: day,
+    proteinTargetG: home?.state.targets.proteinG ?? 0,
+    maintainCalories: home?.state.targets.maintainCalories ?? 0,
+  });
 
-  if (!profile) return <Redirect href="/" />;
+  if (!profile || !home) return <Redirect href="/" />;
 
-  const { merged } = homeNow(profile, data.server, ops, timeZone, nowMs);
-  const today = toAppDay(nowMs, timeZone).date;
+  const { merged } = home;
+  const today = day;
   const health = computeHealth({
     profile,
     today,
@@ -304,6 +345,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
       </View>
       <ScoreCard score={score} />
       <LabEntry today={today} />
+      <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
       {order.map((key) => (
         <HealthCard
           key={key}

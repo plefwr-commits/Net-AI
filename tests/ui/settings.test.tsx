@@ -13,6 +13,7 @@ import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnO
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
+import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
@@ -169,6 +170,30 @@ describe('Settings', () => {
     await fireEvent.press(screen.getByTestId('settings-support'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'settings' } });
     await clearCalm('user-1', { erase: true });
+  });
+
+  it('turns the GLP-1 companion on (opening it) and off, kept on the phone with no event (Stage 46)', async () => {
+    await clearGlp1('user-1', { erase: true });
+    await render(<SettingsScreen />);
+    await flush();
+    const toggle = screen.getByTestId('glp1-toggle');
+    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
+    expect(text()).toContain('For anyone taking a GLP-1 medicine');
+    expect(text()).toContain('Net AI never gives dose or medicine advice.');
+    expect(screen.queryByTestId('settings-glp1-open')).toBeNull();
+    await fireEvent.press(toggle);
+    await flush();
+    expect(glp1Store.get().on).toBe(true);
+    expect(router.push).toHaveBeenCalledWith('/glp1');
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/glp1/v1/user-1')) ?? '{}').on).toBe(true);
+    await fireEvent.press(screen.getByTestId('settings-glp1-open'));
+    expect(router.push).toHaveBeenLastCalledWith('/glp1');
+    await fireEvent.press(screen.getByTestId('glp1-toggle'));
+    await flush();
+    expect(glp1Store.get().on).toBe(false);
+    expect(save).not.toHaveBeenCalled();
+    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/glp/i);
+    await clearGlp1('user-1', { erase: true });
   });
 
   it('keeps the looks you unlock by leveling up locked until then', async () => {

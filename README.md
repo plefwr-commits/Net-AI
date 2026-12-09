@@ -61,6 +61,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 43: Plant garden and fiber: every different plant this week grows a flower in a 30-plot garden (Sprouting, Budding, Full bloom), fiber gets its own pill and target next to protein, +new plant chips, easy adds to the shopping list, and photo scans and Talk to log now return plants and fiber | Done |
 | Stage 44: Food and feel: a three-tap feel check on Home (energy, mood, tummy), a Food and feel lab with 7-day experiments as filling test tubes and a revealed verdict, patterns from your own checks, past results, a Health tab entry, and Ask Coach knows the experiment running | Done |
 | Stage 45: Numbers off and a gentle safety net: log with no calories or grams (Home fills with meals and plants), hunger and fullness bubbles after each meal, a quiet card after a few light days in a row that hides calories and points to support, a Find support page, and Coach stops talking numbers | Done |
+| Stage 46: GLP-1 companion: an opt-in mode with a daily quartered shield to fill (protein, water, fiber, three meals) that pops gold when it's up, shot-day notes, a tummy check with food tips, small-plate high-protein dishes into Chef mode, strength this week, and a Coach that never gives dose advice. Kept on the phone, never sent | Done |
 
 ## Web preview
 

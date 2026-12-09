@@ -30,6 +30,7 @@ import { cookAlongCopy } from './cookAlongCopy.ts';
 import { legalCopy } from './legalCopy.ts';
 import { gardenCopy } from './gardenCopy.ts';
 import { calmCopy } from './calmCopy.ts';
+import { glp1Copy } from './glp1Copy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -2153,6 +2154,7 @@ export const copy = {
   garden: gardenCopy,
   feel: feelCopy,
   calm: calmCopy,
+  glp1: glp1Copy,
   common: {
     tryAgain: 'Try again',
   },

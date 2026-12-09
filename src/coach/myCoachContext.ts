@@ -5,8 +5,11 @@
 // adds the weeks' numbers for Sunday notes and this week's experiment. Stage 44
 // adds the Food and feel lab running now and the clearest pattern. Stage 45
 // adds numbers off and the safety net (calories are never sent while either is on).
+// Stage 46 adds the GLP-1 companion when it's on: how it's taken, where in the
+// shot week, and today's tummy check (never a dose).
 
 import type { CoachCalm, CoachContext, CoachFeel, CoachVibe } from '@core/coachChat.ts';
+import type { CoachGlp1 } from '@core/glp1.ts';
 import { coachInsights, coachPatterns, type Insight, INSIGHT_DAYS, type LoggedMeal } from '@core/coachMoves.ts';
 import type { MemoryItem } from '@core/coachMemory.ts';
 import { type Experiment, experimentProgress, type ExperimentProgress, type WeekData, type WeekWin } from '@core/coachWeek.ts';
@@ -51,6 +54,8 @@ export function myCoachDay(input: {
   feel?: CoachFeel | null;
   /** Stage 45: numbers off, or the safety net is on. */
   calm?: CoachCalm | null;
+  /** Stage 46: the GLP-1 companion, when it's on and set up. */
+  glp1?: CoachGlp1 | null;
 }): CoachDay {
   const { today, merged, state } = input;
   const week = weekStart(today);
@@ -98,6 +103,7 @@ export function myCoachDay(input: {
     experiment: experiment ? { key: experiment.key, done: experiment.done, target: experiment.target } : null,
     feel: input.feel ?? null,
     calm: input.calm?.numbersOff || input.calm?.care ? input.calm : null,
+    glp1: input.glp1 ?? null,
   };
   return { ctx, appMinutes: input.appMinutes, mealsToday, insights, week: weekData, experiment, wins };
 }

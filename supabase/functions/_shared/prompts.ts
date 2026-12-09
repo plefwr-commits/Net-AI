@@ -6,6 +6,7 @@ import { type CoachContext, type CoachTurn } from './core/coachChat.ts';
 import { type MemoryFact, memoryPromptLines } from './core/coachMemory.ts';
 import type { ExperimentKey } from './core/coachWeek.ts';
 import type { FeelDim, PatternKey } from './core/feel.ts';
+import type { TummyKind } from './core/glp1.ts';
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -401,6 +402,35 @@ export function calmPromptLines(calm: CoachContext['calm']): string[] {
   return lines;
 }
 
+/** Stage 46: the GLP-1 companion, for the prompt. Food help only, never a dose. */
+const TUMMY_WORDS: Record<TummyKind, string> = {
+  nausea: 'queasy',
+  full_fast: 'getting full fast',
+  heartburn: 'heartburn',
+  constipation: 'backed up (constipation)',
+  low_appetite: 'no appetite',
+  tired: 'low energy',
+};
+
+export function glp1PromptLines(glp1: CoachContext['glp1']): string[] {
+  if (!glp1) return [];
+  const where =
+    glp1.form === 'daily'
+      ? 'a daily pill'
+      : glp1.dayAfterShot === null
+        ? 'a weekly shot'
+        : glp1.dayAfterShot === 0
+          ? 'a weekly shot, and today is shot day'
+          : `a weekly shot, ${glp1.dayAfterShot} day${glp1.dayAfterShot === 1 ? '' : 's'} after their last one`;
+  const lines = [
+    `- They take a GLP-1 medicine (${where}), so their appetite may be low. Help with food only: protein first at every meal to protect muscle, small meals little and often (enough food matters, never less), water through the day, fiber, and two strength sessions a week.`,
+    '- Never give dose, timing or medicine advice: no amounts, and never suggest changing, skipping, moving or stopping the medicine. For any of that, kindly say dose questions are for their prescriber (in those words, never with verbs like change, skip or stop next to the medicine).',
+    '- If they mention strong or lasting belly pain, vomiting, or not keeping fluids down, tell them to call their doctor or get care now.',
+  ];
+  if (glp1.tummy.length > 0) lines.push(`- Their tummy today: ${glp1.tummy.map((k) => TUMMY_WORDS[k]).join(', ')}. Pick foods kind to that (small, plain, slow, not greasy).`);
+  return lines;
+}
+
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
   midday: 'the middle of the day (lunch time)',
@@ -436,6 +466,7 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
   if (c.experiment) lines.push(`- This week they're trying ${EXPERIMENT_WORDS[c.experiment.key](c.experiment.target)}: ${c.experiment.done} of ${c.experiment.target} so far. Cheer it on when it fits.`);
   lines.push(...feelPromptLines(c.feel));
   lines.push(...calmPromptLines(c.calm));
+  lines.push(...glp1PromptLines(c.glp1));
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
   lines.push(...memoryPromptLines(input.memory ?? []));

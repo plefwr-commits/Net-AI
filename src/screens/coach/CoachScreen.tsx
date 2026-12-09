@@ -28,6 +28,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { useCalm } from '@/calm/calm.ts';
+import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
@@ -427,6 +428,9 @@ export function CoachScreen() {
   const checkins = useCheckins();
   // Stage 45: numbers off and the safety net.
   const calm = useCalm();
+  // Stage 46: the GLP-1 companion (only when it's on; never a dose).
+  const glp1 = useGlp1();
+  const glp1Day = glp1.on && glp1.form ? coachGlp1(glp1, today) : null;
   const feel = useMemo(() => {
     if (!profile) return null;
     const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
@@ -463,6 +467,7 @@ export function CoachScreen() {
           memory: memory.on ? memory.items : [],
           feel,
           calm: { numbersOff: calm.numbersOff, care: home.state.care !== null },
+          glp1: glp1Day,
         })
       : null;
   const ready = coach.userId === userId && coach.date === today;
@@ -653,6 +658,14 @@ export function CoachScreen() {
             </AppText>
           </Pressable>
         ) : null}
+        {ctx.glp1 ? (
+          <View style={[styles.pill, styles.pillGlp1]} testID="coach-glp1">
+            <Icon name="shield-checkmark" tint={color.shieldWater} small />
+            <AppText variant="small" weight="extrabold">
+              {copy.glp1.coachPill}
+            </AppText>
+          </View>
+        ) : null}
         {ctx.streak > 0 ? (
           <View style={[styles.pill, styles.pillStreak]}>
             <Icon name="flame" tint={color.gold} small />
@@ -759,6 +772,7 @@ const styles = StyleSheet.create({
   pillProtein: { backgroundColor: color.proteinSoft },
   pillStreak: { backgroundColor: color.goldSoft },
   pillExperiment: { backgroundColor: color.accentSoft },
+  pillGlp1: { backgroundColor: color.shieldWaterSoft },
   memoryButton: {
     width: size.touchMin,
     height: size.touchMin,

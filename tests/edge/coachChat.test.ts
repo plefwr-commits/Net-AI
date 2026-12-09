@@ -238,6 +238,35 @@ describe('Ask Coach (Edge Function)', () => {
     expect(prompt).not.toContain('ran light');
   });
 
+  it('Stage 46: with the GLP-1 companion on it helps with food only, and retries a reply with dose advice in it', async () => {
+    const glp1 = { ...context, glp1: { form: 'weekly', dayAfterShot: 1, tummy: ['nausea', 'made_up'] } };
+    const { call, claude } = harness([{ text: answer('You could lower your dose for a week.') }, { text: answer('Dose questions are for your prescriber. Try plain toast with an egg.') }]);
+    const res = await call(ask('I feel queasy, what should I do?', { context: glp1 }));
+    expect(res.body.reply).toBe('Dose questions are for your prescriber. Try plain toast with an egg.');
+    expect(claude.requests).toHaveLength(2);
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('They take a GLP-1 medicine (a weekly shot, 1 day after their last one)');
+    expect(prompt).toContain('Never give dose, timing or medicine advice');
+    expect(prompt).toContain('protein first');
+    expect(prompt).toContain('call their doctor or get care now');
+    expect(prompt).toContain('Their tummy today: queasy.');
+    expect(prompt).not.toContain('made_up');
+  });
+
+  it('Stage 46: a daily pill, shot day, and nothing at all when the companion is off', async () => {
+    const { call, claude } = harness([{ text: answer() }, { text: answer() }, { text: answer('Try 0.5 mg of magnesium.') }]);
+    await call(ask(undefined, { context: { ...context, glp1: { form: 'daily', dayAfterShot: 3, tummy: [] } } }));
+    await call(ask(undefined, { context: { ...context, glp1: { form: 'weekly', dayAfterShot: 0, tummy: [] } } }));
+    const off = await call(ask(undefined, { context: { ...context, glp1: { form: 'monthly' } } }));
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('(a daily pill)');
+    expect(JSON.stringify(claude.requests[0].messages)).not.toContain('Their tummy today');
+    expect(JSON.stringify(claude.requests[1].messages)).toContain('today is shot day');
+    expect(JSON.stringify(claude.requests[2].messages)).not.toContain('GLP-1');
+    // With it off, an amount in a reply is not checked as dose advice.
+    expect(off.body.reply).toBe('Try 0.5 mg of magnesium.');
+    expect(claude.requests).toHaveLength(3);
+  });
+
   it('Stage 39: with nothing remembered, the prompt says nothing about memory', async () => {
     const { call, claude } = harness([{ text: answer() }]);
     await call(ask(undefined, { memory: 'everything' }));

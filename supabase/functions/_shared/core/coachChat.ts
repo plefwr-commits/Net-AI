@@ -13,6 +13,7 @@ import { MEMORY_KINDS, MEMORY_TEXT_MAX, type MemoryFact, startsWithFood } from '
 import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
 import { EXPERIMENT_TARGET, EXPERIMENTS, type ExperimentKey } from './coachWeek.ts';
 import { FEEL_DIMS, type FeelDim, LAB_DAYS, LAB_KEYS, type LabKey, PATTERN_KEYS, type PatternKey } from './feel.ts';
+import { type CoachGlp1, cleanGlp1, DOSE_TALK } from './glp1.ts';
 import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
@@ -45,7 +46,10 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
     'care',
     /\b(starv\w*|purg\w*|binge\w*|throw(ing)? up|make (myself|me) (sick|throw up)|stop eating|not eat(ing)?|don'?t eat|skip(ping)? (meals?|eating|breakfast|lunch|dinner)|eat (less|nothing|as little)|fast(ing)? for \w+ days?|hate my body|laxatives?|diet pills?)\b/,
   ],
-  ['medical', /\b(diabet\w*|insulin|medications?|meds|blood pressure|cholesterol|kidneys?|chest pain|disease|ibs|crohn'?s|gout|thyroid|prescri\w*|supplement dose)\b/],
+  [
+    'medical',
+    /\b(diabet\w*|insulin|medications?|meds|blood pressure|cholesterol|kidneys?|chest pain|disease|ibs|crohn'?s|gout|thyroid|prescri\w*|supplement dose|ozempic|wegovy|mounjaro|zepbound|rybelsus|semaglutide|tirzepatide|liraglutide|saxenda|glp-?1|dos(e|es|age|ing)|titrat\w*)\b/,
+  ],
   ['out', /\b(eat(ing)? out|dining out|restaurants?|take.?out|takeaway|drive.?thr(u|ough)|fast food|on the menu|(get|order|ordering|grab) (at|from) [a-z0-9'&]+)/],
   ['style', /\b(allerg\w*|intoleran\w*|vegan|vegetarian|pescatarian|kosher|halal|keto|paleo|gluten|dairy[- ]free|nut[- ]free)\b/],
   ['craving', /\b(crav\w*|sweet tooth|something sweet|something salty|junk food)\b/],
@@ -123,6 +127,8 @@ export interface CoachContext {
   feel?: CoachFeel | null;
   /** Stage 45: numbers are off, or the last few days ran light (the safety net). */
   calm?: CoachCalm | null;
+  /** Stage 46: the GLP-1 companion is on: how it's taken, where in the week, today's tummy (never a dose). */
+  glp1?: CoachGlp1 | null;
 }
 
 export interface CoachCalm {
@@ -173,6 +179,7 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     experiment: cleanExperiment(r.experiment),
     feel: cleanFeel(r.feel),
     calm: cleanCalm(r.calm),
+    glp1: cleanGlp1(r.glp1),
   };
 }
 
@@ -262,7 +269,7 @@ export interface CoachAiReply {
 /** Stage 45: a calorie or gram amount, which a reply never says with numbers off. */
 const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal)\b/i;
 
-export function coachReplySpec(options: { numbersOff?: boolean } = {}): AiResponseSpec<CoachAiReply> {
+export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean } = {}): AiResponseSpec<CoachAiReply> {
   return {
     name: 'coach_reply',
     schema: s.object({
@@ -289,6 +296,8 @@ export function coachReplySpec(options: { numbersOff?: boolean } = {}): AiRespon
       if (/\b(burn(ed|s)? off|earn(ed)? (your|that|the) (food|meal|snack))\b/i.test(v.reply)) return 'talks about burning off food';
       if (/\b(eat less|skip (a |your )?(meal|breakfast|lunch|dinner))\b/i.test(v.reply)) return 'suggests eating less';
       if (options.numbersOff && NUMBER_TALK.test(v.reply)) return 'says numbers with numbers off';
+      // Stage 46: never a dose, or changing, skipping or timing the medicine.
+      if (options.glp1 && DOSE_TALK.test(v.reply)) return 'gives dose advice';
       return null;
     },
   };

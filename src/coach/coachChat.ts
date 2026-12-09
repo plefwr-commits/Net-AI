@@ -59,6 +59,7 @@ import { baseReroll } from '@core/coachNudges.ts';
 import { type ExperimentKey, EXPERIMENTS, notesWeek, type NotesFrame, weekNotes } from '@core/coachWeek.ts';
 import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
+import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
 import { weekStart } from '@core/days.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
@@ -403,10 +404,17 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     return dish ? out(copy.calm.coachProtein(dish.name), [...cook(dish), { kind: 'log' }]) : out(copy.calm.coachProteinAny, [{ kind: 'ideas' }]);
   };
 
+  // Stage 46: with the GLP-1 companion on, a tummy question gets a food tip (never medicine advice).
+  const tummy = ctx.glp1 && topic !== 'care' && topic !== 'medical' ? tummyKindIn(text) : null;
+  if (tummy) return out(copy.glp1.coachTummy(copy.glp1.tips[tummy]), [{ kind: 'ideas' }]);
+
   switch (topic) {
     case 'care':
       return out(r.care);
     case 'medical':
+      // Stage 46: a dose question is always for the prescriber; a GLP-1 medicine gets the food side.
+      if (DOSE_ASK.test(text)) return out(copy.glp1.coachDose, [{ kind: 'ideas' }]);
+      if (GLP1_NAMES.test(text)) return out(copy.glp1.coachGlp1, [{ kind: 'ideas' }]);
       return out(r.medical, [{ kind: 'ideas' }]);
     case 'out': {
       const place = placeIn(text);

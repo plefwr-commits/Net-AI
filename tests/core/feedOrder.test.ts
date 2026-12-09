@@ -50,4 +50,13 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(feedOrder({ appMinutes: 23 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'fullness', 'day']);
     expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['fullness']), newInsight: false }).now).toEqual(['fullness']);
   });
+
+  it('puts the GLP-1 shield card right after the fullness card, so it leads the feed (Stage 46)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'glp1', 'day', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'glp1', 'wrapped']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'glp1', 'checkin']);
+    expect(feedOrder({ appMinutes: 19 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'glp1', 'day']);
+    expect(feedOrder({ appMinutes: 23 * 60, present: new Set<FeedKey>([...cards, 'fullness']), newInsight: false }).now).toEqual(['wrapped', 'fullness', 'glp1']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['quests', 'stats']), newInsight: false }).now).not.toContain('glp1');
+  });
 });

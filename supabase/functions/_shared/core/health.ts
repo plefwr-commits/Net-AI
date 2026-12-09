@@ -29,6 +29,16 @@ export const HEALTHY_BMI = { min: 18.5, max: 24.9 } as const;
 /** A common starting point: about 35 ml of water per kg, plus about 500 ml per hour of exercise. */
 export const WATER_ML_PER_KG = 35;
 export const WATER_ML_PER_WORKOUT_MINUTE = 500 / 60;
+
+/** The extra water for a day's workout minutes, to the nearest 50 ml. */
+export function waterWorkoutMl(workoutMinutes: number): number {
+  return Math.round((workoutMinutes * WATER_ML_PER_WORKOUT_MINUTE) / 50) * 50;
+}
+
+/** A day's water starting point: from weight, plus the day's workouts (Stage 46 shares it with the GLP-1 shield). */
+export function waterTargetMl(weightKg: number, workoutMinutes: number): number {
+  return Math.round((weightKg * WATER_ML_PER_KG) / 50) * 50 + waterWorkoutMl(workoutMinutes);
+}
 /** After 65, at least 1.2 g of protein per kg helps keep muscle. */
 export const OLDER_AGE = 65;
 const LOOKBACK_DAYS = 14;
@@ -128,7 +138,7 @@ export function computeHealth(input: HealthInput): Health {
 
   // Water: a starting point from weight, plus today's workouts.
   const todayWorkoutMinutes = input.workouts.filter((w) => w.date === today).reduce((n, w) => n + w.minutes, 0);
-  const workoutMl = Math.round((todayWorkoutMinutes * WATER_ML_PER_WORKOUT_MINUTE) / 50) * 50;
+  const workoutMl = waterWorkoutMl(todayWorkoutMinutes);
 
   return {
     energy: { restKcal: round10(bmr), dayKcal: round10(bmr * activityFactor(profile)), status: 'info' },
@@ -142,7 +152,7 @@ export function computeHealth(input: HealthInput): Health {
     },
     rhythm,
     weight,
-    water: { ml: Math.round((profile.weightKg * WATER_ML_PER_KG) / 50) * 50 + workoutMl, workoutMl, status: 'info' },
+    water: { ml: waterTargetMl(profile.weightKg, todayWorkoutMinutes), workoutMl, status: 'info' },
   };
 }
 

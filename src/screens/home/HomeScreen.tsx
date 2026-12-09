@@ -64,6 +64,8 @@ import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
+import { useGlp1Now } from '@/glp1/glp1Now.ts';
+import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
 import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
@@ -555,6 +557,16 @@ export function HomeScreen() {
   useEffect(() => {
     recordGarden();
   }, [gardenKey]);
+  // Stage 46: the GLP-1 companion's shield (only when it's on and set up; kept on the phone).
+  const glp1 = useGlp1Now({
+    profile: profile ?? { weightKg: 0, pregnantOrBreastfeeding: false, unitPreference: 'metric' },
+    meals: merged.meals.values(),
+    workouts: merged.workouts.values(),
+    timeZone,
+    today: appTime.date,
+    proteinTargetG,
+    maintainCalories: state?.targets.maintainCalories ?? 0,
+  });
 
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
@@ -714,6 +726,7 @@ export function HomeScreen() {
       </View>
     ),
     noticed: noticed && !numbersOff ? <NoticedCard insight={noticed} /> : null,
+    glp1: glp1.glp1.on && glp1.glp1.form !== null ? <Glp1Card today={appTime.date} now={glp1.now} numbersOff={numbersOff} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
     quests: (
