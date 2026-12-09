@@ -1,0 +1,52 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+import { checkPagesBuild } from '../../scripts/ship/pages.ts';
+
+const URL = 'https://abcdefghijklmnopqrst.supabase.co';
+
+function build(files: Record<string, string>): string {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'pages-'));
+  for (const [name, body] of Object.entries(files)) {
+    fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+    fs.writeFileSync(path.join(dir, name), body);
+  }
+  return dir;
+}
+
+const page = '<html><link rel="icon" href="/Net-AI/favicon.ico"/><script src="/Net-AI/_expo/static/js/web/entry-1.js" defer></script></html>';
+const good = {
+  'index.html': page,
+  '404.html': page,
+  '.nojekyll': '',
+  'favicon.ico': 'x',
+  '_expo/static/js/web/entry-1.js': `const url = "${URL}";`,
+};
+
+describe('Ship: checking the web build', () => {
+  it('passes a complete build', () => {
+    expect(checkPagesBuild(build(good), '/Net-AI', URL)).toEqual([]);
+  });
+
+  it('finds missing files, the wrong base path and a bundle without the server', () => {
+    const dir = build({
+      ...good,
+      'index.html': page.replace('</html>', '<script src="/_expo/static/js/web/other.js"></script></html>'),
+      '_expo/static/js/web/entry-1.js': 'const url = "";',
+    });
+    fs.rmSync(path.join(dir, 'favicon.ico'));
+    fs.rmSync(path.join(dir, '404.html'));
+    const problems = checkPagesBuild(dir, '/Net-AI', URL);
+    expect(problems).toEqual([
+      '404.html is missing, so links into the app would break',
+      '/Net-AI/favicon.ico is in index.html but not in the build',
+      '/_expo/static/js/web/other.js is outside /Net-AI/, so GitHub Pages would not find it',
+      'The bundle does not have the Supabase URL. Set EXPO_PUBLIC_SUPABASE_URL for the build.',
+    ]);
+  });
+
+  it('stops early when there is no page at all', () => {
+    expect(checkPagesBuild(build({ 'notes.txt': '' }), '/Net-AI', URL)).toEqual([expect.stringContaining('has no index.html')]);
+  });
+});

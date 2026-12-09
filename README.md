@@ -56,6 +56,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 38: Recipe from a link: paste or share a TikTok, Instagram, YouTube or recipe link and get the recipe with its protein, power-ups that add more, Chef mode and your Cookbook (the share sheet needs a new build) | Done |
 | Stage 39: The coach remembers you: foods you love and leave out, your routine and what worked, used in every pick, with What I remember to see and forget it all; Sunday notes with your best day, MVP food and one experiment the coach keeps score on | Done |
 | Stage 40: Chef mode on your Lock Screen: the step and a live countdown in a Live Activity and the Dynamic Island on iPhone, and a notification that stays put on Android, with Time's up! even while the app sleeps (needs a development build from Stage 37 or later) | Done |
+| Stage 41: Ship on every push: a GitHub workflow runs every check, then brings the database and all 13 Edge Functions up to date and republishes the web link, once the SUPABASE_ACCESS_TOKEN secret is added | Done |
 
 ## Web preview
 
@@ -167,7 +168,8 @@ These are set in the Supabase dashboard, not in code:
   moves.
 - **Authentication, URL Configuration:** add `netai://auth/callback` to the redirect URLs.
   Google and the email link come back to the app there.
-- **Edge Functions:** deploy `delete-account` and `claim-guest` with the others.
+- **Edge Functions:** deploy `delete-account` and `claim-guest` with the others. The Ship
+  workflow deploys all of them on every push to `stage-1` (see STAGE41.md).
 
 The iOS bundle ID (and Android package) is `app.netai.nutrition`. Add it as a client ID for
 Apple sign-in.

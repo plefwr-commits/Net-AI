@@ -1,0 +1,118 @@
+name: Ship
+
+# Every push and pull request: lint, type checks and the full test suite.
+#
+# Pushes to the ship branch (stage-1, or the SHIP_BRANCH repository variable),
+# once the checks pass:
+#   1. Server: new files in supabase/migrations, then every Edge Function.
+#      Waits for the SUPABASE_ACCESS_TOKEN secret and skips cleanly without it.
+#   2. Web link: builds the web app and publishes it to GitHub Pages.
+#
+# Run it by hand from the Actions tab to list database updates without
+# applying them (dry run), or once with a baseline. See STAGE41.md.
+
+on:
+  push:
+    branches-ignore: [gh-pages]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: List the database updates without applying anything
+        type: boolean
+        default: false
+      baseline:
+        description: Only for a database set up by hand. The newest file version in supabase/migrations that is already applied.
+        type: string
+        default: ''
+
+concurrency:
+  group: ship-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+env:
+  SUPABASE_PROJECT_REF: amouowddqzxxxfzrythm
+  SUPABASE_CLI: supabase@2.122.1
+  EXPO_NO_TELEMETRY: '1'
+
+jobs:
+  check:
+    name: Lint, types and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+
+  server:
+    name: Server
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref_name == (vars.SHIP_BRANCH || 'stage-1')
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - name: Look for the server key
+        id: key
+        run: |
+          if [ -n "$SUPABASE_ACCESS_TOKEN" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### Server"
+              echo
+              echo "Skipped. Add the SUPABASE_ACCESS_TOKEN repository secret to turn on server updates (see STAGE41.md)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@v7
+        if: steps.key.outputs.ready == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        if: steps.key.outputs.ready == 'true'
+        with:
+          node-version: 22
+      - name: Database updates
+        if: steps.key.outputs.ready == 'true'
+        env:
+          SHIP_BASELINE: ${{ inputs.baseline }}
+          SHIP_DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: node scripts/ship/migrate.ts $SHIP_DRY_RUN
+      - name: Edge Functions
+        if: steps.key.outputs.ready == 'true' && !inputs.dry_run
+        run: bash scripts/ship/deploy-functions.sh
+
+  web:
+    name: Web link
+    needs: [check, server]
+    if: github.event_name != 'pull_request' && github.ref_name == (vars.SHIP_BRANCH || 'stage-1') && !inputs.dry_run
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      EXPO_OFFLINE: '1'
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Use the public Supabase settings from eas.json
+        run: node -e "const env = require('./eas.json').build.base.env; for (const [k, v] of Object.entries(env)) require('fs').appendFileSync(process.env.GITHUB_ENV, k + '=' + v + '\n')"
+      - run: npm run web:pages
+      - run: node scripts/ship/check-pages.ts dist-pages
+      - run: bash scripts/ship/publish-pages.sh
