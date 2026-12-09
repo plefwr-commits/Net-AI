@@ -1,6 +1,7 @@
 // Checks a GitHub Pages build before it goes live: every file the page asks
-// for is there under the repository path, the 404 fallback is in place, and
-// the bundle knows which Supabase project to call.
+// for is there under the repository path, the 404 fallback is in place, the
+// privacy and terms pages are there (Stage 42), and the bundle knows which
+// Supabase project to call.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,9 @@ export function checkPagesBuild(dir: string, base: string, supabaseUrl: string):
   if (!fs.existsSync(index)) return [`${dir} has no index.html`];
   for (const file of ['404.html', '.nojekyll']) {
     if (!fs.existsSync(path.join(dir, file))) problems.push(`${file} is missing, so links into the app would break`);
+  }
+  for (const page of ['privacy', 'terms']) {
+    if (!fs.existsSync(path.join(dir, page, 'index.html'))) problems.push(`${page}/index.html is missing, and the stores link to it`);
   }
 
   const html = fs.readFileSync(index, 'utf8');

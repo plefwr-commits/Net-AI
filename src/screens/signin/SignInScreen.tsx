@@ -17,6 +17,7 @@ import { copy } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { useStore } from '@/state/store.ts';
 import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -159,6 +160,7 @@ export function SignInScreen() {
           )}
         </View>
       ) : null}
+      <LegalAgree />
     </Screen>
   );
 }

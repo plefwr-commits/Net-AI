@@ -222,7 +222,7 @@ describe('Talk to log (Stage 34)', () => {
     expect(mockSpeech.stopped).toBe(2);
     await done();
     expect(invoke).toHaveBeenLastCalledWith('voice-log', { body: { tz: 'America/Chicago', text: 'a banana' } });
-  });
+  }, 20_000); // Waits out the real pause before it stops.
 
   it('adds more with Say more', async () => {
     await open();

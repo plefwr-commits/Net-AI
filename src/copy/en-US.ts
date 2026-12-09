@@ -27,6 +27,7 @@ import type { CalorieState, ProteinState } from '@core/status.ts';
 
 import { coachMemoryCopy } from './coachMemoryCopy.ts';
 import { cookAlongCopy } from './cookAlongCopy.ts';
+import { legalCopy } from './legalCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
@@ -1859,6 +1860,7 @@ export const copy = {
     signedIn: 'Signed in',
     signOut: 'Sign out',
     privacy: 'Privacy policy',
+    terms: 'Terms of use',
     deleteAccount: 'Delete account',
     deleteTitle: 'Delete your account?',
     deleteBody: "This permanently deletes your account and everything you've logged. It can't be undone.",
@@ -2144,6 +2146,7 @@ export const copy = {
   coachMemory: coachMemoryCopy,
   /** Stage 40: Chef mode on the Lock Screen (its words go to the phone as props). */
   cookAlong: cookAlongCopy,
+  legal: legalCopy,
   common: {
     tryAgain: 'Try again',
   },

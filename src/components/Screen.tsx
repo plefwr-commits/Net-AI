@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { color, gutter, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gutter, size, spacing } from '@/theme/tokens.ts';
 
 import { Ambient, type AmbientTone } from './Ambient.tsx';
 
@@ -19,9 +19,12 @@ export interface ScreenProps {
   refreshing?: boolean;
   /** Shown in a tab: the tab bar takes care of the bottom edge. */
   tab?: boolean;
+  /** Pinned above the scrolling content (Stage 42's reading bar). */
+  header?: ReactNode;
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
 
-export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false, tab = false }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false, tab = false, header, onScroll }: ScreenProps) {
   const body = (
     // Without its own scroll, the body fills what's above the footer and no more
     // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
@@ -31,9 +34,13 @@ export function Screen({ children, footer, scroll = true, center = false, glow =
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <Ambient tone={glow} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        {header ? <View style={styles.header}>{header}</View> : null}
         {scroll ? (
           <ScrollView
+            testID="screen-scroll"
             style={styles.flex}
+            onScroll={onScroll}
+            scrollEventThrottle={onScroll ? duration.scrollThrottle : undefined}
             contentContainerStyle={styles.scrollContent}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
@@ -69,6 +76,7 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
   },
   center: { justifyContent: 'center' },
+  header: { width: '100%', maxWidth: size.contentMaxWidth, alignSelf: 'center', paddingHorizontal: gutter, paddingTop: spacing.xs },
   footer: {
     width: '100%',
     maxWidth: size.contentMaxWidth,

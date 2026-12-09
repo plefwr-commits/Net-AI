@@ -21,6 +21,8 @@ const good = {
   '404.html': page,
   '.nojekyll': '',
   'favicon.ico': 'x',
+  'privacy/index.html': '<html>privacy</html>',
+  'terms/index.html': '<html>terms</html>',
   '_expo/static/js/web/entry-1.js': `const url = "${URL}";`,
 };
 
@@ -37,9 +39,11 @@ describe('Ship: checking the web build', () => {
     });
     fs.rmSync(path.join(dir, 'favicon.ico'));
     fs.rmSync(path.join(dir, '404.html'));
+    fs.rmSync(path.join(dir, 'terms'), { recursive: true });
     const problems = checkPagesBuild(dir, '/Net-AI', URL);
     expect(problems).toEqual([
       '404.html is missing, so links into the app would break',
+      'terms/index.html is missing, and the stores link to it',
       '/Net-AI/favicon.ico is in index.html but not in the build',
       '/_expo/static/js/web/other.js is outside /Net-AI/, so GitHub Pages would not find it',
       'The bundle does not have the Supabase URL. Set EXPO_PUBLIC_SUPABASE_URL for the build.',

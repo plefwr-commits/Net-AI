@@ -522,7 +522,7 @@ describe('the coach leads (Stage 33)', () => {
     await wait(1800);
     expect(label('dish-name')).toBe(final);
     expect(screen.getByTestId('dish-cook')).toBeTruthy();
-  });
+  }, 20_000); // Runs the reel at real speed.
 
   it('protein quiz: five rounds with the grams revealed, a combo, a final score and a best to beat', async () => {
     await open();

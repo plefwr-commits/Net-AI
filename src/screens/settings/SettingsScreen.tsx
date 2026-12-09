@@ -1,9 +1,8 @@
 // Settings: the plan (with its numbers), units, the meal reminder, the account,
-// the privacy policy, and Delete account (asks once, then deletes everything).
+// the privacy policy and terms (Stage 42 screens), and Delete account (asks once, then deletes everything).
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -24,7 +23,6 @@ import { Toggle } from '@/components/Toggle.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
-import { config } from '@/config.ts';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
@@ -472,7 +470,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             <TextLink inline testID="sign-out" label={copy.settings.signOut} disabled={signingOut} onPress={() => void onSignOut()} />
           </View>
         )}
-        <TextLink inline testID="privacy" label={copy.settings.privacy} onPress={() => void WebBrowser.openBrowserAsync(config.privacyPolicyUrl)} />
+        <TextLink inline testID="privacy" label={copy.settings.privacy} onPress={() => router.push('/privacy')} />
+        <TextLink inline testID="terms" label={copy.settings.terms} onPress={() => router.push('/terms')} />
         <TextLink inline tone="muted" testID="delete-account" label={copy.settings.deleteAccount} onPress={() => setConfirmDelete(true)} />
       </View>
     </Screen>

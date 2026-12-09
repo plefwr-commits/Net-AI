@@ -1,0 +1,211 @@
+// Privacy policy and terms of use (Stage 42), in plain words. One source for
+// the in-app screens (/privacy, /terms) and the public pages on the web link
+// (scripts/legal/build-pages.ts), so they can never say different things.
+// Pure data: no imports, so the page builder can read it outside the app.
+//
+// Every line here describes what the code really does. Change the code, change
+// this, and move UPDATED.
+
+export interface LegalPromise {
+  key: string;
+  title: string;
+  body: string;
+}
+
+export interface LegalSection {
+  key: string;
+  title: string;
+  points: readonly string[];
+}
+
+export interface LegalDoc {
+  kicker: string;
+  title: string;
+  intro: string;
+  promises: readonly LegalPromise[];
+  sections: readonly LegalSection[];
+}
+
+const UPDATED = 'Updated December 9, 2026';
+
+const privacy: LegalDoc = {
+  kicker: 'Privacy policy',
+  title: 'Your data, in plain words',
+  intro:
+    'Net AI keeps what you log so it can build your day around protein and energy. Here is what it keeps, where it goes, and how to wipe it.',
+  promises: [
+    { key: 'sold', title: 'Never sold', body: 'No ads and no data brokers. What you log is never sold or rented.' },
+    { key: 'photos', title: 'Photos are not kept', body: 'A meal photo is read by the AI, then dropped. Net AI never stores it.' },
+    { key: 'health', title: 'Health stays home', body: 'Steps and sleep from Apple Health or Health Connect never leave your phone.' },
+    { key: 'wipe', title: 'Wipe it in two taps', body: 'Delete account in Settings erases your account and everything in it.' },
+  ],
+  sections: [
+    {
+      key: 'tell',
+      title: 'What you tell Net AI',
+      points: [
+        'Your plan: birth date, sex (or prefer not to say), height, weight, activity level, pace, whether you want to lose, keep or gain weight, and whether you are pregnant or breastfeeding. It sets your protein and energy targets.',
+        'Make it yours, all optional: a first name for greetings, what matters most to you, an eating style and foods you avoid.',
+        'Sign-in: your email address when you use email, Apple or Google. A guest has no email at all.',
+      ],
+    },
+    {
+      key: 'log',
+      title: 'What you log',
+      points: [
+        'Meals with their names, portions, calories and protein, and when you ate them.',
+        'Workouts, swaps, your cookbook, streak freezes, milestones and crews.',
+        'All of it is stored on Net AI\'s server so it is there on any phone you sign in on.',
+      ],
+    },
+    {
+      key: 'ai',
+      title: 'What the AI sees',
+      points: [
+        'Photo scans, Talk to log, Ask Coach, Eating out, Recipe from a link, Swap It, What fits next, Meal ideas and Workout ideas send what you asked about to Claude, an AI made by Anthropic.',
+        'Along with it goes what the answer needs to fit you, like your targets, what you have logged today and your eating style. Your name and email are never sent.',
+        'Photos are shrunk on your phone, read once and never stored.',
+        'Talk to log: your phone turns your voice into text (Apple speech on iPhone, Google speech on Android). Only the text reaches Net AI.',
+        'Recipe from a link: Net AI\'s server opens the link to read the recipe.',
+        'Dish pictures are drawn by an OpenAI image model from the dish name only, then shared with everyone who logs that dish.',
+      ],
+    },
+    {
+      key: 'phone',
+      title: 'What stays on your phone',
+      points: [
+        'Steps and sleep from Apple Health or Health Connect. Net AI only reads them, and never uploads them.',
+        'Ask Coach chats and what the coach remembers about you. Turn off Let the coach remember any time, and it keeps and sends nothing new.',
+        'Reminders, timers, the home screen widget and the Lock Screen cook-along all run on the phone.',
+      ],
+    },
+    {
+      key: 'crew',
+      title: 'What your crew sees',
+      points: [
+        'Protein progress, streaks and levels. Never calories, weight or what you ate.',
+        'Crews are invite only, and you can leave one any time.',
+      ],
+    },
+    {
+      key: 'usage',
+      title: 'How the app gets better',
+      points: [
+        'Net AI notes which features get used, like a meal logged or a badge earned, tied to your account.',
+        'These notes stay on Net AI\'s own server. No ad networks, no advertising IDs and no tracking across other apps.',
+      ],
+    },
+    {
+      key: 'helpers',
+      title: 'Who helps run Net AI',
+      points: [
+        'Supabase hosts the database and sign-in.',
+        'Anthropic reads AI requests. OpenAI draws dish pictures from dish names.',
+        'Open Food Facts looks up barcodes. Only the barcode is sent.',
+        'Apple and Google handle Sign in with Apple, Google sign-in and speech for Talk to log.',
+        'Cart Run opens a grocery store in your browser with the items you picked. Net AI sends the store nothing else.',
+        'Each of these handles what it receives under its own terms.',
+      ],
+    },
+    {
+      key: 'controls',
+      title: 'Your controls',
+      points: [
+        'Change anything in your plan from Settings.',
+        'Delete account erases your account and everything Net AI keeps for it on the server, then clears this phone. It cannot be undone.',
+        'Reminders, sounds, the coach\'s memory and Apple Health or Health Connect can each be turned off any time.',
+      ],
+    },
+    {
+      key: 'adults',
+      title: 'For adults',
+      points: ['Net AI is for people 18 and older, and setup stops for anyone younger.'],
+    },
+  ],
+};
+
+const terms: LegalDoc = {
+  kicker: 'Terms of use',
+  title: 'The deal, in plain words',
+  intro: 'Net AI is here to help you eat for energy and strength. Using it means you agree to these terms.',
+  promises: [
+    { key: 'estimates', title: 'Estimates, not advice', body: 'Net AI gives estimates, not medical advice. Your doctor knows your health.' },
+    { key: 'adults', title: 'For adults', body: 'You need to be 18 or older to use Net AI.' },
+    { key: 'kind', title: 'Crews are for cheering', body: 'High fives only. No harassment, no spam.' },
+    { key: 'yours', title: 'Yours stays yours', body: 'What you log belongs to you. Delete it any time.' },
+  ],
+  sections: [
+    {
+      key: 'health',
+      title: 'Your health comes first',
+      points: [
+        'Net AI gives estimates, not medical advice. Calories, protein, burn and targets are estimates and can be off.',
+        'If you have a medical condition, are pregnant or breastfeeding, or have had a hard time with food, talk to a doctor or registered dietitian before changing how you eat.',
+        'Workout ideas are suggestions. Warm up, go at your own pace, and stop if something hurts.',
+        'In an emergency, call your local emergency number.',
+      ],
+    },
+    {
+      key: 'ai',
+      title: 'AI can get it wrong',
+      points: [
+        'Photo scans, Talk to log, Ask Coach and the other AI features can make mistakes. Check before you log.',
+        'With allergies, always read the label. AI can miss an ingredient even when you told it what you avoid.',
+      ],
+    },
+    {
+      key: 'account',
+      title: 'Your account',
+      points: [
+        'Keep your sign-in to yourself. You are responsible for what happens on your account.',
+        'A guest account lives on one phone. Sign up to keep it if you switch phones.',
+        'You can stop using Net AI and delete your account any time from Settings.',
+      ],
+    },
+    {
+      key: 'fair',
+      title: 'Fair use',
+      points: [
+        'AI features have daily limits so they stay fast for everyone.',
+        'Use Net AI for yourself. Don\'t try to break it, copy it, overload it or get into anyone else\'s account.',
+        'Net AI may pause an account that breaks these terms.',
+      ],
+    },
+    {
+      key: 'links',
+      title: 'Other sites',
+      points: [
+        'Grocery stores, recipe sites and videos you open from Net AI have their own terms and prices. Net AI doesn\'t control them.',
+      ],
+    },
+    {
+      key: 'changes',
+      title: 'Changes',
+      points: [
+        'Features change as Net AI grows. When these terms change, the date at the top changes too.',
+        'Net AI is offered as is. To the extent the law allows, it isn\'t liable for losses from using it.',
+      ],
+    },
+  ],
+};
+
+export const legalCopy = {
+  updated: UPDATED,
+  privacy,
+  terms,
+  shortVersion: 'The short version',
+  pointCount: (n: number) => (n === 1 ? '1 point' : `${n} points`),
+  caughtUp: "You're all caught up",
+  contact: (email: string) => `Questions or a request about your data? Email ${email}.`,
+  readOnWeb: 'Open on the web',
+  seePrivacy: 'Privacy policy',
+  seeTerms: 'Terms of use',
+  back: 'Back',
+  expand: (title: string) => `Show ${title}`,
+  collapse: (title: string) => `Hide ${title}`,
+  details: 'The details',
+  showAll: 'Show all',
+  hideAll: 'Hide all',
+  agree: 'By continuing you agree to the',
+  and: 'and',
+} as const;

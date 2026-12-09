@@ -460,6 +460,13 @@ export const size = {
   cookStepLinesAndroid: 3,
   /** The pulsing dot on Chef mode's "Live on your Lock Screen" pill. */
   cookLiveDot: 8,
+  /** Privacy and terms (Stage 42): the reading bar, the hero's icon disc, a point's dot. */
+  legalBar: 4,
+  legalHeroIcon: 64,
+  legalDot: 6,
+  /** How much the hero's icon swells as it breathes, and where the caught-up check pops from. */
+  legalBreathScale: 1.08,
+  legalPopFrom: 0.6,
   /** Stage 38: Recipe from a link. The site badges, the link orb while it's read, and the protein number. */
   grabSite: 52,
   grabOrb: 112,
@@ -534,6 +541,9 @@ export const duration = {
   chefTimerTick: 250,
   /** Stage 40: one breath of the "Live on your Lock Screen" dot. */
   cookLive: 1600,
+  /** Privacy and terms (Stage 42): the promise tiles arriving one by one, and the hero icon's slow breath. */
+  legalStagger: 70,
+  legalBreath: 2400,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

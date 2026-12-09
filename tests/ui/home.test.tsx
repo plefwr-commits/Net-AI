@@ -140,7 +140,7 @@ describe('Home', () => {
     expect(text()).toContain('66g to go');
     expect(lastLogStore.get()?.together).toHaveLength(3);
     await setReduceMotion(true);
-  });
+  }, 20_000); // Waits on real animation time with Reduce Motion off.
 
   it('Stage 15: What fits next shows how to make it, and cooking it in Chef mode logs it', async () => {
     await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));

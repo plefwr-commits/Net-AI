@@ -19,6 +19,7 @@ import { copy } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 import { duration, size, spacing } from '@/theme/tokens.ts';
 
 import { resetDraft } from './draftStore.ts';
@@ -95,10 +96,11 @@ export function RevealStep() {
           </AppText>
         </View>
       </FadeIn>
-      <FadeIn delayMs={afterFill + duration.stagger}>
+      <FadeIn delayMs={afterFill + duration.stagger} style={styles.details}>
         <AppText variant="caption" tone="muted" align="center">
           {copy.setup.estimatesLine}
         </AppText>
+        <LegalAgree />
       </FadeIn>
     </Screen>
   );

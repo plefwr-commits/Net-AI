@@ -2,11 +2,9 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 
 import { track } from '@/analytics/index.ts';
 import { router } from 'expo-router';
-import * as WebBrowser from 'expo-web-browser';
 
 import { sessionStore } from '@/auth/session.ts';
 import { bootStore } from '@/boot/boot.ts';
-import { config } from '@/config.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
@@ -249,10 +247,12 @@ describe('Settings', () => {
     expect(screen.getByTestId('save-failed')).toBeTruthy();
   });
 
-  it('opens the privacy policy from the one config value', async () => {
+  it('opens the privacy policy and terms screens', async () => {
     await render(<SettingsScreen />);
     await fireEvent.press(screen.getByTestId('privacy'));
-    expect(WebBrowser.openBrowserAsync).toHaveBeenCalledWith(config.privacyPolicyUrl);
+    expect(router.push).toHaveBeenCalledWith('/privacy');
+    await fireEvent.press(screen.getByTestId('terms'));
+    expect(router.push).toHaveBeenCalledWith('/terms');
   });
 
   it('signs out and goes back to the start', async () => {

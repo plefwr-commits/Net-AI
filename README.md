@@ -57,6 +57,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 39: The coach remembers you: foods you love and leave out, your routine and what worked, used in every pick, with What I remember to see and forget it all; Sunday notes with your best day, MVP food and one experiment the coach keeps score on | Done |
 | Stage 40: Chef mode on your Lock Screen: the step and a live countdown in a Live Activity and the Dynamic Island on iPhone, and a notification that stays put on Android, with Time's up! even while the app sleeps (needs a development build from Stage 37 or later) | Done |
 | Stage 41: Ship on every push: a GitHub workflow runs every check, then brings the database and all 13 Edge Functions up to date and republishes the web link, once the SUPABASE_ACCESS_TOKEN secret is added | Done |
+| Stage 42: Privacy and terms in plain words: in-app screens with the short version as tiles, tap-open details, a reading bar and an all-caught-up check, an agreement line on setup and sign-in, and matching public pages on the web link for the stores | Done |
 
 ## Web preview
 
