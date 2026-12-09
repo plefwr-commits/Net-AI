@@ -23,6 +23,7 @@ import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
 import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
 import { checkinStore, clearCheckins } from '@/checkin/dayCheckin.ts';
 import { clearRecovery } from '@/recovery/recovery.ts';
+import { clearPrices } from '@/value/prices.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -128,6 +129,7 @@ beforeEach(async () => {
   await clearCycle(null, { erase: false });
   await clearCheckins(null, { erase: false });
   await clearRecovery(null, { erase: false });
+  await clearPrices(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -350,6 +352,27 @@ describe('Ask Coach (Stage 32)', () => {
       { kind: 'out', place: 'Chipotle' },
       { kind: 'out', place: 'Five Guys' },
     ]);
+  });
+
+  it('a question about cheap protein gets the best buys for them and opens the shelf (Stage 49)', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), "What's the cheapest protein I can buy?");
+    await press('coach-send');
+    expect(text()).toContain(copy.value.coachMoney('dried split peas', 0.24, 'vital wheat gluten', 'dried lentils'));
+    expect(track).toHaveBeenCalledWith('coach_asked', { topic: 'money', source: 'built_in' });
+    expect(text()).toContain(copy.coachChat.actions.value);
+    await press('coach-action-value');
+    expect(router.push).toHaveBeenCalledWith('/protein-value');
+  });
+
+  // Claude can send them to the shelf too.
+  it('opens the shelf from a Claude reply (Stage 49)', async () => {
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'Lentils and eggs are your best friends.', actions: ['value'], suggestions: [] }, error: null });
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'protein when money is tight?');
+    await press('coach-send');
+    await press('coach-action-value');
+    expect(router.push).toHaveBeenCalledWith('/protein-value');
   });
 
   it('a recipe link pasted in offers to grab it, with no AI needed (Stage 38)', async () => {
@@ -801,6 +824,28 @@ describe('the built-in coach', () => {
   const extras = { name: null, gentle: false, prefs: { diet: 'any' as const, avoid: [], focus: null } };
   const vegan = { ...extras, prefs: { diet: 'vegan' as const, avoid: [], focus: null } };
 
+  it('names the cheapest protein for how they eat, with their prices (Stage 49)', () => {
+    const v = copy.value;
+    expect(builtInCoachReply('cheapest protein?', ctx, extras)).toEqual({
+      text: v.coachMoney('dried split peas', 0.24, 'vital wheat gluten', 'dried lentils'),
+      actions: [{ kind: 'value' }, { kind: 'shopping' }],
+      topic: 'money',
+    });
+    // Vegan, no gluten: no wheat gluten or oats.
+    const noGluten = { ...vegan, prefs: { ...vegan.prefs, avoid: ['gluten' as const] } };
+    expect(builtInCoachReply('im broke', ctx, noGluten).text).toBe(v.coachMoney('dried split peas', 0.24, 'dried lentils', 'dried beans'));
+    // Their own price moves a food down.
+    const pricey = { ...extras, prices: { split_peas: 9.99 } };
+    expect(builtInCoachReply('cheap protein', ctx, pricey).text).toBe(v.coachMoney('vital wheat gluten', 0.3, 'dried lentils', 'dried beans'));
+    // Numbers off: the foods, no prices or grams.
+    const calm = builtInCoachReply('cheap protein', { ...ctx, calm: { numbersOff: true, care: false } }, extras);
+    expect(calm.text).toBe(v.coachMoneyCalm('dried split peas', 'vital wheat gluten', 'dried lentils'));
+    expect(calm.text).not.toMatch(/\d/);
+    // Nothing fits: still useful.
+    const none = { ...extras, prefs: { diet: 'vegan' as const, avoid: ['soy' as const, 'nuts' as const, 'gluten' as const], focus: null, practices: ['paleo' as const] } };
+    expect(builtInCoachReply('cheap protein', ctx, none)).toEqual({ text: v.coachMoneyNone, actions: [{ kind: 'value' }], topic: 'money' });
+  });
+
   it('cheers a protein hit and starts an empty day strong', () => {
     expect(builtInCoachReply('how is my protein', { ...ctx, proteinG: 120 }, extras)).toEqual({ text: r.proteinHit(120, 112), actions: [{ kind: 'progress' }], topic: 'protein' });
     const start = builtInCoachReply('how is my protein', { ...ctx, proteinG: 0, meals: 0, loggedToday: false }, extras);
@@ -921,7 +966,7 @@ describe('the built-in coach', () => {
   it('never talks about eating less, burning food off, or anything off the rules', () => {
     const asks = [
       'hi', 'thanks', 'how is my protein', 'calories?', 'snack', 'breakfast?', 'lunch', 'dinner', 'after the gym', 'my week', 'streak',
-      'water', 'tired', 'lose weight', 'stop eating', 'my meds', 'vegan', 'craving chips', 'craving', 'what is love', 'eating out', 'lunch at Subway',
+      'water', 'tired', 'lose weight', 'stop eating', 'my meds', 'vegan', 'craving chips', 'craving', 'what is love', 'eating out', 'lunch at Subway', 'cheapest protein',
     ];
     for (const part of ['morning', 'midday', 'evening', 'night'] as const) {
       for (const ask of asks) {

@@ -27,6 +27,7 @@ export const COACH_TOPICS = [
   'out',
   'style',
   'craving',
+  'money',
   'protein',
   'calories',
   'snack',
@@ -56,6 +57,8 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
   ['out', /\b(eat(ing)? out|dining out|restaurants?|take.?out|takeaway|drive.?thr(u|ough)|fast food|on the menu|(get|order|ordering|grab) (at|from) [a-z0-9'&]+)/],
   ['style', /\b(allerg\w*|intoleran\w*|vegan|vegetarian|pescatarian|kosher|halal|keto|paleo|gluten|dairy[- ]free|nut[- ]free)\b/],
   ['craving', /\b(crav\w*|sweet tooth|something sweet|something salty|junk food)\b/],
+  // Stage 49: cheap protein and food money.
+  ['money', /\b(cheap\w*|budget\w*|afford\w*|money|broke|expensive|pricey|on a dime|bang for (my|the) buck|per dollar|grocery bill|save on (food|groceries))\b/],
   ['protein', /\b(protein|grams|how am i doing|how'?s my day|how is my day|today so far)\b/],
   ['calories', /\b(calories?|kcal|cals?)\b/],
   ['snack', /\b(snacks?|munch\w*|peckish|between meals|something small|little hungry)\b/],
@@ -254,7 +257,7 @@ export function cleanCoachHistory(raw: unknown): CoachTurn[] {
 }
 
 /** Places in the app an answer can point to, and (Stage 33) the coach's moves. */
-export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', 'out', 'grab', ...COACH_MOVES] as const;
+export const COACH_ACTIONS = ['log', 'ideas', 'flip', 'workout', 'checkin', 'shopping', 'progress', 'health', 'personal', 'out', 'grab', 'value', ...COACH_MOVES] as const;
 export type CoachActionKind = (typeof COACH_ACTIONS)[number];
 
 /** Stage 33: a dish the coach made up (from what's in the fridge, say), ready for Chef mode. */

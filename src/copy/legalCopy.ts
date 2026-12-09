@@ -81,6 +81,7 @@ const privacy: LegalDoc = {
         'The GLP-1 companion: that you take one, how and on which day, your tummy checks and your shields. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns how you take it, where you are in your week and how your tummy is today. Never a dose.',
         'Cycle-aware mode: the days your periods started, your cycle and period lengths, and how you felt each day. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns your cycle day, your phase and how you feel today. Never the dates.',
         'Recovery days and the muscle streak: the weeks you locked in, and the days your recharge and muscle days were celebrated. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns why today is a recovery day and how your muscle streak is going. Never your hours of sleep.',
+        'Protein per dollar: the pack prices you set on the protein shelf. None of it is ever sent, not even as a usage event. Every price is worked out on the phone.',
         'Reminders, timers, the home screen widget and the Lock Screen cook-along all run on the phone.',
       ],
     },

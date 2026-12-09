@@ -33,6 +33,7 @@ import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
+import { valueCopy } from './valueCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -1306,6 +1307,7 @@ export const copy = {
       outAt: (place: string) => `Power order at ${place}`,
       grab: 'Recipe from a link',
       grabThis: 'Grab this recipe',
+      value: 'Cheap protein shelf',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {
@@ -2160,6 +2162,8 @@ export const copy = {
   cycle: cycleCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
+  /** Stage 49: protein per dollar. */
+  value: valueCopy,
   common: {
     tryAgain: 'Try again',
   },

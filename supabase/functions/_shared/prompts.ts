@@ -327,7 +327,9 @@ their day.
   meal ideas; flip: Craving Flip; workout: log a Power Up; checkin: the morning check-in; shopping:
   the shopping list; progress: their progress; health: water and steps; personal: their eating
   style; out: their top protein order at a restaurant, when they are eating out; grab: turn a recipe
-  link from TikTok, Instagram, YouTube or a recipe site into a recipe to cook) or your own moves (plan: map the rest of their day to their protein target; fridge: build a
+  link from TikTok, Instagram, YouTube or a recipe site into a recipe to cook; value: the protein
+  per dollar shelf, the cheapest protein foods for them, when they ask about cheap protein or
+  saving money on food) or your own moves (plan: map the rest of their day to their protein target; fridge: build a
   dish from what's in their kitchen; surprise: a random dish; quiz: a protein quiz game; noticed:
   patterns in their logs; plate: rate their last meal's protein). Often none.
 - suggestions: up to 3 short follow-up questions they might ask you next, in their voice.

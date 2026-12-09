@@ -5,10 +5,12 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { MealIdea } from '@core/aiSchemas.ts';
+import type { DishValue } from '@core/proteinValue.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { ValueChip } from '@/components/ValueChip.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
@@ -20,10 +22,13 @@ export interface IdeaCardProps {
   onFlip?: () => void;
   /** Stage 15: opens Chef mode on this idea (the top card only). */
   onCook?: () => void;
+  /** Stage 49: what 20 g of its protein costs, and whether it's the best value in the deal. */
+  value?: DishValue | null;
+  best?: boolean;
   testID?: string;
 }
 
-export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, testID }: IdeaCardProps) {
+export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = null, best = false, testID }: IdeaCardProps) {
   return (
     <Pressable
       testID={testID}
@@ -35,10 +40,28 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, testID }: I
     >
       <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.top}>
-        <View style={styles.tag}>
-          <AppText variant="caption" weight="extrabold" tone="gold">
-            {mealLabel}
-          </AppText>
+        <View style={styles.tags}>
+          <View style={styles.tag}>
+            <AppText variant="caption" weight="extrabold" tone="gold">
+              {mealLabel}
+            </AppText>
+          </View>
+          {best && value ? (
+            <LinearGradient
+              colors={gradient.smartBuy}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.ribbon}
+              testID={testID ? `${testID}-best` : undefined}
+              accessible
+              accessibilityLabel={copy.value.bestInDealLabel}
+            >
+              <Icon name="trophy" tint={color.onPrimary} small />
+              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+                {copy.value.bestInDeal}
+              </AppText>
+            </LinearGradient>
+          ) : null}
         </View>
         <View style={styles.time}>
           <Icon name="time-outline" tint={color.textMuted} />
@@ -73,7 +96,14 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, testID }: I
         </ScrollView>
       ) : (
         <View style={styles.front}>
-          <FoodImage name={idea.name} height={size.foodImageIdea} testID={testID ? `${testID}-picture` : undefined} />
+          <View>
+            <FoodImage name={idea.name} height={size.foodImageIdea} testID={testID ? `${testID}-picture` : undefined} />
+            {value ? (
+              <View style={styles.sticker}>
+                <ValueChip per20g={value.per20g} tier={value.tier} short testID={testID ? `${testID}-value` : undefined} />
+              </View>
+            ) : null}
+          </View>
           <AppText variant="title" weight="extrabold" numberOfLines={2}>
             {idea.name}
           </AppText>
@@ -118,7 +148,26 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  /** Stage 49: the price per 20 g of protein, stuck on the picture like a price tag. */
+  sticker: {
+    position: 'absolute',
+    top: spacing.sm,
+    right: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: color.glass,
+    transform: [{ rotate: `${size.valueRibbonTilt}deg` }],
+  },
+  tags: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1 },
   tag: { borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.md, paddingVertical: spacing.xxs },
+  ribbon: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    transform: [{ rotate: `-${size.valueRibbonTilt}deg` }],
+  },
   time: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   front: { flex: 1, gap: spacing.xs },
   flex: { flex: 1 },

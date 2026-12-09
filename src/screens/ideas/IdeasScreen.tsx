@@ -11,6 +11,7 @@ import { limitMessageKey } from '@core/aiLimits.ts';
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { toAppDay } from '@core/days.ts';
 import { slotName } from '@core/mealSlots.ts';
+import { bestValueIndex, dishValue } from '@core/proteinValue.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -27,6 +28,8 @@ import { deal, deckDrag, deckStore, flyAway, justDragged, logTopIdea, noteDrag, 
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
+import { usePrices } from '@/value/prices.ts';
+import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { IdeaCard } from './IdeaCard.tsx';
@@ -69,6 +72,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const state = useStore(deckStore);
+  const prices = usePrices();
   const [meal, setMeal] = useState<MealKind>(() => mealForNow(timeZone));
   const [flipped, setFlipped] = useState<number | null>(null);
 
@@ -90,6 +94,9 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   if (state.kind === 'deck') {
     const idea = state.ideas[state.index];
     const next = state.ideas[state.index + 1];
+    // Stage 49: what 20 g of protein costs in each idea, and the deal's best value.
+    const values = state.ideas.map((i) => dishValue({ ingredients: i.ingredients, proteinG: i.protein_g }, prices));
+    const best = bestValueIndex(values);
     const mealLabel = copy.ideas.meals[state.meal];
     return (
       <Screen
@@ -120,7 +127,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         <View style={styles.deck}>
           {next ? (
             <View style={styles.peek} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-              <IdeaCard idea={next} mealLabel={mealLabel} flipped={false} />
+              <IdeaCard idea={next} mealLabel={mealLabel} flipped={false} value={values[state.index + 1]} best={best === state.index + 1} />
             </View>
           ) : null}
           <Animated.View
@@ -132,6 +139,8 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
               testID="idea-card"
               idea={idea}
               mealLabel={mealLabel}
+              value={values[state.index]}
+              best={best === state.index}
               flipped={flipped === state.index}
               onFlip={() => {
                 if (!justDragged()) setFlipped(flipped === state.index ? null : state.index);
@@ -208,6 +217,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
           ) : null}
         </View>
       ) : null}
+      <ShelfLink testID="ideas-value-shelf" />
       <View style={styles.fan} importantForAccessibility="no-hide-descendants" pointerEvents="none">
         {[0, 1, 2].map((i) => (
           <View key={i} style={[styles.fanCard, { transform: [{ rotate: `${(i - 1) * size.ideaTiltDeg}deg` }] }]}>

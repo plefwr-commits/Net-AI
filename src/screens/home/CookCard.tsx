@@ -9,6 +9,7 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
+import { dishValue } from '@core/proteinValue.ts';
 import { pickReason, type Recipe, type RecipePrefs, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
@@ -16,11 +17,13 @@ import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { ValueChip } from '@/components/ValueChip.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { createStore, useStore } from '@/state/store.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { usePrices } from '@/value/prices.ts';
 
 /** The meal picked on the card (null: the meal of the moment) and how many shuffles in. */
 export const cookStore = createStore<{ meal: MealKind | null; offset: number }>({ meal: null, offset: 0 });
@@ -54,6 +57,9 @@ export function CookCard({
   const meal = state.meal ?? mealNow;
   const recipe = currentRecipe(meal, state.offset, today, prefs);
   const reason = recipe ? pickReason(recipe, prefs) : null;
+  // Stage 49: what 20 g of its protein costs.
+  const prices = usePrices();
+  const value = recipe ? dishValue(recipe, prices) : null;
   const tailored = prefs.diet !== 'any' || prefs.avoid.length > 0 || (prefs.practices?.length ?? 0) > 0;
   const [flip] = useState(() => new Animated.Value(0));
 
@@ -141,6 +147,7 @@ export function CookCard({
                     </AppText>
                   </View>
                 ) : null}
+                {value ? <ValueChip per20g={value.per20g} tier={value.tier} short testID="cook-value" /> : null}
               </View>
               {reason ? (
                 <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">

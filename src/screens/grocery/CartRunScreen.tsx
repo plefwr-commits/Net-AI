@@ -27,6 +27,7 @@ import {
   storeCheckoutUrl,
   storeSearchUrl,
 } from '@core/grocery.ts';
+import { type PriceOverrides, shelfFoodFor } from '@core/proteinValue.ts';
 import type { Aisle, ShoppingItem } from '@core/shopping.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -46,6 +47,9 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useStore } from '@/state/store.ts';
+import { SmartBuyStamp, ValueChip } from '@/components/ValueChip.tsx';
+import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
+import { usePrices } from '@/value/prices.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const STORE_ICON: Record<GroceryStore, IconName> = {
@@ -112,13 +116,14 @@ export function CartRunScreen() {
   const items = useShoppingList();
   const listLoaded = useStore(shoppingStore).userId === currentUserId();
   const grocery = useGrocery();
+  const prices = usePrices();
   const [picking, setPicking] = useState(false);
   const [run, setRun] = useState<Run | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
   if (!listLoaded || !grocery.loaded) return <Screen glow="swap">{null}</Screen>;
   if (result) return <Done result={result} />;
-  if (run) return <Running run={run} setRun={setRun} onDone={setResult} />;
+  if (run) return <Running run={run} setRun={setRun} onDone={setResult} prices={prices} />;
   if (picking || !grocery.store) {
     return (
       <Pick
@@ -135,6 +140,8 @@ export function CartRunScreen() {
   const store = grocery.store;
   const cards = cartRunItems(items);
   const storeName = copy.grocery.stores[store];
+  // Stage 49: the protein foods on the run that are smart buys.
+  const smart = new Set(cards.filter((c) => shelfFoodFor(c.query, prices)?.tier === 'great').map((c) => c.query));
 
   function start() {
     playHaptic('stepDone');
@@ -209,11 +216,19 @@ export function CartRunScreen() {
               {grocery.bestPace === null ? copy.grocery.readyFirst : copy.grocery.readyBest(grocery.bestPace)}
             </AppText>
           </View>
+          {smart.size > 0 ? (
+            <View style={styles.smartRow} testID="cart-smart-buys">
+              <Icon name="sparkles" tint={color.valueGreat} />
+              <AppText weight="extrabold" tone="gold" style={styles.flex}>
+                {copy.value.smartBuys(smart.size)}
+              </AppText>
+            </View>
+          ) : null}
           <View style={styles.chips} testID="cart-preview">
             {cards.map((card, i) => (
               <FadeIn key={card.query} delayMs={Math.min(i, 8) * duration.quickStagger}>
-                <View style={styles.chip}>
-                  <Icon name={AISLE_ICON[card.aisle]} tint={color.swap} small />
+                <View style={[styles.chip, smart.has(card.query) && styles.chipSmart]} testID={smart.has(card.query) ? `cart-preview-smart-${i}` : undefined}>
+                  <Icon name={smart.has(card.query) ? 'sparkles' : AISLE_ICON[card.aisle]} tint={smart.has(card.query) ? color.valueGreat : color.swap} small />
                   <AppText variant="small" weight="bold">
                     {named(card.query)}
                   </AppText>
@@ -221,6 +236,7 @@ export function CartRunScreen() {
               </FadeIn>
             ))}
           </View>
+          <ShelfLink testID="cart-value-shelf" />
         </>
       )}
     </Screen>
@@ -273,7 +289,7 @@ function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (stor
   );
 }
 
-function Running({ run, setRun, onDone }: { run: Run; setRun: (run: Run | null) => void; onDone: (result: Result) => void }) {
+function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run | null) => void; onDone: (result: Result) => void; prices: PriceOverrides }) {
   const reduceMotion = useReduceMotion();
   const now = useNow(duration.cartTick);
   const [fly] = useState(() => new Animated.Value(0));
@@ -337,6 +353,8 @@ function Running({ run, setRun, onDone }: { run: Run; setRun: (run: Run | null) 
   const fade = fly.interpolate({ inputRange: [-1, 0, 1], outputRange: [opacity.none, opacity.full, opacity.none] });
   const name = named(card.query);
   const asWritten = card.texts.find((t) => t.trim().toLowerCase() !== card.query) ?? null;
+  // Stage 49: a protein food shows what 20 g of protein costs, and a smart buy gets its stamp.
+  const value = shelfFoodFor(card.query, prices);
 
   return (
     <Screen
@@ -445,9 +463,11 @@ function Running({ run, setRun, onDone }: { run: Run; setRun: (run: Run | null) 
               {copy.grocery.cardOf(run.index + 1, total)}
             </AppText>
           </View>
+          {value?.tier === 'great' ? <SmartBuyStamp testID="cart-smart-buy" /> : null}
           <AppText variant="headline" weight="extrabold" testID="cart-card-name">
             {name}
           </AppText>
+          {value ? <ValueChip per20g={value.per20g} tier={value.tier} testID="cart-card-value" /> : null}
           {asWritten ? (
             <AppText tone="muted" numberOfLines={2}>
               {asWritten}
@@ -606,6 +626,8 @@ const styles = StyleSheet.create({
   },
   bestRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  smartRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  chipSmart: { borderColor: color.valueGreat, backgroundColor: color.valueGreatSoft },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',

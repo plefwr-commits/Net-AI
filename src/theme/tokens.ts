@@ -176,6 +176,17 @@ export const color = {
   muscleSoft: withOpacity(palette.orange, opacity.soft),
   muscleTrack: withOpacity(palette.orange, opacity.track),
   muscleLocked: palette.gold,
+  /** Stage 49, protein per dollar: a smart buy, good value, the rest, and the shelf's medals. */
+  valueGreat: palette.gold,
+  valueGreatSoft: withOpacity(palette.gold, opacity.soft),
+  valueGood: palette.lime,
+  valueGoodSoft: withOpacity(palette.lime, opacity.soft),
+  valueFair: withOpacity(palette.snow, opacity.muted),
+  valueFairSoft: withOpacity(palette.snow, opacity.track),
+  valueBarTrack: withOpacity(palette.snow, opacity.track),
+  medalFirst: palette.gold,
+  medalSecond: palette.aqua,
+  medalThird: palette.orange,
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -221,6 +232,9 @@ export const gradient = {
   recovery: [palette.blue, palette.aqua],
   recharged: [palette.gold, palette.orange],
   muscle: [palette.orange, palette.gold],
+  /** Stage 49: the protein shelf's hero, and a smart buy's stamp. */
+  value: [palette.gold, palette.lime],
+  smartBuy: [palette.gold, palette.orange],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -609,6 +623,11 @@ export const size = {
   muscleDay: 38,
   muscleWeekDot: 26,
   muscleFlexScale: 1.14,
+  /** Stage 49: a shelf row's medal, its value bar, the hero's best-buy disc, and the best-value ribbon's tilt. */
+  valueMedal: 36,
+  valueBar: 8,
+  valueHeroDisc: 64,
+  valueRibbonTilt: 3,
 } as const;
 
 /** Milliseconds. */
@@ -697,6 +716,10 @@ export const duration = {
   rechargeFill: 650,
   rechargeStagger: 140,
   muscleFlex: 900,
+  /** Stage 49: the shelf's value bars filling, one row after another, and a smart buy's stamp. */
+  valueBarFill: 700,
+  valueBarStagger: 60,
+  valueStamp: 420,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

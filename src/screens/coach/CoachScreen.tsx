@@ -89,6 +89,7 @@ import { useProfile } from '@/profile/profile.ts';
 import { useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
 import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
+import { usePrices } from '@/value/prices.ts';
 import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
@@ -109,6 +110,7 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   personal: 'person',
   out: 'restaurant',
   grab: 'link',
+  value: 'pricetag',
 };
 
 const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Href> = {
@@ -123,6 +125,7 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Hre
   personal: '/settings/personal',
   out: '/out',
   grab: { pathname: '/grab', params: { from: 'coach' } },
+  value: '/protein-value',
 };
 
 /** Each vibe has its own look. */
@@ -401,6 +404,7 @@ export function CoachScreen() {
   const water = useStore(waterStore);
   const coach = useCoach();
   const memory = useCoachMemory();
+  const prices = usePrices();
   const reduceMotion = useReduceMotion();
   const [draft, setDraft] = useState('');
   const nudgesOn = useCoachNudgesOn();
@@ -524,7 +528,7 @@ export function CoachScreen() {
   const day = maybeDay;
   const ctx = day.ctx;
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory));
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today) };
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today), prices };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
     if (coach.typing) return;

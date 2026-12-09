@@ -21,6 +21,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { CartRunEntry } from '@/screens/grocery/CartRunScreen.tsx';
 import { addToShoppingList, clearShoppingCart, removeShopping, shoppingStore, toggleShopping, useShoppingList } from '@/cook/shoppingList.ts';
+import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -197,6 +198,8 @@ export function ShoppingScreen() {
             ))}
         </View>
       ) : null}
+
+      <ShelfLink testID="shopping-value-shelf" />
     </Screen>
   );
 }

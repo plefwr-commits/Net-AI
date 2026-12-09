@@ -62,6 +62,7 @@ import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@cor
 import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
 import { symptomIn } from '@core/cycle.ts';
 import { weekStart } from '@core/days.ts';
+import { type PriceOverrides, proteinShelf } from '@core/proteinValue.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -154,6 +155,8 @@ export interface CoachExtras {
   prefs: RecipePrefs;
   /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
   fixed?: readonly FixedStop[];
+  /** Stage 49: the pack prices they set on the protein shelf. */
+  prices?: PriceOverrides;
 }
 
 let typingMs = 650;
@@ -436,6 +439,17 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
       if (!craving || flips.length === 0) return out(withNormal(r.cravingAny), [{ kind: 'flip' }]);
       const flip = craving.flips[flips[turn % flips.length]];
       return out(withNormal(r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g))), [{ kind: 'flip' }]);
+    }
+    case 'money': {
+      // Stage 49: the cheapest protein that suits them, off the shelf.
+      const v = copy.value;
+      const shelf = proteinShelf(extras.prefs, extras.prices ?? {});
+      const name = (i: number) => v.foods[shelf[i].key] ?? shelf[i].key;
+      if (shelf.length === 0) return out(v.coachMoneyNone, [{ kind: 'value' }]);
+      if (ctx.calm?.numbersOff && shelf.length >= 3) return out(v.coachMoneyCalm(name(0), name(1), name(2)), [{ kind: 'value' }]);
+      if (ctx.calm?.numbersOff) return out(v.coachMoneyNone, [{ kind: 'value' }]);
+      if (shelf.length < 3) return out(v.coachMoneyOne(name(0), shelf[0].per20g), [{ kind: 'value' }]);
+      return out(v.coachMoney(name(0), shelf[0].per20g, name(1), name(2)), [{ kind: 'value' }, { kind: 'shopping' }]);
     }
     case 'protein': {
       if (ctx.calm?.numbersOff) return calmProtein();
