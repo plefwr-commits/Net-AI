@@ -267,6 +267,35 @@ describe('Ask Coach (Edge Function)', () => {
     expect(claude.requests).toHaveLength(3);
   });
 
+  it('Stage 47: with cycle-aware mode on it ties tips to the phase, and retries a reply with fertility talk in it', async () => {
+    const cycle = { ...context, cycle: { phase: 'luteal', day: 24, late: false, symptoms: ['cravings', 'made_up'], starts: ['2026-11-15'] } };
+    const { call, claude } = harness([{ text: answer('You are past your fertile window, so enjoy a snack.') }, { text: answer('Luteal days run hungrier. Yogurt with berries and nuts holds you well.') }]);
+    const res = await call(ask('I am so hungry today', { context: cycle }));
+    expect(res.body.reply).toBe('Luteal days run hungrier. Yogurt with berries and nuts holds you well.');
+    expect(claude.requests).toHaveLength(2);
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('It is about day 24 of their cycle, the luteal phase');
+    expect(prompt).toContain('never suggest eating less');
+    expect(prompt).toContain('never talk about fertility');
+    expect(prompt).toContain('Today they noted: cravings.');
+    expect(prompt).not.toContain('made_up');
+    expect(prompt).not.toContain('2026-11-15');
+  });
+
+  it('Stage 47: a late period, and nothing at all when the mode is off or they are pregnant', async () => {
+    const { call, claude } = harness([{ text: answer() }, { text: answer('Your fertile window is a good time for salmon.') }]);
+    await call(ask(undefined, { context: { ...context, cycle: { phase: 'luteal', day: 33, late: true, symptoms: [] } } }));
+    const off = await call(ask(undefined, { context: { ...context, cycle: { phase: 'fertile', day: 12 } } }));
+    expect(JSON.stringify(claude.requests[0].messages)).toContain('Their period is later than usual');
+    expect(JSON.stringify(claude.requests[0].messages)).not.toContain('Today they noted');
+    expect(JSON.stringify(claude.requests[1].messages)).not.toContain('cycle-aware');
+    // With it off, the reply is not checked for fertility talk.
+    expect(off.body.reply).toBe('Your fertile window is a good time for salmon.');
+    const gentle = harness([{ text: answer() }], undefined, { ...profile, pregnantOrBreastfeeding: true });
+    await gentle.call(ask(undefined, { context: { ...context, cycle: { phase: 'period', day: 2, late: false, symptoms: [] } } }));
+    expect(JSON.stringify(gentle.claude.requests[0].messages)).not.toContain('cycle-aware');
+  });
+
   it('Stage 39: with nothing remembered, the prompt says nothing about memory', async () => {
     const { call, claude } = harness([{ text: answer() }]);
     await call(ask(undefined, { memory: 'everything' }));

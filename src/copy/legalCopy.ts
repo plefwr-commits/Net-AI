@@ -79,6 +79,7 @@ const privacy: LegalDoc = {
         'Feel checks (energy, mood and tummy) and Food and feel lab experiments. If you ask Coach something, it also sees your lab experiment and your clearest pattern, never the checks themselves.',
         'Numbers off, hunger and fullness ratings, and the gentle check that notices a few light days in a row. If you ask Coach something, it only learns that numbers are off or that it should go easy.',
         'The GLP-1 companion: that you take one, how and on which day, your tummy checks and your shields. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns how you take it, where you are in your week and how your tummy is today. Never a dose.',
+        'Cycle-aware mode: the days your periods started, your cycle and period lengths, and how you felt each day. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns your cycle day, your phase and how you feel today. Never the dates.',
         'Reminders, timers, the home screen widget and the Lock Screen cook-along all run on the phone.',
       ],
     },

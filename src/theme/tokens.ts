@@ -150,6 +150,17 @@ export const color = {
   shieldUp: palette.gold,
   shieldGlow: withOpacity(palette.gold, opacity.soft),
 
+  /** Stage 47, cycle-aware mode: a color for each phase, its soft fill, and the ring's track. */
+  cyclePeriod: palette.orange,
+  cycleFollicular: palette.lime,
+  cycleOvulation: palette.gold,
+  cycleLuteal: palette.blue,
+  cyclePeriodSoft: withOpacity(palette.orange, opacity.soft),
+  cycleFollicularSoft: withOpacity(palette.lime, opacity.soft),
+  cycleOvulationSoft: withOpacity(palette.gold, opacity.soft),
+  cycleLutealSoft: withOpacity(palette.blue, opacity.soft),
+  cycleTrack: withOpacity(palette.snow, opacity.track),
+
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
   scrim: withOpacity(palette.ink950, opacity.scrim),
@@ -188,6 +199,8 @@ export const gradient = {
   /** Stage 46: the GLP-1 companion's hero and its shield-up badge. */
   glp1: [palette.blue, palette.mint],
   shieldUp: [palette.gold, palette.orange],
+  /** Stage 47: cycle-aware mode's hero. */
+  cycle: [palette.orange, palette.gold],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -558,6 +571,15 @@ export const size = {
   shieldPopScale: 1.12,
   glp1Chip: 36,
   glp1WeekDot: 30,
+  /** Stage 47: the phase ring on Home and on its screen, its stroke, today's dot, a calendar day, and a day ahead. */
+  cycleRing: 84,
+  cycleRingBig: 208,
+  cycleRingStroke: 9,
+  cycleRingStrokeBig: 16,
+  cycleDot: 14,
+  cycleDotBig: 22,
+  cycleCalDay: 36,
+  cycleAheadDot: 18,
 } as const;
 
 /** Milliseconds. */
@@ -639,6 +661,9 @@ export const duration = {
   shieldFill: 750,
   shieldStagger: 120,
   shieldGlow: 1600,
+  /** Stage 47: today's dot sweeping around the ring to its day, and breathing there. */
+  cycleSweep: 1100,
+  cycleBreath: 1800,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

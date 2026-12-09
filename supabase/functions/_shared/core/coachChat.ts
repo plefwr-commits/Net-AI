@@ -14,6 +14,7 @@ import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
 import { EXPERIMENT_TARGET, EXPERIMENTS, type ExperimentKey } from './coachWeek.ts';
 import { FEEL_DIMS, type FeelDim, LAB_DAYS, LAB_KEYS, type LabKey, PATTERN_KEYS, type PatternKey } from './feel.ts';
 import { type CoachGlp1, cleanGlp1, DOSE_TALK } from './glp1.ts';
+import { type CoachCycle, cleanCycle, FERTILITY_TALK } from './cycle.ts';
 import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
@@ -129,6 +130,8 @@ export interface CoachContext {
   calm?: CoachCalm | null;
   /** Stage 46: the GLP-1 companion is on: how it's taken, where in the week, today's tummy (never a dose). */
   glp1?: CoachGlp1 | null;
+  /** Stage 47: cycle-aware mode is on: the phase, the cycle day and today's symptom check (never the dates). */
+  cycle?: CoachCycle | null;
 }
 
 export interface CoachCalm {
@@ -180,6 +183,7 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     feel: cleanFeel(r.feel),
     calm: cleanCalm(r.calm),
     glp1: cleanGlp1(r.glp1),
+    cycle: cleanCycle(r.cycle),
   };
 }
 
@@ -269,7 +273,7 @@ export interface CoachAiReply {
 /** Stage 45: a calorie or gram amount, which a reply never says with numbers off. */
 const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal)\b/i;
 
-export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean } = {}): AiResponseSpec<CoachAiReply> {
+export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; cycle?: boolean } = {}): AiResponseSpec<CoachAiReply> {
   return {
     name: 'coach_reply',
     schema: s.object({
@@ -298,6 +302,8 @@ export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean }
       if (options.numbersOff && NUMBER_TALK.test(v.reply)) return 'says numbers with numbers off';
       // Stage 46: never a dose, or changing, skipping or timing the medicine.
       if (options.glp1 && DOSE_TALK.test(v.reply)) return 'gives dose advice';
+      // Stage 47: phases are estimates, never fertility or birth control advice.
+      if (options.cycle && FERTILITY_TALK.test(v.reply)) return 'gives fertility advice';
       return null;
     },
   };

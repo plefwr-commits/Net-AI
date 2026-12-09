@@ -14,6 +14,7 @@ import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/s
 import { soundsOnStore } from '@/lib/sounds.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
+import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
@@ -194,6 +195,38 @@ describe('Settings', () => {
     expect(save).not.toHaveBeenCalled();
     expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/glp/i);
     await clearGlp1('user-1', { erase: true });
+  });
+
+  it('turns cycle-aware mode on (opening it) and off, kept on the phone with no event (Stage 47)', async () => {
+    await clearCycle('user-1', { erase: true });
+    await render(<SettingsScreen />);
+    await flush();
+    const toggle = screen.getByTestId('cycle-toggle');
+    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
+    expect(text()).toContain('Food and training tips that follow your cycle');
+    expect(text()).toContain('Your dates stay on this phone and are never sent.');
+    expect(screen.queryByTestId('settings-cycle-open')).toBeNull();
+    await fireEvent.press(toggle);
+    await flush();
+    expect(cycleStore.get().on).toBe(true);
+    expect(router.push).toHaveBeenCalledWith('/cycle');
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/cycle/v1/user-1')) ?? '{}').on).toBe(true);
+    await fireEvent.press(screen.getByTestId('settings-cycle-open'));
+    expect(router.push).toHaveBeenLastCalledWith('/cycle');
+    await fireEvent.press(screen.getByTestId('cycle-toggle'));
+    await flush();
+    expect(cycleStore.get().on).toBe(false);
+    expect(save).not.toHaveBeenCalled();
+    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/cycle|period/i);
+    await clearCycle('user-1', { erase: true });
+  });
+
+  it('pauses cycle-aware mode while pregnant or breastfeeding (Stage 47)', async () => {
+    await cacheProfile({ ...profile, goal: 'maintain', pregnantOrBreastfeeding: true });
+    await render(<SettingsScreen />);
+    await flush();
+    expect(screen.queryByTestId('cycle-toggle')).toBeNull();
+    expect(text()).toContain('Cycle-aware mode is paused while you are pregnant or breastfeeding.');
   });
 
   it('keeps the looks you unlock by leveling up locked until then', async () => {

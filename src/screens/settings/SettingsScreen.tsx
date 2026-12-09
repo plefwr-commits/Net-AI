@@ -47,6 +47,7 @@ import type { ThemeName } from '@/theme/tokens.ts';
 import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
 import { setNumbersOff, useNumbersOff } from '@/calm/calm.ts';
 import { setGlp1, useGlp1 } from '@/glp1/glp1.ts';
+import { setCycle, useCycle } from '@/cycle/cycle.ts';
 import { connectHealth, disconnectHealth, useHealth } from '@/health/health.ts';
 import { sourceName } from '@/screens/health/HealthSync.tsx';
 
@@ -88,6 +89,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const numbersOff = useNumbersOff();
   const [numbersNote, setNumbersNote] = useState<string | null>(null);
   const glp1 = useGlp1();
+  const cycle = useCycle();
   const health = useHealth();
   const homeData = useHomeData();
   const ops = useOutboxOps();
@@ -387,6 +389,26 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           }}
         />
         {glp1.on ? <TextLink inline testID="settings-glp1-open" label={copy.glp1.open} onPress={() => router.push('/glp1')} /> : null}
+        {/* Stage 47: cycle-aware mode (kept on the phone, never sent; no event either). Paused while pregnant or breastfeeding. */}
+        {profile?.pregnantOrBreastfeeding ? (
+          <AppText variant="small" tone="muted" testID="cycle-paused-setting">
+            {copy.cycle.paused}
+          </AppText>
+        ) : (
+          <>
+            <Toggle
+              testID="cycle-toggle"
+              label={copy.cycle.title}
+              detail={`${copy.cycle.settingBody} ${copy.cycle.settingNote}`}
+              value={cycle.on}
+              onChange={(on) => {
+                void setCycle({ on });
+                if (on) router.push('/cycle');
+              }}
+            />
+            {cycle.on ? <TextLink inline testID="settings-cycle-open" label={copy.cycle.open} onPress={() => router.push('/cycle')} /> : null}
+          </>
+        )}
       </View>
 
       <WidgetCard />

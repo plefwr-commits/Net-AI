@@ -10,6 +10,8 @@ import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { daysBetween, toAppDay } from '@core/days.ts';
+import { cycleNow } from '@core/cycle.ts';
+import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
 import { kgToLb } from '@core/units.ts';
@@ -32,6 +34,8 @@ import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/
 
 import { currentRun, useFeel } from '@/feel/feel.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
+import { useCycle } from '@/cycle/cycle.ts';
+import { PHASE_COLOR } from '@/components/PhaseRing.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 
 import { ScoreCard } from './ScoreCard.tsx';
@@ -279,6 +283,36 @@ function Glp1Entry({ done, full }: { done: number | null; full: boolean }) {
   );
 }
 
+/** Stage 47: the way into cycle-aware mode, with today's day and phase once it's on. */
+function CycleEntry({ today }: { today: LocalDate }) {
+  const cycle = useCycle();
+  const now = cycle.on ? cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today }) : null;
+  const t = copy.cycle;
+  return (
+    <Pressable
+      testID="health-cycle"
+      accessibilityRole="button"
+      accessibilityHint={t.open}
+      onPress={() => {
+        playHaptic('select');
+        router.push('/cycle');
+      }}
+      style={({ pressed }) => [styles.card, styles.labEntry, { borderColor: now ? PHASE_COLOR[now.phase] : color.cyclePeriod, opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <LinearGradient colors={gradient.cycle} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+        <Icon name="sync" tint={color.onPrimary} />
+      </LinearGradient>
+      <View style={styles.flex}>
+        <AppText weight="extrabold">{t.title}</AppText>
+        <AppText variant="small" tone="muted" style={now ? { color: PHASE_COLOR[now.phase] } : undefined} testID="health-cycle-line">
+          {now ? t.entryOn(now.day, t.phases[now.phase]) : cycle.on ? t.entrySetUp : t.entryOff}
+        </AppText>
+      </View>
+      <Icon name="chevron-forward" tint={color.textMuted} small />
+    </Pressable>
+  );
+}
+
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
@@ -346,6 +380,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
       <ScoreCard score={score} />
       <LabEntry today={today} />
       <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
+      {profile.pregnantOrBreastfeeding ? null : <CycleEntry today={today} />}
       {order.map((key) => (
         <HealthCard
           key={key}

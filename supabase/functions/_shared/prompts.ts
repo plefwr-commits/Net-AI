@@ -7,6 +7,7 @@ import { type MemoryFact, memoryPromptLines } from './core/coachMemory.ts';
 import type { ExperimentKey } from './core/coachWeek.ts';
 import type { FeelDim, PatternKey } from './core/feel.ts';
 import type { TummyKind } from './core/glp1.ts';
+import type { CyclePhase, Symptom } from './core/cycle.ts';
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -431,6 +432,35 @@ export function glp1PromptLines(glp1: CoachContext['glp1']): string[] {
   return lines;
 }
 
+/** Stage 47: cycle-aware mode, for the prompt. Food and training by phase; never a diagnosis or fertility advice. */
+const PHASE_WORDS: Record<CyclePhase, string> = {
+  period: 'period (menstrual) phase: energy can dip; iron foods with vitamin C, warmth and gentle movement help',
+  follicular: 'follicular phase: energy usually climbs; protein and fresh produce, a good time to push strength',
+  ovulation: 'ovulation phase: energy and strength often peak; fiber, color and healthy fats',
+  luteal: 'luteal phase (before their period): hunger often runs higher and that is normal; magnesium foods, slow carbs and extra protein',
+};
+
+const SYMPTOM_WORDS: Record<Symptom, string> = {
+  cramps: 'cramps',
+  bloating: 'bloating',
+  cravings: 'cravings',
+  low_mood: 'low mood',
+  headache: 'a headache',
+  tired: 'tiredness',
+  tender: 'tenderness',
+};
+
+export function cyclePromptLines(cycle: CoachContext['cycle']): string[] {
+  if (!cycle) return [];
+  const lines = [
+    `- They use cycle-aware mode. It is about day ${cycle.day} of their cycle, the ${PHASE_WORDS[cycle.phase]}.${cycle.late ? ' Their period is later than usual, so do not guess where they are in it.' : ''}`,
+    '- When it fits, tie food and training tips to the phase. Hunger that rises before a period is normal: help them eat to it with satisfying protein and slow carbs, never suggest eating less.',
+    '- Phases are estimates from dates. Never diagnose, never talk about fertility, fertile days or birth control, and if they mention very heavy bleeding, pain that stops their day, or periods that stop, suggest their doctor.',
+  ];
+  if (cycle.symptoms.length > 0) lines.push(`- Today they noted: ${cycle.symptoms.map((k) => SYMPTOM_WORDS[k]).join(', ')}. Food and comfort tips kind to that.`);
+  return lines;
+}
+
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
   midday: 'the middle of the day (lunch time)',
@@ -467,6 +497,8 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
   lines.push(...feelPromptLines(c.feel));
   lines.push(...calmPromptLines(c.calm));
   lines.push(...glp1PromptLines(c.glp1));
+  // Never while pregnant or breastfeeding (the app pauses the mode then too).
+  lines.push(...cyclePromptLines(input.gentle ? null : c.cycle));
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
   lines.push(...memoryPromptLines(input.memory ?? []));

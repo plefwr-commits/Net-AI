@@ -15,7 +15,6 @@ import { GLP1_FORMS, type Glp1Form, SHIELD_PARTS, smallPlates, tummyWeek } from 
 import { slotName } from '@core/mealSlots.ts';
 import type { Recipe } from '@core/recipes.ts';
 
-import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -27,7 +26,7 @@ import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Shield, SHIELD_COLOR, SHIELD_ICON } from '@/components/Shield.tsx';
 import { useCalm } from '@/calm/calm.ts';
-import { startChef } from '@/cook/chefSession.ts';
+import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { setGlp1 } from '@/glp1/glp1.ts';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
@@ -39,7 +38,6 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
-import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -58,23 +56,7 @@ function back() {
 
 function cook(recipe: Recipe) {
   playHaptic('stepDone');
-  startChef({
-    recipe: { name: recipe.name, proteinG: recipe.proteinG, calories: recipe.calories, minutes: recipe.minutes, ingredients: recipe.ingredients, steps: recipe.steps },
-    onMade: () => {
-      logMeal({
-        foodName: recipe.name,
-        portion: copy.cook.portion,
-        servings: 1,
-        caloriesPerServing: recipe.calories,
-        proteinGPerServing: recipe.proteinG,
-        isEstimate: true,
-        source: 'idea',
-        ingredients: recipe.ingredients,
-      });
-      // The same event as Home's cook card: nothing says where it came from.
-      track('meal_idea_logged', { meal: recipe.meal, from: 'cook_this' });
-    },
-  });
+  cookRecipe(recipe);
 }
 
 export function Glp1Screen() {

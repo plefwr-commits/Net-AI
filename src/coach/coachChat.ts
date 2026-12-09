@@ -60,6 +60,7 @@ import { type ExperimentKey, EXPERIMENTS, notesWeek, type NotesFrame, weekNotes 
 import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
+import { symptomIn } from '@core/cycle.ts';
 import { weekStart } from '@core/days.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
@@ -407,6 +408,9 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
   // Stage 46: with the GLP-1 companion on, a tummy question gets a food tip (never medicine advice).
   const tummy = ctx.glp1 && topic !== 'care' && topic !== 'medical' ? tummyKindIn(text) : null;
   if (tummy) return out(copy.glp1.coachTummy(copy.glp1.tips[tummy]), [{ kind: 'ideas' }]);
+  // Stage 47: with cycle-aware mode on, a period symptom gets a food and comfort tip (never a diagnosis).
+  const symptom = ctx.cycle && topic !== 'care' && topic !== 'medical' ? symptomIn(text) : null;
+  if (symptom) return out(copy.cycle.coachSymptom(copy.cycle.tips[symptom]), [{ kind: 'ideas' }]);
 
   switch (topic) {
     case 'care':
@@ -425,9 +429,11 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     case 'craving': {
       const craving = cravingFor(text);
       const flips = craving ? suitableFlips(craving, extras.prefs.diet, extras.prefs.avoid, extras.prefs.practices ?? []) : [];
-      if (!craving || flips.length === 0) return out(r.cravingAny, [{ kind: 'flip' }]);
+      if (!craving || flips.length === 0) return out(ctx.cycle?.phase === 'luteal' ? `${copy.cycle.coachCravingPhase} ${r.cravingAny}` : r.cravingAny, [{ kind: 'flip' }]);
       const flip = craving.flips[flips[turn % flips.length]];
-      return out(r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g)), [{ kind: 'flip' }]);
+      const flipText = r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g));
+      // Stage 47: before a period, cravings are normal, and Coach says so first.
+      return out(ctx.cycle?.phase === 'luteal' ? `${copy.cycle.coachCravingPhase} ${flipText}` : flipText, [{ kind: 'flip' }]);
     }
     case 'protein': {
       if (ctx.calm?.numbersOff) return calmProtein();

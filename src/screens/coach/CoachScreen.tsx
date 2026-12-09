@@ -29,6 +29,8 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
+import { coachCycle, useCycle } from '@/cycle/cycle.ts';
+import { PHASE_COLOR, PHASE_SOFT } from '@/components/PhaseRing.tsx';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
@@ -431,6 +433,9 @@ export function CoachScreen() {
   // Stage 46: the GLP-1 companion (only when it's on; never a dose).
   const glp1 = useGlp1();
   const glp1Day = glp1.on && glp1.form ? coachGlp1(glp1, today) : null;
+  // Stage 47: cycle-aware mode (only when it's on, never while pregnant or breastfeeding; the phase and day, never the dates).
+  const cycle = useCycle();
+  const cycleDay = profile && !profile.pregnantOrBreastfeeding ? coachCycle(cycle, today) : null;
   const feel = useMemo(() => {
     if (!profile) return null;
     const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
@@ -468,6 +473,7 @@ export function CoachScreen() {
           feel,
           calm: { numbersOff: calm.numbersOff, care: home.state.care !== null },
           glp1: glp1Day,
+          cycle: cycleDay,
         })
       : null;
   const ready = coach.userId === userId && coach.date === today;
@@ -663,6 +669,14 @@ export function CoachScreen() {
             <Icon name="shield-checkmark" tint={color.shieldWater} small />
             <AppText variant="small" weight="extrabold">
               {copy.glp1.coachPill}
+            </AppText>
+          </View>
+        ) : null}
+        {ctx.cycle ? (
+          <View style={[styles.pill, { backgroundColor: PHASE_SOFT[ctx.cycle.phase] }]} testID="coach-cycle">
+            <Icon name="sync" tint={PHASE_COLOR[ctx.cycle.phase]} small />
+            <AppText variant="small" weight="extrabold">
+              {copy.cycle.coachPill(ctx.cycle.day)}
             </AppText>
           </View>
         ) : null}

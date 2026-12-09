@@ -62,6 +62,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 44: Food and feel: a three-tap feel check on Home (energy, mood, tummy), a Food and feel lab with 7-day experiments as filling test tubes and a revealed verdict, patterns from your own checks, past results, a Health tab entry, and Ask Coach knows the experiment running | Done |
 | Stage 45: Numbers off and a gentle safety net: log with no calories or grams (Home fills with meals and plants), hunger and fullness bubbles after each meal, a quiet card after a few light days in a row that hides calories and points to support, a Find support page, and Coach stops talking numbers | Done |
 | Stage 46: GLP-1 companion: an opt-in mode with a daily quartered shield to fill (protein, water, fiber, three meals) that pops gold when it's up, shot-day notes, a tummy check with food tips, small-plate high-protein dishes into Chef mode, strength this week, and a Coach that never gives dose advice. Kept on the phone, never sent | Done |
+| Stage 47: Cycle-aware mode: an opt-in phase ring on Home whose dot sweeps to today, foods and moves for each phase, a tap-in calendar that learns your cycle length, the next two weeks of phases, a symptom check with food tips and patterns, phase dishes into Chef mode, and a Coach that knows the phase but never gives fertility advice. Paused while pregnant or breastfeeding. Kept on the phone, never sent | Done |
 
 ## Web preview
 

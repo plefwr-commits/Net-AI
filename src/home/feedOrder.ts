@@ -14,18 +14,19 @@
 // Stage 45: with numbers off, the hunger and fullness card for the meal just
 // eaten sits second (it only shows for 3 hours after a meal).
 // Stage 46: with the GLP-1 companion on, its shield card sits right after that.
+// Stage 47: with cycle-aware mode on, its phase ring card sits right after that.
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'fullness', 'glp1', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'fullness', 'glp1', 'checkin', 'tonight', 'quests', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'fullness', 'glp1', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'fullness', 'glp1', 'day', 'feel', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'checkin', 'tonight', 'quests', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'day', 'feel', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

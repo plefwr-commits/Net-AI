@@ -27,10 +27,10 @@ import { missionFor, missionProgress, sleepNeed } from '@core/dayCheckin.ts';
 import { ageOn } from '@core/eligibility.ts';
 import { partOfDay, withName } from '@core/personal.ts';
 import { healthScore } from '@core/health.ts';
-import type { Recipe } from '@core/recipes.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
+import { cycleNow } from '@core/cycle.ts';
 import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
@@ -51,7 +51,7 @@ import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
-import { startChef } from '@/cook/chefSession.ts';
+import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { calorieLine, copy, distanceBestLine, formatNumber, levelName, proteinLine } from '@/copy/en-US.ts';
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
@@ -66,6 +66,8 @@ import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
+import { useCycle } from '@/cycle/cycle.ts';
+import { CycleCard } from '@/screens/cycle/CycleCard.tsx';
 import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
@@ -567,6 +569,8 @@ export function HomeScreen() {
     proteinTargetG,
     maintainCalories: state?.targets.maintainCalories ?? 0,
   });
+  // Stage 47: cycle-aware mode's phase ring (only when it's on, never while pregnant or breastfeeding; kept on the phone).
+  const cycle = useCycle();
 
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
@@ -650,24 +654,7 @@ export function HomeScreen() {
   const streakLit = state.streak.current > 0;
 
   /** Cook this opens Chef mode; "I made it" logs one serving (Stage 15). */
-  function cookThis(recipe: Recipe) {
-    startChef({
-      recipe: { name: recipe.name, proteinG: recipe.proteinG, calories: recipe.calories, minutes: recipe.minutes, ingredients: recipe.ingredients, steps: recipe.steps },
-      onMade: () => {
-        logMeal({
-          foodName: recipe.name,
-          portion: copy.cook.portion,
-          servings: 1,
-          caloriesPerServing: recipe.calories,
-          proteinGPerServing: recipe.proteinG,
-          isEstimate: true,
-          source: 'idea',
-          ingredients: recipe.ingredients,
-        });
-        track('meal_idea_logged', { meal: recipe.meal, from: 'cook_this' });
-      },
-    });
-  }
+  const cookThis = cookRecipe;
 
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
@@ -727,6 +714,10 @@ export function HomeScreen() {
     ),
     noticed: noticed && !numbersOff ? <NoticedCard insight={noticed} /> : null,
     glp1: glp1.glp1.on && glp1.glp1.form !== null ? <Glp1Card today={appTime.date} now={glp1.now} numbersOff={numbersOff} /> : null,
+    cycle:
+      cycle.on && !profile.pregnantOrBreastfeeding ? (
+        <CycleCard today={appTime.date} cycle={cycle} now={cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today: appTime.date })} />
+      ) : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
     quests: (

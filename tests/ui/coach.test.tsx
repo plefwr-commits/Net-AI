@@ -20,6 +20,7 @@ import { copy } from '@/copy/en-US.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
+import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -122,6 +123,7 @@ beforeEach(async () => {
   await clearFeel(null, { erase: false });
   await clearCalm(null, { erase: false });
   await clearGlp1(null, { erase: false });
+  await clearCycle(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -197,6 +199,33 @@ describe('Ask Coach (Stage 32)', () => {
     expect(screen.queryByTestId('coach-glp1')).toBeNull();
     await press('coach-suggest-How do I hit my protein?');
     expect(invoke.mock.calls[0][1].body.context.glp1).toBeNull();
+  });
+
+  it('Stage 47: with cycle-aware mode on, Coach shows the cycle day and is told the phase and how they feel, never the dates', async () => {
+    // Monday 2026-12-07; a period that started 2026-11-30 makes it day 8.
+    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [{ date: '2026-12-07', kinds: ['cramps'] }] }));
+    await open();
+    expect(label('coach-cycle')).toBe('Cycle day 8');
+    await press('coach-suggest-How do I hit my protein?');
+    const body = invoke.mock.calls[0][1].body;
+    expect(body.context.cycle).toEqual({ phase: 'follicular', day: 8, late: false, symptoms: ['cramps'] });
+    expect(JSON.stringify(body)).not.toMatch(/2026-11-30|starts|periodDays/);
+  });
+
+  it('Stage 47: says nothing about the cycle when the mode is off', async () => {
+    await act(async () => cycleStore.set({ userId: 'user-1', on: false, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [] }));
+    await open();
+    expect(screen.queryByTestId('coach-cycle')).toBeNull();
+    await press('coach-suggest-How do I hit my protein?');
+    expect(invoke.mock.calls[0][1].body.context.cycle).toBeNull();
+  });
+
+  it('Stage 47: says nothing about the cycle while pregnant or breastfeeding, even with the mode on', async () => {
+    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [] }));
+    await open({ ...sam, goal: 'maintain', pregnantOrBreastfeeding: true });
+    expect(screen.queryByTestId('coach-cycle')).toBeNull();
+    await press('coach-suggest-How do I hit my protein?');
+    expect(invoke.mock.calls[0][1].body.context.cycle).toBeNull();
   });
 
   it('Stage 45: after a few light days, Coach goes easy and links to support', async () => {
@@ -765,6 +794,24 @@ describe('the built-in coach', () => {
     // A hard moment with food still comes first.
     expect(builtInCoachReply("I'm not eating because I feel sick", on, extras).topic).toBe('care');
     for (const t of [g.coachDose, g.coachGlp1, g.coachTummyAny, g.coachTummy(g.tips.constipation)]) expect(DOSE_TALK.test(t)).toBe(false);
+  });
+
+  it('Stage 47: with cycle-aware mode on, a period symptom gets a food tip, and luteal cravings are called normal', () => {
+    const c = copy.cycle;
+    const luteal = { ...ctx, cycle: { phase: 'luteal' as const, day: 24, late: false, symptoms: [] } };
+    expect(builtInCoachReply('I have bad cramps today', luteal, extras)).toMatchObject({ text: c.coachSymptom(c.tips.cramps), actions: [{ kind: 'ideas' }] });
+    expect(builtInCoachReply('so bloated, what should I eat?', luteal, extras).text).toContain('Go easy on salty foods');
+    expect(builtInCoachReply('so bloated, what should I eat?', luteal, extras).text).toContain('check in with your doctor');
+    // Without the mode, the same words are an ordinary question.
+    expect(builtInCoachReply('I have bad cramps today', ctx, extras).text).not.toBe(c.coachSymptom(c.tips.cramps));
+    // A medicine question stays a medical one, and a hard moment still comes first.
+    expect(builtInCoachReply('can I take meds for cramps', luteal, extras).text).toBe(r.medical);
+    expect(builtInCoachReply("I'm not eating because of cramps", luteal, extras).topic).toBe('care');
+    const craving = builtInCoachReply("I'm craving something sweet", luteal, vegan);
+    expect(craving.topic).toBe('craving');
+    expect(craving.text.startsWith(`${c.coachCravingPhase} `)).toBe(true);
+    const follicular = { ...luteal, cycle: { ...luteal.cycle, phase: 'follicular' as const, day: 8 } };
+    expect(builtInCoachReply("I'm craving something sweet", follicular, vegan).text).not.toContain(c.coachCravingPhase);
   });
 
   it('suggests dishes that fit how they eat, a different one each ask', () => {

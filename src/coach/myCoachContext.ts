@@ -10,6 +10,7 @@
 
 import type { CoachCalm, CoachContext, CoachFeel, CoachVibe } from '@core/coachChat.ts';
 import type { CoachGlp1 } from '@core/glp1.ts';
+import type { CoachCycle } from '@core/cycle.ts';
 import { coachInsights, coachPatterns, type Insight, INSIGHT_DAYS, type LoggedMeal } from '@core/coachMoves.ts';
 import type { MemoryItem } from '@core/coachMemory.ts';
 import { type Experiment, experimentProgress, type ExperimentProgress, type WeekData, type WeekWin } from '@core/coachWeek.ts';
@@ -56,6 +57,8 @@ export function myCoachDay(input: {
   calm?: CoachCalm | null;
   /** Stage 46: the GLP-1 companion, when it's on and set up. */
   glp1?: CoachGlp1 | null;
+  /** Stage 47: cycle-aware mode, when it's on (never while pregnant or breastfeeding). */
+  cycle?: CoachCycle | null;
 }): CoachDay {
   const { today, merged, state } = input;
   const week = weekStart(today);
@@ -104,6 +107,7 @@ export function myCoachDay(input: {
     feel: input.feel ?? null,
     calm: input.calm?.numbersOff || input.calm?.care ? input.calm : null,
     glp1: input.glp1 ?? null,
+    cycle: input.cycle ?? null,
   };
   return { ctx, appMinutes: input.appMinutes, mealsToday, insights, week: weekData, experiment, wins };
 }
