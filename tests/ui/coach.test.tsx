@@ -44,21 +44,24 @@ const text = () => allText(screen.toJSON()).join(' | ');
 const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
 const sam: Profile = { ...profile, displayName: 'Sam' };
 
-async function settle() {
-  for (let i = 0; i < 4; i++) {
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
-  }
+/** Set by a test that puts every timer on the fake clock (the reel test below). */
+let fakeClock = false;
+
+/** Lets ms pass, on the real clock or the fake one, with the renders it causes. */
+async function tick(ms: number) {
+  await act(async () => {
+    if (fakeClock) await jest.advanceTimersByTimeAsync(ms);
+    else await new Promise((resolve) => setTimeout(resolve, ms));
+  });
 }
 
-/** Real time passing, a little at a time, so chained timers and their renders run. */
+async function settle() {
+  for (let i = 0; i < 4; i++) await tick(0);
+}
+
+/** Time passing, a little at a time, so chained timers and their renders run. */
 async function wait(ms: number) {
-  for (let t = 0; t < ms; t += 50) {
-    await act(async () => {
-      await new Promise((resolve) => setTimeout(resolve, 50));
-    });
-  }
+  for (let t = 0; t < ms; t += 50) await tick(50);
 }
 
 async function press(testID: string) {
@@ -119,6 +122,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+  fakeClock = false;
   jest.useRealTimers();
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   await setReduceMotion(false);
@@ -504,6 +508,11 @@ describe('the coach leads (Stage 33)', () => {
   });
 
   it('surprise me spins a reel of dishes they eat, landing on the dish (when motion is on)', async () => {
+    // With motion on, the coach's glow loops forever, and in tests each pass of a loop
+    // ends on a real 16ms timer: a slow machine never lets act() settle. Every timer
+    // and frame here waits for the test to move the clock.
+    jest.useFakeTimers({ now: new Date('2026-12-07T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'clearImmediate', 'queueMicrotask'] });
+    fakeClock = true;
     await setReduceMotion(false);
     await open({ ...sam, diet: 'vegetarian' });
     await press('coach-move-surprise');
@@ -522,7 +531,7 @@ describe('the coach leads (Stage 33)', () => {
     await wait(1800);
     expect(label('dish-name')).toBe(final);
     expect(screen.getByTestId('dish-cook')).toBeTruthy();
-  }, 20_000); // Runs the reel at real speed.
+  }, 15_000); // Headroom for a slow machine; the fake clock keeps it from running away.
 
   it('protein quiz: five rounds with the grams revealed, a combo, a final score and a best to beat', async () => {
     await open();

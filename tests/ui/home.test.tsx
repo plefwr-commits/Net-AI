@@ -120,9 +120,18 @@ describe('Home', () => {
   });
 
   it('Stage 34: foods logged together (Talk to log) get one burst that counts them all', async () => {
-    // The chips float up only with motion on.
+    // The chips float up only with motion on. Home's flame and orb loop forever, and in
+    // tests each pass of a loop ends on a real 16ms timer, so on a slow machine act() never
+    // sees a quiet moment. Every timer and frame here waits for the test to move the clock.
+    jest.useFakeTimers({ now: new Date('2026-11-30T18:00:00Z'), doNotFake: ['nextTick', 'queueMicrotask', 'setImmediate', 'clearImmediate'] });
     await setReduceMotion(false);
-    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    moreOpenStore.set(true);
+    rpc.mockResolvedValue({ data: snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }), error: null });
+    await cacheProfile(profile);
+    await render(<HomeScreen />);
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(100);
+    });
     const food = (foodName: string, kcal: number, protein: number) => ({
       foodName,
       portion: '1 serving',
@@ -135,12 +144,16 @@ describe('Home', () => {
     await act(async () => {
       logMeals([food('Scrambled eggs', 182, 12), food('Toast', 160, 4), food('Protein shake', 160, 30)]);
     });
+    // Two seconds of frames: long enough for the counts to roll to their new numbers.
+    await act(async () => {
+      await jest.advanceTimersByTimeAsync(2000);
+    });
     expect(text()).toContain('+46g protein');
     expect(text()).toContain('+502 cal');
     expect(text()).toContain('66g to go');
     expect(lastLogStore.get()?.together).toHaveLength(3);
     await setReduceMotion(true);
-  }, 20_000); // Waits on real animation time with Reduce Motion off.
+  }, 15_000); // Headroom for a slow machine; the clock above keeps it from running away.
 
   it('Stage 15: What fits next shows how to make it, and cooking it in Chef mode logs it', async () => {
     await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
