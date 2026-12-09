@@ -11,18 +11,20 @@
 // Stage 44: the feel check sits after the quests in the morning and middle of the
 // day, and after the day's recap in the evening and at night; a lab result
 // waiting to be seen jumps it to second.
+// Stage 45: with numbers off, the hunger and fullness card for the meal just
+// eaten sits second (it only shows for 3 hours after a meal).
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'day', 'feel', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'fullness', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'fullness', 'checkin', 'tonight', 'quests', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'fullness', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'fullness', 'day', 'feel', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

@@ -13,6 +13,7 @@ import { isoWeekday } from '@core/days.ts';
 import type { DayStory } from '@core/dayOrbs.ts';
 import { mealCalories, mealProtein } from '@core/meals.ts';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
@@ -55,7 +56,9 @@ export function DaySheet({
   const [, month, day] = story.date.split('-').map(Number);
   const weekday = copy.weekdays[isoWeekday(story.date) - 1];
   const title = copy.days.title(weekday, copy.monthsLong[month - 1], day);
-  const fill = story.targetG > 0 ? story.proteinG / story.targetG : 0;
+  // Stage 45: with numbers off, the day is its meals (no grams or calories).
+  const numbersOff = useNumbersOff();
+  const fill = numbersOff ? Math.min(1, story.meals.length / 3) : story.targetG > 0 ? story.proteinG / story.targetG : 0;
 
   return (
     <View style={styles.scrim} testID="day-sheet">
@@ -73,19 +76,23 @@ export function DaySheet({
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.hero}>
             <MiniOrb fill={fill} hit={story.kind === 'hit'} diameter={size.dayOrb}>
-              <RollingNumber value={story.proteinG} format={(n) => formatGrams(n)} variant="title" weight="extrabold" align="center" />
+              {numbersOff ? (
+                <RollingNumber testID="day-meals-count" value={story.meals.length} variant="title" weight="extrabold" align="center" />
+              ) : (
+                <RollingNumber value={story.proteinG} format={(n) => formatGrams(n)} variant="title" weight="extrabold" align="center" />
+              )}
             </MiniOrb>
             <View style={styles.heroText}>
               <AppText variant="small" weight="semibold" tone="muted">
-                {copy.days.proteinOf(story.targetG)}
+                {numbersOff ? copy.calm.mealsWord(story.meals.length) : copy.days.proteinOf(story.targetG)}
               </AppText>
-              <AppText weight="bold" tone={story.kind === 'hit' ? 'gold' : 'default'} testID="day-line">
-                {copy.days.lines[story.kind]}
+              <AppText weight="bold" tone={story.kind === 'hit' && !numbersOff ? 'gold' : 'default'} testID="day-line">
+                {numbersOff ? copy.calm.calmLine(story.meals.length) : copy.days.lines[story.kind]}
               </AppText>
               <View style={styles.chips}>
                 <Chip text={copy.days.meals(story.meals.length)} />
                 {story.swaps > 0 ? <Chip text={copy.days.swaps(story.swaps)} tint={color.swapSoft} /> : null}
-                {showCalories && story.calories > 0 ? <Chip text={copy.days.energy(story.calories)} /> : null}
+                {showCalories && !numbersOff && story.calories > 0 ? <Chip text={copy.days.energy(story.calories)} /> : null}
               </View>
             </View>
           </View>
@@ -101,7 +108,9 @@ export function DaySheet({
                   disabled={!onEditMeal}
                   onPress={() => onEditMeal?.(m.id)}
                   accessibilityRole={onEditMeal ? 'button' : undefined}
-                  accessibilityLabel={`${m.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(m), mealProtein(m)) : copy.home.mealProtein(mealProtein(m))}`}
+                  accessibilityLabel={
+                    numbersOff ? m.foodName : `${m.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(m), mealProtein(m)) : copy.home.mealProtein(mealProtein(m))}`
+                  }
                   accessibilityHint={onEditMeal ? copy.days.mealHint : undefined}
                   style={({ pressed }) => [styles.item, m.id === addedMealId && styles.added, pressed && styles.pressed]}
                   testID={`day-meal-${m.id}`}
@@ -116,10 +125,12 @@ export function DaySheet({
                       </AppText>
                     ) : null}
                   </View>
-                  <AppText variant="small" weight="extrabold" tone="protein">
-                    {formatGrams(mealProtein(m))}
-                  </AppText>
-                  {showCalories ? (
+                  {numbersOff ? null : (
+                    <AppText variant="small" weight="extrabold" tone="protein">
+                      {formatGrams(mealProtein(m))}
+                    </AppText>
+                  )}
+                  {showCalories && !numbersOff ? (
                     <AppText variant="caption" tone="muted">
                       {copy.home.mealCalories(mealCalories(m))}
                     </AppText>
@@ -141,7 +152,7 @@ export function DaySheet({
                   <AppText variant="small" weight="bold" style={styles.flex}>
                     {copy.workouts.row(copy.workout.activities[w.activity], w.minutes)}
                   </AppText>
-                  {showCalories ? (
+                  {showCalories && !numbersOff ? (
                     <AppText variant="caption" tone="muted">
                       {copy.workouts.burn(w.burnLogged)}
                     </AppText>

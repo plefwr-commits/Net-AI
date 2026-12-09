@@ -13,6 +13,7 @@ import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '
 
 import { track } from '@/analytics/index.ts';
 import { bootStore } from '@/boot/boot.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -56,6 +57,8 @@ function goHome() {
 export function EatingOutScreen() {
   const params = useLocalSearchParams<{ from?: string; place?: string }>();
   const profile = useProfile();
+  // Stage 45: numbers off hides calories here too.
+  const numbersOff = useNumbersOff();
   const data = useHomeData();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
@@ -144,7 +147,7 @@ export function EatingOutScreen() {
   const state = data.server ? todayState(profile, data.server, ops, timeZone) : null;
   const before = state ? Math.round(state.today.proteinG) : null;
   const target = state ? Math.round(state.targets.proteinG) : null;
-  const showCalories = profile.calorieView !== 'protein_only';
+  const showCalories = profile.calorieView !== 'protein_only' && !numbersOff;
 
   // ---------- Results ----------
   if (phase.kind === 'results') {

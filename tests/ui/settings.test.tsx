@@ -12,6 +12,7 @@ import { coachNudgesStore, nextNudgeStore, setCoachNudgesOn } from '@/reminders/
 import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnOnReminders } from '@/reminders/index.ts';
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
+import { calmStore, clearCalm } from '@/calm/calm.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
@@ -145,6 +146,29 @@ describe('Settings', () => {
     await fireEvent.press(screen.getByTestId('sounds-toggle'));
     await flush();
     expect(soundsOnStore.get()).toBe(true);
+  });
+
+  it('Stage 45: turns numbers off on this phone, and links to support', async () => {
+    await clearCalm('user-1', { erase: true });
+    await render(<SettingsScreen />);
+    await flush();
+    const toggle = screen.getByTestId('numbers-off-toggle');
+    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
+    expect(text()).toContain('Log with no calories or grams.');
+    await fireEvent.press(toggle);
+    await flush();
+    expect(calmStore.get().numbersOff).toBe(true);
+    expect(track).toHaveBeenCalledWith('numbers_off_set', { on: true, from: 'settings' });
+    expect(screen.getByTestId('numbers-off-note').props.children).toBe('Numbers are off. Eat, notice, enjoy.');
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/calm/v1/user-1')) ?? '{}').numbersOff).toBe(true);
+    expect(save).not.toHaveBeenCalled(); // a phone setting, not the profile
+    await fireEvent.press(screen.getByTestId('numbers-off-toggle'));
+    await flush();
+    expect(calmStore.get().numbersOff).toBe(false);
+    expect(screen.getByTestId('numbers-off-note').props.children).toBe('Numbers are back.');
+    await fireEvent.press(screen.getByTestId('settings-support'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'settings' } });
+    await clearCalm('user-1', { erase: true });
   });
 
   it('keeps the looks you unlock by leveling up locked until then', async () => {

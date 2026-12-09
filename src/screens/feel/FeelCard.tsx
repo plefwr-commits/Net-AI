@@ -4,8 +4,8 @@
 // progress, with a way into the lab. With Reduce Motion on, nothing pops.
 
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { addDays } from '@core/days.ts';
 import { FEEL_DIMS, FEEL_MAX, type FeelCheck, type FeelDim, type FeelSlot, type LabProgress } from '@core/feel.ts';
@@ -15,50 +15,19 @@ import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
+import { ScaleBubble } from '@/components/ScaleBubble.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelSavedStore, saveFeelCheck } from '@/feel/feel.ts';
-import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useStore } from '@/state/store.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const FEEL_COLOR: Record<FeelDim, string> = { energy: color.feelEnergy, mood: color.feelMood, gut: color.feelGut };
 export const FEEL_SOFT: Record<FeelDim, string> = { energy: color.feelEnergySoft, mood: color.feelMoodSoft, gut: color.feelGutSoft };
 
 const LEVELS = Array.from({ length: FEEL_MAX }, (_, i) => i + 1);
-
-function Bubble({ dim, n, picked, onPress }: { dim: FeelDim; n: number; picked: boolean; onPress: () => void }) {
-  const reduceMotion = useReduceMotion();
-  const [scale] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (!picked || reduceMotion) return;
-    scale.setValue(size.feelPopScale);
-    const pop = Animated.spring(scale, { toValue: 1, friction: 4, useNativeDriver: true });
-    pop.start();
-    return () => pop.stop();
-  }, [picked, reduceMotion, scale]);
-  const word = copy.feel.levels[dim][n - 1];
-  // Bigger numbers glow a little more, so a row reads low to high at a glance.
-  const ring = { borderColor: FEEL_COLOR[dim], opacity: picked ? opacity.full : opacity.muted + (n / FEEL_MAX) * (opacity.full - opacity.muted) };
-  return (
-    <Pressable
-      testID={`feel-${dim}-${n}`}
-      accessibilityRole="button"
-      accessibilityLabel={copy.feel.bubbleLabel(copy.feel.dims[dim], word, n)}
-      accessibilityState={{ selected: picked }}
-      hitSlop={size.hitSlop}
-      onPress={onPress}
-    >
-      <Animated.View style={[styles.bubble, ring, picked ? { backgroundColor: FEEL_COLOR[dim] } : { backgroundColor: FEEL_SOFT[dim] }, { transform: [{ scale }] }]}>
-        <AppText variant="caption" weight="extrabold" tone={picked ? 'onPrimary' : 'default'}>
-          {String(n)}
-        </AppText>
-      </Animated.View>
-    </Pressable>
-  );
-}
 
 /** Seven small dots: each lab day done, missed, today or still to come. */
 export function LabDots({ lab }: { lab: LabProgress }) {
@@ -198,7 +167,17 @@ export function FeelCard({
           </View>
           <View style={styles.bubbles}>
             {LEVELS.map((n) => (
-              <Bubble key={n} dim={dim} n={n} picked={picks[dim] === n} onPress={() => pick(dim, n)} />
+              <ScaleBubble
+                key={n}
+                testID={`feel-${dim}-${n}`}
+                label={copy.feel.bubbleLabel(copy.feel.dims[dim], copy.feel.levels[dim][n - 1], n)}
+                n={n}
+                of={FEEL_MAX}
+                picked={picks[dim] === n}
+                tint={FEEL_COLOR[dim]}
+                soft={FEEL_SOFT[dim]}
+                onPress={() => pick(dim, n)}
+              />
             ))}
           </View>
         </View>
@@ -218,14 +197,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rowLabel: { width: size.labTubeHeight, gap: spacing.xxs },
   bubbles: { flex: 1, flexDirection: 'row', justifyContent: 'space-between' },
-  bubble: {
-    width: size.feelBubble,
-    height: size.feelBubble,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: {
     flexDirection: 'row',

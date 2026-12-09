@@ -45,6 +45,7 @@ import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
 import { playSound, setSoundsOn, useSoundsOn } from '@/lib/sounds.ts';
+import { setNumbersOff, useNumbersOff } from '@/calm/calm.ts';
 import { connectHealth, disconnectHealth, useHealth } from '@/health/health.ts';
 import { sourceName } from '@/screens/health/HealthSync.tsx';
 
@@ -83,6 +84,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const remindersOn = profile?.reminderEnabled === true;
   const slots = useReminderSlots();
   const soundsOn = useSoundsOn();
+  const numbersOff = useNumbersOff();
+  const [numbersNote, setNumbersNote] = useState<string | null>(null);
   const health = useHealth();
   const homeData = useHomeData();
   const ops = useOutboxOps();
@@ -353,6 +356,23 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           onStyle={(v) => void setHomeStyle(v)}
           onTheme={(v) => void setTheme(v)}
         />
+        {/* Stage 45: log with no calories or grams, and a way to find support. */}
+        <Toggle
+          testID="numbers-off-toggle"
+          label={copy.calm.numbersOffTitle}
+          detail={`${copy.calm.numbersOffBody} ${copy.calm.numbersOffNote}`}
+          value={numbersOff}
+          onChange={(on) => {
+            void setNumbersOff(on, 'settings');
+            setNumbersNote(on ? copy.calm.turnedOff : copy.calm.turnedOn);
+          }}
+        />
+        {numbersNote ? (
+          <AppText variant="small" weight="semibold" tone="protein" testID="numbers-off-note">
+            {numbersNote}
+          </AppText>
+        ) : null}
+        <TextLink inline testID="settings-support" label={copy.calm.supportLink} onPress={() => router.push({ pathname: '/support', params: { from: 'settings' } })} />
       </View>
 
       <WidgetCard />

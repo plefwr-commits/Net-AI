@@ -6,6 +6,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { SERVING_STEPS } from '@core/meals.ts';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
@@ -51,6 +52,8 @@ export function ConfirmMeal({
   choice: ConfirmChoice;
   onChange: (choice: ConfirmChoice) => void;
 }) {
+  // Stage 45: with numbers off, no calories or grams before it's logged.
+  const numbersOff = useNumbersOff();
   const totals = confirmTotals(item, choice);
   return (
     <View style={styles.wrap} testID="confirm-meal">
@@ -101,9 +104,15 @@ export function ConfirmMeal({
         </View>
       </View>
 
-      <AppText variant="bodyLarge" weight="semibold" testID="confirm-totals">
-        {copy.home.mealNumbers(totals.calories, totals.protein)}
-      </AppText>
+      {numbersOff ? (
+        <AppText weight="semibold" tone="muted" testID="confirm-totals">
+          {copy.calm.logQuiet}
+        </AppText>
+      ) : (
+        <AppText variant="bodyLarge" weight="semibold" testID="confirm-totals">
+          {copy.home.mealNumbers(totals.calories, totals.protein)}
+        </AppText>
+      )}
     </View>
   );
 }

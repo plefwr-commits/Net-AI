@@ -24,6 +24,7 @@ import type { LocalDate } from '@core/types.ts';
 import type { Persona, WeekWrapped } from '@core/weekWrapped.ts';
 
 import { track } from '@/analytics/index.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
@@ -80,10 +81,11 @@ const SLIDE_COLORS: Record<Exclude<SlideKey, 'persona' | 'card'>, readonly [stri
 };
 const BIG_TIERS = new Set<DayTier>(['fire', 'legendary']);
 
-export function slidesFor(w: WeekWrapped): SlideKey[] {
+export function slidesFor(w: WeekWrapped, numbersOff = false): SlideKey[] {
   const slides: SlideKey[] = ['intro'];
   if (w.daysLogged > 0) slides.push('days');
-  if (w.totalProteinG > 0) slides.push('protein');
+  // Stage 45: with numbers off, the week's story has no grams.
+  if (w.totalProteinG > 0 && !numbersOff) slides.push('protein');
   if (w.bestDay) slides.push('best');
   if (w.signatureDish || w.topMeal) slides.push('dish');
   if (w.workoutMinutes > 0 || w.questsDone > 0 || w.flips > 0 || w.averageSleep !== null) slides.push('moves');
@@ -114,7 +116,8 @@ export function WeekWrappedScreen() {
 function Story({ wrapped: w }: { wrapped: WeekWrapped }) {
   const reduceMotion = useReduceMotion();
   const insets = useSafeAreaInsets();
-  const [slides] = useState(() => slidesFor(w));
+  const numbersOff = useNumbersOff();
+  const [slides] = useState(() => slidesFor(w, numbersOff));
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [width, setWidth] = useState(0);
@@ -361,6 +364,7 @@ function BestSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
 function DishSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   const dish = w.signatureDish;
   const name = dish?.name ?? w.topMeal?.name ?? '';
+  const numbersOff = useNumbersOff();
   return (
     <>
       <Title>{dish ? copy.wrapped.dishTitle : copy.wrapped.heroTitle}</Title>
@@ -370,7 +374,7 @@ function DishSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
       <AppText variant="headline" weight="extrabold" tone="onPrimary" align="center" testID="wrapped-dish">
         {name}
       </AppText>
-      <Line>{dish ? copy.wrapped.dishTimes(dish.times) : copy.wrapped.heroGrams(w.topMeal?.proteinG ?? 0)}</Line>
+      {dish ? <Line>{copy.wrapped.dishTimes(dish.times)}</Line> : numbersOff ? null : <Line>{copy.wrapped.heroGrams(w.topMeal?.proteinG ?? 0)}</Line>}
     </>
   );
 }
@@ -495,14 +499,17 @@ function CardSlide({ wrapped: w, onAgain }: { wrapped: WeekWrapped; onAgain: () 
 
 /** The story-shaped card that gets shared: the title, four numbers, the dish. */
 export function StoryCard({ wrapped: w, cardRef, width }: { wrapped: WeekWrapped; cardRef?: Ref<ComponentRef<typeof View>>; width: number }) {
+  const numbersOff = useNumbersOff();
   const stats: { key: string; value: string; label: string }[] = [
     { key: 'days', value: `${w.daysLogged}/${w.dayCount}`, label: copy.wrapped.cardDays },
-    { key: 'protein', value: copy.wrapped.proteinGrams(w.totalProteinG), label: copy.wrapped.cardProtein },
+    numbersOff
+      ? { key: 'meals', value: String(w.mealCount), label: copy.wrapped.cardMeals }
+      : { key: 'protein', value: copy.wrapped.proteinGrams(w.totalProteinG), label: copy.wrapped.cardProtein },
     { key: 'best', value: String(w.bestDay?.score ?? 0), label: copy.wrapped.cardBest },
     // The fourth: minutes moving, or (in a week without Power Ups) quests, or meals.
     w.workoutMinutes > 0
       ? { key: 'moves', value: copy.wrapped.minutes(w.workoutMinutes), label: copy.wrapped.cardMoves }
-      : w.questsDone > 0
+      : w.questsDone > 0 || numbersOff
         ? { key: 'quests', value: String(w.questsDone), label: copy.wrapped.cardQuests }
         : { key: 'meals', value: String(w.mealCount), label: copy.wrapped.cardMeals },
   ];

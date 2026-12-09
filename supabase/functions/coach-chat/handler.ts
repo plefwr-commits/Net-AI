@@ -49,7 +49,7 @@ export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promis
       callStructured({
         api: deps.claude,
         model: deps.model,
-        spec: coachReplySpec(),
+        spec: coachReplySpec({ numbersOff: context.calm?.numbersOff === true }),
         system: COACH_CHAT_SYSTEM,
         content: coachChatContent({ context, history, memory, eating: profile.eating ?? null, gentle: profile.pregnantOrBreastfeeding === true }),
         ...AI_CALL_LIMITS.coach_chat,

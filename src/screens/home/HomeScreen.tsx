@@ -61,7 +61,10 @@ import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
-import { feelSlot } from '@core/feel.ts';
+import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
+import { useCalm } from '@/calm/calm.ts';
+import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
+import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
@@ -183,6 +186,7 @@ export function HomeScreen() {
   const weekDone = useStore(weekDoneStore);
   const gardenStage = useStore(gardenStageStore);
   const feelData = useFeel();
+  const calm = useCalm();
   const seasonTierUp = useStore(seasonTierStore);
   const crewCheers = useStore(crewCheerStore);
   const crew = useCrew();
@@ -589,14 +593,27 @@ export function HomeScreen() {
   const reactedWorkout = reactedMealId ? merged.workouts.get(reactedMealId) : undefined;
   const workoutAdded = reactedWorkout ? workoutBonusKcal(reactedWorkout.burnLogged, burnShare) : 0;
   // Stage 29: what leads on Home. "Protein only" shows no calorie numbers here.
-  const proteinLead = profile.calorieView !== 'classic';
-  const showCalories = profile.calorieView !== 'protein_only';
+  // Stage 45: numbers off (or a few light days in a row) hides calories too,
+  // and then protein leads even in the classic view.
+  const numbersOff = calm.numbersOff;
+  const showCalories = profile.calorieView !== 'protein_only' && !numbersOff && state.care === null;
+  const proteinLead = profile.calorieView !== 'classic' || !showCalories;
+  const careCard = state.care && !(calm.quietUntil && calm.quietUntil >= appTime.date) ? state.care : null;
+  const mealsToday = todayMeals.length;
+  const plantsToday = feel?.days.find((d) => d.date === appTime.date)?.plants ?? 0;
+  const fullnessMeal = numbersOff
+    ? fullnessDue(
+        todayMeals.map((m) => ({ id: m.id, name: m.foodName, ...toAppDay(m.loggedAt, timeZone) })),
+        appTime.date,
+        appTime.minutes,
+      )
+    : null;
   const newPlants = garden ? newPlantCount(reactedGroup.map((m) => m.id), garden.garden) : 0;
   const delta: Delta | null = reacted
     ? {
         key: `${reacted.id}-${ripple}`,
         calories: showCalories ? copy.home.deltaCalories(reactedGroup.reduce((sum, m) => sum + mealCalories(m), 0)) : undefined,
-        protein: copy.home.deltaProtein(reactedGroup.reduce((sum, m) => sum + mealProtein(m), 0)),
+        protein: numbersOff ? undefined : copy.home.deltaProtein(reactedGroup.reduce((sum, m) => sum + mealProtein(m), 0)),
         xp: xpGain && nowMs - xpGain.at < XP_CHIP_MS ? copy.levels.xpGain(xpGain.amount) : undefined,
         plants: newPlants > 0 ? copy.garden.newPlants(newPlants) : undefined,
       }
@@ -604,6 +621,15 @@ export function HomeScreen() {
       ? { key: `${reactedWorkout.id}-${ripple}`, calories: copy.workouts.delta(workoutAdded) }
       : null;
   const look = themes[profile.theme] ?? themes.lime;
+  const orbEnergy = numbersOff ? calmFill(mealsToday, STEADY_MEALS) : state.orb.fill;
+  const orbProtein = numbersOff ? calmFill(plantsToday, PLANTS_A_DAY) : state.proteinRingFill;
+  const heroCenter = numbersOff ? (
+    <CalmCenter meals={mealsToday} plants={plantsToday} />
+  ) : proteinLead ? (
+    <ProteinCenter grams={state.today.proteinG} targetG={state.targets.proteinG} hit={state.protein.kind === 'hit'} />
+  ) : (
+    <OrbLabel calorie={state.calorie} />
+  );
   const orbs = weekOrbs(merged.days, appTime.date, state.targets.proteinG);
   const questDays = new Set(orbs.filter((o) => !o.future && allDone(questsOn(o.date))).map((o) => o.date));
   const proteinByDate = new Map(merged.days.map((d) => [d.date, Math.round(d.proteinG)]));
@@ -687,7 +713,8 @@ export function HomeScreen() {
         {weekPlan.length === 0 ? <PlanLink /> : null}
       </View>
     ),
-    noticed: noticed ? <NoticedCard insight={noticed} /> : null,
+    noticed: noticed && !numbersOff ? <NoticedCard insight={noticed} /> : null,
+    fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
     quests: (
         <QuestsCard
@@ -845,20 +872,22 @@ export function HomeScreen() {
           <View
             accessible
             accessibilityLabel={
-              proteinLead
-                ? [proteinLine(state.protein), showCalories ? calorieLine(state.calorie) : null].filter(Boolean).join('. ')
-                : calorieLine(state.calorie)
+              numbersOff
+                ? copy.calm.calmLabel(mealsToday, plantsToday)
+                : proteinLead
+                  ? [proteinLine(state.protein), showCalories ? calorieLine(state.calorie) : null].filter(Boolean).join('. ')
+                  : calorieLine(state.calorie)
             }
             testID="calorie-status"
           >
             <Pulse beat={ripple}>
               {profile.homeStyle === 'orb' ? (
-                <LiquidOrb testID="home-orb" energy={state.orb.fill} protein={state.proteinRingFill} theme={look} paused={!focused}>
-                  {proteinLead ? <ProteinCenter grams={state.today.proteinG} targetG={state.targets.proteinG} hit={state.protein.kind === 'hit'} /> : <OrbLabel calorie={state.calorie} />}
+                <LiquidOrb testID="home-orb" energy={orbEnergy} protein={orbProtein} theme={look} paused={!focused}>
+                  {heroCenter}
                 </LiquidOrb>
               ) : (
-                <EnergyRings testID="home-rings" energy={state.orb.fill} protein={state.proteinRingFill} theme={look} lead={proteinLead ? 'protein' : 'energy'}>
-                  {proteinLead ? <ProteinCenter grams={state.today.proteinG} targetG={state.targets.proteinG} hit={state.protein.kind === 'hit'} /> : <OrbLabel calorie={state.calorie} />}
+                <EnergyRings testID="home-rings" energy={orbEnergy} protein={orbProtein} theme={look} lead={proteinLead ? 'protein' : 'energy'}>
+                  {heroCenter}
                 </EnergyRings>
               )}
             </Pulse>
@@ -869,29 +898,46 @@ export function HomeScreen() {
               {copy.calories.overAfter}
             </AppText>
           ) : null}
-          <View style={[styles.legend, proteinLead ? styles.legendFlip : null]}>
-            <View style={styles.legendItem} testID="energy-legend">
-              <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
-              <AppText variant="small" weight="semibold" tone="muted">
-                {proteinLead && showCalories ? copy.protein.energySmall(calorieLine(state.calorie)) : copy.home.energyLegend}
-              </AppText>
-            </View>
-            <View style={styles.legendItem} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
-              <View style={[styles.dot, { backgroundColor: color.protein }]} />
-              {proteinLead ? (
+          {numbersOff ? (
+            <View style={styles.legend} testID="calm-legend">
+              <View style={styles.legendItem}>
+                <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
                 <AppText variant="small" weight="semibold" tone="muted">
-                  {copy.home.proteinLegend}
+                  {copy.calm.legendMeals}
                 </AppText>
-              ) : (
-                <>
-                  <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
-                  <AppText variant="small" weight="semibold" tone="muted">
-                    {copy.protein.ringOf(state.targets.proteinG)}
-                  </AppText>
-                </>
-              )}
+              </View>
+              <View style={styles.legendItem}>
+                <View style={[styles.dot, { backgroundColor: color.protein }]} />
+                <AppText variant="small" weight="semibold" tone="muted">
+                  {copy.calm.legendPlants}
+                </AppText>
+              </View>
             </View>
-          </View>
+          ) : (
+            <View style={[styles.legend, proteinLead ? styles.legendFlip : null]}>
+              <View style={styles.legendItem} testID="energy-legend">
+                <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
+                <AppText variant="small" weight="semibold" tone="muted">
+                  {proteinLead && showCalories ? copy.protein.energySmall(calorieLine(state.calorie)) : copy.home.energyLegend}
+                </AppText>
+              </View>
+              <View style={styles.legendItem} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
+                <View style={[styles.dot, { backgroundColor: color.protein }]} />
+                {proteinLead ? (
+                  <AppText variant="small" weight="semibold" tone="muted">
+                    {copy.home.proteinLegend}
+                  </AppText>
+                ) : (
+                  <>
+                    <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
+                    <AppText variant="small" weight="semibold" tone="muted">
+                      {copy.protein.ringOf(state.targets.proteinG)}
+                    </AppText>
+                  </>
+                )}
+              </View>
+            </View>
+          )}
           {state.workoutBonus > 0 && showCalories ? (
             <View style={styles.bonus} testID="workout-bonus">
               <Icon name="flame" tint={color.workout} />
@@ -901,16 +947,18 @@ export function HomeScreen() {
             </View>
           ) : null}
           <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
-            {proteinLine(state.protein)}
+            {numbersOff ? copy.calm.calmLine(mealsToday) : proteinLine(state.protein)}
           </AppText>
-          {garden ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} /> : null}
+          {garden ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
 
+        {careCard ? <CareCard care={careCard} today={appTime.date} numbersOff={numbersOff} /> : null}
+
         <NowFeed part={dayPart(appTime.minutes)} now={feed.now} more={feed.more} />
 
-        {showPaceCard ? (
+        {showPaceCard && !numbersOff ? (
           <PaceCard
             onDismiss={() => {
               track('pace_card_dismissed');
@@ -918,7 +966,7 @@ export function HomeScreen() {
             }}
           />
         ) : null}
-        {nudge ? <NudgeCard nudge={nudge} /> : null}
+        {nudge && !careCard ? <NudgeCard nudge={nudge} /> : null}
 
         <View style={styles.meals}>
           <AppText variant="bodyLarge" weight="extrabold">
@@ -1089,6 +1137,24 @@ function unlockedAt(level: number): ThemeName | null {
 }
 
 /** The middle of Home when protein leads (Stage 29): the grams, big, in protein colors. */
+// Stage 45: with numbers off the orb fills with meals (toward three) and the
+// ring with plants (toward five), and the center counts meals.
+const calmFill = (n: number, full: number) => Math.max(0, Math.min(1, n / full));
+
+function CalmCenter({ meals, plants }: { meals: number; plants: number }) {
+  return (
+    <>
+      <RollingNumber testID="calm-meals" value={meals} variant="display" weight="extrabold" tone="protein" align="center" />
+      <AppText variant="small" weight="semibold" tone="muted" align="center">
+        {copy.calm.mealsWord(meals)}
+      </AppText>
+      <AppText variant="caption" weight="semibold" tone="muted" align="center" testID="calm-plants">
+        {copy.calm.plantsToday(plants)}
+      </AppText>
+    </>
+  );
+}
+
 function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number; hit: boolean }) {
   return (
     <>

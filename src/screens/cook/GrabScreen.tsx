@@ -16,6 +16,7 @@ import { cleanPasted, findLink, hostLabel, isOpenableLink, LINK_TEXT_MAX, type L
 
 import { track } from '@/analytics/index.ts';
 import { bootStore } from '@/boot/boot.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -147,6 +148,8 @@ function SavedBurst() {
 export function GrabScreen() {
   const params = useLocalSearchParams<{ from?: string; url?: string; at?: string }>();
   const profile = useProfile();
+  // Stage 45: numbers off hides calories here too.
+  const numbersOff = useNumbersOff();
   const data = useHomeData();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
@@ -303,7 +306,7 @@ export function GrabScreen() {
     const added = r.proteinG - recipe.proteinG;
     const state = data.server ? todayState(profile, data.server, ops, timeZone) : null;
     const target = state ? Math.round(state.targets.proteinG) : 0;
-    const showCalories = profile.calorieView !== 'protein_only';
+    const showCalories = profile.calorieView !== 'protein_only' && !numbersOff;
     const grabbed = cookbook.filter((e) => e.recipe.source).length;
     const note = phase.limit && recipe.via === 'page' ? copy.grab.limitPage : recipe.via === 'page' ? copy.grab.fromPage : recipe.found === 'dish' ? copy.grab.builtFromDish : null;
     const toggle = (key: string) => setOn((now) => (now.includes(key) ? now.filter((k) => k !== key) : [...now, key]));

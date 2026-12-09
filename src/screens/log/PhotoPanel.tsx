@@ -10,6 +10,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { PhotoGuess } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -29,6 +30,7 @@ type PhotoState =
 
 export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) => void; isGuest: boolean }) {
   const camera = useRef<CameraView>(null);
+  const numbersOff = useNumbersOff();
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<PhotoState>({ kind: 'camera' });
 
@@ -84,7 +86,7 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
                 {guess.food_name}
               </AppText>
               <AppText variant="small" tone="muted">
-                {`${guess.portion}, ${copy.home.mealNumbers(guess.calories, guess.protein_g)}`}
+                {numbersOff ? guess.portion : `${guess.portion}, ${copy.home.mealNumbers(guess.calories, guess.protein_g)}`}
               </AppText>
             </Pressable>
           ))}

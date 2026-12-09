@@ -17,6 +17,7 @@ import { canLogEarlierDay, earlierMealInstant } from '@core/earlierDay.ts';
 import { splitSpokenFoods } from '@core/voiceMeal.ts';
 
 import { track } from '@/analytics/index.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -295,7 +296,9 @@ export function SayScreen() {
 
   const orbMode: OrbMode = phase === 'listening' ? 'listening' : phase === 'reading' ? 'reading' : 'idle';
   const showOrb = phase === 'listening' || phase === 'reading' || (phase === 'ready' && !typing);
-  const showCalories = profile?.calorieView !== 'protein_only';
+  // Stage 45: with numbers off, no calories or grams while reviewing.
+  const numbersOff = useNumbersOff();
+  const showCalories = profile?.calorieView !== 'protein_only' && !numbersOff;
   const totals = voiceTotals(items);
   const state = profile && !earlierDay ? todayState(profile, data.server, ops, timeZone) : null;
   const before = state ? Math.round(state.today.proteinG) : null;
@@ -399,20 +402,26 @@ export function SayScreen() {
 
       {phase === 'review' ? (
         <View style={styles.review}>
-          <View style={styles.total} testID="voice-total">
-            <View style={styles.totalRow}>
-              <RollingNumber value={totals.proteinG} from={0} format={copy.voice.proteinPlus} variant="display" weight="extrabold" tone="protein" testID="voice-total-protein" />
-              <AppText variant="bodyLarge" weight="semibold" tone="protein">
-                {copy.voice.proteinWord}
-              </AppText>
+          {numbersOff ? (
+            <AppText weight="semibold" tone="muted" testID="voice-total-quiet">
+              {copy.calm.sayQuiet(items.length)}
+            </AppText>
+          ) : (
+            <View style={styles.total} testID="voice-total">
+              <View style={styles.totalRow}>
+                <RollingNumber value={totals.proteinG} from={0} format={copy.voice.proteinPlus} variant="display" weight="extrabold" tone="protein" testID="voice-total-protein" />
+                <AppText variant="bodyLarge" weight="semibold" tone="protein">
+                  {copy.voice.proteinWord}
+                </AppText>
+              </View>
+              {before !== null && target !== null && target > 0 ? <ProteinLanding testID="voice" before={before} added={totals.proteinG} target={target} /> : null}
+              {showCalories && totals.calories > 0 ? (
+                <AppText variant="small" tone="muted">
+                  {copy.voice.calories(totals.calories)}
+                </AppText>
+              ) : null}
             </View>
-            {before !== null && target !== null && target > 0 ? <ProteinLanding testID="voice" before={before} added={totals.proteinG} target={target} /> : null}
-            {showCalories && totals.calories > 0 ? (
-              <AppText variant="small" tone="muted">
-                {copy.voice.calories(totals.calories)}
-              </AppText>
-            ) : null}
-          </View>
+          )}
 
           {items.map((item, i) => (
             <VoiceItemCard

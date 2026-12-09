@@ -1,6 +1,8 @@
 // Under-fueled day: at least 2 meals logged AND the total is below the safe
 // floor. Days with 0 or 1 meals never count. One gentle inline nudge per such
 // day, never praise.
+// Stage 45, the safety net: when most of the last few full days ran light,
+// the app turns gentle (calories go quiet, Coach is told) and offers support.
 
 import { addDays, type LocalDateTime } from './days.ts';
 import type { DayTotals, LocalDate } from './types.ts';
@@ -37,4 +39,30 @@ export function underfueledNudge(input: {
     return { day: yesterday, when: 'yesterday' };
   }
   return null;
+}
+
+/** Stage 45: full days looked at (ending yesterday) for the safety net. */
+export const CARE_WINDOW_DAYS = 4;
+/** Light days in that window that turn the app gentle. */
+export const CARE_MIN_DAYS = 3;
+
+export interface CareSignal {
+  /** Light days among the last 4 full days. */
+  days: number;
+  /** The first of them. */
+  since: LocalDate;
+}
+
+/** Whether most of the last few full days ran light (today never counts: it isn't over). */
+export function careSignal(input: {
+  today: LocalDate;
+  byDate: ReadonlyMap<LocalDate, Pick<DayTotals, 'mealCount' | 'calories'>>;
+  floorKcal: number;
+}): CareSignal | null {
+  const light: LocalDate[] = [];
+  for (let i = CARE_WINDOW_DAYS; i >= 1; i--) {
+    const date = addDays(input.today, -i);
+    if (isUnderfueled(input.byDate.get(date), input.floorKcal)) light.push(date);
+  }
+  return light.length >= CARE_MIN_DAYS ? { days: light.length, since: light[0] } : null;
 }

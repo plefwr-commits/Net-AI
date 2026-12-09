@@ -6,6 +6,7 @@ import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { searchFoods } from '@/log/api.ts';
@@ -223,6 +224,23 @@ describe('Talk to log (Stage 34)', () => {
     await done();
     expect(invoke).toHaveBeenLastCalledWith('voice-log', { body: { tz: 'America/Chicago', text: 'a banana' } });
   }, 20_000); // Waits out the real pause before it stops.
+
+  it('Stage 45: with numbers off, reviews the foods with no calories or grams', async () => {
+    await act(async () => calmStore.set({ userId: 'user-1', numbersOff: true, quietUntil: null, fullness: [] }));
+    await open();
+    await press('voice-orb');
+    await say('two eggs, toast and a latte');
+    await done();
+    expect(text()).toContain('Found 3 foods');
+    expect(allText(screen.getByTestId('voice-total-quiet')).join('')).toBe('3 foods heard. Numbers are off, so just check they look right.');
+    expect(screen.queryByTestId('voice-total')).toBeNull();
+    expect(allText(screen.getByTestId('voice-item-0-protein'))).toEqual(['1']);
+    expect(text()).not.toMatch(/\+\d+g|\d+ cal|of 112g/);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await press('voice-log-all');
+    expect(loggedMeals()).toHaveLength(3);
+    await clearCalm('user-1', { erase: true });
+  });
 
   it('adds more with Say more', async () => {
     await open();

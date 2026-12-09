@@ -77,6 +77,7 @@ const privacy: LegalDoc = {
         'Steps and sleep from Apple Health or Health Connect. Net AI only reads them, and never uploads them.',
         'Ask Coach chats and what the coach remembers about you. Turn off Let the coach remember any time, and it keeps and sends nothing new.',
         'Feel checks (energy, mood and tummy) and Food and feel lab experiments. If you ask Coach something, it also sees your lab experiment and your clearest pattern, never the checks themselves.',
+        'Numbers off, hunger and fullness ratings, and the gentle check that notices a few light days in a row. If you ask Coach something, it only learns that numbers are off or that it should go easy.',
         'Reminders, timers, the home screen widget and the Lock Screen cook-along all run on the phone.',
       ],
     },

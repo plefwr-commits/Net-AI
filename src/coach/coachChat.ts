@@ -339,7 +339,9 @@ export function coachRead(day: CoachDay, vibe: CoachVibe, name: string | null, m
   const toGo = Math.max(ctx.proteinTargetG - ctx.proteinG, 0);
   const hit = ctx.proteinTargetG > 0 && toGo === 0;
   const parts = [c.greet[vibe][ctx.dayPart](name)];
-  if (ctx.meals === 0 && !hit) parts.push(c.read.nothing(Math.round((30 / Math.max(ctx.proteinTargetG, 1)) * 100), ctx.proteinTargetG));
+  // Stage 45: with numbers off, the read is about meals and feeling, never grams.
+  if (ctx.calm?.numbersOff) parts.push(copy.calm.coachRead(ctx.meals));
+  else if (ctx.meals === 0 && !hit) parts.push(c.read.nothing(Math.round((30 / Math.max(ctx.proteinTargetG, 1)) * 100), ctx.proteinTargetG));
   else if (hit) parts.push(c.read.hit(ctx.proteinG, ctx.proteinTargetG));
   else parts.push(c.read.going(ctx.proteinG, toGo), toGo <= 25 ? c.read.close : c.read.plan);
   const remembered = memoryLine(day, memory);
@@ -395,6 +397,11 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     return { text: line(ctx.proteinG, ctx.proteinTargetG, toGo, dish.name, dish.proteinG), actions: [...cook(dish), { kind: 'plan' }] };
   };
   const out = (t: string, actions: CoachAction[] = []): CoachReply => ({ text: t, actions, topic });
+  // Stage 45: numbers off, so a filling dish without the grams.
+  const calmProtein = (): CoachReply => {
+    const dish = proteinRecipe(ctx, extras.prefs, toGo);
+    return dish ? out(copy.calm.coachProtein(dish.name), [...cook(dish), { kind: 'log' }]) : out(copy.calm.coachProteinAny, [{ kind: 'ideas' }]);
+  };
 
   switch (topic) {
     case 'care':
@@ -415,10 +422,12 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
       return out(r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g)), [{ kind: 'flip' }]);
     }
     case 'protein': {
+      if (ctx.calm?.numbersOff) return calmProtein();
       const a = proteinAnswer();
       return out(a.text, a.actions);
     }
     case 'calories': {
+      if (ctx.calm?.numbersOff) return calmProtein();
       const a = proteinAnswer();
       const first = ctx.calories ? (ctx.calories.mode === 'max' ? r.calories : r.caloriesTarget)(ctx.calories.eaten, ctx.calories.max) : r.caloriesQuiet;
       return out(`${first} ${a.text}`, a.actions);

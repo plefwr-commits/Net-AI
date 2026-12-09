@@ -8,7 +8,8 @@ import { Redirect, router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { isoWeekday, toAppDay, weekStart as weekStartOf } from '@core/days.ts';
+import { addDays, isoWeekday, toAppDay, weekStart as weekStartOf } from '@core/days.ts';
+import { fullnessWeek } from '@core/fullness.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { distanceBests } from '@core/distanceBests.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -18,6 +19,7 @@ import { buildMoves, favoriteWorkouts } from '@core/moves.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
 
 import { track } from '@/analytics/index.ts';
+import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -98,6 +100,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const [sharing, setSharing] = useState(false);
   const checkins = useCheckins();
   const daySheet = useDaySheet(useIsFocused());
+  const calm = useCalm();
 
   useEffect(() => {
     track('progress_viewed');
@@ -107,6 +110,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
+  const fullness = fullnessWeek(calm.fullness, addDays(today, -6), today);
   const progress = buildProgress({
     days: merged.days,
     today,
@@ -217,17 +221,32 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           />
         </View>
 
-        <View style={styles.section}>
-          <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
-          <Card style={styles.card}>
-            <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
-            <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
-              {progress.bestDay
-                ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
-                : copy.progress.noProteinYet}
-            </AppText>
-          </Card>
-        </View>
+        {/* Stage 45: with numbers off, the protein chart steps aside for hunger and fullness. */}
+        {calm.numbersOff ? (
+          <View style={styles.section}>
+            <SectionLabel>{copy.calm.fullnessTitle}</SectionLabel>
+            <Card style={styles.card} testID="progress-calm">
+              <AppText weight="bold" tone={fullness.rated > 0 ? 'protein' : 'muted'} testID="progress-fullness">
+                {fullness.rated > 0 ? copy.calm.fullnessWeek(fullness.comfy, fullness.rated) : copy.calm.fullnessHint}
+              </AppText>
+              <AppText variant="small" tone="muted">
+                {copy.calm.progressNote}
+              </AppText>
+            </Card>
+          </View>
+        ) : (
+          <View style={styles.section}>
+            <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
+            <Card style={styles.card}>
+              <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
+              <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
+                {progress.bestDay
+                  ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
+                  : copy.progress.noProteinYet}
+              </AppText>
+            </Card>
+          </View>
+        )}
 
         <View style={styles.section}>
           <SectionLabel>{copy.progress.gridTitle}</SectionLabel>

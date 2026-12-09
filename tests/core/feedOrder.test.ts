@@ -41,4 +41,13 @@ describe("Home's Now feed (Stage 25)", () => {
     const none = new Set<FeedKey>(['checkin', 'quests', 'stats']);
     expect(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false, labReady: true }).now).toEqual(['checkin', 'quests', 'stats']);
   });
+
+  it('puts the hunger and fullness card second at every part of the day (Stage 45)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'fullness', 'day', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'fullness', 'wrapped']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'fullness', 'checkin']);
+    expect(feedOrder({ appMinutes: 19 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'fullness', 'day']);
+    expect(feedOrder({ appMinutes: 23 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'fullness', 'day']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['fullness']), newInsight: false }).now).toEqual(['fullness']);
+  });
 });

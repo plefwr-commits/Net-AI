@@ -23,6 +23,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
+import { calmStore } from '@/calm/calm.ts';
 import { coachStore, loadCoach } from '@/coach/coachChat.ts';
 import { loadCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.ts';
@@ -110,6 +111,9 @@ function knownMeals(timeZone: string) {
 function nudgeDay(userId: string | null, timeZone: string): NudgeDay | null {
   const profile = profileStore.get();
   const server = homeDataStore.get().server;
+  // Stage 45: with numbers off, plain lines (the coach's nudges talk grams).
+  const calm = calmStore.get();
+  if (calm.userId === userId && calm.numbersOff) return null;
   if (!coachNudgesStore.get().on || !profile || !server) return null;
   const nowMs = Date.now();
   const at = toAppDay(nowMs, timeZone);
@@ -285,6 +289,13 @@ export function startReminders(): void {
   planStore.subscribe(() => {
     if (planStore.get().dishes === dishes) return;
     dishes = planStore.get().dishes;
+    void resyncReminders();
+  });
+  // Stage 45: turning numbers off or on swaps the coach's nudges for plain lines and back.
+  let numbersOff = calmStore.get().numbersOff;
+  calmStore.subscribe(() => {
+    if (calmStore.get().numbersOff === numbersOff) return;
+    numbersOff = calmStore.get().numbersOff;
     void resyncReminders();
   });
   let loads = homeDataStore.get().loads;

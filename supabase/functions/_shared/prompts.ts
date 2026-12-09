@@ -388,6 +388,19 @@ export function feelPromptLines(feel: CoachContext['feel']): string[] {
   return lines;
 }
 
+/** Stage 45: numbers off and the safety net, for the prompt. */
+export function calmPromptLines(calm: CoachContext['calm']): string[] {
+  if (!calm) return [];
+  const lines: string[] = [];
+  if (calm.numbersOff)
+    lines.push('- They turned numbers off: never say calories, grams or targets as numbers. Talk about meals, hunger and fullness, plants and how they feel. Describe dishes as filling or light on protein instead of grams.');
+  if (calm.care)
+    lines.push(
+      '- Most of their last few days ran light on food. Be extra warm. Encourage regular meals and snacks, never suggest eating less or cutting anything, and if they mention worry about food or their body, gently suggest talking to a doctor or the Find support page in the app.',
+    );
+  return lines;
+}
+
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
   midday: 'the middle of the day (lunch time)',
@@ -422,6 +435,7 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
   if (input.gentle) lines.push('- They are pregnant or breastfeeding: never talk about losing weight; for anything specific, their doctor or midwife.');
   if (c.experiment) lines.push(`- This week they're trying ${EXPERIMENT_WORDS[c.experiment.key](c.experiment.target)}: ${c.experiment.done} of ${c.experiment.target} so far. Cheer it on when it fits.`);
   lines.push(...feelPromptLines(c.feel));
+  lines.push(...calmPromptLines(c.calm));
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
   lines.push(...memoryPromptLines(input.memory ?? []));

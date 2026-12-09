@@ -17,6 +17,7 @@ import { clearPlan, planStore } from '@/cook/weekPlan.ts';
 import { shoppingStore } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
+import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -117,6 +118,7 @@ beforeEach(async () => {
   await clearCoachMemory(null, { erase: false });
   await clearPlan(null, { erase: false });
   await clearFeel(null, { erase: false });
+  await clearCalm(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -158,6 +160,37 @@ describe('Ask Coach (Stage 32)', () => {
     const context = invoke.mock.calls[0][1].body.context;
     expect(context.feel).toEqual({ lab: { key: 'move_daily', day: 2 }, pattern: null });
     expect(JSON.stringify(invoke.mock.calls[0][1].body)).not.toContain('"energy":2');
+  });
+
+  it('Stage 45: with numbers off, the pill and the answers have no grams, and Claude is told', async () => {
+    await act(async () => calmStore.set({ userId: 'user-1', numbersOff: true, quietUntil: null, fullness: [] }));
+    await open();
+    expect(label('coach-protein-pill')).toBe('Numbers off');
+    expect(screen.queryByTestId('coach-support')).toBeNull();
+    await press('coach-suggest-How do I hit my protein?');
+    const context = invoke.mock.calls[0][1].body.context;
+    expect(context.calm).toEqual({ numbersOff: true, care: false });
+    expect(context.calories).toBeNull();
+    const reply = coachStore.get().messages.at(-1)!;
+    expect(reply.role).toBe('coach');
+    expect(reply.text).toMatch(/^Numbers are off, so no counting\./);
+    expect(reply.text).not.toMatch(/\d+\s?g\b|calorie/);
+  });
+
+  it('Stage 45: after a few light days, Coach goes easy and links to support', async () => {
+    const light = (date: string) => [
+      meal({ foodName: 'Toast', loggedAt: `${date}T15:00:00.000Z` }),
+      meal({ foodName: 'Soup', loggedAt: `${date}T23:00:00.000Z` }),
+    ];
+    seed([...light('2026-12-04'), ...light('2026-12-05'), ...light('2026-12-06')]);
+    await open();
+    expect(label('coach-protein-pill')).toMatch(/\d+g/); // numbers stay on unless they turn them off
+    await press('coach-suggest-How do I hit my protein?');
+    const context = invoke.mock.calls[0][1].body.context;
+    expect(context.calm).toEqual({ numbersOff: false, care: true });
+    expect(context.calories).toBeNull();
+    await press('coach-support');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'coach' } });
   });
 
   it("asks Claude with the day, and answers from the day when Claude can't, with a dish to cook", async () => {
@@ -687,6 +720,12 @@ describe('the built-in coach', () => {
     expect(builtInCoachReply('calories?', ctx, extras).text).toMatch(/^You've had 1,000 calories so far today, and your max is 1,590\. You're at 60g/);
     expect(builtInCoachReply('calories?', { ...ctx, calories: { eaten: 1000, max: 1590, mode: 'target' } }, extras).text).toContain('your target is 1,590.');
     expect(builtInCoachReply('calories?', { ...ctx, calories: null }, extras).text).toMatch(/^Home leads with protein for you/);
+  });
+
+  it('Stage 45: the built-in coach talks fullness, not numbers, when they are off', () => {
+    const off = { ...ctx, calm: { numbersOff: true, care: false } };
+    expect(builtInCoachReply('calories?', off, extras).text).not.toMatch(/\d/);
+    expect(builtInCoachReply('how is my protein', off, extras).text).toMatch(/^Numbers are off, so no counting\./);
   });
 
   it('suggests dishes that fit how they eat, a different one each ask', () => {

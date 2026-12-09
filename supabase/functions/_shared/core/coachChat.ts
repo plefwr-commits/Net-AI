@@ -121,6 +121,13 @@ export interface CoachContext {
   experiment: { key: ExperimentKey; done: number; target: number } | null;
   /** Stage 44: the Food and feel lab running now and their clearest pattern (never the checks themselves). */
   feel?: CoachFeel | null;
+  /** Stage 45: numbers are off, or the last few days ran light (the safety net). */
+  calm?: CoachCalm | null;
+}
+
+export interface CoachCalm {
+  numbersOff: boolean;
+  care: boolean;
 }
 
 export interface CoachFeel {
@@ -165,7 +172,14 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     patterns: cleanPatterns(r.patterns),
     experiment: cleanExperiment(r.experiment),
     feel: cleanFeel(r.feel),
+    calm: cleanCalm(r.calm),
   };
+}
+
+function cleanCalm(raw: unknown): CoachCalm | null {
+  const c = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!c || (c.numbersOff !== true && c.care !== true)) return null;
+  return { numbersOff: c.numbersOff === true, care: c.care === true };
 }
 
 function cleanFeel(raw: unknown): CoachFeel | null {
@@ -245,7 +259,10 @@ export interface CoachAiReply {
   remember: MemoryFact[];
 }
 
-export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
+/** Stage 45: a calorie or gram amount, which a reply never says with numbers off. */
+const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal)\b/i;
+
+export function coachReplySpec(options: { numbersOff?: boolean } = {}): AiResponseSpec<CoachAiReply> {
   return {
     name: 'coach_reply',
     schema: s.object({
@@ -271,6 +288,7 @@ export function coachReplySpec(): AiResponseSpec<CoachAiReply> {
       if (v.dish.some((d) => d.proteinG * 4 > d.calories + 20)) return 'dish protein and calories disagree';
       if (/\b(burn(ed|s)? off|earn(ed)? (your|that|the) (food|meal|snack))\b/i.test(v.reply)) return 'talks about burning off food';
       if (/\b(eat less|skip (a |your )?(meal|breakfast|lunch|dinner))\b/i.test(v.reply)) return 'suggests eating less';
+      if (options.numbersOff && NUMBER_TALK.test(v.reply)) return 'says numbers with numbers off';
       return null;
     },
   };

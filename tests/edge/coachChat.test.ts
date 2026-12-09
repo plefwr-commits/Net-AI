@@ -209,6 +209,35 @@ describe('Ask Coach (Edge Function)', () => {
     expect(JSON.stringify(claude.requests[1].messages)).not.toContain('eat_less');
   });
 
+  it('Stage 45: with numbers off it talks meals and fullness, and retries a reply with grams in it', async () => {
+    const calm = { ...context, calories: null, calm: { numbersOff: true, care: false } };
+    const { call, claude } = harness([{ text: answer() }, { text: answer('A tuna melt is filling and steady. Want the recipe?') }]);
+    const res = await call(ask('What should I have for lunch?', { context: calm }));
+    expect(res.body.reply).toBe('A tuna melt is filling and steady. Want the recipe?');
+    expect(claude.requests).toHaveLength(2);
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('They turned numbers off');
+    expect(prompt).not.toContain('Most of their last few days ran light');
+  });
+
+  it('Stage 45: after a few light days it is extra warm and points to support, without changing the number rules', async () => {
+    const { call, claude } = harness([{ text: answer() }]);
+    const res = await call(ask('I have not been hungry lately', { context: { ...context, calories: null, calm: { numbersOff: false, care: true } } }));
+    expect(res.body.status).toBe('ok');
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('Most of their last few days ran light on food');
+    expect(prompt).toContain('Find support');
+    expect(prompt).not.toContain('They turned numbers off');
+  });
+
+  it('Stage 45: says nothing about numbers off when it is not on', async () => {
+    const { call, claude } = harness([{ text: answer() }]);
+    await call(ask(undefined, { context: { ...context, calm: { numbersOff: false, care: false } } }));
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).not.toContain('numbers off');
+    expect(prompt).not.toContain('ran light');
+  });
+
   it('Stage 39: with nothing remembered, the prompt says nothing about memory', async () => {
     const { call, claude } = harness([{ text: answer() }]);
     await call(ask(undefined, { memory: 'everything' }));

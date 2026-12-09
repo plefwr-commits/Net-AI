@@ -25,37 +25,40 @@ function openGarden(from: 'pill' | 'card') {
 }
 
 /** Fiber and plants, side by side under the protein line. */
-export function GardenStrip({ fiberToday, fiberTarget, plants }: { fiberToday: number; fiberTarget: number; plants: number }) {
+/** Stage 45: with numbers off, only the plants pill shows (no grams). */
+export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = false }: { fiberToday: number; fiberTarget: number; plants: number; numbersOff?: boolean }) {
   const grams = Math.round(fiberToday);
   const hit = grams >= fiberTarget;
   const fill = Math.max(0, Math.min(1, fiberToday / fiberTarget));
   return (
     <View style={styles.strip}>
-      <Pressable
-        testID="fiber-pill"
-        accessibilityRole="button"
-        accessibilityLabel={copy.garden.fiberLabel(grams, fiberTarget)}
-        accessibilityHint={copy.garden.open}
-        onPress={() => openGarden('pill')}
-        style={({ pressed }) => [styles.pill, hit ? styles.pillHit : null, pressed ? styles.pressed : null]}
-      >
-        <View style={styles.pillTop}>
-          <Icon name="leaf" tint={color.fiber} small />
-          <AppText variant="caption" weight="extrabold" tone="fiber">
-            {copy.garden.fiberPill}
-          </AppText>
-          <RollingNumber
-            testID="fiber-grams"
-            value={grams}
-            format={(n) => (hit ? copy.garden.fiberHit(n) : copy.garden.fiberOf(n, fiberTarget))}
-            variant="caption"
-            weight="extrabold"
-          />
-        </View>
-        <View style={styles.track}>
-          <LinearGradient colors={gradient.fiber} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(fill * 100)}%` }]} />
-        </View>
-      </Pressable>
+      {numbersOff ? null : (
+        <Pressable
+          testID="fiber-pill"
+          accessibilityRole="button"
+          accessibilityLabel={copy.garden.fiberLabel(grams, fiberTarget)}
+          accessibilityHint={copy.garden.open}
+          onPress={() => openGarden('pill')}
+          style={({ pressed }) => [styles.pill, hit ? styles.pillHit : null, pressed ? styles.pressed : null]}
+        >
+          <View style={styles.pillTop}>
+            <Icon name="leaf" tint={color.fiber} small />
+            <AppText variant="caption" weight="extrabold" tone="fiber">
+              {copy.garden.fiberPill}
+            </AppText>
+            <RollingNumber
+              testID="fiber-grams"
+              value={grams}
+              format={(n) => (hit ? copy.garden.fiberHit(n) : copy.garden.fiberOf(n, fiberTarget))}
+              variant="caption"
+              weight="extrabold"
+            />
+          </View>
+          <View style={styles.track}>
+            <LinearGradient colors={gradient.fiber} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(fill * 100)}%` }]} />
+          </View>
+        </Pressable>
+      )}
       <Pressable
         testID="plants-pill"
         accessibilityRole="button"

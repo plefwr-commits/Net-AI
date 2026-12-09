@@ -1,6 +1,8 @@
 // One of today's meals. Swipe left for Edit and Delete (also available as
 // accessibility actions). Shows "Still saving" after 3 seconds and a Retry
 // link if a save failed; the meal never disappears while it waits.
+// Stage 45: with numbers off it shows no calories or grams, and how full the
+// meal left you once it's rated.
 
 import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -8,6 +10,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import { mealCalories, mealProtein, type MealRecord } from '@core/meals.ts';
 import type { MealSource } from '@core/types.ts';
 
+import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -30,6 +33,10 @@ const ACTIONS_WIDTH = size.mealActionWidth * 2;
 
 export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories = true }: MealRowProps) {
   const [{ translate, responder, snap }] = useState(() => createSwipe(ACTIONS_WIDTH));
+  const calm = useCalm();
+  const numbersOff = calm.numbersOff;
+  const after = calm.fullness.find((e) => e.mealId === meal.id)?.after ?? null;
+  const felt = after !== null ? copy.calm.afterLevels[after - 1] : null;
 
   const act = (action: () => void) => () => {
     snap(false);
@@ -54,7 +61,11 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
         {...responder.panHandlers}
         style={[styles.row, { transform: [{ translateX: translate }] }]}
         accessible
-        accessibilityLabel={`${meal.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}`}
+        accessibilityLabel={
+          numbersOff
+            ? [meal.foodName, copy.home.servings(meal.servings, meal.portion), felt ? copy.calm.fullnessChip(felt) : null].filter(Boolean).join(', ')
+            : `${meal.foodName}, ${showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}`
+        }
         accessibilityActions={[
           { name: 'edit', label: copy.home.edit },
           { name: 'delete', label: copy.home.delete },
@@ -75,18 +86,28 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
             {copy.home.servings(meal.servings, meal.portion)}
           </AppText>
         </View>
-        <View style={styles.numbers}>
-          <View style={styles.proteinChip}>
-            <AppText variant="small" weight="extrabold" tone="protein">
-              {formatGrams(mealProtein(meal))}
-            </AppText>
+        {numbersOff ? (
+          felt ? (
+            <View style={styles.feltChip} testID={`meal-felt-${meal.id}`}>
+              <AppText variant="caption" weight="extrabold" tone="accent">
+                {felt}
+              </AppText>
+            </View>
+          ) : null
+        ) : (
+          <View style={styles.numbers}>
+            <View style={styles.proteinChip}>
+              <AppText variant="small" weight="extrabold" tone="protein">
+                {formatGrams(mealProtein(meal))}
+              </AppText>
+            </View>
+            {showCalories ? (
+              <AppText variant="caption" weight="semibold" tone="muted">
+                {copy.home.mealCalories(mealCalories(meal))}
+              </AppText>
+            ) : null}
           </View>
-          {showCalories ? (
-            <AppText variant="caption" weight="semibold" tone="muted">
-              {copy.home.mealCalories(mealCalories(meal))}
-            </AppText>
-          ) : null}
-        </View>
+        )}
         {status === 'still_saving' ? (
           <AppText variant="caption" tone="muted" testID={`meal-status-${meal.id}`}>
             {copy.log.stillSaving}
@@ -135,5 +156,6 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: spacing.xxs },
   numbers: { alignItems: 'flex-end', gap: spacing.xxs },
   proteinChip: { borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  feltChip: { borderRadius: radius.pill, backgroundColor: color.accentSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   failed: { alignItems: 'flex-end' },
 });

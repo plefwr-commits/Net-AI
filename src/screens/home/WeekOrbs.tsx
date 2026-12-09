@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { DayOrb } from '@core/dayOrbs.ts';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -24,6 +25,8 @@ export function WeekOrbs({
   questDays: ReadonlySet<string>;
   onOpen: (date: string) => void;
 }) {
+  // Stage 45: with numbers off, an orb is read out by its day only (no grams).
+  const numbersOff = useNumbersOff();
   return (
     <View style={styles.row} testID="week-orbs">
       {orbs.map((orb, i) => {
@@ -33,7 +36,7 @@ export function WeekOrbs({
             key={orb.date}
             testID={`day-orb-${orb.date}`}
             accessibilityRole="button"
-            accessibilityLabel={copy.days.orb(weekday, proteinByDate.get(orb.date) ?? 0, orb.hit, orb.future)}
+            accessibilityLabel={numbersOff ? weekday : copy.days.orb(weekday, proteinByDate.get(orb.date) ?? 0, orb.hit, orb.future)}
             disabled={orb.future}
             onPress={() => {
               playHaptic('select');

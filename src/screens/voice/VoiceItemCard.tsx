@@ -6,6 +6,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
@@ -62,6 +63,8 @@ export function VoiceItemCard({
   onRemove: () => void;
 }) {
   const protein = Math.round(item.proteinGPerServing * item.servings);
+  // Stage 45: with numbers off, the badge counts the food instead of its grams.
+  const numbersOff = useNumbersOff();
   const calories = Math.round(item.caloriesPerServing * item.servings);
   const scaled = item.servings === 1 ? null : scaledPortion(item.portion, item.servings);
   const amount =
@@ -71,7 +74,7 @@ export function VoiceItemCard({
       <View style={styles.card} testID={`voice-item-${index}`}>
         <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
           <AppText variant="small" weight="extrabold" tone="onPrimary" testID={`voice-item-${index}-protein`}>
-            {copy.voice.proteinPlus(protein)}
+            {numbersOff ? String(index + 1) : copy.voice.proteinPlus(protein)}
           </AppText>
         </LinearGradient>
         <View style={styles.body}>

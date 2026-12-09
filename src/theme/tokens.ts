@@ -605,6 +605,8 @@ export const duration = {
   labStagger: 90,
   labBubble: 2400,
   labReveal: 900,
+  /** Stage 45: how long "I'm okay" stays thanked before the safety net's card steps away. */
+  careThanksHold: 4000,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

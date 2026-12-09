@@ -27,6 +27,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
+import { useCalm } from '@/calm/calm.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
@@ -424,6 +425,8 @@ export function CoachScreen() {
   // Stage 44: the lab running now and the clearest pattern (worked out only when what it reads changes).
   const feelData = useFeel();
   const checkins = useCheckins();
+  // Stage 45: numbers off and the safety net.
+  const calm = useCalm();
   const feel = useMemo(() => {
     if (!profile) return null;
     const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
@@ -459,6 +462,7 @@ export function CoachScreen() {
           experiments: memory.experiments,
           memory: memory.on ? memory.items : [],
           feel,
+          calm: { numbersOff: calm.numbersOff, care: home.state.care !== null },
         })
       : null;
   const ready = coach.userId === userId && coach.date === today;
@@ -629,11 +633,26 @@ export function CoachScreen() {
       </View>
       <View style={styles.pills} testID="coach-today">
         <View style={[styles.pill, styles.pillProtein]}>
-          <Icon name="barbell" tint={color.protein} small />
-          <AppText variant="small" weight="extrabold" tone="protein">
-            {copy.coachChat.proteinPill(ctx.proteinG, ctx.proteinTargetG)}
+          <Icon name={ctx.calm?.numbersOff ? 'leaf' : 'barbell'} tint={color.protein} small />
+          <AppText variant="small" weight="extrabold" tone="protein" testID="coach-protein-pill">
+            {ctx.calm?.numbersOff ? copy.calm.numbersOffChip : copy.coachChat.proteinPill(ctx.proteinG, ctx.proteinTargetG)}
           </AppText>
         </View>
+        {ctx.calm?.care ? (
+          <Pressable
+            testID="coach-support"
+            accessibilityRole="button"
+            accessibilityLabel={copy.calm.careSupport}
+            hitSlop={size.hitSlop}
+            onPress={() => router.push({ pathname: '/support', params: { from: 'coach' } })}
+            style={({ pressed }) => [styles.pill, styles.pillProtein, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <Icon name="heart" tint={color.feelMood} small />
+            <AppText variant="small" weight="extrabold" tone="protein">
+              {copy.calm.careSupport}
+            </AppText>
+          </Pressable>
+        ) : null}
         {ctx.streak > 0 ? (
           <View style={[styles.pill, styles.pillStreak]}>
             <Icon name="flame" tint={color.gold} small />

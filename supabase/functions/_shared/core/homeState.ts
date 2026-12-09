@@ -20,7 +20,7 @@ import {
 } from './status.ts';
 import { computeStreak, type StreakResult } from './streak.ts';
 import type { BodyProfile, DayTotals, LocalDate } from './types.ts';
-import { underfueledNudge, type UnderfueledNudge } from './underfueled.ts';
+import { type CareSignal, careSignal, underfueledNudge, type UnderfueledNudge } from './underfueled.ts';
 import { burnOnDay, DEFAULT_BURN_SHARE, workoutBonusKcal, type WorkoutRecord } from './workouts.ts';
 
 export interface HabitSnapshot {
@@ -67,6 +67,8 @@ export interface HomeState {
   checkinDue: boolean;
   /** Filled in when `moment` is the check-in. */
   checkin: CheckinContent | null;
+  /** Stage 45: most of the last few full days ran light (the safety net). */
+  care: CareSignal | null;
 }
 
 export function emptyDay(date: LocalDate): DayTotals {
@@ -166,5 +168,6 @@ export function computeHomeState(
             }),
           }
         : null,
+    care: careSignal({ today: todayDate, byDate, floorKcal }),
   };
 }

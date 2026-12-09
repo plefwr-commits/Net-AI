@@ -3,9 +3,10 @@
 // them. Stage 33 adds today's meal times (for the protein path), the last four
 // weeks of meals (for what the coach noticed), and the coach's vibe. Stage 39
 // adds the weeks' numbers for Sunday notes and this week's experiment. Stage 44
-// adds the Food and feel lab running now and the clearest pattern.
+// adds the Food and feel lab running now and the clearest pattern. Stage 45
+// adds numbers off and the safety net (calories are never sent while either is on).
 
-import type { CoachContext, CoachFeel, CoachVibe } from '@core/coachChat.ts';
+import type { CoachCalm, CoachContext, CoachFeel, CoachVibe } from '@core/coachChat.ts';
 import { coachInsights, coachPatterns, type Insight, INSIGHT_DAYS, type LoggedMeal } from '@core/coachMoves.ts';
 import type { MemoryItem } from '@core/coachMemory.ts';
 import { type Experiment, experimentProgress, type ExperimentProgress, type WeekData, type WeekWin } from '@core/coachWeek.ts';
@@ -48,6 +49,8 @@ export function myCoachDay(input: {
   memory?: readonly MemoryItem[];
   /** Stage 44: the Food and feel lab running now and the clearest pattern. */
   feel?: CoachFeel | null;
+  /** Stage 45: numbers off, or the safety net is on. */
+  calm?: CoachCalm | null;
 }): CoachDay {
   const { today, merged, state } = input;
   const week = weekStart(today);
@@ -82,7 +85,7 @@ export function myCoachDay(input: {
     proteinTargetG: Math.round(target),
     meals: state.today.mealCount,
     foodsToday: mealsToday.map((m) => m.name).slice(0, 8),
-    calories: input.showCalories ? { eaten: Math.round(state.today.calories), max: Math.round(state.targets.calories), mode: state.targets.mode } : null,
+    calories: input.showCalories && !input.calm?.numbersOff && !input.calm?.care ? { eaten: Math.round(state.today.calories), max: Math.round(state.targets.calories), mode: state.targets.mode } : null,
     streak: state.streak.current,
     loggedToday: state.today.mealCount > 0,
     level: levelFor(allXp(merged)).level,
@@ -94,6 +97,7 @@ export function myCoachDay(input: {
     patterns: coachPatterns(insights),
     experiment: experiment ? { key: experiment.key, done: experiment.done, target: experiment.target } : null,
     feel: input.feel ?? null,
+    calm: input.calm?.numbersOff || input.calm?.care ? input.calm : null,
   };
   return { ctx, appMinutes: input.appMinutes, mealsToday, insights, week: weekData, experiment, wins };
 }

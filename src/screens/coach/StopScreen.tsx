@@ -19,6 +19,7 @@ import { toAppDay } from '@core/days.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { bootStore } from '@/boot/boot.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
@@ -163,6 +164,8 @@ export function StopScreen() {
   const params = useLocalSearchParams<{ slot?: string; from?: string }>();
   const timeZone = useTimeZone();
   const profile = useProfile();
+  // Stage 45: numbers off hides calories here too.
+  const numbersOff = useNumbersOff();
   const data = useHomeData();
   const ops = useOutboxOps();
   const nowMs = useNow(MINUTE_MS);
@@ -197,7 +200,7 @@ export function StopScreen() {
     merged,
     state,
     timeZone,
-    showCalories: profile.calorieView !== 'protein_only',
+    showCalories: profile.calorieView !== 'protein_only' && !numbersOff,
     waterGlasses: water.date === today ? water.glasses : 0,
     vibe: coach.vibe,
   });
@@ -221,7 +224,7 @@ export function StopScreen() {
   // The stop asked for, or the next one when it's covered (a meal logged since the nudge).
   const stop: PathStop | null = path.stops.find((s) => s.slot === asked) ?? path.stops[0] ?? null;
   const dish: StopDish | null = stop ? stopDish(stop, dishes) : null;
-  const showCalories = profile.calorieView !== 'protein_only';
+  const showCalories = profile.calorieView !== 'protein_only' && !numbersOff;
 
   if (!stop || !dish) {
     const hit = targetG > 0 && proteinG >= targetG;

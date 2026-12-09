@@ -30,6 +30,7 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   quests: 'flag',
   garden: 'flower',
   feel: 'pulse',
+  fullness: 'restaurant',
   noticed: 'bulb',
   power: 'flash',
   day: 'sparkles',
