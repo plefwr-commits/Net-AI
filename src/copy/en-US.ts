@@ -29,6 +29,7 @@ import { coachMemoryCopy } from './coachMemoryCopy.ts';
 import { cookAlongCopy } from './cookAlongCopy.ts';
 import { legalCopy } from './legalCopy.ts';
 import { gardenCopy } from './gardenCopy.ts';
+import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 
@@ -2149,6 +2150,7 @@ export const copy = {
   cookAlong: cookAlongCopy,
   legal: legalCopy,
   garden: gardenCopy,
+  feel: feelCopy,
   common: {
     tryAgain: 'Try again',
   },

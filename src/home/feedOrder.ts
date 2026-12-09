@@ -8,18 +8,21 @@
 // first two days of a new season.
 // Stage 30: the crew sits after the season.
 // Stage 43: the plant garden sits after the cook card in the morning and evening, after the quests otherwise.
+// Stage 44: the feel check sits after the quests in the morning and middle of the
+// day, and after the day's recap in the evening and at night; a lab result
+// waiting to be seen jumps it to second.
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'tonight', 'day', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'day', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
+  midday: ['wrapped', 'checkin', 'tonight', 'quests', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
+  evening: ['wrapped', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
+  night: ['wrapped', 'day', 'feel', 'checkin', 'noticed', 'quests', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */
@@ -31,7 +34,7 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
@@ -40,6 +43,10 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
   if (input.newSeason && order.includes('season')) {
     order = order.filter((k) => k !== 'season');
     order.splice(Math.min(1, order.length), 0, 'season');
+  }
+  if (input.labReady && order.includes('feel')) {
+    order = order.filter((k) => k !== 'feel');
+    order.splice(Math.min(1, order.length), 0, 'feel');
   }
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
 }

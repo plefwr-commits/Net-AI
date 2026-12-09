@@ -12,6 +12,7 @@ import { type AiResponseSpec } from './aiSchemas.ts';
 import { MEMORY_KINDS, MEMORY_TEXT_MAX, type MemoryFact, startsWithFood } from './coachMemory.ts';
 import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
 import { EXPERIMENT_TARGET, EXPERIMENTS, type ExperimentKey } from './coachWeek.ts';
+import { FEEL_DIMS, type FeelDim, LAB_DAYS, LAB_KEYS, type LabKey, PATTERN_KEYS, type PatternKey } from './feel.ts';
 import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
@@ -118,6 +119,15 @@ export interface CoachContext {
   patterns: CoachPatterns;
   /** Stage 39: this week's experiment from Sunday notes, and how far it's got. */
   experiment: { key: ExperimentKey; done: number; target: number } | null;
+  /** Stage 44: the Food and feel lab running now and their clearest pattern (never the checks themselves). */
+  feel?: CoachFeel | null;
+}
+
+export interface CoachFeel {
+  /** The lab experiment running now, and which of its 7 days today is. */
+  lab: { key: LabKey; day: number } | null;
+  /** Their clearest pattern: on days they do this, this feels better. */
+  pattern: { key: PatternKey; dim: FeelDim } | null;
 }
 
 export const COACH_MESSAGE_MAX = 400;
@@ -154,7 +164,21 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     vibe: COACH_VIBES.includes(r.vibe as CoachVibe) ? (r.vibe as CoachVibe) : 'hype',
     patterns: cleanPatterns(r.patterns),
     experiment: cleanExperiment(r.experiment),
+    feel: cleanFeel(r.feel),
   };
+}
+
+function cleanFeel(raw: unknown): CoachFeel | null {
+  const f = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : null;
+  if (!f) return null;
+  const l = f.lab && typeof f.lab === 'object' ? (f.lab as Record<string, unknown>) : null;
+  const p = f.pattern && typeof f.pattern === 'object' ? (f.pattern as Record<string, unknown>) : null;
+  const lab = l && (LAB_KEYS as readonly unknown[]).includes(l.key) ? { key: l.key as LabKey, day: int(l.day, 1, LAB_DAYS, 1) } : null;
+  const pattern =
+    p && (PATTERN_KEYS as readonly unknown[]).includes(p.key) && (FEEL_DIMS as readonly unknown[]).includes(p.dim)
+      ? { key: p.key as PatternKey, dim: p.dim as FeelDim }
+      : null;
+  return lab || pattern ? { lab, pattern } : null;
 }
 
 function cleanExperiment(raw: unknown): CoachContext['experiment'] {

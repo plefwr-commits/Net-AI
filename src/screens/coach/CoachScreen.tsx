@@ -15,17 +15,19 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
+import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
 import type { CoachMove, PathStop } from '@core/coachMoves.ts';
 import { toAppDay } from '@core/days.ts';
+import { fiberTargetG } from '@core/plants.ts';
 import type { LocalDate } from '@core/types.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
+import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -65,6 +67,7 @@ import { coachPrefs, cookStop, fixedStops, stopDish } from '@/coach/nextStop.ts'
 import { startChef } from '@/cook/chefSession.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { coachFeel, feelNow, useFeel } from '@/feel/feel.ts';
 import { waterStore } from '@/health/water.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -418,6 +421,30 @@ export function CoachScreen() {
   }, [userId]);
 
   const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
+  // Stage 44: the lab running now and the clearest pattern (worked out only when what it reads changes).
+  const feelData = useFeel();
+  const checkins = useCheckins();
+  const feel = useMemo(() => {
+    if (!profile) return null;
+    const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
+    const fiber = fiberTargetG(state.targets.maintainCalories, profile.pregnantOrBreastfeeding === true);
+    if (state.targets.proteinG <= 0 || fiber <= 0) return null;
+    return coachFeel(
+      feelNow({
+        checks: feelData.checks,
+        runs: feelData.runs,
+        meals: merged.meals.values(),
+        workouts: merged.workouts.values(),
+        checkins,
+        timeZone,
+        today,
+        proteinTargetG: state.targets.proteinG,
+        fiberTargetG: fiber,
+      }),
+    );
+    // nowMs only matters through today.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [profile, data.server, ops, timeZone, today, feelData, checkins]);
   const maybeDay =
     profile && home
       ? myCoachDay({
@@ -431,6 +458,7 @@ export function CoachScreen() {
           vibe: coach.vibe,
           experiments: memory.experiments,
           memory: memory.on ? memory.items : [],
+          feel,
         })
       : null;
   const ready = coach.userId === userId && coach.date === today;

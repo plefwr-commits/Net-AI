@@ -59,6 +59,9 @@ import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
 import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, weekDoneStore } from '@/quests/questState.ts';
 import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
+import { feelNow, useFeel } from '@/feel/feel.ts';
+import { FeelCard } from '@/screens/feel/FeelCard.tsx';
+import { feelSlot } from '@core/feel.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
@@ -179,6 +182,7 @@ export function HomeScreen() {
   const questsCelebrate = useStore(questsCelebrateStore);
   const weekDone = useStore(weekDoneStore);
   const gardenStage = useStore(gardenStageStore);
+  const feelData = useFeel();
   const seasonTierUp = useStore(seasonTierStore);
   const crewCheers = useStore(crewCheerStore);
   const crew = useCrew();
@@ -520,6 +524,26 @@ export function HomeScreen() {
           pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
         })
       : null;
+  // Stage 44: the feel check and the lab's progress (kept on the phone).
+  const proteinTargetG = state?.targets.proteinG ?? 0;
+  const fiberTarget = garden?.fiberTarget ?? 0;
+  const feel = useMemo(
+    () =>
+      proteinTargetG > 0 && fiberTarget > 0
+        ? feelNow({
+            checks: feelData.checks,
+            runs: feelData.runs,
+            meals: merged.meals.values(),
+            workouts: merged.workouts.values(),
+            checkins,
+            timeZone,
+            today: appTime.date,
+            proteinTargetG,
+            fiberTargetG: fiberTarget,
+          })
+        : null,
+    [feelData, merged, checkins, timeZone, appTime.date, proteinTargetG, fiberTarget],
+  );
   const gardenKey = garden && hasData ? `${garden.garden.weekStart}:${garden.garden.stage}` : '';
   const recordGarden = useEffectEvent(() => {
     if (garden && hasData) noteGarden(garden.garden);
@@ -673,6 +697,15 @@ export function HomeScreen() {
         />
     ),
     challenge: challenge ? <WeekChallengeCard challenge={challenge} /> : null,
+    feel: feel ? (
+      <FeelCard
+        today={appTime.date}
+        slot={feelSlot(appTime.minutes)}
+        checks={feelData.checks}
+        lab={feel.lab}
+        labName={feel.lab ? copy.feel.experiments[feel.lab.run.key].name : null}
+      />
+    ) : null,
     garden: garden ? <GardenCard garden={garden.garden} next={easyAddsFor(garden.garden, plantsAvoided(profile.avoid), dayIndex(appTime.date), 1)[0] ?? null} /> : null,
     stats: (
         <View style={styles.row}>
@@ -714,7 +747,7 @@ export function HomeScreen() {
     ),
   };
   const present = new Set((Object.keys(cards) as FeedKey[]).filter((k) => cards[k]));
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2) });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
   const feed = {
     now: order.now.map((key) => ({ key, node: cards[key] })),
     more: order.more.map((key) => ({ key, node: cards[key] })),

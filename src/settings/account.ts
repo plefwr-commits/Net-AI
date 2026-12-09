@@ -32,6 +32,7 @@ import { clearGrocery } from '@/grocery/grocery.ts';
 import { clearCoach } from '@/coach/coachChat.ts';
 import { clearCoachMemory } from '@/coach/coachMemory.ts';
 import { clearLearning } from '@/learn/taste.ts';
+import { clearFeel } from '@/feel/feel.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -48,6 +49,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCoach(userId, { erase: options.eraseOutbox });
   await clearCoachMemory(userId, { erase: options.eraseOutbox });
   await clearLearning(userId, { erase: options.eraseOutbox });
+  await clearFeel(userId, { erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });
   momentStore.set(null);

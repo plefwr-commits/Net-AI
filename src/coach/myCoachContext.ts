@@ -2,9 +2,10 @@
 // food names only, never the person's name, and calories only when Home shows
 // them. Stage 33 adds today's meal times (for the protein path), the last four
 // weeks of meals (for what the coach noticed), and the coach's vibe. Stage 39
-// adds the weeks' numbers for Sunday notes and this week's experiment.
+// adds the weeks' numbers for Sunday notes and this week's experiment. Stage 44
+// adds the Food and feel lab running now and the clearest pattern.
 
-import type { CoachContext, CoachVibe } from '@core/coachChat.ts';
+import type { CoachContext, CoachFeel, CoachVibe } from '@core/coachChat.ts';
 import { coachInsights, coachPatterns, type Insight, INSIGHT_DAYS, type LoggedMeal } from '@core/coachMoves.ts';
 import type { MemoryItem } from '@core/coachMemory.ts';
 import { type Experiment, experimentProgress, type ExperimentProgress, type WeekData, type WeekWin } from '@core/coachWeek.ts';
@@ -45,6 +46,8 @@ export function myCoachDay(input: {
   experiments?: readonly Experiment[];
   /** What the coach remembers (for the dishes that worked). */
   memory?: readonly MemoryItem[];
+  /** Stage 44: the Food and feel lab running now and the clearest pattern. */
+  feel?: CoachFeel | null;
 }): CoachDay {
   const { today, merged, state } = input;
   const week = weekStart(today);
@@ -90,6 +93,7 @@ export function myCoachDay(input: {
     vibe: input.vibe,
     patterns: coachPatterns(insights),
     experiment: experiment ? { key: experiment.key, done: experiment.done, target: experiment.target } : null,
+    feel: input.feel ?? null,
   };
   return { ctx, appMinutes: input.appMinutes, mealsToday, insights, week: weekData, experiment, wins };
 }

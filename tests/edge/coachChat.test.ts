@@ -184,6 +184,31 @@ describe('Ask Coach (Edge Function)', () => {
     expect(system).toContain('Use what you remember about them naturally');
   });
 
+  it('Stage 44: knows the Food and feel lab running now and the clearest pattern, never the checks', async () => {
+    const { call, claude } = harness([{ text: answer() }]);
+    await call(
+      ask('Why am I so tired today?', {
+        context: {
+          ...context,
+          feel: { lab: { key: 'five_plants', day: 9 }, pattern: { key: 'strong_start', dim: 'energy' }, checks: [{ energy: 1 }] },
+        },
+      }),
+    );
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('testing eating 5 or more different plants for 7 days (day 7 of 7)');
+    expect(prompt).toContain('their energy tends to be better on days with a strong start (a first meal with 25g+ protein)');
+    expect(prompt).toContain('never a diagnosis');
+    expect(prompt).not.toMatch(/energy\W*:\W*1/);
+  });
+
+  it('Stage 44: leaves the lab out when there is none, or it is not one the app knows', async () => {
+    const { call, claude } = harness([{ text: answer() }, { text: answer() }]);
+    await call(ask());
+    await call(ask(undefined, { context: { ...context, feel: { lab: { key: 'eat_less', day: 2 }, pattern: { key: 'good_sleep', dim: 'weight' } } } }));
+    for (const req of claude.requests) expect(JSON.stringify(req.messages)).not.toContain('Food and feel');
+    expect(JSON.stringify(claude.requests[1].messages)).not.toContain('eat_less');
+  });
+
   it('Stage 39: with nothing remembered, the prompt says nothing about memory', async () => {
     const { call, claude } = harness([{ text: answer() }]);
     await call(ask(undefined, { memory: 'everything' }));

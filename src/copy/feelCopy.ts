@@ -1,0 +1,143 @@
+// Stage 44: Food and feel. Plain data and small functions, no imports.
+// Every function takes plain numbers or strings (the copy guard calls them that way).
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
+
+export const feelCopy = {
+  // ---------- the feel check (Home)
+  cardTitle: 'Feel check',
+  slotWords: { morning: 'this morning', afternoon: 'this afternoon', evening: 'this evening' },
+  ask: (slotWord: string) => `How do you feel ${slotWord}?`,
+  dims: { energy: 'Energy', mood: 'Mood', gut: 'Tummy' },
+  dimWords: { energy: 'energy', mood: 'mood', gut: 'tummy' },
+  levels: {
+    energy: ['Drained', 'Low', 'Okay', 'Good', 'Buzzing'],
+    mood: ['Rough', 'Meh', 'Okay', 'Good', 'Great'],
+    gut: ['Off', 'Unsettled', 'Okay', 'Good', 'Great'],
+  },
+  bubbleLabel: (dim: string, word: string, n: number) => `${dim}: ${word}, ${n} of 5`,
+  pickAll: 'Tap all three and it saves itself.',
+  saved: 'Noted. Your lab just got smarter.',
+  savedTitle: (slotWord: string) => `Checked in ${slotWord}`,
+  savedLine: (energy: string, mood: string, gut: string) => `Energy ${energy}, mood ${mood}, tummy ${gut}`,
+  change: 'Change',
+  checksWeek: (n: number) => `${n} feel ${plural(n, 'check', 'checks')} this week`,
+  openLab: 'Open the lab',
+  labDay: (day: number, of: number) => `Lab day ${day} of ${of}`,
+  resultReady: 'Your lab result is ready',
+  seeResult: 'See your result',
+  // ---------- the lab screen
+  title: 'Food and feel lab',
+  kicker: 'Your lab',
+  entryLine: 'Find out what lifts your energy, mood and tummy.',
+  intro: 'Tap how you feel a few times a day. The lab lines it up with what you ate and shows what lifts you.',
+  experiments: {
+    strong_start: {
+      name: 'Strong start',
+      what: 'A first meal with 25g or more protein',
+      why: 'Protein early can keep energy steadier into the afternoon.',
+    },
+    fiber_up: {
+      name: 'Fiber up',
+      what: 'Hit your fiber target',
+      why: 'Fiber feeds your gut and keeps you full for longer.',
+    },
+    five_plants: {
+      name: 'Five plants a day',
+      what: 'Five different plants each day',
+      why: 'Different plants feed a wider mix of gut bacteria.',
+    },
+    protein_days: {
+      name: 'Protein days',
+      what: 'Hit your protein target',
+      why: 'Steady protein helps muscle and keeps hunger calmer.',
+    },
+    move_daily: {
+      name: 'Move daily',
+      what: 'Log a workout or a walk each day',
+      why: 'Moving most days lifts mood for a lot of people.',
+    },
+    steady_meals: {
+      name: 'Steady meals',
+      what: 'Three meals logged each day',
+      why: 'Regular meals can mean fewer energy dips.',
+    },
+  },
+  dayOf: (day: number, of: number) => `Day ${day} of ${of}`,
+  todayDone: 'Done today',
+  todayNotYet: (what: string) => `Not yet today: ${what}`,
+  feltDays: (felt: number, days: number) => `${felt} of ${days} ${plural(days, 'day', 'days')} with a feel check`,
+  moreChecks: 'More feel checks make a sharper result.',
+  dayLabel: (n: number, did: string) => `Day ${n}, ${did}`,
+  didWords: { done: 'done', missed: 'not done', ahead: 'still to come', today: 'today' },
+  stop: 'Stop this experiment',
+  stopped: 'Stopped. Pick another whenever you like.',
+  readyTitle: 'Results are in',
+  readyBody: (name: string) => `Seven days of ${name}. Here is what your feel checks say.`,
+  verdicts: {
+    keeper: 'A keeper!',
+    mixed: 'Mixed results',
+    flat: 'No big change',
+    thin: 'Not enough feel checks',
+  },
+  verdictBody: {
+    keeper: (name: string, dim: string) => `${name} lifted your ${dim}. Worth keeping.`,
+    mixed: (name: string) => `${name} moved some things up and some down. Another week would tell you more.`,
+    flat: (name: string) => `Your feel checks held steady during ${name}. That is a result too.`,
+    thin: (name: string) => `${name} needs at least 2 habit days with a feel check, and 2 to compare. Run it again with a few more taps.`,
+  },
+  against: {
+    before: 'Compared with the 2 weeks before',
+    off_days: 'Compared with this week’s days without the habit',
+  },
+  beforeLabel: 'Before',
+  duringLabel: 'With it',
+  changeBy: (n: number) => signed(n),
+  noChange: 'same',
+  habitDays: (n: number) => `Habit on ${n} of 7 days`,
+  runAgain: 'Run it again',
+  tryAnother: 'Try another',
+  pickTitle: 'Pick a 7-day experiment',
+  pickBody: 'One habit for a week. The lab checks it off from what you log, and your feel checks tell how it went.',
+  suggested: 'Suggested for you',
+  hint: (dim: string) => `Your notes already hint it lifts your ${dim}. Test it for real.`,
+  start: 'Start 7 days',
+  startOne: (name: string) => `Start ${name}`,
+  started: (name: string) => `${name} starts today. Feel checks make it count.`,
+  // ---------- patterns
+  patternsTitle: 'What your body says',
+  patternsBody: 'From your own feel checks and logs. Patterns, not proof.',
+  patternNames: {
+    strong_start: 'Strong starts',
+    fiber_up: 'Fiber target hit',
+    five_plants: 'Five or more plants',
+    protein_days: 'Protein target hit',
+    move_daily: 'Workout days',
+    steady_meals: 'Three or more meals',
+    good_sleep: 'Good sleep',
+  },
+  patternOn: {
+    strong_start: 'On strong-start days',
+    fiber_up: 'On days you hit your fiber target',
+    five_plants: 'On days with five or more plants',
+    protein_days: 'On days you hit your protein target',
+    move_daily: 'On workout days',
+    steady_meals: 'On days with three or more meals',
+    good_sleep: 'After a good night’s sleep',
+  },
+  patternLine: (on: string, dim: string, withAvg: number, withoutAvg: number) => `${on}, your ${dim} averaged ${withAvg}, against ${withoutAvg} on other days.`,
+  patternDays: (withDays: number, withoutDays: number) => `${withDays} days with it, ${withoutDays} without`,
+  patternsEmpty: (days: number, need: number) => `Feel checks on ${days} of ${need} days so far. Patterns show up once there are enough days to compare.`,
+  patternsNone: 'No clear patterns yet. Keep checking in and they will show.',
+  testIt: 'Test it',
+  // ---------- past results
+  pastTitle: 'Past experiments',
+  pastLine: (name: string, date: string, verdict: string) => `${name}, from ${date}: ${verdict}`,
+  pastBest: (dim: string, change: number) => `${dim} ${signed(change)}`,
+  // ---------- how it works
+  howTitle: 'How the lab works',
+  how:
+    'Each feel check is three taps on a 1 to 5 scale, once a morning, afternoon or evening. Experiment days are checked off from what you log. The result compares how the days with the habit felt against the two weeks before (or the week’s other days). It is a guide for you, not medical advice.',
+  back: 'Back',
+} as const;

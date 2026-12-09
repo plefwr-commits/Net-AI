@@ -5,11 +5,12 @@
 // means, and a tap opens how it's worked out.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Redirect } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { toAppDay } from '@core/days.ts';
+import { daysBetween, toAppDay } from '@core/days.ts';
+import { LAB_DAYS } from '@core/feel.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
 import { kgToLb } from '@core/units.ts';
 
@@ -28,6 +29,8 @@ import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
+
+import { currentRun, useFeel } from '@/feel/feel.ts';
 
 import { ScoreCard } from './ScoreCard.tsx';
 
@@ -214,6 +217,37 @@ function HealthCard({ id, text, open, onToggle, children }: { id: HealthKey; tex
   );
 }
 
+/** Stage 44: the way into the Food and feel lab, with the experiment's day when one is running. */
+function LabEntry({ today }: { today: string }) {
+  const feel = useFeel();
+  const run = currentRun(feel.runs, today);
+  const day = run ? daysBetween(run.start, today) + 1 : 0;
+  const line = !run ? copy.feel.entryLine : day > LAB_DAYS ? copy.feel.resultReady : `${copy.feel.labDay(day, LAB_DAYS)}: ${copy.feel.experiments[run.key].name}`;
+  return (
+    <Pressable
+      testID="health-lab"
+      accessibilityRole="button"
+      accessibilityHint={copy.feel.openLab}
+      onPress={() => {
+        playHaptic('select');
+        router.push('/lab');
+      }}
+      style={({ pressed }) => [styles.card, styles.labEntry, { opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <LinearGradient colors={gradient.lab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+        <Icon name="flask" tint={color.onPrimary} />
+      </LinearGradient>
+      <View style={styles.flex}>
+        <AppText weight="extrabold">{copy.feel.title}</AppText>
+        <AppText variant="small" tone={run && day > LAB_DAYS ? 'gold' : 'muted'} testID="health-lab-line">
+          {line}
+        </AppText>
+      </View>
+      <Icon name="chevron-forward" tint={color.textMuted} small />
+    </Pressable>
+  );
+}
+
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
@@ -269,6 +303,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
         ) : null}
       </View>
       <ScoreCard score={score} />
+      <LabEntry today={today} />
       {order.map((key) => (
         <HealthCard
           key={key}
@@ -317,4 +352,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glassFull: { backgroundColor: color.swap },
+  labEntry: { flexDirection: 'row', alignItems: 'center', borderColor: color.feelMood },
 });

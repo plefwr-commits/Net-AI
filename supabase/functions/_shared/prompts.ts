@@ -5,6 +5,7 @@
 import { type CoachContext, type CoachTurn } from './core/coachChat.ts';
 import { type MemoryFact, memoryPromptLines } from './core/coachMemory.ts';
 import type { ExperimentKey } from './core/coachWeek.ts';
+import type { FeelDim, PatternKey } from './core/feel.ts';
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -366,6 +367,27 @@ const EXPERIMENT_WORDS: Record<ExperimentKey, (target: number) => string> = {
   chef_week: (n) => `a chef week (cooking ${n} different dishes in Chef mode)`,
 };
 
+/** Stage 44: Food and feel lab habits and feelings, for the prompt. */
+const FEEL_HABIT_WORDS: Record<PatternKey, string> = {
+  strong_start: 'a strong start (a first meal with 25g+ protein)',
+  fiber_up: 'hitting their fiber target',
+  five_plants: 'eating 5 or more different plants',
+  protein_days: 'hitting their protein target',
+  move_daily: 'moving (a workout logged)',
+  steady_meals: 'eating 3 or more meals',
+  good_sleep: 'sleeping well',
+};
+const FEEL_DIM_WORDS: Record<FeelDim, string> = { energy: 'energy', mood: 'mood', gut: 'tummy (digestion)' };
+
+/** The Food and feel lines: what they're testing and what has helped (never a diagnosis). */
+export function feelPromptLines(feel: CoachContext['feel']): string[] {
+  if (!feel) return [];
+  const lines: string[] = [];
+  if (feel.lab) lines.push(`- Food and feel lab: they're testing ${FEEL_HABIT_WORDS[feel.lab.key]} for 7 days (day ${feel.lab.day} of 7) to see how they feel. Cheer it on when it fits.`);
+  if (feel.pattern) lines.push(`- From their own feel checks: their ${FEEL_DIM_WORDS[feel.pattern.dim]} tends to be better on days with ${FEEL_HABIT_WORDS[feel.pattern.key]}. It's a pattern, not proof; never a diagnosis.`);
+  return lines;
+}
+
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
   midday: 'the middle of the day (lunch time)',
@@ -399,6 +421,7 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
   ].filter((l): l is string => l !== null);
   if (input.gentle) lines.push('- They are pregnant or breastfeeding: never talk about losing weight; for anything specific, their doctor or midwife.');
   if (c.experiment) lines.push(`- This week they're trying ${EXPERIMENT_WORDS[c.experiment.key](c.experiment.target)}: ${c.experiment.done} of ${c.experiment.target} so far. Cheer it on when it fits.`);
+  lines.push(...feelPromptLines(c.feel));
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
   lines.push(...memoryPromptLines(input.memory ?? []));

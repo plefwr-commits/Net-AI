@@ -86,6 +86,7 @@ describe('what the coach knows about the day', () => {
       vibe: 'hype',
       patterns: { mvp: null, bestWeekday: null, firstMealAvgG: null, latePct: null, loggedDays14: null },
       experiment: null,
+      feel: null,
     });
     expect(cleanCoachContext(null, '2026-12-07').calories).toBeNull();
     expect(cleanCoachContext({ calories: { eaten: 5, max: 9, mode: 'nope' } }, '2026-12-07').calories?.mode).toBe('max');

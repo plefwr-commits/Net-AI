@@ -16,6 +16,7 @@ import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearPlan, planStore } from '@/cook/weekPlan.ts';
 import { shoppingStore } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -115,6 +116,7 @@ beforeEach(async () => {
   await clearCoach(null, { erase: false });
   await clearCoachMemory(null, { erase: false });
   await clearPlan(null, { erase: false });
+  await clearFeel(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -141,6 +143,21 @@ describe('Ask Coach (Stage 32)', () => {
     expect(screen.getByTestId('coach-send').props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
     expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
     expect(text()).not.toMatch(BANNED);
+  });
+
+  it('Stage 44: tells Claude about the Food and feel lab running now, never the feel checks', async () => {
+    await act(async () =>
+      feelStore.set({
+        userId: 'user-1',
+        checks: [{ date: '2026-12-06', slot: 'evening', energy: 2, mood: 2, gut: 2, at: '2026-12-07T01:00:00.000Z' }],
+        runs: [{ key: 'move_daily', start: '2026-12-06', seen: false }],
+      }),
+    );
+    await open();
+    await press('coach-suggest-How do I hit my protein?');
+    const context = invoke.mock.calls[0][1].body.context;
+    expect(context.feel).toEqual({ lab: { key: 'move_daily', day: 2 }, pattern: null });
+    expect(JSON.stringify(invoke.mock.calls[0][1].body)).not.toContain('"energy":2');
   });
 
   it("asks Claude with the day, and answers from the day when Claude can't, with a dish to cook", async () => {

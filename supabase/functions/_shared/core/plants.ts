@@ -342,8 +342,25 @@ export function findPlants(text: string): FoundPlant[] {
 const JUICE = /\b(juice|juiced|soda|syrup|jam|jelly|marmalade|ketchup|candy|gummies|gummy)\b/;
 const JUICE_SHARE = 0.15;
 
+/** Name-only answers, kept because Home asks about the same meals on every render. */
+const byName = new Map<string, { plants: readonly string[]; fiberG: number }>();
+const BY_NAME_MAX = 600;
+
 /** Plant keys and estimated fiber per serving for a meal's name and (optional) ingredients. */
 export function plantsAndFiber(foodName: string, ingredients: readonly string[] = []): { plants: string[]; fiberG: number } {
+  if (ingredients.length === 0) {
+    let hit = byName.get(foodName);
+    if (!hit) {
+      hit = findPlantsAndFiber(foodName, []);
+      if (byName.size >= BY_NAME_MAX) byName.clear();
+      byName.set(foodName, hit);
+    }
+    return { plants: [...hit.plants], fiberG: hit.fiberG };
+  }
+  return findPlantsAndFiber(foodName, ingredients);
+}
+
+function findPlantsAndFiber(foodName: string, ingredients: readonly string[]): { plants: string[]; fiberG: number } {
   const text = [foodName, ...ingredients].join(' \n ');
   const found = findPlants(text);
   const share = JUICE.test(normalize(foodName)) ? JUICE_SHARE : 1;

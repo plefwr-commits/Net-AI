@@ -23,6 +23,7 @@ import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { resetSeasonState } from '@/seasons/seasonState.ts';
 import { gardenStageStore, resetGardenState } from '@/garden/garden.ts';
+import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -83,6 +84,7 @@ beforeEach(() => {
   resetBadgeState();
   resetSeasonState();
   resetGardenState();
+  return clearFeel('user-1', { erase: true });
 });
 
 afterEach(() => {
@@ -977,7 +979,7 @@ describe("Home's Now feed (Stage 25)", () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'] }));
     await act(async () => moreOpenStore.set(false));
     expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
-    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|garden|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
     expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
     expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
     await fireEvent.press(screen.getByTestId('more-toggle'));
@@ -1076,3 +1078,57 @@ describe('Plant garden on Home (Stage 43)', () => {
   });
 });
 
+describe('Food and feel on Home (Stage 44)', () => {
+  const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+  });
+
+  it('saves a feel check once all three rows are tapped, then shows how the afternoon felt', async () => {
+    await renderHome(snapshotJson(seen));
+    expect(allText(screen.getByTestId('feel-ask')).join('')).toBe('How do you feel this afternoon?');
+    await fireEvent.press(screen.getByTestId('feel-energy-4'));
+    await fireEvent.press(screen.getByTestId('feel-mood-5'));
+    expect(allText(screen.getByTestId('feel-energy-word')).join('')).toBe('Good');
+    expect(allText(screen.getByTestId('feel-mood-word')).join('')).toBe('Great');
+    expect(screen.getByTestId('feel-energy-4').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    expect(screen.getByTestId('feel-energy-4').props.accessibilityLabel).toBe('Energy: Good, 4 of 5');
+    // Two of three: nothing saved yet.
+    expect(feelStore.get().checks).toEqual([]);
+    await fireEvent.press(screen.getByTestId('feel-gut-2'));
+    expect(feelStore.get().checks).toEqual([expect.objectContaining({ date: '2026-11-30', slot: 'afternoon', energy: 4, mood: 5, gut: 2 })]);
+    expect(track).toHaveBeenCalledWith('feel_checked', { slot: 'afternoon' });
+    expect(allText(screen.getByTestId('feel-saved')).join('')).toBe('Checked in this afternoon');
+    expect(screen.getByTestId('feel-saved-note')).toBeTruthy();
+    expect(allText(screen.getByTestId('feel-chip-gut')).join(' ')).toBe('Tummy Unsettled');
+    expect(allText(screen.getByTestId('feel-week-count')).join('')).toBe('1 feel check this week');
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/feel/v1/user-1')) ?? '{}').checks).toHaveLength(1);
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('can change the check, and opens the lab', async () => {
+    await renderHome(snapshotJson(seen));
+    for (const id of ['feel-energy-2', 'feel-mood-3', 'feel-gut-4']) await fireEvent.press(screen.getByTestId(id));
+    await fireEvent.press(screen.getByTestId('feel-change'));
+    expect(screen.getByTestId('feel-ask')).toBeTruthy();
+    for (const id of ['feel-energy-5', 'feel-mood-5', 'feel-gut-5']) await fireEvent.press(screen.getByTestId(id));
+    // Same slot, so it replaces the first one.
+    expect(feelStore.get().checks).toEqual([expect.objectContaining({ energy: 5, mood: 5, gut: 5 })]);
+    expect(allText(screen.getByTestId('feel-chip-energy')).join(' ')).toBe('Energy Buzzing');
+    await fireEvent.press(screen.getByTestId('feel-open-lab'));
+    expect(router.push).toHaveBeenCalledWith('/lab');
+  });
+
+  it("shows the lab's day on the card, and a waiting result jumps the card to second", async () => {
+    await act(async () => feelStore.set({ userId: 'user-1', checks: [], runs: [{ key: 'five_plants', start: '2026-11-28', seen: false }] }));
+    await renderHome(snapshotJson(seen));
+    expect(allText(screen.getByTestId('feel-lab-day')).join('')).toBe('Lab day 3 of 7: Five plants a day');
+    await act(async () => feelStore.set({ userId: 'user-1', checks: [], runs: [{ key: 'five_plants', start: '2026-11-20', seen: false }] }));
+    expect(screen.getByTestId('feel-result-ready')).toBeTruthy();
+    expect(allText(screen.getByTestId('feel-open-lab')).join('')).toBe('See your result');
+    await act(async () => moreOpenStore.set(false));
+    const now = screen.getAllByTestId(/^now-(wrapped|season|crew|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/).map((n) => n.props.testID);
+    expect(now).toHaveLength(3);
+    expect(now[1]).toBe('now-feel');
+  });
+});

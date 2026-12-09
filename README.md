@@ -59,6 +59,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 41: Ship on every push: a GitHub workflow runs every check, then brings the database and all 13 Edge Functions up to date and republishes the web link, once the SUPABASE_ACCESS_TOKEN secret is added | Done |
 | Stage 42: Privacy and terms in plain words: in-app screens with the short version as tiles, tap-open details, a reading bar and an all-caught-up check, an agreement line on setup and sign-in, and matching public pages on the web link for the stores | Done |
 | Stage 43: Plant garden and fiber: every different plant this week grows a flower in a 30-plot garden (Sprouting, Budding, Full bloom), fiber gets its own pill and target next to protein, +new plant chips, easy adds to the shopping list, and photo scans and Talk to log now return plants and fiber | Done |
+| Stage 44: Food and feel: a three-tap feel check on Home (energy, mood, tummy), a Food and feel lab with 7-day experiments as filling test tubes and a revealed verdict, patterns from your own checks, past results, a Health tab entry, and Ask Coach knows the experiment running | Done |
 
 ## Web preview
 

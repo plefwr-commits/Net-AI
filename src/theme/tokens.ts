@@ -126,6 +126,16 @@ export const color = {
   soilEdge: withOpacity(palette.mint, opacity.hairline),
   stem: palette.mint,
 
+  /** Stage 44, Food and feel: each feeling its own color, and the lab's glass. */
+  feelEnergy: palette.gold,
+  feelMood: palette.aqua,
+  feelGut: palette.lime,
+  feelEnergySoft: withOpacity(palette.gold, opacity.soft),
+  feelMoodSoft: withOpacity(palette.aqua, opacity.soft),
+  feelGutSoft: withOpacity(palette.lime, opacity.soft),
+  labGlass: withOpacity(palette.mint, opacity.track),
+  labGlassEdge: withOpacity(palette.mint, opacity.hairline),
+
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
   scrim: withOpacity(palette.ink950, opacity.scrim),
@@ -157,6 +167,10 @@ export const gradient = {
   /** Stage 43: fiber's bar, and the garden's hero. */
   fiber: [palette.blue, palette.aqua],
   garden: [palette.citrus, palette.mint],
+  /** Stage 44: the lab's hero, a tube filling, and a result reveal. */
+  lab: [palette.aqua, palette.lime],
+  labTube: [palette.lime, palette.mint],
+  labResult: [palette.gold, palette.lime],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -508,6 +522,14 @@ export const size = {
   gardenSwayDeg: 4,
   gardenPopScale: 1.25,
   gardenWeekLabel: 116,
+  /** Stage 44, Food and feel: a feel bubble, how big it pops when tapped, a lab tube, a result bar, the lab's beaker. */
+  feelBubble: 38,
+  feelPopScale: 1.22,
+  labTubeWidth: 30,
+  labTubeHeight: 88,
+  labBar: 12,
+  labBeaker: 56,
+  labBubbleDot: 7,
 } as const;
 
 /** Milliseconds. */
@@ -578,6 +600,11 @@ export const duration = {
   gardenGrow: 520,
   gardenStagger: 28,
   gardenSway: 3200,
+  /** Stage 44: a lab tube filling, the wave across the week, the beaker's bubbles rising, and the result's bars. */
+  labFill: 700,
+  labStagger: 90,
+  labBubble: 2400,
+  labReveal: 900,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

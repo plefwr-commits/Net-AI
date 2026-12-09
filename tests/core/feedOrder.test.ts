@@ -28,4 +28,17 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(feedOrder({ appMinutes: 13 * 60, present: garden, newInsight: false }).now).toEqual(['quests', 'garden', 'cook']);
     expect(feedOrder({ appMinutes: 23 * 60, present: garden, newInsight: false }).more).toEqual(['stats']);
   });
+
+  it('puts the feel check after the quests by day and after the recap at night, and a waiting lab result jumps it to second (Stage 44)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'quests', 'feel', 'day', 'garden', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'garden', 'quests']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).more[0]).toBe('feel');
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'quests', 'feel']);
+    expect(feedOrder({ appMinutes: 19 * 60, present: cards, newInsight: false }).now).toEqual(['day', 'feel', 'checkin']);
+    expect(feedOrder({ appMinutes: 23 * 60, present: cards, newInsight: false }).now).toEqual(['day', 'feel', 'checkin']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false, labReady: true }).now).toEqual(['checkin', 'feel', 'garden']);
+    // Without the card, a ready result changes nothing.
+    const none = new Set<FeedKey>(['checkin', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false, labReady: true }).now).toEqual(['checkin', 'quests', 'stats']);
+  });
 });
