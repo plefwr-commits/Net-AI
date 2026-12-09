@@ -21,6 +21,8 @@ import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
 import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
+import { checkinStore, clearCheckins } from '@/checkin/dayCheckin.ts';
+import { clearRecovery } from '@/recovery/recovery.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -124,6 +126,8 @@ beforeEach(async () => {
   await clearCalm(null, { erase: false });
   await clearGlp1(null, { erase: false });
   await clearCycle(null, { erase: false });
+  await clearCheckins(null, { erase: false });
+  await clearRecovery(null, { erase: false });
   setCoachTypingForTests(0);
   invoke.mockResolvedValue({ data: { status: 'fallback' }, error: null });
   seed();
@@ -226,6 +230,43 @@ describe('Ask Coach (Stage 32)', () => {
     expect(screen.queryByTestId('coach-cycle')).toBeNull();
     await press('coach-suggest-How do I hit my protein?');
     expect(invoke.mock.calls[0][1].body.context.cycle).toBeNull();
+  });
+
+  it('Stage 48: on a recovery day Coach shows it and is told why, never the hours', async () => {
+    await act(async () => checkinStore.set({ userId: 'user-1', days: { '2026-12-07': { date: '2026-12-07', quality: 3, hours: 5, dayType: 'full', wakeMinutes: 420, stepsDone: false } } }));
+    await open();
+    expect(label('coach-recovery')).toBe('Recovery day');
+    expect(screen.queryByTestId('coach-muscle')).toBeNull();
+    await press('coach-suggest-How do I hit my protein?');
+    const body = invoke.mock.calls[0][1].body;
+    expect(body.context.recovery).toEqual({ reasons: ['short_night'] });
+    expect(body.context.muscle).toBeNull();
+    expect(JSON.stringify(body.context)).not.toMatch(/hours|sleepHours|quality/);
+  });
+
+  it('Stage 48: with a muscle streak, Coach shows it and knows today is half a muscle day', async () => {
+    const lift = (date: string) => ({
+      id: `40000000-0000-4000-8000-${date.replace(/-/g, '')}0000`,
+      date,
+      activity: 'strength' as const,
+      intensity: 'moderate' as const,
+      minutes: 45,
+      burnLow: 200,
+      burnHigh: 300,
+      burnLogged: 250,
+      loggedAt: `${date}T16:00:00.000Z`,
+    });
+    // Last week: muscle days Tuesday and Thursday. Today: a lift, 60g of protein so far.
+    const strong = (date: string) => meal({ foodName: 'Steak bowl', proteinGPerServing: 120, proteinGAtLog: 120, loggedAt: `${date}T18:00:00.000Z` });
+    seed([strong('2026-12-01'), strong('2026-12-03')]);
+    homeDataStore.set({ ...homeDataStore.get(), server: { ...homeDataStore.get().server!, recentWorkouts: [lift('2026-12-01'), lift('2026-12-03'), lift('2026-12-07')] } });
+    await open();
+    expect(label('coach-muscle')).toBe('Muscle streak: 1 week');
+    await press('coach-suggest-How do I hit my protein?');
+    const body = invoke.mock.calls[0][1].body;
+    expect(body.context.muscle).toEqual({ weeks: 1, thisWeek: 0, liftedToday: true, muscleToday: false });
+    // A hard-enough lift isn't a recovery day by itself at a moderate 45 minutes.
+    expect(body.context.recovery).toBeNull();
   });
 
   it('Stage 45: after a few light days, Coach goes easy and links to support', async () => {
@@ -812,6 +853,26 @@ describe('the built-in coach', () => {
     expect(craving.text.startsWith(`${c.coachCravingPhase} `)).toBe(true);
     const follicular = { ...luteal, cycle: { ...luteal.cycle, phase: 'follicular' as const, day: 8 } };
     expect(builtInCoachReply("I'm craving something sweet", follicular, vegan).text).not.toContain(c.coachCravingPhase);
+  });
+
+  it('Stage 48: on a recovery day, hunger and cravings are called normal, and a lift today is half a muscle day', () => {
+    const rc = copy.recovery;
+    const tired = { ...ctx, recovery: { reasons: ['short_night' as const] } };
+    expect(builtInCoachReply('I slept badly, what now?', tired, extras)).toMatchObject({ text: rc.coachSleep, actions: [{ kind: 'ideas' }] });
+    expect(builtInCoachReply('I slept badly, what now?', ctx, extras).text).toBe(r.sleep);
+    // A hard workout alone keeps the usual sleep answer.
+    expect(builtInCoachReply('I slept badly, what now?', { ...ctx, recovery: { reasons: ['hard_workout' as const] } }, extras).text).toBe(r.sleep);
+    const craving = builtInCoachReply("I'm craving something sweet", tired, vegan);
+    expect(craving.topic).toBe('craving');
+    expect(craving.text.startsWith(`${rc.coachCravings} `)).toBe(true);
+    // A recovery day says it once, even before a period.
+    const both = { ...tired, cycle: { phase: 'luteal' as const, day: 24, late: false, symptoms: [] } };
+    expect(builtInCoachReply("I'm craving something sweet", both, vegan).text).not.toContain(copy.cycle.coachCravingPhase);
+    const lifted = { ...ctx, muscle: { weeks: 2, thisWeek: 1, liftedToday: true, muscleToday: false } };
+    expect(builtInCoachReply('what should I eat after my workout', lifted, extras).text.startsWith(`${copy.muscle.coachLifted} `)).toBe(true);
+    const done = { ...lifted, muscle: { ...lifted.muscle, muscleToday: true } };
+    expect(builtInCoachReply('what should I eat after my workout', done, extras).text).not.toContain(copy.muscle.coachLifted);
+    for (const t of [rc.coachSleep, rc.coachCravings, copy.muscle.coachLifted]) expect(t).not.toMatch(/\b(eat less|resist|fight|skip)\b/i);
   });
 
   it('suggests dishes that fit how they eat, a different one each ask', () => {

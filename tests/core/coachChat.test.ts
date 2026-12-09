@@ -90,6 +90,8 @@ describe('what the coach knows about the day', () => {
       calm: null,
       glp1: null,
       cycle: null,
+      recovery: null,
+      muscle: null,
     });
     expect(cleanCoachContext(null, '2026-12-07').calories).toBeNull();
     expect(cleanCoachContext({ calories: { eaten: 5, max: 9, mode: 'nope' } }, '2026-12-07').calories?.mode).toBe('max');

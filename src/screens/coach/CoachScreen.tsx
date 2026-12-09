@@ -30,6 +30,9 @@ import { currentUserId } from '@/auth/session.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { coachCycle, useCycle } from '@/cycle/cycle.ts';
+import { useHealth } from '@/health/health.ts';
+import { useRecovery } from '@/recovery/recovery.ts';
+import { coachMuscle, coachRecovery, recoveryNow } from '@/recovery/recoveryNow.ts';
 import { PHASE_COLOR, PHASE_SOFT } from '@/components/PhaseRing.tsx';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -436,6 +439,26 @@ export function CoachScreen() {
   // Stage 47: cycle-aware mode (only when it's on, never while pregnant or breastfeeding; the phase and day, never the dates).
   const cycle = useCycle();
   const cycleDay = profile && !profile.pregnantOrBreastfeeding ? coachCycle(cycle, today) : null;
+  // Stage 48: today's recovery day (why, never the hours or the workout) and the muscle streak.
+  const healthState = useHealth();
+  const recoveryKept = useRecovery();
+  const recoveryToday =
+    profile && home && home.state.targets.proteinG > 0
+      ? recoveryNow({
+          profile,
+          meals: home.merged.meals.values(),
+          workouts: home.merged.workouts.values(),
+          days: home.merged.days,
+          timeZone,
+          today,
+          proteinTargetG: home.state.targets.proteinG,
+          checkin: checkins[today] ?? null,
+          healthSleep: healthState.sleep,
+          glasses: water.date === today ? water.glasses : 0,
+          keptWeeks: recoveryKept.lockedWeeks,
+          glp1On: glp1Day !== null,
+        })
+      : null;
   const feel = useMemo(() => {
     if (!profile) return null;
     const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
@@ -474,6 +497,8 @@ export function CoachScreen() {
           calm: { numbersOff: calm.numbersOff, care: home.state.care !== null },
           glp1: glp1Day,
           cycle: cycleDay,
+          recovery: recoveryToday ? coachRecovery(recoveryToday) : null,
+          muscle: recoveryToday ? coachMuscle(recoveryToday) : null,
         })
       : null;
   const ready = coach.userId === userId && coach.date === today;
@@ -680,6 +705,22 @@ export function CoachScreen() {
             </AppText>
           </View>
         ) : null}
+        {ctx.recovery ? (
+          <View style={[styles.pill, styles.pillRecovery]} testID="coach-recovery">
+            <Icon name="battery-charging" tint={color.recharge} small />
+            <AppText variant="small" weight="extrabold">
+              {copy.recovery.coachPill}
+            </AppText>
+          </View>
+        ) : null}
+        {ctx.muscle && ctx.muscle.weeks > 0 ? (
+          <View style={[styles.pill, styles.pillProtein]} testID="coach-muscle">
+            <Icon name="barbell" tint={color.muscle} small />
+            <AppText variant="small" weight="extrabold" tone="protein">
+              {copy.muscle.coachPill(ctx.muscle.weeks)}
+            </AppText>
+          </View>
+        ) : null}
         {ctx.streak > 0 ? (
           <View style={[styles.pill, styles.pillStreak]}>
             <Icon name="flame" tint={color.gold} small />
@@ -787,6 +828,7 @@ const styles = StyleSheet.create({
   pillStreak: { backgroundColor: color.goldSoft },
   pillExperiment: { backgroundColor: color.accentSoft },
   pillGlp1: { backgroundColor: color.shieldWaterSoft },
+  pillRecovery: { backgroundColor: color.rechargeSoft },
   memoryButton: {
     width: size.touchMin,
     height: size.touchMin,

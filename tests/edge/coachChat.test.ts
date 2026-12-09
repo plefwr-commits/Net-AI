@@ -296,6 +296,29 @@ describe('Ask Coach (Edge Function)', () => {
     expect(JSON.stringify(gentle.claude.requests[0].messages)).not.toContain('cycle-aware');
   });
 
+  it('Stage 48: on a recovery day it says hunger is normal, adds the streak, and retries a reply that fights hunger', async () => {
+    const day = { ...context, recovery: { reasons: ['short_night', 'made_up'], hours: 5 }, muscle: { weeks: 3, thisWeek: 1, liftedToday: true, muscleToday: false } };
+    const { call, claude } = harness([{ text: answer('Try to resist the cravings until dinner.') }, { text: answer('Cravings run higher today. Eggs on whole grain toast keep you steady.') }]);
+    const res = await call(ask('I am starving today', { context: day }));
+    expect(res.body.reply).toBe('Cravings run higher today. Eggs on whole grain toast keep you steady.');
+    expect(claude.requests).toHaveLength(2);
+    const prompt = JSON.stringify(claude.requests[0].messages);
+    expect(prompt).toContain('Today is a recovery day for them, after a short night of sleep.');
+    expect(prompt).toContain('that is normal, not a slip');
+    expect(prompt).toContain('never tell them to resist, fight or push through hunger');
+    expect(prompt).toContain('Muscle streak: 3 weeks in a row');
+    expect(prompt).toContain('hitting their protein makes it a muscle day');
+    expect(prompt).not.toContain('made_up');
+    expect(prompt).not.toContain('"hours"');
+  });
+
+  it('Stage 48: says nothing about recovery or the streak without them, and does not check for hunger talk', async () => {
+    const { call, claude } = harness([{ text: answer('Resist the cravings if you can.') }]);
+    const res = await call(ask(undefined, { context: { ...context, recovery: { reasons: [] }, muscle: { weeks: -2 } } }));
+    expect(res.body.reply).toBe('Resist the cravings if you can.');
+    expect(JSON.stringify(claude.requests[0].messages)).not.toMatch(/recovery day|Muscle streak/);
+  });
+
   it('Stage 39: with nothing remembered, the prompt says nothing about memory', async () => {
     const { call, claude } = harness([{ text: answer() }]);
     await call(ask(undefined, { memory: 'everything' }));

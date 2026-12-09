@@ -32,6 +32,7 @@ import { gardenCopy } from './gardenCopy.ts';
 import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
+import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -2157,6 +2158,8 @@ export const copy = {
   calm: calmCopy,
   glp1: glp1Copy,
   cycle: cycleCopy,
+  recovery: recoveryCopy,
+  muscle: muscleCopy,
   common: {
     tryAgain: 'Try again',
   },

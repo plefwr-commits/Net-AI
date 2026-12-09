@@ -161,6 +161,22 @@ export const color = {
   cycleLutealSoft: withOpacity(palette.blue, opacity.soft),
   cycleTrack: withOpacity(palette.snow, opacity.track),
 
+  /** Stage 48, recovery days: the recharge battery's three cells, its empty track, and its gold rim when full. */
+  recharge: palette.blue,
+  rechargeSoft: withOpacity(palette.blue, opacity.soft),
+  rechargeProtein: palette.orange,
+  rechargeFiber: palette.aqua,
+  rechargeWater: palette.blue,
+  rechargeTrack: withOpacity(palette.snow, opacity.track),
+  rechargeRim: withOpacity(palette.snow, opacity.hairline),
+  rechargeFull: palette.gold,
+  rechargeGlow: withOpacity(palette.gold, opacity.soft),
+  /** Stage 48, the muscle streak: a muscle day, a day with half of one, and a locked week. */
+  muscle: palette.orange,
+  muscleSoft: withOpacity(palette.orange, opacity.soft),
+  muscleTrack: withOpacity(palette.orange, opacity.track),
+  muscleLocked: palette.gold,
+
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
   scrim: withOpacity(palette.ink950, opacity.scrim),
@@ -201,6 +217,10 @@ export const gradient = {
   shieldUp: [palette.gold, palette.orange],
   /** Stage 47: cycle-aware mode's hero. */
   cycle: [palette.orange, palette.gold],
+  /** Stage 48: a recovery day's hero, the battery once recharged, and the muscle streak's badge. */
+  recovery: [palette.blue, palette.aqua],
+  recharged: [palette.gold, palette.orange],
+  muscle: [palette.orange, palette.gold],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -580,6 +600,15 @@ export const size = {
   cycleDotBig: 22,
   cycleCalDay: 36,
   cycleAheadDot: 18,
+  /** Stage 48: the recharge battery's cell height, its cap, and its rim; the muscle badge, a day in its week, and a week on Progress. */
+  rechargeCell: 26,
+  rechargeCapWidth: 6,
+  rechargeCapHeight: 14,
+  rechargeRim: 2,
+  muscleBadge: 60,
+  muscleDay: 38,
+  muscleWeekDot: 26,
+  muscleFlexScale: 1.14,
 } as const;
 
 /** Milliseconds. */
@@ -664,6 +693,10 @@ export const duration = {
   /** Stage 47: today's dot sweeping around the ring to its day, and breathing there. */
   cycleSweep: 1100,
   cycleBreath: 1800,
+  /** Stage 48: each recharge cell filling, one after another, and the muscle badge's flex. */
+  rechargeFill: 650,
+  rechargeStagger: 140,
+  muscleFlex: 900,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

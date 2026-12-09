@@ -31,6 +31,7 @@ import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
 import { cycleNow } from '@core/cycle.ts';
+import { steadyDishes } from '@core/recovery.ts';
 import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
@@ -68,6 +69,9 @@ import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
 import { useCycle } from '@/cycle/cycle.ts';
 import { CycleCard } from '@/screens/cycle/CycleCard.tsx';
+import { useRecoveryNow } from '@/recovery/recoveryNow.ts';
+import { MuscleCard } from '@/screens/recovery/MuscleCard.tsx';
+import { RecoveryCard } from '@/screens/recovery/RecoveryCard.tsx';
 import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
@@ -571,6 +575,20 @@ export function HomeScreen() {
   });
   // Stage 47: cycle-aware mode's phase ring (only when it's on, never while pregnant or breastfeeding; kept on the phone).
   const cycle = useCycle();
+  // Stage 48: a recovery day after a short or rough night or a hard workout, and the muscle streak (kept on the phone).
+  const glp1On = glp1.glp1.on && glp1.glp1.form !== null;
+  const recovery = useRecoveryNow({
+    profile,
+    meals: merged.meals.values(),
+    workouts: merged.workouts.values(),
+    days: merged.days,
+    timeZone,
+    today: appTime.date,
+    proteinTargetG,
+    checkin: todayCheckin,
+    healthSleep: health.sleep,
+    glp1On,
+  });
 
   if (!profile || !state || !habit) return <Redirect href="/" />;
 
@@ -655,6 +673,8 @@ export function HomeScreen() {
 
   /** Cook this opens Chef mode; "I made it" logs one serving (Stage 15). */
   const cookThis = cookRecipe;
+  const recipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
+  const muscle = recovery?.muscle && !(recovery.muscle.mode === 'invite' && profile.pregnantOrBreastfeeding) ? recovery.muscle : null;
 
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
@@ -705,7 +725,7 @@ export function HomeScreen() {
           mealNow={slotName(appTime.minutes)}
           today={appTime.date}
           cookedLately={[...merged.meals.values()].filter((m) => m.source === 'idea').length}
-          prefs={{ diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] }}
+          prefs={recipePrefs}
           onOpen={cookThis}
           showCalories={showCalories}
         />
@@ -718,6 +738,16 @@ export function HomeScreen() {
       cycle.on && !profile.pregnantOrBreastfeeding ? (
         <CycleCard today={appTime.date} cycle={cycle} now={cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today: appTime.date })} />
       ) : null,
+    recovery: recovery?.recovery ? (
+      <RecoveryCard
+        today={appTime.date}
+        now={{ ...recovery, recovery: recovery.recovery }}
+        dishes={steadyDishes(slotName(appTime.minutes), recipePrefs, 2)}
+        numbersOff={numbersOff}
+        onCook={cookThis}
+      />
+    ) : null,
+    muscle: muscle ? <MuscleCard today={appTime.date} muscle={muscle} numbersOff={numbersOff} glp1On={glp1On} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
     quests: (

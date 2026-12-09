@@ -2,7 +2,7 @@
 // today's max update as each choice changes. One amber button: "Log workout".
 // No AI: the burn comes from MET values (core/workouts.ts).
 
-import { Redirect, router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -59,7 +59,11 @@ function ReadChip({ text, testID }: { text: string; testID?: string }) {
 
 export function WorkoutScreen() {
   const profile = useProfile();
-  const [activity, setActivity] = useState<WorkoutActivity>('walk');
+  // Stage 48: the muscle streak's "Log a strength workout" opens with strength picked.
+  const params = useLocalSearchParams<{ activity?: string }>();
+  const [activity, setActivity] = useState<WorkoutActivity>(() =>
+    WORKOUT_ACTIVITIES.includes(params.activity as WorkoutActivity) ? (params.activity as WorkoutActivity) : 'walk',
+  );
   const [intensity, setIntensity] = useState<Intensity>('moderate');
   const [minutesText, setMinutesText] = useState(DEFAULT_MINUTES);
   // Stage 12: pick it from tiles, or describe it in your own words.

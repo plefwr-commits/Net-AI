@@ -536,3 +536,21 @@ export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
   if (prefs.focus === 'performance') return { kind: 'fuel', calories: recipe.calories };
   return null;
 }
+
+/** How many of these foods a dish has (by name or ingredient). */
+export function foodScore(recipe: Pick<Recipe, 'name' | 'ingredients'>, foods: readonly string[]): number {
+  const words = `${recipe.name} ${recipe.ingredients.join(' ')}`.toLowerCase();
+  return foods.filter((food) => words.includes(food)).length;
+}
+
+/**
+ * Dishes for a meal that suit them, with the most of these foods first
+ * (protein breaks ties). With none of the foods in any of them, the
+ * highest-protein dishes lead.
+ */
+export function dishesWithFoods(foods: readonly string[], meal: MealKind, prefs: RecipePrefs | undefined, count: number): Recipe[] {
+  const fit = recipesFor(meal, prefs);
+  const scored = fit.map((r) => ({ r, score: foodScore(r, foods) })).filter((x) => x.score > 0);
+  const order = scored.length > 0 ? scored.sort((a, b) => b.score - a.score || b.r.proteinG - a.r.proteinG).map((x) => x.r) : [...fit].sort((a, b) => b.proteinG - a.proteinG);
+  return order.slice(0, count);
+}

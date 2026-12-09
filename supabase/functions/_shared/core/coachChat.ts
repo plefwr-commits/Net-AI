@@ -15,6 +15,8 @@ import { EXPERIMENT_TARGET, EXPERIMENTS, type ExperimentKey } from './coachWeek.
 import { FEEL_DIMS, type FeelDim, LAB_DAYS, LAB_KEYS, type LabKey, PATTERN_KEYS, type PatternKey } from './feel.ts';
 import { type CoachGlp1, cleanGlp1, DOSE_TALK } from './glp1.ts';
 import { type CoachCycle, cleanCycle, FERTILITY_TALK } from './cycle.ts';
+import { cleanMuscle, type CoachMuscle } from './muscle.ts';
+import { cleanRecovery, type CoachRecovery, HUNGER_FIGHT } from './recovery.ts';
 import { cuisineFor, placeIn } from './eatingOut.ts';
 import { s } from './schema.ts';
 import type { LocalDate } from './types.ts';
@@ -62,7 +64,7 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
   ['week', /\b(week|weekly|progress|how did i do|recap|month)\b/],
   ['streak', /\b(streaks?|in a row|motivat\w*|keep going|give up)\b/],
   ['water', /\b(water|hydrat\w*|thirst\w*|drink)\b/],
-  ['sleep', /\b(sleep\w*|tired|exhausted|nap|rest day)\b/],
+  ['sleep', /\b(sleep\w*|slept|tired|exhausted|nap|rest day|insomnia)\b/],
   ['weight', /\b(weight|lose|losing|fat|pounds|lbs|kgs?|scale|slim|bulk\w*|tone up)\b/],
   ['hello', /^(hi|hey|hello|yo|sup|hiya|good (morning|afternoon|evening))\b/],
   ['thanks', /\b(thanks|thank you|thx|ty|appreciate)\b/],
@@ -132,6 +134,10 @@ export interface CoachContext {
   glp1?: CoachGlp1 | null;
   /** Stage 47: cycle-aware mode is on: the phase, the cycle day and today's symptom check (never the dates). */
   cycle?: CoachCycle | null;
+  /** Stage 48: today is a recovery day, and why (never the hours slept or the workout itself). */
+  recovery?: CoachRecovery | null;
+  /** Stage 48: the muscle streak, once they've lifted lately. */
+  muscle?: CoachMuscle | null;
 }
 
 export interface CoachCalm {
@@ -184,6 +190,8 @@ export function cleanCoachContext(raw: unknown, today: LocalDate): CoachContext 
     calm: cleanCalm(r.calm),
     glp1: cleanGlp1(r.glp1),
     cycle: cleanCycle(r.cycle),
+    recovery: cleanRecovery(r.recovery),
+    muscle: cleanMuscle(r.muscle),
   };
 }
 
@@ -273,7 +281,7 @@ export interface CoachAiReply {
 /** Stage 45: a calorie or gram amount, which a reply never says with numbers off. */
 const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal)\b/i;
 
-export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; cycle?: boolean } = {}): AiResponseSpec<CoachAiReply> {
+export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; cycle?: boolean; recovery?: boolean } = {}): AiResponseSpec<CoachAiReply> {
   return {
     name: 'coach_reply',
     schema: s.object({
@@ -304,6 +312,8 @@ export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; 
       if (options.glp1 && DOSE_TALK.test(v.reply)) return 'gives dose advice';
       // Stage 47: phases are estimates, never fertility or birth control advice.
       if (options.cycle && FERTILITY_TALK.test(v.reply)) return 'gives fertility advice';
+      // Stage 48: on a recovery day, hunger is normal and fed, never fought.
+      if (options.recovery && HUNGER_FIGHT.test(v.reply)) return 'fights hunger on a recovery day';
       return null;
     },
   };

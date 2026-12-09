@@ -429,11 +429,13 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     case 'craving': {
       const craving = cravingFor(text);
       const flips = craving ? suitableFlips(craving, extras.prefs.diet, extras.prefs.avoid, extras.prefs.practices ?? []) : [];
-      if (!craving || flips.length === 0) return out(ctx.cycle?.phase === 'luteal' ? `${copy.cycle.coachCravingPhase} ${r.cravingAny}` : r.cravingAny, [{ kind: 'flip' }]);
-      const flip = craving.flips[flips[turn % flips.length]];
-      const flipText = r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g));
       // Stage 47: before a period, cravings are normal, and Coach says so first.
-      return out(ctx.cycle?.phase === 'luteal' ? `${copy.cycle.coachCravingPhase} ${flipText}` : flipText, [{ kind: 'flip' }]);
+      // Stage 48: the same on a recovery day.
+      const normal = ctx.recovery ? copy.recovery.coachCravings : ctx.cycle?.phase === 'luteal' ? copy.cycle.coachCravingPhase : null;
+      const withNormal = (t: string) => (normal ? `${normal} ${t}` : t);
+      if (!craving || flips.length === 0) return out(withNormal(r.cravingAny), [{ kind: 'flip' }]);
+      const flip = craving.flips[flips[turn % flips.length]];
+      return out(withNormal(r.craving(craving.label.toLowerCase(), flip.name, Math.round(flip.protein_g))), [{ kind: 'flip' }]);
     }
     case 'protein': {
       if (ctx.calm?.numbersOff) return calmProtein();
@@ -460,7 +462,9 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     }
     case 'workout': {
       const dish = proteinRecipe({ ...ctx, dayPart: 'night' }, extras.prefs, 25);
-      return out(dish ? r.workout(dish.name, dish.proteinG) : r.workoutPlain, [{ kind: 'workout' }]);
+      const answer = dish ? r.workout(dish.name, dish.proteinG) : r.workoutPlain;
+      // Stage 48: lifted today but protein isn't in yet, so it's half a muscle day.
+      return out(ctx.muscle?.liftedToday && !ctx.muscle.muscleToday ? `${copy.muscle.coachLifted} ${answer}` : answer, [{ kind: 'workout' }]);
     }
     case 'week': {
       const strong = ctx.loggedDaysWeek >= 4 || ctx.proteinDaysWeek >= 3;
@@ -471,6 +475,8 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     case 'water':
       return out(r.water(ctx.waterGlasses), [{ kind: 'health' }]);
     case 'sleep':
+      // Stage 48: after a short or rough night, hunger runs higher and that's normal.
+      if (ctx.recovery?.reasons.some((k) => k !== 'hard_workout')) return out(copy.recovery.coachSleep, [{ kind: 'ideas' }]);
       return out(r.sleep, [{ kind: 'checkin' }]);
     case 'weight':
       return out(extras.gentle ? r.weightGentle : r.weight, [{ kind: 'progress' }]);

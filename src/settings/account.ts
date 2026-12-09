@@ -35,6 +35,7 @@ import { clearLearning } from '@/learn/taste.ts';
 import { clearCalm } from '@/calm/calm.ts';
 import { clearGlp1 } from '@/glp1/glp1.ts';
 import { clearCycle } from '@/cycle/cycle.ts';
+import { clearRecovery } from '@/recovery/recovery.ts';
 import { clearFeel } from '@/feel/feel.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -56,6 +57,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCalm(userId, { erase: options.eraseOutbox });
   await clearGlp1(userId, { erase: options.eraseOutbox });
   await clearCycle(userId, { erase: options.eraseOutbox });
+  await clearRecovery(userId, { erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });
   momentStore.set(null);

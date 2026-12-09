@@ -68,4 +68,17 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(feedOrder({ appMinutes: 23 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'cycle', 'day']);
     expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['quests', 'stats']), newInsight: false }).now).not.toContain('cycle');
   });
+
+  it('puts a recovery day right after the cycle card, and the muscle streak right after the quests (Stage 48)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'recovery', 'quests', 'muscle', 'day', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'recovery', 'wrapped']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'recovery', 'checkin']);
+    expect(feedOrder({ appMinutes: 19 * 60, present: new Set<FeedKey>([...cards, 'cycle']), newInsight: false }).now).toEqual(['wrapped', 'cycle', 'recovery']);
+    const midday = feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['quests', 'muscle', 'feel', 'stats']), newInsight: false }).now;
+    expect(midday).toEqual(['quests', 'muscle', 'feel']);
+    for (const minutes of [8 * 60, 13 * 60, 19 * 60, 23 * 60]) {
+      const order = feedOrder({ appMinutes: minutes, present: new Set<FeedKey>(['quests', 'muscle', 'stats']), newInsight: false });
+      expect([...order.now, ...order.more]).toEqual(['quests', 'muscle', 'stats']);
+    }
+  });
 });

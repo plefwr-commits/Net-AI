@@ -8,6 +8,7 @@ import type { ExperimentKey } from './core/coachWeek.ts';
 import type { FeelDim, PatternKey } from './core/feel.ts';
 import type { TummyKind } from './core/glp1.ts';
 import type { CyclePhase, Symptom } from './core/cycle.ts';
+import type { RecoveryReason } from './core/recovery.ts';
 import { type EatingStyle, eatingPromptLines } from './core/personal.ts';
 import { type TasteHints, tastePromptLines, tasteWorkoutLines } from './core/taste.ts';
 import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/messages/messages';
@@ -461,6 +462,34 @@ export function cyclePromptLines(cycle: CoachContext['cycle']): string[] {
   return lines;
 }
 
+/** Stage 48: a recovery day, for the prompt. Hunger is normal and fed; never less food. */
+const RECOVERY_WORDS: Record<RecoveryReason, string> = {
+  short_night: 'a short night of sleep',
+  rough_night: 'a rough night',
+  hard_workout: 'a hard workout today or yesterday',
+};
+
+export function recoveryPromptLines(recovery: CoachContext['recovery']): string[] {
+  if (!recovery) return [];
+  const lines = [
+    `- Today is a recovery day for them, after ${recovery.reasons.map((k) => RECOVERY_WORDS[k]).join(' and ')}. Hunger and cravings often run higher on days like this, and that is normal, not a slip. Help them eat to it with steady meals (protein, fiber, slow carbs) and water. Never suggest eating less, and never tell them to resist, fight or push through hunger.`,
+  ];
+  if (recovery.reasons.includes('short_night') || recovery.reasons.includes('rough_night')) lines.push('- An earlier, calm wind-down tonight helps. Mention it lightly at most, never a lecture about sleep.');
+  if (recovery.reasons.includes('hard_workout')) lines.push('- After a hard workout, protein spread across the day plus carbs helps their muscles rebuild.');
+  return lines;
+}
+
+/** Stage 48: the muscle streak, for the prompt. */
+export function musclePromptLines(muscle: CoachContext['muscle']): string[] {
+  if (!muscle) return [];
+  const lines = [
+    `- Muscle streak: ${muscle.weeks} week${muscle.weeks === 1 ? '' : 's'} in a row with two muscle days (a strength workout and their protein on the same day). This week so far: ${muscle.thisWeek} of 2.`,
+  ];
+  if (muscle.muscleToday) lines.push('- Today is already a muscle day. Cheer it when it fits.');
+  else if (muscle.liftedToday) lines.push('- They lifted today, so hitting their protein makes it a muscle day. Help them get there with protein-rich food.');
+  return lines;
+}
+
 const DAY_PART_WORDS: Record<CoachContext['dayPart'], string> = {
   morning: 'morning (breakfast time)',
   midday: 'the middle of the day (lunch time)',
@@ -499,6 +528,8 @@ export function coachChatContent(input: CoachChatInput): BetaContentBlockParam[]
   lines.push(...glp1PromptLines(c.glp1));
   // Never while pregnant or breastfeeding (the app pauses the mode then too).
   lines.push(...cyclePromptLines(input.gentle ? null : c.cycle));
+  lines.push(...recoveryPromptLines(c.recovery));
+  lines.push(...musclePromptLines(c.muscle));
   if (patterns.length > 0) lines.push('', 'Patterns from their last four weeks:', ...patterns);
   lines.push(...eatingPromptLines(input.eating));
   lines.push(...memoryPromptLines(input.memory ?? []));

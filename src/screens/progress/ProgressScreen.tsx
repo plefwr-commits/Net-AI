@@ -17,6 +17,7 @@ import { MILESTONE_KEYS } from '@core/milestones.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { buildMoves, favoriteWorkouts } from '@core/moves.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
+import { ageOn } from '@core/eligibility.ts';
 
 import { track } from '@/analytics/index.ts';
 import { useCalm } from '@/calm/calm.ts';
@@ -46,6 +47,9 @@ import { useStore } from '@/state/store.ts';
 import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
+import { useRecovery } from '@/recovery/recovery.ts';
+import { muscleNow } from '@/recovery/recoveryNow.ts';
+import { MuscleWeeks } from '@/screens/recovery/MuscleCard.tsx';
 
 import { BadgeGrid } from './BadgeGrid.tsx';
 import { MovesCard } from './MovesCard.tsx';
@@ -101,6 +105,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const checkins = useCheckins();
   const daySheet = useDaySheet(useIsFocused());
   const calm = useCalm();
+  const recoveryKept = useRecovery();
 
   useEffect(() => {
     track('progress_viewed');
@@ -129,6 +134,16 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
     kept,
   );
   const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
+  // Stage 48: the muscle streak's last eight weeks, once they've lifted lately (or have a streak).
+  const { muscle } = muscleNow({
+    workouts: [...merged.workouts.values()],
+    days: merged.days,
+    today,
+    age: ageOn(profile.birthDate, today),
+    proteinTargetG: state.targets.proteinG,
+    keptWeeks: recoveryKept.lockedWeeks,
+    glp1On: false,
+  });
   const orbs = weekOrbs(merged.days, today, state.targets.proteinG);
   // Stage 27: the last full week's story, or this week so far when that one is empty.
   const lastWrapped = wrappedFor({ profile, merged, state, timeZone, nowMs, checkins });
@@ -220,6 +235,13 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             imperial={profile.unitPreference === 'imperial'}
           />
         </View>
+
+        {muscle?.mode === 'streak' ? (
+          <View style={styles.section}>
+            <SectionLabel>{copy.muscle.progressTitle}</SectionLabel>
+            <MuscleWeeks muscle={muscle} />
+          </View>
+        ) : null}
 
         {/* Stage 45: with numbers off, the protein chart steps aside for hunger and fullness. */}
         {calm.numbersOff ? (

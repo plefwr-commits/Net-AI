@@ -33,6 +33,8 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   fullness: 'restaurant',
   glp1: 'shield-checkmark',
   cycle: 'sync',
+  recovery: 'battery-charging',
+  muscle: 'barbell',
   noticed: 'bulb',
   power: 'flash',
   day: 'sparkles',

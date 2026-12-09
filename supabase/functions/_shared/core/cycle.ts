@@ -6,7 +6,7 @@
 // normal and fed, never fought. All of it stays on the phone.
 
 import { addDays, daysBetween } from './days.ts';
-import { type Recipe, type RecipePrefs, recipesFor } from './recipes.ts';
+import { dishesWithFoods, foodScore, type Recipe, type RecipePrefs } from './recipes.ts';
 import type { LocalDate } from './types.ts';
 
 export const CYCLE_PHASES = ['period', 'follicular', 'ovulation', 'luteal'] as const;
@@ -214,16 +214,12 @@ export const PHASE_FOODS: Record<CyclePhase, readonly string[]> = {
 
 /** How many of a phase's foods a dish has. */
 export function phaseScore(recipe: Pick<Recipe, 'name' | 'ingredients'>, phase: CyclePhase): number {
-  const words = `${recipe.name} ${recipe.ingredients.join(' ')}`.toLowerCase();
-  return PHASE_FOODS[phase].filter((food) => words.includes(food)).length;
+  return foodScore(recipe, PHASE_FOODS[phase]);
 }
 
 /** Dishes for this meal with the most of the phase's foods, protein breaking ties. */
 export function phaseDishes(phase: CyclePhase, meal: Recipe['meal'], prefs: RecipePrefs | undefined, count = 3): Recipe[] {
-  const fit = recipesFor(meal, prefs);
-  const scored = fit.map((r) => ({ r, score: phaseScore(r, phase) })).filter((x) => x.score > 0);
-  const order = scored.length > 0 ? scored.sort((a, b) => b.score - a.score || b.r.proteinG - a.r.proteinG).map((x) => x.r) : [...fit].sort((a, b) => b.proteinG - a.proteinG);
-  return order.slice(0, count);
+  return dishesWithFoods(PHASE_FOODS[phase], meal, prefs, count);
 }
 
 // ---------------------------------------------------------------- Coach
