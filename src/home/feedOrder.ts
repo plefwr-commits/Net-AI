@@ -19,8 +19,9 @@
 // muscle streak sits right after the quests.
 // Stage 50: a Plus price drop to claim sits second, like something new the app
 // noticed (it only shows until it's claimed or put off for the day).
+// Stage 54: during the first week, "Your first week" always leads.
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
@@ -60,5 +61,6 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
     order = order.filter((k) => k !== 'plus');
     order.splice(Math.min(1, order.length), 0, 'plus');
   }
+  if (input.present.has('firstWeek')) order = ['firstWeek', ...order];
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
 }

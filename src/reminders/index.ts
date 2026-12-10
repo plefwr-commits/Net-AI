@@ -16,6 +16,7 @@ import { toAppDay } from '@core/days.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
 import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
+import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
 
@@ -29,6 +30,7 @@ import { loadCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.ts';
 import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { currentTasteLikes, loadLearning } from '@/learn/taste.ts';
@@ -137,6 +139,10 @@ function deps(): ReminderDeps {
   const userId = currentUserId();
   const timeZone = deviceTimeZone();
   let day: NudgeDay | null | undefined;
+  // Stage 54: one "New today" reminder per unlock day, on its first meal reminder.
+  const firstWeek = firstWeekStore.get();
+  const record = firstWeek.userId === userId ? firstWeek.record : null;
+  const unlockDays = new Set<string>();
   return {
     notifier: expoNotifier,
     now: () => Date.now(),
@@ -177,6 +183,12 @@ function deps(): ReminderDeps {
       const words = nudgeWords(nudge, dish.name, coach.userId === userId ? coach.vibe : 'hype', profile.displayName, profile.pregnantOrBreastfeeding === true);
       return { id: nudgeIdFor(reminder.id, nudge.slot, `${words.title}|${words.body}`), ...words };
     },
+    firstWeek: (reminder) => {
+      const key = unlockOn(record, reminder.date);
+      if (!key || unlockDays.has(reminder.date)) return null;
+      unlockDays.add(reminder.date);
+      return { id: firstWeekReminderId(reminder.id, key), title: copy.firstWeek.reminderTitle(copy.firstWeek.names[key]), body: copy.firstWeek.reminderBodies[key] };
+    },
     track: (event, props) => track(event, props),
   };
 }
@@ -190,7 +202,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory()]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek()]);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;
@@ -246,10 +258,12 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   const date = reminderDateFromId(id);
   if (!date) return;
   const slot = nudgeSlotFromId(id);
-  track('reminder_opened', slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : { date });
+  const unlock = isFirstWeekReminderId(id);
+  track('reminder_opened', slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : unlock ? { date, kind: 'first_week' } : { date });
   if (!bootStore.get().hasProfile) return;
-  // A nudge opens its stop; any other reminder opens Log food.
+  // A nudge opens its stop; a first-week unlock opens Home (where it's celebrated); any other reminder opens Log food.
   if (slot) router.push({ pathname: '/stop', params: { slot, from: 'nudge' } });
+  else if (unlock) router.navigate('/home');
   else router.push('/log');
 }
 

@@ -193,6 +193,15 @@ export const color = {
   plusFaint: withOpacity(palette.aqua, opacity.track),
   plusClaimed: palette.lime,
   plusStairTrack: withOpacity(palette.snow, opacity.track),
+  // Stage 54: the first week. Open days glow lime, today glows gold, locked days wait in glass.
+  unlock: palette.gold,
+  unlockSoft: withOpacity(palette.gold, opacity.soft),
+  unlockFaint: withOpacity(palette.gold, opacity.track),
+  unlockRay: withOpacity(palette.gold, opacity.ambient),
+  weekNodeLocked: withOpacity(palette.snow, opacity.track),
+  weekNodeLockedIcon: withOpacity(palette.snow, opacity.muted),
+  weekLine: withOpacity(palette.snow, opacity.track),
+  weekLineDone: palette.lime,
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -246,6 +255,10 @@ export const gradient = {
   plusBadge: [palette.aqua, palette.mint],
   plusDrop: [palette.gold, palette.lime],
   plusStairs: [palette.orange, palette.gold, palette.citrus, palette.lime, palette.mint, palette.aqua],
+  /** Stage 54: an opened day on the first-week track, the vault as it opens, and the week-done trophy. */
+  weekNode: [palette.lime, palette.mint],
+  unlockVault: [palette.gold, palette.lime],
+  firstWeekDone: [palette.orange, palette.gold],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -648,6 +661,16 @@ export const size = {
   plusCompareBar: 10,
   /** The tilt of the shine sweeping across the Home price-drop card, in degrees. */
   plusShineTilt: 18,
+  /** Stage 54: a day on the first-week track (today's is bigger), the line between days, the unlock vault, its rim and its rays. */
+  weekNode: 30,
+  weekNodeToday: 40,
+  weekLine: 3,
+  unlockVault: 136,
+  unlockRim: 4,
+  unlockRays: 300,
+  unlockRayWidth: 14,
+  /** How far the lock rocks each way before it opens, in degrees. */
+  unlockShakeDeg: 14,
 } as const;
 
 /** Milliseconds. */
@@ -797,6 +820,14 @@ export const duration = {
   grabSpin: 1800,
   grabHeart: 520,
   grabGotIt: 650,
+  /** Stage 54: the first-week track filling in day by day, today's slow glow, the lock's rocks, the vault popping open, and the rays' slow turn. */
+  weekNodeIn: 360,
+  weekNodeStagger: 80,
+  weekNodeGlow: 1600,
+  unlockShake: 80,
+  unlockWait: 350,
+  unlockPop: 520,
+  unlockRaysTurn: 14000,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

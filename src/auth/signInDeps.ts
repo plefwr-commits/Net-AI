@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 
 import { analytics, track } from '@/analytics/index.ts';
 import { bootStore } from '@/boot/boot.ts';
+import { moveFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { forgetOutbox, getOutbox, outboxReady, takeStoredOps } from '@/offline/index.ts';
@@ -63,6 +64,8 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
   for (const op of leftovers) box?.enqueue(op);
   const profile = await fetchProfile(userId).catch(() => null);
   if (profile) await cacheProfile(profile);
+  // Stage 54: the guest's first week, if it's theirs to keep.
+  await moveFirstWeek(guestId, userId, profile?.createdAt ?? null);
   bootStore.set({ ready: true, hasProfile: profile !== null });
 }
 

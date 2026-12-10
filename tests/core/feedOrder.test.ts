@@ -92,4 +92,21 @@ describe("Home's Now feed (Stage 25)", () => {
     const none = feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['checkin', 'quests']), newInsight: false });
     expect([...none.now, ...none.more]).not.toContain('plus');
   });
+
+  it('leads with "Your first week" during the first week, at every part of the day, ahead of anything new (Stage 54)', () => {
+    for (const minutes of [8 * 60, 13 * 60, 19 * 60, 23 * 60]) {
+      const order = feedOrder({
+        appMinutes: minutes,
+        present: new Set<FeedKey>(['checkin', 'noticed', 'plus', 'stats', 'firstWeek']),
+        newInsight: true,
+        newSeason: true,
+        labReady: true,
+      });
+      expect(order.now[0]).toBe('firstWeek');
+      expect(order.now).toHaveLength(3);
+      expect([...order.now, ...order.more].filter((k) => k === 'firstWeek')).toHaveLength(1);
+    }
+    const none = feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['checkin', 'quests']), newInsight: false });
+    expect([...none.now, ...none.more]).not.toContain('firstWeek');
+  });
 });

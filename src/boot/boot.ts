@@ -6,6 +6,7 @@ import { analytics } from '@/analytics/index.ts';
 import { retryPendingClaim } from '@/auth/pendingClaim.ts';
 import { restoreSession } from '@/auth/session.ts';
 import { isBackendConfigured } from '@/config.ts';
+import { loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { loadSoundSetting } from '@/lib/sounds.ts';
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
@@ -45,6 +46,8 @@ async function boot(): Promise<void> {
         if (profile) await cacheProfile(profile);
       }
       hasProfile = profile !== null;
+      // Stage 54: read before Home draws, so a card that hasn't opened yet never flashes in.
+      if (hasProfile) await loadFirstWeek();
       // A guest-to-account move that couldn't finish last time.
       if (!session.isGuest) void retryPendingClaim();
     }

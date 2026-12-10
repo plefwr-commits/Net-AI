@@ -3,8 +3,10 @@
 // the estimates line underneath.
 // Stage 50: once Plus can be bought on this phone, "Start logging" goes by the
 // Plus offer first (the free trial), and "Continue free" goes on to Home.
+// Stage 54: the reveal is day 1 of the first week.
 
 import { Redirect } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
@@ -18,6 +20,7 @@ import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { startFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { plusActiveNow } from '@/plus/plus.ts';
@@ -31,6 +34,10 @@ import { resetDraft } from './draftStore.ts';
 export function RevealStep() {
   const profile = useProfile();
   const session = useSession();
+  const hasProfile = profile !== null;
+  useEffect(() => {
+    if (hasProfile) void startFirstWeek();
+  }, [hasProfile]);
   if (!profile) return <Redirect href="/setup/goal" />;
 
   const targets = computeTargets(profile, appNow().date);

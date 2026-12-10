@@ -149,6 +149,11 @@ export const ANALYTICS_EVENTS = [
   'plus_paid',
   'plus_cancelled',
   'plus_expired',
+  // Stage 54: the first week.
+  'first_week_started',
+  'first_week_unlocked',
+  'first_week_done',
+  'first_week_skipped',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

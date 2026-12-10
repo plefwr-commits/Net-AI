@@ -136,6 +136,10 @@ import { PortionSheet } from './PortionSheet.tsx';
 import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
 import { homeDropStep, PriceDropCard } from '@/screens/plus/PriceDropCard.tsx';
 import { usePlus } from '@/plus/plus.ts';
+import { FIRST_WEEK_DAYS, type UnlockKey } from '@core/firstWeek.ts';
+import { CARD_UNLOCK, celebrateFirstWeek, openNextEarly, skipToEverything, useFirstWeek } from '@/firstWeek/firstWeek.ts';
+import { FirstWeekCard, openUnlock } from '@/screens/firstWeek/FirstWeekCard.tsx';
+import { UnlockMoment } from '@/screens/firstWeek/UnlockMoment.tsx';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
 const reactedLogs = new Set<string>();
@@ -202,6 +206,13 @@ export function HomeScreen() {
   const crew = useCrew();
   // Stage 50: a Plus price drop to claim.
   const plus = usePlus(nowMs);
+  // Stage 54: the first week. What's open so far, and something opened early to celebrate.
+  const appDate = appTime.date;
+  const firstWeek = useFirstWeek(appDate);
+  const questsOpen = firstWeek.open.has('quests');
+  const cookOpen = firstWeek.open.has('cook');
+  const wrappedOpen = firstWeek.open.has('wrapped');
+  const [earlyKey, setEarlyKey] = useState<UnlockKey | null>(null);
   const newBest = useStore(newBestStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
@@ -230,6 +241,13 @@ export function HomeScreen() {
   useEffect(() => {
     void loadCachedHome();
   }, []);
+  // Stage 54: a new unlock is celebrated once the open's request is back and its moment (if any) is up.
+  const [unlockGate, setUnlockGate] = useState<number | null>(null);
+  useEffect(() => {
+    if (loadedForOpen !== open.openId) return;
+    const timer = setTimeout(() => setUnlockGate(open.openId), duration.unlockWait);
+    return () => clearTimeout(timer);
+  }, [loadedForOpen, open.openId]);
   useEffect(() => {
     let active = true;
     void outboxReady()
@@ -403,9 +421,14 @@ export function HomeScreen() {
   const season = state ? seasonNow(appTime.date, merged, state, timeZone) : null;
   const seasonNumber = season?.season.number ?? 0;
   const seasonTier = season?.tier.tier ?? 0;
+  // Stage 54: not before Seasons open (the first look after that is the baseline).
+  const seasonKey = serverReady && seasonNumber > 0 && wrappedOpen ? `${seasonNumber}:${seasonTier}` : '';
+  const recordSeason = useEffectEvent(() => {
+    void noteSeasonTier(currentUserId(), seasonNumber, seasonTier);
+  });
   useEffect(() => {
-    if (serverReady && seasonNumber > 0) void noteSeasonTier(currentUserId(), seasonNumber, seasonTier);
-  }, [seasonNumber, seasonTier, serverReady]);
+    if (seasonKey) recordSeason();
+  }, [seasonKey]);
 
   // Stage 30: the crew. Asked for only when this phone is in one (on open, and
   // when Home comes back after a minute), and this phone's day shared with it.
@@ -501,9 +524,10 @@ export function HomeScreen() {
   // Only from loaded data: the empty first frame must not be the baseline, or
   // the morning's quests would "tick off" again on every open.
   const hasData = data.server !== null;
-  const questsKey = `${appTime.date}:${hasData ? 1 : 0}:${quests.map((q) => (q.done ? 1 : 0)).join('')}`;
+  // Stage 54: not before Quests open (the first look after that is the baseline).
+  const questsKey = `${appTime.date}:${hasData ? 1 : 0}:${questsOpen ? 1 : 0}:${quests.map((q) => (q.done ? 1 : 0)).join('')}`;
   const recordQuests = useEffectEvent(() => {
-    if (hasData && quests.length > 0) noteQuests(appTime.date, quests);
+    if (hasData && questsOpen && quests.length > 0) noteQuests(appTime.date, quests);
   });
   useEffect(() => {
     recordQuests();
@@ -520,9 +544,9 @@ export function HomeScreen() {
         timeZone,
       })
     : null;
-  const challengeKey = challenge && hasData ? `${challenge.weekStart}:${challenge.done ? 1 : 0}` : '';
+  const challengeKey = challenge && hasData && questsOpen ? `${challenge.weekStart}:${challenge.done ? 1 : 0}` : '';
   const recordChallenge = useEffectEvent(() => {
-    if (challenge && hasData) noteWeekChallenge(challenge);
+    if (challenge && hasData && questsOpen) noteWeekChallenge(challenge);
   });
   useEffect(() => {
     recordChallenge();
@@ -560,9 +584,9 @@ export function HomeScreen() {
         : null,
     [feelData, merged, checkins, timeZone, appTime.date, proteinTargetG, fiberTarget],
   );
-  const gardenKey = garden && hasData ? `${garden.garden.weekStart}:${garden.garden.stage}` : '';
+  const gardenKey = garden && hasData && cookOpen ? `${garden.garden.weekStart}:${garden.garden.stage}` : '';
   const recordGarden = useEffectEvent(() => {
-    if (garden && hasData) noteGarden(garden.garden);
+    if (garden && hasData && cookOpen) noteGarden(garden.garden);
   });
   useEffect(() => {
     recordGarden();
@@ -813,11 +837,34 @@ export function HomeScreen() {
         </View>
     ),
   };
-  const present = new Set((Object.keys(cards) as FeedKey[]).filter((k) => cards[k]));
+  // Stage 54: during the first week, what hasn't opened yet stays off Home (a crew someone already joined stays).
+  const waiting = (k: FeedKey) => {
+    const unlock = CARD_UNLOCK[k];
+    return unlock !== undefined && !firstWeek.open.has(unlock) && !(k === 'crew' && crew.inCrew);
+  };
+  const shown: Partial<Record<FeedKey, ReactNode>> = {
+    ...Object.fromEntries((Object.keys(cards) as FeedKey[]).map((k) => [k, waiting(k) ? null : cards[k]])),
+    firstWeek: firstWeek.card ? (
+      <FirstWeekCard
+        view={firstWeek}
+        onOpenEarly={() => {
+          const key = openNextEarly(appDate);
+          if (key) setEarlyKey(key);
+        }}
+        onEverything={() => skipToEverything(appDate)}
+      />
+    ) : null,
+  };
+  const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
   const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
+  const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
+  const closeUnlock = () => {
+    if (earlyKey) setEarlyKey(null);
+    else celebrateFirstWeek(appDate);
+  };
   const feed = {
-    now: order.now.map((key) => ({ key, node: cards[key] })),
-    more: order.more.map((key) => ({ key, node: cards[key] })),
+    now: order.now.map((key) => ({ key, node: shown[key] })),
+    more: order.more.map((key) => ({ key, node: shown[key] })),
   };
 
   return (
@@ -880,7 +927,7 @@ export function HomeScreen() {
             ) : null}
           </View>
           <View style={styles.headerButtons}>
-            <CoachButton notes={notesDue(coachMemory, appTime.date, appTime.minutes, merged.days) !== null} />
+            {firstWeek.open.has('coach') ? <CoachButton notes={notesDue(coachMemory, appTime.date, appTime.minutes, merged.days) !== null} /> : null}
             <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
           </View>
         </View>
@@ -989,7 +1036,7 @@ export function HomeScreen() {
           <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
             {numbersOff ? copy.calm.calmLine(mealsToday) : proteinLine(state.protein)}
           </AppText>
-          {garden ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
+          {garden && cookOpen ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
@@ -1059,7 +1106,23 @@ export function HomeScreen() {
       </Screen>
 
       {/* One celebration card at a time, never over a moment or a day sheet (it waits for them to close). */}
-      {!moment && !shownDay && levelUp !== null ? (
+      {/* Stage 54: something new opening comes first; the cards wait for it. */}
+      {unlockShowing ? (
+        <UnlockMoment
+          key={earlyKey ?? `day-${firstWeek.day ?? 0}`}
+          keys={earlyKey ? [earlyKey] : firstWeek.fresh}
+          day={firstWeek.day ?? FIRST_WEEK_DAYS}
+          early={earlyKey !== null}
+          graduate={earlyKey === null && firstWeek.graduate}
+          daysLogged={merged.days.filter((d) => d.mealCount > 0 && d.date > addDays(appDate, -FIRST_WEEK_DAYS) && d.date <= appDate).length}
+          name={profile.displayName}
+          onTry={(key) => {
+            closeUnlock();
+            openUnlock(key);
+          }}
+          onClose={closeUnlock}
+        />
+      ) : !moment && !shownDay && levelUp !== null ? (
         <CelebrationToast
           key={`level-${levelUp}`}
           testID="level-up"

@@ -39,6 +39,7 @@ import { clearRecovery } from '@/recovery/recovery.ts';
 import { clearPrices } from '@/value/prices.ts';
 import { clearPlus } from '@/plus/plus.ts';
 import { clearFeel } from '@/feel/feel.ts';
+import { clearFirstWeek } from '@/firstWeek/firstWeek.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -62,6 +63,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearRecovery(userId, { erase: options.eraseOutbox });
   await clearPrices(userId, { erase: options.eraseOutbox });
   await clearPlus(userId, { erase: options.eraseOutbox });
+  await clearFirstWeek(userId, { erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });
   momentStore.set(null);

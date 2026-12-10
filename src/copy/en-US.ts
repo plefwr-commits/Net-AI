@@ -35,6 +35,7 @@ import { cycleCopy } from './cycleCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
+import { firstWeekCopy } from './firstWeekCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -2169,6 +2170,8 @@ export const copy = {
   value: valueCopy,
   /** Stage 50: Net AI Plus. */
   plus: plusCopy,
+  /** Stage 54: the first week. */
+  firstWeek: firstWeekCopy,
   common: {
     tryAgain: 'Try again',
   },

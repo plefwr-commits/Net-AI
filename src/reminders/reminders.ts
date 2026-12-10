@@ -48,6 +48,8 @@ export interface ReminderDeps {
   streakMessages: readonly ((streakDays: number) => string)[];
   /** Stage 35: the coach's words for a meal reminder, with their own id; null keeps the plain line. */
   nudge?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
+  /** Stage 54: on a first-week unlock day, its first meal reminder says what opens (ahead of the coach's words). */
+  firstWeek?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -100,15 +102,18 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         streak,
       })
     : [];
-  // Each reminder with its words: the coach's next stop on a meal reminder when there is one.
+  // Each reminder with its words: what opens today on a first-week unlock day, else the coach's next stop on a meal reminder when there is one.
   const ready = plan.map((reminder) => {
-    const nudge = reminder.streakDays === undefined ? (deps.nudge?.(reminder) ?? null) : null;
-    const body = nudge
-      ? nudge.body
+    const meal = reminder.streakDays === undefined;
+    const unlock = meal ? (deps.firstWeek?.(reminder) ?? null) : null;
+    const nudge = meal && !unlock ? (deps.nudge?.(reminder) ?? null) : null;
+    const words = unlock ?? nudge;
+    const body = words
+      ? words.body
       : reminder.streakDays === undefined
         ? deps.messages[reminder.messageIndex % deps.messages.length]
         : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
-    return { reminder, id: nudge?.id ?? reminder.id, title: nudge?.title, body };
+    return { reminder, id: words?.id ?? reminder.id, title: words?.title, body, coach: nudge !== null };
   });
   const wanted = new Set(ready.map((r) => r.id));
   // While the streak isn't known (a cold start before the logs load), a saver already set stays.
@@ -119,21 +124,21 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
   let added = 0;
   let nudges = 0;
   let saverDays: number | null = null;
-  for (const { reminder, id, title, body } of ready) {
+  for (const { reminder, id, title, body, coach } of ready) {
     if (have.has(id)) continue;
     const at = localTimeToInstant(reminder.date, reminder.minutes, deps.timeZone());
     if (at.getTime() <= deps.now()) continue;
     if (title === undefined) await deps.notifier.schedule(id, at, body);
     else await deps.notifier.schedule(id, at, body, title);
     added += 1;
-    if (title !== undefined) nudges += 1;
+    if (coach) nudges += 1;
     if (reminder.streakDays !== undefined) saverDays = reminder.streakDays;
   }
   if (added > 0) deps.track('reminder_scheduled', saverDays === null ? { count: added } : { count: added, streakDays: saverDays });
   if (nudges > 0) deps.track('coach_nudge_scheduled', { count: nudges });
   const next = ready
     .map((r) => ({ ...r, at: localTimeToInstant(r.reminder.date, r.reminder.minutes, deps.timeZone()) }))
-    .find((r) => r.title !== undefined && r.at.getTime() > deps.now());
+    .find((r) => r.coach && r.at.getTime() > deps.now());
   return { scheduled: plan.length, slots, nextNudge: next?.title === undefined ? null : { at: next.at, title: next.title, body: next.body } };
 }
 
