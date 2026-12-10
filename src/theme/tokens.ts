@@ -202,6 +202,21 @@ export const color = {
   weekNodeLockedIcon: withOpacity(palette.snow, opacity.muted),
   weekLine: withOpacity(palette.snow, opacity.track),
   weekLineDone: palette.lime,
+  // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
+  printPaper: '#FBFEFC',
+  printTint: '#EAF6EF',
+  printInk: '#10241C',
+  printInkSoft: '#3E6656',
+  printLine: '#CFE6DA',
+  printAccent: '#13A874',
+  printProtein: '#E0780F',
+  printFiber: '#0E95B5',
+  printPlant: '#3F9A17',
+  printSleep: '#3A6BD8',
+  printEnergy: '#C08E00',
+  printMood: '#0F9C86',
+  printGut: '#5F9A0E',
+  reportShadow: withOpacity(palette.ink950, opacity.scrim),
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -259,6 +274,9 @@ export const gradient = {
   weekNode: [palette.lime, palette.mint],
   unlockVault: [palette.gold, palette.lime],
   firstWeekDone: [palette.orange, palette.gold],
+  /** Stage 51: the band across the top of the report, and its stamp. */
+  printBand: ['#13A874', '#7CC21B'],
+  reportStamp: [palette.lime, palette.mint],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -671,6 +689,50 @@ export const size = {
   unlockRayWidth: 14,
   /** How far the lock rocks each way before it opens, in degrees. */
   unlockShakeDeg: 14,
+  /** Stage 51: the report preview (its resting tilt in degrees, its mini chart, the printer slot it comes out of, the stamp). */
+  reportTiltDeg: 2,
+  reportChart: 56,
+  reportBar: 6,
+  reportSlot: 10,
+  reportStamp: 64,
+  reportBand: 6,
+  reportLine: 6,
+  reportVisitDay: 52,
+  /** How big a changed number starts before it settles. */
+  reportPop: 1.18,
+} as const;
+
+/**
+ * Stage 51: the printed report, in CSS pixels (72 to the inch). Letter for the
+ * US and Canada, A4 everywhere else.
+ */
+export const printLayout = {
+  letter: { width: 612, height: 792 },
+  a4: { width: 595, height: 842 },
+  margin: 32,
+  gap: 12,
+  gapSmall: 6,
+  gapTiny: 3,
+  pad: 10,
+  radius: 8,
+  radiusSmall: 4,
+  hairline: 1,
+  band: 6,
+  title: 20,
+  heading: 13,
+  tileValue: 17,
+  text: 10,
+  textSmall: 8.5,
+  textTiny: 7,
+  lineHeight: 1.35,
+  chartWidth: 548,
+  chartHeight: 64,
+  chartBarGap: 2,
+  heatCell: 12,
+  heatLabel: 46,
+  fullnessBar: 8,
+  tileMin: 118,
+  dot: 7,
 } as const;
 
 /** Milliseconds. */
@@ -828,6 +890,14 @@ export const duration = {
   unlockWait: 350,
   unlockPop: 520,
   unlockRaysTurn: 14000,
+  /** Stage 51: the preview's numbers counting up, its parts sliding in, its gentle float, and the report printing out step by step. */
+  reportCount: 700,
+  reportPart: 260,
+  reportFloat: 3200,
+  reportPrintStep: 420,
+  reportPrintOut: 900,
+  reportStampIn: 420,
+  reportBarStagger: 18,
 } as const;
 
 /** Semantic haptics; mapped to expo-haptics in one place. */

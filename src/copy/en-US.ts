@@ -36,6 +36,7 @@ import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
 import { firstWeekCopy } from './firstWeekCopy.ts';
+import { reportCopy } from './reportCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -2172,6 +2173,7 @@ export const copy = {
   plus: plusCopy,
   /** Stage 54: the first week. */
   firstWeek: firstWeekCopy,
+  report: reportCopy,
   common: {
     tryAgain: 'Try again',
   },

@@ -63,6 +63,7 @@ export default function RootLayout() {
           <Stack.Screen name="lab" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="support" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="glp1" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="cycle" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="grab" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />

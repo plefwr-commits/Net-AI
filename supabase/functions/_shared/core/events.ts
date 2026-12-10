@@ -154,6 +154,12 @@ export const ANALYTICS_EVENTS = [
   'first_week_unlocked',
   'first_week_done',
   'first_week_skipped',
+  // Stage 51: the report for a dietitian, doctor or trainer
+  'report_opened',
+  'report_made',
+  'report_shared',
+  'report_printed',
+  'report_visit_set',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

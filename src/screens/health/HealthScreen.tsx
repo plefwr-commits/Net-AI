@@ -37,6 +37,8 @@ import { useGlp1 } from '@/glp1/glp1.ts';
 import { useCycle } from '@/cycle/cycle.ts';
 import { PHASE_COLOR } from '@/components/PhaseRing.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
+import { useReportPrefs } from '@/report/reportPrefs.ts';
+import { shortDay, weekdayDay } from '@/report/reportView.ts';
 
 import { ScoreCard } from './ScoreCard.tsx';
 
@@ -313,6 +315,37 @@ function CycleEntry({ today }: { today: LocalDate }) {
   );
 }
 
+/** Stage 51: the way into the report for a dietitian, doctor or trainer, with the next visit once there is one. */
+function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }) {
+  const prefs = useReportPrefs();
+  const t = copy.report;
+  const visit = prefs.visit !== null && prefs.visit >= today ? prefs.visit : null;
+  const line = visit === today ? t.entryVisitToday : visit ? t.entryVisit(weekdayDay(visit)) : prefs.lastMadeAt ? t.lastMade(shortDay(toAppDay(prefs.lastMadeAt, timeZone).date)) : t.entryLine;
+  return (
+    <Pressable
+      testID="health-report"
+      accessibilityRole="button"
+      accessibilityHint={t.open}
+      onPress={() => {
+        playHaptic('select');
+        router.push({ pathname: '/report', params: { from: 'health' } });
+      }}
+      style={({ pressed }) => [styles.card, styles.labEntry, { borderColor: visit ? color.gold : color.printAccent, opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <LinearGradient colors={gradient.printBand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.icon}>
+        <Icon name="document-text" tint={color.onPrimary} />
+      </LinearGradient>
+      <View style={styles.flex}>
+        <AppText weight="extrabold">{t.entryTitle}</AppText>
+        <AppText variant="small" tone={visit ? 'gold' : 'muted'} testID="health-report-line">
+          {line}
+        </AppText>
+      </View>
+      <Icon name="chevron-forward" tint={color.textMuted} small />
+    </Pressable>
+  );
+}
+
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
@@ -381,6 +414,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
       <LabEntry today={today} />
       <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
       {profile.pregnantOrBreastfeeding ? null : <CycleEntry today={today} />}
+      <ReportEntry today={today} timeZone={timeZone} />
       {order.map((key) => (
         <HealthCard
           key={key}

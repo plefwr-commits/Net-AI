@@ -9,7 +9,8 @@
 // (core/reminders.ts says when). Stage 35: a meal reminder can carry the coach's
 // next stop instead of a plain line (core/coachNudges.ts), never adding one.
 
-import { localTimeToInstant, toAppDay } from '@core/days.ts';
+import { VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
+import { addDays, localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
 import { isStreakSaverId, type PlannedReminder, planReminders, REMINDER_ID_PREFIX, type StreakForReminders } from '@core/reminders.ts';
@@ -50,6 +51,8 @@ export interface ReminderDeps {
   nudge?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   /** Stage 54: on a first-week unlock day, its first meal reminder says what opens (ahead of the coach's words). */
   firstWeek?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
+  /** Stage 51: the next visit (today or later), for a reminder at 7pm the evening before. */
+  visit?(): { date: string; title: string; body: string } | null;
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -115,6 +118,13 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
     return { reminder, id: words?.id ?? reminder.id, title: words?.title, body, coach: nudge !== null };
   });
+  // Stage 51: the evening before a visit, the report is one tap away.
+  const visit = allowed ? (deps.visit?.() ?? null) : null;
+  if (visit) {
+    const eve = addDays(visit.date, -1);
+    const id = visitReminderId(eve);
+    ready.push({ reminder: { id, date: eve, minutes: VISIT_REMINDER_MINUTES, messageIndex: 0 }, id, title: visit.title, body: visit.body, coach: false });
+  }
   const wanted = new Set(ready.map((r) => r.id));
   // While the streak isn't known (a cold start before the logs load), a saver already set stays.
   const keep = (id: string) => wanted.has(id) || (allowed && streak === null && isStreakSaverId(id));

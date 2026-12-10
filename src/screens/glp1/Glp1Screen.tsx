@@ -40,6 +40,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { ReportLink } from '@/screens/report/ReportLink.tsx';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { addGlass, PartChips, TummyCheck, WeekChip } from './Glp1Parts.tsx';
@@ -341,6 +342,7 @@ export function Glp1Screen() {
         </>
       ) : null}
 
+      {glp1.on ? <ReportLink testID="glp1-report" label={copy.report.glp1Link} from="glp1" audience="doctor" /> : null}
       <View style={styles.note}>
         <Icon name="medkit" tint={color.shieldWater} small />
         <AppText variant="small" tone="muted" style={styles.flex} testID="glp1-note-dose">

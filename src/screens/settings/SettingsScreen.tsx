@@ -315,6 +315,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </View>
           <Icon name="chevron-forward" tint={color.swap} />
         </Pressable>
+        <Pressable
+          testID="open-report"
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/report', params: { from: 'settings' } })}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="document-text" tint={color.accent} />
+          <View style={styles.flex}>
+            <AppText weight="extrabold">{copy.report.settingsRow}</AppText>
+            <AppText variant="small" tone="muted">
+              {copy.report.settingsHint}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.accent} />
+        </Pressable>
       </View>
 
       <View style={styles.section}>

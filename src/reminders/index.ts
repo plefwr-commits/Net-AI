@@ -17,6 +17,7 @@ import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
 import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
 import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
+import { isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
 
@@ -31,6 +32,7 @@ import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.t
 import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
+import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { currentTasteLikes, loadLearning } from '@/learn/taste.ts';
@@ -189,6 +191,10 @@ function deps(): ReminderDeps {
       unlockDays.add(reminder.date);
       return { id: firstWeekReminderId(reminder.id, key), title: copy.firstWeek.reminderTitle(copy.firstWeek.names[key]), body: copy.firstWeek.reminderBodies[key] };
     },
+    visit: () => {
+      const date = upcomingVisit(currentReportPrefs(), toAppDay(Date.now(), timeZone).date);
+      return date ? { date, title: copy.report.reminderTitle, body: copy.report.reminderBody } : null;
+    },
     track: (event, props) => track(event, props),
   };
 }
@@ -202,7 +208,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek()]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek(), loadReportPrefs()]);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;
@@ -259,11 +265,16 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   if (!date) return;
   const slot = nudgeSlotFromId(id);
   const unlock = isFirstWeekReminderId(id);
-  track('reminder_opened', slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : unlock ? { date, kind: 'first_week' } : { date });
+  const visit = isVisitReminderId(id);
+  track(
+    'reminder_opened',
+    slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : unlock ? { date, kind: 'first_week' } : visit ? { date, kind: 'visit' } : { date },
+  );
   if (!bootStore.get().hasProfile) return;
-  // A nudge opens its stop; a first-week unlock opens Home (where it's celebrated); any other reminder opens Log food.
+  // A nudge opens its stop; a first-week unlock opens Home (where it's celebrated); a visit opens the report; any other reminder opens Log food.
   if (slot) router.push({ pathname: '/stop', params: { slot, from: 'nudge' } });
   else if (unlock) router.navigate('/home');
+  else if (visit) router.push({ pathname: '/report', params: { from: 'reminder' } });
   else router.push('/log');
 }
 

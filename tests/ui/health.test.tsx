@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { router } from 'expo-router';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
@@ -7,6 +8,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
+import { clearReportPrefs, setReportPrefs } from '@/report/reportPrefs.ts';
 import { resetWaterForTests, waterStore } from '@/health/water.ts';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,6 +29,7 @@ beforeEach(async () => {
   jest.clearAllMocks();
   resetWaterForTests();
   await AsyncStorage.clear();
+  await clearReportPrefs('user-1', { erase: true });
   // Wednesday 2026-12-02, noon in Chicago.
   jest.useFakeTimers({ now: new Date('2026-12-02T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
@@ -117,5 +120,24 @@ describe('Health hub', () => {
     expect(track).toHaveBeenCalledWith('water_logged', { glasses: 10, reached: true });
     expect(waterStore.get()).toEqual({ date: '2026-12-02', glasses: 10 });
     expect(await AsyncStorage.getItem('net-ai/water/v1/user-1/2026-12-02')).toBe('10');
+  });
+  it('has a way in to the report for a dietitian or doctor, and shows the next visit', async () => {
+    await open(profile);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('A PDF for your dietitian, doctor or trainer');
+    await fireEvent.press(screen.getByTestId('health-report'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/report', params: { from: 'health' } });
+
+    await act(async () => setReportPrefs({ lastMadeAt: '2026-11-28T18:00:00.000Z' }));
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('Last made Nov 28');
+    await act(async () => setReportPrefs({ visit: '2026-12-08' }));
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('Visit Tue, Dec 8. Your report is one tap away.');
+    await act(async () => setReportPrefs({ visit: '2026-12-02' }));
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('Visit today. Your report is one tap away.');
+    // A visit that has passed is forgotten.
+    await act(async () => setReportPrefs({ visit: '2026-12-01' }));
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('Last made Nov 28');
   });
 });

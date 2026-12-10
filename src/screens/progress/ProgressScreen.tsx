@@ -50,6 +50,7 @@ import { logWorkout } from '@/workouts/workoutActions.ts';
 import { useRecovery } from '@/recovery/recovery.ts';
 import { muscleNow } from '@/recovery/recoveryNow.ts';
 import { MuscleWeeks } from '@/screens/recovery/MuscleCard.tsx';
+import { ReportLink } from '@/screens/report/ReportLink.tsx';
 
 import { BadgeGrid } from './BadgeGrid.tsx';
 import { MovesCard } from './MovesCard.tsx';
@@ -175,6 +176,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
         <WrappedEntry weekStart={wrappedWeekStart} />
         <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
+        <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
 
         <Card style={styles.card}>
           <View style={styles.levelRow} testID="progress-level">

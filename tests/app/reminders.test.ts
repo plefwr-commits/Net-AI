@@ -1,4 +1,5 @@
 import { localTimeToInstant } from '@core/days.ts';
+import { isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
 import { type FirstWeekRecord, firstWeekReminderId, isFirstWeekReminderId, newFirstWeek, unlockOn } from '@core/firstWeek.ts';
 import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
@@ -396,5 +397,46 @@ describe('first-week unlock reminders (Stage 54)', () => {
     const none = setup('2026-12-07T14:00:00Z', { firstWeek: firstWeek(null) });
     await syncReminders(none.deps);
     expect([...none.notifier.items.keys()].some(isFirstWeekReminderId)).toBe(false);
+  });
+});
+
+describe('visit reminders (Stage 51)', () => {
+  const visitOn = (date: string | null) => () => (date === null ? null : { date, title: copy.report.reminderTitle, body: copy.report.reminderBody });
+
+  it('says the report is one tap away at 7pm the evening before the visit', async () => {
+    // Monday 8am in Chicago; the visit is Thursday.
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { visit: visitOn('2026-12-10') });
+    await syncReminders(deps);
+    const id = visitReminderId('2026-12-09');
+    expect(isVisitReminderId(id)).toBe(true);
+    expect(isVisitReminderId(reminderIdFor('2026-12-09'))).toBe(false);
+    expect(reminderDateFromId(id)).toBe('2026-12-09');
+    const item = notifier.items.get(id);
+    expect(item).toEqual({ at: localTimeToInstant('2026-12-09', VISIT_REMINDER_MINUTES, TZ), title: 'Your visit is tomorrow', body: copy.report.reminderBody });
+    expect(item?.at.toISOString()).toBe('2026-12-10T01:00:00.000Z');
+    expect([...notifier.items.keys()].filter(isVisitReminderId)).toEqual([id]);
+  });
+
+  it('skips an evening that has passed, and takes the reminder back when the visit is cleared', async () => {
+    // Wednesday 8pm in Chicago: 7pm the evening before a Thursday visit has gone by.
+    const late = setup('2026-12-10T02:00:00Z', { visit: visitOn('2026-12-10') });
+    await syncReminders(late.deps);
+    expect([...late.notifier.items.keys()].some(isVisitReminderId)).toBe(false);
+
+    let visit: string | null = '2026-12-20';
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { visit: () => visitOn(visit)() });
+    await syncReminders(deps);
+    expect(notifier.items.has(visitReminderId('2026-12-19'))).toBe(true);
+    visit = null;
+    await syncReminders(deps);
+    expect([...notifier.items.keys()].some(isVisitReminderId)).toBe(false);
+    // The meal reminders stay.
+    expect(notifier.items.size).toBeGreaterThan(0);
+  });
+
+  it('stays quiet when reminders are off', async () => {
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { enabled: () => false, visit: visitOn('2026-12-10') });
+    await syncReminders(deps);
+    expect(notifier.items.size).toBe(0);
   });
 });
