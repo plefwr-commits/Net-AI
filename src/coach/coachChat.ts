@@ -54,6 +54,7 @@ import {
   quizRounds,
   surpriseDish,
 } from '@core/coachMoves.ts';
+import { type AiLimitScope, isAiLimitScope } from '@core/aiLimits.ts';
 import { MEMORY_KINDS, memoryFromMessage, memoryKey, type MemoryFact, type MemoryItem } from '@core/coachMemory.ts';
 import { baseReroll } from '@core/coachNudges.ts';
 import { type ExperimentKey, EXPERIMENTS, notesWeek, type NotesFrame, weekNotes } from '@core/coachWeek.ts';
@@ -74,6 +75,7 @@ import { copy } from '@/copy/en-US.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
+import { plusActiveNow } from '@/plus/plus.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
 import { cheerExperiment, coachMemoryStore, forgetMemory, markNotesSeen, memoryForCoach, memoryPicks, remember, startExperiment } from './coachMemory.ts';
@@ -559,8 +561,11 @@ function updateCard(id: string, change: (card: CoachCard) => CoachCard): void {
 
 type AiAnswer =
   | { status: 'ok'; reply: string; actions: CoachActionKind[]; suggestions: string[]; dish: InlineRecipe | null; remember: MemoryFact[] }
-  | { status: 'limit' }
+  | { status: 'limit'; scope: AiLimitScope | null }
   | { status: 'fallback' };
+
+/** Stage 50: which limit stopped the AI coach today (the free plan's shows a link to Plus). */
+export const coachLimitScopeStore = createStore<AiLimitScope | null>(null);
 
 function parseFacts(v: unknown): MemoryFact[] {
   if (!Array.isArray(v)) return [];
@@ -573,7 +578,8 @@ function parseFacts(v: unknown): MemoryFact[] {
 }
 
 function aiAllowed(): boolean {
-  return !sessionStore.get().isGuest && !coachStore.get().limited;
+  // Guests get the built-in coach, unless they're on Plus (Stage 50).
+  return (!sessionStore.get().isGuest || plusActiveNow()) && !coachStore.get().limited;
 }
 
 async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {
@@ -595,7 +601,7 @@ async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: Coa
         remember: parseFacts(data.remember),
       };
     }
-    return data.status === 'limit' ? { status: 'limit' } : { status: 'fallback' };
+    return data.status === 'limit' ? { status: 'limit', scope: isAiLimitScope(data.scope) ? data.scope : null } : { status: 'fallback' };
   } catch {
     return { status: 'fallback' };
   }
@@ -743,6 +749,7 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
     suggestions: answered.status === 'ok' && answered.suggestions.length > 0 ? answered.suggestions : coachSuggestions(ctx, local.topic),
     limited: s.limited || answered.status === 'limit',
   }));
+  if (answered.status === 'limit') coachLimitScopeStore.set(answered.scope);
   track('coach_asked', { topic: local.topic, source: answered.status === 'ok' ? 'ai' : 'built_in' });
 }
 
@@ -826,7 +833,10 @@ async function fridgeDish(selected: readonly string[], day: CoachDay, extras: Co
   if (weak && aiAllowed()) {
     const ai = await askAi(turns, day.ctx);
     if (ai.status === 'ok' && ai.dish) return msg('coach', copy.coachChat.fridge.madeUp, [], { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 });
-    if (ai.status === 'limit') coachStore.set((s) => ({ ...s, limited: true }));
+    if (ai.status === 'limit') {
+      coachStore.set((s) => ({ ...s, limited: true }));
+      coachLimitScopeStore.set(ai.scope);
+    }
   }
   return fridgeAnswer(selected, extras);
 }
@@ -955,5 +965,6 @@ export function addPlateBoost(messageId: string, key: string): void {
 
 export async function clearCoach(userId: string | null, options: { erase: boolean }): Promise<void> {
   coachStore.set(EMPTY);
+  coachLimitScopeStore.set(null);
   if (userId && options.erase) await AsyncStorage.removeItem(`${KEY}/${userId}`).catch(() => {});
 }

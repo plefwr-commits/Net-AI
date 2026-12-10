@@ -14,25 +14,46 @@
 // Recipe from a link reads one link or pasted caption as one action (Stage 38);
 // a link that can't be opened costs nothing, and past the limit a page's own
 // recipe and numbers are shown when it has them.
+//
+// Stage 50, Net AI Plus: Plus keeps 40 a day, for guests too. Once Plus is
+// live (the PLUS_LIVE Supabase secret is "true"), people on the free plan get
+// 5 a day, enough to photo-log three meals and ask Coach twice. Until then
+// everyone signed in keeps 40, so nothing changes before the stores are ready.
 
 export const GUEST_AI_ACTIONS_TOTAL = 3;
 export const USER_AI_ACTIONS_PER_DAY = 40;
+export const FREE_AI_ACTIONS_PER_DAY = 5;
+
+/** 'open' until Plus is live, then 'free' or 'plus'. */
+export type AiPlan = 'open' | 'free' | 'plus';
 
 /** Calls that use up an AI action. */
 export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out', 'recipe_link'] as const;
 export type CountedAiAction = (typeof COUNTED_AI_ACTIONS)[number];
 
-export type AiLimitScope = 'guest_lifetime' | 'user_daily';
+export type AiLimitScope = 'guest_lifetime' | 'user_daily' | 'free_daily';
+
+export const AI_LIMIT_SCOPES: readonly AiLimitScope[] = ['guest_lifetime', 'user_daily', 'free_daily'];
+
+export function isAiLimitScope(x: unknown): x is AiLimitScope {
+  return typeof x === 'string' && (AI_LIMIT_SCOPES as readonly string[]).includes(x);
+}
 
 export interface AiLimitPolicy {
   scope: AiLimitScope;
   limit: number;
 }
 
-export function aiLimitPolicy(isGuest: boolean): AiLimitPolicy {
-  return isGuest
-    ? { scope: 'guest_lifetime', limit: GUEST_AI_ACTIONS_TOTAL }
-    : { scope: 'user_daily', limit: USER_AI_ACTIONS_PER_DAY };
+export function aiLimitPolicy(isGuest: boolean, plan: AiPlan = 'open'): AiLimitPolicy {
+  if (plan === 'plus') return { scope: 'user_daily', limit: USER_AI_ACTIONS_PER_DAY };
+  if (isGuest) return { scope: 'guest_lifetime', limit: GUEST_AI_ACTIONS_TOTAL };
+  if (plan === 'free') return { scope: 'free_daily', limit: FREE_AI_ACTIONS_PER_DAY };
+  return { scope: 'user_daily', limit: USER_AI_ACTIONS_PER_DAY };
+}
+
+/** How the database counts a scope: every row ever, or today's (reserve_ai_action knows these two). */
+export function countingScope(scope: AiLimitScope): 'guest_lifetime' | 'user_daily' {
+  return scope === 'guest_lifetime' ? 'guest_lifetime' : 'user_daily';
 }
 
 export interface AiUsageRow {
@@ -47,12 +68,12 @@ export function aiActionsUsed(rows: readonly AiUsageRow[], policy: AiLimitPolicy
     .reduce((sum, r) => sum + r.count, 0);
 }
 
-export function canUseAiAction(rows: readonly AiUsageRow[], isGuest: boolean, today: string): boolean {
-  const policy = aiLimitPolicy(isGuest);
+export function canUseAiAction(rows: readonly AiUsageRow[], isGuest: boolean, today: string, plan: AiPlan = 'open'): boolean {
+  const policy = aiLimitPolicy(isGuest, plan);
   return aiActionsUsed(rows, policy, today) < policy.limit;
 }
 
 /** Which message the app shows when a limit is hit. */
-export function limitMessageKey(scope: AiLimitScope): 'guestLimit' | 'dailyLimit' {
-  return scope === 'guest_lifetime' ? 'guestLimit' : 'dailyLimit';
+export function limitMessageKey(scope: AiLimitScope): 'guestLimit' | 'dailyLimit' | 'freeLimit' {
+  return scope === 'guest_lifetime' ? 'guestLimit' : scope === 'free_daily' ? 'freeLimit' : 'dailyLimit';
 }

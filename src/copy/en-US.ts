@@ -34,6 +34,7 @@ import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { valueCopy } from './valueCopy.ts';
+import { plusCopy } from './plusCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
@@ -191,6 +192,8 @@ export const copy = {
   ai: {
     guestLimit: 'Sign up free to keep scanning.',
     dailyLimit: "You've hit today's AI limit. Search and barcode still work.",
+    /** Stage 50: the free plan's 5 a day, once Plus is live. */
+    freeLimit: "That's today's 5 free AI uses. Search and barcode still work, and they're back tomorrow.",
   },
   setup: {
     stepCount: (step: number) => `Step ${step} of 3`,
@@ -2164,6 +2167,8 @@ export const copy = {
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */
   value: valueCopy,
+  /** Stage 50: Net AI Plus. */
+  plus: plusCopy,
   common: {
     tryAgain: 'Try again',
   },

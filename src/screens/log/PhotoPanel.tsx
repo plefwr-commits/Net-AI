@@ -20,6 +20,7 @@ import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CameraGate } from './CameraGate.tsx';
 import { SearchPanel } from './SearchPanel.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 type PhotoState =
   | { kind: 'camera' }
@@ -99,6 +100,7 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
           {isGuest && state.scope === 'guest_lifetime' ? (
             <TextLink label={copy.log.signUp} onPress={() => router.push('/sign-in')} />
           ) : null}
+          <PlusLimitLink scope={state.scope} from="scan" />
         </View>
       ) : null}
       <SearchPanel onPick={(food) => onPick(fromSearchResult(food))} />

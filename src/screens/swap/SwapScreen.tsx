@@ -43,6 +43,7 @@ import { RecipePreview } from '../cook/RecipePreview.tsx';
 import { type FlipCollected, FlipDone } from './FlipDone.tsx';
 import { FlipShuffle } from './FlipShuffle.tsx';
 import { type CardTag, SwapCard } from './SwapCard.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 interface Flip {
   swapId: string;
@@ -494,6 +495,7 @@ export function SwapScreen() {
           {state.scope === 'guest_lifetime' ? (
             <TextLink testID="swap-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
           ) : null}
+          <PlusLimitLink scope={state.scope} from="swap" />
         </View>
       ) : null}
     </Screen>

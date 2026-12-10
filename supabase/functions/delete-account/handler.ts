@@ -2,6 +2,9 @@
 // with it, because each table references auth.users with ON DELETE CASCADE.
 // Leaves one anonymous account_deleted event (no user id, no props). Only ever
 // deletes the caller: the user comes from the token, never from the body.
+// Stage 50: also asks RevenueCat to forget their purchase history (when its
+// secret key is set). That doesn't cancel Plus: only the person can, in their
+// App Store or Google Play settings, which the app tells them before this.
 
 import type { Caller } from '../_shared/caller.ts';
 import { json, preflight } from '../_shared/http.ts';
@@ -10,6 +13,8 @@ export interface DeleteAccountDeps {
   authenticate(req: Request): Promise<Caller | null>;
   deleteUser(userId: string): Promise<void>;
   recordDeleted(): Promise<void>;
+  /** Best effort: removes them from RevenueCat. */
+  forgetStoreCustomer?(userId: string): Promise<void>;
 }
 
 export async function handleDeleteAccount(req: Request, deps: DeleteAccountDeps): Promise<Response> {
@@ -28,6 +33,13 @@ export async function handleDeleteAccount(req: Request, deps: DeleteAccountDeps)
     await deps.recordDeleted();
   } catch {
     // The account is gone either way; the event is best effort.
+  }
+  if (deps.forgetStoreCustomer) {
+    try {
+      await deps.forgetStoreCustomer(caller.userId);
+    } catch {
+      // Best effort too: RevenueCat can be asked again by hand.
+    }
   }
   return json({ status: 'deleted' });
 }

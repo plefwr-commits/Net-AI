@@ -34,8 +34,10 @@ import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
 import { requestWorkoutIdeas } from '@/workouts/workoutIdeasApi.ts';
 import { startWorkout } from '@/workouts/workoutSession.ts';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
+import type { AiLimitScope } from '@core/aiLimits.ts';
 
-type Made = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; workouts: WorkoutIdea[] } | { kind: 'limit'; guest: boolean } | { kind: 'fallback' };
+type Made = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; workouts: WorkoutIdea[] } | { kind: 'limit'; guest: boolean; scope: AiLimitScope } | { kind: 'fallback' };
 
 const PREVIEW_MOVES = 4;
 
@@ -75,7 +77,7 @@ export function WorkoutIdeasScreen() {
       track('workout_ideas_made', { minutes, place, focus });
       setMade({ kind: 'ok', workouts: result.workouts });
     } else if (result.status === 'limit') {
-      setMade({ kind: 'limit', guest: session.status === 'ready' && session.isGuest });
+      setMade({ kind: 'limit', guest: session.status === 'ready' && session.isGuest, scope: result.scope });
     } else {
       setMade({ kind: 'fallback' });
     }
@@ -141,9 +143,12 @@ export function WorkoutIdeasScreen() {
       </View>
 
       {made.kind === 'limit' ? (
-        <AppText tone="muted" testID="workout-ideas-limit">
-          {made.guest ? copy.workoutIdeas.limitGuest : copy.workoutIdeas.limit}
-        </AppText>
+        <>
+          <AppText tone="muted" testID="workout-ideas-limit">
+            {made.guest ? copy.workoutIdeas.limitGuest : copy.workoutIdeas.limit}
+          </AppText>
+          <PlusLimitLink scope={made.scope} from="workouts" />
+        </>
       ) : null}
       {made.kind === 'fallback' ? (
         <AppText tone="muted" testID="workout-ideas-fallback">

@@ -36,13 +36,15 @@ import { color, fontSize, gradient, radius, size, spacing } from '@/theme/tokens
 
 import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
 import { PickCard } from './PickCard.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
+import type { AiLimitScope } from '@core/aiLimits.ts';
 
 type Phase =
   | { kind: 'pick'; notice: string | null }
   | { kind: 'camera' }
   | { kind: 'reading'; menu: boolean }
   | { kind: 'results'; read: OutRead }
-  | { kind: 'unknown'; place: string; limit: boolean };
+  | { kind: 'unknown'; place: string; limit: boolean; scope: AiLimitScope | null };
 
 /** What's in the order: each added pick's key, with the power-ups on it. */
 type Order = Record<string, string[]>;
@@ -81,7 +83,7 @@ export function EatingOutScreen() {
   function placeRead(typed: string, result: PlaceRead) {
     if (!alive.current) return;
     if (result.status === 'ok') showResults(result.read);
-    else setPhase({ kind: 'unknown', place: typed, limit: result.limit !== null });
+    else setPhase({ kind: 'unknown', place: typed, limit: result.limit !== null, scope: result.limit });
   }
 
   function findPlace(place: string) {
@@ -210,6 +212,7 @@ export function EatingOutScreen() {
               {notice}
             </AppText>
           ) : null}
+          <PlusLimitLink inline scope={read.limit} from="eating-out" />
         </FadeIn>
         {read.picks.map((p, i) => (
           <FadeIn key={p.key} delayMs={i * 70}>
@@ -258,6 +261,7 @@ export function EatingOutScreen() {
             {copy.eatingOut.unknownTitle}
           </AppText>
           <AppText tone="muted">{phase.limit ? copy.eatingOut.menuLimit : copy.eatingOut.unknownLine}</AppText>
+          <PlusLimitLink inline scope={phase.scope} from="eating-out" />
         </View>
         <CuisineGrid onPick={(c) => pickCuisine(c, phase.place)} />
         <TextLink label={copy.eatingOut.snapInstead} onPress={() => setPhase({ kind: 'camera' })} testID="out-snap-instead" />

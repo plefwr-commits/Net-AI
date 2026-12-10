@@ -4,11 +4,13 @@ import type { BetaMessage, MessageCreateParamsNonStreaming } from '@anthropic-ai
 
 import type { AiUsageStore } from '../../supabase/functions/_shared/aiGate.ts';
 import type { ClaudeMessagesApi } from '../../supabase/functions/_shared/claude.ts';
-import type { AiLimitScope } from '@core/aiLimits.ts';
+import type { AiLimitScope, AiPlan } from '@core/aiLimits.ts';
 
 /** Same semantics as reserve_ai_action / release_ai_action in SQL. */
 export class MemoryUsageStore implements AiUsageStore {
   rows = new Map<string, number>();
+  /** Stage 50: set to test a plan; missing means 'open'. */
+  plan?: (userId: string) => Promise<AiPlan>;
 
   private key(userId: string, date: string) {
     return `${userId}|${date}`;

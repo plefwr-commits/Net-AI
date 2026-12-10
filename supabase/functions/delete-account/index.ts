@@ -10,5 +10,6 @@ Deno.serve((req) =>
     authenticate,
     deleteUser: admin.deleteUser,
     recordDeleted: admin.recordDeleted,
+    forgetStoreCustomer: admin.forgetStoreCustomer,
   }),
 );

@@ -6,6 +6,8 @@ import Anthropic from '@anthropic-ai/sdk';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { rpcUsageStore, type ServerTrack } from './aiGate.ts';
+import type { AiPlan } from './core/aiLimits.ts';
+import { isPlusActive, type PlusRecord, recordFromRow, rowFromRecord } from './core/plus.ts';
 import { bearerToken, type Caller } from './caller.ts';
 import { type ClaudeMessagesApi, type ModelRole, resolveModel } from './claude.ts';
 import { FOOD_IMAGE_BUCKET } from './core/foodImage.ts';
@@ -77,7 +79,68 @@ export async function loadEater(userId: string): Promise<{ eating: EatingStyle; 
 }
 
 export function usageStore() {
-  return rpcUsageStore((fn, args) => adminClient().rpc(fn, args));
+  return rpcUsageStore((fn, args) => adminClient().rpc(fn, args), plusPlan);
+}
+
+/**
+ * Stage 50: someone's AI plan. Plus counts as soon as the webhook has it,
+ * live or not. Everyone else is 'free' once the PLUS_LIVE secret is "true",
+ * and 'open' (the old 40 a day) until then.
+ */
+const PLUS_COLUMNS = 'active, step, pending_step, months_paid, step_months, trial, will_renew, expires_at, store, last_event_ms';
+
+export async function plusPlan(userId: string): Promise<AiPlan> {
+  const live = Deno.env.get('PLUS_LIVE') === 'true';
+  const { data, error } = await adminClient().from('plus_subscriptions').select(PLUS_COLUMNS).eq('user_id', userId).maybeSingle();
+  if (error) return 'open';
+  if (isPlusActive(recordFromRow(data), Date.now())) return 'plus';
+  return live ? 'free' : 'open';
+}
+
+/** What plus-webhook needs: its secret, the event log, the rows and server-side events. */
+export function plusWebhookDeps() {
+  const db = () => adminClient();
+  return {
+    secret: Deno.env.get('REVENUECAT_WEBHOOK_SECRET') || undefined,
+    acceptTestStore: Deno.env.get('PLUS_ACCEPT_TEST_STORE') === 'true',
+    async claimEvent(id: string, type: string): Promise<boolean> {
+      const { error } = await db().from('plus_events').insert({ id, type: type.slice(0, 60) });
+      if (!error) return true;
+      if (error.code === '23505') return false;
+      throw new Error(error.message);
+    },
+    async forgetEvent(id: string): Promise<void> {
+      await db().from('plus_events').delete().eq('id', id);
+    },
+    async load(userId: string): Promise<{ record: PlusRecord | null; version: number | null }> {
+      const { data, error } = await db().from('plus_subscriptions').select(`${PLUS_COLUMNS}, version`).eq('user_id', userId).maybeSingle();
+      if (error) throw new Error(error.message);
+      return { record: recordFromRow(data), version: data ? Number(data.version) || 0 : null };
+    },
+    async save(userId: string, record: PlusRecord, version: number | null): Promise<'saved' | 'no_user' | 'conflict'> {
+      const row = rowFromRecord(userId, record, Date.now());
+      if (version === null) {
+        const { error } = await db().from('plus_subscriptions').insert({ ...row, version: 0 });
+        if (!error) return 'saved';
+        // Another save made the row first.
+        if (error.code === '23505') return 'conflict';
+        // The account was deleted: nothing to keep.
+        if (error.code === '23503') return 'no_user';
+        throw new Error(error.message);
+      }
+      const { data, error } = await db()
+        .from('plus_subscriptions')
+        .update({ ...row, version: version + 1 })
+        .eq('user_id', userId)
+        .eq('version', version)
+        .select('user_id');
+      if (error) throw new Error(error.message);
+      return Array.isArray(data) && data.length > 0 ? 'saved' : 'conflict';
+    },
+    async track(userId: string, event: 'plus_paid' | 'plus_cancelled' | 'plus_expired', props: Record<string, unknown>): Promise<void> {
+      await db().from('events').insert({ user_id: userId, event, props, occurred_at: new Date().toISOString() });
+    },
+  };
 }
 
 let claude: ClaudeMessagesApi | null = null;
@@ -140,6 +203,21 @@ export function accountAdmin() {
         .from('events')
         .insert({ user_id: null, event: 'account_deleted', props: {}, occurred_at: new Date().toISOString() });
       if (error) throw new Error(error.message);
+    },
+    /**
+     * Stage 50: removes them from RevenueCat (their purchase history there),
+     * when the REVENUECAT_SECRET_KEY secret is set. RevenueCat's app user id
+     * is the Supabase user id.
+     */
+    async forgetStoreCustomer(userId: string): Promise<void> {
+      const key = Deno.env.get('REVENUECAT_SECRET_KEY');
+      if (!key) return;
+      const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(userId)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${key}` },
+      });
+      // 404: RevenueCat never knew them.
+      if (!res.ok && res.status !== 404) throw new Error(`revenuecat ${res.status}`);
     },
   };
 }

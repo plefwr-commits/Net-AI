@@ -17,18 +17,20 @@
 // Stage 47: with cycle-aware mode on, its phase ring card sits right after that.
 // Stage 48: on a recovery day, its recharge card sits right after that; the
 // muscle streak sits right after the quests.
+// Stage 50: a Plus price drop to claim sits second, like something new the app
+// noticed (it only shows until it's claimed or put off for the day).
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'recovery', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats'],
-  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats'],
-  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats'],
-  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats'],
+  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'recovery', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats', 'plus'],
+  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats', 'plus'],
+  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats', 'plus'],
+  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats', 'plus'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */
@@ -53,6 +55,10 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
   if (input.labReady && order.includes('feel')) {
     order = order.filter((k) => k !== 'feel');
     order.splice(Math.min(1, order.length), 0, 'feel');
+  }
+  if (order.includes('plus')) {
+    order = order.filter((k) => k !== 'plus');
+    order.splice(Math.min(1, order.length), 0, 'plus');
   }
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
 }

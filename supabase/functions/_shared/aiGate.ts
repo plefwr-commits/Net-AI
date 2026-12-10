@@ -4,13 +4,15 @@
 // 2. Call Claude (one retry inside callStructured).
 // 3. If the call failed, release the reservation: failed calls never count.
 
-import { aiLimitPolicy, type AiLimitScope, type CountedAiAction } from './core/aiLimits.ts';
+import { type AiLimitScope, aiLimitPolicy, type AiPlan, countingScope, type CountedAiAction } from './core/aiLimits.ts';
 import type { StructuredResult } from './claude.ts';
 
 export interface AiUsageStore {
   /** Atomically adds one action if under `limit`. Returns false when the limit is reached. */
   reserve(userId: string, usageDate: string, scope: AiLimitScope, limit: number): Promise<boolean>;
   release(userId: string, usageDate: string): Promise<void>;
+  /** Stage 50: the caller's plan ('open' until Plus is live). Missing means 'open'. */
+  plan?(userId: string): Promise<AiPlan>;
 }
 
 export interface AiCaller {
@@ -43,7 +45,9 @@ export async function runCountedAiAction<T>(input: {
   track: ServerTrack;
 }): Promise<AiActionOutcome<T>> {
   const { store, caller, action, track } = input;
-  const policy = aiLimitPolicy(caller.isGuest);
+  // A plan that can't be read never takes AI away: it counts as 'open'.
+  const plan: AiPlan = store.plan ? await store.plan(caller.userId).catch(() => 'open' as const) : 'open';
+  const policy = aiLimitPolicy(caller.isGuest, plan);
 
   const reserved = await store.reserve(caller.userId, caller.localDate, policy.scope, policy.limit);
   if (!reserved) {
@@ -69,13 +73,14 @@ export async function runCountedAiAction<T>(input: {
 type Rpc = (fn: string, args: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
 
 /** AiUsageStore backed by the reserve_ai_action / release_ai_action SQL functions. */
-export function rpcUsageStore(rpc: Rpc): AiUsageStore {
+export function rpcUsageStore(rpc: Rpc, plan?: (userId: string) => Promise<AiPlan>): AiUsageStore {
   return {
+    ...(plan ? { plan } : {}),
     async reserve(userId, usageDate, scope, limit) {
       const { data, error } = await rpc('reserve_ai_action', {
         p_user: userId,
         p_date: usageDate,
-        p_scope: scope,
+        p_scope: countingScope(scope),
         p_limit: limit,
       });
       if (error) throw new Error(error.message);

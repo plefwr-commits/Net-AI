@@ -26,7 +26,7 @@ export interface LegalDoc {
   sections: readonly LegalSection[];
 }
 
-const UPDATED = 'Updated December 9, 2026';
+const UPDATED = 'Updated December 10, 2026';
 
 const privacy: LegalDoc = {
   kicker: 'Privacy policy',
@@ -86,6 +86,17 @@ const privacy: LegalDoc = {
       ],
     },
     {
+      key: 'plus',
+      title: 'If you get Net AI Plus',
+      points: [
+        'Apple or Google takes the payment. Net AI never sees your card or your store account.',
+        'RevenueCat connects the app to the App Store and Google Play. It keeps your purchases and basic device details under your Net AI account number, never your name or email, and tells Net AI\'s server about each purchase, renewal and cancellation.',
+        'Net AI keeps whether you are on Plus, your price step, a price drop you claimed and how many months you have paid, so your price keeps dropping.',
+        'Usage notes include opening the Plus screen, starting Plus, claiming a price drop and each paid month. Never what you paid.',
+        'Delete account erases this and asks RevenueCat to forget your purchases. It does not cancel Plus: cancel it in your App Store or Google Play settings.',
+      ],
+    },
+    {
       key: 'crew',
       title: 'What your crew sees',
       points: [
@@ -110,6 +121,7 @@ const privacy: LegalDoc = {
         'Open Food Facts looks up barcodes. Only the barcode is sent.',
         'Apple and Google handle Sign in with Apple, Google sign-in and speech for Talk to log.',
         'Cart Run opens a grocery store in your browser with the items you picked. Net AI sends the store nothing else.',
+        'RevenueCat connects Net AI Plus to the App Store and Google Play, where Apple and Google take the payment.',
         'Each of these handles what it receives under its own terms.',
       ],
     },
@@ -175,6 +187,19 @@ const terms: LegalDoc = {
         'AI features have daily limits so they stay fast for everyone.',
         'Use Net AI for yourself. Don\'t try to break it, copy it, overload it or get into anyone else\'s account.',
         'Net AI may pause an account that breaks these terms.',
+      ],
+    },
+    {
+      key: 'plus',
+      title: 'Net AI Plus',
+      points: [
+        'Plus is a monthly subscription that gives more AI uses each day. Logging, streaks, search, barcode, Progress and crews stay free.',
+        'The price drops each month you stay, down to its lowest price from month 6, which you keep for as long as you stay. The app shows every month\'s price in your currency before you buy.',
+        'Each price drop is claimed in the app and starts at your next renewal. A drop you have not claimed stays yours to claim later.',
+        'Paid months count toward your price even if you leave and come back. Free trial days do not count as a paid month.',
+        'A first-time subscriber may get a free trial. When it ends, Plus renews at the price shown unless you cancel at least 24 hours before.',
+        'Plus renews automatically every month until you cancel. Cancel any time in your App Store or Google Play settings. Deleting your account or the app does not cancel it.',
+        'Apple or Google bills you under their own terms, and handles refunds and billing questions.',
       ],
     },
     {

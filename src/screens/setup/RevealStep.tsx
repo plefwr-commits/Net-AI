@@ -1,6 +1,8 @@
 // Setup step 3: the reveal. The orb fills while the number counts up to the
 // max (or target, for Gain), then the protein target and one line on why, with
 // the estimates line underneath.
+// Stage 50: once Plus can be bought on this phone, "Start logging" goes by the
+// Plus offer first (the free trial), and "Continue free" goes on to Home.
 
 import { Redirect } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -18,6 +20,8 @@ import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
+import { plusActiveNow } from '@/plus/plus.ts';
+import { purchases } from '@/plus/purchases';
 import { useProfile } from '@/profile/profile.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 import { duration, size, spacing } from '@/theme/tokens.ts';
@@ -46,7 +50,8 @@ export function RevealStep() {
             label={copy.setup.startLogging}
             onPress={() => {
               resetDraft();
-              startFresh('/home');
+              if (purchases.offered() && !plusActiveNow()) startFresh({ pathname: '/plus', params: { from: 'setup' } });
+              else startFresh('/home');
             }}
           />
           {session.isGuest ? (

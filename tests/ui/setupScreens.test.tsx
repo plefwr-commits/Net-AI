@@ -10,6 +10,7 @@ import { GoalStep } from '@/screens/setup/GoalStep.tsx';
 import { RevealStep } from '@/screens/setup/RevealStep.tsx';
 import { emptyDraft, INPUT_LIMITS } from '@/screens/setup/setupFlow.ts';
 import { track } from '@/analytics/index.ts';
+import { purchases } from '@/plus/purchases';
 
 import { allText, countPrimaryButtons, dragRuler, isDisabled, setReduceMotion, spinBirthday, spinWheel } from './helpers.ts';
 
@@ -295,5 +296,18 @@ describe('Setup step 3: the reveal', () => {
     expect(router.dismissAll).toHaveBeenCalled();
     expect(router.replace).toHaveBeenCalledWith('/home');
     expect((router.dismissAll as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan((router.replace as jest.Mock).mock.invocationCallOrder[0]);
+  });
+
+  it('goes by the Plus offer first once Plus can be bought on this phone (Stage 50)', async () => {
+    const offered = jest.spyOn(purchases, 'offered').mockReturnValue(true);
+    try {
+      await cacheProfile(profile);
+      await render(<RevealStep />);
+      await fireEvent.press(screen.getByTestId('start-logging'));
+      expect(router.dismissAll).toHaveBeenCalled();
+      expect(router.replace).toHaveBeenCalledWith({ pathname: '/plus', params: { from: 'setup' } });
+    } finally {
+      offered.mockRestore();
+    }
   });
 });

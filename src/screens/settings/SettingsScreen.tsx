@@ -22,6 +22,8 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { plusActiveNow } from '@/plus/plus.ts';
+import { PlusRow } from '@/screens/plus/PlusRow.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
@@ -207,6 +209,11 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           {copy.settings.deleteTitle}
         </AppText>
         <AppText tone="muted">{copy.settings.deleteBody}</AppText>
+        {plusActiveNow() ? (
+          <AppText weight="semibold" testID="delete-plus-note">
+            {copy.plus.deleteNote}
+          </AppText>
+        ) : null}
       </Screen>
     );
   }
@@ -226,6 +233,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
       <AppText variant="headline" weight="extrabold" accessibilityRole="header">
         {copy.settings.title}
       </AppText>
+
+      <PlusRow />
 
       <View style={styles.section}>
         <SectionLabel>{copy.personal.title}</SectionLabel>

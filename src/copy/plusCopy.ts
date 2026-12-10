@@ -1,0 +1,115 @@
+// Stage 50: Net AI Plus. Plain data and small functions, no imports. Every
+// function takes plain numbers or strings (the copy guard calls them with
+// numbers). Prices arrive already written by the store ("$8.99", "8,99 EUR"),
+// and dates already written by the screen ("Jan 9").
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+export const plusCopy = {
+  name: 'Net AI Plus',
+  badge: 'PLUS',
+
+  // ---------- The paywall
+  kicker: 'Net AI Plus',
+  title: 'The longer you stay, the less you pay.',
+  subtitle: 'Your price drops every month you stay, down to a low price you keep for good.',
+  welcomeBack: (price: string) => `Welcome back! Your paid months still count, so you start at ${price} a month.`,
+  stairsTitle: 'Watch your price drop',
+  stairsHint: 'Tap a month to see its price.',
+  month: (n: number) => `Month ${n}`,
+  monthFloor: (n: number) => `Month ${n}+`,
+  monthTiny: (n: number) => `Mo ${n}`,
+  monthTinyFloor: (n: number) => `Mo ${n}+`,
+  stepFirst: (price: string) => `Month 1 is ${price}. It only goes down from here.`,
+  stepMiddle: (month: number, price: string, less: string) => `Month ${month} is ${price}, ${less} less than month 1.`,
+  stepFloor: (month: number, price: string, less: string) => `From month ${month}, it's ${price} a month (${less} less) for as long as you stay.`,
+  stepLabel: (month: number, price: string) => `Month ${month}, ${price} a month`,
+  lockedIn: 'Locked in',
+  perMonthShort: 'a month',
+  done: 'Done',
+  you: 'You',
+  nextUp: 'Next',
+  watchDrop: 'Watch it drop',
+  perksTitle: 'What you get',
+  perkAiTitle: (plus: number) => `${plus} AI uses a day`,
+  perkAiLine: (free: number) => `Photo scans, Ask Coach, meal ideas, swaps, menus, recipe links, workouts and Talk to log. Free has ${free} a day.`,
+  perkDropTitle: 'A price that drops every month',
+  perkDropLine: 'Claim each drop with one tap. Miss one, and you claim the best price you earned.',
+  perkFreeTitle: 'Everything else stays free',
+  perkFreeLine: 'Logging, streaks, search, barcode, Progress and your crew are free for good.',
+  compareFree: 'Free',
+  comparePlus: 'Plus',
+  comparePerDay: (n: number) => `${n} AI a day`,
+  startTrial: (days: number) => `Start my ${days}-day free trial`,
+  start: (price: string) => `Start Plus for ${price} a month`,
+  comeBack: (price: string) => `Come back for ${price} a month`,
+  busy: 'Opening the store',
+  termsTrial: (days: number, price: string, floor: string) =>
+    `Free for ${days} days, then ${price} a month. The price drops every month you stay, to ${floor} from month 6. Plus renews monthly until you cancel. Cancel any time in your store settings, at least a day before it renews.`,
+  terms: (price: string, floor: string) =>
+    `${price} a month. The price drops every month you stay, to ${floor} from month 6. Plus renews monthly until you cancel. Cancel any time in your store settings, at least a day before it renews.`,
+  billedBy: 'Billed through your App Store or Google Play account.',
+  restore: 'Restore purchases',
+  restored: 'Plus is back on. Welcome back!',
+  nothingToRestore: 'No Plus found on this store account.',
+  termsLink: 'Terms',
+  privacyLink: 'Privacy',
+  notNow: 'Not now',
+  continueFree: 'Continue free',
+  loading: 'Getting prices',
+  unavailable: "Plus can't load right now. Check your connection and try again.",
+  failed: "That didn't go through, and nothing was charged.",
+  pending: 'Your purchase is waiting for approval. Plus turns on as soon as it goes through.',
+  accountHint: 'Make a free account so Plus follows you to a new phone.',
+  accountLink: 'Make my account',
+
+  // ---------- Before the stores are set up
+  previewTitle: 'Plus is almost here',
+  previewLine: "Plus isn't switched on in this version of the app yet. Here's how it will work.",
+  previewButton: 'Watch the price drop',
+  webLine: 'Plus is in the iPhone and Android app.',
+
+  // ---------- Just bought
+  welcomeTitle: "You're on Plus!",
+  welcomeTrial: (date: string) => `Your free trial runs to ${date}. Month 1 starts after it.`,
+  welcomeLine: (price: string) => `Next month you can claim ${price}. We'll tell you when it unlocks.`,
+
+  // ---------- On Plus
+  statusKicker: "You're on Plus",
+  statusMonth: (n: number) => `Month ${n}`,
+  statusTrial: 'Free trial',
+  trialEnds: (date: string) => `Trial ends ${date}`,
+  renews: (date: string, price: string) => `Renews ${date} at ${price}`,
+  ends: (date: string) => `Plus ends ${date}`,
+  endsLine: (price: string) => `Your paid months are saved. Come back any time at ${price} a month.`,
+  savedSoFar: 'Saved so far',
+  monthsPaid: 'Months paid',
+  lowestIn: 'To your lowest price',
+  lowestInValue: (n: number) => (n === 0 ? 'You made it' : `${n} ${plural(n, 'month', 'months')}`),
+  nowPaying: 'You pay now',
+  nextMonth: 'Next month',
+  claimedLine: (price: string, date: string) => `Claimed! From ${date} you pay ${price} a month.`,
+  claimedTitle: 'Price drop claimed!',
+  claimedTag: 'Claimed',
+  aiToday: (n: number) => `${n} AI uses a day are yours`,
+  manage: 'Manage subscription',
+
+  // ---------- A price drop to claim
+  dropKicker: 'Price drop unlocked',
+  dropTitle: (price: string) => `Claim ${price} a month`,
+  dropLine: (from: string, to: string) => `You stayed, so your price drops from ${from} to ${to}. It starts at your next renewal.`,
+  dropFloorLine: (to: string) => `That's your lowest price: ${to} a month, for as long as you stay.`,
+  claim: (price: string) => `Claim ${price} a month`,
+  claimHow: 'Your store asks you to confirm the change. Nothing is charged today.',
+  homeLine: 'You stayed, so your price drops. Tap to claim it.',
+  homeLabel: (from: string, to: string) => `Price drop unlocked: ${from} down to ${to} a month. Tap to claim it.`,
+  dropLater: 'Later',
+
+  // ---------- At the day's AI limit, and in Settings
+  limitLink: (plus: number) => `Get ${plus} a day with Plus`,
+  settingsFree: 'Your price drops every month you stay',
+  settingsOn: (month: number, price: string) => `Month ${month}, ${price} a month`,
+  settingsTrial: 'Free trial',
+  settingsClaim: (price: string) => `Price drop unlocked: claim ${price}`,
+  deleteNote: "Deleting your account doesn't cancel Plus. Cancel it in your App Store or Google Play settings first.",
+} as const;

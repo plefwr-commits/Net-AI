@@ -335,6 +335,8 @@ describe('Delete account', () => {
       await as(db, 'service_role', null, async (tx) => {
         await tx.query(`select public.reserve_ai_action($1, '2026-11-30', 'user_daily', 40)`, [user]);
         await tx.query(`insert into public.streak_freezes (user_id, week_start, used_on) values ($1, '2026-11-23', '2026-11-25')`, [user]);
+        // Stage 50: on Plus.
+        await tx.query(`insert into public.plus_subscriptions (user_id, active, step, months_paid) values ($1, true, 2, 1)`, [user]);
         await tx.query(
           `insert into public.workouts (user_id, date, activity, duration_min, burn_low, burn_high, burn_logged)
            values ($1, '2026-11-30', 'run', 30, 250, 370, 310)`,
@@ -358,7 +360,7 @@ describe('Delete account', () => {
     };
 
     expect(tables.map((t) => t.table_name).sort()).toEqual([
-      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'crew_members', 'crew_status', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'profiles', 'streak_freezes', 'swaps', 'workouts',
+      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'crew_members', 'crew_status', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'plus_subscriptions', 'profiles', 'streak_freezes', 'swaps', 'workouts',
     ]);
     expect(await countFor(id)).toBeGreaterThan(0);
     await db.query('delete from auth.users where id = $1', [id]);

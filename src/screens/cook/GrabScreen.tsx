@@ -40,6 +40,7 @@ import { color, duration, fontSize, opacity, radius, size, spacing } from '@/the
 
 import { CookItButton } from './CookItButton.tsx';
 import { GrabbingOrb, IngredientRows, PowerChips, ProteinHero, SiteBadges, SourceRow } from './GrabParts.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 type Problem = 'unreadable' | 'not_food' | 'limit' | 'failed';
 
@@ -294,6 +295,7 @@ export function GrabScreen() {
           <AppText tone="muted" testID="grab-problem-line">
             {line}
           </AppText>
+          {problem === 'limit' ? <PlusLimitLink scope={phase.scope} from="grab" /> : null}
         </FadeIn>
       </Screen>
     );
@@ -383,6 +385,7 @@ export function GrabScreen() {
               {note}
             </AppText>
           ) : null}
+          {recipe.via === 'page' ? <PlusLimitLink inline scope={phase.limit} from="grab" testID="plus-limit-grab-page" /> : null}
         </FadeIn>
         <FadeIn delayMs={80}>
           <ProteinHero proteinG={r.proteinG} from={0} packed={proteinPacked(r.proteinG, r.calories)} added={added} />

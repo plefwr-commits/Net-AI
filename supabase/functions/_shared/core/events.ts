@@ -140,6 +140,15 @@ export const ANALYTICS_EVENTS = [
   'care_action',
   'support_opened',
   'support_contact',
+  // Stage 50: Net AI Plus.
+  'plus_viewed',
+  'plus_declined',
+  'plus_started',
+  'plus_price_claimed',
+  'plus_restored',
+  'plus_paid',
+  'plus_cancelled',
+  'plus_expired',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

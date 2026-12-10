@@ -65,4 +65,38 @@ describe('delete-account', () => {
     });
     expect((await handleDeleteAccount(post('user-token'), deps)).status).toBe(200);
   });
+
+  it('asks RevenueCat to forget the caller after the account is gone (Stage 50)', async () => {
+    const order: string[] = [];
+    const { deps } = setup({
+      deleteUser: async (id) => {
+        order.push(`delete ${id}`);
+      },
+      forgetStoreCustomer: async (id) => {
+        order.push(`forget ${id}`);
+      },
+    });
+    expect((await handleDeleteAccount(post('user-token', { user_id: 'someone-else' }), deps)).status).toBe(200);
+    expect(order).toEqual(['delete user-1', 'forget user-1']);
+  });
+
+  it('still succeeds if RevenueCat cannot be reached, and never asks when the delete failed', async () => {
+    const forgot: string[] = [];
+    const down = setup({
+      forgetStoreCustomer: async () => {
+        throw new Error('revenuecat down');
+      },
+    });
+    expect((await handleDeleteAccount(post('user-token'), down.deps)).status).toBe(200);
+    const failed = setup({
+      deleteUser: async () => {
+        throw new Error('auth down');
+      },
+      forgetStoreCustomer: async (id) => {
+        forgot.push(id);
+      },
+    });
+    expect((await handleDeleteAccount(post('user-token'), failed.deps)).status).toBe(500);
+    expect(forgot).toEqual([]);
+  });
 });

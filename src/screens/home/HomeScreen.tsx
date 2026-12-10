@@ -134,6 +134,8 @@ import { PaceCard } from './PaceCard.tsx';
 import { StatTile } from './StatTile.tsx';
 import { PortionSheet } from './PortionSheet.tsx';
 import { WhatFitsCard, type WhatFitsState } from './WhatFitsCard.tsx';
+import { homeDropStep, PriceDropCard } from '@/screens/plus/PriceDropCard.tsx';
+import { usePlus } from '@/plus/plus.ts';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
 const reactedLogs = new Set<string>();
@@ -198,6 +200,8 @@ export function HomeScreen() {
   const seasonTierUp = useStore(seasonTierStore);
   const crewCheers = useStore(crewCheerStore);
   const crew = useCrew();
+  // Stage 50: a Plus price drop to claim.
+  const plus = usePlus(nowMs);
   const newBest = useStore(newBestStore);
   const [whatFits, setWhatFits] = useState<WhatFitsState>({ kind: 'idle' });
   const shownNudge = useStore(shownNudgeStore);
@@ -676,9 +680,11 @@ export function HomeScreen() {
   const recipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
   const muscle = recovery?.muscle && !(recovery.muscle.mode === 'invite' && profile.pregnantOrBreastfeeding) ? recovery.muscle : null;
 
+  const plusDrop = homeDropStep(plus, appTime.date);
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
     wrapped: weekWrapped ? <WrappedHomeCard wrapped={weekWrapped} /> : null,
+    plus: plusDrop !== null ? <PriceDropCard view={plus} step={plusDrop} today={appTime.date} /> : null,
     crew: <CrewHomeCard snapshot={crew.snapshot} today={appTime.date} />,
     season: season ? <SeasonHomeCard now={season} toGo={daysToGo(season.season, appTime.date)} /> : null,
     score: (

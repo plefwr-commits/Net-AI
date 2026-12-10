@@ -187,6 +187,12 @@ export const color = {
   medalFirst: palette.gold,
   medalSecond: palette.aqua,
   medalThird: palette.orange,
+  /** Stage 50, Net AI Plus: its badge and glow, a claimed price, and the staircase's track. */
+  plus: palette.aqua,
+  plusSoft: withOpacity(palette.aqua, opacity.soft),
+  plusFaint: withOpacity(palette.aqua, opacity.track),
+  plusClaimed: palette.lime,
+  plusStairTrack: withOpacity(palette.snow, opacity.track),
 
   ambientEnergy: withOpacity(palette.mint, opacity.ambient),
   ambientProtein: withOpacity(palette.orange, opacity.ambient),
@@ -235,6 +241,11 @@ export const gradient = {
   /** Stage 49: the protein shelf's hero, and a smart buy's stamp. */
   value: [palette.gold, palette.lime],
   smartBuy: [palette.gold, palette.orange],
+  /** Stage 50: the Plus hero and badge, a price drop to claim, and the staircase cooling from month 1 to the floor. */
+  plus: [palette.blue, palette.aqua],
+  plusBadge: [palette.aqua, palette.mint],
+  plusDrop: [palette.gold, palette.lime],
+  plusStairs: [palette.orange, palette.gold, palette.citrus, palette.lime, palette.mint, palette.aqua],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -628,6 +639,15 @@ export const size = {
   valueBar: 8,
   valueHeroDisc: 64,
   valueRibbonTilt: 3,
+  /** Stage 50: the price staircase (tallest and shortest step, the "you" token), the hero's disc, and a struck-through price's line. */
+  plusStairTall: 150,
+  plusStairShort: 46,
+  plusToken: 30,
+  plusHeroDisc: 64,
+  plusStrike: 2,
+  plusCompareBar: 10,
+  /** The tilt of the shine sweeping across the Home price-drop card, in degrees. */
+  plusShineTilt: 18,
 } as const;
 
 /** Milliseconds. */
@@ -720,6 +740,11 @@ export const duration = {
   valueBarFill: 700,
   valueBarStagger: 60,
   valueStamp: 420,
+  /** Stage 50: the staircase's steps rising one after another, the "you" token walking down a step, and the badge's shine. */
+  plusStairRise: 520,
+  plusStairStagger: 110,
+  plusWalkStep: 650,
+  plusShine: 2600,
   /** The daily recap: the score counting up, then the tier stamping in, then each part's bar, one after another. */
   recapCount: 1400,
   recapStamp: 1500,

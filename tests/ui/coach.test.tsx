@@ -432,6 +432,27 @@ describe('Ask Coach (Stage 32)', () => {
     expect(text()).toContain('Craving chocolate? Flip it:');
   });
 
+  it('at the free plan\'s limit, links to Plus (40 a day), and only then (Stage 50)', async () => {
+    invoke.mockResolvedValue({ data: { status: 'limit', scope: 'user_daily' }, error: null });
+    await open();
+    await press('coach-suggest-What should I have for lunch?');
+    expect(screen.queryByTestId('plus-limit-coach')).toBeNull();
+
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    invoke.mockResolvedValue({ data: { status: 'limit', scope: 'free_daily' }, error: null });
+    await open();
+    await press('coach-suggest-What should I have for lunch?');
+    expect(text()).toContain(copy.plus.limitLink(40));
+    await press('plus-limit-coach');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/plus', params: { from: 'limit-coach' } });
+
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    await open();
+    expect(screen.queryByTestId('plus-limit-coach')).toBeNull();
+  });
+
   it('guests and hard moments are answered on the phone, never sent to the AI', async () => {
     sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true });
     await open();

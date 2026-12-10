@@ -1,13 +1,18 @@
 import {
+  AI_LIMIT_SCOPES,
   aiActionsUsed,
   aiLimitPolicy,
+  type AiPlan,
   canUseAiAction,
+  countingScope,
   COUNTED_AI_ACTIONS,
+  FREE_AI_ACTIONS_PER_DAY,
   GUEST_AI_ACTIONS_TOTAL,
+  isAiLimitScope,
   limitMessageKey,
   USER_AI_ACTIONS_PER_DAY,
 } from '@core/aiLimits.ts';
-import { runCountedAiAction, type AiCaller } from '../../supabase/functions/_shared/aiGate.ts';
+import { runCountedAiAction, rpcUsageStore, type AiCaller } from '../../supabase/functions/_shared/aiGate.ts';
 import type { StructuredResult } from '../../supabase/functions/_shared/claude.ts';
 import { copy } from '@/copy/en-US.ts';
 import { MemoryUsageStore } from './fakes.ts';
@@ -102,5 +107,72 @@ describe('AI limits', () => {
   it('maps each limit to its exact message', () => {
     expect(copy.ai[limitMessageKey('guest_lifetime')]).toBe('Sign up free to keep scanning.');
     expect(copy.ai[limitMessageKey('user_daily')]).toBe("You've hit today's AI limit. Search and barcode still work.");
+  });
+});
+
+describe('AI limits with Net AI Plus (Stage 50)', () => {
+  function planned(plan: AiPlan | Error) {
+    const h = harness();
+    h.store.plan = async () => {
+      if (plan instanceof Error) throw plan;
+      return plan;
+    };
+    return h;
+  }
+
+  it('gives the free plan 5 a day once Plus is live, and a new day brings them back', async () => {
+    const { run } = planned('free');
+    for (let i = 0; i < FREE_AI_ACTIONS_PER_DAY; i++) expect((await run(user())).status).toBe('ok');
+    expect(await run(user())).toEqual({ status: 'limit', scope: 'free_daily' });
+    expect((await run(user('2026-12-01'))).status).toBe('ok');
+    expect(FREE_AI_ACTIONS_PER_DAY).toBe(5);
+  });
+
+  it('keeps 40 a day on Plus, guests included', async () => {
+    const { run, events } = planned('plus');
+    for (let i = 0; i < USER_AI_ACTIONS_PER_DAY; i++) expect((await run(guest())).status).toBe('ok');
+    expect(await run(guest())).toEqual({ status: 'limit', scope: 'user_daily' });
+    expect(events.filter(([e]) => e === 'guest_scan_used')).toHaveLength(USER_AI_ACTIONS_PER_DAY);
+  });
+
+  it('never takes AI away when the plan cannot be read', async () => {
+    const { run } = planned(new Error('db down'));
+    for (let i = 0; i < FREE_AI_ACTIONS_PER_DAY + 1; i++) expect((await run(user())).status).toBe('ok');
+  });
+
+  it('keeps everyone signed in at 40 until Plus is live', async () => {
+    const { run } = planned('open');
+    for (let i = 0; i < FREE_AI_ACTIONS_PER_DAY + 1; i++) expect((await run(user())).status).toBe('ok');
+    expect(aiLimitPolicy(false, 'open')).toEqual({ scope: 'user_daily', limit: USER_AI_ACTIONS_PER_DAY });
+    expect(aiLimitPolicy(true, 'open')).toEqual({ scope: 'guest_lifetime', limit: GUEST_AI_ACTIONS_TOTAL });
+    expect(aiLimitPolicy(true, 'free')).toEqual({ scope: 'guest_lifetime', limit: GUEST_AI_ACTIONS_TOTAL });
+  });
+
+  it('counts the free plan in the same daily row the database already knows', async () => {
+    const calls: Record<string, unknown>[] = [];
+    const store = rpcUsageStore(
+      async (fn, args) => {
+        calls.push({ fn, ...args });
+        return { data: true, error: null };
+      },
+      async () => 'free',
+    );
+    expect(await store.plan?.('user-1')).toBe('free');
+    await store.reserve('user-1', '2026-11-30', 'free_daily', FREE_AI_ACTIONS_PER_DAY);
+    expect(calls).toEqual([{ fn: 'reserve_ai_action', p_user: 'user-1', p_date: '2026-11-30', p_scope: 'user_daily', p_limit: 5 }]);
+    expect(rpcUsageStore(async () => ({ data: true, error: null })).plan).toBeUndefined();
+    expect(countingScope('guest_lifetime')).toBe('guest_lifetime');
+    expect(countingScope('user_daily')).toBe('user_daily');
+  });
+
+  it('knows its scopes and the free plan message', () => {
+    expect(AI_LIMIT_SCOPES.every(isAiLimitScope)).toBe(true);
+    expect(isAiLimitScope('free_daily')).toBe(true);
+    expect(isAiLimitScope('monthly')).toBe(false);
+    expect(isAiLimitScope(null)).toBe(false);
+    expect(copy.ai[limitMessageKey('free_daily')]).toContain(String(FREE_AI_ACTIONS_PER_DAY));
+    const rows = [{ usageDate: '2026-11-30', count: 5 }];
+    expect(canUseAiAction(rows, false, '2026-11-30', 'free')).toBe(false);
+    expect(canUseAiAction(rows, false, '2026-11-30', 'plus')).toBe(true);
   });
 });

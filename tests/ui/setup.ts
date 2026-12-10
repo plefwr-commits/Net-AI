@@ -69,3 +69,9 @@ jest.mock('@kingstinct/react-native-healthkit', () => {
     queryCategorySamples: jest.fn(async () => healthKitMock.sleep),
   };
 });
+
+// Stage 50: RevenueCat, steered by tests/ui/purchasesMock.ts.
+jest.mock('react-native-purchases', () => {
+  const { revenueCat } = require('./purchasesMock.ts');
+  return { __esModule: true, default: revenueCat };
+});

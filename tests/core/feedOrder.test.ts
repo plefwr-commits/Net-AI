@@ -81,4 +81,15 @@ describe("Home's Now feed (Stage 25)", () => {
       expect([...order.now, ...order.more]).toEqual(['quests', 'muscle', 'stats']);
     }
   });
+
+  it('puts a price drop to claim second, at every part of the day, and nowhere when there is none (Stage 50)', () => {
+    for (const minutes of [8 * 60, 13 * 60, 19 * 60, 23 * 60]) {
+      const order = feedOrder({ appMinutes: minutes, present: new Set<FeedKey>(['checkin', 'wrapped', 'quests', 'stats', 'plus']), newInsight: false });
+      expect(order.now[1]).toBe('plus');
+      expect([...order.now, ...order.more].filter((k) => k === 'plus')).toHaveLength(1);
+    }
+    expect(feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['plus']), newInsight: false }).now).toEqual(['plus']);
+    const none = feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['checkin', 'quests']), newInsight: false });
+    expect([...none.now, ...none.more]).not.toContain('plus');
+  });
 });

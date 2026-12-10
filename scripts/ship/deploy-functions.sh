@@ -12,14 +12,19 @@ set -euo pipefail
 cli="${SUPABASE_CLI:-supabase@2.122.1}"
 summary="${GITHUB_STEP_SUMMARY:-/dev/null}"
 wait_s="${SHIP_RETRY_WAIT:-10}"
+# Called by another service, not the app, so there's no Supabase sign-in token
+# to check: these check their own secret instead (Stage 50: RevenueCat).
+no_jwt=" plus-webhook "
 
 deployed=()
 for dir in supabase/functions/*/; do
   name="$(basename "$dir")"
   if [[ "$name" == _* || ! -f "$dir/index.ts" ]]; then continue; fi
+  flags=()
+  if [[ "$no_jwt" == *" $name "* ]]; then flags+=(--no-verify-jwt); fi
   for attempt in 1 2 3; do
     echo "Deploying $name (try $attempt)"
-    if npx --yes "$cli" functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" --use-api --import-map supabase/functions/deno.json; then
+    if npx --yes "$cli" functions deploy "$name" --project-ref "$SUPABASE_PROJECT_REF" --use-api --import-map supabase/functions/deno.json ${flags[@]+"${flags[@]}"}; then
       deployed+=("$name")
       break
     fi

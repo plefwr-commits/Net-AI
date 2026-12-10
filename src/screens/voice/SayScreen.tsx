@@ -41,6 +41,8 @@ import { readSpoken, VOICE_HINTS, type VoiceItem, voiceTotals } from '@/voice/vo
 
 import { VoiceItemCard } from './VoiceItemCard.tsx';
 import { type OrbMode, VoiceOrb } from './VoiceOrb.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
+import type { AiLimitScope } from '@core/aiLimits.ts';
 
 type Phase = 'ready' | 'listening' | 'reading' | 'review';
 type Notice = 'noMic' | 'micOff' | 'noSpeech' | 'nothingFood' | 'problem';
@@ -123,6 +125,7 @@ export function SayScreen() {
   const [items, setItemsState] = useState<VoiceItem[]>([]);
   const [missed, setMissed] = useState<string[]>([]);
   const [via, setVia] = useState<'ai' | 'list' | 'limit'>('ai');
+  const [limitScope, setLimitScope] = useState<AiLimitScope | null>(null);
   const [level] = useState(() => new Animated.Value(0));
   const itemsRef = useRef<VoiceItem[]>([]);
   const session = useRef<Session | null>(null);
@@ -165,6 +168,7 @@ export function SayScreen() {
     setItems(next);
     setMissed((m) => [...m, ...result.missed]);
     if (result.items.length > 0 || result.missed.length > 0) setVia(result.via === 'ai' ? 'ai' : result.limit ? 'limit' : 'list');
+    if (result.limit) setLimitScope(result.limit);
     if (next.length === 0 && result.missed.length === 0) {
       setPhase('ready');
       setNotice('nothingFood');
@@ -458,6 +462,7 @@ export function SayScreen() {
               {via === 'limit' ? copy.voice.fromListLimit : copy.voice.fromList}
             </AppText>
           ) : null}
+          {via === 'limit' ? <PlusLimitLink inline scope={limitScope} from="voice" /> : null}
 
           {typing ? (
             <View style={styles.more}>

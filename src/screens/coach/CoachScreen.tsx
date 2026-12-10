@@ -51,6 +51,7 @@ import {
   type CoachExtras,
   type CoachMessage,
   coachRead,
+  coachLimitScopeStore,
   coachSuggestions,
   type InlineRecipe,
   isMoveAction,
@@ -90,6 +91,7 @@ import { useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
 import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
@@ -402,6 +404,7 @@ export function CoachScreen() {
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
   const water = useStore(waterStore);
+  const limitScope = useStore(coachLimitScopeStore);
   const coach = useCoach();
   const memory = useCoachMemory();
   const prices = usePrices();
@@ -570,6 +573,7 @@ export function CoachScreen() {
       scroll={false}
       footer={
         <>
+          {coach.limited ? <PlusLimitLink inline scope={limitScope} from="coach" /> : null}
           {!coach.typing ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestions} keyboardShouldPersistTaps="handled" testID="coach-suggestions">
               {coach.messages.length > 0 ? <MoveChips onMove={move} disabled={coach.typing} /> : null}

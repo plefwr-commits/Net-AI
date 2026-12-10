@@ -33,6 +33,7 @@ import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { IdeaCard } from './IdeaCard.tsx';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -215,6 +216,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
           {state.scope === 'guest_lifetime' ? (
             <TextLink inline testID="ideas-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
           ) : null}
+          <PlusLimitLink inline scope={state.scope} from="ideas" />
         </View>
       ) : null}
       <ShelfLink testID="ideas-value-shelf" />

@@ -16,6 +16,7 @@ import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, letterSpacing, size, spacing } from '@/theme/tokens.ts';
+import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 export type WhatFitsState =
   | { kind: 'idle' }
@@ -103,6 +104,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
           {state.scope === 'guest_lifetime' ? (
             <TextLink testID="what-fits-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
           ) : null}
+          <PlusLimitLink scope={state.scope} from="what-fits" />
           <TextLink label={copy.whatFits.close} onPress={onClose} />
         </>
       ) : null}

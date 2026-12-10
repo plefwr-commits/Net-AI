@@ -23,6 +23,9 @@ import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 import { profile } from './fixtures.ts';
 import { allText, countPrimaryButtons, dragRuler, isDisabled, spinWheel } from './helpers.ts';
 import { INPUT_LIMITS } from '@/screens/setup/setupFlow.ts';
+import { copy } from '@/copy/en-US.ts';
+import { clearPlus, plusStore } from '@/plus/plus.ts';
+import { NO_CUSTOMER } from '@/plus/purchaseTypes.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
   const client = {
@@ -366,6 +369,23 @@ describe('Delete account', () => {
     // Setup starts a fresh stack: back never returns to the deleted account's screens.
     expect(router.dismissAll).toHaveBeenCalled();
     expect((router.dismissAll as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan((router.replace as jest.Mock).mock.invocationCallOrder[0]);
+  });
+
+  it('says first that deleting the account does not cancel Plus, only for someone on Plus (Stage 50)', async () => {
+    await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('delete-account'));
+    expect(screen.queryByTestId('delete-plus-note')).toBeNull();
+    await fireEvent.press(screen.getByTestId('delete-cancel'));
+
+    plusStore.set((s) => ({
+      ...s,
+      userId: 'user-1',
+      status: 'ready',
+      customer: { ...NO_CUSTOMER, active: true, productId: 'net_ai_plus_step_1', willRenew: true, expiresAtMs: Date.now() + 86_400_000 },
+    }));
+    await fireEvent.press(screen.getByTestId('delete-account'));
+    expect(screen.getByTestId('delete-plus-note').props.children).toBe(copy.plus.deleteNote);
+    await clearPlus(null, { erase: false });
   });
 
   it('can be cancelled', async () => {

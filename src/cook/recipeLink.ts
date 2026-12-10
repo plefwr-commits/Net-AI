@@ -7,7 +7,7 @@
 
 import { Linking } from 'react-native';
 
-import type { AiLimitScope } from '@core/aiLimits.ts';
+import { type AiLimitScope, isAiLimitScope } from '@core/aiLimits.ts';
 import { isOpenableLink, type LinkRecipe, type LinkSite, LINK_SITES, parseLinkRecipe, type PoweredRecipe, withPowerUps } from '@core/recipeLink.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -26,7 +26,7 @@ export type GrabResult =
   | { status: 'limit'; scope: AiLimitScope }
   | { status: 'failed' };
 
-const isScope = (x: unknown): x is AiLimitScope => x === 'guest_lifetime' || x === 'user_daily';
+const isScope = (x: unknown): x is AiLimitScope => isAiLimitScope(x);
 
 /** Reads a link, a pasted caption, or both (a link and the caption that came with it). */
 export async function grabRecipe(input: { url?: string | null; text?: string | null }): Promise<GrabResult> {
