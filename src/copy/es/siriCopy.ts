@@ -1,0 +1,100 @@
+// Stage 53: what Siri says, the Apple Watch words and the app icon's quick
+// actions, in Spanish. Same keys as ../siriCopy.ts. The Siri phrases here are
+// the Spanish ones in plugins/siriSpanish.js (tests/guards/siriNative.test.ts
+// keeps them matched), so Siri hears exactly what the settings page shows.
+
+import type { siriCopy } from '../siriCopy.ts';
+import type { Widen } from '../types.ts';
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+export const siriCopyEs: Widen<typeof siriCopy> = {
+  say: {
+    protein: (g: number, targetG: number) => `Llevas ${g} gramos de proteína. Con ${targetG - g} más llegas a ${targetG}.`,
+    proteinHit: (g: number) => `${g} gramos de proteína hoy. Objetivo logrado, día fuerte.`,
+    proteinNone: 'Todavía no registras nada hoy. Tu primer bocado arranca el anillo.',
+    calm: (meals: number, plants: number) =>
+      `${meals} ${plural(meals, 'comida', 'comidas')} y ${plants} ${plural(plants, 'planta', 'plantas')} hasta ahora hoy.`,
+    calmNone: 'Todavía no registras nada hoy. Tu primera comida arranca el día.',
+    streakLit: (days: number) => ` Racha de ${days} ${plural(days, 'día', 'días')} y contando.`,
+    streakWaiting: (days: number) => ` Tu racha de ${days} ${plural(days, 'día', 'días')} espera el primer registro de hoy.`,
+    next: (dish: string, g: number) => `Lo que sigue: ${dish}, con unos ${g} gramos de proteína.`,
+    nextCalm: (dish: string) => `Lo que sigue: ${dish}.`,
+    nextHit: 'Ya lograste tu proteína hoy. Come lo que se sienta bien.',
+    nextNone: 'Abre Net AI y Planea mi día tiene una próxima parada para ti.',
+    fresh: 'Día nuevo, anillo nuevo. Tu primer bocado lo arranca.',
+    freshCalm: 'Día nuevo. Tu primera comida lo arranca.',
+    water: (glass: number, target: number) => `Vaso ${glass} de ${target}. Vas firme.`,
+    waterDone: (target: number) => `Vaso ${target} de ${target}. ¡Agua lista por hoy!`,
+    waterExtra: (glass: number) => `Vaso ${glass}. Puntos extra.`,
+  },
+  watch: {
+    title: 'Hoy',
+    gramsBig: (g: number) => `${g}g`,
+    of: (targetG: number) => `de ${targetG}g`,
+    mealsBig: (n: number) => `${n}`,
+    mealsOf: (n: number) => plural(n, 'comida', 'comidas'),
+    plants: (n: number) => `${n} ${plural(n, 'planta', 'plantas')}`,
+    water: (glasses: number, target: number) => `${glasses} de ${target} vasos`,
+    usualsTitle: 'Registra un clásico',
+    usualProtein: (g: number) => `+${g}g de proteína`,
+    waterTitle: 'Agua',
+    addGlass: '+1 vaso',
+    sent: 'Enviado a tu teléfono',
+    waiting: 'Esperando a tu teléfono',
+    logged: '¡Registrado!',
+    noUsuals: 'Registra algunas comidas en tu teléfono y tus clásicos aparecen aquí.',
+    streakDays: (days: number) => (days === 1 ? 'Racha de 1 día' : `Racha de ${days} días`),
+    noStreak: 'Registra para encenderla',
+  },
+  quick: {
+    log: 'Registrar comida',
+    say: 'Habla para registrar',
+    water: 'Agregar un vaso de agua',
+    report: 'Mi reporte',
+    usual: (dish: string) => `Registrar ${dish}`,
+  },
+  settings: {
+    title: 'Siri y Apple Watch',
+    body: 'Registra tus clásicos y revisa tu día sin abrir la app.',
+    row: 'Siri, Watch e ícono de la app',
+    siriTitle: 'Díselo a Siri',
+    siriBody: 'Funcionan en cuanto la app está en tu teléfono. Toca una para oír lo que Siri dice ahora mismo.',
+    phrases: [
+      { key: 'protein', phrase: 'Cómo va mi proteína en Net AI', what: 'Oye tu día hasta ahora' },
+      { key: 'next', phrase: 'Qué como después en Net AI', what: 'Oye tu próxima parada' },
+      { key: 'usual', phrase: 'Registra un clásico en Net AI', what: 'Siri pregunta cuál y lo registra' },
+      { key: 'water', phrase: 'Agrega agua en Net AI', what: 'Un vaso, sin abrir la app' },
+      { key: 'say', phrase: 'Habla para registrar en Net AI', what: 'Abre Habla para registrar' },
+      { key: 'checkin', phrase: 'Buenos días Net AI', what: 'Abre tu check-in de la mañana' },
+    ],
+    siriSays: 'Siri dice',
+    shortcutsTip: 'Encuéntralas todas en la app Atajos, en Net AI. Pon una en tu pantalla de inicio o en el botón de Acción.',
+    watchTitle: 'En tu Apple Watch',
+    watchBody: 'Tu anillo, tu racha y tu próxima parada en la muñeca. Toca un clásico para registrarlo o agrega un vaso de agua.',
+    watchSteps: [
+      'Abre la app Watch en tu iPhone.',
+      'Baja a Apps disponibles y toca Instalar junto a Net AI.',
+      'Para la carátula: mantén presionada tu carátula, toca Editar y elige Net AI en un espacio de complicación.',
+    ],
+    watchPreview: 'En tu muñeca ahora mismo',
+    watchLive: 'Conectado',
+    watchNotYet: 'Sin configurar',
+    quickTitle: 'Mantén presionado el ícono de la app',
+    quickBody: 'Salta directo a registrar, Habla para registrar, el agua o tu reporte. Tu clásico favorito también aparece ahí.',
+    numbersOffNote: 'Los números están apagados, así que Siri y el reloj hablan de comidas y plantas, nunca de gramos.',
+    phoneOnly: 'Siri y Apple Watch necesitan la app Net AI en un iPhone.',
+    rowHint: 'Registra un clásico o un vaso de agua con tu voz o desde tu muñeca',
+    rowHintAndroid: 'Mantén presionado el ícono de la app para entrar directo',
+    tapHint: 'Toca para oírlo',
+    quoted: (phrase: string) => `"${phrase}"`,
+    openShortcuts: 'Abrir la app Atajos',
+    usualSays: (dish: string) => `Registrando ${dish}.`,
+    usualNone: 'Siri pregunta cuál clásico. Registra algunas comidas y aparecen aquí.',
+    opens: 'No hace falta respuesta. Net AI se abre justo ahí.',
+    notYet: 'Abre Inicio una vez para que Siri pueda ver tu día.',
+    watchTap: 'Toca el reloj para pasar las pantallas',
+    onFace: 'En tu carátula',
+    androidNote: 'Siri y Apple Watch son solo para iPhone. Los atajos del ícono de la app funcionan aquí mismo.',
+  },
+};

@@ -1,0 +1,44 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Net AI",
+    "NSCameraUsageDescription": "Net AI usa la cámara para leer tus comidas y códigos de barras.",
+    "NSMicrophoneUsageDescription": "Net AI usa el micrófono para que puedas decir lo que comiste.",
+    "NSSpeechRecognitionUsageDescription": "Net AI convierte lo que dices en los alimentos que comiste.",
+    "NSHealthShareUsageDescription": "Net AI lee tus pasos y tu sueño para llenar tu check-in de la mañana y contar los pasos de tu misión del día.",
+    "Localizable.strings": {
+      "How Is My Day": "Cómo va mi día",
+      "What To Eat Next": "Qué comer después",
+      "Log a Usual": "Registrar un clásico",
+      "Add a Glass of Water": "Agregar un vaso de agua",
+      "Talk to Log": "Habla para registrar",
+      "Log Food": "Registrar comida",
+      "Morning Check-in": "Check-in de la mañana",
+      "Make My Report": "Hacer mi reporte",
+      "Hear your protein, streak and day so far.": "Escucha tu proteína, tu racha y tu día hasta ahora.",
+      "Hear your next stop from Plan my day.": "Escucha tu próxima parada de Planea mi día.",
+      "Log one of your usual meals again, just like last time.": "Registra otra vez uno de tus clásicos, igual que la última vez.",
+      "Add one glass of water to today.": "Agrega un vaso de agua a hoy.",
+      "Say what you ate and Net AI logs it.": "Di lo que comiste y Net AI lo registra.",
+      "Open logging: photo, search, barcode or type it in.": "Abre el registro: foto, búsqueda, código de barras o escríbelo.",
+      "Open your good morning check-in.": "Abre tu check-in de buenos días.",
+      "Open the report for your dietitian, doctor or trainer.": "Abre el reporte para tu nutriólogo, médico o entrenador.",
+      "How is my day": "Cómo va mi día",
+      "What to eat next": "Qué comer después",
+      "Log a usual": "Registrar un clásico",
+      "Add water": "Agregar agua",
+      "Talk to log": "Habla para registrar",
+      "Log food": "Registrar comida",
+      "Check in": "Check-in",
+      "My report": "Mi reporte",
+      "Usual": "Clásico",
+      "Which usual?": "¿Cuál clásico?",
+      "Log ${usual}": "Registrar ${usual}",
+      "Name": "Nombre",
+      "Logging %@.": "Registrando %@.",
+      "Open Net AI once so I can see your day.": "Abre Net AI una vez para que pueda ver tu día."
+    }
+  },
+  "android": {
+    "app_name": "Net AI"
+  }
+}

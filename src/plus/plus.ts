@@ -118,7 +118,7 @@ export function money(amount: number, currency: string): string {
 /** "Jan 9", in this phone's time. */
 export function shortDate(ms: number): string {
   const d = new Date(ms);
-  return `${copy.months[d.getMonth()]} ${d.getDate()}`;
+  return copy.time.shortDate(d.getMonth() + 1, d.getDate());
 }
 
 /** The store's record, the server's count and this phone's claim, together. */

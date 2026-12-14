@@ -8,6 +8,7 @@ import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_sha
 import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { type SwapResult, swapSpec } from '../_shared/core/aiSchemas.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, SWAP_SYSTEM, swapContent } from '../_shared/prompts.ts';
 
@@ -56,6 +57,7 @@ export async function handleSwap(req: Request, deps: SwapDeps): Promise<Response
     track: deps.track(caller),
     call: async () => {
       const result = await callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: swapSpec,

@@ -17,6 +17,7 @@ import { usualKey } from '@core/usuals.ts';
 
 import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
+import { languageStore } from '@/copy/languageState.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
 import { calmStore, loadCalm } from '@/calm/calm.ts';
 import { coachStore } from '@/coach/coachChat.ts';
@@ -169,7 +170,7 @@ export function startSiriSync(): void {
     await loadHandled();
     syncSiri();
   });
-  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore, calmStore, waterStore, handledStore].map((store) =>
+  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore, calmStore, waterStore, handledStore, languageStore].map((store) =>
     store.subscribe(soon),
   );
   stops.push(onOutboxChange(soon));

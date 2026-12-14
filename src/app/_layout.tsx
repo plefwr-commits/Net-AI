@@ -13,11 +13,12 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startBoot } from '@/boot/boot.ts';
+import { loadLanguage, recheckPhoneLanguage, useLanguage } from '@/copy/language.ts';
 import { startReminders } from '@/reminders/index.ts';
 import { SiriBridge } from '@/siri/SiriBridge.tsx';
 import { startSiriSync } from '@/siri/siriSync.ts';
@@ -34,6 +35,16 @@ export default function RootLayout() {
     PlusJakartaSans_700Bold,
     PlusJakartaSans_800ExtraBold,
   });
+  // Stage 53: the language (English or Spanish), read before the first screen.
+  const language = useLanguage();
+  useEffect(() => {
+    void loadLanguage();
+    // Android keeps the app running when the phone's language changes.
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active') recheckPhoneLanguage();
+    });
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     void startBoot();
     startReminders();
@@ -41,10 +52,13 @@ export default function RootLayout() {
     startCookAlongSync();
     startSiriSync();
   }, []);
-  // Hold on the background until the fonts are in, so text never jumps to another face.
-  if (!fontsLoaded && !fontError) return <View style={styles.root} />;
+  // Hold on the background until the fonts and the language are in, so text
+  // never jumps to another face or another language.
+  if ((!fontsLoaded && !fontError) || !language.loaded) return <View style={styles.root} />;
+  // A new language draws every screen again (the key), so no word is left over
+  // from the last one. The screens you had open stay open.
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView key={language.language} style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>

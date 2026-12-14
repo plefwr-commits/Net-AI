@@ -293,6 +293,7 @@ describe('Ask Coach (Stage 32)', () => {
     expect(invoke).toHaveBeenCalledWith('coach-chat', {
       body: {
         tz: 'America/Chicago',
+        lang: 'en',
         context: expect.objectContaining({
           dayPart: 'midday',
           proteinG: 60,

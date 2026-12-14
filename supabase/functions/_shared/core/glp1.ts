@@ -5,6 +5,7 @@
 // three small meals (enough food, little and often). Nothing here rewards eating
 // less, and all of it stays on the phone.
 
+import { spanishStems } from './spanishWords.ts';
 import { addDays, isoWeekday } from './days.ts';
 import { type Recipe, type RecipePrefs, recipesFor } from './recipes.ts';
 import type { LocalDate } from './types.ts';
@@ -155,13 +156,14 @@ export function cleanGlp1(raw: unknown): CoachGlp1 | null {
 
 /** Dose or medicine instructions a reply must never give: amounts, or changing, skipping or timing the medicine. */
 export const DOSE_TALK =
-  /\b\d+(\.\d+)?\s?(mg|milligrams?|units?)\b|\b(increase|raise|lower|reduce|decrease|skip|double|split|stop|pause|change|adjust|up|move|delay)\s+(your|the|a|that)\s+(dose|dosage|shot|injection|jab|pill|medicine|medication|meds)\b/i;
+  /\b\d+(\.\d+)?\s?(mg|milligrams?|units?|miligramos?|unidades?)(?![a-záéíóúñü])|\b(increase|raise|lower|reduce|decrease|skip|double|split|stop|pause|change|adjust|up|move|delay)\s+(your|the|a|that)\s+(dose|dosage|shot|injection|jab|pill|medicine|medication|meds)\b|(aumenta|sube|baja|reduce|disminuye|s[aá]ltate|salta|dobla|divide|deja|pausa|cambia|ajusta|mueve|retrasa)r?(te)?\s+(tu|la|una|esa)\s+(dosis|inyecci[oó]n|pastilla|medicina|medicamento)/i;
 
 /** GLP-1 medicine names (a question about them is a medical one). */
 export const GLP1_NAMES = /\b(ozempic|wegovy|mounjaro|zepbound|rybelsus|semaglutide|tirzepatide|liraglutide|saxenda|glp-?1)\b/i;
 
 /** A question about the dose or its timing: always one for the prescriber. */
-export const DOSE_ASK = /\b(dos(e|es|age|ing)|titrat\w*|how much (should i |to )?(inject|take)|missed (my |a )?(shot|dose|pill|injection))\b/i;
+export const DOSE_ASK =
+  /\b(dos(e|es|age|ing)|titrat\w*|how much (should i |to )?(inject|take)|missed (my |a )?(shot|dose|pill|injection))\b|dosis|titula|cu[aá]nto (me )?(debo |tengo que )?(inyectar|tomar)|se me olvid[oó] (mi |la )?(inyecci[oó]n|dosis|pastilla)|olvid[eé] (mi |la )?(inyecci[oó]n|dosis|pastilla)/i;
 
 const TUMMY_WORDS: readonly [TummyKind, RegExp][] = [
   ['nausea', /\b(nause\w*|queasy|sick to my stomach|feel(ing)? sick)\b/i],
@@ -169,6 +171,12 @@ const TUMMY_WORDS: readonly [TummyKind, RegExp][] = [
   ['constipation', /\b(constipat\w*|backed up|can'?t (go|poop)|bloat\w*)\b/i],
   ['full_fast', /\b(full (so |too )?(fast|quick(ly)?|after a few bites)|get full)\b/i],
   ['low_appetite', /\b(no appetite|not hungry|never hungry|lost my appetite|appetite is (gone|low))\b/i],
+  // Stage 53: the same feelings in Spanish.
+  ['nausea', spanishStems('n[aá]usea|asco|mareo|mareada|mareado|revuelto el est[oó]mago|me siento mal del est[oó]mago')],
+  ['heartburn', spanishStems('acidez|agruras|reflujo|eructo|indigesti[oó]n')],
+  ['constipation', spanishStems('estre[ñn]i|no puedo ir al ba[ñn]o|inflamad|hinchad|distensi[oó]n')],
+  ['full_fast', spanishStems('me lleno (?:muy |demasiado )?(?:r[aá]pido|pronto)|lleno con (?:pocos|unos) bocados|llena con (?:pocos|unos) bocados')],
+  ['low_appetite', spanishStems('sin apetito|no tengo (?:hambre|apetito)|nunca tengo hambre|perd[ií] el apetito|poco apetito')],
 ];
 
 /** The tummy feeling a message is about, if any (for the built-in coach, with the companion on). */

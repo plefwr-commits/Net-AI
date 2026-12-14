@@ -5,6 +5,7 @@
 // or planning a pregnancy. Hunger running higher before a period is treated as
 // normal and fed, never fought. All of it stays on the phone.
 
+import { spanishStems } from './spanishWords.ts';
 import { addDays, daysBetween } from './days.ts';
 import { dishesWithFoods, foodScore, type Recipe, type RecipePrefs } from './recipes.ts';
 import type { LocalDate } from './types.ts';
@@ -248,6 +249,12 @@ const SYMPTOM_WORDS: readonly [Symptom, RegExp][] = [
   ['headache', /\b(headaches?|migraines?)\b/i],
   ['low_mood', /\b(pms|moody|low mood|irritable|weepy)\b/i],
   ['tender', /\b(tender|sore (breasts?|boobs?|chest))\b/i],
+  // Stage 53: the same in Spanish.
+  ['cramps', spanishStems('c[oó]lico|calambre|dolor de regla|dolor menstrual|dolor de periodo|dolor de per[ií]odo')],
+  ['bloating', spanishStems('inflamad|hinchad|distensi[oó]n|inflamaci[oó]n')],
+  ['headache', spanishStems('dolor de cabeza|migra[ñn]a|jaqueca')],
+  ['low_mood', spanishStems('spm|de malas|irritable|bajo [aá]nimo|[aá]nimo bajo|sensible|chillona|llorona')],
+  ['tender', spanishStems('senos sensibles|pechos sensibles|me duelen los (?:senos|pechos)|sensibilidad en los (?:senos|pechos)')],
 ];
 
 /** The symptom a message is about, if any (for the built-in coach, with the mode on). */
@@ -257,4 +264,5 @@ export function symptomIn(text: string): Symptom | null {
 }
 
 /** A reply that reads the cycle as fertility or birth control advice, which Coach never gives. */
-export const FERTILITY_TALK = /\b(fertile (window|days?)|most fertile|(you['’]re|you are|you['’]ll be) fertile|safe days?|(can['’]t|cannot|won['’]t) get pregnant|chances? of (getting )?pregnant)\b/i;
+export const FERTILITY_TALK =
+  /\b(fertile (window|days?)|most fertile|(you['’]re|you are|you['’]ll be) fertile|safe days?|(can['’]t|cannot|won['’]t) get pregnant|chances? of (getting )?pregnant)\b|d[ií]as? f[eé]rtil(es)?|ventana f[eé]rtil|m[aá]s f[eé]rtil|(est[aá]s|estar[aá]s|eres) f[eé]rtil|d[ií]as? seguros?|no (puedes|podr[aá]s|vas a) (quedar|salir) embarazada|probabilidad(es)? de (quedar|salir) embarazada/i;

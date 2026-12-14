@@ -35,9 +35,14 @@ const config: ExpoConfig = {
   },
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
+  // Stage 53: Spanish for what the phone itself shows (permission messages,
+  // Siri's intent names and answers). The app's own words follow the language
+  // picked in Settings (src/copy/language.ts).
+  locales: { es: './languages/es.json' },
   ios: {
     bundleIdentifier: 'app.netai.nutrition',
     usesAppleSignIn: true,
+    infoPlist: { CFBundleAllowMixedLocalizations: true },
     // Stage 52: the watch app is signed with the same team. Not a secret (every signed
     // app carries it): put the 10-character Team ID from developer.apple.com in
     // eas.json's build env as APPLE_TEAM_ID.
@@ -59,7 +64,8 @@ const config: ExpoConfig = {
   plugins: [
     'expo-router',
     ['expo-splash-screen', { image: './assets/splash-icon.png', imageWidth: 180, backgroundColor: BACKGROUND }],
-    'expo-localization',
+    // Stage 53: English and Spanish, so the phone's per-app language setting offers both.
+    ['expo-localization', { supportedLocales: { ios: ['en', 'es'], android: ['en', 'es'] } }],
     [
       'expo-camera',
       {
@@ -143,6 +149,8 @@ const config: ExpoConfig = {
     // from the app (src/siri/siriSync.ts), so there is nothing to list here.
     'expo-quick-actions',
     ...(SIRI ? [['expo-app-intents', { directory: 'native' }] as [string, { directory: string }]] : []),
+    // Stage 53: the Siri phrases in Spanish (languages/siri-es.json).
+    ...(SIRI ? ['./plugins/siriSpanish.js'] : []),
     // The watch app and its complication (targets/watch, targets/watch-widget).
     ...(WATCH ? ['@bacons/apple-targets'] : []),
   ],

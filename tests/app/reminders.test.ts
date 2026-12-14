@@ -5,8 +5,10 @@ import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
 
 import { copy } from '@/copy/en-US.ts';
+import { speakForTests } from '@/copy/languageState.ts';
 import {
   askAfterFirstMeal,
+  clearReminders,
   type NotificationPermission,
   type Notifier,
   reminderDateFromId,
@@ -438,5 +440,26 @@ describe('visit reminders (Stage 51)', () => {
     const { deps, notifier } = setup('2026-12-07T14:00:00Z', { enabled: () => false, visit: visitOn('2026-12-10') });
     await syncReminders(deps);
     expect(notifier.items.size).toBe(0);
+  });
+});
+
+describe('a new language (Stage 53)', () => {
+  afterEach(() => speakForTests('en'));
+
+  it('clears only our reminders, and the next sync writes them in the new words', async () => {
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER] });
+    await syncReminders(deps);
+    const english = [...notifier.items.values()].map((i) => i.body);
+    expect(english.length).toBeGreaterThan(0);
+    notifier.items.set('someone-elses', { at: new Date(), body: 'kept' });
+
+    speakForTests('es');
+    expect(await clearReminders(notifier)).toBe(english.length);
+    expect([...notifier.items.keys()]).toEqual(['someone-elses']);
+
+    await syncReminders(deps);
+    const spanish = [...notifier.items.entries()].filter(([id]) => id !== 'someone-elses').map(([, i]) => i.body);
+    expect(spanish).toHaveLength(english.length);
+    expect(spanish.some((body) => !english.includes(body))).toBe(true);
   });
 });

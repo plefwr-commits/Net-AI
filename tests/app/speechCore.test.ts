@@ -1,3 +1,4 @@
+import { speakForTests } from '@/copy/languageState.ts';
 import { levelFor, makeSpeechEngine, problemFor, type SpeechCallbacks, type SpeechModuleLike } from '@/voice/speechCore.ts';
 
 type Listener = (payload: unknown) => void;
@@ -72,6 +73,17 @@ describe('the speech engine', () => {
     expect(f.started).toEqual([
       expect.objectContaining({ lang: 'en-US', interimResults: true, continuous: true, addsPunctuation: true, contextualStrings: ['kefir'], volumeChangeEventOptions: expect.objectContaining({ enabled: true }) }),
     ]);
+  });
+
+  it('listens in Spanish when the app speaks Spanish', () => {
+    speakForTests('es');
+    try {
+      const f = fakeModule();
+      makeSpeechEngine(f.mod).listen(recorder(), []);
+      expect(f.started).toEqual([expect.objectContaining({ lang: 'es-US' })]);
+    } finally {
+      speakForTests('en');
+    }
   });
 
   it('keeps finished phrases and adds the one being heard', () => {

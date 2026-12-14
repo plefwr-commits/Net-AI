@@ -1,0 +1,19 @@
+{
+  "How is my protein in ${applicationName}": "Cómo va mi proteína en ${applicationName}",
+  "How is my day in ${applicationName}": "Cómo va mi día en ${applicationName}",
+  "Check my protein in ${applicationName}": "Revisa mi proteína en ${applicationName}",
+  "What should I eat next in ${applicationName}": "Qué como después en ${applicationName}",
+  "What is next in ${applicationName}": "Qué sigue en ${applicationName}",
+  "Log a usual in ${applicationName}": "Registra un clásico en ${applicationName}",
+  "Log ${usual} in ${applicationName}": "Registra ${usual} en ${applicationName}",
+  "Log my usual in ${applicationName}": "Registra mi clásico en ${applicationName}",
+  "Add water in ${applicationName}": "Agrega agua en ${applicationName}",
+  "Log a glass of water in ${applicationName}": "Registra un vaso de agua en ${applicationName}",
+  "Talk to log in ${applicationName}": "Habla para registrar en ${applicationName}",
+  "Tell ${applicationName} what I ate": "Dile a ${applicationName} lo que comí",
+  "Log food in ${applicationName}": "Registra comida en ${applicationName}",
+  "Log a meal in ${applicationName}": "Registra una comida en ${applicationName}",
+  "Check in with ${applicationName}": "Haz mi check-in en ${applicationName}",
+  "Good morning ${applicationName}": "Buenos días ${applicationName}",
+  "Make my report in ${applicationName}": "Haz mi reporte en ${applicationName}"
+}

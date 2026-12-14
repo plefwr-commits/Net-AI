@@ -87,6 +87,17 @@ async function currentSlots(deps: ReminderDeps): Promise<MealSlot[]> {
   return detected;
 }
 
+/**
+ * Stage 53: cancels every reminder this app scheduled, so the next sync
+ * schedules them again in a new language (a sync keeps the ones it already
+ * has, words and all).
+ */
+export async function clearReminders(notifier: Notifier): Promise<number> {
+  const ours = (await notifier.scheduled()).filter((id) => id.startsWith(REMINDER_ID_PREFIX));
+  for (const id of ours) await notifier.cancel(id);
+  return ours.length;
+}
+
 /** Makes the scheduled reminders match the plan. */
 export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
   const slots = await currentSlots(deps);

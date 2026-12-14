@@ -10,6 +10,7 @@ import { cleanCoachContext, cleanCoachHistory, coachReplySpec } from '../_shared
 import { cleanCoachMemory, cleanMemoryText } from '../_shared/core/coachMemory.ts';
 import type { EatingStyle } from '../_shared/core/personal.ts';
 import type { BodyProfile } from '../_shared/core/types.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, COACH_CHAT_SYSTEM, coachChatContent } from '../_shared/prompts.ts';
 
@@ -47,6 +48,7 @@ export async function handleCoachChat(req: Request, deps: CoachChatDeps): Promis
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: coachReplySpec({ numbersOff: context.calm?.numbersOff === true, glp1: !!context.glp1, cycle: !!context.cycle, recovery: !!context.recovery }),

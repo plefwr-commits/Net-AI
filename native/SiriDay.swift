@@ -30,7 +30,8 @@ struct SiriDaySummary: Decodable {
 enum SiriDay {
   static let key = "net-ai.today.v1"
   /// Before the app has run once (or after signing out).
-  static let notYet = "Open Net AI once so I can see your day."
+  // Stage 53: Spanish from languages/es.json (Localizable.strings).
+  static let notYet = String(localized: "Open Net AI once so I can see your day.")
 
   static func json() -> String? {
     return UserDefaults.standard.string(forKey: key)

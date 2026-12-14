@@ -80,6 +80,7 @@ import { createStore, useStore } from '@/state/store.ts';
 
 import { cheerExperiment, coachMemoryStore, forgetMemory, markNotesSeen, memoryForCoach, memoryPicks, remember, startExperiment } from './coachMemory.ts';
 import type { CoachDay } from './myCoachContext.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 const KEY = 'net-ai/coach/v1';
 /** The most messages kept for a day. */
@@ -470,7 +471,14 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     }
     case 'meal': {
       const t = text.toLowerCase();
-      const meal = /\bbreakfast\b/.test(t) ? 'breakfast' : /\blunch\b/.test(t) ? 'lunch' : /\b(dinner|tonight|supper)\b/.test(t) ? 'dinner' : mealForDayPart(ctx.dayPart);
+      // Stage 53: the Spanish meal words too ("desayuno", "almuerzo", "cena", "esta noche").
+      const meal = /\bbreakfast\b|desayun/.test(t)
+        ? 'breakfast'
+        : /\blunch\b|almuerz|almorzar/.test(t)
+          ? 'lunch'
+          : /\b(dinner|tonight|supper)\b|cena|cenar|esta noche/.test(t)
+            ? 'dinner'
+            : mealForDayPart(ctx.dayPart);
       const dish = pickRecipe(meal, ctx.today, extras.prefs, turn);
       return dish
         ? out(r.meal(r.mealNames[meal], dish.name, dish.proteinG, dish.minutes, dish.hook), [...cook(dish), { kind: 'fridge' }])
@@ -585,7 +593,7 @@ function aiAllowed(): boolean {
 async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {
   try {
     const { data, error } = await getSupabase().functions.invoke('coach-chat', {
-      body: { tz: deviceTimeZone(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT), memory: memoryForCoach() },
+      body: { tz: deviceTimeZone(), lang: currentLanguage(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT), memory: memoryForCoach() },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && typeof data.reply === 'string' && data.reply.trim()) {

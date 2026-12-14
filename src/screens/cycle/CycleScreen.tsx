@@ -58,7 +58,7 @@ const letter = (weekday: number) => copy.weekdays[weekday - 1].slice(0, 1);
 
 function dateText(date: LocalDate): string {
   const [, m, d] = date.split('-').map(Number);
-  return `${copy.months[m - 1]} ${d}`;
+  return copy.time.shortDate(m, d);
 }
 
 function back() {

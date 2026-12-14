@@ -7,6 +7,7 @@ import type { MealIdea, MealKind } from '@core/aiSchemas.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export type MealIdeasResponse =
   | { status: 'ok'; ideas: MealIdea[]; atMax: boolean }
@@ -22,7 +23,7 @@ export async function requestMealIdeas(input: {
   try {
     const { data, error } = await getSupabase().functions.invoke('meal-ideas', {
       body: {
-        tz: deviceTimeZone(),
+        tz: deviceTimeZone(), lang: currentLanguage(),
         meal: input.meal,
         eaten_kcal: input.kcal,
         eaten_protein_g: input.proteinG,

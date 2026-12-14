@@ -11,6 +11,7 @@ import type { ProteinKey } from '@core/taste.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { currentUserId } from '@/auth/session.ts';
+import { copy } from '@/copy/en-US.ts';
 import { bootStore } from '@/boot/boot.ts';
 import { type CoachState, coachStore } from '@/coach/coachChat.ts';
 import { coachPrefs, fixedStops, stopDish } from '@/coach/nextStop.ts';
@@ -89,7 +90,7 @@ export function widgetDay(nowMs: number = Date.now(), timeZone: string = deviceT
 /** What the widget should show now: the day, the welcome face when signed out, or null while loading. */
 export function currentWidgetProps(nowMs: number = Date.now()): WidgetProps | null {
   const boot = bootStore.get();
-  if (boot.ready && !boot.hasProfile) return widgetStart();
+  if (boot.ready && !boot.hasProfile) return widgetStart(copy.widget);
   const day = widgetDay(nowMs);
-  return day ? widgetSignedIn(widgetFaces(day)) : null;
+  return day ? widgetSignedIn(widgetFaces(day), copy.widget) : null;
 }

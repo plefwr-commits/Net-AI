@@ -50,11 +50,10 @@ import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens
 import { FEEL_COLOR } from './FeelCard.tsx';
 
 const MINUTE_MS = 60_000;
-const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S'] as const;
 
 function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);
-  return `${copy.months[m - 1]} ${d}`;
+  return copy.time.shortDate(m, d);
 }
 
 /** Three bubbles rising through the beaker, one after another. */
@@ -121,7 +120,7 @@ function Tube({ day, index, weekday }: { day: LabProgress['days'][number]; index
         {day.felt ? <View style={styles.feltDot} testID={`lab-tube-${day.n}-felt`} /> : null}
       </View>
       <AppText variant="caption" weight={day.today ? 'extrabold' : 'semibold'} tone={day.today ? 'swap' : 'muted'}>
-        {WEEKDAY_LETTERS[weekday - 1]}
+        {copy.weekdays[weekday - 1].slice(0, 1)}
       </AppText>
     </View>
   );

@@ -83,38 +83,41 @@ export interface WidgetProps {
   links: { open: string; log: string; say: string };
 }
 
-const WORDS = { title: widgetCopy.title, log: widgetCopy.log, say: widgetCopy.say };
+type WidgetWords = typeof widgetCopy;
+
+/** The wide widget's words, in the app's language (the first look is English). */
+const wordsFrom = (w: WidgetWords) => ({ title: w.title, log: w.log, say: w.say });
 
 /** Deep links (the app's scheme is netai). */
 export const WIDGET_LINKS = { open: 'netai://home', log: 'netai://log', say: 'netai://say' } as const;
 const START_LINKS = { open: 'netai://', log: 'netai://', say: 'netai://' } as const;
 
 /** Before sign in (and the first look before the app has run): open the app to start. */
-export function widgetStart(): WidgetProps {
+export function widgetStart(w: WidgetWords = widgetCopy): WidgetProps {
   return {
     faces: [
       {
         from: 0,
         fill: 0,
-        big: widgetCopy.grams(0),
-        of: widgetCopy.signedOut.of,
-        percent: widgetCopy.percent(0),
-        line: widgetCopy.signedOut.line,
-        inline: widgetCopy.signedOut.line,
+        big: w.grams(0),
+        of: w.signedOut.of,
+        percent: w.percent(0),
+        line: w.signedOut.line,
+        inline: w.signedOut.line,
         hit: false,
         streak: String(0),
-        streakWords: widgetCopy.noStreak,
+        streakWords: w.noStreak,
         lit: false,
       },
     ],
     look: widgetLook,
-    words: WORDS,
+    words: wordsFrom(w),
     links: START_LINKS,
   };
 }
 
-export function widgetSignedIn(faces: WidgetFace[]): WidgetProps {
-  return { faces, look: widgetLook, words: WORDS, links: WIDGET_LINKS };
+export function widgetSignedIn(faces: WidgetFace[], w: WidgetWords = widgetCopy): WidgetProps {
+  return { faces, look: widgetLook, words: wordsFrom(w), links: WIDGET_LINKS };
 }
 
 /** The face showing at a time (the layouts repeat this, since they can't import it). */

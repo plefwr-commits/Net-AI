@@ -6,6 +6,7 @@ import type { AiLimitScope } from '@core/aiLimits.ts';
 
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export type SwapResponse =
   | { status: 'ok'; swapId: string; original: SwapOriginal; options: SwapOption[] }
@@ -14,7 +15,7 @@ export type SwapResponse =
 
 export async function requestSwap(craving: string): Promise<SwapResponse> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('swap', { body: { tz: deviceTimeZone(), craving } });
+    const { data, error } = await getSupabase().functions.invoke('swap', { body: { tz: deviceTimeZone(), lang: currentLanguage(), craving } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && data.swap_id) {
       return { status: 'ok', swapId: String(data.swap_id), original: data.original as SwapOriginal, options: data.options as SwapOption[] };
@@ -30,7 +31,7 @@ export type RecipeResponse = { status: 'ok'; recipe: RecipeResult } | { status: 
 
 export async function requestRecipe(swapId: string, option: number): Promise<RecipeResponse> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('swap-recipe', { body: { swap_id: swapId, option } });
+    const { data, error } = await getSupabase().functions.invoke('swap-recipe', { body: { swap_id: swapId, option, lang: currentLanguage() } });
     if (error || !data || data.status !== 'ok') return { status: 'fallback' };
     return { status: 'ok', recipe: data.recipe as RecipeResult };
   } catch {

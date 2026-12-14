@@ -9,6 +9,7 @@ import { createWidget, type Widget } from 'expo-widgets';
 import { Platform } from 'react-native';
 
 import { appOpenStore } from '@/boot/appOpen.ts';
+import { languageStore } from '@/copy/languageState.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
 import { coachStore } from '@/coach/coachChat.ts';
 import { planStore } from '@/cook/weekPlan.ts';
@@ -72,7 +73,7 @@ function soon() {
 export function startWidgetSync(): void {
   if (stops.length > 0) return;
   void startBoot().then(() => syncWidget());
-  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore].map((store) => store.subscribe(soon));
+  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore, languageStore].map((store) => store.subscribe(soon));
   stops.push(onOutboxChange(soon));
 }
 

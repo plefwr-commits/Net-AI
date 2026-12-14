@@ -1,7 +1,8 @@
 // Rules for text Claude returns (separate from our own app copy rules).
 //
 // - Banned phrases make the response invalid, so it is retried once and then
-//   falls back: "guilt-free", "cheat", "bad food".
+//   falls back: "guilt-free", "cheat", "bad food" (and in Spanish "sin culpa",
+//   "trampa", "comida mala").
 // - Em dashes and emoji are cleaned up automatically, never retried:
 //   an em dash becomes a comma, emoji are removed.
 
@@ -9,6 +10,10 @@ const BANNED_AI_PHRASES: readonly { label: string; pattern: RegExp }[] = [
   { label: 'guilt-free', pattern: /guilt[\s\-\u2010\u2011]*free/i },
   { label: 'cheat', pattern: /\bcheat/i },
   { label: 'bad food', pattern: /\bbad[\s\-]+foods?\b/i },
+  // Stage 53: the same rules for a Spanish answer.
+  { label: 'sin culpa', pattern: /\bsin\s+culpas?\b/i },
+  { label: 'trampa', pattern: /\btrampas?\b/i },
+  { label: 'comida mala', pattern: /\bcomidas?\s+mal[ao]s?\b/i },
 ];
 
 export function findBannedAiPhrase(text: string): string | null {

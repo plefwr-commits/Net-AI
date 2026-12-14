@@ -206,7 +206,7 @@ export function MuscleWeeks({ muscle }: { muscle: MuscleNow }) {
       <View style={styles.weeks}>
         {muscle.recent.map((w) => {
           const [, month, day] = w.start.split('-').map(Number);
-          const label = `${copy.months[month - 1]} ${day}`;
+          const label = copy.time.shortDate(month, day);
           return (
             <View key={w.start} style={styles.weekCell} accessible accessibilityLabel={t.progressWeek(label, w.locked)} testID={`muscle-week-${w.start}`}>
               {w.locked ? (

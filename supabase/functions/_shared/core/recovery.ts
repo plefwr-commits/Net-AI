@@ -140,4 +140,5 @@ export function cleanRecovery(raw: unknown): CoachRecovery | null {
 }
 
 /** On a recovery day, hunger is fed, never fought: a reply may not tell them to resist, fight or push through it. */
-export const HUNGER_FIGHT = /\b(resist|fight|ignore|push through|power through|ride out|wait out)\b[^.!?]{0,24}\b(cravings?|hunger|hungry|appetite)\b/i;
+export const HUNGER_FIGHT =
+  /\b(resist|fight|ignore|push through|power through|ride out|wait out)\b[^.!?]{0,24}\b(cravings?|hunger|hungry|appetite)\b|(resiste|resistir|resistes|aguanta|aguantar|aguantes|ignora|ignorar|ignores|combate|combatir|lucha contra|luchar contra|enga[ñn]a|enga[ñn]ar)[^.!?]{0,24}(antojos?|hambre|apetito)/i;

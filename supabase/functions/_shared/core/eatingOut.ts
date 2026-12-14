@@ -1196,20 +1196,39 @@ export function cleanPlace(v: unknown): string | null {
 /** Words that say where, but not which place: "at a restaurant", "from the drive thru". */
 const NOT_A_PLACE = /^(restaurants?|places?|diners?|bars?|pubs?|cafes?|caf\u00e9s?|work|home|the office|office|school|a party|party|parties|weddings?|events?|drive.?thr(u|ough)|fast food( places?)?|takeout|take.?out|my \w+'?s?( house)?|friends?'?s?( house)?|my house|the mall|mall|airport|the airport|stadium|games?|movies?|night|lunch|dinner|breakfast)$/;
 
+/** Stage 53: the same in Spanish ("en casa", "en la oficina", "en la mañana"). */
+const NOT_A_PLACE_ES =
+  /^(el|la|los|las|un|una|mi|mis|tu|su|restaurantes?|lugar(es)?|un lugar|bares?|cafeter[ií]as?|casa|mi casa|la casa|casa de \S+|trabajo|el trabajo|mi trabajo|oficina|la oficina|escuela|la escuela|universidad|la universidad|fiestas?|una fiesta|bodas?|una boda|eventos?|autoservicio|el autoservicio|comida r[aá]pida|centro comercial|el centro comercial|plaza|la plaza|aeropuerto|el aeropuerto|estadio|el estadio|cine|el cine|noche|la noche|ma[ñn]ana|la ma[ñn]ana|tarde|la tarde|desayuno|el desayuno|comida|la comida|almuerzo|el almuerzo|cena|la cena|serio|general|realidad|cuenta|todo|nada|algo|eso|esto|semana|la semana|el d[ií]a|d[ií]a|\d.*|\S+ minutos?)$/;
+
 /**
  * The place in a message like "what should I get at Chipotle tonight?", for the
  * coach to open its power order. Null when no place is named.
  */
 export function placeIn(text: string): string | null {
-  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ').trim();
+  const t = text.replace(/[\u2018\u2019]/g, "'").replace(/[¿¡]/g, '').replace(/\s+/g, ' ').trim();
   const m = /\b(?:at|from)\s+(.+)$/i.exec(t);
-  if (!m) return null;
-  const rest = m[1]
+  if (m) return placeFrom(m[1], false);
+  // Stage 53: "¿Qué pido en Chipotle esta noche?" The last "en" that names a
+  // place wins ("pensando en comer en Chipotle en la noche" is Chipotle).
+  const starts = [...t.matchAll(/(?:^|\s)en\s+/gi)].map((x) => (x.index ?? 0) + x[0].length);
+  for (const at of starts.reverse()) {
+    const place = placeFrom(t.slice(at), true);
+    if (place) return place;
+  }
+  return null;
+}
+
+function placeFrom(words: string, spanish: boolean): string | null {
+  if (spanish && NOT_A_PLACE_ES.test(words.replace(/[?.!,;:]+.*$/, '').trim().toLowerCase())) return null;
+  const rest = words
     .replace(/[?.!,;:]+.*$/, '')
+    .replace(/\s+en\s+.*$/i, spanish ? '' : '$&')
     .replace(/\s+\b(tonight|today|tomorrow|right now|now|later|again|this \w+|for (breakfast|lunch|dinner|a snack)|with \w+.*|and \w+.*|if \w+.*|so \w+.*)$/i, '')
+    .replace(spanish ? /\s+(esta noche|hoy|ma[ñn]ana|ahorita|ahora|luego|m[aá]s tarde|otra vez|este \S+|esta \S+|para (desayunar|comer|cenar|almorzar|el desayuno|la comida|la cena|el almuerzo)|con \S+.*|y \S+.*|si \S+.*|porque.*|que \S+.*)$/i : /$^/, '')
     .replace(/^(the|a|an|this|that|some)\s+/i, '')
+    .replace(spanish ? /^(el|la|los|las|un|una|este|esta|ese|esa)\s+/i : /$^/, '')
     .trim();
-  if (!rest || rest.split(' ').length > 5 || NOT_A_PLACE.test(rest.toLowerCase())) return null;
+  if (!rest || rest.split(' ').length > 5 || NOT_A_PLACE.test(rest.toLowerCase()) || (spanish && NOT_A_PLACE_ES.test(rest.toLowerCase()))) return null;
   const place = cleanPlace(rest.replace(/(^|\s)(\p{Ll})/gu, (_, sp: string, ch: string) => sp + ch.toUpperCase()));
   return place;
 }

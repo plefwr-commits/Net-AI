@@ -6,6 +6,7 @@ import type { EatingStyle } from '../_shared/core/personal.ts';
 import { type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { type RecipeResult, recipeSpec, type SwapOption } from '../_shared/core/aiSchemas.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, RECIPE_SYSTEM, recipeContent } from '../_shared/prompts.ts';
 
@@ -51,6 +52,7 @@ export async function handleSwapRecipe(req: Request, deps: RecipeDeps): Promise<
   if (cached) return json({ status: 'ok', recipe: cached, cached: true });
 
   const result = await callStructured({
+    lang: aiLanguage(body.lang),
     api: deps.claude,
     model: deps.model,
     spec: recipeSpec,

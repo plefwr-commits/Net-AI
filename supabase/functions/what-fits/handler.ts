@@ -14,6 +14,7 @@ import { whatFitsSpec, type WhatFitsResult } from '../_shared/core/aiSchemas.ts'
 import type { BodyProfile } from '../_shared/core/types.ts';
 import { cleanTasteHints } from '../_shared/core/taste.ts';
 import { WORKOUT_ACTIVITIES } from '../_shared/core/workouts.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, WHAT_FITS_SYSTEM, whatFitsContent } from '../_shared/prompts.ts';
 import { fitsRoom, roomFor } from '../_shared/room.ts';
@@ -50,6 +51,7 @@ export async function handleWhatFits(req: Request, deps: WhatFitsDeps): Promise<
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: {

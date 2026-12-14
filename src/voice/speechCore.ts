@@ -9,6 +9,8 @@
 
 import type { ExpoSpeechRecognitionNativeEventMap, ExpoSpeechRecognitionOptions } from 'expo-speech-recognition';
 
+import { currentLanguage, localeTag } from '@/copy/languageState.ts';
+
 export type SpeechProblem = 'denied' | 'no-speech' | 'unavailable' | 'other';
 
 export interface SpeechCallbacks {
@@ -124,7 +126,8 @@ export function makeSpeechEngine(mod: SpeechModuleLike | null): SpeechEngine {
       };
       try {
         mod.start({
-          lang: 'en-US',
+          // Stage 53: listens for the app's language.
+          lang: localeTag(currentLanguage()),
           interimResults: true,
           continuous: true,
           addsPunctuation: true,

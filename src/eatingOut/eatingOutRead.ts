@@ -19,6 +19,7 @@ import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeals } from '@/meals/mealActions.ts';
 
 import { saveSpot, type Spot } from './spots.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export type OutVia = 'ai' | 'menu' | 'guide';
 
@@ -40,7 +41,7 @@ type AiAnswer = { status: 'ok'; place: string; picks: EatingOutPick[] } | { stat
 
 async function askClaude(body: { place: string } | { image_base64: string }): Promise<AiAnswer> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('eating-out', { body: { tz: deviceTimeZone(), ...body } });
+    const { data, error } = await getSupabase().functions.invoke('eating-out', { body: { tz: deviceTimeZone(), lang: currentLanguage(), ...body } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.picks)) return { status: 'ok', place: typeof data.place === 'string' ? data.place : '', picks: data.picks as EatingOutPick[] };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };

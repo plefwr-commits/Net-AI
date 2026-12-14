@@ -10,6 +10,7 @@ import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { eatingOutSpec } from '../_shared/core/aiSchemas.ts';
 import { cleanPlace } from '../_shared/core/eatingOut.ts';
 import type { EatingStyle } from '../_shared/core/personal.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { isUsableJpeg } from '../_shared/image.ts';
 import { AI_CALL_LIMITS, EATING_OUT_SYSTEM, eatingOutContent } from '../_shared/prompts.ts';
@@ -47,6 +48,7 @@ export async function handleEatingOut(req: Request, deps: EatingOutDeps): Promis
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: image ? deps.visionModel : deps.textModel,
         spec: eatingOutSpec,

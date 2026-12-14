@@ -41,8 +41,13 @@ import { siriCopy } from './siriCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
+import { formatGrams, formatNumber, formatServings } from './format.ts';
+import { currentLanguage } from './languageState.ts';
+import { liveCopy } from './live.ts';
+import { spanishCopy } from './es/es-US.ts';
 
-/** 1420 -> "1,420". Written out so it is identical on every JS engine. */
+export { formatGrams, formatNumber, formatServings };
+
 /** Stage 21: how each protein the app learns is named. */
 const PROTEIN_NAMES = {
   chicken: 'chicken',
@@ -81,6 +86,13 @@ function sleepTime(minutes: number): string {
   return m === 0 ? `${h}h` : `${h}h ${m}m`;
 }
 
+const SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+const MONTHS_LONG = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December',
+] as const;
+
 function clockTime(appMinutes: number): string {
   const m = ((appMinutes % 1440) + 1440) % 1440;
   const h = Math.floor(m / 60);
@@ -89,27 +101,7 @@ function clockTime(appMinutes: number): string {
   return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
 }
 
-export function formatNumber(n: number): string {
-  const rounded = Math.round(n);
-  const sign = rounded < 0 ? '-' : '';
-  return sign + String(Math.abs(rounded)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-}
-
-export function formatGrams(g: number): string {
-  return `${formatNumber(g)}g`;
-}
-
-/** 0.5 -> "1/2", 1.5 -> "1 1/2", 2 -> "2". Servings are quarter steps. */
-export function formatServings(servings: number): string {
-  const whole = Math.floor(servings);
-  const quarters = Math.round((servings - whole) * 4);
-  if (quarters === 4) return String(whole + 1);
-  const fraction = ['', '1/4', '1/2', '3/4'][quarters] ?? '';
-  if (!fraction) return String(whole);
-  return whole === 0 ? fraction : `${whole} ${fraction}`;
-}
-
-export const copy = {
+const en = {
   calories: {
     maxLabel: 'Your max',
     targetLabel: 'Your target',
@@ -163,13 +155,10 @@ export const copy = {
     streak_7: { title: '7-day streak', body: 'A full week of logging.' },
     streak_30: { title: '30-day streak', body: 'A month of showing up for yourself.' },
   } satisfies Record<MilestoneKey, { title: string; body: string }>,
-  months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const,
+  months: SHORT_MONTHS,
   /** Monday first, matching isoWeekday 1..7. */
   weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] as const,
-  monthsLong: [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ] as const,
+  monthsLong: MONTHS_LONG,
   recap: {
     title: 'Your week',
     proteinDays: 'Protein days hit',
@@ -328,6 +317,35 @@ export const copy = {
     done: 'Done',
     row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
     weekDot: 'All quests done',
+    /** Each quest's line, with its number where it has one. */
+    titles: {
+      log_early: 'Log something before 11am',
+      two_meals: 'Log 2 meals',
+      three_meals: 'Log 3 meals',
+      protein_target: (need: number) => `Reach ${need}g of protein`,
+      protein_half_by_2: (need: number) => `Get ${need}g of protein by 2pm`,
+      protein_30_meal: (need: number) => `Have a meal with ${need}g of protein`,
+      swap: 'Flip a craving',
+      workout: 'Log a workout',
+      idea: 'Log a meal idea',
+    },
+  },
+  /** Stage 53: times and dates as words. */
+  time: {
+    /** "12:30pm", "1pm": minutes after midnight. */
+    clock: (minutes: number) => clockTime(minutes),
+    /** "7h 12m", "7h". */
+    sleep: (minutes: number) => sleepTime(minutes),
+    /** "mid-March", "early April", "late January 2028" (the year only when it isn't this one). */
+    arrival: (part: 'early' | 'mid' | 'late', month: number, year: number, thisYear: number) => {
+      const name = MONTHS_LONG[month - 1];
+      const base = part === 'mid' ? `mid-${name}` : `${part} ${name}`;
+      return year === thisYear ? base : `${base} ${year}`;
+    },
+    /** "Jan 9" (month 1 to 12). */
+    shortDate: (month: number, day: number) => `${SHORT_MONTHS[month - 1] ?? ''} ${day}`,
+    /** "Jan 9, 2027". */
+    longDate: (month: number, day: number, year: number) => `${SHORT_MONTHS[month - 1] ?? ''} ${day}, ${year}`,
   },
   tabs: {
     today: 'Today',
@@ -1836,6 +1854,11 @@ export const copy = {
     proteinCaption: 'protein a day',
     editPlan: 'Edit plan',
     preferencesSection: 'Preferences',
+    /** Stage 53: the app's language. */
+    languageLabel: 'Language',
+    languageDetail: 'Automatic follows your phone.',
+    languageSwitched: 'Net AI speaks English now.',
+    languages: { auto: 'Automatic', en: 'English', es: 'Español' },
     lookSection: 'Your look',
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
@@ -2182,6 +2205,17 @@ export const copy = {
   },
 } as const;
 
+export type Copy = typeof en;
+
+/** Stage 53: the English copy itself, the frame every other language fills in. */
+export const englishCopy: Copy = en;
+
+/** Every string the app shows, in the language in use (Stage 53: English or Spanish). */
+/** A Spanish clock ("2 p. m.") that ends a sentence keeps one period, not two. */
+export const tidySentence = (text: string) => text.replace(/([ap]\. m\.)\./g, '$1');
+
+export const copy: Copy = liveCopy(en, () => (currentLanguage() === 'es' ? (spanishCopy as unknown as Copy) : en), tidySentence);
+
 export function calorieLine(state: CalorieState): string {
   switch (state.kind) {
     case 'under':
@@ -2205,37 +2239,21 @@ export function reminderLine(messageIndex: number): string {
   return copy.reminders[messageIndex % copy.reminders.length];
 }
 
-export type Copy = typeof copy;
-
 /** "mid-March", "early April", "late January 2028" (the year only when it isn't this one). */
 export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year: number, thisYear: number): string {
-  const name = copy.monthsLong[month - 1];
-  const base = part === 'mid' ? `mid-${name}` : `${part} ${name}`;
-  return year === thisYear ? base : `${base} ${year}`;
+  return copy.time.arrival(part, month, year, thisYear);
 }
 
-/** "12:30pm", "1pm": wall-clock minutes after midnight. */
 /** A quest's line, with its numbers where it has them. */
 export function questTitle(q: Quest): string {
+  const titles = copy.quests.titles;
   switch (q.key) {
-    case 'log_early':
-      return 'Log something before 11am';
-    case 'two_meals':
-      return 'Log 2 meals';
-    case 'three_meals':
-      return 'Log 3 meals';
     case 'protein_target':
-      return `Reach ${q.need}g of protein`;
     case 'protein_half_by_2':
-      return `Get ${q.need}g of protein by 2pm`;
     case 'protein_30_meal':
-      return `Have a meal with ${q.need}g of protein`;
-    case 'swap':
-      return 'Flip a craving';
-    case 'workout':
-      return 'Log a workout';
-    case 'idea':
-      return 'Log a meal idea';
+      return titles[q.key](q.need);
+    default:
+      return titles[q.key];
   }
 }
 
@@ -2253,11 +2271,9 @@ export function levelName(level: number): string {
   return level <= names.length ? names[level - 1] : `${names[names.length - 1]} ${level - names.length + 1}`;
 }
 
+/** "12:30pm", "1pm": wall-clock minutes after midnight. */
 export function formatClock(minutes: number): string {
-  const h24 = Math.floor(minutes / 60) % 24;
-  const m = minutes % 60;
-  const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
-  return `${h12}${m === 0 ? '' : `:${String(m).padStart(2, '0')}`}${h24 < 12 ? 'am' : 'pm'}`;
+  return copy.time.clock(minutes);
 }
 
 /** A coach pick as its line and its source line. */

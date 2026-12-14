@@ -31,6 +31,7 @@ import { loadCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.ts';
 import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { onLanguageChange } from '@/copy/languageState.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
 import { homeDataStore } from '@/home/homeData.ts';
@@ -44,6 +45,7 @@ import { savePreferences } from '@/settings/preferences.ts';
 
 import {
   askAfterFirstMeal,
+  clearReminders,
   type NotificationPermission,
   type Notifier,
   reminderDateFromId,
@@ -300,6 +302,11 @@ export function startReminders(): void {
   });
 
   appOpenStore.subscribe(() => void resyncReminders());
+  // Stage 53: a new language: every reminder again, in its words.
+  onLanguageChange(() => {
+    queue = queue.then(() => clearReminders(expoNotifier)).catch(() => null);
+    void resyncReminders();
+  });
   // A Reroll or a new vibe changes the nudges' words; a change to Plan your week changes their dishes.
   let coachKey = '';
   coachStore.subscribe(() => {

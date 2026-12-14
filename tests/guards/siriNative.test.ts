@@ -9,6 +9,7 @@ import path from 'node:path';
 import { findBannedAiPhrase } from '@core/aiText.ts';
 
 import { copy } from '@/copy/en-US.ts';
+import { spanishCopy } from '@/copy/es/es-US.ts';
 
 const ROOT = process.cwd();
 const DIRS = ['native', 'targets'];
@@ -91,5 +92,33 @@ describe('Siri and Apple Watch, the Swift side', () => {
     expect(read(path.join(ROOT, 'native/SiriDay.swift'))).toContain('"net-ai.today.v1"');
     const watch = read(path.join(ROOT, 'targets/watch/WatchSummary.swift'));
     for (const key of ['ring', 'streak', 'water', 'usuals', 'applied', 'words', 'until']) expect(watch).toContain(key);
+  });
+
+  it('has every Siri phrase, and every name and answer, in Spanish (Stage 53)', () => {
+    const english = [...shortcuts.matchAll(/^\s+"(.*)",$/gm)].map((m) => m[1].replace('\\(.applicationName)', '${applicationName}').replace('\\(\\.$usual)', '${usual}'));
+    const spanish = JSON.parse(read(path.join(ROOT, 'languages/siri-es.json'))) as Record<string, string>;
+    expect(Object.keys(spanish).sort()).toEqual([...english].sort());
+    for (const [en, es] of Object.entries(spanish)) {
+      expect([en, es.includes('${applicationName}')]).toEqual([en, true]);
+      expect([en, en.includes('${usual}') === es.includes('${usual}')]).toEqual([en, true]);
+    }
+    // The phrases Settings shows in Spanish are ones Siri knows in Spanish.
+    for (const { phrase } of spanishCopy.siri.settings.phrases) expect(Object.values(spanish)).toContain(phrase.replace('Net AI', '${applicationName}'));
+    // Every name, description, short title and spoken line the Swift writes has its Spanish.
+    const localizable = (JSON.parse(read(path.join(ROOT, 'languages/es.json'))) as { ios: { 'Localizable.strings': Record<string, string> } }).ios['Localizable.strings'];
+    const swift = files.filter((f) => f.includes(`${path.sep}native${path.sep}`)).map(read).join('\n');
+    const shown = [
+      ...[...swift.matchAll(/(?:title|shortTitle|requestValueDialog): (?:LocalizedStringResource = )?"([^"\\]+)"/g)].map((m) => m[1]),
+      ...[...swift.matchAll(/IntentDescription\("([^"]+)"\)/g)].map((m) => m[1]),
+      ...[...swift.matchAll(/TypeDisplayRepresentation = "([^"]+)"/g)].map((m) => m[1]),
+      ...[...swift.matchAll(/String\(localized: "([^"]+)"\)/g)].map((m) => m[1]),
+    ];
+    expect(shown.length).toBeGreaterThan(20);
+    for (const key of shown) expect([key, key in localizable]).toEqual([key, true]);
+    expect(localizable['Logging %@.']).toBe('Registrando %@.');
+    for (const text of Object.values(localizable)) {
+      expect(text).not.toMatch(/\b(te quedan?|quedan|restantes?|presupuestos?|metas?)\b/i);
+      expect(text.includes(EM_DASH) || EMOJI.test(text)).toBe(false);
+    }
   });
 });

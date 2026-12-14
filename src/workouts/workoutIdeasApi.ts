@@ -9,6 +9,7 @@ import type { WorkoutFocus, WorkoutIdea, WorkoutPlace } from '@core/workoutIdeas
 import { getSupabase } from '@/lib/supabase.ts';
 import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export type WorkoutIdeasResponse = { status: 'ok'; workouts: WorkoutIdea[] } | { status: 'limit'; scope: AiLimitScope } | { status: 'fallback' };
 
@@ -38,7 +39,7 @@ export function fromAiWorkout(w: AiWorkoutIdea, ask: WorkoutAsk, i: number, at: 
 export async function requestWorkoutIdeas(ask: WorkoutAsk): Promise<WorkoutIdeasResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('workout-ideas', {
-      body: { tz: deviceTimeZone(), minutes: ask.minutes, place: ask.place, focus: ask.focus, note: ask.note, taste: currentTasteHints() },
+      body: { tz: deviceTimeZone(), lang: currentLanguage(), minutes: ask.minutes, place: ask.place, focus: ask.focus, note: ask.note, taste: currentTasteHints() },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.workouts)) {

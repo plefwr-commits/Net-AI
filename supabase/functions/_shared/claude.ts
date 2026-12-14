@@ -9,9 +9,10 @@ import type {
   MessageCreateParamsNonStreaming,
 } from '@anthropic-ai/sdk/resources/beta/messages/messages';
 
+import { type AiLanguage, withLanguage } from './core/aiLanguage.ts';
 import type { AiResponseSpec } from './core/aiSchemas.ts';
 import { findBannedAiPhraseDeep, sanitizeAiDeep } from './core/aiText.ts';
-import { toJsonSchema, validate } from './core/schema.ts';
+import { roomier, toJsonSchema, validate } from './core/schema.ts';
 
 export type ModelRole = 'vision' | 'text';
 
@@ -58,6 +59,8 @@ export interface StructuredCall<T> {
   /** Per attempt. The SDK's own retries are off so the latency budget holds. */
   timeoutMs: number;
   effort?: 'low' | 'medium' | 'high';
+  /** Stage 53: the language the person reads (English unless they chose Spanish). */
+  lang?: AiLanguage;
 }
 
 export type AttemptFailure =
@@ -80,7 +83,7 @@ export function buildRequest<T>(call: StructuredCall<T>): MessageCreateParamsNon
   return {
     model: call.model,
     max_tokens: call.maxTokens,
-    system: call.system,
+    system: withLanguage(call.system, call.lang),
     messages: [{ role: 'user', content: call.content }],
     output_config: {
       effort: call.effort ?? 'low',
@@ -91,8 +94,11 @@ export function buildRequest<T>(call: StructuredCall<T>): MessageCreateParamsNon
   };
 }
 
+/** Spanish answers get this much more room in every text limit. */
+export const SPANISH_TEXT_ROOM = 1.25;
+
 /** Checks one raw text response against a spec. Exported for tests. */
-export function parseStructured<T>(spec: AiResponseSpec<T>, text: string): Attempt<T> {
+export function parseStructured<T>(spec: AiResponseSpec<T>, text: string, lang?: AiLanguage): Attempt<T> {
   let parsed: unknown;
   try {
     parsed = JSON.parse(text);
@@ -100,7 +106,7 @@ export function parseStructured<T>(spec: AiResponseSpec<T>, text: string): Attem
     return { ok: false, failure: 'invalid_json' };
   }
   const cleaned = sanitizeAiDeep(parsed);
-  const problems = validate(spec.schema, cleaned);
+  const problems = validate(lang === 'es' ? roomier(spec.schema, SPANISH_TEXT_ROOM) : spec.schema, cleaned);
   if (problems.length > 0) return { ok: false, failure: 'schema', detail: problems.slice(0, 3).join('; ') };
   const banned = findBannedAiPhraseDeep(cleaned);
   if (banned) return { ok: false, failure: 'banned_phrase', detail: banned };
@@ -125,7 +131,7 @@ async function attemptOnce<T>(call: StructuredCall<T>): Promise<Attempt<T>> {
     .join('')
     .trim();
   if (!text) return { ok: false, failure: 'no_text' };
-  const result = parseStructured(call.spec, text);
+  const result = parseStructured(call.spec, text, call.lang);
   return result.ok ? { ...result, model: message.model } : result;
 }
 

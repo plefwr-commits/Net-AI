@@ -34,6 +34,7 @@ import {
   siteOf,
   sourceText,
 } from '../_shared/core/recipeLink.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, RECIPE_LINK_SYSTEM, recipeLinkContent } from '../_shared/prompts.ts';
 
@@ -117,6 +118,7 @@ export async function handleRecipeLink(req: Request, deps: RecipeLinkDeps): Prom
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: recipeLinkSpec,

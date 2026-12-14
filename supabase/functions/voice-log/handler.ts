@@ -9,6 +9,7 @@ import { callerContext, type Caller } from '../_shared/caller.ts';
 import { callStructured, type ClaudeMessagesApi } from '../_shared/claude.ts';
 import { voiceLogSpec } from '../_shared/core/aiSchemas.ts';
 import { cleanTranscript } from '../_shared/core/voiceMeal.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, VOICE_LOG_SYSTEM, voiceLogContent } from '../_shared/prompts.ts';
 
@@ -39,6 +40,7 @@ export async function handleVoiceLog(req: Request, deps: VoiceLogDeps): Promise<
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: voiceLogSpec,

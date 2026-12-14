@@ -1,0 +1,103 @@
+// Stage 53: the GLP-1 companion in Spanish. Same keys as ../glp1Copy.ts.
+// Never dose, timing or medicine advice.
+
+import type { glp1Copy } from '../glp1Copy.ts';
+import type { Widen } from '../types.ts';
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+export const glp1CopyEs: Widen<typeof glp1Copy> = {
+  title: 'Compañero GLP-1',
+  settingBody: 'Para quien toma un medicamento GLP-1, como semaglutida o tirzepatida. Proteína primero, agua, fibra y comidas pequeñas, con un escudo diario.',
+  settingNote: 'Se queda en este teléfono, y Net AI nunca da consejos de dosis ni de medicamentos.',
+  entryOff: '¿Tomas un medicamento GLP-1? Proteína primero, de forma fácil.',
+  entryOn: (done: number) => `Escudo: ${done} de 4 hoy`,
+  entryFull: 'Escudo arriba hoy',
+  open: 'Abrir el compañero GLP-1',
+  heroTitle: 'Tu compañero GLP-1',
+  heroBody: 'Cuando el apetito baja, cada bocado cuenta. La proteína protege tu músculo, el agua y la fibra mantienen todo en movimiento, y poco y seguido te mantiene con energía.',
+  howTitle: '¿Cómo lo tomas?',
+  forms: { weekly: 'Inyección semanal', daily: 'Pastilla diaria' },
+  shotDayTitle: 'Día de inyección',
+  shotDayHint: 'Para que la app sepa en qué parte de tu semana estás. Cámbialo cuando quieras.',
+  shotToday: 'Hoy es día de inyección',
+  nextShot: (weekday: string) => `Próximo día de inyección: ${weekday}`,
+  setUpFirst: 'Elige cómo lo tomas para activar tu escudo.',
+  shieldTitle: 'El escudo de hoy',
+  parts: { protein: 'Proteína', water: 'Agua', fiber: 'Fibra', meals: '3 comidas' },
+  partWhy: {
+    protein: 'Protege tu músculo cuando el apetito está bajo.',
+    water: 'Toma sorbos durante el día para tener energía y un estómago tranquilo.',
+    fiber: 'Las plantas y los granos integrales mantienen todo en movimiento.',
+    meals: 'Poco y seguido es mejor que una comida grande.',
+  },
+  partLabel: (part: string, done: boolean) => (done ? `${part}: listo` : `${part}: todavía no`),
+  shieldCount: (done: number) => (done >= 4 ? '¡Escudo arriba!' : `${done} de 4`),
+  shieldLabel: (done: number) =>
+    done >= 4 ? 'Escudo arriba: proteína, agua, fibra y comidas, todo listo' : `Escudo: ${done} de 4 partes listas`,
+  shieldUp: '¡Escudo arriba! Proteína, agua, fibra y comidas, todo listo.',
+  addWater: 'Agregar un vaso de agua',
+  glasses: (n: number, of: number) => `${n} de ${of} ${plural(of, 'vaso', 'vasos')}`,
+  partGrams: (n: number, of: number) => `${n}/${of}g`,
+  partCount: (n: number, of: number) => `${n}/${of}`,
+  notes: {
+    shot: 'Día de inyección. Las comidas pequeñas con proteína primero suelen caer mejor.',
+    after: 'El apetito suele bajar uno o dos días después de tu inyección. Poco y seguido también cuenta.',
+    later: 'Un buen día para cocinar una tanda de proteína para los días después de tu inyección.',
+    daily: 'La misma rutina cada día. Empieza con proteína cuando puedas.',
+  },
+  dayAfter: (n: number) => (n === 1 ? '1 día después de tu inyección' : `${n} días después de tu inyección`),
+  tummyTitle: 'Revisión del estómago',
+  tummyAsk: '¿Cómo está tu estómago hoy?',
+  tummyKinds: {
+    nausea: 'Con náuseas',
+    full_fast: 'Lleno rápido',
+    heartburn: 'Acidez',
+    constipation: 'Estreñido',
+    low_appetite: 'Sin apetito',
+    tired: 'Poca energía',
+  },
+  allGood: 'Todo bien',
+  tummyGood: 'Me encanta. Sigue con la proteína.',
+  tummySaved: 'Guardado por hoy. Toca otra vez para cambiarlo.',
+  tummyDone: (words: string) => `Estómago hoy: ${words}`,
+  change: 'Cambiar',
+  tips: {
+    nausea: 'Prueba bocados pequeños y sencillos como galletas saladas, pan tostado o arroz, o toma té de jengibre a sorbos. Come despacio y para cuando estés satisfecho. Lo grasoso y lo frito puede empeorarlo.',
+    full_fast: 'Come primero la proteína de tu plato. Los platos más pequeños y los bocados más lentos ayudan, y las bebidas van mejor entre comidas que con ellas.',
+    heartburn: 'Quédate erguido un rato después de comer, baja un poco lo picante, lo grasoso y lo gaseoso, y cena un poco más temprano.',
+    constipation: 'El agua y la fibra trabajan en equipo: agrega un vaso de agua y una planta como moras, frijoles, avena o verduras. Una caminata corta también ayuda.',
+    low_appetite: 'Un refrigerio pequeño también cuenta. Prueba yogur griego, requesón, un huevo o un batido de proteína, y ponte una hora tranquila para comer.',
+    tired: 'La poca energía puede ser poco combustible. Una comida pequeña con proteína y algo de carbohidratos, más agua, suele ayudar.',
+  },
+  tummyCare: 'Dolor fuerte de estómago que no se va, vómito, o no poder retener líquidos: llama a tu médico o busca atención ahora.',
+  tummyWeek: (good: number, checked: number) =>
+    `${good} de ${checked} ${plural(checked, 'revisión', 'revisiones')} esta semana salieron todo bien`,
+  tummyMost: (word: string, days: number) => `Lo más común: ${word}, ${days} ${plural(days, 'día', 'días')}`,
+  weekTitle: 'Esta semana',
+  weekShields: (n: number) => `${n} ${plural(n, 'escudo arriba', 'escudos arriba')} esta semana`,
+  weekDay: (weekday: string, up: boolean) => (up ? `${weekday}: escudo arriba` : `${weekday}: todavía no`),
+  platesTitle: 'Plato pequeño, mucha proteína',
+  platesBody: 'Platos que meten la mayor proteína en una porción pequeña.',
+  plateLine: (grams: number, minutes: number) => `${grams}g de proteína, ${minutes} min`,
+  plateCook: (name: string) => `Cocinar ${name}`,
+  strengthTitle: 'La fuerza protege el músculo',
+  strengthBody: 'Dos sesiones de fuerza por semana, con proteína, te ayudan a conservar músculo mientras tu cuerpo cambia.',
+  strengthCount: (n: number, of: number) => `${n} de ${of} esta semana`,
+  strengthDone: 'Fuerza lista por esta semana. ¡Buen trabajo!',
+  strengthLog: 'Registrar un entrenamiento de fuerza',
+  note: 'Net AI nunca da consejos de dosis, horarios ni medicamentos. Eso lo decide quien te lo receta. Si los efectos secundarios son fuertes o no se calman, llámale.',
+  turnOff: 'Desactivar el compañero',
+  turnedOn: 'Compañero activado. Tu escudo está en Inicio.',
+  back: 'Atrás',
+  shotDayChip: 'Día de inyección',
+  tapToOpen: 'Ve tu escudo, la revisión del estómago y los platos pequeños',
+  coachPill: 'GLP-1',
+  coachDose:
+    'Las preguntas de dosis y horarios son para quien te lo receta, porque conoce tu salud. Yo te ayudo con lo que va en tu plato: proteína primero, comidas pequeñas, agua y fibra.',
+  coachTummy: (tip: string) => `${tip} Si se pone fuerte o no se calma, consulta a tu médico.`,
+  coachGlp1:
+    'Con un medicamento GLP-1, lo que más ayuda son comidas pequeñas con proteína primero, agua durante el día, fibra y dos sesiones de fuerza por semana. Las preguntas de dosis y horarios son para quien te lo receta.',
+  coachTummyAny:
+    'Las comidas pequeñas con proteína primero, comidas despacio, con agua durante el día y algo de fibra, son amables con un estómago en GLP-1. Si se pone fuerte o no se calma, consulta a tu médico.',
+};

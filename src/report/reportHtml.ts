@@ -9,6 +9,7 @@ import { FEEL_DIMS, type FeelDim } from '@core/feel.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { copy, formatClock, formatNumber } from '@/copy/en-US.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 import { color, gradient, printLayout as L } from '@/theme/tokens.ts';
 
 import { glanceTiles, longDay, type ReportTile, shortDay, type TileTone, weekdayDay, weekdayName } from './reportView.ts';
@@ -393,7 +394,7 @@ export function reportHtml(doc: ReportDoc): string {
     }
   }
   return `<!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(r().docTitle)}</title><style>${css(doc.page)}</style></head>
+<html lang="${currentLanguage()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(r().docTitle)}</title><style>${css(doc.page)}</style></head>
 <body>
 <div class="band"></div>
 <div class="head"><div><div class="brand">Net AI</div><h1>${escapeHtml(r().docTitle)}</h1><div class="for">${escapeHtml(r().docFor[doc.audience])}${

@@ -61,7 +61,7 @@ function badgeColors(key: MilestoneKey): readonly [string, string] {
 
 function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);
-  return `${copy.months[m - 1]} ${d}`;
+  return copy.time.shortDate(m, d);
 }
 
 /** Content rises into place, a beat after the backdrop. */

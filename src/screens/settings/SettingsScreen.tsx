@@ -22,6 +22,7 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
 import { plusActiveNow } from '@/plus/plus.ts';
 import { PlusRow } from '@/screens/plus/PlusRow.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -30,6 +31,7 @@ import { useShoppingList } from '@/cook/shoppingList.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
+import { LANGUAGE_CHOICES, recentLanguageSwitch, setLanguageChoice, useLanguage } from '@/copy/language.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
@@ -79,6 +81,8 @@ function nudgeWhen(at: Date, timeZone: string, today: string): string {
 export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const session = useSession();
+  const language = useLanguage();
+  const justSwitched = recentLanguageSwitch() !== null;
   const [saveFailed, setSaveFailed] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -456,6 +460,31 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
 
       <View style={styles.section}>
         <SectionLabel>{copy.settings.preferencesSection}</SectionLabel>
+        <View style={styles.units}>
+          <AppText variant="small" weight="semibold">
+            {copy.settings.languageLabel}
+          </AppText>
+          <Segmented
+            testID="settings-language"
+            options={LANGUAGE_CHOICES.map((choice) => ({ value: choice, label: copy.settings.languages[choice] }))}
+            value={language.choice}
+            onChange={(choice) => {
+              track('language_set', { choice, language: choice === 'auto' ? language.language : choice });
+              void setLanguageChoice(choice);
+            }}
+          />
+          {justSwitched ? (
+            <FadeIn>
+              <AppText variant="caption" tone="accent" weight="semibold" testID="settings-language-switched">
+                {copy.settings.languageSwitched}
+              </AppText>
+            </FadeIn>
+          ) : (
+            <AppText variant="caption" tone="muted">
+              {copy.settings.languageDetail}
+            </AppText>
+          )}
+        </View>
         <View style={styles.units}>
           <AppText variant="small" weight="semibold">
             {copy.setup.unitsLabel}

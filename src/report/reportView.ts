@@ -22,13 +22,13 @@ function parts(date: LocalDate): [number, number, number] {
 /** "Dec 9". */
 export function shortDay(date: LocalDate): string {
   const [, m, d] = parts(date);
-  return `${copy.months[m - 1]} ${d}`;
+  return copy.time.shortDate(m, d);
 }
 
 /** "Dec 9, 2026". */
 export function longDay(date: LocalDate): string {
   const [y, m, d] = parts(date);
-  return `${copy.months[m - 1]} ${d}, ${y}`;
+  return copy.time.longDate(m, d, y);
 }
 
 /** "Wed, Dec 9". */

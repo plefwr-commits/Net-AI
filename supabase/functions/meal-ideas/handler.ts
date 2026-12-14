@@ -10,6 +10,7 @@ import { MEAL_KINDS, type MealKind, mealIdeasSpec } from '../_shared/core/aiSche
 import type { BodyProfile } from '../_shared/core/types.ts';
 import { cleanTasteHints } from '../_shared/core/taste.ts';
 import { WORKOUT_ACTIVITIES } from '../_shared/core/workouts.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, MEAL_IDEAS_SYSTEM, mealIdeasContent } from '../_shared/prompts.ts';
 import { fitsRoom, roomFor } from '../_shared/room.ts';
@@ -49,6 +50,7 @@ export async function handleMealIdeas(req: Request, deps: MealIdeasDeps): Promis
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: mealIdeasSpec((calories) => fitsRoom(room, calories)),

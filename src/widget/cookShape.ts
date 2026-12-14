@@ -9,8 +9,7 @@ import { formatTimer } from '@core/chef.ts';
 import { toLocal } from '@core/days.ts';
 
 import type { CookAlongState } from '@/cook/cookAlong.ts';
-import { cookAlongCopy } from '@/copy/cookAlongCopy.ts';
-import { formatClock } from '@/copy/en-US.ts';
+import { copy, formatClock } from '@/copy/en-US.ts';
 import { color, fontSize, palette, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** The Live Activity's and the notification's name (they only need to match the app's own calls). */
@@ -111,7 +110,7 @@ export function cookPhase(state: CookAlongState, nowMs: number): CookPhase {
 }
 
 export function cookProps(state: CookAlongState, nowMs: number, timeZone: string): CookProps {
-  const c = cookAlongCopy;
+  const c = copy.cookAlong;
   const total = Math.max(1, Math.round(state.total));
   const n = Math.min(Math.max(1, Math.round(state.step) + 1), total);
   const phase = cookPhase(state, nowMs);

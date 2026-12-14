@@ -185,7 +185,7 @@ describe('Recipe from a link (Stage 38)', () => {
     invoke.mockResolvedValueOnce(ok());
     await fireEvent.changeText(screen.getByTestId('grab-input'), TIKTOK);
     await press('grab-go');
-    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: TIKTOK } });
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: TIKTOK } });
     expect(screen.getByTestId('grab-reading')).toBeTruthy();
     expect(screen.getByTestId('grab-got-it')).toBeTruthy();
     await gotIt();
@@ -311,7 +311,7 @@ describe('Recipe from a link (Stage 38)', () => {
     await fireEvent.changeText(screen.getByTestId('grab-text'), CAPTION);
     invoke.mockResolvedValueOnce(ok({ source: { site: 'instagram', url: INSTAGRAM, author: null } }));
     await press('grab-go');
-    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: INSTAGRAM, text: CAPTION } });
+    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: INSTAGRAM, text: CAPTION } });
     await gotIt();
     expect(label('grab-source')).toBe('From Instagram');
     expect(track).toHaveBeenCalledWith('recipe_link_read', expect.objectContaining({ status: 'ok', via: 'both', site: 'instagram' }));
@@ -323,7 +323,7 @@ describe('Recipe from a link (Stage 38)', () => {
     await fireEvent.changeText(screen.getByTestId('grab-text'), CAPTION);
     invoke.mockResolvedValueOnce(ok({ source: null, found: 'dish' }));
     await press('grab-go');
-    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', text: CAPTION } });
+    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', text: CAPTION } });
     await gotIt();
     expect(screen.queryByTestId('grab-source')).toBeNull();
     expect(label('grab-note')).toBe(copy.grab.builtFromDish);
@@ -357,7 +357,7 @@ describe('Recipe from a link (Stage 38)', () => {
     expect(text()).not.toMatch(BANNED);
     invoke.mockResolvedValueOnce(ok());
     await press('grab-retry');
-    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: TIKTOK } });
+    expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: TIKTOK } });
     await gotIt();
     expect(label('grab-name')).toBe('Crispy chicken tacos');
   });
@@ -391,7 +391,7 @@ describe('Recipe from a link (Stage 38)', () => {
     invoke.mockResolvedValueOnce(ok());
     await open({ from: 'share', at: '101' });
     expect(Sharing.clearSharedPayloads).toHaveBeenCalled();
-    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: INSTAGRAM, text: `${INSTAGRAM}\n${CAPTION}` } });
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: INSTAGRAM, text: `${INSTAGRAM}\n${CAPTION}` } });
     expect(track).toHaveBeenCalledWith('recipe_link_opened', { from: 'share' });
     await gotIt();
     expect(label('grab-name')).toBe('Crispy chicken tacos');
@@ -400,7 +400,7 @@ describe('Recipe from a link (Stage 38)', () => {
   it('a share of just a link sends the link, and a share with nothing in it says so', async () => {
     (Sharing.getSharedPayloads as jest.Mock).mockReturnValueOnce([{ shareType: 'url', value: 'https://youtu.be/abc123' }]);
     await open({ from: 'share', at: '102' });
-    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: 'https://youtu.be/abc123' } });
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: 'https://youtu.be/abc123' } });
     screen.unmount();
     invoke.mockClear();
     (Sharing.getSharedPayloads as jest.Mock).mockReturnValueOnce([{ shareType: 'image', value: 'file:///photo.jpg' }]);
@@ -425,7 +425,7 @@ describe('Recipe from a link (Stage 38)', () => {
     });
     await settle();
     expect(invoke).toHaveBeenCalledTimes(1);
-    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: TIKTOK } });
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: TIKTOK } });
     expect(Sharing.getSharedPayloads).toHaveBeenCalledTimes(1);
     (Sharing.getSharedPayloads as jest.Mock).mockReturnValue([]);
   });
@@ -434,7 +434,7 @@ describe('Recipe from a link (Stage 38)', () => {
     invoke.mockResolvedValueOnce(ok());
     await open({ from: 'coach', url: TIKTOK });
     expect(track).toHaveBeenCalledWith('recipe_link_opened', { from: 'coach' });
-    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', url: TIKTOK } });
+    expect(invoke).toHaveBeenCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: TIKTOK } });
     screen.unmount();
     invoke.mockClear();
     await open({ from: 'coach', url: 'http://localhost/x' });

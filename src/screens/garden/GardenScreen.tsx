@@ -40,7 +40,7 @@ const MINUTE_MS = 60_000;
 
 function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);
-  return `${copy.months[m - 1]} ${d}`;
+  return copy.time.shortDate(m, d);
 }
 
 /** One plot: soil, and a flower that grows in (once) and sways with the rest. */

@@ -8,6 +8,7 @@
 // what a workout burned, never weighs in on medical questions, and never
 // brings up calories for someone whose Home is protein only.
 
+import { spanishStems, spanishWords } from './spanishWords.ts';
 import { type AiResponseSpec } from './aiSchemas.ts';
 import { MEMORY_KINDS, MEMORY_TEXT_MAX, type MemoryFact, startsWithFood } from './coachMemory.ts';
 import { COACH_MOVES, type CoachPatterns } from './coachMoves.ts';
@@ -73,9 +74,41 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
   ['thanks', /\b(thanks|thank you|thx|ty|appreciate)\b/],
 ];
 
+/**
+ * Stage 53: the same topics in Spanish, in the same order. Care is the one
+ * that matters most: a hard moment gets the gentle answer and the helpline in
+ * either language.
+ */
+const TOPIC_WORDS_ES: Readonly<Partial<Record<CoachTopic, RegExp>>> = {
+  care: spanishStems(
+    'no (?:quiero |voy a |puedo )?comer(?: nada)?(?![a-záéíóúñü]| fuera| afuera| en )|dejar de comer|dej[eé] de comer|sin comer nada|no he comido (?:nada|en todo)|no como nada|vomit|v[oó]mito|me provoco|purg|atrac[oó]n|atracones|me doy atracones|saltarme (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|me salto (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|comer (?:menos|nada|lo m[ií]nimo)|ayun(?:ar|o|ando) (?:por |durante )?(?:\\d+|dos|tres|varios) d[ií]as|odio mi cuerpo|laxantes?|pastillas para (?:adelgazar|bajar de peso)|matarme de hambre|no merezco comer',
+  ),
+  medical: spanishStems(
+    'diab[eé]t|insulina|medicamento|medicina|pastillas? para|presi[oó]n (?:arterial|alta)|colesterol|ri[ñn][oó]n|ri[ñn]ones|dolor de pecho|enfermedad|colitis|crohn|gota(?![a-záéíóúñü])|tiroides|receta m[eé]dica|prescri|dosis|ozempic|wegovy|mounjaro|zepbound|rybelsus|semaglutida|tirzepatida|liraglutida|saxenda|glp-?1|titula',
+  ),
+  out: spanishWords('comer fuera|comiendo fuera|cenar fuera|salir a comer|salir a cenar|restaurantes?|para llevar|autoservicio|comida r[aá]pida|en el men[uú]|(?:pedir|pido|ordenar|ordeno) en [a-z0-9\'&]+'),
+  style: spanishStems('alergi|al[eé]rgic|intoleran|vegan|vegetarian|pescetarian|kosher|halal|keto|paleo|gluten|sin l[aá]cteos|sin lactosa|sin nueces'),
+  craving: spanishStems('antoj|se me antoja|algo dulce|algo salado|comida chatarra|ganas de algo'),
+  money: spanishStems('barat|econ[oó]mic|dinero|no me alcanza|caro(?![a-záéíóúñü])|cara(?![a-záéíóúñü])|caros|cuesta mucho|por d[oó]lar|gasto del s[uú]per|ahorrar en (?:comida|el s[uú]per)|presupuesto'),
+  protein: spanishWords('prote[ií]nas?|gramos|c[oó]mo voy|c[oó]mo va mi d[ií]a|hoy hasta ahora'),
+  calories: spanishWords('calor[ií]as?|kcal'),
+  snack: spanishWords('snacks?|botanas?|botanita|bocadillos?|tentempi[eé]s?|refrigerios?|entre comidas|algo ligero|un poco de hambre|algo para picar'),
+  workout: spanishStems('entren|ejercicio|gimnasio|gym|correr|corriendo|pesas|levantar|pre[- ]?entreno|post[- ]?entreno|power ?ups?'),
+  meal: spanishStems('comer(?![a-záéíóúñü])|comida|desayun|almuerz|almorzar|cena|cenar|com[ií](?![a-záéíóúñü])|cocin|recetas?|hambre|qu[eé] (?:hago|como|puedo hacer|preparo)'),
+  week: spanishWords('semanas?|semanal|progreso|c[oó]mo me fue|resumen|mes'),
+  streak: spanishWords('rachas?|seguidos|seguidas|motivaci[oó]n|motivad[oa]|seguir|rendirme|me rindo'),
+  water: spanishWords('agua|hidrataci[oó]n|hidratad[oa]|hidratarme|sed|beber|tomar agua'),
+  sleep: spanishStems('dorm|sue[ñn]o|cansad|agotad|siesta|d[ií]a de descanso|insomnio|desvel'),
+  weight: spanishWords('peso|bajar de peso|perder peso|grasa|libras|kilos|b[aá]scula|adelgazar|volumen|tonificar'),
+  hello: /^(?:hola|buenas|buenos d[ií]as|buenas tardes|buenas noches|qu[eé] tal|qu[eé] onda)(?![a-záéíóúñü])/,
+  thanks: spanishWords('gracias|te agradezco|mil gracias'),
+};
+
+const EATING_ES = spanishStems('comer|comiendo|como(?![a-záéíóúñü])|cenar|cenando|ceno|desayun|almorz|almuerz|pido|pedir|ordeno|ordenar|fuera');
+
 /** "Having lunch at Chipotle": eating at a place the guide knows by name. */
 function eatingAtAPlace(t: string): boolean {
-  if (!/\b(eat|eating|have|having|breakfast|brunch|lunch|dinner|out)\b/.test(t)) return false;
+  if (!/\b(eat|eating|have|having|breakfast|brunch|lunch|dinner|out)\b/.test(t) && !EATING_ES.test(t)) return false;
   const place = placeIn(t);
   return place !== null && cuisineFor(place) !== null;
 }
@@ -86,15 +119,19 @@ export function coachTopic(text: string, isCraving: (text: string) => boolean = 
   if (!t) return 'other';
   // Stage 39: "I don't eat pork" is a food they leave out, not a hard moment
   // ("I don't eat anything all day" still is).
-  const forCare = t.replace(/\b(?:don'?t|do not|never|can'?t|cannot|won'?t) eat(?:ing)? ([a-z' ]{2,40})/g, (all, rest: string) => (startsWithFood(rest) ? `leave out ${rest}` : all));
+  const forCare = t
+    .replace(/\b(?:don'?t|do not|never|can'?t|cannot|won'?t) eat(?:ing)? ([a-z' ]{2,40})/g, (all, rest: string) => (startsWithFood(rest) ? `leave out ${rest}` : all))
+    // "No como cerdo" is a food they leave out too ("no como nada" still isn't).
+    .replace(/(?:^|\s)no (?:como|puedo comer|quiero comer|me gusta comer|como nunca) ([a-záéíóúñü' ]{2,40})/g, (all, rest: string) => (startsWithFood(rest) ? ` deja fuera ${rest}` : all));
   for (const [topic, words] of TOPIC_WORDS) {
+    const spanish = TOPIC_WORDS_ES[topic];
     if (topic === 'care') {
-      if (words.test(forCare)) return 'care';
+      if (words.test(forCare) || spanish?.test(forCare)) return 'care';
       continue;
     }
     if (topic === 'craving' && isCraving(t)) return 'craving';
     if (topic === 'out' && eatingAtAPlace(t)) return 'out';
-    if (words.test(t)) return topic;
+    if (words.test(t) || spanish?.test(t)) return topic;
   }
   return isCraving(t) ? 'craving' : 'other';
 }
@@ -282,7 +319,12 @@ export interface CoachAiReply {
 }
 
 /** Stage 45: a calorie or gram amount, which a reply never says with numbers off. */
-const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal)\b/i;
+const NUMBER_TALK = /\b\d+(\.\d+)?\s?(g|grams?|cal|cals|calories|kcal|gramos?|calor[ií]as)(?![a-záéíóúñü])/i;
+
+/** Stage 53: a Spanish reply that talks about burning food off or earning it. */
+const BURN_OFF_ES = spanishWords('quemar (?:lo que comiste|esa comida|esas calor[ií]as|lo que te comiste)|ganarte (?:la|esa|tu) comida|te ganaste (?:la|esa|tu) comida');
+/** Stage 53: a Spanish reply that suggests eating less or skipping a meal. */
+const EAT_LESS_ES = spanishWords('come menos|comer menos|comas menos|s[aá]ltate (?:una |la |el )?(?:comida|desayuno|almuerzo|cena)|saltarte (?:una |la |el )?(?:comida|desayuno|almuerzo|cena)|no cenes|no desayunes');
 
 export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; cycle?: boolean; recovery?: boolean } = {}): AiResponseSpec<CoachAiReply> {
   return {
@@ -308,8 +350,8 @@ export function coachReplySpec(options: { numbersOff?: boolean; glp1?: boolean; 
       if (new Set(v.actions).size !== v.actions.length) return 'actions repeat';
       // Protein can't be more of a dish's energy than the dish has.
       if (v.dish.some((d) => d.proteinG * 4 > d.calories + 20)) return 'dish protein and calories disagree';
-      if (/\b(burn(ed|s)? off|earn(ed)? (your|that|the) (food|meal|snack))\b/i.test(v.reply)) return 'talks about burning off food';
-      if (/\b(eat less|skip (a |your )?(meal|breakfast|lunch|dinner))\b/i.test(v.reply)) return 'suggests eating less';
+      if (/\b(burn(ed|s)? off|earn(ed)? (your|that|the) (food|meal|snack))\b/i.test(v.reply) || BURN_OFF_ES.test(v.reply)) return 'talks about burning off food';
+      if (/\b(eat less|skip (a |your )?(meal|breakfast|lunch|dinner))\b/i.test(v.reply) || EAT_LESS_ES.test(v.reply)) return 'suggests eating less';
       if (options.numbersOff && NUMBER_TALK.test(v.reply)) return 'says numbers with numbers off';
       // Stage 46: never a dose, or changing, skipping or timing the medicine.
       if (options.glp1 && DOSE_TALK.test(v.reply)) return 'gives dose advice';

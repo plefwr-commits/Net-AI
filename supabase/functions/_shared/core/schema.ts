@@ -44,6 +44,23 @@ export function toJsonSchema(schema: Schema): Record<string, unknown> {
   }
 }
 
+/**
+ * Stage 53: the same shape with every text limit a little longer (Spanish runs
+ * about a quarter longer than English for the same words).
+ */
+export function roomier(schema: Schema, factor: number): Schema {
+  switch (schema.kind) {
+    case 'string':
+      return schema.maxLength === undefined ? schema : { ...schema, maxLength: Math.ceil(schema.maxLength * factor) };
+    case 'array':
+      return { ...schema, items: roomier(schema.items, factor) };
+    case 'object':
+      return { kind: 'object', properties: Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k, roomier(v, factor)])) };
+    default:
+      return schema;
+  }
+}
+
 /** Returns a list of problems; empty means valid. */
 export function validate(schema: Schema, value: unknown, path = '$'): string[] {
   switch (schema.kind) {

@@ -18,6 +18,7 @@ import { copy } from '@/copy/en-US.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export type GrabResult =
   | { status: 'ok'; recipe: LinkRecipe; limit: AiLimitScope | null }
@@ -30,7 +31,7 @@ const isScope = (x: unknown): x is AiLimitScope => isAiLimitScope(x);
 
 /** Reads a link, a pasted caption, or both (a link and the caption that came with it). */
 export async function grabRecipe(input: { url?: string | null; text?: string | null }): Promise<GrabResult> {
-  const body: Record<string, string> = { tz: deviceTimeZone() };
+  const body: Record<string, string> = { tz: deviceTimeZone(), lang: currentLanguage() };
   if (input.url) body.url = input.url;
   if (input.text) body.text = input.text;
   let result: GrabResult = { status: 'failed' };

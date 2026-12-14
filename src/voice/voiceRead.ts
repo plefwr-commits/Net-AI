@@ -14,6 +14,7 @@ import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { searchFoods } from '@/log/api.ts';
 import { aiPlantBits, type FoodSearchResult } from '@/log/foods.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export interface VoiceItem {
   key: string;
@@ -94,7 +95,7 @@ type AiAnswer = { status: 'ok'; items: VoiceLogItem[] } | { status: 'limit'; sco
 
 async function askClaude(text: string): Promise<AiAnswer> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('voice-log', { body: { tz: deviceTimeZone(), text } });
+    const { data, error } = await getSupabase().functions.invoke('voice-log', { body: { tz: deviceTimeZone(), lang: currentLanguage(), text } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.items)) return { status: 'ok', items: data.items as VoiceLogItem[] };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };

@@ -163,6 +163,8 @@ export const ANALYTICS_EVENTS = [
   // Stage 52: Siri, the Apple Watch and the app icon's quick actions
   'shortcut_used',
   'siri_settings_opened',
+  // Stage 53: the app's language
+  'language_set',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

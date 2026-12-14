@@ -14,6 +14,7 @@ import { deviceTimeZone } from '@/lib/time.ts';
 
 import type { FoodSearchResult } from './foods.ts';
 import { fitWithin, UPLOAD_JPEG_QUALITY } from './resize.ts';
+import { currentLanguage } from '@/copy/languageState.ts';
 
 export async function searchFoods(query: string): Promise<FoodSearchResult[]> {
   const q = query.trim();
@@ -48,7 +49,7 @@ export type ScanResult =
 export async function scanPhoto(imageBase64: string): Promise<ScanResult> {
   try {
     const { data, error } = await getSupabase().functions.invoke('scan-photo', {
-      body: { tz: deviceTimeZone(), image_base64: imageBase64 },
+      body: { tz: deviceTimeZone(), lang: currentLanguage(), image_base64: imageBase64 },
     });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok') return { status: 'ok', confident: data.confident === true, guesses: (data.guesses ?? []) as PhotoGuess[] };

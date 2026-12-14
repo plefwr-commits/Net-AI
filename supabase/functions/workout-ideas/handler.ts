@@ -10,6 +10,7 @@ import type { BodyProfile } from '../_shared/core/types.ts';
 import { WORKOUT_FOCUSES, WORKOUT_PLACES, type WorkoutFocus, type WorkoutPlace } from '../_shared/core/workoutIdeas.ts';
 import { cleanTasteHints } from '../_shared/core/taste.ts';
 import { WORKOUT_ACTIVITIES } from '../_shared/core/workouts.ts';
+import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
 import { AI_CALL_LIMITS, WORKOUT_IDEAS_SYSTEM, workoutIdeasContent } from '../_shared/prompts.ts';
 
@@ -49,6 +50,7 @@ export async function handleWorkoutIdeas(req: Request, deps: WorkoutIdeasDeps): 
     track: deps.track(caller),
     call: () =>
       callStructured({
+        lang: aiLanguage(body.lang),
         api: deps.claude,
         model: deps.model,
         spec: workoutIdeasSpec(minutes),

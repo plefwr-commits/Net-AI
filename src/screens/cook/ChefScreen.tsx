@@ -34,6 +34,7 @@ import { type CookTimer, setCookAlong, setCookTimer, useCookAlongLive } from '@/
 import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
+import { currentLanguage, localeTag } from '@/copy/languageState.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
@@ -98,7 +99,7 @@ export function ChefMode({
   // Read aloud: each step is read as it comes up (and stops when it changes or Chef mode closes).
   useEffect(() => {
     if (stage !== 'cook' || !handsFree) return;
-    Speech.speak(recipe.steps[step], { language: 'en-US', rate: 0.95 });
+    Speech.speak(recipe.steps[step], { language: localeTag(currentLanguage()), rate: 0.95 });
     return () => {
       void Speech.stop();
     };
@@ -528,7 +529,7 @@ function StepTimer({ seconds, step, readAloud }: { seconds: number; step: string
         setTimer({ status: 'done', remaining: 0, endsAt: null });
         playHaptic('timerDone');
         playSound('quest');
-        if (readAloud) Speech.speak(copy.chef.timerDone, { language: 'en-US' });
+        if (readAloud) Speech.speak(copy.chef.timerDone, { language: localeTag(currentLanguage()) });
       } else setTimer((t) => (t.remaining === remaining ? t : { ...t, remaining }));
     }, duration.chefTimerTick);
     return () => clearInterval(id);
