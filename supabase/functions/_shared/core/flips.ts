@@ -4,6 +4,8 @@
 // per serving and are estimates. Anything not here goes to the AI flip.
 
 import type { RecipeResult, SwapOption, SwapOriginal } from './aiSchemas.ts';
+import { english, speaking } from './contentLanguage.ts';
+import { CRAVING_WORDS_ES, FLIPS_ES } from './es/flips.ts';
 import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 
 export interface LibraryFlip extends SwapOption {
@@ -30,7 +32,10 @@ const o = (name: string, portion: string, calories: number, protein_g: number, f
   fiber_g,
 });
 
-export const CRAVINGS: readonly LibraryCraving[] = [
+/** Stage 53: what shows in the app's language (the rest stays as written). */
+const FLIP_TEXT: ReadonlySet<string> = new Set(['label', 'name', 'portion', 'gain_line', 'ingredients', 'steps']);
+
+const WRITTEN: readonly LibraryCraving[] = [
   {
     key: 'pizza',
     label: 'Pizza',
@@ -874,17 +879,20 @@ export const CRAVINGS: readonly LibraryCraving[] = [
   },
 ];
 
-/** The built-in craving a typed craving matches, if any. */
+/** The built-in cravings and their flips, reading in the app's language. */
+export const CRAVINGS: readonly LibraryCraving[] = WRITTEN.map((c) => speaking(c, FLIP_TEXT, FLIPS_ES));
+
+/** The built-in craving a typed craving matches, in English or Spanish, if any. */
 export function matchCraving(typed: string): LibraryCraving | null {
   const text = typed.toLowerCase().replace(/[’']/g, '').replace(/\s+/g, ' ').trim();
   if (text.length < 2) return null;
-  return CRAVINGS.find((c) => c.words.test(text)) ?? null;
+  return CRAVINGS.find((c) => c.words.test(text)) ?? CRAVINGS.find((c) => CRAVING_WORDS_ES[c.key]?.test(text)) ?? null;
 }
 
 /** Which of a craving's three flips suit the eating style (by their index, which logging keeps). */
 export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readonly Avoid[], practices: readonly Practice[] = []): number[] {
   return craving.flips.flatMap((f, i) =>
-    suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) && suitsPractices(f.name, f.recipe.ingredients, practices) ? [i] : [],
+    suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) && suitsPractices(english(f).name, english(f).recipe.ingredients, practices) ? [i] : [],
   );
 }
 

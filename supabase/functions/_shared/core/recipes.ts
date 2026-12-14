@@ -4,6 +4,8 @@
 // deck (Claude) stays on the Ideas tab for more.
 
 import { mentionsFood } from './coachMemory.ts';
+import { english, inSpanish, speaking } from './contentLanguage.ts';
+import { RECIPES_ES } from './es/recipes.ts';
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
@@ -26,7 +28,10 @@ export interface Recipe {
   steps: readonly string[];
 }
 
-export const RECIPES: readonly Recipe[] = [
+/** Stage 53: what shows in the app's language (the rest stays as written). */
+const RECIPE_TEXT: ReadonlySet<string> = new Set(['name', 'hook', 'ingredients', 'steps']);
+
+const WRITTEN: readonly Recipe[] = [
   // ---- Breakfast
   {
     key: 'yogurt-power-bowl',
@@ -464,6 +469,22 @@ export const RECIPES: readonly Recipe[] = [
   },
 ];
 
+/** The built-in recipes, reading in the app's language. */
+export const RECIPES: readonly Recipe[] = WRITTEN.map((r) => speaking(r, RECIPE_TEXT, RECIPES_ES));
+
+/** A dish's name and ingredients as written (English), for matching food words. */
+export function recipeEnglish(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
+  const en = english(recipe);
+  return `${en.name} ${en.ingredients.join(' ')}`;
+}
+
+/** The same in English and Spanish, for foods someone named in either ("sin camarón", "love salmon"). */
+export function recipeWords(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
+  const en = english(recipe);
+  const spanish = [en.name, ...en.ingredients].map((line) => inSpanish(line, RECIPES_ES)).join(' ');
+  return `${recipeEnglish(en)} ${spanish}`;
+}
+
 export interface RecipePrefs {
   diet: Diet;
   avoid: readonly Avoid[];
@@ -491,13 +512,13 @@ const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
   const leaveOut = prefs.leaveOut ?? [];
-  const words = (r: Recipe) => `${r.name} ${r.ingredients.join(' ')}`;
+  const words = recipeWords;
   const fit = RECIPES.filter(
     (r) =>
       r.meal === meal &&
       suitsDiet(r.diet, prefs.diet) &&
       !r.contains.some((c) => prefs.avoid.includes(c)) &&
-      suitsPractices(r.name, r.ingredients, prefs.practices ?? []) &&
+      suitsPractices(english(r).name, english(r).ingredients, prefs.practices ?? []) &&
       !leaveOut.some((food) => mentionsFood(words(r), food)),
   );
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
@@ -529,7 +550,7 @@ export type PickReason =
   | null;
 
 export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
-  const loved = prefs.likes?.length ? mentionsProtein(`${recipe.name} ${recipe.ingredients.join(' ')}`, prefs.likes) : null;
+  const loved = prefs.likes?.length ? mentionsProtein(recipeWords(recipe), prefs.likes) : null;
   if (loved) return { kind: 'loved', protein: loved };
   if (prefs.focus === 'strength') return { kind: 'protein', grams: recipe.proteinG };
   if (prefs.focus === 'energy') return { kind: 'quick', minutes: recipe.minutes };
@@ -539,7 +560,7 @@ export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
 
 /** How many of these foods a dish has (by name or ingredient). */
 export function foodScore(recipe: Pick<Recipe, 'name' | 'ingredients'>, foods: readonly string[]): number {
-  const words = `${recipe.name} ${recipe.ingredients.join(' ')}`.toLowerCase();
+  const words = recipeEnglish(recipe).toLowerCase();
   return foods.filter((food) => words.includes(food)).length;
 }
 

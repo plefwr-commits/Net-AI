@@ -10,9 +10,12 @@
 // Nothing here ever suggests eating less: the plate only adds protein, and the
 // path only ever adds dishes.
 
+import { english, speaking } from './contentLanguage.ts';
 import { addDays, dayNumber, isoWeekday } from './days.ts';
+import { COACH_FOODS_ES } from './es/coachFoods.ts';
 import { type Avoid, type Diet, suitsDiet } from './personal.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor } from './recipes.ts';
+import { spanishWords } from './spanishWords.ts';
 import type { LocalDate } from './types.ts';
 
 export const COACH_MOVES = ['plan', 'fridge', 'surprise', 'quiz', 'noticed', 'plate'] as const;
@@ -30,6 +33,13 @@ const MOVE_WORDS: readonly [CoachMove, RegExp][] = [
   ['noticed', /\b(notice[ds]?|patterns?|insights?|analy[sz]e|my habits|spot anything|what do you see|my stats)\b/],
   ['quiz', /\b(quiz|trivia|test me|play a game|let'?s play)\b/],
   ['surprise', /\b(surprise me|random|dealer'?s choice|you (pick|choose)|spin|anything good)\b/],
+  // Stage 53: the same in Spanish.
+  ['fridge', spanishWords("refri|refrigerador|nevera|heladera|alacena|despensa|sobras|qu[eé] (puedo |hago |cocino |como )(hacer |cocinar |comer |preparar )?con|ingredientes que tengo|tengo .+ en (casa|la cocina|el refri|la nevera)")],
+  ['plan', spanishWords('planea (mi|el) d[ií]a|plan para (hoy|mi d[ií]a)|planifica (mi|el) d[ií]a|resto (de mi|del) d[ií]a|c[oó]mo llego')],
+  ['plate', spanishWords('califica (mi|este|esta|ese|esa|el|la)|calif[ií]came|c[oó]mo (estuvo|est[aá]) mi (plato|comida|desayuno|almuerzo|cena|snack)|mi plato')],
+  ['noticed', spanishWords('qu[eé] (has notado|notas|ves)|patr[oó]n(es)?|analiza|mis h[aá]bitos|mis estad[ií]sticas')],
+  ['quiz', spanishWords('quiz|trivia|ponme a prueba|juguemos|jugar un juego')],
+  ['surprise', spanishWords('sorpr[eé]ndeme|al azar|lo que sea|t[uú] (elige|escoge|decide)|(elige|escoge|decide) t[uú]')],
 ];
 
 /** A move asked for in words ("what can I make with eggs and rice?"). */
@@ -206,33 +216,44 @@ export interface FridgeItem extends Suits {
   words: RegExp;
 }
 
+/** Stage 53: English words, or the same thing in Spanish. */
+const orSpanish = (en: RegExp, es: string) => new RegExp(`(?:${en.source})|${spanishWords(es).source}`);
+
 export const FRIDGE_ITEMS: readonly FridgeItem[] = [
-  { key: 'eggs', words: /\beggs?\b|egg whites/, diet: 'vegetarian', contains: ['eggs'] },
-  { key: 'chicken', words: /\bchicken\b/, diet: 'any', contains: [] },
-  { key: 'turkey', words: /\bturkey\b/, diet: 'any', contains: [] },
-  { key: 'beef', words: /\b(ground )?beef\b|\bsteak\b/, diet: 'any', contains: [] },
-  { key: 'salmon', words: /\bsalmon\b/, diet: 'pescatarian', contains: ['fish'] },
-  { key: 'tuna', words: /\btuna\b/, diet: 'pescatarian', contains: ['fish'] },
-  { key: 'shrimp', words: /\bshrimp\b/, diet: 'pescatarian', contains: ['shellfish'] },
-  { key: 'tofu', words: /\btofu\b/, diet: 'vegan', contains: ['soy'] },
-  { key: 'yogurt', words: /\byogh?urt\b/, diet: 'vegetarian', contains: ['dairy'] },
-  { key: 'cottage', words: /\bcottage cheese\b/, diet: 'vegetarian', contains: ['dairy'] },
-  { key: 'cheese', words: /\b(cheddar|feta|parmesan|string cheese|mozzarella|cream cheese)\b/, diet: 'vegetarian', contains: ['dairy'] },
-  { key: 'milk', words: /^(?!.*\b(soy|almond|oat)\b).*\bmilk\b/, diet: 'vegetarian', contains: ['dairy'] },
-  { key: 'beans', words: /\b(black|kidney|white|pinto) beans\b|\bbeans\b/, diet: 'vegan', contains: [] },
-  { key: 'lentils', words: /\blentils?\b/, diet: 'vegan', contains: [] },
-  { key: 'chickpeas', words: /\bchickpeas?\b/, diet: 'vegan', contains: [] },
-  { key: 'edamame', words: /\bedamame\b/, diet: 'vegan', contains: ['soy'] },
-  { key: 'powder', words: /\b(whey|pea) protein\b|\bprotein powder\b/, diet: 'vegan', contains: [] },
-  { key: 'oats', words: /\boats?\b|\boatmeal\b/, diet: 'vegan', contains: [] },
-  { key: 'rice', words: /\brice\b/, diet: 'vegan', contains: [] },
-  { key: 'pasta', words: /\bpasta\b|\bnoodles\b|\bspaghetti\b/, diet: 'vegan', contains: ['gluten'] },
-  { key: 'bread', words: /\b(bread|toast|tortillas?|wrap|pita|bagel)\b/, diet: 'vegan', contains: ['gluten'] },
-  { key: 'quinoa', words: /\bquinoa\b/, diet: 'vegan', contains: [] },
-  { key: 'veggies', words: /\b(spinach|greens|broccoli|vegetables|veggies|lettuce|cucumber|tomato(es)?|onion|celery|carrots?|bell peppers?|peppers|kale|zucchini|mushrooms?)\b/, diet: 'vegan', contains: [] },
-  { key: 'fruit', words: /\b(berries|banana|pineapple|apple|fruit)\b/, diet: 'vegan', contains: [] },
-  { key: 'peanut', words: /\bpeanut butter\b/, diet: 'vegan', contains: ['nuts'] },
-  { key: 'avocado', words: /\bavocados?\b/, diet: 'vegan', contains: [] },
+  { key: 'eggs', words: orSpanish(/\beggs?\b|egg whites/, 'huevos?|claras'), diet: 'vegetarian', contains: ['eggs'] },
+  { key: 'chicken', words: orSpanish(/\bchicken\b/, 'pollo'), diet: 'any', contains: [] },
+  { key: 'turkey', words: orSpanish(/\bturkey\b/, 'pavo'), diet: 'any', contains: [] },
+  { key: 'beef', words: orSpanish(/\b(ground )?beef\b|\bsteak\b/, 'res|carne molida|bistec|bistecs|filete de res'), diet: 'any', contains: [] },
+  { key: 'salmon', words: orSpanish(/\bsalmon\b/, 'salm[oó]n'), diet: 'pescatarian', contains: ['fish'] },
+  { key: 'tuna', words: orSpanish(/\btuna\b/, 'at[uú]n'), diet: 'pescatarian', contains: ['fish'] },
+  { key: 'shrimp', words: orSpanish(/\bshrimp\b/, 'camar[oó]n|camarones'), diet: 'pescatarian', contains: ['shellfish'] },
+  { key: 'tofu', words: orSpanish(/\btofu\b/, 'tofu'), diet: 'vegan', contains: ['soy'] },
+  { key: 'yogurt', words: orSpanish(/\byogh?urt\b/, 'yogur|yogurt'), diet: 'vegetarian', contains: ['dairy'] },
+  { key: 'cottage', words: orSpanish(/\bcottage cheese\b/, 'queso cottage|reques[oó]n'), diet: 'vegetarian', contains: ['dairy'] },
+  { key: 'cheese', words: orSpanish(/\b(cheddar|feta|parmesan|string cheese|mozzarella|cream cheese)\b/, 'parmesano|quesos?(?! cottage)'), diet: 'vegetarian', contains: ['dairy'] },
+  { key: 'milk', words: orSpanish(/^(?!.*\b(soy|almond|oat)\b).*\bmilk\b/, 'leche(?! de (soya|soja|almendras?|avena|coco|arroz))'), diet: 'vegetarian', contains: ['dairy'] },
+  { key: 'beans', words: orSpanish(/\b(black|kidney|white|pinto) beans\b|\bbeans\b/, 'frijoles|frijol|frijolitos|porotos|habichuelas'), diet: 'vegan', contains: [] },
+  { key: 'lentils', words: orSpanish(/\blentils?\b/, 'lentejas?'), diet: 'vegan', contains: [] },
+  { key: 'chickpeas', words: orSpanish(/\bchickpeas?\b/, 'garbanzos?'), diet: 'vegan', contains: [] },
+  { key: 'edamame', words: orSpanish(/\bedamame\b/, 'edamame'), diet: 'vegan', contains: ['soy'] },
+  { key: 'powder', words: orSpanish(/\b(whey|pea) protein\b|\bprotein powder\b/, 'prote[ií]na (whey|de ch[ií]charo|de suero|en polvo)'), diet: 'vegan', contains: [] },
+  { key: 'oats', words: orSpanish(/\boats?\b|\boatmeal\b/, 'avena'), diet: 'vegan', contains: [] },
+  { key: 'rice', words: orSpanish(/\brice\b/, 'arroz(?! de coliflor)'), diet: 'vegan', contains: [] },
+  { key: 'pasta', words: orSpanish(/\bpasta\b|\bnoodles\b|\bspaghetti\b/, 'pasta|fideos|espagueti|tallarines'), diet: 'vegan', contains: ['gluten'] },
+  { key: 'bread', words: orSpanish(/\b(bread|toast|tortillas?|wrap|pita|bagel)\b/, 'pan|tortillas?|wrap|pita|bagel|bolillo|tostadas?'), diet: 'vegan', contains: ['gluten'] },
+  { key: 'quinoa', words: orSpanish(/\bquinoa\b/, 'quinoa|quinua'), diet: 'vegan', contains: [] },
+  {
+    key: 'veggies',
+    words: orSpanish(
+      /\b(spinach|greens|broccoli|vegetables|veggies|lettuce|cucumber|tomato(es)?|onion|celery|carrots?|bell peppers?|peppers|kale|zucchini|mushrooms?)\b/,
+      'espinacas?|hojas verdes|br[oó]coli|verduras|vegetales|lechuga|pepinos?|tomates?|jitomates?|cebollas?|apio|zanahorias?|pimientos?|kale|col rizada|calabacitas?|calabac[ií]n|champi[ñn]ones|hongos',
+    ),
+    diet: 'vegan',
+    contains: [],
+  },
+  { key: 'fruit', words: orSpanish(/\b(berries|banana|pineapple|apple|fruit)\b/, 'frutos rojos|fresas|moras|pl[aá]tanos?|bananas?|pi[ñn]a|manzanas?|frutas?'), diet: 'vegan', contains: [] },
+  { key: 'peanut', words: orSpanish(/\bpeanut butter\b/, 'crema de (cacahuate|man[ií])|mantequilla de (cacahuate|man[ií])'), diet: 'vegan', contains: ['nuts'] },
+  { key: 'avocado', words: orSpanish(/\bavocados?\b/, 'aguacates?|palta'), diet: 'vegan', contains: [] },
 ];
 
 /** Kitchen basics that never count as something to buy. */
@@ -275,9 +296,13 @@ export function fridgeMatches(selected: readonly string[], prefs: RecipePrefs): 
   const pool = RECIPES.filter((r) => recipesFor(r.meal, prefs).some((x) => x.key === r.key));
   return pool
     .map((r) => {
-      const have = r.ingredients.filter((line) => items.some((i) => i.words.test(line.toLowerCase())));
-      const need = r.ingredients.filter((line) => !have.includes(line) && !STAPLES.test(line.toLowerCase()));
-      return { recipe: r, have, need, used: fridgeItemsUsed({ have }, selected).length };
+      // Matched on the English the dish was written in, shown in the app's language.
+      const written = english(r).ingredients;
+      const has = written.map((line) => items.some((i) => i.words.test(line.toLowerCase())));
+      const have = written.filter((_, n) => has[n]);
+      const need = written.filter((line, n) => !has[n] && !STAPLES.test(line.toLowerCase()));
+      const shown = (line: string) => r.ingredients[written.indexOf(line)] ?? line;
+      return { recipe: r, have: have.map(shown), need: need.map(shown), used: fridgeItemsUsed({ have }, selected).length };
     })
     .filter((m) => m.have.length > 0)
     .sort((a, b) => b.used - a.used || b.have.length * 3 - b.need.length - (a.have.length * 3 - a.need.length) || b.recipe.proteinG - a.recipe.proteinG)
@@ -302,7 +327,11 @@ export interface QuizFood extends Suits {
   proteinG: number;
 }
 
-export const QUIZ_FOODS: readonly QuizFood[] = [
+/** Stage 53: food names read in the app's language. */
+const NAME_ONLY: ReadonlySet<string> = new Set(['name']);
+
+export const QUIZ_FOODS: readonly QuizFood[] = (
+  [
   { key: 'eggs', name: '3 large eggs', proteinG: 19, diet: 'vegetarian', contains: ['eggs'] },
   { key: 'greek-yogurt', name: '1 cup Greek yogurt', proteinG: 24, diet: 'vegetarian', contains: ['dairy'] },
   { key: 'chicken', name: '3 oz chicken breast', proteinG: 26, diet: 'any', contains: [] },
@@ -333,7 +362,8 @@ export const QUIZ_FOODS: readonly QuizFood[] = [
   { key: 'whey', name: '1 scoop whey protein', proteinG: 24, diet: 'vegetarian', contains: ['dairy'] },
   { key: 'chickpeas', name: '1 cup chickpeas', proteinG: 15, diet: 'vegan', contains: [] },
   { key: 'potato', name: '1 baked potato', proteinG: 4, diet: 'vegan', contains: [] },
-];
+  ] satisfies QuizFood[]
+).map((f) => speaking(f, NAME_ONLY, COACH_FOODS_ES));
 
 export const QUIZ_ROUNDS = 5;
 /** Pairs closer than this are too close to call (brands vary). */
@@ -405,7 +435,8 @@ export interface Boost extends Suits {
   calories: number;
 }
 
-export const BOOSTS: readonly Boost[] = [
+export const BOOSTS: readonly Boost[] = (
+  [
   { key: 'eggs', name: '2 eggs', proteinG: 12, calories: 143, diet: 'vegetarian', contains: ['eggs'] },
   { key: 'greek-yogurt', name: '1 cup Greek yogurt', proteinG: 24, calories: 133, diet: 'vegetarian', contains: ['dairy'] },
   { key: 'string-cheese', name: '1 string cheese', proteinG: 7, calories: 80, diet: 'vegetarian', contains: ['dairy'] },
@@ -418,7 +449,8 @@ export const BOOSTS: readonly Boost[] = [
   { key: 'tempeh', name: '1/2 cup tempeh', proteinG: 17, calories: 160, diet: 'vegan', contains: ['soy'] },
   { key: 'hemp', name: '3 tbsp hemp seeds', proteinG: 10, calories: 166, diet: 'vegan', contains: [] },
   { key: 'lentils', name: '1/2 cup lentils', proteinG: 9, calories: 115, diet: 'vegan', contains: [] },
-];
+  ] satisfies Boost[]
+).map((b) => speaking(b, NAME_ONLY, COACH_FOODS_ES));
 
 export function boostByKey(key: string): Boost | null {
   return BOOSTS.find((b) => b.key === key) ?? null;

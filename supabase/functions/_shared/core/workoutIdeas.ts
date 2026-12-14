@@ -3,6 +3,8 @@
 // by reps) and rounds, and logs as a Power Up with an activity and intensity,
 // so its burn comes from the app's MET table, never from the AI.
 
+import { speaking } from './contentLanguage.ts';
+import { WORKOUTS_ES } from './es/workouts.ts';
 import type { Intensity, WorkoutActivity } from './workouts.ts';
 
 export const WORKOUT_PLACES = ['home', 'gym', 'outside'] as const;
@@ -37,7 +39,10 @@ export interface WorkoutIdea {
 const t = (name: string, seconds: number, detail = `${seconds} sec`): WorkoutMove => ({ name, detail, seconds });
 const r = (name: string, detail: string): WorkoutMove => ({ name, detail, seconds: null });
 
-export const BUILT_IN_WORKOUTS: readonly WorkoutIdea[] = [
+const WORKOUT_TEXT = new Set(['name', 'hook', 'detail']);
+
+/** The ready-made workouts, in the app's language. */
+export const BUILT_IN_WORKOUTS: readonly WorkoutIdea[] = ([
   {
     key: 'wake-up-10', name: 'Ten minute wake-up', hook: 'Every muscle awake, no gear', place: 'home', focus: 'full', minutes: 10, activity: 'hiit', intensity: 'moderate', rounds: 2,
     moves: [t('Jumping jacks', 40), t('Bodyweight squats', 40), t('Push-ups (knees are fine)', 40), t('Reverse lunges', 40), t('Plank', 40), t('Rest', 60)],
@@ -98,7 +103,7 @@ export const BUILT_IN_WORKOUTS: readonly WorkoutIdea[] = [
     key: 'outdoor-stretch', name: 'Outdoor stretch', hook: 'Unwind anywhere with a little space', place: 'outside', focus: 'mobility', minutes: 10, activity: 'yoga', intensity: 'easy', rounds: 1,
     moves: [t('Walk and arm circles', 120, '2 min'), t('Standing quad stretch', 60), t('Hamstring reach', 60), t('Calf stretch on a step', 60), t('Chest opener', 60), t('Deep breaths', 60)],
   },
-];
+] satisfies WorkoutIdea[]).map((w) => speaking(w, WORKOUT_TEXT, WORKOUTS_ES));
 
 /**
  * The best ready-made workouts for a time, place and focus: the place counts

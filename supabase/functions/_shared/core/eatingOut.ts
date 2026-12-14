@@ -8,6 +8,8 @@
 // photos (the eating-out Edge Function); this guide is its fallback. Numbers
 // are estimates for typical US restaurant portions.
 
+import { contentLanguage, english, speaking } from './contentLanguage.ts';
+import { CUISINE_WORDS_ES, EATING_OUT_ES } from './es/eatingOut.ts';
 import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 
 export const CUISINES = [
@@ -90,7 +92,10 @@ const ADD_EGG = up('egg', 'Add an egg', 'an egg', 6, 80, 'vegetarian', ['eggs'],
 const ADD_SHRIMP = up('shrimp', 'Add shrimp', 'shrimp', 18, 100, 'pescatarian', ['shellfish'], ['shrimp']);
 const EDAMAME = up('edamame', 'Side of edamame', 'edamame', 11, 120, 'vegan', ['soy'], ['edamame']);
 
-export const EATING_OUT_GUIDE: readonly Guide[] = [
+/** Stage 53: what shows in the app's language (the rest stays as written). */
+const GUIDE_TEXT: ReadonlySet<string> = new Set(['name', 'portion', 'why', 'adds']);
+
+const WRITTEN: readonly Guide[] = [
   {
     key: 'mexican',
     words: /\b(mexican|tacos?|burritos?|taqueria|chipotle|qdoba|moe'?s|taco bell|cantina|el pollo loco|del taco|tex.?mex|fajitas?|enchiladas?|quesadillas?)\b/,
@@ -1149,6 +1154,9 @@ export const EATING_OUT_GUIDE: readonly Guide[] = [
   },
 ];
 
+/** The guide, reading in the app's language. */
+export const EATING_OUT_GUIDE: readonly Guide[] = WRITTEN.map((g) => speaking(g, GUIDE_TEXT, EATING_OUT_ES));
+
 export interface EatingPrefs {
   diet: Diet;
   avoid: readonly Avoid[];
@@ -1158,15 +1166,15 @@ export interface EatingPrefs {
 /** The kind of place a typed name means, or null when it isn't one the guide knows. */
 export function cuisineFor(place: string): CuisineKey | null {
   const text = place.toLowerCase().replace(/[‘’]/g, "'");
-  return EATING_OUT_GUIDE.find((g) => g.words.test(text))?.key ?? null;
+  return (EATING_OUT_GUIDE.find((g) => g.words.test(text)) ?? EATING_OUT_GUIDE.find((g) => CUISINE_WORDS_ES[g.key]?.test(text)))?.key ?? null;
 }
 
 const fits = (x: { diet: Diet; contains: readonly Avoid[]; has: readonly string[]; name: string }, prefs: EatingPrefs) =>
-  suitsDiet(x.diet, prefs.diet) && !x.contains.some((a) => prefs.avoid.includes(a)) && suitsPractices(x.name, x.has, prefs.practices ?? []);
+  suitsDiet(x.diet, prefs.diet) && !x.contains.some((a) => prefs.avoid.includes(a)) && suitsPractices(english(x).name, x.has, prefs.practices ?? []);
 
 /** A power-up fits on its own and with its dish (kosher: no cheese on the chicken). */
 const upFits = (u: GuidePowerUp, p: GuidePick, prefs: EatingPrefs) =>
-  fits(u, prefs) && suitsPractices(`${p.name} ${u.name}`, [...p.has, ...u.has], prefs.practices ?? []);
+  fits(u, prefs) && suitsPractices(`${english(p).name} ${english(u).name}`, [...p.has, ...u.has], prefs.practices ?? []);
 
 /** A kind of place's orders that fit how they eat, the most protein first, each with the power-ups that fit too. */
 export function guidePicks(cuisine: CuisineKey, prefs: EatingPrefs): OutPick[] {
@@ -1273,6 +1281,8 @@ export function orderTotals(lines: readonly OrderLine[]): { proteinG: number; ca
 export function lineName(line: OrderLine): string {
   const adds = line.pick.powerUps.filter((u) => line.powerUps.includes(u.key)).map((u) => u.adds);
   if (adds.length === 0) return line.pick.name;
-  const list = adds.length === 1 ? adds[0] : `${adds.slice(0, -1).join(', ')} and ${adds[adds.length - 1]}`;
-  return `${line.pick.name} with ${list}`.slice(0, 120);
+  // Stage 53: "con ... y ..." in Spanish.
+  const [withWord, andWord] = contentLanguage() === 'es' ? ['con', 'y'] : ['with', 'and'];
+  const list = adds.length === 1 ? adds[0] : `${adds.slice(0, -1).join(', ')} ${andWord} ${adds[adds.length - 1]}`;
+  return `${line.pick.name} ${withWord} ${list}`.slice(0, 120);
 }

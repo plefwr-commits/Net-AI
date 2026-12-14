@@ -13,6 +13,9 @@
 // Fiber is the second star next to protein. A meal's fiber is the AI's or a
 // recipe's number when there is one, otherwise an estimate from its plants.
 
+import { speaking } from './contentLanguage.ts';
+import { PLANT_DISHES_ES, PLANT_WORDS_ES, PLANTS_ES } from './es/plants.ts';
+
 export type PlantGroup = 'veg' | 'fruit' | 'beans' | 'grains' | 'nuts' | 'herbs';
 
 export const PLANT_GROUPS: readonly PlantGroup[] = ['veg', 'fruit', 'beans', 'grains', 'nuts', 'herbs'];
@@ -247,10 +250,29 @@ const DISHES: Readonly<Record<string, readonly string[]>> = {
   'shakshuka': ['tomato', 'bell pepper', 'onion'],
   'coleslaw': ['cabbage', 'carrot'],
   'baba ganoush': ['eggplant', 'sesame'],
+  // Stage 53: "pan" is Spanish bread, so English cooking words that use it count nothing.
+  'sheet pan': [],
+  'sheet-pan': [],
+  'pan seared': [],
+  'pan-seared': [],
+  'pan fried': [],
+  'pan-fried': [],
+  'pan roasted': [],
+  'pan-roasted': [],
+  'frying pan': [],
+  'peter pan': [],
+  // And "papa" is a Spanish potato.
+  'papa johns': [],
+  'papa john\'s': [],
+  ...PLANT_DISHES_ES,
 };
 
-/** Every plant, keyed. */
-export const PLANTS: ReadonlyMap<string, Plant> = new Map(ROWS.map(([key, name, group, fiber]) => [key, { key, name, group, fiber }]));
+const NAME_ONLY = new Set(['name']);
+
+/** Every plant, keyed. Names read in the app's language. */
+export const PLANTS: ReadonlyMap<string, Plant> = new Map(
+  ROWS.map(([key, name, group, fiber]) => [key, speaking<Plant>({ key, name, group, fiber }, NAME_ONLY, PLANTS_ES)]),
+);
 
 export function plantByKey(key: string): Plant | undefined {
   return PLANTS.get(key);
@@ -272,27 +294,30 @@ function pluralPattern(phrase: string): string {
   return `${e}s?`;
 }
 
-const boundary = (pattern: string) => new RegExp(`(^|[^a-z0-9])(${pattern})(?=$|[^a-z0-9])`, 'g');
+// "salsa de ajo" is a garlic sauce, not a tomato salsa: the word "salsa" alone
+// doesn't count when Spanish names what the sauce is made of.
+const boundary = (pattern: string, phrase = '') =>
+  new RegExp(`(^|[^a-z0-9])(${pattern})(?=$|[^a-z0-9])${phrase === 'salsa' ? '(?! (?:de|para|con) )' : ''}`, 'g');
 
 // Dishes first (longest name first), then plant wordings (longest first, so
 // "sweet potato" wins over "potato" and "peanut butter" over "butter"). Each
 // matched span is blanked so a shorter wording inside it can't count again.
 const DISH_PATTERNS: readonly { phrase: string; keys: readonly string[]; re: RegExp }[] = Object.entries(DISHES)
   .sort((a, b) => b[0].length - a[0].length)
-  .map(([phrase, keys]) => ({ phrase, keys, re: boundary(pluralPattern(phrase)) }));
+  .map(([phrase, keys]) => ({ phrase, keys, re: boundary(pluralPattern(phrase), phrase) }));
 
 const ALIASES: readonly (Alias & { re: RegExp })[] = (() => {
   const out: Alias[] = [];
   for (const [key, name, , fiber, ...aliases] of ROWS) {
     const seen = new Set<string>();
-    for (const raw of [key, name.toLowerCase(), ...aliases]) {
+    for (const raw of [key, name.toLowerCase(), ...aliases, ...(PLANT_WORDS_ES[key] ?? [])]) {
       const [phrase, own] = raw.split(':');
       if (!phrase || seen.has(phrase)) continue;
       seen.add(phrase);
       out.push({ phrase, key, fiber: own === undefined ? fiber : Number(own) });
     }
   }
-  return out.sort((a, b) => b.phrase.length - a.phrase.length).map((a) => ({ ...a, re: boundary(pluralPattern(a.phrase)) }));
+  return out.sort((a, b) => b.phrase.length - a.phrase.length).map((a) => ({ ...a, re: boundary(pluralPattern(a.phrase), a.phrase) }));
 })();
 
 const blank = (text: string, re: RegExp) => {
@@ -326,7 +351,11 @@ export function findPlants(text: string): FoundPlant[] {
   for (const dish of DISH_PATTERNS) {
     dish.re.lastIndex = 0;
     if (!dish.re.test(rest)) continue;
-    for (const key of dish.keys) add(key, PLANTS.get(key)?.fiber ?? 0);
+    for (const raw of dish.keys) {
+      // "soybeans:0": soy sauce is soy, with none of its fiber.
+      const [key, own] = raw.split(':');
+      add(key, own === undefined ? (PLANTS.get(key)?.fiber ?? 0) : Number(own));
+    }
     rest = blank(rest, dish.re);
   }
   for (const alias of ALIASES) {
@@ -339,7 +368,7 @@ export function findPlants(text: string): FoundPlant[] {
 }
 
 /** Juice keeps a fruit's plant but little of its fiber. */
-const JUICE = /\b(juice|juiced|soda|syrup|jam|jelly|marmalade|ketchup|candy|gummies|gummy)\b/;
+const JUICE = /\b(juice|juiced|soda|syrup|jam|jelly|marmalade|ketchup|candy|gummies|gummy|jugos?|refrescos?|jarabe|mermelada|catsup|caramelos?|gomitas?|aguas? frescas?|agua de)\b/;
 const JUICE_SHARE = 0.15;
 
 /** Name-only answers, kept because Home asks about the same meals on every render. */
@@ -488,8 +517,10 @@ export interface EasyAdd {
   shop: string;
 }
 
-/** Plants that are easy to add to a day, each with one simple idea. */
-export const EASY_ADDS: readonly EasyAdd[] = [
+const ADD_TEXT = new Set(['idea', 'shop']);
+
+/** Plants that are easy to add to a day, each with one simple idea, in the app's language. */
+export const EASY_ADDS: readonly EasyAdd[] = ([
   { key: 'berries', idea: 'A handful on yogurt or oats', shop: 'Frozen mixed berries' },
   { key: 'spinach', idea: 'Wilt a fistful into eggs or pasta', shop: 'Baby spinach' },
   { key: 'chickpeas', idea: 'Toss on a salad or roast them crispy', shop: 'Canned chickpeas' },
@@ -520,7 +551,7 @@ export const EASY_ADDS: readonly EasyAdd[] = [
   { key: 'cilantro', idea: 'Chopped over tacos or rice', shop: 'Cilantro' },
   { key: 'ginger', idea: 'Grate into tea or a stir-fry', shop: 'Fresh ginger' },
   { key: 'mango', idea: 'Frozen cubes in a smoothie', shop: 'Frozen mango' },
-];
+] satisfies EasyAdd[]).map((a) => speaking(a, ADD_TEXT, PLANTS_ES));
 
 /** Up to `count` easy adds the week doesn't have yet, rotating with the day so they don't go stale. */
 export function easyAddsFor(garden: Garden, avoid: readonly string[], dayNumber: number, count = 3): EasyAdd[] {

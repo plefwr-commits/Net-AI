@@ -2,6 +2,8 @@
 // APIs, so the copy (and the logic tests) can read it anywhere. language.ts
 // fills it from the phone and the saved choice.
 
+import { setContentLanguage } from '@core/contentLanguage.ts';
+
 import { createStore } from '@/state/store.ts';
 
 export const LANGUAGES = ['en', 'es'] as const;
@@ -16,6 +18,9 @@ export interface LanguageState {
 }
 
 export const languageStore = createStore<LanguageState>({ loaded: false, choice: 'auto', language: 'en' });
+
+// The built-in recipes, flips, picks, plants and workouts follow along.
+languageStore.subscribe(() => setContentLanguage(languageStore.get().language));
 
 /** The language the app is speaking right now. */
 export function currentLanguage(): Language {
