@@ -13,6 +13,8 @@
 
 import { type Avoid, type Diet, type Practice, suitsDiet } from './personal.ts';
 import { mentionsFood } from './coachMemory.ts';
+import { english } from './contentLanguage.ts';
+import { fold, VALUE_NUMBERS_ES, VALUE_WORDS_ES } from './es/foodWords.ts';
 
 export type ValueTier = 'great' | 'good' | 'fair';
 
@@ -283,11 +285,14 @@ const SHELF_BY_KEY = new Map<string, Shelved>(SHELF.map((f) => [f.key, f]));
 const ALL: readonly Priced[] = [...SHELF, ...PANTRY];
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\%]/g, '\\$&');
-const MATCHERS = ALL.flatMap((food) => food.words.map((word) => ({ food, word, re: new RegExp(`(^|[^a-z])${escape(word)}($|[^a-z])`) })));
+// Stage 53: each food also answers to its Spanish names ("pechuga de pollo", "frijoles negros").
+const MATCHERS = ALL.flatMap((food) =>
+  [...food.words, ...(VALUE_WORDS_ES[food.key] ?? [])].map((word) => ({ food, word, re: new RegExp(`(^|[^a-z])${escape(word)}($|[^a-z])`) })),
+);
 
 /** The food a line names: the longest name found (so "peanut butter" beats "peanut", "soy milk" beats "milk"). */
 function matchFood(text: string): Priced | null {
-  const lower = text.toLowerCase();
+  const lower = fold(text);
   let best: { food: Priced; length: number } | null = null;
   for (const m of MATCHERS) {
     if (m.word.length > (best?.length ?? 0) && m.re.test(lower)) best = { food: m.food, length: m.word.length };
@@ -341,29 +346,29 @@ function usd100(food: Priced, prices: PriceOverrides): number {
 // ---- Reading an ingredient line -------------------------------------------------
 
 const UNICODE_FRACTIONS: Record<string, number> = { '½': 0.5, '⅓': 1 / 3, '⅔': 2 / 3, '¼': 0.25, '¾': 0.75, '⅛': 0.125 };
-const WORD_NUMBERS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: 0.5, dozen: 12 };
+const WORD_NUMBERS: Record<string, number> = { a: 1, an: 1, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, half: 0.5, dozen: 12, ...VALUE_NUMBERS_ES };
 
 const UNIT_WORDS: readonly { re: RegExp; unit: Unit | 'oz' | 'lb' | 'g' | 'kg' | 'ml' | 'flat' | 'piece' }[] = [
   { re: /^fl\.?\s*oz\b\.?/, unit: 'ml' },
-  { re: /^(cups?|c)\b\.?/, unit: 'cup' },
-  { re: /^(tablespoons?|tbsps?|tbs|tbl)\b\.?/, unit: 'tbsp' },
-  { re: /^(teaspoons?|tsps?)\b\.?/, unit: 'tsp' },
-  { re: /^(ounces?|oz)\b\.?/, unit: 'oz' },
-  { re: /^(pounds?|lbs?)\b\.?/, unit: 'lb' },
-  { re: /^(kilograms?|kg)\b\.?/, unit: 'kg' },
-  { re: /^(grams?|g)\b\.?/, unit: 'g' },
-  { re: /^(milliliters?|ml)\b\.?/, unit: 'ml' },
-  { re: /^scoops?\b/, unit: 'scoop' },
-  { re: /^(cans?|tins?|jars?)\b/, unit: 'can' },
-  { re: /^slices?\b/, unit: 'slice' },
-  { re: /^handfuls?\b/, unit: 'handful' },
-  { re: /^cloves?\b/, unit: 'clove' },
-  { re: /^(stalks?|ribs?)\b/, unit: 'stalk' },
+  { re: /^(cups?|c|tazas?)\b\.?/, unit: 'cup' },
+  { re: /^(tablespoons?|tbsps?|tbs|tbl|cucharadas?|cdas?)\b\.?/, unit: 'tbsp' },
+  { re: /^(teaspoons?|tsps?|cucharaditas?|cdtas?)\b\.?/, unit: 'tsp' },
+  { re: /^(ounces?|oz|onzas?)\b\.?/, unit: 'oz' },
+  { re: /^(pounds?|lbs?|libras?)\b\.?/, unit: 'lb' },
+  { re: /^(kilograms?|kg|kilos?|kilogramos?)\b\.?/, unit: 'kg' },
+  { re: /^(grams?|g|gramos?|gr)\b\.?/, unit: 'g' },
+  { re: /^(milliliters?|ml|mililitros?)\b\.?/, unit: 'ml' },
+  { re: /^(scoops?|medidas?)\b/, unit: 'scoop' },
+  { re: /^(cans?|tins?|jars?|latas?|frascos?)\b/, unit: 'can' },
+  { re: /^(slices?|rebanadas?)\b/, unit: 'slice' },
+  { re: /^(handfuls?|punados?|punaditos?)\b/, unit: 'handful' },
+  { re: /^(cloves?|dientes?)\b/, unit: 'clove' },
+  { re: /^(stalks?|ribs?|tallos?|ramas?)\b/, unit: 'stalk' },
   { re: /^links?\b/, unit: 'link' },
-  { re: /^(pieces?|fillets?|breasts?|thighs?|patties|patty)\b/, unit: 'piece' },
-  { re: /^(pinch|pinches|dash|dashes|sprinkle|splash|drizzle|squeeze)\b/, unit: 'flat' },
+  { re: /^(pieces?|fillets?|breasts?|thighs?|patties|patty|piezas?|filetes?|pechugas?|muslos?)\b/, unit: 'piece' },
+  { re: /^(pinch|pinches|dash|dashes|sprinkle|splash|drizzle|squeeze|pizcas?|chorritos?|chorros?|toques?)\b/, unit: 'flat' },
 ];
-const SIZE_WORDS = /^(small|medium|large|big|heaping|heaped|level|scant|generous|extra-large|jumbo)\s+/;
+const SIZE_WORDS = /^(small|medium|large|big|heaping|heaped|level|scant|generous|extra-large|jumbo|chicos?|chicas?|medianos?|medianas?|grandes?|colmadas?|colmados?|rasas?|ras)\s+/;
 const WEIGHT_G: Record<'oz' | 'lb' | 'g' | 'kg' | 'ml', number> = { oz: 28.35, lb: 453.6, g: 1, kg: 1000, ml: 1 };
 
 function parseNumber(s: string): number | null {
@@ -380,7 +385,7 @@ function parseNumber(s: string): number | null {
 }
 
 const NUMBER = String.raw`\d+\s+\d+\/\d+|\d+\/\d+|\d+\s*[½⅓⅔¼¾⅛]|\d+(?:\.\d+)?|[½⅓⅔¼¾⅛]`;
-const LEADING = new RegExp(`^(${NUMBER})(?:\\s*(?:-|–|to)\\s*(${NUMBER}))?\\s*`);
+const LEADING = new RegExp(`^(${NUMBER})(?:\\s*(?:-|–|to|a)\\s*(${NUMBER}))?\\s*`);
 
 export interface ParsedLine {
   qty: number | null;
@@ -393,9 +398,10 @@ export interface ParsedLine {
 
 /** Splits "1 cup (225 g) nonfat Greek yogurt" into 1, cup, 225 g and the food. */
 export function parseIngredient(line: string): ParsedLine {
-  let rest = line.trim().toLowerCase().replace(/^[-•*]\s*/, '');
+  // Accents dropped, so Spanish lines read the same however they're typed ("puñado", "atún").
+  let rest = fold(line.trim()).replace(/^[-•*]\s*/, '');
   let bracketG: number | null = null;
-  const bracket = /\((?:about\s+|~)?(\d+(?:\.\d+)?)\s*(g|grams?|oz|ounces?|ml|lbs?)\b[^)]*\)/.exec(rest);
+  const bracket = /\((?:about\s+|aprox\.?\s+|~)?(\d+(?:\.\d+)?)\s*(g|grams?|gramos?|oz|ounces?|onzas?|ml|lbs?|libras?)\b[^)]*\)/.exec(rest);
   if (bracket) {
     const n = Number(bracket[1]);
     const u = bracket[2].startsWith('g') ? 'g' : bracket[2].startsWith('o') ? 'oz' : bracket[2].startsWith('m') ? 'ml' : 'lb';
@@ -426,7 +432,7 @@ export function parseIngredient(line: string): ParsedLine {
       break;
     }
   }
-  rest = rest.replace(/^of\s+/, '').trim();
+  rest = rest.replace(/^(of|de|del)\s+/, '').trim();
   return { qty, unit, bracketG, food: rest };
 }
 
@@ -500,7 +506,8 @@ export interface DishValue {
 
 /** What a dish costs per 20 g of protein, or null when it can't be priced well enough. */
 export function dishValue(dish: { ingredients: readonly string[]; proteinG: number }, prices: PriceOverrides = {}): DishValue | null {
-  const lines = dish.ingredients.filter((l) => l.trim().length > 0);
+  // A built-in recipe is priced from its English lines, whatever language it shows in.
+  const lines = english(dish).ingredients.filter((l) => l.trim().length > 0);
   if (lines.length === 0 || !(dish.proteinG >= DISH_MIN_PROTEIN_G)) return null;
   const priced = lines.map((l) => priceLine(l, prices));
   const known = priced.filter((p) => p.key !== null);

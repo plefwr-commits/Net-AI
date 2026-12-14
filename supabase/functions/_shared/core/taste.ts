@@ -9,6 +9,7 @@
 // the AI, never meal names, so nothing typed can steer a prompt.
 
 import { toAppDay } from './days.ts';
+import { fold, PROTEIN_WORDS_ES, STYLE_WORDS_ES } from './es/foodWords.ts';
 import { mealProtein, type MealRecord } from './meals.ts';
 import type { WorkoutActivity, WorkoutRecord } from './workouts.ts';
 
@@ -20,7 +21,7 @@ export type ProteinKey = (typeof PROTEIN_KEYS)[number];
 export const STYLE_KEYS = ['mexican', 'asian', 'italian', 'mediterranean', 'american', 'breakfast', 'bowls', 'salads', 'smoothies'] as const;
 export type StyleKey = (typeof STYLE_KEYS)[number];
 
-const PROTEIN_WORDS: Record<ProteinKey, string[]> = {
+const PROTEIN_WORDS_EN: Record<ProteinKey, string[]> = {
   chicken: ['chicken'],
   beef: ['beef', 'steak', 'burger', 'meatball', 'brisket'],
   turkey: ['turkey'],
@@ -37,7 +38,7 @@ const PROTEIN_WORDS: Record<ProteinKey, string[]> = {
   protein_shake: ['protein shake', 'shake', 'protein bar', 'smoothie'],
 };
 
-const STYLE_WORDS: Record<StyleKey, string[]> = {
+const STYLE_WORDS_EN: Record<StyleKey, string[]> = {
   mexican: ['burrito', 'taco', 'tacos', 'quesadilla', 'enchilada', 'fajita', 'nachos', 'salsa', 'mexican'],
   asian: ['teriyaki', 'stir fry', 'stir-fry', 'sushi', 'ramen', 'fried rice', 'curry', 'pad thai', 'poke', 'thai', 'korean', 'bibimbap', 'pho', 'dumpling'],
   italian: ['pasta', 'pizza', 'bolognese', 'lasagna', 'spaghetti', 'risotto', 'pesto', 'parmesan', 'italian', 'flatbread'],
@@ -48,6 +49,12 @@ const STYLE_WORDS: Record<StyleKey, string[]> = {
   salads: ['salad'],
   smoothies: ['smoothie', 'shake'],
 };
+
+// Stage 53: meals logged in Spanish ("tacos de pollo") teach the app too.
+const withSpanish = <K extends string>(en: Record<K, string[]>, es: Readonly<Record<K, readonly string[]>>) =>
+  Object.fromEntries((Object.keys(en) as K[]).map((k) => [k, [...new Set([...en[k], ...es[k]])]])) as Record<K, string[]>;
+const PROTEIN_WORDS = withSpanish(PROTEIN_WORDS_EN, PROTEIN_WORDS_ES);
+const STYLE_WORDS = withSpanish(STYLE_WORDS_EN, STYLE_WORDS_ES);
 
 /** Meals logged before the app knows you fully (the "How well I know you" meter). */
 export const KNOW_YOU_FULL_MEALS = 60;
@@ -87,7 +94,7 @@ const has = (text: string, word: string) => new RegExp(`(^|[^a-z])${word.replace
 function rank<K extends string>(meals: readonly MealRecord[], words: Record<K, string[]>): Ranked<K>[] {
   const counts = new Map<K, number>();
   for (const m of meals) {
-    const text = m.foodName.toLowerCase();
+    const text = fold(m.foodName);
     for (const key of Object.keys(words) as K[]) if (words[key].some((w) => has(text, w))) counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   const min = Math.max(MIN_TIMES, Math.ceil(meals.length * MIN_SHARE));
@@ -220,6 +227,6 @@ export function tasteWorkoutLines(h: TasteHints | null): string[] {
 
 /** Recipe text mentions a protein they love. */
 export function mentionsProtein(text: string, keys: readonly ProteinKey[]): ProteinKey | null {
-  const lower = text.toLowerCase();
+  const lower = fold(text);
   return keys.find((k) => PROTEIN_WORDS[k].some((w) => has(lower, w))) ?? null;
 }

@@ -4,6 +4,7 @@
 // search for, how the list becomes cards, the store links and the run's pace.
 // Nothing about the list goes to a server; the store sees only what's searched.
 
+import { fold, FILLER_ES, LEAD_ES, UNITS_ES } from './es/foodWords.ts';
 import { AISLES, type Aisle, type ShoppingItem } from './shopping.ts';
 
 export const GROCERY_STORES = ['instacart', 'walmart', 'amazon_fresh', 'target', 'kroger'] as const;
@@ -47,7 +48,9 @@ const UNITS = new Set(
     'teaspoon teaspoons can cans jar jars pack packs package packages pkg bag bags box boxes bunch bunches clove cloves slice slices piece pieces ' +
     'pinch pinches handful handfuls dash dashes scoop scoops stick sticks head heads fillet fillets filet filets sprig sprigs container containers ' +
     'carton cartons bottle bottles dozen pint pints quart quarts serving servings x'
-  ).split(' '),
+  )
+    .split(' ')
+    .concat(UNITS_ES),
 );
 
 /** Words that say how much or how it's cut, never what to buy. */
@@ -56,8 +59,13 @@ const FILLER = new Set(
     'a an of about approx fresh freshly large small medium big chopped diced sliced minced grated shredded cubed halved quartered ' +
     'peeled cooked uncooked raw boneless skinless ripe optional to taste plus more for serving finely roughly thinly lean extra virgin ' +
     'divided packed heaping level softened melted room temperature drained rinsed and/or'
-  ).split(' '),
+  )
+    .split(' ')
+    .concat(FILLER_ES),
 );
+
+/** Spanish small words ("de", "una") only drop at the ends: "pechuga de pollo" keeps its "de". */
+const LEAD = new Set(LEAD_ES);
 
 const NUMBER = /^(\d+([.,]\d+)?|\d*\/\d+|\d+-\d+|[½¼¾⅓⅔⅛]|\d+[½¼¾⅓⅔⅛])$/;
 const NUMBER_UNIT = /^\d+([.,]\d+)?(g|kg|oz|lb|lbs|ml|l)$/;
@@ -65,15 +73,23 @@ const NUMBER_UNIT = /^\d+([.,]\d+)?(g|kg|oz|lb|lbs|ml|l)$/;
 /**
  * What to search a store for: the thing itself, without amounts, units, how
  * it's cut or anything after a comma ("150 g chicken breast, sliced" searches
- * "chicken breast"; "1 (15 oz) can black beans" searches "black beans").
+ * "chicken breast"; "1 (15 oz) can black beans" searches "black beans";
+ * "5 oz de pechuga de pollo en tiras" searches "pechuga de pollo").
  */
 export function groceryQuery(text: string): string {
   const head = text.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[,;(]/)[0];
-  const tokens = head.split(/\s+/).map((t) => t.replace(/[^a-z0-9%'&/½¼¾⅓⅔⅛.,-]/g, '').replace(/^[.,-]+|[.,-]+$/g, '')).filter(Boolean);
+  const tokens = head
+    .split(/\s+/)
+    .map((t) => t.replace(/[^a-z0-9%'&/½¼¾⅓⅔⅛.,áéíóúüñ-]/g, '').replace(/^[.,-]+|[.,-]+$/g, ''))
+    .filter(Boolean);
+  // Units and fillers are read without accents ("puñado", "rápido").
+  const plain = (t: string) => fold(t);
+  const skip = (t: string) => NUMBER.test(t) || NUMBER_UNIT.test(t) || UNITS.has(plain(t)) || FILLER.has(plain(t)) || LEAD.has(t);
   // Amounts and units only count at the start ("2 cups spinach"); fillers anywhere.
   let start = 0;
-  while (start < tokens.length && (NUMBER.test(tokens[start]) || NUMBER_UNIT.test(tokens[start]) || UNITS.has(tokens[start]) || FILLER.has(tokens[start]))) start += 1;
-  const words = tokens.slice(start).filter((t) => !FILLER.has(t) && !NUMBER.test(t));
+  while (start < tokens.length && skip(tokens[start])) start += 1;
+  const words = tokens.slice(start).filter((t) => !FILLER.has(plain(t)) && !NUMBER.test(t));
+  while (words.length > 0 && LEAD.has(words[words.length - 1])) words.pop();
   const query = words.join(' ').trim();
   return (query || head.replace(/\s+/g, ' ').trim()).slice(0, 60);
 }

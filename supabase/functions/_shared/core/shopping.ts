@@ -2,6 +2,8 @@
 // types, sorted into store aisles so a trip goes aisle by aisle. Pure logic;
 // the phone keeps the list (cook/shoppingList.ts).
 
+import { AISLE_WORDS_ES, fold, FROZEN_WORDS_ES } from './es/foodWords.ts';
+
 export type Aisle = 'produce' | 'protein' | 'dairy' | 'grains' | 'frozen' | 'pantry' | 'other';
 
 /** The order aisles are shown in: roughly the walk through a store. */
@@ -56,16 +58,48 @@ const WORDS: Record<Exclude<Aisle, 'other'>, string[]> = {
   ],
 };
 
-const PHRASES = new Map<string, Aisle>();
-for (const aisle of Object.keys(WORDS) as (keyof typeof WORDS)[]) for (const w of WORDS[aisle]) PHRASES.set(w, aisle);
-const VOCAB = new Set([...PHRASES.keys()].flatMap((p) => p.split(' ')));
-const LONGEST = Math.max(...[...PHRASES.keys()].map((p) => p.split(' ').length));
+interface Phrases {
+  phrases: Map<string, Aisle>;
+  vocab: Set<string>;
+  longest: number;
+}
 
-/** A word in the form the aisle list uses ("berries" -> "berry", "tomatoes" -> "tomato"). */
-function singular(word: string): string {
-  if (VOCAB.has(word)) return word;
-  const tries = [word.endsWith('ies') ? word.slice(0, -3) + 'y' : null, word.endsWith('es') ? word.slice(0, -2) : null, word.endsWith('s') ? word.slice(0, -1) : null];
-  return tries.find((t): t is string => t !== null && VOCAB.has(t)) ?? word;
+function phrasesOf(words: Readonly<Record<Exclude<Aisle, 'other'>, readonly string[]>>): Phrases {
+  const phrases = new Map<string, Aisle>();
+  for (const aisle of Object.keys(words) as (keyof typeof words)[]) for (const w of words[aisle]) phrases.set(w, aisle);
+  return { phrases, vocab: new Set([...phrases.keys()].flatMap((p) => p.split(' '))), longest: Math.max(...[...phrases.keys()].map((p) => p.split(' ').length)) };
+}
+
+const ENGLISH = phrasesOf(WORDS);
+const SPANISH = phrasesOf(AISLE_WORDS_ES);
+
+/** A word in the form the aisle list uses ("berries" -> "berry", "tomatoes" -> "tomato", "limones" -> "limon", "nueces" -> "nuez"). */
+function singular(word: string, vocab: ReadonlySet<string>): string {
+  if (vocab.has(word)) return word;
+  const tries = [
+    word.endsWith('ies') ? word.slice(0, -3) + 'y' : null,
+    word.endsWith('ces') ? word.slice(0, -3) + 'z' : null,
+    word.endsWith('es') ? word.slice(0, -2) : null,
+    word.endsWith('s') ? word.slice(0, -1) : null,
+  ];
+  return tries.find((t): t is string => t !== null && vocab.has(t)) ?? word;
+}
+
+/** The aisle word that wins in a line: the last one in English, the first in Spanish, the longest phrase at that spot. */
+function bestAisle(tokens: readonly string[], { phrases, vocab, longest }: Phrases, first: boolean): { aisle: Aisle; spanishOnly: boolean } | null {
+  const words = tokens.map((t) => singular(t, vocab));
+  let best: { start: number; end: number; len: number; aisle: Aisle; phrase: string } | null = null;
+  for (let start = 0; start < words.length; start++) {
+    for (let len = 1; len <= Math.min(longest, words.length - start); len++) {
+      const phrase = words.slice(start, start + len).join(' ');
+      const aisle = phrases.get(phrase);
+      if (!aisle) continue;
+      const end = start + len - 1;
+      const better = !best || (first ? start < best.start || (start === best.start && len > best.len) : end > best.end || (end === best.end && len > best.len));
+      if (better) best = { start, end, len, aisle, phrase };
+    }
+  }
+  return best ? { aisle: best.aisle, spanishOnly: first && !ENGLISH.phrases.has(best.phrase) } : null;
 }
 
 /**
@@ -77,17 +111,14 @@ function singular(word: string): string {
  * frozen is frozen.
  */
 export function aisleOf(text: string): Aisle {
-  const head = text.toLowerCase().replace(/\([^)]*\)/g, ' ').split(/[,(]/)[0];
-  const words = (head.match(/[a-z]+/g) ?? []).map(singular);
-  if (words.includes('frozen')) return 'frozen';
-  let best: { end: number; len: number; aisle: Aisle } | null = null;
-  for (let end = 0; end < words.length; end++) {
-    for (let len = 1; len <= Math.min(LONGEST, end + 1); len++) {
-      const aisle = PHRASES.get(words.slice(end - len + 1, end + 1).join(' '));
-      if (aisle && (!best || end > best.end || (end === best.end && len > best.len))) best = { end, len, aisle };
-    }
-  }
-  return best?.aisle ?? 'other';
+  const head = fold(text).replace(/\([^)]*\)/g, ' ').split(/[,(]/)[0];
+  const tokens = head.match(/[a-z]+/g) ?? [];
+  if (tokens.some((t) => t === 'frozen' || FROZEN_WORDS_ES.includes(t))) return 'frozen';
+  // Stage 53: a line with a Spanish-only food word reads the Spanish way, where
+  // the thing comes first ("caldo de pollo" is broth, "yogur griego" is yogurt).
+  const spanish = bestAisle(tokens, SPANISH, true);
+  if (spanish?.spanishOnly) return spanish.aisle;
+  return bestAisle(tokens, ENGLISH, false)?.aisle ?? spanish?.aisle ?? 'other';
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();

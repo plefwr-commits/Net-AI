@@ -77,7 +77,7 @@ const FLIPS_ONLY: Dictionary = {
   'Protein-style double burger': 'Hamburguesa doble estilo proteína',
   '1 lettuce-wrapped double': '1 doble envuelta en lechuga',
   '+14g protein, same double stack': '+14g de proteína, la misma torre doble',
-  '2 x 3 oz 93% lean beef patties': '2 carnes de res 93% magra de 3 oz',
+  '2 x 3 oz 93% lean beef patties': '2 carnes para hamburguesa de res 93% magra, de 3 oz',
   '1 slice American cheese': '1 rebanada de queso amarillo',
   'Big lettuce leaves': 'Hojas grandes de lechuga',
   'Tomato, onion, burger sauce': 'Tomate, cebolla, salsa para hamburguesa',

@@ -92,6 +92,9 @@ const KINDS: readonly Kind[] = WRITTEN.map((k) => {
 
 const GENERAL: Record<Effort, number> = { easy: 3.0, moderate: 4.5, hard: 6.5 };
 
+/** Every label a described workout can be read as, for checking each has its Spanish. */
+export const WORKOUT_KIND_LABELS: readonly string[] = [...WRITTEN.map((k) => k.label), 'Workout'];
+
 const SPANISH_EFFORT = {
   hard: new RegExp(`\\b(?:${EFFORT_WORDS_ES.hard})\\b`),
   easy: new RegExp(`\\b(?:${EFFORT_WORDS_ES.easy})\\b`),
@@ -166,7 +169,7 @@ export function parseWorkoutText(raw: string): ParsedWorkout {
   // Accents dropped, so "corrí" and "nadé" read like "corri" and "nade".
   const text = raw
     .toLowerCase()
-    .normalize('NFKD')
+    .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/[’']/g, '')
     .replace(/\s+/g, ' ')

@@ -763,7 +763,7 @@ const WRITTEN: readonly LibraryCraving[] = [
     key: 'cake',
     label: 'Cake',
     emoji: '🍰',
-    words: /\b(cakes?|cheesecake|brownies?|cupcakes?)\b/,
+    words: /\b((?<!hot )cakes?|cheesecake|brownies?|cupcakes?)\b/,
     original: o('Chocolate cake', '1 slice', 520, 6, 2),
     flips: [
       {
@@ -826,7 +826,7 @@ const WRITTEN: readonly LibraryCraving[] = [
     key: 'pancakes',
     label: 'Pancakes',
     emoji: '🥞',
-    words: /\b(pancakes?|waffles?|french toast|crepes?)\b/,
+    words: /\b(pancakes?|hot ?cakes?|waffles?|french toast|crepes?)\b/,
     original: o('Pancakes with syrup', '3 pancakes', 620, 12, 2),
     flips: [
       {

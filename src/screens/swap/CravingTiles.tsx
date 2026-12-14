@@ -94,7 +94,16 @@ function Tile({
         <AppText variant="headline" align="center" accessibilityElementsHidden importantForAccessibility="no">
           {craving.emoji}
         </AppText>
-        <AppText variant="caption" weight="bold" align="center" numberOfLines={2} tone={progress.mastered ? 'gold' : 'default'}>
+        {/* One long word ("Hamburguesa") shrinks to fit rather than breaking in half. */}
+        <AppText
+          variant="caption"
+          weight="bold"
+          align="center"
+          numberOfLines={craving.label.includes(' ') ? 2 : 1}
+          adjustsFontSizeToFit={!craving.label.includes(' ')}
+          minimumFontScale={0.7}
+          tone={progress.mastered ? 'gold' : 'default'}
+        >
           {craving.label}
         </AppText>
         {progress.total > 0 ? (
