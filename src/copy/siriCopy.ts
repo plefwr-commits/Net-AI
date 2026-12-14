@@ -87,5 +87,18 @@ export const siriCopy = {
     quickBody: 'Jump straight to logging, Talk to log, water or your report. Your top usual shows up there too.',
     numbersOffNote: 'Numbers are off, so Siri and the watch talk in meals and plants, never grams.',
     phoneOnly: 'Siri and Apple Watch need the Net AI app on an iPhone.',
+    rowHint: 'Log a usual or a glass of water by voice or from your wrist',
+    rowHintAndroid: 'Press and hold the app icon to jump right in',
+    /** What Siri says for each phrase, when there is no line from today. */
+    tapHint: 'Tap to hear it',
+    quoted: (phrase: string) => `"${phrase}"`,
+    openShortcuts: 'Open the Shortcuts app',
+    usualSays: (dish: string) => `Logging ${dish}.`,
+    usualNone: 'Siri asks which usual. Log a few meals and they show up here.',
+    opens: 'No answer needed. Net AI opens right to it.',
+    notYet: 'Open Home once so Siri can see your day.',
+    watchTap: 'Tap the watch to flip through it',
+    onFace: 'On your watch face',
+    androidNote: 'Siri and Apple Watch are iPhone only. The app icon shortcuts work right here.',
   },
 } as const;

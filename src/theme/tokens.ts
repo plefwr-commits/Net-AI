@@ -700,6 +700,31 @@ export const size = {
   reportVisitDay: 52,
   /** How big a changed number starts before it settles. */
   reportPop: 1.18,
+  /**
+   * Stage 52, Settings > Siri and Apple Watch: the watch drawn on the page (its
+   * case, screen corners, crown and band), its ring, a page dot, Siri's speech
+   * bubble tail, and how far a phrase card's wave bars grow when Siri talks.
+   */
+  watchCase: 184,
+  watchCaseTall: 220,
+  watchScreenRadius: 40,
+  watchCaseRadius: 52,
+  watchBezel: 10,
+  watchCrownWidth: 8,
+  watchCrownHeight: 30,
+  watchBandWidth: 120,
+  watchBandHeight: 26,
+  watchRing: 104,
+  watchRingStroke: 11,
+  watchDot: 7,
+  watchDotActive: 18,
+  watchRow: 34,
+  siriWaveBar: 4,
+  siriWaveHeight: 18,
+  siriWaveLow: 0.3,
+  siriWaveHigh: 1,
+  quickIcon: 28,
+  quickMenuWidth: 248,
 } as const;
 
 /**
@@ -740,6 +765,8 @@ export const duration = {
   fast: 150,
   normal: 250,
   slow: 450,
+  /** Stage 52: how far apart Siri's wave bars start bouncing in Settings. */
+  siriWaveStagger: 70,
   orbFill: 700,
   orbRipple: 650,
   countUp: 600,

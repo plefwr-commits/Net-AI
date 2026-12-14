@@ -205,7 +205,8 @@ export function todaySummary(input: SummaryInput): TodaySummary {
       freshOf: numbersOff ? w.mealsOf(0) : w.of(targetG),
       freshLine: numbersOff ? copy.calm.calmLine(0) : copy.widget.fresh,
       freshStreak: tomorrow.current > 0 ? w.streakDays(tomorrow.current) : w.noStreak,
-      hit: copy.widget.hit,
+      // Numbers off has no target to hit, so the watch never gets the words.
+      hit: numbersOff ? '' : copy.widget.hit,
       mealWord: w.mealsOf(1),
       mealsWord: w.mealsOf(2),
     },

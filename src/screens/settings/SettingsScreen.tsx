@@ -4,7 +4,7 @@
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import { slotKeys } from '@core/mealSlots.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -330,6 +330,23 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </View>
           <Icon name="chevron-forward" tint={color.accent} />
         </Pressable>
+        {Platform.OS === 'web' ? null : (
+          <Pressable
+            testID="open-siri"
+            accessibilityRole="button"
+            onPress={() => router.push('/settings/siri')}
+            style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <Icon name={Platform.OS === 'ios' ? 'watch' : 'apps'} tint={color.swap} />
+            <View style={styles.flex}>
+              <AppText weight="extrabold">{Platform.OS === 'ios' ? copy.siri.settings.row : copy.siri.settings.quickTitle}</AppText>
+              <AppText variant="small" tone="muted">
+                {Platform.OS === 'ios' ? copy.siri.settings.rowHint : copy.siri.settings.rowHintAndroid}
+              </AppText>
+            </View>
+            <Icon name="chevron-forward" tint={color.swap} />
+          </Pressable>
+        )}
       </View>
 
       <View style={styles.section}>

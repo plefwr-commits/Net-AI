@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Platform } from 'react-native';
 
 import { track } from '@/analytics/index.ts';
 import { router } from 'expo-router';
@@ -338,6 +339,17 @@ describe('Settings', () => {
     expect(router.push).toHaveBeenCalledWith('/privacy');
     await fireEvent.press(screen.getByTestId('terms'));
     expect(router.push).toHaveBeenCalledWith('/terms');
+  });
+
+  it('opens Siri and Apple Watch on a phone, and has no row on the web', async () => {
+    const view = await render(<SettingsScreen />);
+    expect(screen.getByTestId('open-siri')).toHaveTextContent(copy.siri.settings.row, { exact: false });
+    await fireEvent.press(screen.getByTestId('open-siri'));
+    expect(router.push).toHaveBeenCalledWith('/settings/siri');
+    await view.unmount();
+    jest.replaceProperty(Platform, 'OS', 'web');
+    await render(<SettingsScreen />);
+    expect(screen.queryByTestId('open-siri')).toBeNull();
   });
 
   it('signs out and goes back to the start', async () => {

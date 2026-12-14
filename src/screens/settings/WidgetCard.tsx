@@ -78,7 +78,8 @@ function LockScreen({ face }: { face: WidgetFace }) {
   );
 }
 
-function Steps({ steps }: { steps: readonly string[] }) {
+/** Numbered how-to steps (also on Settings > Siri and Apple Watch). */
+export function Steps({ steps }: { steps: readonly string[] }) {
   return (
     <View style={styles.steps}>
       {steps.map((step, i) => (
