@@ -27,6 +27,10 @@ export interface NewMeal {
   /** Stage 43: plants and fiber per serving from the AI's estimate, when it gave them. */
   plants?: readonly string[] | null;
   fiberGPerServing?: number | null;
+  /** Stage 52: a request from Siri or the watch brings its own id, so a repeat delivery finds it already logged. */
+  id?: string;
+  /** Stage 52: when Siri or the watch was asked (it may reach the app a little later). */
+  loggedAtMs?: number;
 }
 
 /**
@@ -69,7 +73,7 @@ export function onMealLogged(listener: LogListener): () => void {
 export function buildMeal(input: NewMeal, nowMs: number = Date.now(), timeZone: string = deviceTimeZone()): MealRecord {
   const swapOption = input.swapOption ?? null;
   return {
-    id: randomUUID(),
+    id: input.id ?? randomUUID(),
     foodName: input.foodName.trim().slice(0, 120),
     portion: input.portion.trim().slice(0, 80) || '1 serving',
     servings: input.servings,
@@ -91,7 +95,7 @@ export function buildMeal(input: NewMeal, nowMs: number = Date.now(), timeZone: 
 export function logMeal(input: NewMeal, earlier?: { day: LocalDate; atMs: number }): MealRecord | null {
   const outbox = getOutbox();
   if (!outbox) return null;
-  const meal = buildMeal(input, earlier?.atMs);
+  const meal = buildMeal(input, earlier?.atMs ?? input.loggedAtMs);
   outbox.enqueue({ kind: 'meal_insert', meal });
   track('meal_logged', earlier ? { source: meal.source, earlierDay: true } : { source: meal.source });
   if (meal.countsAsSwap) track('swap_made');

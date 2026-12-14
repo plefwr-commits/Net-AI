@@ -160,6 +160,9 @@ export const ANALYTICS_EVENTS = [
   'report_shared',
   'report_printed',
   'report_visit_set',
+  // Stage 52: Siri, the Apple Watch and the app icon's quick actions
+  'shortcut_used',
+  'siri_settings_opened',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

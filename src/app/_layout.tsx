@@ -19,6 +19,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startBoot } from '@/boot/boot.ts';
 import { startReminders } from '@/reminders/index.ts';
+import { SiriBridge } from '@/siri/SiriBridge.tsx';
+import { startSiriSync } from '@/siri/siriSync.ts';
 import { color } from '@/theme/tokens.ts';
 import { startCookAlongSync } from '@/widget/syncCookAlong';
 import { startWidgetSync } from '@/widget/syncWidget';
@@ -37,6 +39,7 @@ export default function RootLayout() {
     startReminders();
     startWidgetSync();
     startCookAlongSync();
+    startSiriSync();
   }, []);
   // Hold on the background until the fonts are in, so text never jumps to another face.
   if (!fontsLoaded && !fontError) return <View style={styles.root} />;
@@ -75,6 +78,8 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="index" options={{ animation: 'none' }} />
         </Stack>
+        {/* Stage 52: requests from Siri, the Apple Watch and the app icon. */}
+        <SiriBridge />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

@@ -8,6 +8,14 @@ const BACKGROUND = '#07130E';
 // Shown when the phone asks to use the microphone (Talk to log, Stage 34).
 const MICROPHONE = 'Net AI uses the microphone so you can say what you ate.';
 
+// Stage 52: Siri shortcuts (Swift in native/, compiled into the app) and the
+// Apple Watch app with its watch face complication (targets/). Both need a
+// development or store build, not Expo Go. If either ever stops an iPhone
+// build, NET_AI_SIRI=off (both) or NET_AI_WATCH=off (just the watch) in the
+// build's env leaves it out while it's fixed.
+const SIRI = process.env.NET_AI_SIRI !== 'off';
+const WATCH = SIRI && process.env.NET_AI_WATCH !== 'off';
+
 // Reminders are local notifications only, so the push entitlement is left off.
 // The icon and splash art come from assets/source/*.svg (see README).
 const config: ExpoConfig = {
@@ -20,12 +28,20 @@ const config: ExpoConfig = {
   // Memoizes components and values automatically (SDK 54+ sets up Babel for it).
   // The lint rules already keep the code compiler-safe. EXPO_WEB_BASE_URL is set
   // only by `npm run web:pages`, for the web preview on GitHub Pages (a subpath).
-  experiments: { reactCompiler: true, ...(process.env.EXPO_WEB_BASE_URL ? { baseUrl: process.env.EXPO_WEB_BASE_URL } : {}) },
+  experiments: {
+    reactCompiler: true,
+    ...(SIRI ? { inlineModules: { watchedDirectories: ['native'] } } : {}),
+    ...(process.env.EXPO_WEB_BASE_URL ? { baseUrl: process.env.EXPO_WEB_BASE_URL } : {}),
+  },
   icon: './assets/icon.png',
   backgroundColor: BACKGROUND,
   ios: {
     bundleIdentifier: 'app.netai.nutrition',
     usesAppleSignIn: true,
+    // Stage 52: the watch app is signed with the same team. Not a secret (every signed
+    // app carries it): put the 10-character Team ID from developer.apple.com in
+    // eas.json's build env as APPLE_TEAM_ID.
+    ...(process.env.APPLE_TEAM_ID ? { appleTeamId: process.env.APPLE_TEAM_ID } : {}),
   },
   android: {
     package: 'app.netai.nutrition',
@@ -123,6 +139,12 @@ const config: ExpoConfig = {
         android: { enabled: true, singleShareMimeTypes: ['text/plain'] },
       },
     ],
+    // Stage 52: press and hold the app icon (iPhone and Android). The actions are set
+    // from the app (src/siri/siriSync.ts), so there is nothing to list here.
+    'expo-quick-actions',
+    ...(SIRI ? [['expo-app-intents', { directory: 'native' }] as [string, { directory: string }]] : []),
+    // The watch app and its complication (targets/watch, targets/watch-widget).
+    ...(WATCH ? ['@bacons/apple-targets'] : []),
   ],
 };
 
