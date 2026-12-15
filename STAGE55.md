@@ -101,3 +101,61 @@ adds them (and Part 2's `comeback_notes_set`) to the events check.
   run, today counts, logged before opening, the finish, never in the first week,
   Reduce Motion, Spanish.
 - `tests/db/stage55.test.ts`: the new events are allowed.
+
+## Part 2: the come-back notes
+
+Meal reminders cover the 7 days after each open, then stop. Part 2 adds two notes for
+the stretch after that, then the app goes quiet for good.
+
+### When they come
+
+- **9 days** after the last open: "Your flame is ready when you are" / "One meal
+  lights it again and starts a comeback run worth +50 XP."
+- **20 days** after the last open: "Everything you earned is still here" / "Your
+  level, badges and 6-day best streak are waiting. One meal gets you rolling again."
+  (Without a best streak of 2 days or more, just the level and badges.)
+- At the start of the first meal slot with its reminder on, or 12:30pm before any
+  slots are found (the same times as meal reminders).
+- Every open moves both out again, so someone using the app never sees them. They are
+  scheduled with the meal reminders, so they follow the main reminder switch and the
+  phone's permission, and a new language rewrites them like the others.
+- Only for someone who has logged a meal before. Never more than these two.
+- Tapping one opens Home, where the welcome is waiting.
+
+The words never say how long it's been, what was missed or anything about calories.
+
+### The switch
+
+Settings, under Meal reminders: **Welcome-back notes** ("Two friendly notes if you
+step away for a while, after meal reminders stop. Then nothing more."). On by default,
+kept on this phone (`net-ai/reminders/comeback-notes/v1/<user>`), hidden while meal
+reminders are off. Sign out and Delete account clear it.
+
+### Events
+
+`comeback_notes_set` (`on`) when the switch changes. A tapped note is
+`reminder_opened` with `kind: 'comeback'`. The notes count in `reminder_scheduled`.
+
+### Testing on a phone (needs the dev build: notes are local notifications)
+
+1. Turn on Meal reminders in Settings (allow notifications) and log a meal.
+2. Settings shows **Welcome-back notes**, on. Turning it off and on again needs no
+   network.
+3. Close the app, then move the phone's date ahead 9 days, to just before your first
+   meal slot (or 12:30pm). When the time passes, "Your flame is ready when you are"
+   arrives. Tap it: the app opens on Home and the welcome plays.
+4. To see the second note, move the date ahead 20 days from the last open instead.
+5. Turn the switch off, move the date ahead again: no notes come (meal reminders
+   still do for the first 7 days).
+
+### Tests (Part 2)
+
+- `tests/core/comeback.test.ts`: two notes at 9 and 20 days, the slot time or 12:30pm,
+  nothing for someone who never logged, ids that match no other reminder kind.
+- `tests/app/reminders.test.ts`: the notes after the last meal reminder at the first
+  slot with its reminder on, moved out by the next open, taken back when the switch
+  goes off, kept during a cold start, none with reminders off or no meals, the date of
+  a tapped note.
+- `tests/ui/settings.test.tsx`: the switch, kept on the phone with no request, hidden
+  with reminders off.
+

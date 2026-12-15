@@ -1,5 +1,6 @@
 import { localTimeToInstant } from '@core/days.ts';
 import { isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
+import { COMEBACK_XP, comebackNoteId, isComebackNoteId } from '@core/comeback.ts';
 import { type FirstWeekRecord, firstWeekReminderId, isFirstWeekReminderId, newFirstWeek, unlockOn } from '@core/firstWeek.ts';
 import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
@@ -440,6 +441,74 @@ describe('visit reminders (Stage 51)', () => {
     const { deps, notifier } = setup('2026-12-07T14:00:00Z', { enabled: () => false, visit: visitOn('2026-12-10') });
     await syncReminders(deps);
     expect(notifier.items.size).toBe(0);
+  });
+});
+
+describe('come-back notes (Stage 55)', () => {
+  const words = [
+    { title: copy.comeback.noteTitles[0], body: copy.comeback.noteFirst(COMEBACK_XP) },
+    { title: copy.comeback.noteTitles[1], body: copy.comeback.noteSecond(6) },
+  ];
+  const notesOn = (hasLogged = true) => () => ({ hasLogged, words });
+  const notes = (items: Map<string, { at: Date; body: string; title?: string }>) => [...items.entries()].filter(([id]) => isComebackNoteId(id)).sort(([a], [b]) => a.localeCompare(b));
+
+  it('sets two notes 9 and 20 days out, after the meal reminders run out, at the first slot with its reminder on', async () => {
+    // Monday 8am in Chicago.
+    const { deps, notifier, events } = setup('2026-12-07T14:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER], comeback: notesOn() });
+    await syncReminders(deps);
+    const set = notes(notifier.items);
+    expect(set.map(([id]) => id)).toEqual([comebackNoteId('2026-12-16', 1), comebackNoteId('2026-12-27', 2)]);
+    expect(set[0][1]).toEqual({ at: localTimeToInstant('2026-12-16', 8 * 60, TZ), title: 'Your flame is ready when you are', body: copy.comeback.noteFirst(50) });
+    expect(set[1][1]).toEqual({ at: localTimeToInstant('2026-12-27', 8 * 60, TZ), title: 'Everything you earned is still here', body: copy.comeback.noteSecond(6) });
+    expect(set[1][1].body).toContain('6-day best streak');
+    // Every meal reminder comes before the first note.
+    const meals = [...notifier.items.entries()].filter(([id]) => !isComebackNoteId(id));
+    expect(Math.max(...meals.map(([, i]) => i.at.getTime()))).toBeLessThan(set[0][1].at.getTime());
+    expect(events.filter(([e]) => e === 'reminder_scheduled')).toEqual([['reminder_scheduled', { count: meals.length + 2 }]]);
+
+    const dinnerOnly = setup('2026-12-07T14:00:00Z', { detectedSlots: () => [BREAKFAST, DINNER], slotEnabled: (key) => key !== 'breakfast', comeback: notesOn() });
+    await syncReminders(dinnerOnly.deps);
+    expect(notes(dinnerOnly.notifier.items).map(([, i]) => i.at)).toEqual([localTimeToInstant('2026-12-16', 18 * 60, TZ), localTimeToInstant('2026-12-27', 18 * 60, TZ)]);
+  });
+
+  it('moves both notes out on the next day the app is opened', async () => {
+    const { deps, notifier, setNow } = setup('2026-12-07T14:00:00Z', { comeback: notesOn() });
+    await syncReminders(deps);
+    setNow('2026-12-08T14:00:00Z');
+    await syncReminders(deps);
+    expect(notes(notifier.items).map(([id]) => id)).toEqual([comebackNoteId('2026-12-17', 1), comebackNoteId('2026-12-28', 2)]);
+  });
+
+  it('takes them back when the switch goes off, and keeps them while the logs load', async () => {
+    let on = true;
+    let streak: { days: number; loggedToday: boolean } | null = { days: 0, loggedToday: false };
+    const { deps, notifier, setNow } = setup('2026-12-07T14:00:00Z', { comeback: () => (on ? notesOn()() : null), streak: () => streak });
+    await syncReminders(deps);
+    expect(notes(notifier.items)).toHaveLength(2);
+    // A cold start the next day: nothing known yet, so the notes stay where they were.
+    setNow('2026-12-08T14:00:00Z');
+    on = false;
+    streak = null;
+    await syncReminders(deps);
+    expect(notes(notifier.items).map(([id]) => id)).toEqual([comebackNoteId('2026-12-16', 1), comebackNoteId('2026-12-27', 2)]);
+    streak = { days: 0, loggedToday: false };
+    await syncReminders(deps);
+    expect(notes(notifier.items)).toEqual([]);
+    expect(notifier.items.size).toBeGreaterThan(0);
+  });
+
+  it('says nothing to someone who never logged, or with reminders off', async () => {
+    const fresh = setup('2026-12-07T14:00:00Z', { comeback: notesOn(false) });
+    await syncReminders(fresh.deps);
+    expect(notes(fresh.notifier.items)).toEqual([]);
+
+    const off = setup('2026-12-07T14:00:00Z', { enabled: () => false, comeback: notesOn() });
+    await syncReminders(off.deps);
+    expect(off.notifier.items.size).toBe(0);
+  });
+
+  it('knows the date of a tapped note', () => {
+    expect(reminderDateFromId(comebackNoteId('2026-12-16', 2))).toBe('2026-12-16');
   });
 });
 

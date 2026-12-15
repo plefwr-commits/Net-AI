@@ -8,8 +8,11 @@
 // opened for 7 days, reminders run out. Stage 8 adds the evening streak saver
 // (core/reminders.ts says when). Stage 35: a meal reminder can carry the coach's
 // next stop instead of a plain line (core/coachNudges.ts), never adding one.
+// Stage 55: after the 7 days, two come-back notes (9 and 20 days after the
+// open), which every open moves out again (core/comeback.ts).
 
 import { VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
+import { isComebackNoteId, planComebackNotes } from '@core/comeback.ts';
 import { addDays, localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
@@ -53,6 +56,12 @@ export interface ReminderDeps {
   firstWeek?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   /** Stage 51: the next visit (today or later), for a reminder at 7pm the evening before. */
   visit?(): { date: string; title: string; body: string } | null;
+  /**
+   * Stage 55: the come-back notes' words (first, then second), and whether
+   * there's anything to come back to; null while the notes are off or the
+   * logs aren't loaded (notes already set stay then).
+   */
+  comeback?(): { hasLogged: boolean; words: readonly { title: string; body: string }[] } | null;
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -136,9 +145,18 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
     const id = visitReminderId(eve);
     ready.push({ reminder: { id, date: eve, minutes: VISIT_REMINDER_MINUTES, messageIndex: 0 }, id, title: visit.title, body: visit.body, coach: false });
   }
+  // Stage 55: two come-back notes, after the meal reminders run out.
+  const back = allowed ? (deps.comeback?.() ?? null) : null;
+  if (back) {
+    const firstSlot = slots.find((_, i) => deps.slotEnabled(keys[i]));
+    for (const note of planComebackNotes({ today: now.date, slotStart: firstSlot?.start ?? null, hasLogged: back.hasLogged })) {
+      const words = back.words[note.n - 1];
+      if (words) ready.push({ reminder: { id: note.id, date: note.date, minutes: note.minutes, messageIndex: 0 }, id: note.id, title: words.title, body: words.body, coach: false });
+    }
+  }
   const wanted = new Set(ready.map((r) => r.id));
-  // While the streak isn't known (a cold start before the logs load), a saver already set stays.
-  const keep = (id: string) => wanted.has(id) || (allowed && streak === null && isStreakSaverId(id));
+  // While the streak isn't known (a cold start before the logs load), a saver already set stays, and so do come-back notes until new ones are planned.
+  const keep = (id: string) => wanted.has(id) || (allowed && streak === null && (isStreakSaverId(id) || (back === null && isComebackNoteId(id))));
   for (const id of ours) if (!keep(id)) await deps.notifier.cancel(id);
 
   const have = new Set(ours);

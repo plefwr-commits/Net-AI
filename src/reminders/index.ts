@@ -18,6 +18,7 @@ import { detectSlots } from '@core/mealSlots.ts';
 import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
 import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
 import { isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
+import { COMEBACK_XP, isComebackNoteId } from '@core/comeback.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
 
@@ -53,6 +54,7 @@ import {
   syncReminders,
 } from './reminders.ts';
 import { coachNudgesStore, loadCoachNudgePrefs, nextNudgeStore, setCoachNudgesOn } from './coachNudgePrefs.ts';
+import { comebackNotesStore, loadComebackNotePrefs, setComebackNotesOn } from './comebackNotePrefs.ts';
 import { loadSlotPrefs, rememberedSlots, rememberSlots, slotsOffStore } from './slotPrefs.ts';
 
 const CHANNEL_ID = 'reminders';
@@ -197,6 +199,22 @@ function deps(): ReminderDeps {
       const date = upcomingVisit(currentReportPrefs(), toAppDay(Date.now(), timeZone).date);
       return date ? { date, title: copy.report.reminderTitle, body: copy.report.reminderBody } : null;
     },
+    // Stage 55: with the switch on, two notes for someone who has logged before; null until Home's data loads.
+    comeback: () => {
+      const notes = comebackNotesStore.get();
+      if (notes.userId !== userId || !notes.on) return null;
+      const home = knownHome(timeZone);
+      if (!home) return null;
+      const logged = home.days.filter((d) => d.mealCount > 0).map((d) => d.date);
+      const best = computeStreak(logged, toAppDay(Date.now(), timeZone).date).best;
+      return {
+        hasLogged: logged.length > 0,
+        words: [
+          { title: copy.comeback.noteTitles[0], body: copy.comeback.noteFirst(COMEBACK_XP) },
+          { title: copy.comeback.noteTitles[1], body: copy.comeback.noteSecond(best) },
+        ],
+      };
+    },
     track: (event, props) => track(event, props),
   };
 }
@@ -210,7 +228,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek(), loadReportPrefs()]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;
@@ -244,6 +262,13 @@ export async function setCoachNudges(on: boolean): Promise<void> {
   await resyncReminders();
 }
 
+/** The Settings switch for Welcome-back notes (Stage 55). */
+export async function setComebackNotes(on: boolean): Promise<void> {
+  await setComebackNotesOn(currentUserId(), on);
+  track('comeback_notes_set', { on });
+  await resyncReminders();
+}
+
 /**
  * Plan my day's "Nudge me at each stop": Coach nudges on, and meal reminders
  * with them (asking the phone if it hasn't been asked). 'blocked': the phone
@@ -268,14 +293,25 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   const slot = nudgeSlotFromId(id);
   const unlock = isFirstWeekReminderId(id);
   const visit = isVisitReminderId(id);
+  const back = isComebackNoteId(id);
   track(
     'reminder_opened',
-    slot ? { date, kind: 'coach' } : isStreakSaverId(id) ? { date, kind: 'streak' } : unlock ? { date, kind: 'first_week' } : visit ? { date, kind: 'visit' } : { date },
+    slot
+      ? { date, kind: 'coach' }
+      : isStreakSaverId(id)
+        ? { date, kind: 'streak' }
+        : unlock
+          ? { date, kind: 'first_week' }
+          : visit
+            ? { date, kind: 'visit' }
+            : back
+              ? { date, kind: 'comeback' }
+              : { date },
   );
   if (!bootStore.get().hasProfile) return;
-  // A nudge opens its stop; a first-week unlock opens Home (where it's celebrated); a visit opens the report; any other reminder opens Log food.
+  // A nudge opens its stop; a first-week unlock or a come-back note opens Home (where it's celebrated); a visit opens the report; any other reminder opens Log food.
   if (slot) router.push({ pathname: '/stop', params: { slot, from: 'nudge' } });
-  else if (unlock) router.navigate('/home');
+  else if (unlock || back) router.navigate('/home');
   else if (visit) router.push({ pathname: '/report', params: { from: 'reminder' } });
   else router.push('/log');
 }

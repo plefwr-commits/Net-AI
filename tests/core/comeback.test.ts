@@ -5,14 +5,18 @@ import {
   AWAY_DAYS,
   cleanComebackRecord,
   COMEBACK_XP,
+  COMEBACK_NOTE_DAYS,
+  comebackNoteId,
   comebackNow,
   comebackRuns,
   comebacksDone,
   comebackXp,
   finishDue,
+  isComebackNoteId,
   markCelebrated,
   markWelcomed,
   NO_COMEBACK_RECORD,
+  planComebackNotes,
   RUN_DAYS,
   RUN_WINDOW,
   runDaysToGo,
@@ -20,6 +24,7 @@ import {
 } from '@core/comeback.ts';
 import { addDays } from '@core/days.ts';
 import { allXp, dayXp } from '@core/levels.ts';
+import { DEFAULT_REMINDER_MINUTES, isStreakSaverId, REMINDER_ID_PREFIX } from '@core/reminders.ts';
 
 const D0 = '2026-12-01';
 const d = (n: number) => addDays(D0, n);
@@ -134,5 +139,29 @@ describe('what this phone has shown', () => {
     expect(record.welcomed).toHaveLength(12);
     expect(record.welcomed[0]).toBe(d(30));
     expect(markWelcomed(record, d(140)).welcomed).toEqual(record.welcomed);
+  });
+});
+
+describe('come-back notes (Stage 55)', () => {
+  it('plans two notes, 9 and 20 days after the open, at 12:30pm without a slot', () => {
+    expect(COMEBACK_NOTE_DAYS).toEqual([9, 20]);
+    expect(planComebackNotes({ today: d(0), slotStart: null, hasLogged: true })).toEqual([
+      { id: comebackNoteId(d(9), 1), date: d(9), minutes: DEFAULT_REMINDER_MINUTES, n: 1 },
+      { id: comebackNoteId(d(20), 2), date: d(20), minutes: DEFAULT_REMINDER_MINUTES, n: 2 },
+    ]);
+  });
+
+  it('uses the first meal slot when there is one, and says nothing to someone who never logged', () => {
+    expect(planComebackNotes({ today: d(0), slotStart: 8 * 60, hasLogged: true }).map((n) => n.minutes)).toEqual([480, 480]);
+    expect(planComebackNotes({ today: d(0), slotStart: 8 * 60, hasLogged: false })).toEqual([]);
+  });
+
+  it('gives its notes reminder ids that lead with the date and match no other kind', () => {
+    const id = comebackNoteId('2026-12-16', 1);
+    expect(id).toBe(`${REMINDER_ID_PREFIX}2026-12-16-comeback-1`);
+    expect(isComebackNoteId(id)).toBe(true);
+    expect(isStreakSaverId(id)).toBe(false);
+    expect(isComebackNoteId(`${REMINDER_ID_PREFIX}2026-12-16`)).toBe(false);
+    expect(isComebackNoteId('someone-elses-comeback-1')).toBe(false);
   });
 });

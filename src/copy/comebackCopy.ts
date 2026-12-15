@@ -35,6 +35,14 @@ export const comebackCopy = {
   nodeDone: (day: number) => `Day ${day}, done`,
   nodeToDo: (day: number) => `Day ${day}, still to fill`,
 
+  // ---------- The come-back notes (9 and 20 days after the last open)
+  noteTitles: ['Your flame is ready when you are', 'Everything you earned is still here'],
+  noteFirst: (xp: number) => `One meal lights it again and starts a comeback run worth +${xp} XP.`,
+  noteSecond: (best: number) =>
+    best > 1 ? `Your level, badges and ${best}-day best streak are waiting. One meal gets you rolling again.` : 'Your level and badges are waiting. One meal gets you rolling again.',
+  notesLabel: 'Welcome-back notes',
+  notesDetail: 'Two friendly notes if you step away for a while, after meal reminders stop. Then nothing more.',
+
   // ---------- The finish
   toastTitle: 'Comeback complete',
   toastBody: (xp: number) => `+${xp} XP for coming back and keeping at it.`,

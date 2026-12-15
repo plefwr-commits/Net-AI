@@ -38,7 +38,8 @@ import { kitchenList } from '@/profile/kitchens.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
 import { nextNudgeStore, useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
-import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnOnReminders } from '@/reminders/index.ts';
+import { useComebackNotesOn } from '@/reminders/comebackNotePrefs.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, setComebackNotes, turnOnReminders } from '@/reminders/index.ts';
 import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { formatTarget } from '@/settings/plan.ts';
 import { useHomeData } from '@/home/homeData.ts';
@@ -104,6 +105,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const nowMs = useNow(60_000);
   const slotsOff = useSlotsOff();
   const coachNudgesOn = useCoachNudgesOn();
+  const comebackNotesOn = useComebackNotesOn();
   const nextNudge = useStore(nextNudgeStore);
   const cookbook = useCookbook();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
@@ -578,6 +580,13 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
                 {copy.settings.nextNudge(nudgeWhen(nextNudge.at, timeZone, todayDate), nextNudge.title, nextNudge.body)}
               </AppText>
             ) : null}
+            <Toggle
+              testID="comeback-notes-toggle"
+              label={copy.comeback.notesLabel}
+              detail={copy.comeback.notesDetail}
+              value={comebackNotesOn}
+              onChange={(on) => void setComebackNotes(on)}
+            />
           </View>
         ) : null}
         {remindersOn && remindersBlocked ? (

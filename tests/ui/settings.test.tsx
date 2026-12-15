@@ -10,7 +10,8 @@ import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { coachNudgesStore, nextNudgeStore, setCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
-import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, turnOnReminders } from '@/reminders/index.ts';
+import { comebackNotesStore, setComebackNotesOn } from '@/reminders/comebackNotePrefs.ts';
+import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, setComebackNotes, turnOnReminders } from '@/reminders/index.ts';
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
@@ -43,6 +44,7 @@ jest.mock('@/reminders/index.ts', () => ({
   turnOnReminders: jest.fn(async () => 'on'),
   resyncReminders: jest.fn(async () => 0),
   setCoachNudges: jest.fn(async () => {}),
+  setComebackNotes: jest.fn(async () => {}),
   openPhoneSettings: jest.fn(),
 }));
 
@@ -65,6 +67,7 @@ beforeEach(async () => {
   await cacheProfile(profile); // Lose: max 1,590, protein 112g
   resetSlotPrefs();
   coachNudgesStore.set({ userId: 'user-1', on: true });
+  comebackNotesStore.set({ userId: 'user-1', on: true });
   nextNudgeStore.set(null);
 });
 
@@ -313,6 +316,27 @@ describe('Settings', () => {
     } finally {
       jest.useRealTimers();
     }
+  });
+
+  it('has a Welcome-back notes switch under reminders, kept on this phone (Stage 55)', async () => {
+    (setComebackNotes as jest.Mock).mockImplementation((on: boolean) => setComebackNotesOn('user-1', on));
+    await render(<SettingsScreen />);
+    await flush();
+    const toggle = () => screen.getByTestId('comeback-notes-toggle');
+    expect(toggle().props.accessibilityState).toEqual({ checked: true });
+    expect(text()).toContain('Welcome-back notes');
+    expect(text()).toContain(copy.comeback.notesDetail);
+    expect(text()).not.toMatch(BANNED);
+    await fireEvent.press(toggle());
+    await flush();
+    expect(setComebackNotes).toHaveBeenCalledWith(false);
+    expect(toggle().props.accessibilityState).toEqual({ checked: false });
+    expect(await AsyncStorage.getItem('net-ai/reminders/comeback-notes/v1/user-1')).toBe('0');
+    expect(save).not.toHaveBeenCalled(); // device only: no new column or request
+    // With reminders off, there are no notes to send.
+    await fireEvent.press(screen.getByTestId('reminder-toggle'));
+    await flush();
+    expect(screen.queryByTestId('comeback-notes-toggle')).toBeNull();
   });
 
   it("says when the phone blocks notifications, with a way to its settings", async () => {

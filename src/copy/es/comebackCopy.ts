@@ -36,6 +36,16 @@ export const comebackCopyEs: Widen<typeof comebackCopy> = {
   nodeDone: (day: number) => `Día ${day}, listo`,
   nodeToDo: (day: number) => `Día ${day}, por llenar`,
 
+  // ---------- The come-back notes
+  noteTitles: ['Tu llama está lista cuando tú lo estés', 'Todo lo que ganaste sigue aquí'],
+  noteFirst: (xp: number) => `Una comida la enciende otra vez y empieza un reto de regreso que vale +${xp} XP.`,
+  noteSecond: (best: number) =>
+    best > 1
+      ? `Tu nivel, tus insignias y tu mejor racha de ${best} días te esperan. Con una comida retomas el ritmo.`
+      : 'Tu nivel y tus insignias te esperan. Con una comida retomas el ritmo.',
+  notesLabel: 'Notas de regreso',
+  notesDetail: 'Dos notas amables si te alejas un tiempo, cuando terminan los recordatorios de comidas. Y nada más.',
+
   // ---------- The finish
   toastTitle: '¡Regreso completo!',
   toastBody: (xp: number) => `+${xp} XP por volver y seguir adelante.`,

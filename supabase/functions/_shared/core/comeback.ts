@@ -13,6 +13,7 @@
 // have earned more XP than a finished run, so being away never pays.
 
 import { addDays, daysBetween } from './days.ts';
+import { DEFAULT_REMINDER_MINUTES, REMINDER_ID_PREFIX } from './reminders.ts';
 import type { LocalDate } from './types.ts';
 
 /** Whole app days with no meal that make a comeback. */
@@ -107,6 +108,46 @@ export function comebackNow(dates: Iterable<LocalDate>, today: LocalDate): Comeb
 /** Days a run still has after today, today not counted (0 on its last day). */
 export function runDaysToGo(run: ComebackRun, today: LocalDate): number {
   return Math.max(0, daysBetween(today, run.ends));
+}
+
+// ---- Come-back notes (Part 2). Meal reminders cover the 7 days after the app
+// is opened and then stop on purpose. Two friendly notes follow, then nothing:
+// one 9 days after the last open and one 20 days after it. Every open moves
+// them out again, so someone who keeps opening the app never gets one.
+
+/** Days after the last open that the come-back notes go. */
+export const COMEBACK_NOTE_DAYS = [9, 20] as const;
+const NOTE_TAG = '-comeback-';
+
+/** The date leads, like every reminder's id ("...2026-12-24-comeback-1"). */
+export function comebackNoteId(date: LocalDate, n: number): string {
+  return `${REMINDER_ID_PREFIX}${date}${NOTE_TAG}${n}`;
+}
+
+export function isComebackNoteId(id: string): boolean {
+  return id.startsWith(REMINDER_ID_PREFIX) && id.includes(NOTE_TAG);
+}
+
+export interface PlannedNote {
+  id: string;
+  date: LocalDate;
+  minutes: number;
+  /** 1 for the first note, 2 for the second. */
+  n: number;
+}
+
+/**
+ * The notes to have scheduled after an open today: at the first meal slot
+ * with its reminder on (app-day minutes), or 12:30pm without one. Only for
+ * someone who has logged before.
+ */
+export function planComebackNotes(input: { today: LocalDate; slotStart: number | null; hasLogged: boolean }): PlannedNote[] {
+  if (!input.hasLogged) return [];
+  const minutes = input.slotStart ?? DEFAULT_REMINDER_MINUTES;
+  return COMEBACK_NOTE_DAYS.map((days, i) => {
+    const date = addDays(input.today, days);
+    return { id: comebackNoteId(date, i + 1), date, minutes, n: i + 1 };
+  });
 }
 
 // ---- What this phone has already shown, per account.
