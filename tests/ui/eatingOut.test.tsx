@@ -120,7 +120,7 @@ afterEach(() => {
 });
 
 describe('Eating out (Stage 36)', () => {
-  it('asks where you are eating: snap the menu, type the place, or tap one of 16 kinds of food', async () => {
+  it('asks where you are eating: snap the menu, type the place, or tap one of 20 kinds of food', async () => {
     await open();
     expect(text()).toContain(copy.eatingOut.title);
     expect(screen.getByTestId('out-snap')).toBeTruthy();
@@ -136,7 +136,8 @@ describe('Eating out (Stage 36)', () => {
   it('puts the kinds of food from kitchens they love first, each with a heart (Stage 53)', async () => {
     await open({ from: 'quick' }, { ...sam, kitchens: ['southeast_asian', 'indian'] });
     const tiles = screen.getAllByTestId(/^out-cuisine-(?!loved)/).map((t) => t.props.testID);
-    expect(tiles.slice(0, 2)).toEqual(['out-cuisine-indian', 'out-cuisine-thai']);
+    expect(tiles.slice(0, 3)).toEqual(['out-cuisine-indian', 'out-cuisine-thai', 'out-cuisine-vietnamese']);
+    expect(screen.getByTestId('out-cuisine-loved-vietnamese')).toBeTruthy();
     expect(tiles).toHaveLength(CUISINES.length);
     expect(screen.getByTestId('out-cuisine-loved-thai')).toBeTruthy();
     expect(screen.queryByTestId('out-cuisine-loved-burgers')).toBeNull();

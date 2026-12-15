@@ -68,12 +68,30 @@ describe('Spanish cravings, cuisines and coach moves', () => {
     expect(matchCraving('quiero unas papas fritas')?.key).toBe('fries');
     expect(matchCraving('unos hot cakes')?.key).toBe('pancakes');
     expect(matchCraving('una malteada de fresa')?.key).toBe('milkshake');
+    // Stage 53 part 3: cravings from the world's kitchens.
+    expect(matchCraving('se me antoja una sopa de fideo')?.key).toBe('ramen');
+    expect(matchCraving('quiero pollo a la naranja')?.key).toBe('orange-chicken');
+    expect(matchCraving('un arroz chino')?.key).toBe('orange-chicken');
+    expect(matchCraving('pollo a la mantequilla')?.key).toBe('curry');
+    expect(matchCraving('unas empanaditas')?.key).toBe('empanadas');
+    expect(matchCraving('unas salteñas')?.key).toBe('empanadas');
+    expect(matchCraving('fideos tailandeses')?.key).toBe('pad-thai');
+    expect(matchCraving('un shawarma')?.key).toBe('gyro');
+    setContentLanguage('es');
+    expect(CRAVINGS.find((c) => c.key === 'orange-chicken')?.label).toBe('Pollo a la naranja');
+    expect(CRAVINGS.find((c) => c.key === 'curry')?.flips[2].name).toBe('Dal de lenteja roja con tofu');
+    setContentLanguage('en');
   });
 
   it('finds the cuisine', () => {
     expect(cuisineFor('la taquería de la esquina')).toBe('mexican');
     expect(cuisineFor('comida china')).toBe('chinese');
     expect(cuisineFor('una parrilla argentina')).toBe('steakhouse');
+    expect(cuisineFor('comida coreana')).toBe('korean');
+    expect(cuisineFor('un restaurante vietnamita')).toBe('vietnamese');
+    expect(cuisineFor('comida cubana')).toBe('caribbean');
+    expect(cuisineFor('la pupusería')).toBe('latin');
+    expect(cuisineFor('una cevichería peruana')).toBe('latin');
   });
 
   it('finds what is in the kitchen, and a dish that uses it', () => {

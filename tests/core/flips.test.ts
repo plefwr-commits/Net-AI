@@ -55,6 +55,19 @@ describe('built-in Craving Flips', () => {
     expect(matchCraving('Ben & Jerry’s ice cream')?.key).toBe('ice-cream');
     expect(matchCraving('brownies')?.key).toBe('cake');
     expect(matchCraving('waffles')?.key).toBe('pancakes');
+    // Stage 53 part 3: cravings from the world's kitchens.
+    expect(matchCraving('tonkotsu ramen')?.key).toBe('ramen');
+    expect(matchCraving('pho')?.key).toBe('ramen');
+    expect(matchCraving('General Tso’s chicken')?.key).toBe('orange-chicken');
+    expect(matchCraving('shrimp fried rice')?.key).toBe('orange-chicken');
+    expect(matchCraving('chicken tikka masala')?.key).toBe('curry');
+    expect(matchCraving('garlic naan')?.key).toBe('curry');
+    expect(matchCraving('beef empanadas')?.key).toBe('empanadas');
+    expect(matchCraving('samosas')?.key).toBe('empanadas');
+    expect(matchCraving('pad see ew')?.key).toBe('pad-thai');
+    expect(matchCraving('a chicken shawarma')?.key).toBe('gyro');
+    expect(matchCraving('halal cart chicken over rice')?.key).toBe('gyro');
+    expect(matchCraving('chicken wings')?.key).toBe('fried-chicken');
     expect(matchCraving('mango sticky rice')).toBeNull();
     expect(matchCraving('p')).toBeNull();
   });

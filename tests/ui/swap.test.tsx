@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Animated, StyleSheet } from 'react-native';
 
+import { CRAVINGS } from '@core/flips.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -276,7 +277,8 @@ describe('Craving Flip: the flip collection (Stage 13)', () => {
     expect(label('burger')).toBe('Burger, 1 of 3 flips made');
     expect(label('fries')).toBe('Fries, 0 of 3 flips made');
     expect(screen.queryByTestId('craving-mastered-burger')).toBeNull();
-    expect(text()).toContain('4 of 42 flips collected');
+    expect(text()).toContain(`4 of ${CRAVINGS.length * 3} flips collected`);
+    expect(CRAVINGS.length * 3).toBe(60);
   });
 
   it('marks flips already made and new ones on built-in cards, never on AI cards', async () => {
@@ -334,7 +336,7 @@ describe('Craving Flip: the flip collection (Stage 13)', () => {
     await fireEvent.press(screen.getByTestId('flip-home'));
     await screen.rerender(<SwapScreen key="again" />);
     expect(label('chips')).toBe('Chips, 1 of 3 flips made');
-    expect(text()).toContain('1 of 42 flips collected');
+    expect(text()).toContain(`1 of ${CRAVINGS.length * 3} flips collected`);
   });
 });
 

@@ -104,13 +104,20 @@ describe('loved kitchens first', () => {
     for (const c of CRAVINGS) for (const k of c.kitchens ?? []) expect(isKitchen(k)).toBe(true);
   });
 
+  it('gives every kitchen dishes of its own, so loving one always changes the menu (Stage 53 part 3)', () => {
+    for (const k of KITCHENS) expect({ k, recipes: RECIPES.filter((r) => r.kitchens?.includes(k)).length >= 2 }).toEqual({ k, recipes: true });
+    // Cravings and places from around the world, not just American ones.
+    expect(CRAVINGS.filter((c) => !(c.kitchens ?? []).every((k) => k === 'american')).length).toBeGreaterThanOrEqual(9);
+    expect(CUISINES.filter((c) => CUISINE_KITCHENS[c].some((k) => k !== 'american')).length).toBeGreaterThanOrEqual(12);
+  });
+
   it('orders the craving tiles and the eating-out places by loved kitchens', () => {
     expect(cravingsInOrder([]).map((c) => c.key)).toEqual(CRAVINGS.map((c) => c.key));
     expect(cravingsInOrder(['mexican'])[0].kitchens).toContain('mexican');
     expect(cravingsInOrder(['mexican'])).toHaveLength(CRAVINGS.length);
     expect(cuisinesInOrder([])).toEqual([...CUISINES]);
     const thaiFirst = cuisinesInOrder(['southeast_asian', 'indian']);
-    expect(thaiFirst.slice(0, 2).sort()).toEqual(['indian', 'thai']);
+    expect(thaiFirst.slice(0, 3)).toEqual(['indian', 'thai', 'vietnamese']);
     expect(thaiFirst).toHaveLength(CUISINES.length);
     for (const c of CUISINES) for (const k of CUISINE_KITCHENS[c]) expect(isKitchen(k)).toBe(true);
   });

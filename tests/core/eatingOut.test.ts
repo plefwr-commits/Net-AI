@@ -22,10 +22,19 @@ describe('the built-in eating out guide', () => {
     expect(cuisineFor('Starbucks')).toBe('coffee');
     expect(cuisineFor('Sweetgreen')).toBe('bowls');
     expect(cuisineFor("Dickey's BBQ")).toBe('bbq');
+    // Stage 53 part 3: more of the world's kitchens.
+    expect(cuisineFor('Korean BBQ')).toBe('korean');
+    expect(cuisineFor('Bonchon')).toBe('korean');
+    expect(cuisineFor('the pho place')).toBe('vietnamese');
+    expect(cuisineFor('banh mi shop')).toBe('vietnamese');
+    expect(cuisineFor('a Jamaican spot')).toBe('caribbean');
+    expect(cuisineFor('Cuban bakery')).toBe('caribbean');
+    expect(cuisineFor('Peruvian chicken place')).toBe('latin');
+    expect(cuisineFor('pupuseria')).toBe('latin');
     expect(cuisineFor("Joe's")).toBeNull();
   });
 
-  it('covers 16 kinds of places, five orders each, with honest numbers and words', () => {
+  it('covers 20 kinds of places, five orders each, with honest numbers and words', () => {
     expect(EATING_OUT_GUIDE.map((g) => g.key)).toEqual([...CUISINES]);
     for (const g of EATING_OUT_GUIDE) {
       expect(g.picks).toHaveLength(5);
