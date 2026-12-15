@@ -37,7 +37,7 @@ import { useProfile } from '@/profile/profile.ts';
 import { color, duration, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { speechEngine } from '@/voice/speechEngine';
 import type { SpeechProblem } from '@/voice/speechCore.ts';
-import { readSpoken, VOICE_HINTS, type VoiceItem, voiceTotals } from '@/voice/voiceRead.ts';
+import { readSpoken, type VoiceItem, voiceHints, voiceTotals } from '@/voice/voiceRead.ts';
 
 import { VoiceItemCard } from './VoiceItemCard.tsx';
 import { type OrbMode, VoiceOrb } from './VoiceOrb.tsx';
@@ -253,7 +253,7 @@ export function SayScreen() {
         onEnd: () => finish(s),
         onProblem: (problem) => onProblem(s, problem),
       },
-      VOICE_HINTS,
+      voiceHints(),
     );
     if (!s.done) s.timers.push(setTimeout(stopListening, duration.voiceMaxListen));
   }

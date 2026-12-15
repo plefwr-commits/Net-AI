@@ -2,6 +2,8 @@
 // barcode product or numbers typed in. Each has one or more portions to pick from.
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
+import { contentLanguage } from '@core/contentLanguage.ts';
+import { portionInSpanish } from '@core/es/portions.ts';
 import type { BarcodeFood } from '@core/openFoodFacts.ts';
 import type { MealSource } from '@core/types.ts';
 
@@ -56,9 +58,14 @@ export function fromPhotoGuess(guess: PhotoGuess): ConfirmItem {
   };
 }
 
+/** Stage 53: a food list portion as the confirm step shows it, in Spanish when the app is. */
+export function shownPortion(label: string): string {
+  return contentLanguage() === 'es' ? portionInSpanish(label) : label;
+}
+
 export function fromSearchResult(food: FoodSearchResult): ConfirmItem {
   const portions = (food.portions.length > 0 ? food.portions : [{ label: '100 g', grams: 100 }]).map((p) => ({
-    label: p.label,
+    label: shownPortion(p.label),
     caloriesPerServing: Math.round((food.kcalPer100g * p.grams) / 100),
     proteinGPerServing: Math.round((food.proteinGPer100g * p.grams) / 10) / 10,
   }));

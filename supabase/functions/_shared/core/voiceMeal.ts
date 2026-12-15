@@ -5,6 +5,9 @@
 // it, and the phone uses the splitter in two places: to light up each food as it
 // is heard, and to look foods up in the food list when Claude can't answer (no
 // key, past the limit, offline). The food list never runs out.
+//
+// Stage 53: it reads Spanish too ("dos tacos de pollo y una taza de arroz",
+// "desayuné huevos con chorizo"), with Spanish numbers, measures and fillers.
 
 export const VOICE_MAX_CHARS = 400;
 export const VOICE_MAX_ITEMS = 8;
@@ -75,10 +78,32 @@ const KEEP_TOGETHER = [
   'cookies and cream',
   'spaghetti and meatballs',
   'surf and turf',
+  // Spanish dishes with "con" or "y" in the name.
+  'arroz con pollo',
+  'arroz con leche',
+  'arroz con frijoles',
+  'arroz con gandules',
+  'arroz con habichuelas',
+  'cafe con leche',
+  'café con leche',
+  'chile con carne',
+  'chili con carne',
+  'pan con queso',
+  'moros y cristianos',
+  'huevos con chorizo',
+  'chilaquiles verdes con pollo',
+  'chilaquiles rojos con huevo',
+  'chilaquiles con pollo',
+  'chilaquiles con huevo',
+  'pollo con mole',
+  'huevos con jamón',
+  'huevos con jamon',
 ];
-const JOINED = '\u0001';
+/** Stands in for the spaces inside a kept-together dish until the foods are split: a word character, so "and", "y" and "con" inside it don't split. */
+const JOINED = '_';
 
-const SPLIT = /\s*(?:,|;|!|\?|\.(?=\s|$)|\band then\b|\balong with\b|\bas well as\b|\bfollowed by\b|\band\b|\bwith\b|\bplus\b|&|\bthen\b|\balso\b)\s*/;
+const SPLIT =
+  /\s*(?:,|;|!|¡|\?|¿|\.(?=\s|$)|\band then\b|\balong with\b|\bas well as\b|\bfollowed by\b|\band\b|\bwith\b|\bplus\b|&|\bthen\b|\balso\b|\by luego\b|\by despu[eé]s\b|\bluego\b|\bdespu[eé]s\b|\badem[aá]s de\b|\bjunto con\b|\btambi[eé]n\b|\by\b|\bcon\b|\bm[aá]s\b)\s*/;
 
 const NUMBER_WORDS: Record<string, number> = {
   one: 1,
@@ -97,6 +122,24 @@ const NUMBER_WORDS: Record<string, number> = {
   thirty: 30,
   forty: 40,
   fifty: 50,
+  // Spanish. "Un" and "una" are amounts below, so "un par de" stays a pair.
+  dos: 2,
+  tres: 3,
+  cuatro: 4,
+  cinco: 5,
+  seis: 6,
+  siete: 7,
+  ocho: 8,
+  nueve: 9,
+  diez: 10,
+  once: 11,
+  doce: 12,
+  quince: 15,
+  veinte: 20,
+  treinta: 30,
+  cuarenta: 40,
+  cincuenta: 50,
+  cien: 100,
 };
 
 /** Amount phrases at the start of a food, longest first. */
@@ -116,6 +159,19 @@ const AMOUNT_PHRASES: [RegExp, number | null][] = [
   [/^a lot of\b/, null],
   [/^lots of\b/, null],
   [/^an?\b/, 1],
+  // Spanish, longest first.
+  [/^media docena(?: de)?\b/, 6],
+  [/^(?:una )?docena(?: de)?\b/, 12],
+  [/^(?:un )?par de\b/, 2],
+  [/^(?:unos|unas) (?:cuantos|cuantas|pocos|pocas)(?: de)?\b/, 3],
+  [/^(?:un )?cuarto de\b/, 0.25],
+  [/^(?:medio|media)\b/, 0.5],
+  [/^(?:un )?poco de\b/, null],
+  [/^(?:un )?poquito de\b/, null],
+  [/^algo de\b/, null],
+  [/^(?:mucho|mucha|muchos|muchas|bastante|bastantes)(?: de)?\b/, null],
+  [/^(?:unos|unas)\b/, null],
+  [/^(?:un|una|uno)\b/, 1],
 ];
 
 const UNIT_WORDS: [RegExp, SpokenUnit][] = [
@@ -139,12 +195,38 @@ const UNIT_WORDS: [RegExp, SpokenUnit][] = [
   [/^bars? of\b/, 'bar'],
   [/^sticks?\b/, 'stick'],
   [/^strips?\b/, 'strip'],
+  // Spanish.
+  [/^tazas?\b/, 'cup'],
+  [/^(?:cucharadas?|cdas?)\b/, 'tbsp'],
+  [/^(?:cucharaditas?|cdtas?)\b/, 'tsp'],
+  [/^onzas?\b/, 'oz'],
+  [/^(?:gramos?|gr)\b/, 'g'],
+  [/^libras?\b/, 'lb'],
+  [/^mililitros?\b/, 'ml'],
+  [/^(?:rebanadas?|rodajas?)\b/, 'slice'],
+  [/^(?:piezas?|pedazos?|trozos?)\b/, 'piece'],
+  [/^(?:taz[oó]n|tazones|platos? hondos?)\b/, 'bowl'],
+  [/^vasos?\b/, 'glass'],
+  [/^latas?\b/, 'can'],
+  [/^medidas?\b/, 'scoop'],
+  [/^porci[oó]n(?:es)?\b/, 'serving'],
+  [/^pu[ñn]ados?\b/, 'handful'],
+  [/^platos?\b/, 'plate'],
+  [/^botellas?\b/, 'bottle'],
+  [/^barras? de\b/, 'bar'],
+  [/^tiras?\b/, 'strip'],
 ];
 
 const SIZE_WORDS: [RegExp, SpokenSize][] = [
-  [/^(?:extra large|extra-large|jumbo|huge|big|large)\b/, 'large'],
-  [/^(?:medium|regular|normal|average)\b/, 'medium'],
-  [/^(?:small|little|mini)\b/, 'small'],
+  [/^(?:extra large|extra-large|jumbo|huge|big|large|extra grande|grandes?)\b/, 'large'],
+  [/^(?:medium|regular|normal|average|medianos?|medianas?)\b/, 'medium'],
+  [/^(?:small|little|mini|chicos?|chicas?|peque[ñn]os?|peque[ñn]as?)\b/, 'small'],
+];
+/** In Spanish the size comes after the food: "una papa mediana al horno". */
+const SIZE_AFTER: [RegExp, SpokenSize][] = [
+  [/\s+(?:extra grande|grandes?)(?![\p{L}])/u, 'large'],
+  [/\s+(?:medianos?|medianas?)(?![\p{L}])/u, 'medium'],
+  [/\s+(?:chicos?|chicas?|peque[ñn]os?|peque[ñn]as?)(?![\p{L}])/u, 'small'],
 ];
 
 /** Openers and time words that aren't food. */
@@ -155,11 +237,22 @@ const LEADING_FILLER = [
   /^(?:for|at)\s+(?:breakfast|brunch|lunch|dinner|supper|dessert|a snack|snack)\b\s*/,
   /^(?:breakfast|brunch|lunch|dinner|supper|dessert|snack) (?:was|is)\b\s*/,
   /^(?:it was|there was|that was)\b\s*/,
+  // Spanish.
+  /^(?:pues|bueno|este|eh+|o sea|y|luego|tambi[eé]n|adem[aá]s|nada m[aá]s|nom[aá]s|solo|s[oó]lo|creo que|como)\b\s*/,
+  /^(?:yo |nosotros )?(?:me |nos )?(?:com[ií]|comimos|desayun[eé]|desayunamos|almorc[eé]|almorzamos|cen[eé]|cenamos|merend[eé]|tom[eé]|tomamos|beb[ií]|bebimos|cocin[eé]|prepar[eé]|hice|prob[eé]|pid[ií]|ped[ií]|agarr[eé]|termin[eé])(?![\p{L}])\s*/u,
+  /^(?:estoy|estamos) (?:comiendo|desayunando|almorzando|cenando|tomando|bebiendo)\b\s*/,
+  /^(?:de|para|en)\s+(?:el |la )?(?:desayuno|almuerzo|comida|cena|postre|botana|merienda|colaci[oó]n|snack|lunch)\b\s*/,
+  /^(?:el desayuno|el almuerzo|la comida|la cena|el postre|la botana) (?:fue|era)\b\s*/,
+  /^(?:fue|era|hubo)\b\s*/,
 ];
 const TIME_WORDS =
-  /\b(?:this morning|this afternoon|this evening|last night|tonight|today|earlier|just now|for breakfast|for brunch|for lunch|for dinner|for supper|for dessert|for a snack|as a snack|after (?:my |the )?(?:workout|gym|run))\b/g;
+  /\b(?:this morning|this afternoon|this evening|last night|tonight|today|earlier|just now|for breakfast|for brunch|for lunch|for dinner|for supper|for dessert|for a snack|as a snack|after (?:my |the )?(?:workout|gym|run)|esta ma[ñn]ana|esta tarde|esta noche|anoche|hoy|hace rato|ahorita|en la ma[ñn]ana|en la tarde|en la noche|despu[eé]s (?:del gimnasio|del gym|de entrenar|de correr|del entrenamiento)|nada m[aá]s|nom[aá]s)(?![\p{L}])/gu;
 
-const STOP_WORDS = new Set(['of', 'the', 'my', 'some', 'a', 'an', 'fresh', 'homemade', 'yummy', 'delicious', 'nice', 'really', 'very', 'about', 'around', 'like', 'maybe', 'roughly']);
+const STOP_WORDS = new Set([
+  'of', 'the', 'my', 'some', 'a', 'an', 'fresh', 'homemade', 'yummy', 'delicious', 'nice', 'really', 'very', 'about', 'around', 'like', 'maybe', 'roughly',
+  'de', 'del', 'la', 'el', 'los', 'las', 'mi', 'mis', 'su', 'sus', 'casero', 'casera', 'caseros', 'caseras', 'rico', 'rica', 'ricos', 'ricas', 'fresco',
+  'fresca', 'aproximadamente', 'como', 'unos', 'unas',
+]);
 
 function tidy(text: string): string {
   return text.replace(/\s+/g, ' ').trim();
@@ -195,16 +288,22 @@ function readNumber(text: string): { value: number; rest: string } | null {
   return null;
 }
 
-/** "one and a half" and "2 and a half" become one number before "and" splits foods. */
+const HALF_NUMBERS: Record<string, number> = { ...NUMBER_WORDS, un: 1, una: 1, uno: 1 };
+
+/** "one and a half", "2 and a half", "dos y medio" and "una taza y media" become one number before "and" and "y" split foods. */
 function joinHalves(text: string): string {
-  return text.replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+a\s+half\b/g, (_m, n: string) => {
-    const whole = /^\d+$/.test(n) ? Number(n) : NUMBER_WORDS[n];
-    return String(whole + 0.5);
-  });
+  const whole = (n: string) => (/^\d+$/.test(n) ? Number(n) : HALF_NUMBERS[n]);
+  return text
+    .replace(/\b(\d+|one|two|three|four|five|six|seven|eight|nine|ten)\s+and\s+a\s+half\b/g, (_m, n: string) => String(whole(n) + 0.5))
+    .replace(/\b(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+y\s+(?:medio|media)\b/g, (_m, n: string) => String(whole(n) + 0.5))
+    .replace(
+      /\b(\d+|un|una|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve|diez)\s+(\p{L}+)\s+y\s+(?:medio|media)(?=\s*(?:$|,|\.|de\b))/gu,
+      (_m, n: string, unit: string) => `${whole(n) + 0.5} ${unit}`,
+    );
 }
 
 function readFood(piece: string): SpokenFood | null {
-  const said = stripFiller(piece.replace(new RegExp(JOINED, 'g'), ' and '));
+  const said = stripFiller(piece);
   if (!said) return null;
   let rest = said;
   let quantity: number | null = null;
@@ -217,10 +316,10 @@ function readFood(piece: string): SpokenFood | null {
   if (n) {
     quantity = n.value;
     rest = n.rest;
-    // "2 dozen", "two hundred grams": the word after the number multiplies it.
-    const times = /^(dozen|hundred)(?: of)?\b/.exec(rest);
+    // "2 dozen", "two hundred grams", "dos docenas": the word after the number multiplies it.
+    const times = /^(dozen|hundred|docenas?)(?: of| de)?\b/.exec(rest);
     if (times) {
-      quantity *= times[1] === 'dozen' ? 12 : 100;
+      quantity *= times[1] === 'hundred' ? 100 : 12;
       rest = rest.slice(times[0].length).trim();
     }
   } else if (!dishFirst) {
@@ -248,9 +347,20 @@ function readFood(piece: string): SpokenFood | null {
         const m = re.exec(rest);
         if (m) {
           unit = value;
-          rest = rest.slice(m[0].length).trim().replace(/^of\b/, '').trim();
+          rest = rest.slice(m[0].length).trim().replace(/^(?:of|de)\b/, '').trim();
           break;
         }
+      }
+    }
+  }
+
+  // "una papa mediana": a size after the food.
+  if (size === null) {
+    for (const [re, value] of SIZE_AFTER) {
+      if (re.test(rest)) {
+        size = value;
+        rest = rest.replace(re, '');
+        break;
       }
     }
   }
@@ -272,10 +382,10 @@ export function splitSpokenFoods(text: string): SpokenFood[] {
   let lower = ` ${text.toLowerCase().replace(/[“”"]/g, ' ').replace(/’/g, "'")} `;
   lower = lower.replace(TIME_WORDS, ' ');
   lower = joinHalves(lower);
-  for (const dish of KEEP_TOGETHER) lower = lower.replace(new RegExp(`\\b${dish}\\b`, 'g'), dish.split(' and ').join(` ${JOINED} `));
+  for (const dish of KEEP_TOGETHER) lower = lower.replace(new RegExp(`(?<![\\p{L}])${dish}(?![\\p{L}])`, 'gu'), dish.replace(/ /g, JOINED));
   const foods: SpokenFood[] = [];
   for (const piece of lower.split(SPLIT)) {
-    const food = readFood(tidy(piece).replace(new RegExp(` ?${JOINED} ?`, 'g'), ' and '));
+    const food = readFood(tidy(piece.replace(new RegExp(JOINED, 'g'), ' ')));
     if (food) foods.push(food);
     if (foods.length === VOICE_MAX_ITEMS) break;
   }

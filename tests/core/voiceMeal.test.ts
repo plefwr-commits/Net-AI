@@ -115,6 +115,58 @@ describe('splitting what was said into foods', () => {
   });
 });
 
+describe('splitting Spanish', () => {
+  it('reads Spanish numbers, measures and the little words between', () => {
+    expect(brief('Desayuné dos huevos revueltos con una taza de café con leche')).toEqual([
+      ['huevo revuelto', 2, null, null],
+      ['café con leche', 1, 'cup', null],
+    ]);
+    expect(brief('comí tres tacos de pollo y un vaso de agua de horchata')).toEqual([
+      ['taco pollo', 3, null, null],
+      ['agua horchata', 1, 'glass', null],
+    ]);
+    expect(brief('150 gramos de pechuga de pollo y luego un yogur griego')).toEqual([
+      ['pechuga pollo', 150, 'g', null],
+      ['yogur griego', 1, null, null],
+    ]);
+  });
+
+  it('keeps dishes with "con" or "y" in the name together', () => {
+    expect(brief('me comí un plato de arroz con pollo y media taza de frijoles')).toEqual([
+      ['arroz con pollo', 1, 'plate', null],
+      ['frijole', 0.5, 'cup', null],
+    ]);
+    expect(brief('para la cena unos chilaquiles verdes con pollo')).toEqual([['chilaquile verde con pollo', null, null, null]]);
+    expect(brief('huevos con chorizo y frijoles refritos').map((f) => f[0])).toEqual(['huevo con chorizo', 'frijole refrito']);
+  });
+
+  it('reads halves, pairs and dozens', () => {
+    expect(brief('cené una taza y media de arroz y dos y medio tortillas')).toEqual([
+      ['arroz', 1.5, 'cup', null],
+      ['tortilla', 2.5, null, null],
+    ]);
+    expect(brief('un par de quesadillas')).toEqual([['quesadilla', 2, null, null]]);
+    expect(brief('una docena de alitas')).toEqual([['alita', 12, null, null]]);
+    expect(brief('media docena de churros')).toEqual([['churro', 6, null, null]]);
+    expect(brief('dos docenas de tortillas')).toEqual([['tortilla', 24, null, null]]);
+  });
+
+  it('finds the size after the food, and drops fillers and time words', () => {
+    expect(brief('una papa mediana al horno')).toEqual([['papa al horno', 1, null, 'medium']]);
+    expect(brief('hoy en la mañana tomé un licuado de plátano')).toEqual([['licuado plátano', 1, null, null]]);
+    expect(brief('pues nada más un café')).toEqual([['café', 1, null, null]]);
+    expect(brief('anoche cené dos tamales grandes')).toEqual([['tamale', 2, null, 'large']]);
+  });
+
+  it('still reads English the same way', () => {
+    expect(brief('I had two eggs and toast with butter').map((f) => f[0])).toEqual(['egg', 'toast', 'butter']);
+    expect(brief('mac and cheese and a glass of milk')).toEqual([
+      ['mac and cheese', null, null, null],
+      ['milk', 1, 'glass', null],
+    ]);
+  });
+});
+
 describe('matching a portion', () => {
   const egg = [
     { label: '1 large', grams: 50 },

@@ -1,3 +1,5 @@
+import { setContentLanguage } from '@core/contentLanguage.ts';
+
 import { aiPlantBits, fromBarcode, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
 import { fitWithin } from '@/log/resize.ts';
 
@@ -31,6 +33,16 @@ describe('confirm items', () => {
         { label: '100 g', caloriesPerServing: 89, proteinGPerServing: 1.1 },
       ],
     });
+  });
+
+  it('shows food list portions in Spanish when the app is in Spanish', () => {
+    setContentLanguage('es');
+    try {
+      const item = fromSearchResult({ id: 1, name: 'Plátano', kcalPer100g: 89, proteinGPer100g: 1.1, portions: [{ label: '1 cup, sliced', grams: 150 }] });
+      expect(item.portions.map((p) => p.label)).toEqual(['1 taza, en rebanadas']);
+    } finally {
+      setContentLanguage('en');
+    }
   });
 
   it('marks photo guesses as estimates, and barcode products as not', () => {

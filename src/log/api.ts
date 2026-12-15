@@ -21,9 +21,11 @@ export async function searchFoods(query: string): Promise<FoodSearchResult[]> {
   if (q.length < 2) return [];
   const { data, error } = await getSupabase().rpc('search_foods', { q, max_results: 20 });
   if (error || !Array.isArray(data)) return [];
+  // Stage 53: in Spanish, the Spanish name when the food list has one.
+  const spanish = currentLanguage() === 'es';
   return data.map((row: Record<string, unknown>) => ({
     id: Number(row.id),
-    name: String(row.name),
+    name: spanish && typeof row.name_es === 'string' && row.name_es !== '' ? row.name_es : String(row.name),
     kcalPer100g: Number(row.kcal_per_100g),
     proteinGPer100g: Number(row.protein_g_per_100g),
     portions: Array.isArray(row.portions) ? (row.portions as FoodSearchResult['portions']) : [],

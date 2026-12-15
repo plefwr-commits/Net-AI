@@ -13,7 +13,7 @@ import { looserQueries, portionNumbers, type SpokenFood, splitSpokenFoods, spoke
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { searchFoods } from '@/log/api.ts';
-import { aiPlantBits, type FoodSearchResult } from '@/log/foods.ts';
+import { aiPlantBits, type FoodSearchResult, shownPortion } from '@/log/foods.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
 
 export interface VoiceItem {
@@ -64,7 +64,7 @@ export function fromFoodList(food: FoodSearchResult, spoken: SpokenFood): VoiceI
   return {
     key: newKey(),
     name: food.name,
-    portion: portion.label,
+    portion: shownPortion(portion.label),
     caloriesPerServing: numbers.calories,
     proteinGPerServing: numbers.proteinG,
     servings,
@@ -159,3 +159,38 @@ export const VOICE_HINTS = [
   'acai bowl',
   'poke bowl',
 ] as const;
+
+/** Stage 53: the same, for Spanish. */
+export const VOICE_HINTS_ES = [
+  'licuado de proteína',
+  'barra de proteína',
+  'yogur griego',
+  'queso cottage',
+  'leche de avena',
+  'leche de almendra',
+  'café con leche',
+  'frijoles',
+  'tortilla de maíz',
+  'chilaquiles',
+  'quesadilla',
+  'tacos al pastor',
+  'pechuga de pollo',
+  'huevos revueltos',
+  'claras de huevo',
+  'aguacate',
+  'plátano',
+  'avena',
+  'atún',
+  'salmón',
+  'pupusa',
+  'arepa',
+  'tamal',
+  'pozole',
+  'horchata',
+  'edamame',
+] as const;
+
+/** The food words the recognizer should expect, in the app's language. */
+export function voiceHints(): readonly string[] {
+  return currentLanguage() === 'es' ? VOICE_HINTS_ES : VOICE_HINTS;
+}
