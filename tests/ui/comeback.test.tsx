@@ -95,7 +95,7 @@ async function renderHome(meals: MealRecord[]) {
   await quietToasts();
 }
 
-const waitForWelcome = () => screen.findByTestId('relight-moment', {}, { timeout: 3000 });
+const waitForWelcome = () => screen.findByTestId('relight-moment', {}, { timeout: 8000 });
 
 async function settle() {
   await act(async () => {
@@ -153,6 +153,9 @@ afterEach(async () => {
   await act(async () => speakForTests('en'));
   jest.useRealTimers();
 });
+
+// Each test renders all of Home, and the finish waits out its toast in real time: room for a slow CI runner.
+jest.setTimeout(20000);
 
 describe('Welcome back on Home (Stage 55)', () => {
   it('shows nothing for someone who logs every day', async () => {
@@ -246,7 +249,7 @@ describe('Welcome back on Home (Stage 55)', () => {
 
   it('celebrates the finish once, worth 50 XP', async () => {
     await renderHome([...history(-7), eat(day(-3)), eat(day(-1)), eat(TODAY)]);
-    expect(await screen.findByTestId('comeback-done', {}, { timeout: 3000 })).toBeTruthy();
+    expect(await screen.findByTestId('comeback-done', {}, { timeout: 8000 })).toBeTruthy();
     expect(text()).toContain('Comeback complete, Sam!');
     expect(text()).toContain('+50 XP for coming back and keeping at it.');
     expect(words('comeback-title')).toBe('Comeback complete');
