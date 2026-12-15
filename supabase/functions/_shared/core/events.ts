@@ -169,6 +169,9 @@ export const ANALYTICS_EVENTS = [
   'comeback_welcomed',
   'comeback_done',
   'comeback_notes_set',
+  'freeze_earned',
+  'freeze_saved_shown',
+  'freezes_opened',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

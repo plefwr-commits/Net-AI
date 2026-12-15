@@ -115,13 +115,13 @@ US English in all app copy (fiber, color).
 
 - Streak = consecutive days with at least one meal logged. It never depends on
   how much was eaten. Today never breaks the streak before the day is over.
-- Streak freeze: each user gets 1 freeze per week (Monday to Sunday). It is used
-  automatically on the first missed day of that week, so the streak survives. A
-  second missed day in the same week ends the streak. Two missed days in a row
-  always end the streak, even if they fall in different weeks. Freezes only
-  apply once the streak is at least 2 days. A frozen day keeps the streak alive
-  but does not add 1 to it. Show "Freeze used" on the flame the next day, with
-  no guilt. If the streak ends, the restart copy is: "Fresh start. Log one meal
+- Streak freeze (changed in Stage 56, see STAGE56.md): freezes are earned and
+  kept. Everyone starts with 1, every 5 days in a row earns another, and up to 3
+  are held. One is used automatically on a quiet day (no meal logged), so the
+  streak survives. Two quiet days in a row always end the streak, and a freeze
+  is only spent when it actually saves the streak. Freezes only apply once the
+  streak is at least 2 days. A frozen day keeps the streak alive but does not
+  add 1 to it. Show "Freeze used" on the flame the next day, with no guilt. If the streak ends, the restart copy is: "Fresh start. Log one meal
   to light it again."
 - Protein win: the first time each day the user hits their protein target, play
   the biggest celebration in the app (ring burst, stronger haptic, the line

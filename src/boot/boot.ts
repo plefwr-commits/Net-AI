@@ -8,6 +8,7 @@ import { restoreSession } from '@/auth/session.ts';
 import { isBackendConfigured } from '@/config.ts';
 import { loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { loadComeback } from '@/comeback/comeback.ts';
+import { loadFreezes } from '@/freezes/freezes.ts';
 import { loadSoundSetting } from '@/lib/sounds.ts';
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
@@ -48,7 +49,7 @@ async function boot(): Promise<void> {
       }
       hasProfile = profile !== null;
       // Stage 54: read before Home draws, so a card that hasn't opened yet never flashes in.
-      if (hasProfile) await Promise.all([loadFirstWeek(), loadComeback()]);
+      if (hasProfile) await Promise.all([loadFirstWeek(), loadComeback(), loadFreezes()]);
       // A guest-to-account move that couldn't finish last time.
       if (!session.isGuest) void retryPendingClaim();
     }

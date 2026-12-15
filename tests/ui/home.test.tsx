@@ -943,11 +943,11 @@ describe('Home: workouts (Stage 3)', () => {
     expect(router.navigate).toHaveBeenCalledWith('/health');
   });
 
-  it('opens Your progress from the streak and swap tiles', async () => {
+  it('opens streak freezes from the streak tile (Stage 56) and Your progress from the swap tile', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('streak'));
     await fireEvent.press(screen.getByTestId('swap-counter'));
-    expect(router.push).toHaveBeenNthCalledWith(1, '/progress');
+    expect(router.push).toHaveBeenNthCalledWith(1, { pathname: '/freezes', params: { from: 'home' } });
     expect(router.push).toHaveBeenNthCalledWith(2, '/progress');
   });
 

@@ -59,7 +59,7 @@ describe('Your progress', () => {
     expect(track).toHaveBeenCalledWith('progress_viewed');
     expect(screen.getByTestId('progress-days').props.accessibilityLabel).toBe('Days logged: 3 of 7');
     expect(screen.getByTestId('progress-protein').props.accessibilityLabel).toBe('Protein days: 2');
-    expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toBe('Streak: 3 days. Best: 3 days');
+    expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toBe('Streak: 3 days. Best: 3 days. 1 of 3 streak freezes');
     expect(screen.getByTestId('bar-2026-12-02').props.accessibilityLabel).toBe('Wednesday: 130g protein, target hit');
     expect(screen.getByTestId('bar-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 60g protein');
     expect(screen.getByTestId('best-day').props.children).toBe('Best protein day: Wednesday, 130g');

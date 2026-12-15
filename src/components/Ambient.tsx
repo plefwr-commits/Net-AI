@@ -6,12 +6,13 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, opacity, size } from '@/theme/tokens.ts';
 
-export type AmbientTone = 'energy' | 'protein' | 'swap';
+export type AmbientTone = 'energy' | 'protein' | 'swap' | 'freeze';
 
 const SECOND: Record<AmbientTone, string> = {
   energy: color.ambientEnergy,
   protein: color.ambientProtein,
   swap: color.swapSoft,
+  freeze: color.freezeSoft,
 };
 
 export function Ambient({ tone = 'energy' }: { tone?: AmbientTone }) {

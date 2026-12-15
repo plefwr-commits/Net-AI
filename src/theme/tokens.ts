@@ -28,6 +28,8 @@ export const palette = {
   citrus: '#EDF54A',
   orange: '#FF9E3D',
   gold: '#FFD447',
+  /** Stage 56: the pale ice of a streak freeze. */
+  ice: '#9FEBFF',
 } as const;
 
 export const opacity = {
@@ -208,6 +210,13 @@ export const color = {
   comebackFaint: withOpacity(palette.orange, opacity.track),
   comebackSpark: palette.gold,
   comebackRing: withOpacity(palette.gold, opacity.soft),
+  // Stage 56: streak freezes are ice crystals: pale ice on top, aqua below, glass when not held yet.
+  freeze: palette.ice,
+  freezeDeep: palette.aqua,
+  freezeSoft: withOpacity(palette.ice, opacity.soft),
+  freezeFaint: withOpacity(palette.ice, opacity.track),
+  freezeEmpty: withOpacity(palette.ice, opacity.hairline),
+  freezeShine: withOpacity(palette.snow, opacity.glass),
   // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
   printPaper: '#FBFEFC',
   printTint: '#EAF6EF',
@@ -704,6 +713,15 @@ export const size = {
   relightFlameScale: 2.4,
   comebackNode: 40,
   comebackLine: 4,
+  /** Stage 56: a freeze crystal next to the flame, on the freezes sheet and in the saved moment; the saved moment's stage, frost ring, flying shards and frost spikes. */
+  freezeGemSmall: 18,
+  freezeGem: 56,
+  freezeStage: 150,
+  freezeFrost: 210,
+  freezeShard: 14,
+  freezeShardFly: 150,
+  freezeSpike: 16,
+  freezeDay: 30,
   /** Stage 51: the report preview (its resting tilt in degrees, its mini chart, the printer slot it comes out of, the stamp). */
   reportTiltDeg: 2,
   reportChart: 56,
@@ -949,6 +967,12 @@ export const duration = {
   relightCatch: 1300,
   relightRing: 900,
   comebackNodeIn: 360,
+  /** Stage 56: frost closing in on the flame, the hold, the shatter, a crystal popping in and the next one filling. */
+  freezeFrost: 800,
+  freezeHold: 450,
+  freezeShatter: 750,
+  freezeGemPop: 520,
+  freezeFill: 700,
   /** Stage 51: the preview's numbers counting up, its parts sliding in, its gentle float, and the report printing out step by step. */
   reportCount: 700,
   reportPart: 260,

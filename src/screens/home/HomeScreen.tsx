@@ -144,6 +144,11 @@ import { COMEBACK_XP, comebackNow, finishDue, welcomeDue } from '@core/comeback.
 import { celebrated, useComebackRecord, welcomed } from '@/comeback/comeback.ts';
 import { ComebackCard } from '@/screens/comeback/ComebackCard.tsx';
 import { RelightMoment } from '@/screens/comeback/RelightMoment.tsx';
+import { earnedDue, savedDue, towardNext } from '@core/freezes.ts';
+import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
+import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
+import { earnedShown, savedShown, useFreezeRecord } from '@/freezes/freezes.ts';
+import { FreezeSavedMoment } from '@/screens/freezes/FreezeSavedMoment.tsx';
 import { quickAddStore } from '@/navigation/quickAdd.ts';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
@@ -255,6 +260,13 @@ export function HomeScreen() {
   );
   const comebackOn = data.status === 'ready' && !firstWeek.card && comeback.state !== 'none';
   const welcomeWaiting = comebackOn && comebackRecord !== null && welcomeDue(comeback, comebackRecord, appDate);
+  // Stage 56: streak freezes. A freeze that just saved the streak gets its moment on the next open (from real data, ahead
+  // of the open's moment, which waits for it, like the welcome back); a freeze earned today gets a toast.
+  const freezeRecord = useFreezeRecord();
+  const freezeReady = data.status === 'ready' && state !== null && freezeRecord !== null;
+  const savedDay = freezeReady && !welcomeWaiting ? savedDue(state.streak, freezeRecord, appDate) : null;
+  const savedWaiting = savedDay !== null;
+  const earnedToast = freezeReady && earnedDue(state.streak, freezeRecord, appDate);
 
   // The one request: on first load and on each new app open.
   useEffect(() => {
@@ -324,10 +336,10 @@ export function HomeScreen() {
   const evaluatedOpen = useRef<number | null>(null);
   const hasHabit = habit !== null;
   useEffect(() => {
-    if (!hasHabit || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId || welcomeWaiting) return;
+    if (!hasHabit || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId || welcomeWaiting || savedWaiting) return;
     evaluatedOpen.current = open.openId;
     evaluateMoment('app_open');
-  }, [hasHabit, loadedForOpen, open.openId, welcomeWaiting]);
+  }, [hasHabit, loadedForOpen, open.openId, welcomeWaiting, savedWaiting]);
 
   // Right after a log (here or on another screen): milestone or protein win.
   useEffect(() => {
@@ -821,10 +833,10 @@ export function HomeScreen() {
         <View style={styles.row}>
           <StatTile
             testID="streak"
-            onPress={() => router.push('/progress')}
-            hint={copy.progress.open}
+            onPress={() => router.push({ pathname: '/freezes', params: { from: 'home' } })}
+            hint={copy.freezes.openHint}
             accent={streakLit ? color.protein : color.border}
-            label={state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}
+            label={`${state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}. ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
             icon={<FlameIcon lit={streakLit} tier={flameTier(state.streak.current)} />}
           >
             <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
@@ -839,6 +851,15 @@ export function HomeScreen() {
                     ? copy.streak.firstLight
                     : copy.streak.unit}
             </AppText>
+            <View style={styles.freezeRow}>
+              <FreezeCrystals
+                held={state.streak.freezes}
+                max={FREEZE_MAX}
+                toward={towardNext(state.streak, FREEZE_EVERY)}
+                every={FREEZE_EVERY}
+                accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
+              />
+            </View>
           </StatTile>
           <StatTile
             testID="swap-counter"
@@ -879,6 +900,7 @@ export function HomeScreen() {
   const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
   const welcomeShowing = welcomeWaiting && !moment && !shownDay && unlockGate === open.openId;
+  const savedShowing = savedWaiting && !moment && !shownDay && unlockGate === open.openId;
   const finishShowing = comebackOn && comebackRecord !== null && finishDue(comeback, comebackRecord);
   const closeUnlock = () => {
     if (earlyKey) setEarlyKey(null);
@@ -1142,6 +1164,25 @@ export function HomeScreen() {
           }}
           onClose={() => welcomed(comeback)}
         />
+      ) : savedShowing && savedDay && state ? (
+        <FreezeSavedMoment
+          key={`saved-${savedDay}`}
+          name={profile.displayName}
+          streak={state.streak.current}
+          held={state.streak.freezes}
+          day={savedDay}
+          today={appDate}
+          loggedToday={state.streak.loggedToday}
+          onLog={() => {
+            savedShown(savedDay, state.streak.current, state.streak.freezes);
+            quickAddStore.set(true);
+          }}
+          onOpenFreezes={() => {
+            savedShown(savedDay, state.streak.current, state.streak.freezes);
+            router.push({ pathname: '/freezes', params: { from: 'saved' } });
+          }}
+          onClose={() => savedShown(savedDay, state.streak.current, state.streak.freezes)}
+        />
       ) : unlockShowing ? (
         <UnlockMoment
           key={earlyKey ?? `day-${firstWeek.day ?? 0}`}
@@ -1166,6 +1207,17 @@ export function HomeScreen() {
           title={withName(copy.comeback.toastTitle, profile.displayName)}
           body={copy.comeback.toastBody(COMEBACK_XP)}
           onDone={() => celebrated(comeback)}
+        />
+      ) : !moment && !shownDay && earnedToast && state ? (
+        <CelebrationToast
+          key={`freeze-${appDate}`}
+          testID="freeze-earned"
+          icon="snow"
+          sound="badge"
+          tint={color.freeze}
+          title={withName(copy.freezes.earnedTitle, profile.displayName)}
+          body={copy.freezes.earnedBody(state.streak.current, state.streak.freezes, FREEZE_MAX)}
+          onDone={() => earnedShown(appDate, state.streak.freezes)}
         />
       ) : !moment && !shownDay && levelUp !== null ? (
         <CelebrationToast
@@ -1393,5 +1445,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   row: { flexDirection: 'row', gap: spacing.md },
+  freezeRow: { flexDirection: 'row', marginTop: spacing.xxs },
   flex: { flex: 1 },
 });

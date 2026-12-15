@@ -42,6 +42,7 @@ import { clearPlus } from '@/plus/plus.ts';
 import { clearFeel } from '@/feel/feel.ts';
 import { clearFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearComeback } from '@/comeback/comeback.ts';
+import { clearFreezes } from '@/freezes/freezes.ts';
 import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
 
@@ -69,6 +70,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearPlus(userId, { erase: options.eraseOutbox });
   await clearFirstWeek(userId, { erase: options.eraseOutbox });
   await clearComeback(userId, { erase: options.eraseOutbox });
+  await clearFreezes(userId, { erase: options.eraseOutbox });
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
   await clearSiriRequests({ erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });

@@ -28,6 +28,9 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
+import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
+import { towardNext } from '@core/freezes.ts';
+import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
 import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { useDaySheet } from '@/days/useDaySheet.ts';
@@ -74,23 +77,58 @@ function goBack() {
   else router.replace('/home');
 }
 
-function Stat({ icon, label, value, detail, testID }: { icon: React.ReactNode; label: string; value: string; detail?: string; testID: string }) {
+function Stat({
+  icon,
+  label,
+  value,
+  detail,
+  extra,
+  extraLabel,
+  onPress,
+  hint,
+  testID,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  value: string;
+  detail?: string;
+  /** Drawn under the words (the streak's freeze crystals). */
+  extra?: React.ReactNode;
+  /** What the extra says to a screen reader. */
+  extraLabel?: string;
+  onPress?: () => void;
+  hint?: string;
+  testID: string;
+}) {
+  const inner = (
+    <>
+      {icon}
+      <AppText variant="title" weight="extrabold">
+        {value}
+      </AppText>
+      <AppText variant="caption" weight="semibold" tone="muted">
+        {label}
+      </AppText>
+      {detail ? (
+        <AppText variant="caption" tone="muted">
+          {detail}
+        </AppText>
+      ) : null}
+      {extra}
+    </>
+  );
+  const a11y = `${label}: ${value}${detail ? `. ${detail}` : ''}${extraLabel ? `. ${extraLabel}` : ''}`;
   return (
     <Card style={styles.stat}>
-      <View style={styles.statInner} accessible accessibilityLabel={`${label}: ${value}${detail ? `. ${detail}` : ''}`} testID={testID}>
-        {icon}
-        <AppText variant="title" weight="extrabold">
-          {value}
-        </AppText>
-        <AppText variant="caption" weight="semibold" tone="muted">
-          {label}
-        </AppText>
-        {detail ? (
-          <AppText variant="caption" tone="muted">
-            {detail}
-          </AppText>
-        ) : null}
-      </View>
+      {onPress ? (
+        <Pressable style={styles.statInner} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={hint} testID={testID}>
+          {inner}
+        </Pressable>
+      ) : (
+        <View style={styles.statInner} accessible accessibilityLabel={a11y} testID={testID}>
+          {inner}
+        </View>
+      )}
     </Card>
   );
 }
@@ -223,6 +261,19 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             label={copy.progress.streak}
             value={copy.progress.streakValue(state.streak.current)}
             detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
+            extraLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
+            extra={
+              <FreezeCrystals
+                held={state.streak.freezes}
+                max={FREEZE_MAX}
+                toward={towardNext(state.streak, FREEZE_EVERY)}
+                every={FREEZE_EVERY}
+                accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
+                testID="progress-freezes"
+              />
+            }
+            onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
+            hint={copy.freezes.openHint}
           />
         </View>
 
