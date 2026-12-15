@@ -6,6 +6,7 @@
 import type { RecipeResult, SwapOption, SwapOriginal } from './aiSchemas.ts';
 import { english, speaking } from './contentLanguage.ts';
 import { CRAVING_WORDS_ES, FLIPS_ES } from './es/flips.ts';
+import { type Kitchen, lovedFirst } from './kitchens.ts';
 import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 
 export interface LibraryFlip extends SwapOption {
@@ -22,6 +23,8 @@ export interface LibraryCraving {
   words: RegExp;
   original: SwapOriginal;
   flips: readonly [LibraryFlip, LibraryFlip, LibraryFlip];
+  /** Stage 53: the kitchens of the world the craving comes from (loved ones come first). */
+  kitchens?: readonly Kitchen[];
 }
 
 const o = (name: string, portion: string, calories: number, protein_g: number, fiber_g: number): SwapOriginal => ({
@@ -38,6 +41,7 @@ const FLIP_TEXT: ReadonlySet<string> = new Set(['label', 'name', 'portion', 'gai
 const WRITTEN: readonly LibraryCraving[] = [
   {
     key: 'pizza',
+    kitchens: ['italian', 'american'],
     label: 'Pizza',
     emoji: '🍕',
     words: /\b(pizza|pepperoni|slice of pizza|pizzas)\b/,
@@ -120,6 +124,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'burger',
+    kitchens: ['american'],
     label: 'Burger',
     emoji: '🍔',
     words: /\b(burgers?|cheeseburgers?|big mac|whopper|smash ?burger)\b/,
@@ -185,6 +190,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'fries',
+    kitchens: ['american'],
     label: 'Fries',
     emoji: '🍟',
     words: /\b(fries|french fries|chips and dip|tater tots?)\b/,
@@ -463,6 +469,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'donut',
+    kitchens: ['american'],
     label: 'Donut',
     emoji: '🍩',
     words: /\b(donuts?|doughnuts?|pastry|pastries|croissant|cinnamon roll)\b/,
@@ -527,6 +534,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'mac',
+    kitchens: ['american'],
     label: 'Mac and cheese',
     emoji: '🧀',
     words: /\b(mac (and|n|&) cheese|mac ?n ?cheese|macaroni|kraft dinner)\b/,
@@ -588,6 +596,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'fried-chicken',
+    kitchens: ['american'],
     label: 'Fried chicken',
     emoji: '🍗',
     words: /\b(fried chicken|chicken nuggets?|nuggets|tenders|wings|kfc|popeyes|chicken sandwich)\b/,
@@ -649,6 +658,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'nachos',
+    kitchens: ['mexican'],
     label: 'Nachos',
     emoji: '🌮',
     words: /\b(nachos|tacos?|quesadillas?|taco bell|burritos?)\b/,
@@ -710,6 +720,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'milkshake',
+    kitchens: ['american'],
     label: 'Milkshake',
     emoji: '🥤',
     words: /\b(milkshakes?|shakes?|frappuccinos?|frappe)\b/,
@@ -824,6 +835,7 @@ const WRITTEN: readonly LibraryCraving[] = [
   },
   {
     key: 'pancakes',
+    kitchens: ['american'],
     label: 'Pancakes',
     emoji: '🥞',
     words: /\b(pancakes?|hot ?cakes?|waffles?|french toast|crepes?)\b/,
@@ -881,6 +893,11 @@ const WRITTEN: readonly LibraryCraving[] = [
 
 /** The built-in cravings and their flips, reading in the app's language. */
 export const CRAVINGS: readonly LibraryCraving[] = WRITTEN.map((c) => speaking(c, FLIP_TEXT, FLIPS_ES));
+
+/** The craving tiles, the ones from a kitchen they love first. */
+export function cravingsInOrder(loved: readonly Kitchen[]): LibraryCraving[] {
+  return lovedFirst(CRAVINGS, (c) => c.kitchens ?? [], loved);
+}
 
 /** The built-in craving a typed craving matches, in English or Spanish, if any. */
 export function matchCraving(typed: string): LibraryCraving | null {

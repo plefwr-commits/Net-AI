@@ -5,6 +5,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { DEFAULT_ACTIVITY, isActivityLevel } from '@core/activity.ts';
 import { type Avoid, cleanAvoids, cleanName, cleanPractices, type Diet, type Focus, isDiet, isFocus, type Practice } from '@core/personal.ts';
+import { cleanKitchens, type Kitchen } from '@core/kitchens.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, BodyProfile, LocalDate, Pace, UnitPreference } from '@core/types.ts';
 
@@ -36,6 +37,8 @@ export interface Profile extends BodyProfile {
   avoid: Avoid[];
   /** Stage 24: kosher, halal, keto and the rest. */
   practices: Practice[];
+  /** Stage 53: the kitchens of the world they love (their dishes come first; nothing is ruled out). */
+  kitchens: Kitchen[];
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
 }
@@ -63,6 +66,7 @@ export interface ProfileRow {
   diet?: string;
   avoid?: string[];
   practices?: string[];
+  kitchens?: string[];
   created_at?: string | null;
 }
 
@@ -90,6 +94,7 @@ export function rowToProfile(row: ProfileRow): Profile {
     diet: isDiet(row.diet) ? row.diet : 'any',
     avoid: cleanAvoids(row.avoid),
     practices: cleanPractices(row.practices),
+    kitchens: cleanKitchens(row.kitchens),
     createdAt: row.created_at ?? null,
   };
 }
@@ -108,6 +113,7 @@ export function withProfileDefaults(p: Profile): Profile {
     diet: isDiet(p.diet) ? p.diet : 'any',
     avoid: cleanAvoids(p.avoid),
     practices: cleanPractices(p.practices),
+    kitchens: cleanKitchens(p.kitchens),
   };
 }
 
@@ -136,6 +142,7 @@ export function profileToRow(userId: string, p: Profile): Omit<ProfileRow, 'crea
     diet: p.diet,
     avoid: [...p.avoid],
     practices: [...p.practices],
+    kitchens: [...p.kitchens],
   };
 }
 

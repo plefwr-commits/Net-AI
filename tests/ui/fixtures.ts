@@ -29,6 +29,7 @@ export const profile: Profile = {
   diet: 'any',
   avoid: [],
   practices: [],
+  kitchens: [],
   createdAt: '2026-11-01T15:00:00.000Z',
 }; // max 1,590, protein 112g
 

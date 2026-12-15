@@ -34,6 +34,7 @@ import { copy, formatClock, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { LANGUAGE_CHOICES, recentLanguageSwitch, setLanguageChoice, useLanguage } from '@/copy/language.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
+import { kitchenList } from '@/profile/kitchens.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { deleteAccount, signOut } from '@/settings/account.ts';
 import { nextNudgeStore, useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
@@ -257,6 +258,14 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
                   : copy.personal.skipsFoods(profile.avoid.length),
             )}
           </AppText>
+          {profile.kitchens.length > 0 ? (
+            <View style={styles.kitchensLine} testID="personal-kitchens">
+              <Icon name="earth" tint={color.accent} small />
+              <AppText variant="small" weight="bold" tone="accent" style={styles.flex}>
+                {profile.kitchens.length <= 3 ? kitchenList(profile.kitchens) : copy.kitchens.summary(profile.kitchens.length)}
+              </AppText>
+            </View>
+          ) : null}
           <TextLink inline testID="edit-personal" label={copy.personal.edit} onPress={() => router.push('/settings/personal')} />
         </Card>
         <Pressable
@@ -607,6 +616,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
   group: { gap: spacing.sm, alignItems: 'flex-start' },
+  kitchensLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   units: { gap: spacing.sm },
   slots: { gap: spacing.xs, paddingLeft: spacing.md, borderLeftWidth: size.borderWidth, borderLeftColor: color.accentSoft, borderRadius: radius.sm },
   planTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

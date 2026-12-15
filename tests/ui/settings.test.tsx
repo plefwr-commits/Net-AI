@@ -435,6 +435,12 @@ describe('Make it yours', () => {
     expect(text()).toContain('Getting stronger · Vegetarian · no nuts or dairy');
     await cacheProfile({ ...profile, diet: 'vegan', avoid: ['nuts', 'dairy', 'soy'] });
     expect(text()).toContain('Vegan · skips 3 foods');
+    // Stage 53: the kitchens they love, named when there are a few, counted past three.
+    expect(screen.queryByTestId('personal-kitchens')).toBeNull();
+    await cacheProfile({ ...profile, kitchens: ['mexican', 'korean'] });
+    expect(text()).toContain('Mexican and Korean');
+    await cacheProfile({ ...profile, kitchens: ['mexican', 'latin', 'italian', 'korean'] });
+    expect(text()).toContain('4 kitchens you love');
   });
 
   it('saves a name, what matters most and how they eat, with Save off until something changes', async () => {
@@ -448,12 +454,27 @@ describe('Make it yours', () => {
     await fireEvent.press(screen.getByTestId('avoid-gluten'));
     await fireEvent.press(screen.getByTestId('practice-kosher'));
     expect(text()).toContain('Every recipe and idea will fit: pescatarian, kosher, no gluten.');
+    // Stage 53: the kitchens they love.
+    await fireEvent.press(screen.getByTestId('kitchen-japanese'));
+    await fireEvent.press(screen.getByTestId('kitchen-italian'));
+    await fireEvent.press(screen.getByTestId('kitchen-indian'));
+    expect(text()).toContain('Italian, Indian and Japanese come first in recipes, flips and ideas.');
     expect(isDisabled(screen.getByTestId('save-personal'))).toBe(false);
     await fireEvent.press(screen.getByTestId('save-personal'));
     await flush();
-    expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ displayName: 'Sam', focus: 'energy', diet: 'pescatarian', avoid: ['gluten'], practices: ['kosher'] }));
-    expect(profileStore.get()).toMatchObject({ displayName: 'Sam', focus: 'energy' });
-    expect(track).toHaveBeenCalledWith('personal_set', { named: true, focus: 'energy', diet: 'pescatarian', avoid: 1, practices: 'kosher' });
+    expect(save).toHaveBeenCalledWith(
+      'user-1',
+      expect.objectContaining({ displayName: 'Sam', focus: 'energy', diet: 'pescatarian', avoid: ['gluten'], practices: ['kosher'], kitchens: ['italian', 'indian', 'japanese'] }),
+    );
+    expect(profileStore.get()).toMatchObject({ displayName: 'Sam', focus: 'energy', kitchens: ['italian', 'indian', 'japanese'] });
+    expect(track).toHaveBeenCalledWith('personal_set', {
+      named: true,
+      focus: 'energy',
+      diet: 'pescatarian',
+      avoid: 1,
+      practices: 'kosher',
+      kitchens: 'italian,indian,japanese',
+    });
     expect(router.back).toHaveBeenCalled();
     expect(text()).not.toMatch(BANNED);
   });

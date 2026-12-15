@@ -718,6 +718,16 @@ export const size = {
   watchRingStroke: 11,
   watchDot: 7,
   watchDotActive: 18,
+  /**
+   * Stage 53, Kitchens you love: a kitchen tile's least height, the stamp that
+   * lands on a picked one (its size, its tilt in degrees, how big it starts
+   * before it slams down), and how big the passport count starts when it pops.
+   */
+  kitchenTileMin: 88,
+  kitchenStamp: 30,
+  kitchenStampTiltDeg: 12,
+  kitchenStampStart: 1.9,
+  kitchenCountPop: 1.25,
   watchRow: 34,
   siriWaveBar: 4,
   siriWaveHeight: 18,

@@ -9,11 +9,14 @@ import { RECIPES_ES } from './es/recipes.ts';
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
+import { fromLovedKitchen, type Kitchen } from './kitchens.ts';
 import { type Avoid, type Diet, type Focus, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 import type { LocalDate } from './types.ts';
 
 export interface Recipe {
   key: string;
+  /** Stage 53: the kitchens of the world it comes from (loved ones come first). */
+  kitchens?: readonly Kitchen[];
   /** The strictest diet it suits (Stage 11), and the common allergens in it. */
   diet: Diet;
   contains: readonly Avoid[];
@@ -48,6 +51,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'spinach-feta-scramble',
+    kitchens: ['mediterranean'],
     diet: 'vegetarian',
     contains: ['eggs', 'dairy', 'gluten'],
     meal: 'breakfast',
@@ -79,6 +83,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'cottage-cheese-pancakes',
+    kitchens: ['american'],
     diet: 'vegetarian',
     contains: ['dairy', 'eggs', 'gluten'],
     meal: 'breakfast',
@@ -97,6 +102,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'breakfast-burrito',
+    kitchens: ['mexican', 'american'],
     diet: 'any',
     contains: ['eggs', 'dairy', 'gluten'],
     meal: 'breakfast',
@@ -110,6 +116,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'smoked-salmon-bagel',
+    kitchens: ['american'],
     diet: 'pescatarian',
     contains: ['fish', 'dairy', 'gluten'],
     meal: 'breakfast',
@@ -124,6 +131,7 @@ const WRITTEN: readonly Recipe[] = [
   // ---- Lunch
   {
     key: 'chicken-burrito-bowl',
+    kitchens: ['mexican'],
     diet: 'any',
     contains: ['dairy'],
     meal: 'lunch',
@@ -142,6 +150,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'tuna-white-bean-salad',
+    kitchens: ['italian', 'mediterranean'],
     diet: 'pescatarian',
     contains: ['fish'],
     meal: 'lunch',
@@ -155,6 +164,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'turkey-hummus-wrap',
+    kitchens: ['middle_eastern'],
     diet: 'any',
     contains: ['gluten'],
     meal: 'lunch',
@@ -181,6 +191,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'greek-chicken-pita',
+    kitchens: ['mediterranean'],
     diet: 'any',
     contains: ['dairy', 'gluten'],
     meal: 'lunch',
@@ -208,6 +219,7 @@ const WRITTEN: readonly Recipe[] = [
   // ---- Dinner
   {
     key: 'sheet-pan-salmon',
+    kitchens: ['american'],
     diet: 'pescatarian',
     contains: ['fish'],
     meal: 'dinner',
@@ -226,6 +238,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'turkey-chili',
+    kitchens: ['american'],
     diet: 'any',
     contains: [],
     meal: 'dinner',
@@ -244,6 +257,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'chicken-stir-fry',
+    kitchens: ['chinese'],
     diet: 'any',
     contains: ['soy', 'gluten'],
     meal: 'dinner',
@@ -262,6 +276,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'beef-tacos',
+    kitchens: ['mexican'],
     diet: 'any',
     contains: ['dairy'],
     meal: 'dinner',
@@ -275,6 +290,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'garlic-shrimp-pasta',
+    kitchens: ['italian'],
     diet: 'pescatarian',
     contains: ['shellfish', 'gluten', 'dairy'],
     meal: 'dinner',
@@ -293,6 +309,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'peanut-tofu-noodles',
+    kitchens: ['southeast_asian'],
     diet: 'vegan',
     contains: ['soy', 'nuts', 'gluten'],
     meal: 'dinner',
@@ -338,6 +355,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'sea-salt-edamame',
+    kitchens: ['japanese'],
     diet: 'vegan',
     contains: ['soy'],
     meal: 'snack',
@@ -351,6 +369,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'turkey-roll-ups',
+    kitchens: ['american'],
     diet: 'any',
     contains: ['dairy'],
     meal: 'snack',
@@ -364,6 +383,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'yogurt-ranch-dip',
+    kitchens: ['american'],
     diet: 'vegetarian',
     contains: ['dairy'],
     meal: 'snack',
@@ -417,6 +437,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'black-bean-quinoa-bowl',
+    kitchens: ['latin'],
     diet: 'vegan',
     contains: ['soy'],
     meal: 'lunch',
@@ -443,6 +464,7 @@ const WRITTEN: readonly Recipe[] = [
   },
   {
     key: 'lentil-bolognese',
+    kitchens: ['italian'],
     diet: 'vegan',
     contains: ['gluten'],
     meal: 'dinner',
@@ -496,6 +518,8 @@ export interface RecipePrefs {
   /** Stage 39: foods they told the coach to leave out (never picked), and foods they love (first). */
   leaveOut?: readonly string[];
   loves?: readonly string[];
+  /** Stage 53: the kitchens of the world they love (their recipes first). */
+  kitchens?: readonly Kitchen[];
 }
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
@@ -522,12 +546,16 @@ export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recip
       !leaveOut.some((food) => mentionsFood(words(r), food)),
   );
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
-  const likes = prefs.likes ?? [];
-  const loves = prefs.loves ?? [];
-  if (likes.length === 0 && loves.length === 0) return ordered;
-  // What they love first (the sort is stable, so the focus order holds within each).
-  const loved = (r: Recipe) => (mentionsProtein(words(r), likes) || loves.some((food) => mentionsFood(words(r), food)) ? 0 : 1);
-  return [...ordered].sort((a, b) => loved(a) - loved(b));
+  if ((prefs.likes ?? []).length === 0 && (prefs.loves ?? []).length === 0 && (prefs.kitchens ?? []).length === 0) return ordered;
+  // What they love first. The sort is stable, so the focus order holds within each.
+  return [...ordered].sort((a, b) => loveScore(b, prefs) - loveScore(a, prefs));
+}
+
+/** A loved food and a loved kitchen count one each, so a recipe with both leads. */
+function loveScore(r: Recipe, prefs: RecipePrefs): number {
+  const words = recipeWords(r);
+  const lovedFood = mentionsProtein(words, prefs.likes ?? []) !== null || (prefs.loves ?? []).some((food) => mentionsFood(words, food));
+  return (lovedFood ? 1 : 0) + (fromLovedKitchen(r.kitchens, prefs.kitchens ?? []) ? 1 : 0);
 }
 
 /**
@@ -535,9 +563,13 @@ export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recip
  * it rotates among the top three for that focus, so the first pick fits it.
  */
 export function startIndex(meal: MealKind, today: LocalDate, prefs: RecipePrefs = NO_PREFS): number {
-  const count = recipesFor(meal, prefs).length;
+  const list = recipesFor(meal, prefs);
+  const count = list.length;
   if (count === 0) return 0;
-  const pool = prefs.focus && prefs.focus !== 'health' && prefs.focus !== 'confidence' ? Math.min(3, count) : count;
+  const focused = prefs.focus && prefs.focus !== 'health' && prefs.focus !== 'confidence' ? Math.min(3, count) : count;
+  // Stage 53: with loved kitchens, the day's first pick is one of the loved ones at the front.
+  const loved = (prefs.kitchens ?? []).length > 0 ? list.filter((r) => loveScore(r, prefs) > 0).length : 0;
+  const pool = loved > 0 ? Math.min(focused, loved) : focused;
   return ((dayNumber(today) % pool) + pool) % pool;
 }
 
@@ -547,11 +579,14 @@ export type PickReason =
   | { kind: 'quick'; minutes: number }
   | { kind: 'fuel'; calories: number }
   | { kind: 'loved'; protein: ProteinKey }
+  | { kind: 'kitchen'; kitchen: Kitchen }
   | null;
 
 export function pickReason(recipe: Recipe, prefs: RecipePrefs): PickReason {
   const loved = prefs.likes?.length ? mentionsProtein(recipeWords(recipe), prefs.likes) : null;
   if (loved) return { kind: 'loved', protein: loved };
+  const kitchen = (recipe.kitchens ?? []).find((k) => (prefs.kitchens ?? []).includes(k));
+  if (kitchen) return { kind: 'kitchen', kitchen };
   if (prefs.focus === 'strength') return { kind: 'protein', grams: recipe.proteinG };
   if (prefs.focus === 'energy') return { kind: 'quick', minutes: recipe.minutes };
   if (prefs.focus === 'performance') return { kind: 'fuel', calories: recipe.calories };

@@ -10,6 +10,7 @@
 
 import { contentLanguage, english, speaking } from './contentLanguage.ts';
 import { CUISINE_WORDS_ES, EATING_OUT_ES } from './es/eatingOut.ts';
+import { type Kitchen, lovedFirst } from './kitchens.ts';
 import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 
 export const CUISINES = [
@@ -31,6 +32,31 @@ export const CUISINES = [
   'bbq',
 ] as const;
 export type CuisineKey = (typeof CUISINES)[number];
+
+/** Stage 53: the kitchens of the world each kind of place cooks from (loved ones come first). */
+export const CUISINE_KITCHENS: Record<CuisineKey, readonly Kitchen[]> = {
+  mexican: ['mexican'],
+  burgers: ['american'],
+  pizza: ['italian', 'american'],
+  japanese: ['japanese'],
+  chinese: ['chinese'],
+  indian: ['indian'],
+  thai: ['southeast_asian'],
+  italian: ['italian'],
+  steakhouse: ['american', 'latin'],
+  breakfast: ['american'],
+  mediterranean: ['mediterranean', 'middle_eastern'],
+  sandwiches: ['american'],
+  chicken: ['american'],
+  coffee: [],
+  bowls: [],
+  bbq: ['american'],
+};
+
+/** The kinds of places, the ones from a loved kitchen first. */
+export function cuisinesInOrder(loved: readonly Kitchen[]): CuisineKey[] {
+  return lovedFirst(CUISINES, (c) => CUISINE_KITCHENS[c], loved);
+}
 
 export interface PowerUp {
   key: string;

@@ -241,6 +241,7 @@ export const esPart7: Part7 = {
       bowls: 'Bowls',
       bbq: 'BBQ',
     },
+    lovedCuisine: (name: string) => `${name}, una cocina que te encanta`,
     kicker: 'Comer fuera',
     title: '¿Dónde vas a comer?',
     snapTitle: 'Tómale foto al menú',

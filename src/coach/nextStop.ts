@@ -26,7 +26,7 @@ import type { Profile } from '@/profile/profile.ts';
  * love. The coach, its nudges, the next stop and the widget all pick with this.
  */
 export function coachPrefs(
-  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'>,
+  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens'] },
   likes: readonly ProteinKey[],
   memory: { leaveOut: readonly string[]; avoid: readonly Avoid[]; loves: readonly string[] } = memoryPicks(),
 ): RecipePrefs {
@@ -35,6 +35,7 @@ export function coachPrefs(
     avoid: [...new Set([...profile.avoid, ...memory.avoid])],
     focus: profile.focus,
     practices: profile.practices,
+    ...(profile.kitchens && profile.kitchens.length > 0 ? { kitchens: [...profile.kitchens] } : {}),
     likes: [...likes],
     ...(memory.leaveOut.length > 0 ? { leaveOut: [...memory.leaveOut] } : {}),
     ...(memory.loves.length > 0 ? { loves: [...memory.loves] } : {}),

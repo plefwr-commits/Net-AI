@@ -19,6 +19,7 @@ import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
 import type { Avoid, Diet, Practice, Focus } from '@core/personal.ts';
+import type { Kitchen } from '@core/kitchens.ts';
 import type { ChefRankKey } from '@core/chef.ts';
 import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
 import type { CalorieView, HomeStyle } from '@/theme/look.ts';
@@ -37,6 +38,7 @@ import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
 import { firstWeekCopy } from './firstWeekCopy.ts';
 import { reportCopy } from './reportCopy.ts';
+import { kitchensCopy } from './kitchensCopy.ts';
 import { siriCopy } from './siriCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
@@ -208,6 +210,7 @@ const en = {
       name: { title: 'Hi! What should we call you?', detail: 'Just a first name, so Net AI can cheer you on. Only you see it.' },
       focus: { title: 'What matters most to you?', detail: 'Net AI puts it first, from Home to your Health hub.' },
       eating: { title: 'How do you like to eat?', detail: 'Recipes and ideas will follow it.' },
+      kitchens: { title: 'Which kitchens do you love?', detail: 'Pick as many as you like. Their dishes come first.' },
       you: { title: "First up: who's this plan for?", detail: 'It sets how much energy and protein your body needs.' },
       birth: { title: "When's your birthday?", detail: 'Spin the wheels.' },
       height: { title: 'How tall are you?', detail: 'Drag the ruler until it feels right.' },
@@ -237,6 +240,8 @@ const en = {
       } as Record<Focus, string>,
       eatingEmpty: 'Everything works too. Pick what fits you.',
       eating: 'Your menu is getting personal.',
+      kitchensEmpty: 'Tap the ones that make you hungry, or skip.',
+      kitchens: 'Passport stamped. Your menu just went global.',
     },
     aboutSubtitle: 'Used only to work out your numbers.',
     unitsLabel: 'Units',
@@ -751,10 +756,13 @@ const en = {
         | { kind: 'protein'; grams: number }
         | { kind: 'quick'; minutes: number }
         | { kind: 'fuel'; calories: number }
-        | { kind: 'loved'; protein: keyof typeof PROTEIN_NAMES },
+        | { kind: 'loved'; protein: keyof typeof PROTEIN_NAMES }
+        | { kind: 'kitchen'; kitchen: Kitchen },
     ) =>
       r.kind === 'loved'
         ? `Picked because you love ${PROTEIN_NAMES[r.protein]}`
+        : r.kind === 'kitchen'
+        ? `From a kitchen you love: ${kitchensCopy.names[r.kitchen]}`
         : r.kind === 'protein'
         ? `Picked for your strength: ${r.grams}g protein`
         : r.kind === 'quick'
@@ -2122,6 +2130,8 @@ const en = {
       bowls: 'Bowls',
       bbq: 'BBQ',
     },
+    /** Stage 53: a tile from a kitchen they love, for screen readers. */
+    lovedCuisine: (name: string) => `${name}, a kitchen you love`,
     kicker: 'Eating out',
     title: 'Where are you eating?',
     snapTitle: 'Snap the menu',
@@ -2200,6 +2210,7 @@ const en = {
   report: reportCopy,
   /** Stage 52: Siri, Apple Watch and the app icon's quick actions. */
   siri: siriCopy,
+  kitchens: kitchensCopy,
   common: {
     tryAgain: 'Try again',
   },

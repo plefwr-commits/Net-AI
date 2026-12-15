@@ -3,6 +3,8 @@
 // avoid). Recipes and AI suggestions follow the eating style; the focus orders
 // what Home and the Health hub put first.
 
+import { type Kitchen, kitchenPromptLine } from './kitchens.ts';
+
 export const FOCUSES = ['energy', 'strength', 'health', 'confidence', 'performance'] as const;
 export type Focus = (typeof FOCUSES)[number];
 
@@ -125,6 +127,8 @@ export interface EatingStyle {
   focus?: Focus | null;
   /** Stage 24: kosher, halal, keto and the rest. */
   practices?: readonly Practice[];
+  /** Stage 53: the kitchens of the world they love (a leaning, never a rule). */
+  kitchens?: readonly Kitchen[];
 }
 
 /** Lines added to an AI request so its food suggestions follow the eating style. */
@@ -134,6 +138,8 @@ export function eatingPromptLines(style: EatingStyle | null | undefined): string
   if (style.diet !== 'any') lines.push(`They eat ${style.diet}: every suggestion must be ${style.diet}.`);
   if (style.avoid.length > 0) lines.push(`Never include: ${style.avoid.join(', ')}.`);
   for (const p of style.practices ?? []) lines.push(PRACTICE_PROMPT[p]);
+  const kitchens = kitchenPromptLine(style.kitchens);
+  if (kitchens) lines.push(kitchens);
   if (style.focus) lines.push(`What matters most to them: ${style.focus}.`);
   return lines;
 }

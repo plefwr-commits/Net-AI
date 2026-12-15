@@ -133,6 +133,16 @@ describe('Eating out (Stage 36)', () => {
     expect(track).toHaveBeenCalledWith('eating_out_opened', { from: 'quick' });
   });
 
+  it('puts the kinds of food from kitchens they love first, each with a heart (Stage 53)', async () => {
+    await open({ from: 'quick' }, { ...sam, kitchens: ['southeast_asian', 'indian'] });
+    const tiles = screen.getAllByTestId(/^out-cuisine-(?!loved)/).map((t) => t.props.testID);
+    expect(tiles.slice(0, 2)).toEqual(['out-cuisine-indian', 'out-cuisine-thai']);
+    expect(tiles).toHaveLength(CUISINES.length);
+    expect(screen.getByTestId('out-cuisine-loved-thai')).toBeTruthy();
+    expect(screen.queryByTestId('out-cuisine-loved-burgers')).toBeNull();
+    expect(screen.getByTestId('out-cuisine-thai').props.accessibilityLabel).toBe('Thai, a kitchen you love');
+  });
+
   it('a kind of food gives the top protein orders at once, best first, with the best one already in your order', async () => {
     await open();
     await press('out-cuisine-mexican');

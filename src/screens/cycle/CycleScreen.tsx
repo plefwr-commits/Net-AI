@@ -154,6 +154,7 @@ export function CycleScreen() {
         avoid: profile.avoid,
         focus: profile.focus,
         practices: profile.practices,
+        kitchens: profile.kitchens,
         likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [],
       })
     : [];

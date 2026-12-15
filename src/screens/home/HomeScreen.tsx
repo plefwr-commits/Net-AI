@@ -701,7 +701,7 @@ export function HomeScreen() {
 
   /** Cook this opens Chef mode; "I made it" logs one serving (Stage 15). */
   const cookThis = cookRecipe;
-  const recipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
+  const recipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, kitchens: profile.kitchens, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
   const muscle = recovery?.muscle && !(recovery.muscle.mode === 'invite' && profile.pregnantOrBreastfeeding) ? recovery.muscle : null;
 
   const plusDrop = homeDropStep(plus, appTime.date);

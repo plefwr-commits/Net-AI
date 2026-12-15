@@ -28,6 +28,7 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 
 import { ActivityField, SexField } from './BodyFields.tsx';
 import { BirthField, HeightField, UnitsField, WeightField } from './BodyPickers.tsx';
+import { KitchensField } from './KitchensField.tsx';
 import { EatingField, FocusField, NameField } from './PersonalFields.tsx';
 import { setupDraftStore, useSetupDraft } from './draftStore.ts';
 import { type AboutCard, aboutCards, canContinue, cardAnswered, completeAboutYou } from './setupFlow.ts';
@@ -41,6 +42,7 @@ const CARD_ICON: Record<AboutCard, IconName> = {
   activity: 'walk',
   focus: 'compass',
   eating: 'leaf',
+  kitchens: 'earth',
 };
 
 function StepOrbs({ count, current }: { count: number; current: number }) {
@@ -173,7 +175,8 @@ export function AboutYouStep() {
   const answered = cardAnswered(card, draft, today);
   const named = cleanName(draft.name);
   const eatingPicked = !(draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0);
-  const filled = card === 'name' ? named !== null : card === 'focus' ? draft.focus !== null : card === 'eating' ? eatingPicked : answered;
+  const filled =
+    card === 'name' ? named !== null : card === 'focus' ? draft.focus !== null : card === 'eating' ? eatingPicked : card === 'kitchens' ? draft.kitchens.length > 0 : answered;
   const reaction =
     card === 'name'
       ? named
@@ -191,14 +194,21 @@ export function AboutYouStep() {
             ? eatingPicked
               ? copy.setup.reactions.eating
               : copy.setup.reactions.eatingEmpty
-            : answered
+            : card === 'kitchens'
+              ? draft.kitchens.length > 0
+                ? copy.setup.reactions.kitchens
+                : copy.setup.reactions.kitchensEmpty
+              : answered
               ? copy.setup.reactions[card]
               : null;
   // Built: each card done counts, and the one on screen counts half once answered.
   const builtPct = Math.min(100, ((at + (filled ? 0.5 : 0)) / cards.length) * 100);
   // The optional cards read "Skip for now" until something is picked.
   const skippable =
-    (card === 'name' && cleanName(draft.name) === null) || (card === 'focus' && draft.focus === null) || (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0);
+    (card === 'name' && cleanName(draft.name) === null) ||
+    (card === 'focus' && draft.focus === null) ||
+    (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0) ||
+    (card === 'kitchens' && draft.kitchens.length === 0);
   const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [0, -size.floatRise] });
   const fade = pop.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
 
@@ -290,6 +300,7 @@ export function AboutYouStep() {
             onAvoid={(avoid) => onChange((prev) => ({ ...prev, avoid }))}
           />
         ) : null}
+        {card === 'kitchens' ? <KitchensField kitchens={draft.kitchens} onChange={(kitchens) => onChange((prev) => ({ ...prev, kitchens }))} /> : null}
       </Animated.View>
     </Screen>
   );

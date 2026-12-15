@@ -140,9 +140,28 @@ describe('Setup step 2', () => {
     await fireEvent.press(screen.getByTestId('avoid-nuts'));
     await fireEvent.press(screen.getByTestId('avoid-dairy'));
     expect(setupDraftStore.get()).toMatchObject({ name: '  Sam ', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'] });
+    await next();
+
+    // Stage 53: the kitchens they love, last, and optional.
+    expect(screen.getByTestId('about-card-kitchens')).toBeTruthy();
+    expect(allText(screen.toJSON())).toContain('Your food passport is empty');
+    expect(allText(screen.toJSON())).toContain('Tap the ones that make you hungry, or skip.');
+    await fireEvent.press(screen.getByTestId('kitchen-korean'));
+    await fireEvent.press(screen.getByTestId('kitchen-mexican'));
+    expect(screen.getByTestId('kitchen-korean').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
+    const words = allText(screen.toJSON());
+    expect(words).toContain('2 stamps in your food passport');
+    expect(words).toContain('Mexican and Korean come first in recipes, flips and ideas.');
+    expect(words).toContain('Passport stamped. Your menu just went global.');
+    expect(words.filter((t) => BANNED.test(t))).toEqual([]);
+    expect(setupDraftStore.get().kitchens).toEqual(['mexican', 'korean']);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(screen.getByTestId('about-continue')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('about-continue'));
-    expect(saveProfile).toHaveBeenCalledWith('guest-1', expect.objectContaining({ displayName: 'Sam', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'] }));
+    expect(saveProfile).toHaveBeenCalledWith(
+      'guest-1',
+      expect.objectContaining({ displayName: 'Sam', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'], kitchens: ['mexican', 'korean'] }),
+    );
   });
 
   it('days never run past the end of the month', async () => {
@@ -246,6 +265,7 @@ describe('Setup step 3: the reveal', () => {
     diet: 'any',
     avoid: [],
     practices: [],
+    kitchens: [],
     createdAt: '2026-11-30T15:00:00Z',
   };
 

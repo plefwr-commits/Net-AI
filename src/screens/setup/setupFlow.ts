@@ -8,6 +8,7 @@
 import { checkAge, isGoalAvailable, pregnancyQuestionApplies, validateProfile } from '@core/eligibility.ts';
 import { computeTargets, type Targets } from '@core/nutrition.ts';
 import { DEFAULT_ACTIVITY } from '@core/activity.ts';
+import type { Kitchen } from '@core/kitchens.ts';
 import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
 import type { ActivityLevel, Goal, LocalDate, Sex, UnitPreference } from '@core/types.ts';
@@ -41,6 +42,8 @@ export interface SetupDraft {
   avoid: Avoid[];
   /** Stage 24. */
   practices: Practice[];
+  /** Stage 53: the kitchens of the world they love. */
+  kitchens: Kitchen[];
 }
 
 export const emptyDraft: SetupDraft = {
@@ -61,6 +64,7 @@ export const emptyDraft: SetupDraft = {
   diet: 'any',
   avoid: [],
   practices: [],
+  kitchens: [],
 };
 
 /** Input ranges in each unit, matching BODY_LIMITS (30-350 kg, 100-250 cm). */
@@ -141,12 +145,12 @@ export function activityApplies(draft: SetupDraft): boolean {
 }
 
 /** Setup's About you, one question per card (Stage 10). */
-export type AboutCard = 'name' | 'you' | 'birth' | 'height' | 'weight' | 'activity' | 'focus' | 'eating';
+export type AboutCard = 'name' | 'you' | 'birth' | 'height' | 'weight' | 'activity' | 'focus' | 'eating' | 'kitchens';
 
 export function aboutCards(draft: SetupDraft): AboutCard[] {
   return activityApplies(draft)
-    ? ['name', 'you', 'birth', 'height', 'weight', 'activity', 'focus', 'eating']
-    : ['name', 'you', 'birth', 'height', 'weight', 'focus', 'eating'];
+    ? ['name', 'you', 'birth', 'height', 'weight', 'activity', 'focus', 'eating', 'kitchens']
+    : ['name', 'you', 'birth', 'height', 'weight', 'focus', 'eating', 'kitchens'];
 }
 
 /** A card's question is answered well enough to move on (the age itself is checked on Continue). */
@@ -156,6 +160,7 @@ export function cardAnswered(card: AboutCard, draft: SetupDraft, today: LocalDat
     case 'name':
     case 'focus':
     case 'eating':
+    case 'kitchens':
       // Optional: Next reads "Skip" until something is picked.
       return true;
     case 'you':
@@ -201,6 +206,7 @@ export function profileFromDraft(draft: SetupDraft, today: LocalDate): Profile |
     diet: draft.diet,
     avoid: [...draft.avoid],
     practices: [...draft.practices],
+    kitchens: [...draft.kitchens],
     createdAt: null,
   };
   return validateProfile(profile, today).length === 0 ? profile : null;

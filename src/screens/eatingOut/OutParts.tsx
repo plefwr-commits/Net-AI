@@ -7,7 +7,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
-import { CUISINES, type CuisineKey } from '@core/eatingOut.ts';
+import { CUISINE_KITCHENS, type CuisineKey, cuisinesInOrder } from '@core/eatingOut.ts';
+import type { Kitchen } from '@core/kitchens.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
@@ -47,7 +48,7 @@ const TINTS = [
   { tint: color.gold, soft: color.goldSoft },
 ] as const;
 
-function CuisineTile({ cuisine, index, onPick }: { cuisine: CuisineKey; index: number; onPick: (c: CuisineKey) => void }) {
+function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; index: number; loved: boolean; onPick: (c: CuisineKey) => void }) {
   const reduceMotion = useReduceMotion();
   const [pop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   useEffect(() => {
@@ -62,7 +63,7 @@ function CuisineTile({ cuisine, index, onPick }: { cuisine: CuisineKey; index: n
       <Pressable
         testID={`out-cuisine-${cuisine}`}
         accessibilityRole="button"
-        accessibilityLabel={copy.eatingOut.cuisines[cuisine]}
+        accessibilityLabel={loved ? copy.eatingOut.lovedCuisine(copy.eatingOut.cuisines[cuisine]) : copy.eatingOut.cuisines[cuisine]}
         onPress={() => {
           playHaptic('select');
           onPick(cuisine);
@@ -72,6 +73,11 @@ function CuisineTile({ cuisine, index, onPick }: { cuisine: CuisineKey; index: n
         <View style={[styles.tileIcon, { backgroundColor: t.soft }]}>
           <Icon name={CUISINE_ICON[cuisine]} tint={t.tint} />
         </View>
+        {loved ? (
+          <View style={styles.lovedBadge} testID={`out-cuisine-loved-${cuisine}`}>
+            <Icon name="heart" tint={color.protein} small />
+          </View>
+        ) : null}
         <AppText variant="caption" weight="extrabold" align="center" numberOfLines={1} adjustsFontSizeToFit>
           {copy.eatingOut.cuisines[cuisine]}
         </AppText>
@@ -80,11 +86,12 @@ function CuisineTile({ cuisine, index, onPick }: { cuisine: CuisineKey; index: n
   );
 }
 
-export function CuisineGrid({ onPick }: { onPick: (c: CuisineKey) => void }) {
+/** Stage 53: the kinds of places from a kitchen they love come first, with a heart. */
+export function CuisineGrid({ loved = [], onPick }: { loved?: readonly Kitchen[]; onPick: (c: CuisineKey) => void }) {
   return (
     <View style={styles.grid} testID="out-cuisines">
-      {CUISINES.map((c, i) => (
-        <CuisineTile key={c} cuisine={c} index={i} onPick={onPick} />
+      {cuisinesInOrder(loved).map((c, i) => (
+        <CuisineTile key={c} cuisine={c} index={i} loved={CUISINE_KITCHENS[c].some((k) => loved.includes(k))} onPick={onPick} />
       ))}
     </View>
   );
@@ -217,6 +224,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xxs,
   },
   tileIcon: { width: size.outTileIcon, height: size.outTileIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  lovedBadge: { position: 'absolute', top: spacing.xxs, right: spacing.xxs },
   reading: { alignItems: 'center', gap: spacing.xl, paddingVertical: spacing.xxl },
   plateBox: { width: size.outPlateRing, height: size.outPlateRing, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', width: size.outPlateRing, height: size.outPlateRing, alignItems: 'center', justifyContent: 'center' },

@@ -4,6 +4,7 @@ import type { Diet } from '@core/personal.ts';
 import type { Copy } from '../en-US.ts';
 import { formatGrams, formatNumber } from '../format.ts';
 import type { Widen } from '../types.ts';
+import { kitchensCopyEs } from './kitchensCopy.ts';
 
 type Part3 = Pick<
   Widen<Copy>,
@@ -49,7 +50,9 @@ export const esPart3: Part3 = {
     reason: (r) =>
       r.kind === 'loved'
         ? `Elegida porque te encanta ${PROTEIN_NAMES_ES[r.protein]}`
-        : r.kind === 'protein'
+        : r.kind === 'kitchen'
+          ? `De una cocina que te encanta: ${kitchensCopyEs.names[r.kitchen]}`
+          : r.kind === 'protein'
           ? `Elegida para tu fuerza: ${r.grams}g de proteína`
           : r.kind === 'quick'
             ? `Elegida para tu energía: lista en ${r.minutes} min`

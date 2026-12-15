@@ -95,6 +95,7 @@ export function Glp1Screen() {
     avoid: profile.avoid,
     focus: profile.focus,
     practices: profile.practices,
+    kitchens: profile.kitchens,
     likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [],
   });
   const week = tummyWeek(glp1.tummy, addDays(today, -6), today);

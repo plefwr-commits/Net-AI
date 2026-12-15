@@ -91,6 +91,14 @@ describe('Craving Flip: picking a craving', () => {
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });
 
+  it('puts the cravings from kitchens they love first (Stage 53)', async () => {
+    profileStore.set({ ...profile, kitchens: ['mexican'] });
+    await render(<SwapScreen />);
+    const tiles = screen.getAllByTestId(/^craving-tile-/).map((t) => t.props.testID);
+    expect(tiles[0]).toBe('craving-tile-nachos');
+    expect(tiles).toContain('craving-tile-pizza');
+  });
+
   it('shows how many cravings have been flipped so far', async () => {
     homeDataStore.set({ server: { ...emptyServerSnapshot(new Date().toISOString()), swapCountBefore: 4 }, status: 'ready', loads: 1 });
     await render(<SwapScreen />);

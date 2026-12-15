@@ -13,7 +13,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
-import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, type LibraryCraving, matchCraving } from '@core/flips.ts';
+import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, cravingsInOrder, type LibraryCraving, matchCraving } from '@core/flips.ts';
 import { emptyServerSnapshot, type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
 import { XP } from '@core/levels.ts';
 
@@ -465,7 +465,7 @@ export function SwapScreen() {
         ) : null}
       </View>
 
-      <CravingTiles cravings={CRAVINGS} progress={progress} onPick={(c) => flipBuiltIn(c, '')} />
+      <CravingTiles cravings={cravingsInOrder(profile?.kitchens ?? [])} progress={progress} onPick={(c) => flipBuiltIn(c, '')} />
 
       <TextInput
         testID="craving-input"

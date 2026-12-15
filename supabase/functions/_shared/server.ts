@@ -1,6 +1,7 @@
 // Real dependencies for the Edge Functions (Deno only): Supabase admin client,
 // the Claude client, AI usage store, profile loader and server-side events.
 
+import { cleanKitchens } from './core/kitchens.ts';
 import { cleanAvoids, cleanPractices, type EatingStyle, isDiet, isFocus } from './core/personal.ts';
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
@@ -43,7 +44,7 @@ export async function authenticate(req: Request): Promise<Caller | null> {
 export async function loadProfile(userId: string): Promise<(BodyProfile & { eating: EatingStyle }) | null> {
   const { data, error } = await adminClient()
     .from('profiles')
-    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace, activity_level, diet, avoid, focus, practices')
+    .select('goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, pace, activity_level, diet, avoid, focus, practices, kitchens')
     .eq('id', userId)
     .maybeSingle();
   if (error || !data) return null;
@@ -57,23 +58,23 @@ export async function loadProfile(userId: string): Promise<(BodyProfile & { eati
     // The Pace Dial moves the max, so What fits next works from the same number as Home.
     pace: data.pace,
     activityLevel: data.activity_level,
-    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices) },
+    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens) },
   };
 }
 
 /** Just the eating style, for Craving Flip and its recipes. */
 export async function loadEating(userId: string): Promise<EatingStyle | null> {
-  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices').eq('id', userId).maybeSingle();
+  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, kitchens').eq('id', userId).maybeSingle();
   if (error || !data) return null;
-  return { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices) };
+  return { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens) };
 }
 
 /** The eating style, and whether they're pregnant or breastfeeding (Recipe from a link). */
 export async function loadEater(userId: string): Promise<{ eating: EatingStyle; gentle: boolean } | null> {
-  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, pregnant_or_breastfeeding').eq('id', userId).maybeSingle();
+  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, kitchens, pregnant_or_breastfeeding').eq('id', userId).maybeSingle();
   if (error || !data) return null;
   return {
-    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices) },
+    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens) },
     gentle: data.pregnant_or_breastfeeding === true,
   };
 }

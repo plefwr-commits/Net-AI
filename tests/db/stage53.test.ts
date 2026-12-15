@@ -91,3 +91,37 @@ describe('the food list in Spanish, and more of the world', () => {
     expect(await search('de')).toEqual([]);
   });
 });
+
+describe('the kitchens they love', () => {
+  async function userWithProfile(): Promise<string> {
+    const id = newUserId();
+    await db.query('insert into auth.users (id) values ($1)', [id]);
+    await as(db, 'authenticated', id, (tx) =>
+      tx.query(
+        `insert into public.profiles (id, goal, sex, birth_date, height_cm, weight_kg)
+         values ($1, 'lose', 'female', '1990-05-05', 165, 70)`,
+        [id],
+      ),
+    );
+    return id;
+  }
+  const update = (id: string, set: string) => as(db, 'authenticated', id, (tx) => tx.query(`update public.profiles set ${set} where id = $1`, [id]));
+
+  it('starts with none, saves any of them, and refuses made-up ones', async () => {
+    const id = await userWithProfile();
+    const read = async () => (await db.query<{ kitchens: string[] }>('select kitchens from public.profiles where id = $1', [id])).rows[0].kitchens;
+    expect(await read()).toEqual([]);
+    await update(id, `kitchens = array['mexican', 'korean', 'southeast_asian']`);
+    expect(await read()).toEqual(['mexican', 'korean', 'southeast_asian']);
+    await expect(update(id, `kitchens = array['mexican', 'martian']`)).rejects.toThrow(/kitchens_check/);
+    await expect(update(id, `kitchens = null`)).rejects.toThrow(/null/);
+  });
+
+  it("can't be changed for someone else", async () => {
+    const me = await userWithProfile();
+    const them = await userWithProfile();
+    await as(db, 'authenticated', me, (tx) => tx.query(`update public.profiles set kitchens = array['italian'] where id = $1`, [them]));
+    const { rows } = await db.query<{ kitchens: string[] }>('select kitchens from public.profiles where id = $1', [them]);
+    expect(rows[0].kitchens).toEqual([]);
+  });
+});

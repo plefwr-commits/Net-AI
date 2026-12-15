@@ -263,7 +263,7 @@ export function EatingOutScreen() {
           <AppText tone="muted">{phase.limit ? copy.eatingOut.menuLimit : copy.eatingOut.unknownLine}</AppText>
           <PlusLimitLink inline scope={phase.scope} from="eating-out" />
         </View>
-        <CuisineGrid onPick={(c) => pickCuisine(c, phase.place)} />
+        <CuisineGrid loved={profile?.kitchens ?? []} onPick={(c) => pickCuisine(c, phase.place)} />
         <TextLink label={copy.eatingOut.snapInstead} onPress={() => setPhase({ kind: 'camera' })} testID="out-snap-instead" />
       </Screen>
     );
@@ -337,7 +337,7 @@ export function EatingOutScreen() {
         <AppText variant="small" weight="extrabold" tone="muted">
           {copy.eatingOut.orPick}
         </AppText>
-        <CuisineGrid onPick={(c) => pickCuisine(c)} />
+        <CuisineGrid loved={profile?.kitchens ?? []} onPick={(c) => pickCuisine(c)} />
       </View>
     </Screen>
   );

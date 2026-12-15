@@ -25,6 +25,7 @@ import { esPart7 } from './main7.ts';
 import { plusCopyEs } from './plusCopy.ts';
 import { muscleCopyEs, recoveryCopyEs } from './recoveryCopy.ts';
 import { reportCopyEs } from './reportCopy.ts';
+import { kitchensCopyEs } from './kitchensCopy.ts';
 import { siriCopyEs } from './siriCopy.ts';
 import { valueCopyEs } from './valueCopy.ts';
 import { widgetCopyEs } from './widgetCopy.ts';
@@ -54,4 +55,5 @@ export const spanishCopy: Widen<Copy> = {
   firstWeek: firstWeekCopyEs,
   report: reportCopyEs,
   siri: siriCopyEs,
+  kitchens: kitchensCopyEs,
 };
