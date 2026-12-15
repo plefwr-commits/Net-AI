@@ -2121,7 +2121,7 @@ const en = {
       indian: 'Indian',
       thai: 'Thai',
       korean: 'Korean',
-      vietnamese: 'Vietnamese',
+      vietnamese: 'Pho',
       caribbean: 'Caribbean',
       latin: 'Latin',
       italian: 'Italian',

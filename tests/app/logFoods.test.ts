@@ -1,6 +1,6 @@
 import { setContentLanguage } from '@core/contentLanguage.ts';
 
-import { aiPlantBits, fromBarcode, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
+import { aiPlantBits, foodFromSearchRow, fromBarcode, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
 import { fitWithin } from '@/log/resize.ts';
 
 describe('photo resize before upload', () => {
@@ -33,6 +33,16 @@ describe('confirm items', () => {
         { label: '100 g', caloriesPerServing: 89, proteinGPerServing: 1.1 },
       ],
     });
+  });
+
+  it('reads a food list row, with the Spanish name in Spanish and world dishes marked as estimates (Stage 53)', () => {
+    const row = { id: 9100001, name: 'Arepa with cheese', name_es: 'Arepa con queso', kcal_per_100g: 265, protein_g_per_100g: 9, portions: [{ label: '1 arepa', grams: 140 }], data_source: 'net_ai_world' };
+    expect(foodFromSearchRow(row, false)).toEqual({ id: 9100001, name: 'Arepa with cheese', kcalPer100g: 265, proteinGPer100g: 9, portions: [{ label: '1 arepa', grams: 140 }], estimate: true });
+    expect(foodFromSearchRow(row, true).name).toBe('Arepa con queso');
+    expect(fromSearchResult(foodFromSearchRow(row, false)).isEstimate).toBe(true);
+    const usda = foodFromSearchRow({ ...row, id: 173944, name: 'Banana', name_es: null, portions: null, data_source: 'usda_sr_legacy' }, true);
+    expect(usda).toMatchObject({ name: 'Banana', portions: [], estimate: false });
+    expect(fromSearchResult(usda).isEstimate).toBe(false);
   });
 
   it('shows food list portions in Spanish when the app is in Spanish', () => {

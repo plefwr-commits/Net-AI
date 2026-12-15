@@ -313,6 +313,19 @@ describe('Talk to log (Stage 34)', () => {
     ]);
   });
 
+  it('marks a world dish from the food list as an estimate (Stage 53)', async () => {
+    invoke.mockResolvedValue({ data: { status: 'limit', scope: 'user_daily' }, error: null });
+    const pupusa = { id: 9100010, name: 'Pupusa with beans and cheese', kcalPer100g: 230, proteinGPer100g: 9, portions: [{ label: '1 pupusa', grams: 130 }], estimate: true };
+    (searchFoods as jest.Mock).mockResolvedValue([pupusa]);
+    await open();
+    await press('voice-orb');
+    await say('two pupusas');
+    await done();
+    expect(text()).toContain('Estimate');
+    await press('voice-log-all');
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Pupusa with beans and cheese', servings: 2, isEstimate: true, source: 'search' })]);
+  });
+
   it('says so when the AI limit sent it to the food list', async () => {
     invoke.mockResolvedValue({ data: { status: 'limit', scope: 'user_daily' }, error: null });
     (searchFoods as jest.Mock).mockResolvedValue([eggFood]);

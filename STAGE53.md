@@ -6,7 +6,9 @@ Net AI now speaks Spanish, all of it: every screen, Coach and the other AI featu
 reminders, the widget, Siri, the report and the share cards. This stage comes in three
 parts. Part 1 is the engine and every screen. Part 2 is the built-in content: recipes,
 craving flips, eating-out picks, plants and workout ideas, plus the matchers that
-read what you type in Spanish.
+read what you type in Spanish. Part 3 brings more of the world's food: food search in
+Spanish, world dishes, the kitchens you love, and new recipes, cravings and places to
+eat from around the world.
 
 ## Part 1: every screen in Spanish
 
@@ -143,3 +145,90 @@ cacahuate" for peanut butter, "chícharo" for pea, "tazón" for bowl. No Spain-o
   that no translation is unused, that the same English always gets the same Spanish,
   that numbers carry over, and the banned words. `tests/core/spanishMatchers.test.ts`
   checks the Spanish matching above.
+
+## Part 3: more of the world's food
+
+### Food search in Spanish, and world dishes
+
+- **Search by the Spanish name**: "plátano", "platano" and "plátanos" all find
+  bananas. Search folds accents and case, skips little words ("de", "con", "with")
+  and reads plurals both ways.
+- **Spanish names on the food list**: about 100 everyday foods have a Spanish name that
+  shows when the app is in Spanish ("Frijoles refritos", "Queso cotija", "Piña").
+  Every other food on the USDA list gets Spanish words for the English words in its
+  name, so it can be found in Spanish too. Portions read in Spanish ("1 taza", "1
+  pieza").
+- **World dishes the USDA list lacks**: about 100 dishes from Latin America, the
+  Caribbean, Asia, Africa and the Middle East (pupusas, arroz con pollo, pozole,
+  jollof rice, bibimbap, pho, shawarma and more). Their numbers are estimates for a
+  typical recipe, so logging one says "Estimate. Adjust if needed.", in search and in
+  Talk to log.
+- **Talk to log in Spanish without the AI**: when the AI can't answer, the
+  food-list fallback now reads Spanish numbers ("dos", "media"), measures ("una
+  taza", "un plato"), fillers ("me comí", "y luego") and dishes ("arroz con pollo").
+
+### Kitchens you love
+
+A new card at the end of setup, and a section in Settings > Make it yours: "Which
+kitchens do you love?" Pick any of 13 (Mexican, Latin American, Caribbean, Italian,
+Greek and Mediterranean, Middle Eastern, African, Indian, Chinese, Japanese, Korean,
+Thai, Viet and Filipino, American classics). Each tile names three dishes. Picking one
+stamps it with a checkmark and the food passport counts your stamps.
+
+It is a leaning, never a rule. Nothing is ever hidden because of it. What it changes:
+
+- **Cook this** puts recipes from loved kitchens first and says why ("From a kitchen
+  you love: Mexican").
+- **Craving Flip** puts cravings from loved kitchens first, with a heart.
+- **Eating out** puts those places first, with a heart.
+- **Coach and the other AI features** hear about them and lean that way, while still
+  fitting your diet, what you avoid and your practices.
+
+Settings shows your kitchens on the Make it yours card. If the database update hasn't
+reached the server yet, the app keeps your kitchens on the phone and saves everything
+else as before.
+
+### More from the world's kitchens
+
+- **Cook this**: 19 new recipes, so every kitchen has at least two: huevos rancheros,
+  an arepa breakfast, mangú, shakshuka, chicken shawarma, lemongrass chicken noodles,
+  shrimp ceviche tostadas, a tandoori chicken wrap, egg fried rice, gochujang chicken
+  lettuce wraps, beef bibimbap, teriyaki salmon, jerk chicken with rice and peas,
+  Peruvian chicken with green sauce, chicken adobo, chicken jollof rice, chickpea and
+  tofu masala, a street corn cup and spicy tuna rice cakes. Each is priced for
+  protein per dollar.
+- **Craving Flip**: six new cravings, ramen, orange chicken, curry, empanadas, pad
+  thai and gyro, each with three flips (one vegan). The grid is now 20 tiles and the
+  collection 60 flips. Typing "pho", "General Tso's", "tikka masala", "samosas",
+  "pad see ew" or "shawarma" (or "sopa de fideo", "pollo a la naranja", "unas
+  salteñas") finds them.
+- **Eating out**: four new kinds of places, Korean, Pho (Vietnamese), Caribbean and
+  Latin, five high-protein orders each. "Korean BBQ", "Bonchon", "the pho place", "a
+  Jamaican spot", "Peruvian chicken" and "la pupusería" find them.
+
+Everything new is in English and Spanish.
+
+### Before launch
+
+- The two database updates (world foods and kitchens) reach the server through CI only
+  once the `SUPABASE_ACCESS_TOKEN` secret is set in GitHub. Until then, search works
+  as before and kitchens stay on the phone.
+- World dish numbers are estimates for a typical recipe (food list source
+  `net_ai_world`). The app marks them as estimates when they are logged.
+
+### How it fits together
+
+- `supabase/functions/_shared/core/kitchens.ts`: the 13 kitchens, `lovedFirst` (a
+  stable sort, so nothing is dropped), and the line the AI hears.
+- `supabase/migrations/20270106000300_stage53_kitchens.sql` adds `profiles.kitchens`.
+  `src/profile/profileApi.ts` falls back to the columns before it if the server
+  doesn't have the column yet.
+- Recipes, cravings and eating-out places carry `kitchens`, and
+  `recipesFor`, `cravingsInOrder` and `cuisinesInOrder` order by them.
+- `scripts/foods/world.ts` holds the world dishes and Spanish names, and
+  `scripts/build-world-foods.ts` writes
+  `supabase/migrations/20270106000200_stage53_world_foods.sql` from it.
+- `tests/core/kitchens.test.ts` checks that every kitchen has dishes of its own and
+  that loved kitchens only ever reorder. The Spanish content guard covers every new
+  line.
+

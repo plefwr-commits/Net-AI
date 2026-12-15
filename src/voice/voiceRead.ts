@@ -24,7 +24,7 @@ export interface VoiceItem {
   caloriesPerServing: number;
   proteinGPerServing: number;
   servings: number;
-  /** Claude's numbers are estimates; the food list's aren't. */
+  /** Claude's numbers are estimates, and so are the food list's world dishes (Stage 53); the rest of the list isn't. */
   isEstimate: boolean;
   source: 'search' | 'manual';
   /** Stage 43: from Claude, when it gave them. */
@@ -68,7 +68,7 @@ export function fromFoodList(food: FoodSearchResult, spoken: SpokenFood): VoiceI
     caloriesPerServing: numbers.calories,
     proteinGPerServing: numbers.proteinG,
     servings,
-    isEstimate: false,
+    isEstimate: food.estimate === true,
     source: 'search',
   };
 }

@@ -31,6 +31,23 @@ export interface FoodSearchResult {
   kcalPer100g: number;
   proteinGPer100g: number;
   portions: { label: string; grams: number }[];
+  /** Stage 53: a world dish whose numbers are for a typical recipe, so the confirm step says it's an estimate. */
+  estimate?: boolean;
+}
+
+/** Stage 53: where world dishes in the food list come from (their numbers are estimates). */
+export const WORLD_FOODS_SOURCE = 'net_ai_world';
+
+/** A food list row as the app reads it: the Spanish name when the app is in Spanish and the list has one. */
+export function foodFromSearchRow(row: Record<string, unknown>, spanish: boolean): FoodSearchResult {
+  return {
+    id: Number(row.id),
+    name: spanish && typeof row.name_es === 'string' && row.name_es !== '' ? row.name_es : String(row.name),
+    kcalPer100g: Number(row.kcal_per_100g),
+    proteinGPer100g: Number(row.protein_g_per_100g),
+    portions: Array.isArray(row.portions) ? (row.portions as FoodSearchResult['portions']) : [],
+    estimate: row.data_source === WORLD_FOODS_SOURCE,
+  };
 }
 
 /** Fiber and plants from Claude, left out when an older server didn't send them. */
@@ -69,7 +86,7 @@ export function fromSearchResult(food: FoodSearchResult): ConfirmItem {
     caloriesPerServing: Math.round((food.kcalPer100g * p.grams) / 100),
     proteinGPerServing: Math.round((food.proteinGPer100g * p.grams) / 10) / 10,
   }));
-  return { name: food.name, source: 'search', isEstimate: false, portions };
+  return { name: food.name, source: 'search', isEstimate: food.estimate === true, portions };
 }
 
 export function fromBarcode(food: BarcodeFood): ConfirmItem {

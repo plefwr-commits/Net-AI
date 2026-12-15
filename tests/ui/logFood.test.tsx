@@ -98,6 +98,18 @@ describe('Log food: search', () => {
     expect(loggedMeals()).toEqual([
       expect.objectContaining({ foodName: 'Banana', portion: '1 medium', servings: 2, caloriesPerServing: 105, source: 'search', isEstimate: false }),
     ]);
+  });
+
+  it('says a world dish from the food list is an estimate (Stage 53)', async () => {
+    (searchFoods as jest.Mock).mockResolvedValue([{ id: 9100010, name: 'Pupusa with beans and cheese', kcalPer100g: 230, proteinGPer100g: 9, portions: [{ label: '1 pupusa', grams: 130 }], estimate: true }]);
+    mockParams = { mode: 'search' };
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'pupusa');
+    await wait(300);
+    await fireEvent.press(screen.getByTestId('search-result-9100010'));
+    expect(screen.getByTestId('confirm-estimate')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Pupusa with beans and cheese', source: 'search', isEstimate: true })]);
     expect(router.back).toHaveBeenCalled();
     expect(lastLogStore.get()).not.toBeNull(); // Home plays the log reaction
   });

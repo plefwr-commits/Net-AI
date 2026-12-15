@@ -12,7 +12,7 @@ import { config } from '@/config.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 
-import type { FoodSearchResult } from './foods.ts';
+import { foodFromSearchRow, type FoodSearchResult } from './foods.ts';
 import { fitWithin, UPLOAD_JPEG_QUALITY } from './resize.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
 
@@ -23,13 +23,7 @@ export async function searchFoods(query: string): Promise<FoodSearchResult[]> {
   if (error || !Array.isArray(data)) return [];
   // Stage 53: in Spanish, the Spanish name when the food list has one.
   const spanish = currentLanguage() === 'es';
-  return data.map((row: Record<string, unknown>) => ({
-    id: Number(row.id),
-    name: spanish && typeof row.name_es === 'string' && row.name_es !== '' ? row.name_es : String(row.name),
-    kcalPer100g: Number(row.kcal_per_100g),
-    proteinGPer100g: Number(row.protein_g_per_100g),
-    portions: Array.isArray(row.portions) ? (row.portions as FoodSearchResult['portions']) : [],
-  }));
+  return data.map((row: Record<string, unknown>) => foodFromSearchRow(row, spanish));
 }
 
 /** Resizes to at most 1024 px (JPEG) and returns base64 for upload. */

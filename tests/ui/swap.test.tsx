@@ -98,6 +98,19 @@ describe('Craving Flip: picking a craving', () => {
     const tiles = screen.getAllByTestId(/^craving-tile-/).map((t) => t.props.testID);
     expect(tiles[0]).toBe('craving-tile-nachos');
     expect(tiles).toContain('craving-tile-pizza');
+    // A heart on the loved ones, and screen readers hear why.
+    expect(screen.getByTestId('craving-loved-nachos')).toBeTruthy();
+    expect(screen.queryByTestId('craving-loved-pizza')).toBeNull();
+    expect(screen.getByTestId('craving-tile-nachos').props.accessibilityLabel).toBe('Nachos, 0 of 3 flips made. From a kitchen you love: Mexican');
+  });
+
+  it('brings the world kitchens forward too: curry, ramen and empanadas (Stage 53)', async () => {
+    profileStore.set({ ...profile, kitchens: ['indian', 'japanese', 'latin'] });
+    await render(<SwapScreen />);
+    const tiles = screen.getAllByTestId(/^craving-tile-/).map((t) => t.props.testID);
+    expect(tiles.slice(0, 3)).toEqual(['craving-tile-ramen', 'craving-tile-curry', 'craving-tile-empanadas']);
+    expect(tiles).toHaveLength(20);
+    expect(screen.getByTestId('craving-loved-curry')).toBeTruthy();
   });
 
   it('shows how many cravings have been flipped so far', async () => {
