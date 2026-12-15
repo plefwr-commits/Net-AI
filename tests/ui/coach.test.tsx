@@ -656,10 +656,10 @@ describe('the coach leads (Stage 33)', () => {
     expect(track).toHaveBeenCalledWith('coach_move_used', { move: 'fridge', typed: true });
 
     // When the cookbook can't use enough of it, Claude hears their own words; with no answer, the closest dish.
-    await fireEvent.changeText(screen.getByTestId('coach-input'), 'What can I make with eggs and rice?');
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'What can I make with tuna and oats?');
     await press('coach-send');
-    expect(invoke.mock.calls[0][1].body.messages.at(-1)).toEqual({ role: 'user', text: 'What can I make with eggs and rice?' });
-    expect(lastCard('fridge').selected).toEqual(['eggs', 'rice']);
+    expect(invoke.mock.calls[0][1].body.messages.at(-1)).toEqual({ role: 'user', text: 'What can I make with tuna and oats?' });
+    expect(lastCard('fridge').selected).toEqual(['tuna', 'oats']);
     expect(lastCard('dish').from).toBe('fridge');
   });
 
