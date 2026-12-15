@@ -36,6 +36,7 @@ import { cycleCopy } from './cycleCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
+import { comebackCopy } from './comebackCopy.ts';
 import { firstWeekCopy } from './firstWeekCopy.ts';
 import { reportCopy } from './reportCopy.ts';
 import { kitchensCopy } from './kitchensCopy.ts';
@@ -400,6 +401,7 @@ const en = {
       streak: 'On fire',
       early: 'Early bird',
       mover: 'Mover',
+      comeback: 'Bounce back',
     } as Record<BadgeKey, string>,
     about: {
       logger: (n: number) => `Log on ${n} days`,
@@ -410,6 +412,7 @@ const en = {
       streak: (n: number) => `Log ${n} days in a row`,
       early: (n: number) => `Log before 9am on ${n} days`,
       mover: (n: number) => `Power Up ${n} times`,
+      comeback: (n: number) => (n === 1 ? 'Finish a comeback run' : `Finish ${n} comeback runs`),
     } as Record<BadgeKey, (n: number) => string>,
     tiers: ['Bronze', 'Silver', 'Gold'] as const,
     notYet: 'Not yet',
@@ -2211,6 +2214,7 @@ const en = {
   plus: plusCopy,
   /** Stage 54: the first week. */
   firstWeek: firstWeekCopy,
+  comeback: comebackCopy,
   report: reportCopy,
   /** Stage 52: Siri, Apple Watch and the app icon's quick actions. */
   siri: siriCopy,

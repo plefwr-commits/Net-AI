@@ -140,6 +140,11 @@ import { FIRST_WEEK_DAYS, type UnlockKey } from '@core/firstWeek.ts';
 import { CARD_UNLOCK, celebrateFirstWeek, openNextEarly, skipToEverything, useFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { FirstWeekCard, openUnlock } from '@/screens/firstWeek/FirstWeekCard.tsx';
 import { UnlockMoment } from '@/screens/firstWeek/UnlockMoment.tsx';
+import { COMEBACK_XP, comebackNow, finishDue, welcomeDue } from '@core/comeback.ts';
+import { celebrated, useComebackRecord, welcomed } from '@/comeback/comeback.ts';
+import { ComebackCard } from '@/screens/comeback/ComebackCard.tsx';
+import { RelightMoment } from '@/screens/comeback/RelightMoment.tsx';
+import { quickAddStore } from '@/navigation/quickAdd.ts';
 
 /** Logs this phone has already reacted to (ripple + haptic play once per log). */
 const reactedLogs = new Set<string>();
@@ -237,6 +242,20 @@ export function HomeScreen() {
     ? computeHomeState(habit, appTime, { trigger: 'meal_changed', alreadyShownThisOpen: true })
     : null;
 
+  // Stage 55: welcome back. Away or on a comeback run, from the days with a meal (real data only, never during the
+  // first week). The welcome plays once per comeback, ahead of the open's moment, which waits for it.
+  const comebackRecord = useComebackRecord();
+  const comeback = useMemo(
+    () =>
+      comebackNow(
+        merged.days.filter((d) => d.mealCount > 0).map((d) => d.date),
+        appDate,
+      ),
+    [merged.days, appDate],
+  );
+  const comebackOn = data.status === 'ready' && !firstWeek.card && comeback.state !== 'none';
+  const welcomeWaiting = comebackOn && comebackRecord !== null && welcomeDue(comeback, comebackRecord, appDate);
+
   // The one request: on first load and on each new app open.
   useEffect(() => {
     void loadCachedHome();
@@ -305,10 +324,10 @@ export function HomeScreen() {
   const evaluatedOpen = useRef<number | null>(null);
   const hasHabit = habit !== null;
   useEffect(() => {
-    if (!hasHabit || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId) return;
+    if (!hasHabit || loadedForOpen !== open.openId || evaluatedOpen.current === open.openId || welcomeWaiting) return;
     evaluatedOpen.current = open.openId;
     evaluateMoment('app_open');
-  }, [hasHabit, loadedForOpen, open.openId]);
+  }, [hasHabit, loadedForOpen, open.openId, welcomeWaiting]);
 
   // Right after a log (here or on another screen): milestone or protein win.
   useEffect(() => {
@@ -854,10 +873,13 @@ export function HomeScreen() {
         onEverything={() => skipToEverything(appDate)}
       />
     ) : null,
+    comeback: comebackOn ? <ComebackCard view={comeback} today={appDate} name={profile.displayName} onLog={() => quickAddStore.set(true)} /> : null,
   };
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
   const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
+  const welcomeShowing = welcomeWaiting && !moment && !shownDay && unlockGate === open.openId;
+  const finishShowing = comebackOn && comebackRecord !== null && finishDue(comeback, comebackRecord);
   const closeUnlock = () => {
     if (earlyKey) setEarlyKey(null);
     else celebrateFirstWeek(appDate);
@@ -1106,8 +1128,21 @@ export function HomeScreen() {
       </Screen>
 
       {/* One celebration card at a time, never over a moment or a day sheet (it waits for them to close). */}
-      {/* Stage 54: something new opening comes first; the cards wait for it. */}
-      {unlockShowing ? (
+      {/* Stage 54: something new opening comes first; the cards wait for it. Stage 55: the welcome back never meets it (no comeback in the first week). */}
+      {welcomeShowing ? (
+        <RelightMoment
+          name={profile.displayName}
+          level={level}
+          bestStreak={state?.streak.best ?? 0}
+          badges={badges.filter((b) => b.tier > 0).length}
+          dayOneDone={comeback.state === 'run'}
+          onLog={() => {
+            welcomed(comeback);
+            quickAddStore.set(true);
+          }}
+          onClose={() => welcomed(comeback)}
+        />
+      ) : unlockShowing ? (
         <UnlockMoment
           key={earlyKey ?? `day-${firstWeek.day ?? 0}`}
           keys={earlyKey ? [earlyKey] : firstWeek.fresh}
@@ -1121,6 +1156,16 @@ export function HomeScreen() {
             openUnlock(key);
           }}
           onClose={closeUnlock}
+        />
+      ) : !moment && !shownDay && finishShowing ? (
+        <CelebrationToast
+          key={`comeback-${comeback.state === 'run' ? comeback.key : ''}`}
+          testID="comeback-done"
+          icon="arrow-redo"
+          tint={color.comeback}
+          title={withName(copy.comeback.toastTitle, profile.displayName)}
+          body={copy.comeback.toastBody(COMEBACK_XP)}
+          onDone={() => celebrated(comeback)}
         />
       ) : !moment && !shownDay && levelUp !== null ? (
         <CelebrationToast

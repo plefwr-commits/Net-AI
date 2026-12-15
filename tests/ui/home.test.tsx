@@ -339,8 +339,8 @@ describe('Home', () => {
   });
 
   it('shows one full-screen moment per open, milestone before recap', async () => {
-    // A milestone and the Monday recap are both due.
-    await renderHome(snapshotJson({ meals: [meal({ loggedAt: '2026-11-25T18:00:00.000Z' })] }));
+    // A milestone and the Monday recap are both due (the meal is recent, so no welcome back comes first).
+    await renderHome(snapshotJson({ meals: [meal({ loggedAt: '2026-11-27T18:00:00.000Z' })] }));
     expect(screen.getByTestId('moment-title').props.children).toBe('First meal logged');
     await fireEvent.press(screen.getByTestId('moment'));
     expect(screen.queryByTestId('moment')).toBeNull();

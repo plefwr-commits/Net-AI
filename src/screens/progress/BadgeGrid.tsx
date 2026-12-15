@@ -19,6 +19,7 @@ const ICON: Record<BadgeKey, IconName> = {
   streak: 'flame',
   early: 'sunny',
   mover: 'flash',
+  comeback: 'arrow-redo',
 };
 
 export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {

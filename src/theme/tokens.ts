@@ -202,6 +202,12 @@ export const color = {
   weekNodeLockedIcon: withOpacity(palette.snow, opacity.muted),
   weekLine: withOpacity(palette.snow, opacity.track),
   weekLineDone: palette.lime,
+  // Stage 55: welcome back. The comeback run glows flame orange; the welcome's sparks and ring are gold.
+  comeback: palette.orange,
+  comebackSoft: withOpacity(palette.orange, opacity.soft),
+  comebackFaint: withOpacity(palette.orange, opacity.track),
+  comebackSpark: palette.gold,
+  comebackRing: withOpacity(palette.gold, opacity.soft),
   // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
   printPaper: '#FBFEFC',
   printTint: '#EAF6EF',
@@ -689,6 +695,15 @@ export const size = {
   unlockRayWidth: 14,
   /** How far the lock rocks each way before it opens, in degrees. */
   unlockShakeDeg: 14,
+  /** Stage 55: the welcome's stage (the ember's disc), a rising spark, the ring that bursts out as it lights, and a day on the comeback run. */
+  relightStage: 136,
+  relightSpark: 10,
+  relightRing: 240,
+  relightRise: 110,
+  /** How much bigger than a big icon the ember and the lit flame are drawn. */
+  relightFlameScale: 2.4,
+  comebackNode: 40,
+  comebackLine: 4,
   /** Stage 51: the report preview (its resting tilt in degrees, its mini chart, the printer slot it comes out of, the stamp). */
   reportTiltDeg: 2,
   reportChart: 56,
@@ -927,6 +942,13 @@ export const duration = {
   unlockWait: 350,
   unlockPop: 520,
   unlockRaysTurn: 14000,
+  /** Stage 55: the ember glowing, sparks rising one after another, the flame catching, its ring bursting out, and a comeback day filling. */
+  relightEmber: 700,
+  relightSpark: 900,
+  relightSparkStagger: 120,
+  relightCatch: 1300,
+  relightRing: 900,
+  comebackNodeIn: 360,
   /** Stage 51: the preview's numbers counting up, its parts sliding in, its gentle float, and the report printing out step by step. */
   reportCount: 700,
   reportPart: 260,

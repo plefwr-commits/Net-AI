@@ -165,6 +165,10 @@ export const ANALYTICS_EVENTS = [
   'siri_settings_opened',
   // Stage 53: the app's language
   'language_set',
+  // Stage 55: welcome back
+  'comeback_welcomed',
+  'comeback_done',
+  'comeback_notes_set',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

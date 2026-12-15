@@ -10,6 +10,7 @@ import { coachMemoryCopyEs } from './coachMemoryCopy.ts';
 import { cookAlongCopyEs } from './cookAlongCopy.ts';
 import { cycleCopyEs } from './cycleCopy.ts';
 import { feelCopyEs } from './feelCopy.ts';
+import { comebackCopyEs } from './comebackCopy.ts';
 import { firstWeekCopyEs } from './firstWeekCopy.ts';
 import { gardenCopyEs } from './gardenCopy.ts';
 import { glp1CopyEs } from './glp1Copy.ts';
@@ -53,6 +54,7 @@ export const spanishCopy: Widen<Copy> = {
   value: valueCopyEs,
   plus: plusCopyEs,
   firstWeek: firstWeekCopyEs,
+  comeback: comebackCopyEs,
   report: reportCopyEs,
   siri: siriCopyEs,
   kitchens: kitchensCopyEs,

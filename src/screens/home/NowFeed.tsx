@@ -43,6 +43,7 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   stats: 'flame',
   plus: 'trending-down',
   firstWeek: 'lock-open',
+  comeback: 'arrow-redo',
 };
 
 /** Whether "More for today" is open (kept while the app runs). */

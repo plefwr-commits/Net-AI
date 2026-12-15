@@ -318,6 +318,7 @@ export const esPart1: Part1 = {
       streak: 'En llamas',
       early: 'Madrugador',
       mover: 'En movimiento',
+      comeback: 'De regreso',
     },
     about: {
       logger: (n: number) => `Registra ${n} días`,
@@ -328,6 +329,7 @@ export const esPart1: Part1 = {
       streak: (n: number) => `Registra ${n} días seguidos`,
       early: (n: number) => `Registra antes de las 9 a. m. ${n} días`,
       mover: (n: number) => `Haz Power Up ${n} veces`,
+      comeback: (n: number) => (n === 1 ? 'Termina un reto de regreso' : `Termina ${n} retos de regreso`),
     },
     tiers: ['Bronce', 'Plata', 'Oro'],
     notYet: 'Todavía no',

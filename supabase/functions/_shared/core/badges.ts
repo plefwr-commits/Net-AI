@@ -1,16 +1,17 @@
 // Stage 6's badge collection. Each badge has three tiers (bronze, silver, gold
 // in spirit; drawn orange, aqua and gold) earned by doing more of something
-// worth repeating: logging, protein, swaps, streaks, early starts, and (Stage 10)
-// Power Ups. Built from the all-time day totals Home already has. Nothing
-// counts eating less.
+// worth repeating: logging, protein, swaps, streaks, early starts, (Stage 10)
+// Power Ups and (Stage 55) finished comeback runs. Built from the all-time day
+// totals Home already has. Nothing counts eating less.
 //
 // A badge tier, once earned, stays earned (the phone remembers the best tier
 // it has shown), so a later change, like a higher protein target, never takes
 // one away.
 
+import { comebacksDone } from './comeback.ts';
 import type { DayTotals } from './types.ts';
 
-export const BADGE_KEYS = ['logger', 'meals', 'protein', 'peak', 'swapper', 'streak', 'early', 'mover'] as const;
+export const BADGE_KEYS = ['logger', 'meals', 'protein', 'peak', 'swapper', 'streak', 'early', 'mover', 'comeback'] as const;
 export type BadgeKey = (typeof BADGE_KEYS)[number];
 
 /** What each tier asks for, lowest first. */
@@ -23,6 +24,7 @@ export const BADGE_TIERS: Record<BadgeKey, readonly [number, number, number]> = 
   streak: [7, 30, 100], // best streak, in days
   early: [5, 20, 60], // days with a first log before 9am
   mover: [5, 25, 100], // Power Ups (logged workouts)
+  comeback: [1, 3, 6], // finished comeback runs
 };
 
 export const EARLY_BEFORE_MINUTES = 9 * 60;
@@ -36,6 +38,7 @@ export interface BadgeStats {
   bestStreak: number;
   earlyDays: number;
   powerUps: number;
+  comebacks: number;
 }
 
 export function badgeStats(input: {
@@ -56,6 +59,7 @@ export function badgeStats(input: {
     bestStreak: input.bestStreak,
     earlyDays: logged.filter((d) => d.firstLogMinutes !== null && d.firstLogMinutes < EARLY_BEFORE_MINUTES).length,
     powerUps: input.powerUps ?? 0,
+    comebacks: comebacksDone(logged.map((d) => d.date)),
   };
 }
 
@@ -68,6 +72,7 @@ const VALUE: Record<BadgeKey, keyof BadgeStats> = {
   streak: 'bestStreak',
   early: 'earlyDays',
   mover: 'powerUps',
+  comeback: 'comebacks',
 };
 
 export interface Badge {
