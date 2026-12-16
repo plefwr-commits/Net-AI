@@ -89,6 +89,9 @@ export default function RootLayout() {
           <Stack.Screen name="protein-value" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="plus" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="freezes" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="invite/index" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="invite/[code]" options={{ animation: 'slide_from_bottom' }} />
+          <Stack.Screen name="redeem" options={{ animation: 'slide_from_bottom' }} />
           {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
           <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
           <Stack.Screen name="index" options={{ animation: 'none' }} />

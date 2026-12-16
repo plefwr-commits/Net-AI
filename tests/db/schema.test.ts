@@ -344,6 +344,14 @@ describe('Delete account', () => {
         );
       });
     }
+    // Stage 57: each has an invite code and a month from the other.
+    await as(db, 'service_role', null, async (tx) => {
+      await tx.query(`insert into public.invite_codes (user_id, code) values ($1, 'DELAAA'), ($2, 'KEEPBB')`, [id, keep]);
+      await tx.query(
+        `insert into public.plus_gifts (user_id, reason, friend_id) values ($1, 'reward', $2), ($2, 'reward', $1)`,
+        [id, keep],
+      );
+    });
 
     const { rows: tables } = await db.query<{ table_name: string; column_name: string }>(
       `select table_name, column_name from information_schema.columns
@@ -360,7 +368,7 @@ describe('Delete account', () => {
     };
 
     expect(tables.map((t) => t.table_name).sort()).toEqual([
-      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'crew_members', 'crew_status', 'events', 'food_image_usage', 'meals', 'milestones', 'moments_seen', 'plus_subscriptions', 'profiles', 'streak_freezes', 'swaps', 'workouts',
+      'ai_usage', 'coach_shown', 'cookbook', 'cookbook_cooks', 'crew_members', 'crew_status', 'events', 'food_image_usage', 'invite_codes', 'meals', 'milestones', 'moments_seen', 'plus_gifts', 'plus_subscriptions', 'profiles', 'streak_freezes', 'swaps', 'workouts',
     ]);
     expect(await countFor(id)).toBeGreaterThan(0);
     await db.query('delete from auth.users where id = $1', [id]);

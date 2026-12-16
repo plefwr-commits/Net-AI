@@ -12,6 +12,7 @@ import { cycleCopyEs } from './cycleCopy.ts';
 import { feelCopyEs } from './feelCopy.ts';
 import { comebackCopyEs } from './comebackCopy.ts';
 import { freezeCopyEs } from './freezeCopy.ts';
+import { inviteCopyEs } from './inviteCopy.ts';
 import { firstWeekCopyEs } from './firstWeekCopy.ts';
 import { gardenCopyEs } from './gardenCopy.ts';
 import { glp1CopyEs } from './glp1Copy.ts';
@@ -57,6 +58,7 @@ export const spanishCopy: Widen<Copy> = {
   firstWeek: firstWeekCopyEs,
   comeback: comebackCopyEs,
   freezes: freezeCopyEs,
+  invites: inviteCopyEs,
   report: reportCopyEs,
   siri: siriCopyEs,
   kitchens: kitchensCopyEs,

@@ -30,8 +30,9 @@ import {
 } from '@core/plus.ts';
 
 import { track } from '@/analytics/index.ts';
-import { currentUserId } from '@/auth/session.ts';
+import { currentUserId, useSession } from '@/auth/session.ts';
 import { copy } from '@/copy/en-US.ts';
+import { giftedPlusUntil } from '@/invites/invites.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
@@ -275,10 +276,22 @@ export function usePlus(nowMs: number): PlusView {
   return plusView(state.userId === userId ? state : EMPTY, nowMs);
 }
 
-/** Whether whoever is signed in is on Plus right now. */
+/** Whether whoever is signed in has bought Plus and it's on right now. */
 export function plusActiveNow(nowMs: number = Date.now()): boolean {
   const state = plusStore.get();
   return state.userId !== null && state.userId === currentUserId() && plusView(state, nowMs).active;
+}
+
+/** Whether bought Plus is on, following the store without loading anything (Stage 57). */
+export function usePlusBought(nowMs: number): boolean {
+  const state = useStore(plusStore);
+  const userId = useSession().userId;
+  return state.userId !== null && state.userId === userId && plusView(state, nowMs).active;
+}
+
+/** Whether Plus is on right now, bought or a month from a friend's invite (Stage 57). */
+export function plusOnNow(nowMs: number = Date.now()): boolean {
+  return plusActiveNow(nowMs) || giftedPlusUntil(nowMs) !== null;
 }
 
 // ------------------------------------------------------------ actions

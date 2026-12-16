@@ -4,6 +4,8 @@
 // Stage 50: once Plus can be bought on this phone, "Start logging" goes by the
 // Plus offer first (the free trial), and "Continue free" goes on to Home.
 // Stage 54: the reveal is day 1 of the first week.
+// Stage 57: a friend's code waiting from a link (or typed in at the start)
+// opens its golden ticket first, so the month is theirs before the Plus offer.
 
 import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
@@ -21,9 +23,10 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startFirstWeek } from '@/firstWeek/firstWeek.ts';
+import { pendingInvite } from '@/invites/invites.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { appNow } from '@/lib/time.ts';
-import { plusActiveNow } from '@/plus/plus.ts';
+import { plusOnNow } from '@/plus/plus.ts';
 import { purchases } from '@/plus/purchases';
 import { useProfile } from '@/profile/profile.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
@@ -55,11 +58,15 @@ export function RevealStep() {
           <PrimaryButton
             testID="start-logging"
             label={copy.setup.startLogging}
-            onPress={() => {
-              resetDraft();
-              if (purchases.offered() && !plusActiveNow()) startFresh({ pathname: '/plus', params: { from: 'setup' } });
-              else startFresh('/home');
-            }}
+            onPress={() =>
+              void (async () => {
+                resetDraft();
+                const friendCode = await pendingInvite();
+                if (friendCode) startFresh({ pathname: '/invite/[code]', params: { code: friendCode, from: 'setup' } });
+                else if (purchases.offered() && !plusOnNow()) startFresh({ pathname: '/plus', params: { from: 'setup' } });
+                else startFresh('/home');
+              })()
+            }
           />
           {session.isGuest ? (
             <TextLink

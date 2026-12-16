@@ -11,6 +11,9 @@
 // button claims it (it starts at the next renewal), with confetti.
 // Before the stores are set up (or on the web link) it's a preview: the same
 // staircase and perks, and the button plays the price drop.
+// Stage 57: a month from a friend's invite shows under the hero (running, or
+// waiting to start); while one is running the button just says Done. Not on
+// Plus at all, a golden link goes to Invite friends.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -18,6 +21,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
 
 import { FREE_AI_ACTIONS_PER_DAY, USER_AI_ACTIONS_PER_DAY } from '@core/aiLimits.ts';
+import { giftedUntil } from '@core/invites.ts';
 import { PLUS_TOP_STEP, type PlusStep } from '@core/plus.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -32,10 +36,12 @@ import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { useInvites } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { buyPlus, claimPriceDrop, clearPlusOutcome, loadPlus, managePlus, money, type PlusView, restorePlus, shortDate, usePlus } from '@/plus/plus.ts';
+import { PlusGiftPanel } from '@/screens/invites/PlusGiftPanel.tsx';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PriceStairs } from './PriceStairs.tsx';
@@ -261,7 +267,9 @@ export function PlusScreen() {
   const params = useLocalSearchParams<{ from?: string }>();
   const from = typeof params.from === 'string' && params.from.length > 0 ? params.from : 'settings';
   const session = useSession();
-  const view = usePlus(useNow(60_000));
+  const nowMs = useNow(60_000);
+  const view = usePlus(nowMs);
+  const invites = useInvites();
   const reduceMotion = useReduceMotion();
   const [picked, setPicked] = useState<PlusStep | null>(null);
   const [demo, setDemo] = useState<PlusStep | null>(null);
@@ -306,6 +314,7 @@ export function PlusScreen() {
   }
 
   const onPlus = view.active;
+  const gifted = !onPlus && invites.snapshot !== null && giftedUntil(invites.snapshot.gifts, nowMs) !== null;
   const shownStep: PlusStep = demo ?? picked ?? (onPlus ? (view.step ?? 1) : view.startAt);
   const floor = view.labels[PLUS_TOP_STEP];
   const done = view.outcome?.kind === 'bought' && from === 'setup';
@@ -315,6 +324,8 @@ export function PlusScreen() {
   let terms: string | null = null;
   if (done) {
     button = <PrimaryButton testID="plus-start-logging" label={copy.setup.startLogging} onPress={() => startFresh('/home')} />;
+  } else if (gifted) {
+    button = <PrimaryButton testID="plus-done" label={p.done} onPress={() => leave(from)} />;
   } else if (!view.offered) {
     button = <PrimaryButton testID="plus-watch" label={p.previewButton} leading={<Icon name="trending-down" tint={color.onPrimary} />} onPress={watchDrop} />;
   } else if (view.unavailable) {
@@ -362,7 +373,7 @@ export function PlusScreen() {
               {`${terms} ${p.billedBy}`}
             </AppText>
           ) : null}
-          {done ? null : onPlus ? null : <TextLink testID="plus-not-now" label={exitLabel} onPress={decline} />}
+          {done || onPlus || gifted ? null : <TextLink testID="plus-not-now" label={exitLabel} onPress={decline} />}
         </>
       }
     >
@@ -414,6 +425,8 @@ export function PlusScreen() {
       </FadeIn>
 
       <OutcomeNote view={view} />
+
+      <PlusGiftPanel snapshot={invites.snapshot} nowMs={nowMs} paid={onPlus} busy={invites.busy !== null} />
 
       {onPlus && view.claimable !== null && view.outcome?.kind !== 'claimed' ? <DropPanel view={view} step={view.claimable} /> : null}
 

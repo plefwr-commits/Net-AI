@@ -1,4 +1,5 @@
 // Setup step 1: what the user wants to do. The word "goal" is never shown.
+// Stage 57: a golden pill under the choices for a code from a friend.
 
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
@@ -12,6 +13,7 @@ import type { IconName } from '@/components/Icon.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { FriendCodePill } from '@/screens/invites/FriendCodePill.tsx';
 import { spacing } from '@/theme/tokens.ts';
 
 import { updateDraft, useSetupDraft } from './draftStore.ts';
@@ -60,6 +62,7 @@ export function GoalStep() {
           />
         ))}
       </View>
+      <FriendCodePill />
     </Screen>
   );
 }

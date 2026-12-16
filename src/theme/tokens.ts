@@ -217,6 +217,14 @@ export const color = {
   freezeFaint: withOpacity(palette.ice, opacity.track),
   freezeEmpty: withOpacity(palette.ice, opacity.hairline),
   freezeShine: withOpacity(palette.snow, opacity.glass),
+  // Stage 57: the golden invite ticket. Dark ink on gold, its code in soft tiles, a row of holes where it tears.
+  ticket: palette.gold,
+  ticketSoft: withOpacity(palette.gold, opacity.soft),
+  ticketFaint: withOpacity(palette.gold, opacity.track),
+  ticketTile: withOpacity(palette.ink950, opacity.track),
+  ticketHole: withOpacity(palette.ink950, opacity.soft),
+  ticketRay: withOpacity(palette.gold, opacity.ambient),
+  ticketEmpty: withOpacity(palette.gold, opacity.hairline),
   // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
   printPaper: '#FBFEFC',
   printTint: '#EAF6EF',
@@ -292,6 +300,9 @@ export const gradient = {
   /** Stage 51: the band across the top of the report, and its stamp. */
   printBand: ['#13A874', '#7CC21B'],
   reportStamp: [palette.lime, palette.mint],
+  /** Stage 57: the golden invite ticket and its tear-off stub. */
+  inviteTicket: [palette.gold, palette.orange],
+  inviteStub: [palette.orange, palette.gold],
 } as const;
 
 /** Confetti and spark colors: the energy, protein and swap families only. */
@@ -722,6 +733,23 @@ export const size = {
   freezeShardFly: 150,
   freezeSpike: 16,
   freezeDay: 30,
+  /** Stage 57: the golden ticket (its widest, the notches where it tears, the holes along the tear, a code tile, the band of light), the burst behind it, how far each half flies and tips as it tears, a mini ticket for a month earned, a friend's badge and day dot. */
+  ticketMax: 380,
+  ticketNotch: 26,
+  ticketHole: 6,
+  ticketTile: 36,
+  ticketTileHeight: 48,
+  ticketShine: 80,
+  ticketRays: 340,
+  ticketRayWidth: 14,
+  ticketLift: 70,
+  ticketDrop: 220,
+  ticketTearDeg: 12,
+  ticketWiggleDeg: 3,
+  inviteMini: 40,
+  inviteMiniHeight: 28,
+  inviteAvatar: 40,
+  inviteDot: 12,
   /** Stage 51: the report preview (its resting tilt in degrees, its mini chart, the printer slot it comes out of, the stamp). */
   reportTiltDeg: 2,
   reportChart: 56,
@@ -973,6 +1001,13 @@ export const duration = {
   freezeShatter: 750,
   freezeGemPop: 520,
   freezeFill: 700,
+  /** Stage 57: the band of light crossing the ticket and the pause before the next, a wiggle, the tear, the burst, and the rays turning. */
+  ticketShine: 1300,
+  ticketShinePause: 2400,
+  ticketWiggle: 110,
+  ticketTear: 750,
+  ticketBurst: 620,
+  ticketRaysTurn: 16000,
   /** Stage 51: the preview's numbers counting up, its parts sliding in, its gentle float, and the report printing out step by step. */
   reportCount: 700,
   reportPart: 260,

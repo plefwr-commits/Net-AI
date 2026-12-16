@@ -85,8 +85,9 @@ export function usageStore() {
 
 /**
  * Stage 50: someone's AI plan. Plus counts as soon as the webhook has it,
- * live or not. Everyone else is 'free' once the PLUS_LIVE secret is "true",
- * and 'open' (the old 40 a day) until then.
+ * live or not, and so does a month given by a friend's invite (Stage 57).
+ * Everyone else is 'free' once the PLUS_LIVE secret is "true", and 'open'
+ * (the old 40 a day) until then.
  */
 const PLUS_COLUMNS = 'active, step, pending_step, months_paid, step_months, trial, will_renew, expires_at, store, last_event_ms';
 
@@ -95,7 +96,15 @@ export async function plusPlan(userId: string): Promise<AiPlan> {
   const { data, error } = await adminClient().from('plus_subscriptions').select(PLUS_COLUMNS).eq('user_id', userId).maybeSingle();
   if (error) return 'open';
   if (isPlusActive(recordFromRow(data), Date.now())) return 'plus';
+  if (await giftedPlus(userId)) return 'plus';
   return live ? 'free' : 'open';
+}
+
+/** Stage 57: a month of Plus from an invite, running right now. Unreadable counts as none. */
+async function giftedPlus(userId: string): Promise<boolean> {
+  const now = new Date().toISOString();
+  const { data, error } = await adminClient().from('plus_gifts').select('id').eq('user_id', userId).lte('starts_at', now).gt('ends_at', now).limit(1);
+  return !error && Array.isArray(data) && data.length > 0;
 }
 
 /** What plus-webhook needs: its secret, the event log, the rows and server-side events. */

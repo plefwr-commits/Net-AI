@@ -75,7 +75,7 @@ import { copy } from '@/copy/en-US.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
-import { plusActiveNow } from '@/plus/plus.ts';
+import { plusOnNow } from '@/plus/plus.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
 import { cheerExperiment, coachMemoryStore, forgetMemory, markNotesSeen, memoryForCoach, memoryPicks, remember, startExperiment } from './coachMemory.ts';
@@ -587,7 +587,7 @@ function parseFacts(v: unknown): MemoryFact[] {
 
 function aiAllowed(): boolean {
   // Guests get the built-in coach, unless they're on Plus (Stage 50).
-  return (!sessionStore.get().isGuest || plusActiveNow()) && !coachStore.get().limited;
+  return (!sessionStore.get().isGuest || plusOnNow()) && !coachStore.get().limited;
 }
 
 async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {

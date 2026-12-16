@@ -24,6 +24,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { plusActiveNow } from '@/plus/plus.ts';
+import { InviteRow } from '@/screens/invites/InviteRow.tsx';
 import { PlusRow } from '@/screens/plus/PlusRow.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
@@ -242,6 +243,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
       </AppText>
 
       <PlusRow />
+      <InviteRow />
 
       <View style={styles.section}>
         <SectionLabel>{copy.personal.title}</SectionLabel>

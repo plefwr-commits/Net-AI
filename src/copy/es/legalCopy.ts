@@ -74,6 +74,7 @@ const privacy: LegalDoc = {
         'Net AI guarda si tienes Plus, tu escalón de precio, una bajada de precio que reclamaste y cuántos meses has pagado, para que tu precio siga bajando.',
         'Las notas de uso incluyen abrir la pantalla de Plus, empezar Plus, reclamar una bajada de precio y cada mes pagado. Nunca lo que pagaste.',
         'Borrar cuenta elimina esto y le pide a RevenueCat que olvide tus compras. No cancela Plus: cancélalo en los ajustes de App Store o Google Play.',
+        'Invitar amigos: Net AI guarda tu código, qué cuenta lo abrió y cuándo, y los meses de Plus que dio. Alguien que invitas aparece solo como "Amigo 1", con cuántos días registró una comida, hasta 3. Nunca su nombre ni lo que comió, y tampoco ve lo tuyo.',
       ],
     },
     {

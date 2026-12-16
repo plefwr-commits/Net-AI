@@ -169,9 +169,16 @@ export const ANALYTICS_EVENTS = [
   'comeback_welcomed',
   'comeback_done',
   'comeback_notes_set',
+  // Stage 56: streak freezes you earn
   'freeze_earned',
   'freeze_saved_shown',
   'freezes_opened',
+  // Stage 57: invite friends (invite_got_going comes from the server)
+  'invite_opened',
+  'invite_shared',
+  'invite_redeemed',
+  'invite_got_going',
+  'plus_gift_started',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

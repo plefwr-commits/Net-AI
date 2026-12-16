@@ -38,6 +38,7 @@ import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
 import { comebackCopy } from './comebackCopy.ts';
 import { freezeCopy } from './freezeCopy.ts';
+import { inviteCopy } from './inviteCopy.ts';
 import { firstWeekCopy } from './firstWeekCopy.ts';
 import { reportCopy } from './reportCopy.ts';
 import { kitchensCopy } from './kitchensCopy.ts';
@@ -2217,6 +2218,7 @@ const en = {
   firstWeek: firstWeekCopy,
   comeback: comebackCopy,
   freezes: freezeCopy,
+  invites: inviteCopy,
   report: reportCopy,
   /** Stage 52: Siri, Apple Watch and the app icon's quick actions. */
   siri: siriCopy,

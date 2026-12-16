@@ -1,17 +1,23 @@
 // Stage 50: Net AI Plus at the top of Settings: what month someone's in and
 // their price, a price drop to claim, or (not on Plus) that the price drops
 // every month. Tap for the Plus screen.
+// Stage 57: a month from a friend's invite running shows here too.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { giftedUntil } from '@core/invites.ts';
+
+import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useNow } from '@/hooks/useNow.ts';
+import { inviteStore } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { usePlus } from '@/plus/plus.ts';
+import { shortDate, usePlus } from '@/plus/plus.ts';
+import { useStore } from '@/state/store.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PlusBadge } from './PlusScreen.tsx';
@@ -19,9 +25,15 @@ import { PlusBadge } from './PlusScreen.tsx';
 const p = copy.plus;
 
 export function PlusRow() {
-  const view = usePlus(useNow(60_000));
+  const nowMs = useNow(60_000);
+  const view = usePlus(nowMs);
+  const invites = useStore(inviteStore);
+  const userId = useSession().userId;
+  const gifted = !view.active && invites.snapshot && invites.userId === userId ? giftedUntil(invites.snapshot.gifts, nowMs) : null;
   const line =
-    view.active && view.claimable !== null
+    gifted !== null
+      ? `${copy.invites.plusGiftTitle}. ${copy.invites.plusGiftBody(shortDate(gifted))}`
+      : view.active && view.claimable !== null
       ? p.settingsClaim(view.labels[view.claimable])
       : view.active
         ? view.trial
@@ -45,7 +57,7 @@ export function PlusRow() {
       <View style={styles.flex}>
         <View style={styles.title}>
           <AppText weight="extrabold">{p.name}</AppText>
-          {view.active ? <PlusBadge /> : null}
+          {view.active || gifted !== null ? <PlusBadge /> : null}
         </View>
         <AppText variant="small" tone={view.claimable !== null ? 'energy' : 'muted'} weight={view.claimable !== null ? 'bold' : 'regular'} testID="settings-plus-line">
           {line}

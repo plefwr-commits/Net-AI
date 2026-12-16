@@ -94,6 +94,7 @@ const privacy: LegalDoc = {
         'Net AI keeps whether you are on Plus, your price step, a price drop you claimed and how many months you have paid, so your price keeps dropping.',
         'Usage notes include opening the Plus screen, starting Plus, claiming a price drop and each paid month. Never what you paid.',
         'Delete account erases this and asks RevenueCat to forget your purchases. It does not cancel Plus: cancel it in your App Store or Google Play settings.',
+        'Invite friends: Net AI keeps your invite code, which account opened it and when, and the months of Plus it gave. Someone you invite shows up only as "Friend 1", with how many days they logged a meal, up to 3. Never their name or what they ate, and they never see yours.',
       ],
     },
     {
