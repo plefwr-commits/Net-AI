@@ -131,7 +131,14 @@ Claude and it will add it. It shows on the Find support and privacy pages.
 ## 6. Prove the scan is the best
 
 The photo scan is the first thing people judge. Measure it before telling anyone it's
-better than Cal AI:
+better than Cal AI.
+
+**Easiest, on GitHub:** add your Claude API key as a repository secret named
+`ANTHROPIC_API_KEY` (GitHub, **Settings**, **Secrets and variables**, **Actions**, **New
+repository secret**; paste it only there). Then **Actions**, **Scan accuracy**, **Run
+workflow**. In about 5 minutes the report is on the run's page.
+
+**Or on your own computer**, in the project folder:
 
 ```bash
 npm run bench:scan -- prepare --count 60

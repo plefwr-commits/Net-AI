@@ -1,0 +1,71 @@
+# Photo scan accuracy test (scripts/bench/scan-accuracy.ts), on GitHub's machines.
+# Runs only by hand: Actions, Scan accuracy, Run workflow. It needs the
+# ANTHROPIC_API_KEY repository secret (Settings, Secrets and variables, Actions).
+# 60 meals cost about $1 of Claude credit. The report shows on the run's page,
+# and each line is also a notice, so it can be read without signing in.
+
+name: Scan accuracy
+
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: How many weighed meals to scan
+        default: '60'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: scan-bench
+  cancel-in-progress: false
+
+jobs:
+  bench:
+    name: Photo scan against weighed meals
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check the key is there
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the ANTHROPIC_API_KEY secret first: Settings, Secrets and variables, Actions, New repository secret."
+            exit 1
+          fi
+
+      - name: Download the meals
+        env:
+          COUNT: ${{ inputs.count }}
+        run: npm run bench:scan -- prepare --count "$COUNT"
+
+      - name: Scan them
+        # bash here means pipefail, so a failed run isn't hidden by tee.
+        shell: bash
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: npm run bench:scan -- run | tee report.txt
+
+      - name: Show the report
+        if: always()
+        run: |
+          [ -f report.txt ] || exit 0
+          {
+            echo '## Photo scan accuracy'
+            echo '```'
+            sed -n '/Net AI photo scan/,$p' report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/Net AI photo scan/,/Speed/p' report.txt | sed '/^\s*$/d' | while IFS= read -r line; do
+            echo "::notice title=Scan accuracy::$line"
+          done
