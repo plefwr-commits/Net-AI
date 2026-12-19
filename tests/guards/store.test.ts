@@ -1,0 +1,70 @@
+// The store listing (STORE.md) fits Apple's limits and follows the app's own
+// copy rules in both languages.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { findBannedAiPhrase } from '@core/aiText.ts';
+
+const md = fs.readFileSync(path.join(process.cwd(), 'STORE.md'), 'utf8');
+const [, english = '', spanish = ''] = md.split(/^## (?:English \(U\.S\.\)|Español \(México\))$/m);
+const spanishListing = spanish.split(/^## /m)[0];
+
+/** The text under a bold label, up to the next label or section. */
+function field(section: string, label: string): string {
+  const start = section.indexOf(`**${label}**`);
+  if (start < 0) throw new Error(`No ${label}`);
+  const body = section.slice(section.indexOf('\n', start) + 1);
+  const end = body.search(/\n\*\*|\n## /);
+  return (end < 0 ? body : body.slice(0, end)).trim().replace(/\n(?!\n|- |[A-ZÁÉÍÓÚÑ¿ ]{4,}\n)/g, ' ');
+}
+
+const LISTINGS = [
+  { lang: 'en', section: english, name: 'App name', subtitle: 'Subtitle', promo: 'Promotional text', keywords: 'Keywords', description: 'Description' },
+  { lang: 'es', section: spanishListing, name: 'Nombre de la app', subtitle: 'Subtítulo', promo: 'Texto promocional', keywords: 'Palabras clave', description: 'Descripción' },
+] as const;
+
+const EMOJI = /\p{Extended_Pictographic}/u;
+const EM_DASH = String.fromCodePoint(0x2014);
+const words = (s: string) => s.toLowerCase().split(/[^a-záéíóúñü0-9]+/).filter(Boolean);
+
+describe.each(LISTINGS)('store listing ($lang)', (l) => {
+  const name = field(l.section, l.name);
+  const subtitle = field(l.section, l.subtitle);
+  const keywords = field(l.section, l.keywords);
+  const description = field(l.section, l.description);
+  const all = [name, subtitle, field(l.section, l.promo), keywords, description];
+
+  it("fits Apple's limits", () => {
+    expect(name.length).toBeLessThanOrEqual(30);
+    expect(subtitle.length).toBeLessThanOrEqual(30);
+    expect(field(l.section, l.promo).length).toBeLessThanOrEqual(170);
+    expect(Buffer.byteLength(keywords, 'utf8')).toBeLessThanOrEqual(100);
+    expect(description.length).toBeLessThanOrEqual(4000);
+    expect(description.length).toBeGreaterThan(1000);
+  });
+
+  it("keywords don't waste space on spaces or words already in the name and subtitle", () => {
+    expect(keywords).not.toMatch(/\s/);
+    const taken = new Set(words(`${name} ${subtitle}`));
+    expect(keywords.split(',').filter((k) => taken.has(k))).toEqual([]);
+    expect(new Set(keywords.split(',')).size).toBe(keywords.split(',').length);
+  });
+
+  it('follows the copy rules: no guilt words, no eating less, no emoji or em dashes', () => {
+    for (const text of all) {
+      expect(findBannedAiPhrase(text)).toBeNull();
+      expect(text.includes(EM_DASH) || EMOJI.test(text)).toBe(false);
+      expect(text).not.toMatch(/\b(left|remaining|budgets?|goals?|ate less|eating less|eat less)\b/i);
+      expect(text).not.toMatch(/(?:^|[^a-záéíóúñü])(te quedan?|quedan|restantes?|presupuestos?|metas?|comer menos|come menos|comiste menos|sin culpas?)(?![a-záéíóúñü])/i);
+    }
+  });
+
+  it('says what Plus costs, that it renews, and links the terms and privacy', () => {
+    expect(description).toContain('$9.99');
+    expect(description).toContain('$4.99');
+    expect(description).toMatch(/renews automatically|se renueva solo/);
+    expect(description).toContain('https://plefwr-commits.github.io/Net-AI/terms/');
+    expect(description).toContain('https://plefwr-commits.github.io/Net-AI/privacy/');
+  });
+});

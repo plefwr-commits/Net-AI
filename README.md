@@ -3,6 +3,18 @@
 A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS development build, Supabase
 (auth, Postgres, Edge Functions) and Claude, which is called only from Edge Functions.
 
+## Launch
+
+New features are on hold until the app is in real people's hands. [LAUNCH.md](LAUNCH.md) is
+the ordered list from here to the stores (accounts, keys, builds, TestFlight, Plus, review),
+with what's already done in the code. [STORE.md](STORE.md) has the store listing in English
+and Spanish. Two tools measure whether the app is working:
+
+- `npm run bench:scan`: the photo scan's accuracy and speed on 60 weighed meals
+  (Nutrition5k), and side by side with another app on the same photos.
+- `supabase/queries/launch_metrics.sql`: day 1 and day 7 return, the funnel from setup to
+  paying, how meals get logged and which features people use.
+
 ## Status
 
 The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2.md), [STAGE3.md](STAGE3.md), [STAGE4.md](STAGE4.md), [STAGE5.md](STAGE5.md), [STAGE6.md](STAGE6.md), [STAGE7.md](STAGE7.md), [STAGE8.md](STAGE8.md), [STAGE9.md](STAGE9.md), [STAGE10.md](STAGE10.md) and [STAGE11.md](STAGE11.md).
@@ -72,7 +84,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 54: The first week: one new thing opens every day for a new account's first 7 days (Quests, Ask Coach, Craving Flip and Power Up, Cook this and the garden, Food and feel and crews, then Seasons and Week Wrapped). A "Your first week" track leads Home, a gold vault rocks and pops open with confetti for each unlock, one thing a day can open early, everything can open at once, day 7 is a trophy, and that morning's meal reminder says what opens. Health and safety features are there from day 1; anyone who set up before keeps everything (see STAGE54.md) | Done |
 | Stage 55: Welcome back: after 3 days away the flame relights in a full-screen welcome (sparks off a cold ember, then it catches with a gold halo and confetti) that shows the level, best streak and badges are still theirs; a comeback run card leads Home (a meal on 3 days within a week is worth +50 XP and the new Bounce back badge); if someone stays away, two come-back notes (9 and 20 days after the last open, then nothing) with a Welcome-back notes switch in Settings (see STAGE55.md) | Done |
 | Stage 56: Streak freezes you earn: ice crystals next to the flame (start with 1, every 5 days in a row earns another, hold up to 3), a quiet day uses one, a "Freeze earned!" toast, a full-screen moment when a freeze saved the streak (frost closes around the flame, then shatters), and a freezes sheet from the streak tile (see STAGE56.md) | Done |
-| Stage 57: Invite friends, give a month get a month: a golden ticket with your code to share, a friend's month of Plus that tears open, a month for you once they log on 3 days (up to 6), friends' day dots, months that wait to start, a code from a link kept through setup, Plus and Settings entries (see STAGE57.md) | Part 1 done |
+| Stage 57: Invite friends, give a month get a month: a golden ticket with your code to share, a friend's month of Plus that tears open, a month for you once they log on 3 days (up to 6), friends' day dots, months that wait to start, a code from a link kept through setup, Plus and Settings entries (see STAGE57.md) | Part 1 done; Part 2 (Home card, friend toast) on hold for launch |
 
 ## Web preview
 

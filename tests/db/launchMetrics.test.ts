@@ -1,0 +1,97 @@
+// Launch metrics (supabase/queries/launch_metrics.sql): every block runs against
+// the real schema, and retention counts the right days.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import type { PGlite } from '@electric-sql/pglite';
+
+import { freshDb, newMealId, newUserId } from './pg.ts';
+
+let db: PGlite;
+
+beforeAll(async () => {
+  db = await freshDb();
+}, 120_000);
+
+afterAll(async () => {
+  await db?.close();
+});
+
+function blocks(): Map<string, string> {
+  const sql = fs.readFileSync(path.join(__dirname, '../../supabase/queries/launch_metrics.sql'), 'utf8');
+  const out = new Map<string, string>();
+  for (const part of sql.split(/^-- name: /m).slice(1)) {
+    const name = part.slice(0, part.indexOf('\n')).trim();
+    out.set(name, part.slice(part.indexOf('\n') + 1));
+  }
+  return out;
+}
+
+/** A person who set up `daysAgo` days ago (at noon New York time) and logged on the given app days. */
+async function person(daysAgo: number, loggedDays: number[], over: { guest?: boolean; source?: string } = {}): Promise<string> {
+  const id = newUserId();
+  const setupAt = `(date_trunc('day', now() at time zone 'America/New_York') - interval '${daysAgo} days' + interval '12 hours') at time zone 'America/New_York'`;
+  await db.query('insert into auth.users (id, is_anonymous) values ($1, $2)', [id, over.guest ?? false]);
+  await db.query(
+    `insert into public.profiles (id, goal, sex, birth_date, height_cm, weight_kg, pregnant_or_breastfeeding, created_at)
+     values ($1, 'maintain', 'female', date '1990-05-05', 165, 70, false, ${setupAt})`,
+    [id],
+  );
+  for (const day of loggedDays) {
+    await db.query(
+      `insert into public.meals (id, user_id, food_name, portion, servings, calories_per_serving, protein_g_per_serving,
+         protein_g_at_log, is_estimate, source, logged_at, timezone)
+       values ($1, $2, 'Chicken bowl', '1 bowl', 1, 520, 40, 40, true, $3, ${setupAt} + interval '${day} days', 'America/New_York')`,
+      [newMealId(), id, over.source ?? 'photo'],
+    );
+  }
+  return id;
+}
+
+describe('Launch metrics', () => {
+  it('every block runs against the real schema', async () => {
+    const all = blocks();
+    expect([...all.keys()]).toEqual([
+      'retention_by_week',
+      'funnel_last_30_days',
+      'logging_methods_last_14_days',
+      'feature_use_last_14_days',
+      'plus_now',
+      'daily_loggers_last_30_days',
+    ]);
+    for (const sql of all.values()) await db.query(sql);
+  });
+
+  it('counts everyone in the weeks and the steps from setup to paying', async () => {
+    await person(20, [0, 1, 7]);
+    await person(20, [0]);
+    await person(20, [1, 3, 9], { guest: true, source: 'search' });
+    await person(0, [0]); // today: too new for day 1 or day 7
+    const { rows } = await db.query<{ people: number }>(blocks().get('retention_by_week')!);
+    expect(rows.reduce((acc, r) => acc + Number(r.people), 0)).toBe(4);
+
+    const funnel = await db.query<{ step: string; people: number }>(blocks().get('funnel_last_30_days')!);
+    const step = (name: string) => Number(funnel.rows.find((r) => r.step === name)?.people);
+    expect(step('finished setup')).toBe(4);
+    expect(step('made an account (not a guest)')).toBe(3);
+    expect(step('logged a meal')).toBe(4);
+    expect(step('scanned a photo')).toBe(3);
+    expect(step('logged on 3 different days')).toBe(2);
+  });
+
+  it('works out day 1 and day 7 rates exactly for one week of people', async () => {
+    // Run the retention query over just these people, by scoping it to their ids.
+    const ids = [await person(30, [0, 1, 7]), await person(30, [0, 1]), await person(30, [0]), await person(30, [2, 8])];
+    const sql = blocks()
+      .get('retention_by_week')!
+      .replace('from public.profiles p\n', `from public.profiles p where p.id in (${ids.map((id) => `'${id}'`).join(', ')})\n`);
+    const { rows } = await db.query<Record<string, string>>(sql);
+    const sum = (key: string) => rows.reduce((acc, r) => acc + Number(r[key]) * Number(r.people), 0) / 100;
+    expect(rows.reduce((acc, r) => acc + Number(r.people), 0)).toBe(4);
+    expect(sum('logged_day_0_pct')).toBeCloseTo(3);
+    expect(sum('logged_day_1_pct')).toBeCloseTo(2);
+    expect(sum('logged_day_7_pct')).toBeCloseTo(1);
+    expect(sum('logged_week_2_pct')).toBeCloseTo(2);
+  });
+});

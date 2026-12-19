@@ -1,0 +1,216 @@
+# Launch: from code to real people
+
+The app is built. What's left is mostly accounts, keys and store forms that only you can
+do, in this order. Each step says how long it takes, what it costs, and what it unlocks.
+Steps 1 to 3 cost nothing and can be done today.
+
+New features are on hold until real people are using the app and the numbers in
+[Measure](#7-measure-every-week) say what to build next.
+
+## Already done in the code
+
+- **iPhone build settings for the store.** The privacy manifest Apple requires (the
+  "required reason" APIs the app's libraries use, no tracking) and the export compliance
+  answer (standard encryption only), so uploads don't stop to ask.
+- **The Apple Watch app waits for your Team ID.** Until `APPLE_TEAM_ID` is set (step 4),
+  iPhone builds leave the watch out instead of failing. Everything else is in.
+- **Over-the-air updates are installed** (`expo-updates`), with `preview` and
+  `production` channels in `eas.json`. Once step 4 sets it up, fixes to the app's code
+  reach phones in minutes, without waiting for App Store review.
+- **A photo scan accuracy test** (`npm run bench:scan`, see
+  [Prove the scan](#6-prove-the-scan-is-the-best)).
+- **Launch metrics** in `supabase/queries/launch_metrics.sql` (see [Measure](#7-measure-every-week)).
+- **Store listing words** in both languages in [STORE.md](STORE.md).
+
+## 1. Bring the server up to date (10 minutes, free)
+
+Until this is done, the server is missing the database changes and Edge Functions from
+recent stages, so new features fail on a real phone (invites say "Can't reach your
+invites right now").
+
+1. Supabase dashboard, your account menu, **Access Tokens**, **Generate new token**.
+   Name it `GitHub Ship`.
+2. GitHub repository, **Settings**, **Secrets and variables**, **Actions**, **New
+   repository secret**: name `SUPABASE_ACCESS_TOKEN`, value the token. Paste it only
+   there, never in a chat.
+3. **Actions** tab, **Ship**, **Run workflow** on `stage-1`. The **Server** job should
+   say it brought the database and all the Edge Functions up to date.
+
+Details: [STAGE41.md](STAGE41.md).
+
+## 2. Check the server's keys and set a spending cap (10 minutes, free)
+
+Supabase, **Edge Functions**, **Secrets**. These must be there:
+
+| Secret | What it's for | Needed for launch |
+| --- | --- | --- |
+| `ANTHROPIC_API_KEY` | Photo scans, Coach and every AI feature | Yes |
+| `OPENAI_API_KEY` | Drawing dish pictures | No (dishes show an icon without it) |
+| `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_SECRET_KEY` | Plus | At step 5 |
+| `PLUS_LIVE` | Starts the free plan's 5 AI uses a day | Only after Plus is live in both stores |
+
+Then in the Claude Console (platform.claude.com), **Limits**: set a monthly spend
+limit you're comfortable with, so a bug or abuse can't run up a big bill. The app
+already caps each account at 40 AI uses a day, and a guest at 3 in all.
+
+## 3. Pick the support email (2 minutes, free)
+
+Stores require a way to reach you. Make an address just for the app (for example a
+new Gmail or an alias like support@yourdomain), not your personal one. Add it to
+`eas.json` under `build.base.env` as `"EXPO_PUBLIC_CONTACT_EMAIL": "..."`, or tell
+Claude and it will add it. It shows on the Find support and privacy pages.
+
+## 4. Get the app on your own phone (about an hour, $99 a year for Apple)
+
+1. **Accounts:** the Apple Developer Program ($99 a year, developer.apple.com, can take
+   a day or two to approve), a free Expo account (expo.dev), and later Google Play
+   Console ($25 once).
+2. **Your Apple Team ID:** developer.apple.com, **Account**, **Membership details**,
+   the 10-character Team ID. Add it to `eas.json` under `build.base.env` as
+   `"APPLE_TEAM_ID": "..."` (it isn't a secret). That turns the watch app back on.
+3. **Link the project to Expo**, on your computer in the project folder:
+
+   ```bash
+   npx eas-cli@latest login
+   ```
+
+   ```bash
+   npx eas-cli@latest init
+   ```
+
+   The app's settings live in `app.config.ts`, which `init` can't edit, so it prints a
+   project ID. Add it to `app.config.ts` as `extra: { eas: { projectId: '...' } }`, or
+   send it to Claude and it will add it.
+4. **Turn on over-the-air updates** (writes the update URL and version rule):
+
+   ```bash
+   npx eas-cli@latest update:configure
+   ```
+
+   Again it may print what to add to `app.config.ts`; Claude can add it.
+5. **A development build on your iPhone:**
+
+   ```bash
+   npx eas-cli@latest device:create
+   ```
+
+   ```bash
+   npx eas-cli@latest build --profile development --platform ios
+   ```
+
+   Open the link it gives on your phone to install. EAS can make the signing
+   certificates for you; say yes when it asks.
+6. **Try what only a real phone can do:** a photo scan, Talk to log, the home screen
+   widget, Siri ("Hey Siri, how is my protein in Net AI"), Apple Health steps and sleep,
+   meal reminders, Chef mode timers on the Lock Screen, and the watch.
+
+## 5. TestFlight and your first testers (a day or two, mostly waiting)
+
+1. **App Store Connect**, **Apps**, **+**, **New App**: iOS, name from
+   [STORE.md](STORE.md), bundle ID `app.netai.nutrition`, SKU `netai`.
+2. Build and upload:
+
+   ```bash
+   npx eas-cli@latest build --profile production --platform ios --auto-submit
+   ```
+
+3. **TestFlight** tab: add yourself as an internal tester first. Then make an external
+   group, fill in **Test Information** (what to test: "Log your meals for a week,
+   mostly with photo scans"), and submit for Beta App Review (usually a day).
+4. Invite 20 to 50 people who actually want to eat more protein or track food: friends,
+   a gym, a GLP-1 community, a Spanish-speaking group. A public TestFlight link works.
+5. Android: Google Play Console, create the app, then upload to **Internal testing**:
+
+   ```bash
+   npx eas-cli@latest build --profile production --platform android
+   ```
+
+   Google Play asks for a **Health apps** declaration and a **Data safety** form
+   because of Health Connect. Use the answers in [Privacy answers](#privacy-answers-for-the-stores).
+
+## 6. Prove the scan is the best
+
+The photo scan is the first thing people judge. Measure it before telling anyone it's
+better than Cal AI:
+
+```bash
+npm run bench:scan -- prepare --count 60
+```
+
+```bash
+ANTHROPIC_API_KEY=... npm run bench:scan -- run
+```
+
+That scans 60 real meals whose every ingredient was weighed (Google's Nutrition5k, about
+$1 of API use) with the exact prompt, model and checks the app uses, and reports how
+far off calories and protein are, how often it's within 10% and 20%, and how fast it is.
+
+**Head to head with Cal AI:** send `.bench/scan/photos` to your phone, scan each photo
+in Cal AI from your photo library, and type its numbers into `.bench/scan/compare.csv`.
+`npm run bench:scan -- report` then puts both apps side by side on the same meals. If
+Net AI wins, that's your marketing line, with numbers. If it doesn't, that's the first
+thing to fix (prompt, model, or asking for a portion hint).
+
+## 7. Measure every week
+
+Open `supabase/queries/launch_metrics.sql`, paste a block into Supabase's **SQL
+Editor** and run it:
+
+| Block | Tells you | Good sign |
+| --- | --- | --- |
+| `retention_by_week` | Who logs again on day 1, day 7, week 2 and day 30 | Day 1 above 40%, day 7 above 20% |
+| `funnel_last_30_days` | Setup, first meal, first scan, 3 days, Plus seen, Plus started, paid | The biggest drop is the next fix |
+| `logging_methods_last_14_days` | Photo, search, barcode and the rest | Photo on top |
+| `feature_use_last_14_days` | What people actually touch | The bottom of this list is what to hide |
+| `plus_now` | Trials, paying, renewing, friends' months | Trial to paid above 30% |
+| `daily_loggers_last_30_days` | The trend line | Going up |
+
+Decide the next build from these, not from a feature list.
+
+## 8. Money: Plus in the stores (half a day)
+
+Everything for Plus is built. Set up the six subscriptions in App Store Connect and
+Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md), steps
+1 to 4. Then add the three public RevenueCat keys to `eas.json` under `build.base.env`
+(`EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, and
+`EXPO_PUBLIC_REVENUECAT_TEST_KEY` while testing; public keys are safe there). Turn on
+`PLUS_LIVE` only after the version with Plus is out in both stores.
+
+## 9. Store listing and review
+
+1. Words: [STORE.md](STORE.md) has the name, subtitle, keywords and description in
+   English and Spanish.
+2. Screenshots: iPhone 6.9-inch (1320 x 2868) is the one size Apple requires now.
+   Take them from the development build on your phone, or ask Claude to make framed
+   ones with captions.
+3. **App Privacy** in App Store Connect: see [Privacy answers](#privacy-answers-for-the-stores).
+4. **Age rating:** answer the questionnaire honestly (no mature content). The app itself
+   stops anyone under 18 at setup; say so in the review notes.
+5. **Before you submit:** check the crisis and support lines on the Find support page
+   are right for the US, including the Spanish option on 988 ("Para español, oprime
+   2"), by calling or checking 988lifeline.org.
+6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
+   that AI estimates are not medical advice, that the GLP-1 and cycle modes never give
+   dose or fertility advice and keep their data on the phone, and how Plus's price steps
+   work (STAGE50.md has a ready paragraph).
+
+## Privacy answers for the stores
+
+From what the code sends (the Privacy page in the app says the same). Nothing is used
+for tracking, and nothing is sold.
+
+| Apple category | Collected? | Linked to the person | Why |
+| --- | --- | --- | --- |
+| Contact info: email address | Yes, when signing in with email, Apple or Google | Yes | Sign-in |
+| Health and fitness | Yes: meals, weight, height, workouts | Yes | App functionality |
+| User content: photos | No. Read by the AI in real time, never stored | | |
+| User content: other | Yes: recipes saved to the cookbook. Coach questions are answered, not kept | Yes | App functionality |
+| Purchases | Yes, through RevenueCat | Yes | App functionality |
+| Identifiers: user ID | Yes | Yes | App functionality |
+| Usage data: product interaction | Yes (feature events) | Yes | Analytics |
+| Diagnostics | No | | |
+| Location, contacts, browsing, search history | No | | |
+
+Kept only on the phone and never collected: Apple Health and Health Connect steps and
+sleep, Coach chats and memory, feel checks, the GLP-1 companion, cycle-aware mode,
+recovery days and protein prices.

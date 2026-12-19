@@ -13,8 +13,10 @@ const MICROPHONE = 'Net AI uses the microphone so you can say what you ate.';
 // development or store build, not Expo Go. If either ever stops an iPhone
 // build, NET_AI_SIRI=off (both) or NET_AI_WATCH=off (just the watch) in the
 // build's env leaves it out while it's fixed.
+// Launch: the watch targets need the Apple Team ID to sign, so the watch joins the
+// build once APPLE_TEAM_ID is set (LAUNCH.md); until then an iPhone build still works.
 const SIRI = process.env.NET_AI_SIRI !== 'off';
-const WATCH = SIRI && process.env.NET_AI_WATCH !== 'off';
+const WATCH = SIRI && process.env.NET_AI_WATCH !== 'off' && Boolean(process.env.APPLE_TEAM_ID);
 
 // Reminders are local notifications only, so the push entitlement is left off.
 // The icon and splash art come from assets/source/*.svg (see README).
@@ -43,6 +45,21 @@ const config: ExpoConfig = {
     bundleIdentifier: 'app.netai.nutrition',
     usesAppleSignIn: true,
     infoPlist: { CFBundleAllowMixedLocalizations: true },
+    // Launch: only the phone's own HTTPS encryption, which is exempt, so TestFlight
+    // and App Store uploads don't stop to ask about export compliance.
+    config: { usesNonExemptEncryption: false },
+    // Launch: Apple's privacy manifest. The required-reason APIs are the ones the
+    // Expo and React Native libraries in the app declare (their PrivacyInfo
+    // files), repeated here because Apple doesn't always read those. No tracking.
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp', NSPrivacyAccessedAPITypeReasons: ['0A2A.1', '3B52.1', 'C617.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime', NSPrivacyAccessedAPITypeReasons: ['35F9.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace', NSPrivacyAccessedAPITypeReasons: ['E174.1', '85F4.1'] },
+      ],
+    },
     // Stage 52: the watch app is signed with the same team. Not a secret (every signed
     // app carries it): put the 10-character Team ID from developer.apple.com in
     // eas.json's build env as APPLE_TEAM_ID.

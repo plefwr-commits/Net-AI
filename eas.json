@@ -1,5 +1,7 @@
 {
-  "cli": { "appVersionSource": "remote" },
+  "cli": {
+    "appVersionSource": "remote"
+  },
   "build": {
     "base": {
       "env": {
@@ -7,9 +9,23 @@
         "EXPO_PUBLIC_SUPABASE_ANON_KEY": "sb_publishable_BKotJdnJG9db8s1-i1c_Qg_bWdK-PJs"
       }
     },
-    "development": { "extends": "base", "developmentClient": true, "distribution": "internal" },
-    "preview": { "extends": "base", "distribution": "internal" },
-    "production": { "extends": "base", "autoIncrement": true }
+    "development": {
+      "extends": "base",
+      "developmentClient": true,
+      "distribution": "internal"
+    },
+    "preview": {
+      "extends": "base",
+      "distribution": "internal",
+      "channel": "preview"
+    },
+    "production": {
+      "extends": "base",
+      "autoIncrement": true,
+      "channel": "production"
+    }
   },
-  "submit": { "production": {} }
+  "submit": {
+    "production": {}
+  }
 }

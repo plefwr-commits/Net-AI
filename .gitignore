@@ -52,3 +52,6 @@ supabase/.temp/
 # test output
 coverage/
 dist-pages/
+
+# Photo scan accuracy test downloads (scripts/bench)
+.bench/
