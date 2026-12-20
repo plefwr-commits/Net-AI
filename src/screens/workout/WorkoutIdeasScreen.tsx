@@ -85,7 +85,6 @@ export function WorkoutIdeasScreen() {
 
   return (
     <Screen
-      glow="energy"
       footer={
         <>
           <PrimaryButton
@@ -100,10 +99,10 @@ export function WorkoutIdeasScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.workoutIdeas.title}
       </AppText>
-      <AppText tone="muted">{copy.workoutIdeas.subtitle}</AppText>
+      <AppText tone="secondary">{copy.workoutIdeas.subtitle}</AppText>
 
       <View style={styles.pick}>
         <SectionLabel>{copy.workoutIdeas.time}</SectionLabel>
@@ -144,14 +143,14 @@ export function WorkoutIdeasScreen() {
 
       {made.kind === 'limit' ? (
         <>
-          <AppText tone="muted" testID="workout-ideas-limit">
+          <AppText tone="secondary" testID="workout-ideas-limit">
             {made.guest ? copy.workoutIdeas.limitGuest : copy.workoutIdeas.limit}
           </AppText>
           <PlusLimitLink scope={made.scope} from="workouts" />
         </>
       ) : null}
       {made.kind === 'fallback' ? (
-        <AppText tone="muted" testID="workout-ideas-fallback">
+        <AppText tone="secondary" testID="workout-ideas-fallback">
           {copy.workoutIdeas.fallback}
         </AppText>
       ) : null}
@@ -183,10 +182,10 @@ function WorkoutCard({ idea, madeForYou }: { idea: WorkoutIdea; madeForYou: bool
   const rounds = copy.workoutIdeas.rounds(idea.rounds);
   return (
     <View style={[styles.card, madeForYou && styles.cardMade]} testID={`workout-idea-${idea.key}`}>
-      <AppText variant="bodyLarge" weight="extrabold">
+      <AppText variant="bodyLarge" weight="semibold">
         {idea.name}
       </AppText>
-      <AppText tone="muted">{idea.hook}</AppText>
+      <AppText tone="secondary">{idea.hook}</AppText>
       <View style={styles.chips}>
         <Chip text={copy.workoutIdeas.minutes(idea.minutes)} />
         <Chip text={copy.workoutIdeas.intensities[idea.intensity]} />
@@ -196,16 +195,16 @@ function WorkoutCard({ idea, madeForYou }: { idea: WorkoutIdea; madeForYou: bool
         {shown.map((m, i) => (
           <View key={`${i}-${m.name}`} style={styles.move}>
             <View style={styles.dot} />
-            <AppText variant="small" weight="bold" style={styles.flex}>
+            <AppText variant="small" weight="semibold" style={styles.flex}>
               {m.name}
             </AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {m.detail}
             </AppText>
           </View>
         ))}
         {idea.moves.length > PREVIEW_MOVES ? (
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {copy.workoutIdeas.andMore(idea.moves.length - PREVIEW_MOVES)}
           </AppText>
         ) : null}
@@ -223,7 +222,7 @@ function WorkoutCard({ idea, madeForYou }: { idea: WorkoutIdea; madeForYou: bool
 function Chip({ text }: { text: string }) {
   return (
     <View style={styles.chip}>
-      <AppText variant="caption" weight="bold">
+      <AppText variant="caption" weight="semibold">
         {text}
       </AppText>
     </View>

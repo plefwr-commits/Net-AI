@@ -62,17 +62,17 @@ export function CareCard({ care, today, numbersOff }: { care: CareSignal; today:
     );
   }
   return (
-    <Card testID="care-card" accent={color.feelMood}>
+    <Card testID="care-card">
       <View style={styles.head}>
         <View style={styles.icon}>
           <Icon name="heart" tint={color.feelMood} />
         </View>
-        <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
           {copy.calm.careTitle}
         </AppText>
       </View>
       <AppText testID="care-body">{copy.calm.careBody(care.days)}</AppText>
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {copy.calm.careQuiet}
       </AppText>
       <View style={styles.links}>
@@ -114,10 +114,10 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
     return (
       <View style={styles.row}>
         <View style={styles.rowLabel}>
-          <AppText variant="small" weight="extrabold">
+          <AppText variant="small" weight="semibold">
             {side}
           </AppText>
-          <AppText variant="caption" weight="semibold" tone="muted" numberOfLines={1} testID={`fullness-${which}-word`}>
+          <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1} testID={`fullness-${which}-word`}>
             {picked ? words[picked - 1] : ' '}
           </AppText>
         </View>
@@ -145,10 +145,10 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
       <View style={styles.head}>
         <Icon name="restaurant" tint={color.feelGut} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.calm.fullnessTitle.toUpperCase()}
           </AppText>
-          <AppText variant="bodyLarge" weight="extrabold" testID="fullness-ask" numberOfLines={2}>
+          <AppText variant="bodyLarge" weight="semibold" testID="fullness-ask" numberOfLines={2}>
             {copy.calm.fullnessAsk(meal.name)}
           </AppText>
         </View>
@@ -158,7 +158,7 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
       {before !== null && after !== null ? (
         justDone ? (
           <FadeIn>
-            <AppText variant="small" weight="extrabold" tone="accent" testID="fullness-saved">
+            <AppText variant="small" weight="semibold" tone="accent" testID="fullness-saved">
               {copy.calm.fullnessSaved}
             </AppText>
           </FadeIn>
@@ -168,7 +168,7 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
           </AppText>
         )
       ) : (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.calm.fullnessHint}
         </AppText>
       )}

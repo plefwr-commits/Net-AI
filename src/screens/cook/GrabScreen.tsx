@@ -119,7 +119,7 @@ function PasteButton({ onText }: { onText: (text: string) => void }) {
       style={({ pressed }) => [styles.paste, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name="clipboard" tint={color.onPrimary} small />
-      <AppText variant="small" weight="extrabold" tone="onPrimary">
+      <AppText variant="small" weight="semibold" tone="onPrimary">
         {copy.grab.paste}
       </AppText>
     </Pressable>
@@ -234,12 +234,12 @@ export function GrabScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.at, hasProfile]);
 
-  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="protein">{null}</Screen>;
+  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen>{null}</Screen>;
 
   // ---------- Reading ----------
   if (phase.kind === 'reading') {
     return (
-      <Screen key="reading" glow="protein" center>
+      <Screen key="reading" center>
         <GrabbingOrb done={phase.done} />
       </Screen>
     );
@@ -279,7 +279,6 @@ export function GrabScreen() {
     return (
       <Screen
         key="problem"
-        glow="swap"
         footer={
           <>
             {action}
@@ -289,10 +288,10 @@ export function GrabScreen() {
       >
         <FadeIn style={styles.head}>
           <Icon name={problem === 'unreadable' ? 'lock-closed' : problem === 'not_food' ? 'restaurant' : 'cloud-offline'} tint={color.swap} big />
-          <AppText variant="title" weight="extrabold" accessibilityRole="header" testID="grab-problem">
+          <AppText variant="title" weight="bold" accessibilityRole="header" testID="grab-problem">
             {title}
           </AppText>
-          <AppText tone="muted" testID="grab-problem-line">
+          <AppText tone="secondary" testID="grab-problem-line">
             {line}
           </AppText>
           {problem === 'limit' ? <PlusLimitLink scope={phase.scope} from="grab" /> : null}
@@ -318,10 +317,10 @@ export function GrabScreen() {
           <View style={styles.savedRow} testID="grab-saved">
             <SavedBurst />
             <View style={styles.flex}>
-              <AppText weight="extrabold" tone="protein">
+              <AppText weight="semibold" tone="protein">
                 {copy.grab.saved}
               </AppText>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {copy.grab.savedLine(Math.max(1, grabbed))}
               </AppText>
             </View>
@@ -344,13 +343,13 @@ export function GrabScreen() {
       </View>
     );
     return (
-      <Screen key="recipe" glow="protein" footer={footer}>
+      <Screen key="recipe" footer={footer}>
         <FadeIn style={styles.head}>
-          <AppText variant="caption" weight="extrabold" tone="protein">
+          <AppText variant="caption" weight="semibold" tone="protein">
             {copy.grab.resultKicker}
           </AppText>
           <FoodImage name={recipe.name} height={size.foodImageCard} testID="grab-picture" />
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="grab-name">
+          <AppText variant="headline" weight="bold" accessibilityRole="header" testID="grab-name">
             {recipe.name}
           </AppText>
           {recipe.source ? <SourceRow source={recipe.source} testID="grab-source" /> : null}
@@ -361,27 +360,27 @@ export function GrabScreen() {
           ) : null}
           <View style={styles.chips}>
             <View style={styles.chip}>
-              <AppText variant="caption" weight="bold">
+              <AppText variant="caption" weight="semibold">
                 {copy.grab.serves(recipe.servings)}
               </AppText>
             </View>
             {recipe.minutes ? (
               <View style={styles.chip}>
-                <AppText variant="caption" weight="bold">
+                <AppText variant="caption" weight="semibold">
                   {copy.grab.minutes(recipe.minutes)}
                 </AppText>
               </View>
             ) : null}
             {showCalories ? (
               <View style={styles.chip} testID="grab-calories">
-                <AppText variant="caption" weight="bold" tone="muted">
+                <AppText variant="caption" weight="semibold" tone="secondary">
                   {copy.grab.calories(r.calories)}
                 </AppText>
               </View>
             ) : null}
           </View>
           {note ? (
-            <AppText variant="small" tone="muted" testID="grab-note">
+            <AppText variant="small" tone="secondary" testID="grab-note">
               {note}
             </AppText>
           ) : null}
@@ -399,7 +398,7 @@ export function GrabScreen() {
           <View style={styles.headsUp} testID="grab-heads-up">
             <Icon name="alert-circle" tint={color.gold} />
             <View style={styles.flex}>
-              <AppText variant="small" weight="extrabold" tone="gold">
+              <AppText variant="small" weight="semibold" tone="gold">
                 {copy.grab.headsUp}
               </AppText>
               <AppText variant="small">{recipe.headsUp}</AppText>
@@ -408,29 +407,29 @@ export function GrabScreen() {
         ) : null}
         {recipe.powerUps.length > 0 ? (
           <FadeIn delayMs={160} style={styles.section}>
-            <AppText variant="bodyLarge" weight="extrabold">
+            <AppText variant="bodyLarge" weight="semibold">
               {copy.grab.powerTitle}
             </AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.grab.powerHint}
             </AppText>
             <PowerChips ups={recipe.powerUps} on={on} onToggle={toggle} />
           </FadeIn>
         ) : null}
         <View style={styles.section}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {copy.grab.ingredients}
           </AppText>
           <IngredientRows lines={r.lines} />
         </View>
         <View style={styles.section}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {copy.grab.steps}
           </AppText>
           {r.steps.slice(0, STEPS_SHOWN).map((step, i) => (
             <View key={`${i}-${step}`} style={styles.step}>
               <View style={styles.stepNumber}>
-                <AppText variant="caption" weight="extrabold" tone="protein">
+                <AppText variant="caption" weight="semibold" tone="protein">
                   {String(i + 1)}
                 </AppText>
               </View>
@@ -440,7 +439,7 @@ export function GrabScreen() {
             </View>
           ))}
           {r.steps.length > STEPS_SHOWN ? (
-            <AppText variant="small" weight="bold" tone="muted" testID="grab-more-steps">
+            <AppText variant="small" weight="semibold" tone="secondary" testID="grab-more-steps">
               {copy.grab.moreSteps(r.steps.length - STEPS_SHOWN)}
             </AppText>
           ) : null}
@@ -459,7 +458,7 @@ export function GrabScreen() {
             />
           ) : (
             <View style={styles.shopped}>
-              <AppText variant="small" weight="extrabold" tone="protein" testID="grab-shopped">
+              <AppText variant="small" weight="semibold" tone="protein" testID="grab-shopped">
                 {copy.shopping.added(shopped)}
               </AppText>
               <TextLink inline label={copy.shopping.openList} onPress={() => router.push('/shopping')} />
@@ -507,7 +506,6 @@ export function GrabScreen() {
   return (
     <Screen
       key={textMode ? 'text' : 'paste'}
-      glow="protein"
       footer={
         <>
           <PrimaryButton testID="grab-go" label={copy.grab.go} disabled={!ready} leading={<Icon name="sparkles" tint={color.onPrimary} />} onPress={send} />
@@ -516,16 +514,16 @@ export function GrabScreen() {
       }
     >
       <View style={styles.head}>
-        <AppText variant="caption" weight="extrabold" tone="protein">
+        <AppText variant="caption" weight="semibold" tone="protein">
           {copy.grab.kicker}
         </AppText>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {textMode ? copy.grab.textTitle : copy.grab.title}
         </AppText>
-        <AppText tone="muted">{textMode ? copy.grab.textHint : copy.grab.subtitle}</AppText>
+        <AppText tone="secondary">{textMode ? copy.grab.textHint : copy.grab.subtitle}</AppText>
       </View>
       {phase.notice ? (
-        <AppText tone="muted" testID="grab-notice">
+        <AppText tone="secondary" testID="grab-notice">
           {phase.notice}
         </AppText>
       ) : null}
@@ -582,16 +580,16 @@ export function GrabScreen() {
           {url && site ? (
             <View style={styles.detected} testID="grab-detected">
               <Icon name="checkmark-circle" tint={color.protein} small />
-              <AppText variant="small" weight="extrabold" tone="protein">
+              <AppText variant="small" weight="semibold" tone="protein">
                 {copy.grab.detected(siteName(site, url))}
               </AppText>
             </View>
           ) : draft.trim() !== '' ? (
-            <AppText variant="small" tone="muted" testID="grab-not-link">
+            <AppText variant="small" tone="secondary" testID="grab-not-link">
               {copy.grab.notLink}
             </AppText>
           ) : copied ? (
-            <AppText variant="small" weight="bold" tone="gold" testID="grab-copied">
+            <AppText variant="small" weight="semibold" tone="gold" testID="grab-copied">
               {copy.grab.copiedHint}
             </AppText>
           ) : null}
@@ -599,7 +597,7 @@ export function GrabScreen() {
           {Platform.OS !== 'web' ? (
             <View style={styles.tip}>
               <Icon name="share-outline" tint={color.swap} small />
-              <AppText variant="small" tone="muted" style={styles.flex}>
+              <AppText variant="small" tone="secondary" style={styles.flex}>
                 {copy.grab.shareTip}
               </AppText>
             </View>

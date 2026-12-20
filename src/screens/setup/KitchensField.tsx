@@ -61,10 +61,10 @@ function KitchenTile({ kitchen, on, onPress }: { kitchen: Kitchen; on: boolean; 
         style={[styles.tile, on && styles.tileOn]}
       >
         <View style={styles.tileText}>
-          <AppText weight={on ? 'extrabold' : 'bold'} tone={on ? 'default' : 'muted'}>
+          <AppText weight={on ? 'bold' : 'bold'} tone={on ? 'default' : 'muted'}>
             {name}
           </AppText>
-          <AppText variant="small" tone="muted" numberOfLines={2}>
+          <AppText variant="small" tone="secondary" numberOfLines={2}>
             {dishes}
           </AppText>
         </View>
@@ -101,7 +101,7 @@ function Passport({ count }: { count: number }) {
   return (
     <Animated.View style={[styles.passport, count > 0 && styles.passportOn, { transform: [{ scale: pop }] }]} testID="kitchen-passport">
       <Icon name={count > 0 ? 'airplane' : 'airplane-outline'} tint={count > 0 ? color.accent : color.textMuted} small />
-      <AppText variant="small" weight="bold" tone={count > 0 ? 'accent' : 'muted'}>
+      <AppText variant="small" weight="semibold" tone={count > 0 ? 'accent' : 'muted'}>
         {count > 0 ? copy.kitchens.passport(count) : copy.kitchens.passportEmpty}
       </AppText>
     </Animated.View>
@@ -128,7 +128,7 @@ export function KitchensField({ kitchens, onChange }: { kitchens: readonly Kitch
       {kitchens.length > 0 ? (
         <View style={styles.menu} testID="kitchens-summary">
           <Icon name="sparkles" tint={color.accent} small />
-          <AppText variant="small" weight="bold" tone="accent" style={styles.flex}>
+          <AppText variant="small" weight="semibold" tone="accent" style={styles.flex}>
             {copy.kitchens.firstUp(kitchenList(kitchens))}
           </AppText>
         </View>

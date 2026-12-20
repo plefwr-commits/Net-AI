@@ -10,13 +10,13 @@ const l = copy.legal;
 
 export function LegalAgree() {
   return (
-    <AppText variant="caption" tone="muted" align="center" testID="legal-agree">
+    <AppText variant="caption" tone="secondary" align="center" testID="legal-agree">
       {`${l.agree} `}
-      <AppText variant="caption" weight="bold" tone="accent" accessibilityRole="link" onPress={() => router.push('/terms')} testID="legal-agree-terms">
+      <AppText variant="caption" weight="semibold" tone="accent" accessibilityRole="link" onPress={() => router.push('/terms')} testID="legal-agree-terms">
         {l.seeTerms}
       </AppText>
       {` ${l.and} `}
-      <AppText variant="caption" weight="bold" tone="accent" accessibilityRole="link" onPress={() => router.push('/privacy')} testID="legal-agree-privacy">
+      <AppText variant="caption" weight="semibold" tone="accent" accessibilityRole="link" onPress={() => router.push('/privacy')} testID="legal-agree-privacy">
         {l.seePrivacy}
       </AppText>
       .

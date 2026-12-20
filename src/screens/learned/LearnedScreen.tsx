@@ -92,7 +92,6 @@ export function LearnedScreen() {
 
   return (
     <Screen
-      glow="swap"
       footer={
         <>
           <PrimaryButton testID="learned-ideas" label={copy.cook.moreIdeas} onPress={() => router.push('/ideas')} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
@@ -100,10 +99,10 @@ export function LearnedScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.learned.title}
       </AppText>
-      <AppText tone="muted">{copy.learned.subtitle}</AppText>
+      <AppText tone="secondary">{copy.learned.subtitle}</AppText>
 
       <View style={styles.meter} testID="learned-meter" accessible accessibilityLabel={`${copy.learned.knowYou}: ${copy.learned.knowYouPercent(pct)}`}>
         <View>
@@ -123,19 +122,19 @@ export function LearnedScreen() {
             />
           </Svg>
           <View style={styles.meterCenter} pointerEvents="none">
-            <RollingNumber variant="title" weight="extrabold" value={pct} format={(n) => copy.learned.knowYouPercent(n)} testID="learned-percent" />
+            <RollingNumber variant="title" weight="bold" value={pct} format={(n) => copy.learned.knowYouPercent(n)} testID="learned-percent" />
           </View>
         </View>
         <View style={styles.flex}>
-          <AppText weight="extrabold">{copy.learned.knowYou}</AppText>
-          <AppText variant="small" tone="muted">
+          <AppText weight="semibold">{copy.learned.knowYou}</AppText>
+          <AppText variant="small" tone="secondary">
             {taste.meals < LEARN_MIN_MEALS ? copy.learned.notYet(LEARN_MIN_MEALS - taste.meals) : copy.learned.knowYouHint(taste.meals)}
           </AppText>
         </View>
       </View>
 
       {!on ? (
-        <AppText tone="muted" testID="learned-off">
+        <AppText tone="secondary" testID="learned-off">
           {copy.learned.off}
         </AppText>
       ) : null}
@@ -148,12 +147,12 @@ export function LearnedScreen() {
             </LinearGradient>
             <View style={styles.flex}>
               <View style={styles.titleRow}>
-                <AppText weight="extrabold" style={styles.flex}>
+                <AppText weight="semibold" style={styles.flex}>
                   {insight.title}
                 </AppText>
                 {isNew(insight, newOnes ?? []) ? (
                   <View style={styles.newBadge}>
-                    <AppText variant="caption" weight="extrabold" tone="gold">
+                    <AppText variant="caption" weight="semibold" tone="gold">
                       {copy.learned.newBadge}
                     </AppText>
                   </View>
@@ -161,7 +160,7 @@ export function LearnedScreen() {
               </View>
               <AppText>{insight.text}</AppText>
               {insight.tip ? (
-                <AppText variant="small" tone="swap" weight="bold">
+                <AppText variant="small" tone="swap" weight="semibold">
                   {insight.tip}
                 </AppText>
               ) : null}
@@ -171,7 +170,7 @@ export function LearnedScreen() {
       </View>
 
       {insights.length > 0 ? (
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.learned.usingIt}
         </AppText>
       ) : null}

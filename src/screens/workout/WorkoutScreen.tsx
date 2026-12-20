@@ -50,7 +50,7 @@ function goBack() {
 function ReadChip({ text, testID }: { text: string; testID?: string }) {
   return (
     <View style={styles.readChip} testID={testID}>
-      <AppText variant="small" weight="extrabold" tone="energy">
+      <AppText variant="small" weight="semibold" tone="energy">
         {text}
       </AppText>
     </View>
@@ -151,7 +151,6 @@ export function WorkoutScreen() {
 
   return (
     <Screen
-      glow="energy"
       footer={
         <>
           <PrimaryButton
@@ -166,10 +165,10 @@ export function WorkoutScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.workout.title}
         </AppText>
-        <AppText tone="muted">{copy.workout.subtitleShare(share, mode)}</AppText>
+        <AppText tone="secondary">{copy.workout.subtitleShare(share, mode)}</AppText>
       </View>
 
       <Pressable
@@ -180,8 +179,8 @@ export function WorkoutScreen() {
       >
         <Icon name="sparkles" tint={color.accent} />
         <View style={styles.ideasText}>
-          <AppText weight="extrabold">{copy.workoutIdeas.open}</AppText>
-          <AppText variant="small" tone="muted">
+          <AppText weight="semibold">{copy.workoutIdeas.open}</AppText>
+          <AppText variant="small" tone="secondary">
             {copy.workoutIdeas.openHint}
           </AppText>
         </View>
@@ -223,7 +222,7 @@ export function WorkoutScreen() {
             <View style={styles.chips}>
               {copy.workout.examples.map((example, i) => (
                 <Pressable key={example} testID={`example-${i}`} onPress={() => setText(example)} style={[styles.chip, styles.example]}>
-                  <AppText variant="small" weight="semibold" tone="muted">
+                  <AppText variant="small" weight="semibold" tone="secondary">
                     {example}
                   </AppText>
                 </Pressable>
@@ -232,7 +231,7 @@ export function WorkoutScreen() {
           ) : null}
           {multi ? (
             <View style={styles.readAs} testID="workout-read-as" accessible accessibilityLiveRegion="polite">
-              <AppText variant="caption" weight="semibold" tone="muted">
+              <AppText variant="caption" weight="semibold" tone="secondary">
                 {copy.workout.readAsParts(multi.length)}
               </AppText>
               {multi.map((p, i) => (
@@ -241,7 +240,7 @@ export function WorkoutScreen() {
                     <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
                       <Icon name={ACTIVITY_ICON[p.activity]} tint={color.workout} />
                     </View>
-                    <AppText variant="bodyLarge" weight="extrabold" style={styles.flex} testID={`workout-part-${i}-label`}>
+                    <AppText variant="bodyLarge" weight="semibold" style={styles.flex} testID={`workout-part-${i}-label`}>
                       {p.label}
                     </AppText>
                   </View>
@@ -257,7 +256,7 @@ export function WorkoutScreen() {
                 <View style={styles.bestBanner} testID="workout-beats">
                   <Icon name="trophy" tint={color.gold} />
                   {beats.map((kind) => (
-                    <AppText key={kind} weight="extrabold" tone="gold" testID={`workout-beats-${kind}`}>
+                    <AppText key={kind} weight="semibold" tone="gold" testID={`workout-beats-${kind}`}>
                       {copy.workout.wouldBeat[kind]}
                     </AppText>
                   ))}
@@ -271,10 +270,10 @@ export function WorkoutScreen() {
                   <Icon name={ACTIVITY_ICON[parsed.activity]} tint={color.workout} />
                 </View>
                 <View style={styles.flex}>
-                  <AppText variant="caption" weight="semibold" tone="muted">
+                  <AppText variant="caption" weight="semibold" tone="secondary">
                     {copy.workout.readAs}
                   </AppText>
-                  <AppText variant="bodyLarge" weight="extrabold" testID="workout-read-label">
+                  <AppText variant="bodyLarge" weight="semibold" testID="workout-read-label">
                     {parsed.label}
                   </AppText>
                 </View>
@@ -289,14 +288,14 @@ export function WorkoutScreen() {
                 <View style={styles.bestBanner} testID="workout-beats">
                   <Icon name="trophy" tint={color.gold} />
                   {beats.map((kind) => (
-                    <AppText key={kind} weight="extrabold" tone="gold" testID={`workout-beats-${kind}`}>
+                    <AppText key={kind} weight="semibold" tone="gold" testID={`workout-beats-${kind}`}>
                       {copy.workout.wouldBeat[kind]}
                     </AppText>
                   ))}
                 </View>
               ) : null}
               {!parsed.known ? (
-                <AppText variant="caption" tone="muted" testID="workout-unknown">
+                <AppText variant="caption" tone="secondary" testID="workout-unknown">
                   {copy.workout.unknownHint}
                 </AppText>
               ) : null}
@@ -337,7 +336,7 @@ export function WorkoutScreen() {
                   <View style={[styles.tileIcon, { backgroundColor: selected ? color.workoutSoft : color.surfaceRaised }]}>
                     <Icon name={ACTIVITY_ICON[a]} tint={selected ? color.workout : color.textMuted} />
                   </View>
-                  <AppText variant="small" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
+                  <AppText variant="small" weight={selected ? 'bold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
                     {copy.workout.activities[a]}
                   </AppText>
                 </Pressable>
@@ -368,7 +367,7 @@ export function WorkoutScreen() {
                     { borderColor: selected ? color.workout : color.border, backgroundColor: selected ? color.workoutSoft : color.surface },
                   ]}
                 >
-                  <AppText variant="small" weight="extrabold">
+                  <AppText variant="small" weight="semibold">
                     {String(m)}
                   </AppText>
                 </Pressable>
@@ -385,7 +384,7 @@ export function WorkoutScreen() {
             maxLength={3}
           />
           {typedMinutes === null && minutesText.length > 0 ? (
-            <AppText variant="caption" tone="muted" testID="minutes-hint">
+            <AppText variant="caption" tone="secondary" testID="minutes-hint">
               {copy.workout.minutesHint(WORKOUT_MINUTES.min, WORKOUT_MINUTES.max)}
             </AppText>
           ) : null}
@@ -403,7 +402,7 @@ export function WorkoutScreen() {
             value={intensity}
             onChange={setIntensity}
           />
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {copy.workout.intensityHints[intensity]}
           </AppText>
         </View>
@@ -411,7 +410,7 @@ export function WorkoutScreen() {
 
       {burn ? (
         <View style={styles.estimate} accessible accessibilityLiveRegion="polite" testID="workout-estimate">
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {copy.workout.estimate(burn.low, burn.high)}
           </AppText>
           {bonus > 0 ? (
@@ -423,12 +422,12 @@ export function WorkoutScreen() {
                 durationMs={duration.countUp}
                 format={(n) => copy.workout.adds(n, mode)}
                 variant="body"
-                weight="extrabold"
+                weight="semibold"
                 tone="energy"
               />
             </View>
           ) : null}
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {how === 'describe' ? copy.workout.describeCaption : copy.workout.estimateCaption}
           </AppText>
         </View>

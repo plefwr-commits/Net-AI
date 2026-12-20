@@ -81,10 +81,10 @@ export function NowFeed({ part, now, more }: { part: DayPart; now: { key: FeedKe
           </LinearGradient>
         </Animated.View>
         <View style={styles.flex}>
-          <AppText variant="title" weight="extrabold" accessibilityRole="header" testID="now-title">
+          <AppText variant="title" weight="bold" accessibilityRole="header" testID="now-title">
             {copy.feed.titles[part]}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.feed.lines[part]}
           </AppText>
         </View>
@@ -116,7 +116,7 @@ export function NowFeed({ part, now, more }: { part: DayPart; now: { key: FeedKe
                 </View>
               ))}
             </View>
-            <AppText weight="extrabold" style={styles.flex}>
+            <AppText weight="semibold" style={styles.flex}>
               {open ? copy.feed.less : copy.feed.more(more.length)}
             </AppText>
             <Animated.View style={{ transform: [{ rotate: turn.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '180deg'] }) }] }}>

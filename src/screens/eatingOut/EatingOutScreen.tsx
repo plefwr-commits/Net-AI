@@ -32,7 +32,7 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { useStore } from '@/state/store.ts';
-import { color, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
 import { PickCard } from './PickCard.tsx';
@@ -143,7 +143,7 @@ export function EatingOutScreen() {
   }, []);
 
   // Signed out (a link opened on its own): back to the start.
-  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="protein">{null}</Screen>;
+  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen>{null}</Screen>;
 
   // Where the order lands today, once today's meals are in.
   const state = data.server ? todayState(profile, data.server, ops, timeZone) : null;
@@ -176,7 +176,7 @@ export function EatingOutScreen() {
     const notice = read.limit ? copy.eatingOut.limitGuide : read.picks.length === 0 ? copy.eatingOut.noPicks : read.picks.length < 3 && read.via === 'guide' ? copy.eatingOut.fewPicks : null;
     const footer = (
       <View style={styles.footer}>
-        <AppText weight="extrabold" align="center" tone={lines.length > 0 ? 'protein' : 'muted'} testID="out-order">
+        <AppText weight="semibold" align="center" tone={lines.length > 0 ? 'protein' : 'muted'} testID="out-order">
           {lines.length > 0 ? copy.eatingOut.orderLine(lines.length, totals.proteinG) : copy.eatingOut.orderEmpty}
         </AppText>
         {before !== null && target !== null && target > 0 && lines.length > 0 ? <ProteinLanding testID="out" before={before} added={totals.proteinG} target={target} /> : null}
@@ -193,22 +193,22 @@ export function EatingOutScreen() {
       </View>
     );
     return (
-      <Screen key="results" glow="protein" footer={footer}>
+      <Screen key="results" footer={footer}>
         <FadeIn style={styles.head}>
-          <AppText variant="caption" weight="extrabold" tone="protein">
+          <AppText variant="caption" weight="semibold" tone="protein">
             {copy.eatingOut.resultKicker}
           </AppText>
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="out-place">
+          <AppText variant="headline" weight="bold" accessibilityRole="header" testID="out-place">
             {read.place}
           </AppText>
           <View style={styles.via} testID="out-via">
             <Icon name={VIA_ICON[read.via]} tint={color.swap} small />
-            <AppText variant="small" weight="bold" tone="swap">
+            <AppText variant="small" weight="semibold" tone="swap">
               {copy.eatingOut.via[read.via]}
             </AppText>
           </View>
           {notice ? (
-            <AppText variant="small" tone="muted" testID="out-notice">
+            <AppText variant="small" tone="secondary" testID="out-notice">
               {notice}
             </AppText>
           ) : null}
@@ -238,15 +238,15 @@ export function EatingOutScreen() {
   // ---------- Reading, camera, the unknown place ----------
   if (phase.kind === 'reading') {
     return (
-      <Screen key="reading" glow="protein" center>
+      <Screen key="reading" center>
         <ReadingPlate menu={phase.menu} />
       </Screen>
     );
   }
   if (phase.kind === 'camera') {
     return (
-      <Screen key="camera" glow="protein">
-        <AppText variant="title" weight="extrabold" accessibilityRole="header">
+      <Screen key="camera">
+        <AppText variant="title" weight="bold" accessibilityRole="header">
           {copy.eatingOut.snapTitle}
         </AppText>
         <MenuCamera onShot={(p) => void menuShot(p)} onBack={() => setPhase({ kind: 'pick', notice: null })} />
@@ -255,12 +255,12 @@ export function EatingOutScreen() {
   }
   if (phase.kind === 'unknown') {
     return (
-      <Screen key="unknown" glow="swap" footer={<TextLink label={copy.eatingOut.startOver} onPress={() => setPhase({ kind: 'pick', notice: null })} testID="out-start-over" />}>
+      <Screen key="unknown" footer={<TextLink label={copy.eatingOut.startOver} onPress={() => setPhase({ kind: 'pick', notice: null })} testID="out-start-over" />}>
         <View style={styles.head} testID="out-unknown">
-          <AppText variant="title" weight="extrabold" accessibilityRole="header">
+          <AppText variant="title" weight="bold" accessibilityRole="header">
             {copy.eatingOut.unknownTitle}
           </AppText>
-          <AppText tone="muted">{phase.limit ? copy.eatingOut.menuLimit : copy.eatingOut.unknownLine}</AppText>
+          <AppText tone="secondary">{phase.limit ? copy.eatingOut.menuLimit : copy.eatingOut.unknownLine}</AppText>
           <PlusLimitLink inline scope={phase.scope} from="eating-out" />
         </View>
         <CuisineGrid loved={profile?.kitchens ?? []} onPick={(c) => pickCuisine(c, phase.place)} />
@@ -271,17 +271,17 @@ export function EatingOutScreen() {
 
   // ---------- Where are you eating? ----------
   return (
-    <Screen key="pick" glow="protein" footer={<TextLink label={copy.eatingOut.back} onPress={goHome} testID="out-back" />}>
+    <Screen key="pick" footer={<TextLink label={copy.eatingOut.back} onPress={goHome} testID="out-back" />}>
       <View style={styles.head}>
-        <AppText variant="caption" weight="extrabold" tone="protein">
+        <AppText variant="caption" weight="semibold" tone="protein">
           {copy.eatingOut.kicker}
         </AppText>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.eatingOut.title}
         </AppText>
       </View>
       {phase.notice ? (
-        <AppText tone="muted" testID="out-notice">
+        <AppText tone="secondary" testID="out-notice">
           {phase.notice}
         </AppText>
       ) : null}
@@ -290,9 +290,7 @@ export function EatingOutScreen() {
         title={copy.eatingOut.snapTitle}
         hint={copy.eatingOut.snapHint}
         icon="camera"
-        colors={gradient.protein}
-        edge={color.protein}
-        glow={color.proteinSoft}
+        tone="protein"
         onPress={() => setPhase({ kind: 'camera' })}
       />
       <View style={styles.typeRow}>
@@ -323,7 +321,7 @@ export function EatingOutScreen() {
       </View>
       {spots.length > 0 ? (
         <View style={styles.section}>
-          <AppText variant="small" weight="extrabold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.eatingOut.spotsTitle}
           </AppText>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.spots}>
@@ -334,7 +332,7 @@ export function EatingOutScreen() {
         </View>
       ) : null}
       <View style={styles.section}>
-        <AppText variant="small" weight="extrabold" tone="muted">
+        <AppText variant="small" weight="semibold" tone="secondary">
           {copy.eatingOut.orPick}
         </AppText>
         <CuisineGrid loved={profile?.kitchens ?? []} onPick={(c) => pickCuisine(c)} />

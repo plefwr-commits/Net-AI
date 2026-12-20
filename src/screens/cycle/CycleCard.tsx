@@ -37,19 +37,19 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
 
   if (!now) {
     return (
-      <Card testID="cycle-card" accent={color.cyclePeriod}>
+      <Card testID="cycle-card">
         <View style={styles.top}>
           <Icon name="ellipse-outline" tint={color.cyclePeriod} big />
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {t.title.toUpperCase()}
             </AppText>
-            <AppText variant="bodyLarge" weight="extrabold">
+            <AppText variant="bodyLarge" weight="semibold">
               {t.setUpTitle}
             </AppText>
           </View>
         </View>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {t.setUpBody}
         </AppText>
         <StartButton today={today} onSaved={() => setSaved(true)} />
@@ -60,7 +60,7 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
 
   const startedToday = now.lastStart === today;
   return (
-    <Card testID="cycle-card" accent={PHASE_COLOR[now.phase]}>
+    <Card testID="cycle-card">
       <Pressable
         testID="cycle-open"
         accessibilityRole="button"
@@ -69,15 +69,15 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
         style={({ pressed }) => [styles.top, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <PhaseRing spans={now.spans} length={now.length} day={now.day} phase={now.phase} testID="cycle-ring" accessibilityLabel={t.ringLabel(now.day, t.phaseWords[now.phase])}>
-          <AppText variant="small" weight="extrabold" testID="cycle-day">
+          <AppText variant="small" weight="semibold" testID="cycle-day">
             {t.dayLabel(now.day)}
           </AppText>
         </PhaseRing>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {t.title.toUpperCase()}
           </AppText>
-          <AppText variant="title" weight="extrabold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-phase">
+          <AppText variant="title" weight="bold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-phase">
             {t.phases[now.phase]}
           </AppText>
           <AppText variant="small" weight="semibold" testID="cycle-next">
@@ -88,17 +88,17 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
       </Pressable>
       {saved && startedToday ? (
         <FadeIn>
-          <AppText weight="extrabold" tone="protein" testID="cycle-saved">
+          <AppText weight="semibold" tone="protein" testID="cycle-saved">
             {t.startedSaved}
           </AppText>
         </FadeIn>
       ) : null}
-      <AppText variant="small" tone="muted" testID="cycle-what">
+      <AppText variant="small" tone="secondary" testID="cycle-what">
         {t.phaseWhat[now.phase]}
       </AppText>
       <FocusChips phase={now.phase} />
       {now.veryLate ? (
-        <AppText variant="small" tone="muted" testID="cycle-late">
+        <AppText variant="small" tone="secondary" testID="cycle-late">
           {t.late}
         </AppText>
       ) : null}

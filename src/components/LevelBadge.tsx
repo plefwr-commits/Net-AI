@@ -57,7 +57,7 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
         />
       </Svg>
       <View style={styles.inner}>
-        <AppText variant="bodyLarge" weight="extrabold" tone="gold">
+        <AppText variant="bodyLarge" weight="semibold" tone="gold">
           {String(progress.level)}
         </AppText>
       </View>

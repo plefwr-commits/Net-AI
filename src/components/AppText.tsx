@@ -4,10 +4,13 @@ import { StyleSheet, Text, type TextProps } from 'react-native';
 import { color, fontFamily, fontSize, letterSpacing, lineHeight } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
-export type TextTone = 'default' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze';
+export type TextTone = 'default' | 'secondary' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze';
 
 const toneColor: Record<TextTone, string> = {
   default: color.text,
+  /** Descriptions under a title. */
+  secondary: color.textSecondary,
+  /** Disabled and placeholder text, and small labels. */
   muted: color.textMuted,
   accent: color.accent,
   onPrimary: color.onPrimary,
@@ -21,6 +24,7 @@ const toneColor: Record<TextTone, string> = {
 
 /** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */
 const TIGHT = new Set<TextVariant>(['headline', 'display', 'hero']);
+const SNUG = new Set<TextVariant>(['title', 'bodyLarge']);
 
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
@@ -41,7 +45,7 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
           lineHeight: lineHeight[variant],
           color: toneColor[tone],
           fontFamily: fontFamily[weight],
-          letterSpacing: TIGHT.has(variant) ? letterSpacing.tight : letterSpacing.normal,
+          letterSpacing: TIGHT.has(variant) ? letterSpacing.tight : SNUG.has(variant) ? letterSpacing.snug : letterSpacing.normal,
         },
         align ? { textAlign: align } : null,
         style,

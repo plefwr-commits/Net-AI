@@ -24,13 +24,13 @@ export function NoticedCard({ insight }: { insight: Insight }) {
         <Icon name="bulb" tint={color.onPrimary} />
       </LinearGradient>
       <View style={styles.flex}>
-        <AppText variant="small" weight="extrabold" tone="swap">
+        <AppText variant="small" weight="semibold" tone="swap">
           {copy.learned.noticedTitle}
         </AppText>
-        <AppText weight="bold" testID="noticed-text">
+        <AppText weight="semibold" testID="noticed-text">
           {insight.text.split('\n')[0]}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.learned.noticedSee}
         </AppText>
       </View>

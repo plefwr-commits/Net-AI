@@ -35,7 +35,7 @@ export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {
             <View style={[styles.medal, { backgroundColor: tint, borderColor: b.tier > 0 ? tint : color.border }]}>
               <Icon name={b.tier > 0 ? ICON[b.key] : 'lock-closed'} tint={b.tier > 0 ? color.onPrimary : color.textMuted} />
             </View>
-            <AppText variant="caption" weight="extrabold" align="center" numberOfLines={1}>
+            <AppText variant="caption" weight="semibold" align="center" numberOfLines={1}>
               {name}
             </AppText>
             <AppText variant="caption" weight="semibold" tone={b.tier > 0 ? 'gold' : 'muted'} align="center">
@@ -44,7 +44,7 @@ export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {
             <View style={styles.track}>
               <View style={[styles.bar, { width: `${Math.round(b.progress * 100)}%`, backgroundColor: b.next === null ? color.gold : color.accent }]} />
             </View>
-            <AppText variant="caption" tone="muted" align="center" numberOfLines={1}>
+            <AppText variant="caption" tone="secondary" align="center" numberOfLines={1}>
               {b.next === null ? copy.badges.top : copy.badges.progress(b.value, b.next)}
             </AppText>
           </View>

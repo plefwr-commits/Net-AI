@@ -93,7 +93,7 @@ export function RulerPicker({
       <View key={v} style={styles.cell}>
         <View style={[styles.tick, major ? styles.major : mid ? styles.mid : styles.minor]} />
         {major ? (
-          <AppText variant="caption" weight="semibold" tone="muted" style={styles.label}>
+          <AppText variant="caption" weight="semibold" tone="secondary" style={styles.label}>
             {tickLabel(v)}
           </AppText>
         ) : null}
@@ -117,7 +117,7 @@ export function RulerPicker({
           <Icon name="remove" tint={color.accent} />
         </Pressable>
         <View style={styles.number}>
-          <AppText variant="display" weight="extrabold" tone={value === null ? 'muted' : 'default'} testID={`${testID}-value`}>
+          <AppText variant="display" weight="bold" tone={value === null ? 'muted' : 'default'} testID={`${testID}-value`}>
             {format(shown)}
           </AppText>
           {unit ? (
@@ -131,7 +131,7 @@ export function RulerPicker({
         </Pressable>
       </View>
       {hint && value === null ? (
-        <AppText variant="small" tone="muted" align="center">
+        <AppText variant="small" tone="secondary" align="center">
           {hint}
         </AppText>
       ) : null}

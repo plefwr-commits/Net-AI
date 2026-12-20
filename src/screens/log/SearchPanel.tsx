@@ -51,12 +51,12 @@ export function SearchPanel({ onPick, autoFocus = false, initialQuery = '' }: { 
         style={styles.input}
       />
       {status === 'searching' && results.length === 0 ? (
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.log.searching}
         </AppText>
       ) : null}
       {status === 'done' && results.length === 0 ? (
-        <AppText variant="small" tone="muted" testID="search-empty">
+        <AppText variant="small" tone="secondary" testID="search-empty">
           {copy.log.noMatches}
         </AppText>
       ) : null}
@@ -75,7 +75,7 @@ export function SearchPanel({ onPick, autoFocus = false, initialQuery = '' }: { 
             <AppText variant="body" weight="semibold">
               {food.name}
             </AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.log.perPortion(kcal, protein, first.label)}
             </AppText>
           </Pressable>

@@ -96,7 +96,7 @@ export function SwapCard({
                 style={styles.tag}
               >
                 <Icon name={tag === 'protein' ? 'trophy' : 'leaf'} tint={color.onPrimary} />
-                <AppText variant="caption" weight="extrabold" tone="onPrimary">
+                <AppText variant="caption" weight="semibold" tone="onPrimary">
                   {tag === 'protein' ? copy.swap.mostProtein : copy.swap.mostFiber}
                 </AppText>
               </LinearGradient>
@@ -104,7 +104,7 @@ export function SwapCard({
             {made !== null ? (
               <View style={[styles.pill, made ? styles.madePill : styles.newPill]} testID={`${testID}-${made ? 'made' : 'new'}`}>
                 <Icon name={made ? 'checkmark-circle' : 'sparkles'} tint={made ? color.accent : color.gold} />
-                <AppText variant="caption" weight="extrabold" tone={made ? 'accent' : 'gold'}>
+                <AppText variant="caption" weight="semibold" tone={made ? 'accent' : 'gold'}>
                   {made ? copy.swap.madePill : copy.swap.newPill}
                 </AppText>
               </View>
@@ -113,16 +113,16 @@ export function SwapCard({
         ) : null}
         <View style={styles.top}>
           <LinearGradient colors={gradient.swap} style={styles.number}>
-            <AppText variant="small" weight="extrabold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {String(position + 1)}
             </AppText>
           </LinearGradient>
-          <AppText variant="bodyLarge" weight="extrabold" style={styles.name}>
+          <AppText variant="bodyLarge" weight="semibold" style={styles.name}>
             {option.name}
           </AppText>
           <Icon name="chevron-forward" tint={color.swap} />
         </View>
-        <AppText variant="body" weight="bold" tone="swap">
+        <AppText variant="body" weight="semibold" tone="swap">
           {option.gain_line}
         </AppText>
         {baseProtein !== null && gain > 0 ? (
@@ -136,25 +136,25 @@ export function SwapCard({
               />
               <View style={[styles.base, { width: pct(baseProtein) }]} />
             </View>
-            <AppText variant="caption" weight="bold" tone="protein">
+            <AppText variant="caption" weight="semibold" tone="protein">
               {copy.swap.boost(baseProtein, option.protein_g)}
             </AppText>
           </View>
         ) : null}
         <View style={styles.chips}>
           <View style={[styles.chip, { backgroundColor: color.proteinSoft }]}>
-            <AppText variant="small" weight="extrabold" tone="protein">
+            <AppText variant="small" weight="semibold" tone="protein">
               {copy.swap.proteinChip(option.protein_g)}
             </AppText>
           </View>
           <View style={[styles.chip, { backgroundColor: color.accentSoft }]}>
-            <AppText variant="small" weight="bold">
+            <AppText variant="small" weight="semibold">
               {copy.swap.caloriesChip(option.calories)}
             </AppText>
           </View>
           {option.fiber_g > 0 ? (
             <View style={[styles.chip, { backgroundColor: color.swapSoft }]}>
-              <AppText variant="small" weight="bold">
+              <AppText variant="small" weight="semibold">
                 {copy.swap.fiberChip(option.fiber_g)}
               </AppText>
             </View>

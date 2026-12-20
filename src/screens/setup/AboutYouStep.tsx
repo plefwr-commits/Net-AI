@@ -81,7 +81,7 @@ function BuiltBar({ pct }: { pct: number }) {
           <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
         </Animated.View>
       </View>
-      <AppText variant="caption" weight="extrabold" tone="accent" testID="setup-built-text">
+      <AppText variant="caption" weight="semibold" tone="accent" testID="setup-built-text">
         {copy.setup.built(Math.round(pct))}
       </AppText>
     </View>
@@ -107,7 +107,7 @@ function Reaction({ text }: { text: string }) {
       ]}
     >
       <Icon name="chatbubble-ellipses" tint={color.accent} small />
-      <AppText weight="bold" tone="accent" style={styles.flex} testID="setup-reaction">
+      <AppText weight="semibold" tone="accent" style={styles.flex} testID="setup-reaction">
         {text}
       </AppText>
     </Animated.View>
@@ -217,7 +217,7 @@ export function AboutYouStep() {
       footer={
         <>
           {failed ? (
-            <AppText variant="small" tone="muted" align="center">
+            <AppText variant="small" tone="secondary" align="center">
               {copy.setup.connectError}
             </AppText>
           ) : null}
@@ -248,7 +248,7 @@ export function AboutYouStep() {
         <BuiltBar pct={builtPct} />
         {cheer ? (
           <Animated.View pointerEvents="none" style={[styles.cheer, reduceMotion ? null : { opacity: fade, transform: [{ translateY: lift }] }]}>
-            <AppText variant="title" weight="extrabold" tone="accent" testID="step-cheer">
+            <AppText variant="title" weight="bold" tone="accent" testID="step-cheer">
               {cheer.text}
             </AppText>
           </Animated.View>
@@ -266,10 +266,10 @@ export function AboutYouStep() {
       >
         <View style={styles.header}>
           <BouncyIcon icon={CARD_ICON[card]} answered={filled} />
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
             {copy.setup.cards[card].title}
           </AppText>
-          <AppText tone="muted">{copy.setup.cards[card].detail}</AppText>
+          <AppText tone="secondary">{copy.setup.cards[card].detail}</AppText>
         </View>
         {reaction ? <Reaction text={reaction} /> : null}
 

@@ -7,7 +7,7 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { isoWeekday, toAppDay } from '@core/days.ts';
@@ -18,9 +18,10 @@ import { findUsuals, type Usual } from '@core/usuals.ts';
 
 import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { Icon, type IconName } from '@/components/Icon.tsx';
+import { type IconName } from '@/components/Icon.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
@@ -29,7 +30,7 @@ import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { spacing } from '@/theme/tokens.ts';
 
 import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
@@ -147,10 +148,10 @@ export function LogFoodScreen() {
   return (
     <Screen footer={<TextLink label={copy.log.back} onPress={goHome} />}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="log-title">
+        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="log-title">
           {earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title}
         </AppText>
-        {earlierDay ? <AppText tone="muted">{copy.log.earlierDetail(dayTitle(earlierDay))}</AppText> : null}
+        {earlierDay ? <AppText tone="secondary">{copy.log.earlierDetail(dayTitle(earlierDay))}</AppText> : null}
       </View>
       {earlierDay ? (
         <View style={styles.header}>
@@ -160,32 +161,24 @@ export function LogFoodScreen() {
           <Segmented testID="earlier-meal" options={MEAL_KINDS.map((k) => ({ value: k, label: copy.ideas.meals[k] }))} value={mealKind} onChange={setMealKind} />
         </View>
       ) : null}
-      <SayHero
-        testID="log-say"
-        title={copy.voice.heroTitle}
-        hint={copy.voice.heroHint}
-        onPress={() => router.push(earlierDay ? { pathname: '/say', params: { day: earlierDay, meal: mealKind } } : '/say')}
-      />
-      {!earlierDay ? (
-        <Pressable
-          testID="log-out"
-          accessibilityRole="button"
-          accessibilityLabel={`${copy.eatingOut.logTitle} ${copy.eatingOut.logHint}`}
-          onPress={() => router.push({ pathname: '/out', params: { from: 'log' } })}
-          style={({ pressed }) => [styles.out, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <View style={styles.outIcon}>
-            <Icon name="restaurant" tint={color.protein} small />
-          </View>
-          <View style={styles.outText}>
-            <AppText weight="extrabold">{copy.eatingOut.logTitle}</AppText>
-            <AppText variant="small" tone="muted">
-              {copy.eatingOut.logHint}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.protein} small />
-        </Pressable>
-      ) : null}
+      <LinkGroup>
+        <SayHero
+          testID="log-say"
+          title={copy.voice.heroTitle}
+          hint={copy.voice.heroHint}
+          onPress={() => router.push(earlierDay ? { pathname: '/say', params: { day: earlierDay, meal: mealKind } } : '/say')}
+        />
+        {!earlierDay ? (
+          <LinkRow
+            testID="log-out"
+            icon="restaurant-outline"
+            iconTone="protein"
+            title={copy.eatingOut.logTitle}
+            line={copy.eatingOut.logHint}
+            onPress={() => router.push({ pathname: '/out', params: { from: 'log' } })}
+          />
+        ) : null}
+      </LinkGroup>
       <UsualsRow usuals={usuals} onLog={logUsual} />
       <Segmented
         testID="log-mode"
@@ -203,18 +196,4 @@ export function LogFoodScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
-  out: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: size.touchMin,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.proteinSoft,
-    backgroundColor: color.surfaceRaised,
-  },
-  outIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.proteinSoft },
-  outText: { flex: 1, gap: spacing.xxs },
 });

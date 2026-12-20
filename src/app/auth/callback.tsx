@@ -38,7 +38,7 @@ export default function AuthCallback() {
 
   return (
     <Screen center>
-      <AppText tone="muted" align="center">
+      <AppText tone="secondary" align="center">
         {copy.signIn.working}
       </AppText>
     </Screen>

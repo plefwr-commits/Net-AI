@@ -61,10 +61,10 @@ function MonthsEarned({ earned }: { earned: number }) {
   return (
     <Card style={styles.card} testID="invite-earned">
       <View style={styles.cardHead}>
-        <AppText variant="small" weight="extrabold" tone="muted" style={styles.flex}>
+        <AppText variant="small" weight="semibold" tone="secondary" style={styles.flex}>
           {iv.earnedTitle}
         </AppText>
-        <AppText variant="small" weight="extrabold" tone="gold" testID="invite-earned-count">
+        <AppText variant="small" weight="semibold" tone="gold" testID="invite-earned-count">
           {iv.earnedCount(earned, INVITE_MAX_REWARDS)}
         </AppText>
       </View>
@@ -102,19 +102,19 @@ function FriendRow({ friend, n, earnedOne }: { friend: InviteFriend; n: number; 
         </LinearGradient>
       ) : (
         <View style={[styles.avatar, styles.avatarQuiet]}>
-          <AppText variant="small" weight="extrabold">
+          <AppText variant="small" weight="semibold">
             {String(n)}
           </AppText>
         </View>
       )}
       <View style={styles.flex}>
-        <AppText weight="extrabold">{iv.friendName(n)}</AppText>
+        <AppText weight="semibold">{iv.friendName(n)}</AppText>
         {going ? (
-          <AppText variant="small" weight="extrabold" tone="gold" testID={`invite-friend-${n}-going`}>
+          <AppText variant="small" weight="semibold" tone="gold" testID={`invite-friend-${n}-going`}>
             {earnedOne ? iv.friendGoing : iv.friendGoingFull}
           </AppText>
         ) : (
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {`${iv.friendJoined(shortDate(Date.parse(friend.joinedAt)))} · ${iv.friendDays(friend.days, INVITE_GOING_DAYS)}`}
           </AppText>
         )}
@@ -132,13 +132,13 @@ function Friends({ snapshot }: { snapshot: InviteSnapshot }) {
   const earned = earnedFor(snapshot.friends, rewardsEarned(snapshot));
   return (
     <View style={styles.section} testID="invite-friends">
-      <AppText variant="small" weight="extrabold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {iv.friendsTitle}
       </AppText>
       {snapshot.friends.length === 0 ? (
         <View style={styles.empty}>
           <Icon name="people" tint={color.ticket} />
-          <AppText tone="muted" style={styles.flex} testID="invite-friends-none">
+          <AppText tone="secondary" style={styles.flex} testID="invite-friends-none">
             {iv.friendsNone}
           </AppText>
         </View>
@@ -168,7 +168,7 @@ function GiftNote({ snapshot, nowMs, busy }: { snapshot: InviteSnapshot; nowMs: 
         {until !== null ? (
           <View style={styles.giftLine}>
             <Icon name="sparkles" tint={color.ticket} small />
-            <AppText weight="extrabold" tone="gold" testID="invite-running">
+            <AppText weight="semibold" tone="gold" testID="invite-running">
               {justStarted ? iv.started(shortDate(until)) : iv.running(shortDate(until))}
             </AppText>
           </View>
@@ -177,11 +177,11 @@ function GiftNote({ snapshot, nowMs, busy }: { snapshot: InviteSnapshot; nowMs: 
           <>
             <View style={styles.giftLine}>
               <Icon name="gift" tint={color.ticket} small />
-              <AppText weight="extrabold" style={styles.flex} testID="invite-waiting">
+              <AppText weight="semibold" style={styles.flex} testID="invite-waiting">
                 {iv.waiting(waiting.length)}
               </AppText>
             </View>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {paid ? iv.waitingPaid : iv.waitingBody(INVITE_GIFT_DAYS)}
             </AppText>
             {paid ? null : (
@@ -215,13 +215,13 @@ function How() {
   ];
   return (
     <View style={styles.section} testID="invite-how">
-      <AppText variant="small" weight="extrabold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {iv.howTitle}
       </AppText>
       {rows.map((row, i) => (
         <View key={row.key} style={styles.howRow}>
           <View style={styles.howNumber}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {String(i + 1)}
             </AppText>
           </View>
@@ -287,7 +287,6 @@ export function InviteScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           {button}
@@ -300,13 +299,13 @@ export function InviteScreen() {
     >
       <FadeIn>
         <View style={styles.head}>
-          <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.caps}>
+          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
             {iv.eyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
             {iv.title}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {iv.subtitle(INVITE_GOING_DAYS)}
           </AppText>
         </View>
@@ -324,13 +323,13 @@ export function InviteScreen() {
       </FadeIn>
 
       {copied ? (
-        <AppText variant="small" weight="extrabold" tone="gold" align="center" accessibilityLiveRegion="polite" testID="invite-copied">
+        <AppText variant="small" weight="semibold" tone="gold" align="center" accessibilityLiveRegion="polite" testID="invite-copied">
           {iv.copied}
         </AppText>
       ) : null}
 
       {failed ? (
-        <AppText tone="muted" align="center" testID="invite-offline">
+        <AppText tone="secondary" align="center" testID="invite-offline">
           {iv.offline}
         </AppText>
       ) : null}
@@ -338,10 +337,10 @@ export function InviteScreen() {
       {guest ? (
         <Card style={styles.card} testID="invite-guest">
           <Icon name="lock-closed" tint={color.ticket} />
-          <AppText variant="title" weight="extrabold">
+          <AppText variant="title" weight="bold">
             {iv.guestTitle}
           </AppText>
-          <AppText tone="muted">{iv.guestBody}</AppText>
+          <AppText tone="secondary">{iv.guestBody}</AppText>
         </Card>
       ) : null}
 
@@ -359,7 +358,7 @@ export function InviteScreen() {
 
       <View style={styles.privacy}>
         <Icon name="lock-closed" tint={color.textMuted} small />
-        <AppText variant="small" tone="muted" style={styles.flex} testID="invite-privacy">
+        <AppText variant="small" tone="secondary" style={styles.flex} testID="invite-privacy">
           {iv.privacy}
         </AppText>
       </View>

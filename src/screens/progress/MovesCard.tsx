@@ -54,14 +54,14 @@ export function MovesCard({
     <Card style={styles.card}>
       <View style={styles.headRow}>
         <View style={styles.flex}>
-          <AppText variant="display" weight="extrabold" testID="moves-minutes">
+          <AppText variant="display" weight="bold" testID="moves-minutes">
             {copy.moves.minutes(moves.thisWeek.minutes)}
           </AppText>
-          <AppText variant="small" weight="semibold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.moves.thisWeek}
           </AppText>
           {moves.lastWeekMinutes > 0 || moves.thisWeek.minutes > 0 ? (
-            <AppText variant="small" weight="extrabold" tone={more > 0 ? 'energy' : 'muted'} testID="moves-vs-last">
+            <AppText variant="small" weight="semibold" tone={more > 0 ? 'energy' : 'muted'} testID="moves-vs-last">
               {more > 0 ? copy.moves.vsLast(more) : copy.moves.lastWeek(moves.lastWeekMinutes)}
             </AppText>
           ) : null}
@@ -70,7 +70,7 @@ export function MovesCard({
           <LinearGradient colors={moves.weekStreak > 0 ? gradient.energy : [color.surfaceRaised, color.surfaceRaised]} style={styles.streakOrb}>
             <Icon name="flash" tint={moves.weekStreak > 0 ? color.onPrimary : color.textMuted} big />
           </LinearGradient>
-          <AppText variant="caption" weight="extrabold" tone={moves.weekStreak > 0 ? 'energy' : 'muted'} align="center">
+          <AppText variant="caption" weight="semibold" tone={moves.weekStreak > 0 ? 'energy' : 'muted'} align="center">
             {moves.weekStreak > 0 ? copy.moves.weekStreak(moves.weekStreak) : copy.moves.weekStreakStart}
           </AppText>
         </View>
@@ -93,7 +93,7 @@ export function MovesCard({
                   <LinearGradient colors={[gradient.energy[1], gradient.energy[0]]} style={[styles.barFill, { height: `${Math.max(12, Math.round(fill * 100))}%` }]} />
                 ) : null}
               </View>
-              <AppText variant="caption" weight={d.date === today ? 'extrabold' : 'semibold'} tone={future ? 'muted' : 'default'}>
+              <AppText variant="caption" weight={d.date === today ? 'bold' : 'semibold'} tone={future ? 'muted' : 'default'}>
                 {copy.weekdays[isoWeekday(d.date) - 1].slice(0, 1)}
               </AppText>
             </View>
@@ -102,7 +102,7 @@ export function MovesCard({
       </View>
 
       <View style={styles.group}>
-        <AppText variant="small" weight="extrabold" tone="gold">
+        <AppText variant="small" weight="semibold" tone="gold">
           {copy.moves.bestsTitle}
         </AppText>
         <View style={styles.bests}>
@@ -114,20 +114,20 @@ export function MovesCard({
               <View key={key} style={[styles.best, isNew && styles.bestNew]} testID={`best-${key}`}>
                 <Icon name="trophy" tint={value > 0 ? color.gold : color.textMuted} />
                 {value > 0 ? (
-                  <AppText variant="bodyLarge" weight="extrabold">
+                  <AppText variant="bodyLarge" weight="semibold">
                     {copy.moves.bestValue[key](value)}
                   </AppText>
                 ) : (
-                  <AppText variant="small" weight="semibold" tone="muted">
+                  <AppText variant="small" weight="semibold" tone="secondary">
                     {copy.moves.noBest}
                   </AppText>
                 )}
-                <AppText variant="caption" tone="muted">
+                <AppText variant="caption" tone="secondary">
                   {copy.moves.bests[key]}
                 </AppText>
                 {isNew ? (
                   <View style={styles.newTag}>
-                    <AppText variant="caption" weight="extrabold" style={styles.newText} testID={`best-${key}-new`}>
+                    <AppText variant="caption" weight="semibold" style={styles.newText} testID={`best-${key}-new`}>
                       {copy.moves.newTag}
                     </AppText>
                   </View>
@@ -140,11 +140,11 @@ export function MovesCard({
 
       {moves.total > 0 ? (
         <View style={styles.group} testID="distance-bests">
-          <AppText variant="small" weight="extrabold" tone="gold">
+          <AppText variant="small" weight="semibold" tone="gold">
             {copy.moves.distanceTitle}
           </AppText>
           {distanceBests.length === 0 ? (
-            <AppText variant="caption" tone="muted" testID="distance-bests-hint">
+            <AppText variant="caption" tone="secondary" testID="distance-bests-hint">
               {copy.moves.distanceHint}
             </AppText>
           ) : (
@@ -158,8 +158,8 @@ export function MovesCard({
                     <Icon name={ACTIVITY_ICON[activity]} tint={color.gold} />
                   </View>
                   <View style={styles.flex}>
-                    <AppText weight="extrabold">{copy.moves.distanceActivity[activity]}</AppText>
-                    <AppText variant="small" tone="muted">
+                    <AppText weight="semibold">{copy.moves.distanceActivity[activity]}</AppText>
+                    <AppText variant="small" tone="secondary">
                       {mine
                         .map((b) => (b.kind === 'farthest' ? copy.moves.farthest : copy.moves.fastest)(distanceBestValue(b, imperial)))
                         .join(' · ')}
@@ -167,7 +167,7 @@ export function MovesCard({
                   </View>
                   {isNew ? (
                     <View style={styles.inlineTag}>
-                      <AppText variant="caption" weight="extrabold" style={styles.newText} testID={`distance-best-${activity}-new`}>
+                      <AppText variant="caption" weight="semibold" style={styles.newText} testID={`distance-best-${activity}-new`}>
                         {copy.moves.newTag}
                       </AppText>
                     </View>
@@ -181,10 +181,10 @@ export function MovesCard({
 
       {favorites.length > 0 ? (
         <View style={styles.group}>
-          <AppText variant="small" weight="extrabold">
+          <AppText variant="small" weight="semibold">
             {copy.moves.yoursTitle}
           </AppText>
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {copy.moves.yoursHint}
           </AppText>
           {favorites.map((f) => {
@@ -207,13 +207,13 @@ export function MovesCard({
                   <Icon name={ACTIVITY_ICON[f.activity]} tint={color.workout} />
                 </View>
                 <View style={styles.flex}>
-                  <AppText weight="bold">{label}</AppText>
-                  <AppText variant="caption" tone="muted">
+                  <AppText weight="semibold">{label}</AppText>
+                  <AppText variant="caption" tone="secondary">
                     {copy.workout.intensities[f.intensity]} · {copy.moves.times(f.times)}
                   </AppText>
                 </View>
                 {done ? (
-                  <AppText variant="small" weight="extrabold" tone="energy" testID={`repeat-${f.key}-done`}>
+                  <AppText variant="small" weight="semibold" tone="energy" testID={`repeat-${f.key}-done`}>
                     {copy.moves.logged}
                   </AppText>
                 ) : (
@@ -224,7 +224,7 @@ export function MovesCard({
           })}
         </View>
       ) : (
-        <AppText tone="muted" testID="moves-empty">
+        <AppText tone="secondary" testID="moves-empty">
           {copy.moves.empty}
         </AppText>
       )}
@@ -240,12 +240,12 @@ export function MovesCard({
           <Icon name="flash" tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText weight="extrabold">{copy.moves.powerUp}</AppText>
-          <AppText variant="caption" tone="muted">
+          <AppText weight="semibold">{copy.moves.powerUp}</AppText>
+          <AppText variant="caption" tone="secondary">
             {copy.moves.powerUpDetail}
           </AppText>
         </View>
-        <AppText variant="caption" weight="extrabold" tone="energy">
+        <AppText variant="caption" weight="semibold" tone="energy">
           {copy.power.xp}
         </AppText>
       </Pressable>

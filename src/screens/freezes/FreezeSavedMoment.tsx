@@ -171,7 +171,7 @@ export function FreezeSavedMoment({ name, streak, held, day, today, loggedToday,
           {reduceMotion ? null : (
             <Animated.View style={[styles.day, { opacity: chill }]} testID="freeze-day">
               <Icon name="snow" tint={color.freeze} small />
-              <AppText variant="caption" weight="extrabold">
+              <AppText variant="caption" weight="semibold">
                 {dayName}
               </AppText>
             </Animated.View>
@@ -179,13 +179,13 @@ export function FreezeSavedMoment({ name, streak, held, day, today, loggedToday,
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="extrabold" tone="freeze" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="freeze" align="center" style={styles.eyebrow}>
             {fz.savedEyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityLiveRegion="polite" testID="freeze-saved-title">
+          <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="freeze-saved-title">
             {withName(fz.savedTitle(streak), name)}
           </AppText>
-          <AppText variant="bodyLarge" tone="muted" align="center" testID="freeze-saved-body">
+          <AppText variant="bodyLarge" tone="secondary" align="center" testID="freeze-saved-body">
             {body}
           </AppText>
           <Pressable style={styles.held} onPress={onOpenFreezes} accessibilityRole="button" testID="freeze-saved-held">
@@ -197,7 +197,7 @@ export function FreezeSavedMoment({ name, streak, held, day, today, loggedToday,
               accessibilityLabel={fz.crystalsLabel(held, FREEZE_MAX)}
               testID="freeze-saved-crystals"
             />
-            <AppText variant="small" weight="extrabold" style={styles.flex}>
+            <AppText variant="small" weight="semibold" style={styles.flex}>
               {held > 0 ? fz.savedHeld(held) : fz.savedNone(FREEZE_EVERY)}
             </AppText>
             <Icon name="chevron-forward" tint={color.textMuted} small />

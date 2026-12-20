@@ -84,7 +84,6 @@ export function PlanScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           {emptyDays > 0 ? (
@@ -96,10 +95,10 @@ export function PlanScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.weekPlan.title}
       </AppText>
-      <AppText tone="muted">{copy.weekPlan.subtitle}</AppText>
+      <AppText tone="secondary">{copy.weekPlan.subtitle}</AppText>
 
       <Segmented
         testID="plan-slot"
@@ -113,7 +112,7 @@ export function PlanScreen() {
       />
 
       <View style={styles.progress}>
-        <AppText weight="extrabold" tone={allCooked ? 'gold' : 'protein'} testID="plan-status">
+        <AppText weight="semibold" tone={allCooked ? 'gold' : 'protein'} testID="plan-status">
           {copy.weekPlan.status(progress.planned, progress.cooked, progress.days)}
         </AppText>
         <View style={styles.bar}>
@@ -126,7 +125,7 @@ export function PlanScreen() {
           />
         </View>
         {note ? (
-          <AppText variant="small" weight="bold" tone="accent" testID="plan-note">
+          <AppText variant="small" weight="semibold" tone="accent" testID="plan-note">
             {note}
           </AppText>
         ) : null}
@@ -137,15 +136,15 @@ export function PlanScreen() {
         <View style={styles.done} testID="plan-all-cooked">
           <Confetti />
           <Icon name="trophy" tint={color.gold} big />
-          <AppText variant="title" weight="extrabold" tone="gold" align="center">
+          <AppText variant="title" weight="bold" tone="gold" align="center">
             {copy.weekPlan.allCooked}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {copy.weekPlan.allCookedDetail}
           </AppText>
         </View>
       ) : progress.planned === 0 ? (
-        <AppText tone="muted" testID="plan-empty">
+        <AppText tone="secondary" testID="plan-empty">
           {copy.weekPlan.empty}
         </AppText>
       ) : null}
@@ -156,7 +155,7 @@ export function PlanScreen() {
           const label = dayLabel(date, today);
           return (
             <View key={date} style={styles.day} testID={`plan-day-${date}`}>
-              <AppText variant="small" weight="extrabold" tone={date === today ? 'protein' : 'muted'}>
+              <AppText variant="small" weight="semibold" tone={date === today ? 'protein' : 'muted'}>
                 {label}
               </AppText>
               {dish ? (
@@ -184,7 +183,7 @@ export function PlanScreen() {
                   style={({ pressed }) => [styles.add, { opacity: pressed ? opacity.pressed : opacity.full }]}
                 >
                   <Icon name="add" tint={color.accent} small />
-                  <AppText weight="bold" tone="accent">
+                  <AppText weight="semibold" tone="accent">
                     {copy.weekPlan.add}
                   </AppText>
                 </Pressable>
@@ -203,18 +202,18 @@ function DishRow({ dish, today, candidates, canSwap }: { dish: PlannedDish; toda
     <View style={[styles.dish, dish.cooked && styles.dishCooked]} testID={`plan-dish-${dish.date}`}>
       <View style={styles.dishTop}>
         <View style={styles.flex}>
-          <AppText weight="extrabold" testID={`plan-dish-${dish.date}-name`}>
+          <AppText weight="semibold" testID={`plan-dish-${dish.date}-name`}>
             {r.name}
           </AppText>
           <View style={styles.chips}>
             <View style={[styles.chip, styles.chipProtein]}>
-              <AppText variant="caption" weight="extrabold" tone="protein">
+              <AppText variant="caption" weight="semibold" tone="protein">
                 {copy.weekPlan.protein(r.proteinG)}
               </AppText>
             </View>
             {r.minutes ? (
               <View style={styles.chip}>
-                <AppText variant="caption" weight="bold">
+                <AppText variant="caption" weight="semibold">
                   {copy.cook.minutes(r.minutes)}
                 </AppText>
               </View>
@@ -238,7 +237,7 @@ function DishRow({ dish, today, candidates, canSwap }: { dish: PlannedDish; toda
       {dish.cooked ? (
         <View style={styles.cookedRow} testID={`plan-cooked-${dish.date}`}>
           <Icon name="checkmark-circle" tint={color.gold} />
-          <AppText weight="extrabold" tone="gold">
+          <AppText weight="semibold" tone="gold">
             {copy.weekPlan.cooked}
           </AppText>
         </View>
@@ -252,7 +251,7 @@ function DishRow({ dish, today, candidates, canSwap }: { dish: PlannedDish; toda
           >
             <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cookFill}>
               <Icon name="flame" tint={color.onPrimary} small />
-              <AppText weight="extrabold" tone="onPrimary">
+              <AppText weight="semibold" tone="onPrimary">
                 {copy.weekPlan.cook}
               </AppText>
             </LinearGradient>
@@ -295,26 +294,26 @@ function Picker({
       onPress={() => onPick(r)}
       style={({ pressed }) => [styles.option, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
-      <AppText weight="bold" style={styles.flex}>
+      <AppText weight="semibold" style={styles.flex}>
         {r.name}
       </AppText>
-      <AppText variant="small" weight="extrabold" tone="protein">
+      <AppText variant="small" weight="semibold" tone="protein">
         {copy.weekPlan.protein(r.proteinG)}
       </AppText>
     </Pressable>
   );
   return (
     <View style={styles.picker} testID="plan-picker">
-      <AppText weight="extrabold">{title}</AppText>
+      <AppText weight="semibold">{title}</AppText>
       {favorites.length ? (
         <>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.weekPlan.fromCookbook}
           </AppText>
           {favorites.map((r, i) => option(r, i, 'fav'))}
         </>
       ) : null}
-      <AppText variant="caption" weight="extrabold" tone="muted">
+      <AppText variant="caption" weight="semibold" tone="secondary">
         {copy.weekPlan.fromRecipes}
       </AppText>
       {recipes.map((r, i) => option(r, i, 'recipe'))}

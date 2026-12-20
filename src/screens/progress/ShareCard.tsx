@@ -30,21 +30,21 @@ export function ShareCard({ level, streak, proteinDays, badges, orbs, cardRef }:
     <View ref={cardRef} collapsable={false} style={styles.card} testID="share-card">
       <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.brandRow}>
-        <AppText variant="small" weight="extrabold" tone="accent">
+        <AppText variant="small" weight="semibold" tone="accent">
           {copy.share.brand}
         </AppText>
-        <AppText variant="caption" weight="semibold" tone="muted">
+        <AppText variant="caption" weight="semibold" tone="secondary">
           {copy.share.week}
         </AppText>
       </View>
 
       <View style={styles.hero}>
         <LinearGradient colors={gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.medal}>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary">
+          <AppText variant="headline" weight="bold" tone="onPrimary">
             {String(level)}
           </AppText>
         </LinearGradient>
-        <AppText variant="title" weight="extrabold" align="center">
+        <AppText variant="title" weight="bold" align="center">
           {`${copy.levels.badge(level)}: ${levelName(level)}`}
         </AppText>
       </View>
@@ -52,19 +52,19 @@ export function ShareCard({ level, streak, proteinDays, badges, orbs, cardRef }:
       <View style={styles.stats}>
         <View style={styles.stat}>
           <FlameIcon lit={streak > 0} tier={flameTier(streak)} />
-          <AppText variant="small" weight="bold">
+          <AppText variant="small" weight="semibold">
             {copy.share.streak(streak)}
           </AppText>
         </View>
         <View style={styles.stat}>
           <Icon name="star" tint={color.gold} big />
-          <AppText variant="small" weight="bold">
+          <AppText variant="small" weight="semibold">
             {copy.share.proteinDays(proteinDays)}
           </AppText>
         </View>
         <View style={styles.stat}>
           <Icon name="medal" tint={color.swap} big />
-          <AppText variant="small" weight="bold">
+          <AppText variant="small" weight="semibold">
             {copy.share.badges(badges)}
           </AppText>
         </View>
@@ -74,14 +74,14 @@ export function ShareCard({ level, streak, proteinDays, badges, orbs, cardRef }:
         {orbs.map((o) => (
           <View key={o.date} style={styles.day}>
             <MiniOrb fill={o.fill} hit={o.hit} isToday={o.isToday} future={o.future} diameter={size.miniOrb * 0.8} />
-            <AppText variant="caption" weight="semibold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.weekdays[o.weekday - 1].slice(0, 1)}
             </AppText>
           </View>
         ))}
       </View>
 
-      <AppText variant="caption" weight="semibold" tone="muted" align="center">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center">
         {copy.share.tagline}
       </AppText>
     </View>

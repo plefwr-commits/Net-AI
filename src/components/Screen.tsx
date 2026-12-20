@@ -4,16 +4,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { color, duration, gutter, size, spacing } from '@/theme/tokens.ts';
 
-import { Ambient, type AmbientTone } from './Ambient.tsx';
-
 export interface ScreenProps {
   children: ReactNode;
   /** Pinned under the scrolling content (where the one primary button lives). */
   footer?: ReactNode;
   scroll?: boolean;
   center?: boolean;
-  /** The color of the glow behind the top of the screen. */
-  glow?: AmbientTone;
   /** Pull down to refresh (Home). */
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -24,7 +20,7 @@ export interface ScreenProps {
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
 }
 
-export function Screen({ children, footer, scroll = true, center = false, glow = 'energy', onRefresh, refreshing = false, tab = false, header, onScroll }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll }: ScreenProps) {
   const body = (
     // Without its own scroll, the body fills what's above the footer and no more
     // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
@@ -32,7 +28,6 @@ export function Screen({ children, footer, scroll = true, center = false, glow =
   );
   return (
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
-      <Ambient tone={glow} />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {header ? <View style={styles.header}>{header}</View> : null}
         {scroll ? (
@@ -72,7 +67,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
     paddingHorizontal: gutter,
     paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing.xxl,
     gap: spacing.xl,
   },
   center: { justifyContent: 'center' },

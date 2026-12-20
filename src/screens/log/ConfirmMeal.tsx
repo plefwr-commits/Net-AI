@@ -61,7 +61,7 @@ export function ConfirmMeal({
         {item.name}
       </AppText>
       {item.isEstimate ? (
-        <AppText variant="small" tone="muted" testID="confirm-estimate">
+        <AppText variant="small" tone="secondary" testID="confirm-estimate">
           {copy.log.estimate}
         </AppText>
       ) : null}
@@ -84,7 +84,7 @@ export function ConfirmMeal({
           </View>
         </View>
       ) : (
-        <AppText tone="muted">{item.portions[0]?.label}</AppText>
+        <AppText tone="secondary">{item.portions[0]?.label}</AppText>
       )}
 
       <View style={styles.group}>
@@ -105,7 +105,7 @@ export function ConfirmMeal({
       </View>
 
       {numbersOff ? (
-        <AppText weight="semibold" tone="muted" testID="confirm-totals">
+        <AppText weight="semibold" tone="secondary" testID="confirm-totals">
           {copy.calm.logQuiet}
         </AppText>
       ) : (

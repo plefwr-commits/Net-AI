@@ -82,7 +82,7 @@ export function ProteinBars({ days, targetG, today }: { days: readonly ProgressD
           <AppText
             key={day.date}
             variant="caption"
-            weight={day.date === today ? 'extrabold' : 'semibold'}
+            weight={day.date === today ? 'bold' : 'semibold'}
             tone={day.date === today ? 'default' : 'muted'}
             align="center"
             style={styles.label}

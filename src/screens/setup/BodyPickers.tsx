@@ -67,7 +67,7 @@ export function BirthField({ draft, today, onChange }: { draft: SetupDraft; toda
         <WheelPicker testID="birth-day" items={days} value={shown.day} picked={picked} onChange={(v) => pick('day', v)} accessibilityLabel={`${copy.setup.birthLabel} ${copy.setup.birthDay}`} />
         <WheelPicker testID="birth-year" items={years} value={shown.year} picked={picked} onChange={(v) => pick('year', v)} accessibilityLabel={`${copy.setup.birthLabel} ${copy.setup.birthYear}`} />
       </View>
-      <AppText variant="bodyLarge" weight="extrabold" tone={age?.ok ? 'accent' : 'muted'} align="center" testID="age-line">
+      <AppText variant="bodyLarge" weight="semibold" tone={age?.ok ? 'accent' : 'muted'} align="center" testID="age-line">
         {age?.ok ? copy.setup.ageLine(age.age) : picked ? ' ' : copy.setup.spinHint}
       </AppText>
     </View>

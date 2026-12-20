@@ -1,9 +1,11 @@
 // THE design tokens. Every color, gradient, font, size, spacing value and
 // duration in the app lives here; components read tokens and never raw values.
 //
-// The look: a deep ink-green night with things that glow. Energy (calories) is
-// a lime-to-mint gradient, protein is orange-to-gold (protein is the win),
-// swaps are aqua. Rules this file enforces (see tests/guards/tokens.test.ts):
+// The look (DESIGN.md): a quiet, near-black forest night. Surfaces are flat and
+// lifted by tone, not by glow; edges are hairlines; one lime accent marks the
+// one thing to do; protein is the warm orange win. Color lives in the data
+// (rings, bars, the garden) and in moments, not in the chrome around it.
+// Rules this file enforces (see tests/guards/tokens.test.ts):
 // - Every neutral is tinted green: no grey anywhere, and no purple.
 // - No red or warning colors at all. Over the max, the energy ring stays the
 //   same color: it is simply full.
@@ -12,13 +14,13 @@
 
 /** Base palette. Only this file may contain hex values. */
 export const palette = {
-  ink950: '#040B08',
-  ink900: '#07130E',
-  ink850: '#0B1B14',
-  ink800: '#10241B',
-  ink700: '#173326',
-  ink600: '#21473A',
-  snow: '#F4FBF1',
+  ink950: '#060A08',
+  ink900: '#0A100D',
+  ink850: '#0D1511',
+  ink800: '#111B16',
+  ink700: '#17241D',
+  ink600: '#1F3027',
+  snow: '#EDF3EA',
   lime: '#C6F432',
   limePressed: '#ADD91F',
   mint: '#2EF0A0',
@@ -37,6 +39,10 @@ export const opacity = {
   muted: 0.5,
   /** Hairline borders and outlines. */
   hairline: 0.22,
+  /** The quiet edge of a card or a divider between rows. */
+  line: 0.08,
+  /** Secondary text: descriptions under a title. */
+  secondary: 0.64,
   /** Ring tracks. */
   track: 0.12,
   /** Ripples, glows and soft highlights. */
@@ -71,13 +77,22 @@ export const color = {
   glass: withOpacity(palette.ink800, opacity.glass),
 
   text: palette.snow,
+  /** Descriptions under a title. */
+  textSecondary: withOpacity(palette.snow, opacity.secondary),
   /** Text at 50%: disabled states and placeholder text. */
   textMuted: withOpacity(palette.snow, opacity.muted),
 
-  accent: palette.mint,
-  accentDeep: palette.lime,
-  accentSoft: withOpacity(palette.mint, opacity.soft),
-  border: withOpacity(palette.mint, opacity.hairline),
+  /** The one accent: links, the selected state, the tab you're on. */
+  accent: palette.lime,
+  accentDeep: palette.mint,
+  accentSoft: withOpacity(palette.lime, opacity.soft),
+  accentFaint: withOpacity(palette.lime, opacity.track),
+  /** A chip or small button that's on: filled white, so lime stays the one main button. */
+  chosen: palette.snow,
+  /** The quiet edge of a card, and the divider between rows. */
+  border: withOpacity(palette.snow, opacity.line),
+  /** An edge that needs to be seen: an input, a selected option. */
+  borderStrong: withOpacity(palette.snow, opacity.hairline),
 
   /** The one primary button per screen (drawn as the energy gradient on this base). */
   primary: palette.lime,
@@ -258,8 +273,8 @@ export const gradient = {
   /** A 30-day streak burns blue-hot (Stage 6 flame tiers). */
   flameHot: [palette.blue, palette.aqua],
   primary: [palette.lime, palette.mint],
-  card: [palette.ink700, palette.ink800],
-  border: [withOpacity(palette.mint, opacity.soft), withOpacity(palette.aqua, opacity.track)],
+  /** A plain card's surface: flat, so it reads as one calm plane. */
+  card: [palette.ink800, palette.ink800],
   /** The band of light that sweeps across a badge. */
   shine: [withOpacity(palette.snow, opacity.none), withOpacity(palette.snow, opacity.muted), withOpacity(palette.snow, opacity.none)],
   /** Stage 33: the coach's moves, each its own color. */
@@ -308,13 +323,16 @@ export const gradient = {
 /** Confetti and spark colors: the energy, protein and swap families only. */
 export const celebration = [palette.lime, palette.mint, palette.aqua, palette.orange, palette.gold, palette.snow] as const;
 
-/** Plus Jakarta Sans, one family per weight (loaded in the root layout). */
+/**
+ * Plus Jakarta Sans, one family per weight (loaded in the root layout). Three
+ * weights do the work: bold for big numbers and screen titles, semibold for
+ * titles and labels, regular for reading. Nothing shouts.
+ */
 export const fontFamily = {
   regular: 'PlusJakartaSans_400Regular',
   medium: 'PlusJakartaSans_500Medium',
   semibold: 'PlusJakartaSans_600SemiBold',
   bold: 'PlusJakartaSans_700Bold',
-  extrabold: 'PlusJakartaSans_800ExtraBold',
 } as const;
 
 export const fontSize = {
@@ -345,14 +363,15 @@ export const fontWeight = {
   medium: '500',
   semibold: '600',
   bold: '700',
-  extrabold: '800',
 } as const;
 
 /** Big numbers are drawn a little tighter. */
 export const letterSpacing = {
   tight: -1,
+  /** Titles a size under the big numbers. */
+  snug: -0.3,
   normal: 0,
-  label: 0.6,
+  label: 0.8,
 } as const;
 
 export const spacing = {
@@ -373,9 +392,9 @@ export const gutter = spacing.xl - spacing.xs;
 
 export const radius = {
   sm: 10,
-  md: 16,
-  lg: 24,
-  xl: 32,
+  md: 14,
+  lg: 20,
+  xl: 28,
   pill: 999,
 } as const;
 
@@ -396,9 +415,16 @@ export const size = {
   touchMin: 44,
   hitSlop: 12,
   iconSm: 16,
+  /** An icon inside a list row's tile. */
+  iconRow: 20,
   iconMd: 24,
   iconLg: 32,
   borderWidth: 1.5,
+  /** A card's edge and the divider between rows. */
+  hairline: 1,
+  /** A list row: an icon tile, a title and a line under it. */
+  rowMin: 64,
+  iconTile: 40,
   swapCard: 320,
   optionCardMinHeight: 76,
   segmentHeight: 44,
@@ -473,7 +499,8 @@ export const size = {
   shareCard: 320,
   /** The tab bar's height (above the home indicator), and its raised "+" orb. */
   tabBar: 64,
-  addOrb: 58,
+  addOrb: 44,
+  addIcon: 26,
   quickTile: 104,
   shareMedal: 96,
   dayOrb: 112,

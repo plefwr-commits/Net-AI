@@ -30,7 +30,7 @@ export function ValueChip({ per20g, tier, short = false, testID }: { per20g: num
       accessibilityLabel={copy.value.chipLabel(per20g, tier)}
     >
       <Icon name={tier === 'great' ? 'sparkles' : 'pricetag'} tint={look.tint} small />
-      <AppText variant="caption" weight="extrabold" tone={look.tone}>
+      <AppText variant="caption" weight="semibold" tone={look.tone}>
         {short ? copy.value.chipShort(per20g) : copy.value.chip(per20g)}
       </AppText>
     </View>
@@ -42,7 +42,7 @@ export function SmartBuyStamp({ testID }: { testID?: string }) {
   return (
     <LinearGradient colors={gradient.smartBuy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.stamp} testID={testID}>
       <Icon name="sparkles" tint={color.onPrimary} small />
-      <AppText variant="caption" weight="extrabold" tone="onPrimary">
+      <AppText variant="caption" weight="semibold" tone="onPrimary">
         {copy.value.smartBuy}
       </AppText>
     </LinearGradient>

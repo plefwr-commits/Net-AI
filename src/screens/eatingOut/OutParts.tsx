@@ -82,7 +82,7 @@ function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; i
             <Icon name="heart" tint={color.protein} small />
           </View>
         ) : null}
-        <AppText variant="caption" weight="extrabold" align="center" numberOfLines={1} adjustsFontSizeToFit>
+        <AppText variant="caption" weight="semibold" align="center" numberOfLines={1} adjustsFontSizeToFit>
           {copy.eatingOut.cuisines[cuisine]}
         </AppText>
       </Pressable>
@@ -139,7 +139,7 @@ export function ReadingPlate({ menu }: { menu: boolean }) {
           <Icon name={menu ? 'camera' : 'restaurant'} tint={color.onPrimary} big />
         </LinearGradient>
       </View>
-      <AppText variant="bodyLarge" weight="extrabold" align="center" accessibilityLiveRegion="polite">
+      <AppText variant="bodyLarge" weight="semibold" align="center" accessibilityLiveRegion="polite">
         {reduceMotion ? copy.eatingOut.readingMenu : copy.eatingOut.reading[line]}
       </AppText>
     </View>
@@ -152,14 +152,14 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
   return (
     <Pressable testID={`out-spot-${index}`} accessibilityRole="button" accessibilityLabel={spot.place} onPress={onOpen} style={({ pressed }) => [styles.spot, { opacity: pressed ? opacity.pressed : opacity.full }]}>
       <View style={styles.spotTop}>
-        <AppText weight="extrabold" numberOfLines={1} style={styles.flex}>
+        <AppText weight="semibold" numberOfLines={1} style={styles.flex}>
           {spot.place}
         </AppText>
-        <AppText variant="small" weight="extrabold" tone="protein">
+        <AppText variant="small" weight="semibold" tone="protein">
           {copy.eatingOut.spotProtein(protein)}
         </AppText>
       </View>
-      <AppText variant="small" tone="muted" numberOfLines={2}>
+      <AppText variant="small" tone="secondary" numberOfLines={2}>
         {spot.lines.map((l) => l.name).join(', ')}
       </AppText>
       <Pressable
@@ -171,7 +171,7 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
         style={({ pressed }) => [styles.againPill, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <Icon name="repeat" tint={color.onPrimary} small />
-        <AppText variant="small" weight="extrabold" tone="onPrimary">
+        <AppText variant="small" weight="semibold" tone="onPrimary">
           {copy.eatingOut.again}
         </AppText>
       </Pressable>
@@ -201,7 +201,7 @@ export function MenuCamera({ onShot, onBack }: { onShot: (picture: { uri: string
         <View style={styles.cameraFrame}>
           <CameraView ref={camera} style={styles.camera} facing="back" onCameraReady={() => setReady(true)} />
           <View style={styles.cameraHint} pointerEvents="none">
-            <AppText variant="small" weight="extrabold" align="center">
+            <AppText variant="small" weight="semibold" align="center">
               {copy.eatingOut.cameraHint}
             </AppText>
           </View>

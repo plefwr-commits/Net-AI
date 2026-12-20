@@ -42,7 +42,7 @@ import { startFresh } from '@/lib/navigation.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { buyPlus, claimPriceDrop, clearPlusOutcome, loadPlus, managePlus, money, type PlusView, restorePlus, shortDate, usePlus } from '@/plus/plus.ts';
 import { PlusGiftPanel } from '@/screens/invites/PlusGiftPanel.tsx';
-import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, letterSpacing, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PriceStairs } from './PriceStairs.tsx';
 
@@ -57,12 +57,11 @@ function leave(from: string) {
 /** The "PLUS" pill. */
 export function PlusBadge({ testID }: { testID?: string }) {
   return (
-    <LinearGradient colors={gradient.plusBadge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge} testID={testID}>
-      <Icon name="sparkles" tint={color.onPrimary} small />
-      <AppText variant="caption" weight="extrabold" tone="onPrimary">
+    <View style={styles.badge} testID={testID}>
+      <AppText variant="caption" weight="bold" tone="onPrimary" style={styles.badgeText}>
         {p.badge}
       </AppText>
-    </LinearGradient>
+    </View>
   );
 }
 
@@ -71,7 +70,7 @@ function BigPrice({ view, step, testID }: { view: PlusView; step: PlusStep; test
   const usd = view.offered ? view.currency === 'USD' : true;
   if (!usd) {
     return (
-      <AppText variant="display" weight="extrabold" tone="onPrimary" testID={testID}>
+      <AppText variant="display" weight="bold" tone="onPrimary" testID={testID}>
         {view.labels[step]}
       </AppText>
     );
@@ -82,7 +81,7 @@ function BigPrice({ view, step, testID }: { view: PlusView; step: PlusStep; test
       durationMs={duration.plusWalkStep}
       format={(cents) => money(cents / 100, 'USD')}
       variant="display"
-      weight="extrabold"
+      weight="bold"
       tone="onPrimary"
       testID={testID}
     />
@@ -118,7 +117,7 @@ function Compare() {
     <View style={styles.compare} testID="plus-compare">
       {rows.map((row) => (
         <View key={row.key} style={styles.compareRow}>
-          <AppText variant="small" weight="extrabold" tone={row.key === 'plus' ? 'swap' : 'muted'} style={styles.compareName}>
+          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'swap' : 'muted'} style={styles.compareName}>
             {row.name}
           </AppText>
           <View style={styles.compareTrack}>
@@ -126,7 +125,7 @@ function Compare() {
               <LinearGradient colors={row.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
             </Animated.View>
           </View>
-          <AppText variant="small" weight="extrabold" tone={row.key === 'plus' ? 'default' : 'muted'} testID={`plus-compare-${row.key}`}>
+          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'default' : 'muted'} testID={`plus-compare-${row.key}`}>
             {p.comparePerDay(row.n)}
           </AppText>
         </View>
@@ -143,7 +142,7 @@ function Perks() {
   ];
   return (
     <View style={styles.perks} testID="plus-perks">
-      <AppText variant="small" weight="extrabold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {p.perksTitle}
       </AppText>
       {perks.map((perk, i) => (
@@ -153,8 +152,8 @@ function Perks() {
               <Icon name={perk.icon} tint={color.onPrimary} small />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText weight="extrabold">{perk.title}</AppText>
-              <AppText variant="small" tone="muted">
+              <AppText weight="semibold">{perk.title}</AppText>
+              <AppText variant="small" tone="secondary">
                 {perk.line}
               </AppText>
             </View>
@@ -168,10 +167,10 @@ function Perks() {
 function Stat({ label, value, testID }: { label: string; value: string; testID: string }) {
   return (
     <View style={styles.stat}>
-      <AppText variant="title" weight="extrabold" tone="swap" numberOfLines={1} adjustsFontSizeToFit testID={testID}>
+      <AppText variant="title" weight="bold" tone="swap" numberOfLines={1} adjustsFontSizeToFit testID={testID}>
         {value}
       </AppText>
-      <AppText variant="caption" weight="semibold" tone="muted" align="center">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center">
         {label}
       </AppText>
     </View>
@@ -187,7 +186,7 @@ function DropPanel({ view, step }: { view: PlusView; step: PlusStep }) {
       <LinearGradient colors={gradient.plusDrop} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.drop} testID="plus-drop">
         <View style={styles.dropKicker}>
           <Icon name="trending-down" tint={color.onPrimary} small />
-          <AppText variant="small" weight="extrabold" tone="onPrimary">
+          <AppText variant="small" weight="semibold" tone="onPrimary">
             {p.dropKicker}
           </AppText>
         </View>
@@ -199,7 +198,7 @@ function DropPanel({ view, step }: { view: PlusView; step: PlusStep }) {
             <View style={styles.strike} />
           </View>
           <Icon name="arrow-forward" tint={color.onPrimary} />
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" testID="plus-drop-to">
+          <AppText variant="headline" weight="bold" tone="onPrimary" testID="plus-drop-to">
             {to}
           </AppText>
         </View>
@@ -222,10 +221,10 @@ function OutcomeNote({ view }: { view: PlusView }) {
       <View style={styles.celebrate} testID="plus-welcome">
         <Confetti />
         <PlusBadge />
-        <AppText variant="title" weight="extrabold" tone="gold" align="center">
+        <AppText variant="title" weight="bold" tone="gold" align="center">
           {p.welcomeTitle}
         </AppText>
-        <AppText tone="muted" align="center">
+        <AppText tone="secondary" align="center">
           {o.trial && view.record.expiresAtMs ? p.welcomeTrial(shortDate(view.record.expiresAtMs)) : p.welcomeLine(view.labels[2])}
         </AppText>
       </View>
@@ -236,10 +235,10 @@ function OutcomeNote({ view }: { view: PlusView }) {
       <View style={styles.celebrate} testID="plus-claimed">
         <Confetti />
         <Icon name="trending-down" tint={color.plusClaimed} big />
-        <AppText variant="title" weight="extrabold" tone="energy" align="center">
+        <AppText variant="title" weight="bold" tone="energy" align="center">
           {p.claimedTitle}
         </AppText>
-        <AppText tone="muted" align="center">
+        <AppText tone="secondary" align="center">
           {view.record.expiresAtMs ? p.claimedLine(view.labels[o.step], shortDate(view.record.expiresAtMs)) : p.dropTitle(view.labels[o.step])}
         </AppText>
       </View>
@@ -364,12 +363,11 @@ export function PlusScreen() {
 
   return (
     <Screen
-      glow="swap"
       footer={
         <>
           {button}
           {terms ? (
-            <AppText variant="caption" tone="muted" align="center" testID="plus-terms-line">
+            <AppText variant="caption" tone="secondary" align="center" testID="plus-terms-line">
               {`${terms} ${p.billedBy}`}
             </AppText>
           ) : null}
@@ -381,13 +379,13 @@ export function PlusScreen() {
         <LinearGradient colors={gradient.plus} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="plus-hero">
           <View style={styles.heroTop}>
             <PlusBadge testID="plus-badge" />
-            <AppText variant="small" weight="extrabold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {onPlus ? p.statusKicker : p.kicker}
             </AppText>
           </View>
           {onPlus ? (
             <>
-              <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="plus-month">
+              <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="plus-month">
                 {view.trial ? p.statusTrial : p.statusMonth(Math.max(1, view.months))}
               </AppText>
               <AppText weight="semibold" tone="onPrimary" testID="plus-renews">
@@ -402,7 +400,7 @@ export function PlusScreen() {
             </>
           ) : (
             <>
-              <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+              <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
                 {p.title}
               </AppText>
               <AppText weight="semibold" tone="onPrimary" testID="plus-subtitle">
@@ -413,7 +411,7 @@ export function PlusScreen() {
           <View style={styles.priceRow}>
             <BigPrice view={view} step={shownStep} testID="plus-big-price" />
             <View>
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {p.month(shownStep) + (shownStep === PLUS_TOP_STEP ? '+' : '')}
               </AppText>
               <AppText variant="caption" tone="onPrimary">
@@ -431,14 +429,14 @@ export function PlusScreen() {
       {onPlus && view.claimable !== null && view.outcome?.kind !== 'claimed' ? <DropPanel view={view} step={view.claimable} /> : null}
 
       {onPlus && !view.record.willRenew ? (
-        <AppText tone="muted" testID="plus-ends-line">
+        <AppText tone="secondary" testID="plus-ends-line">
           {p.endsLine(view.labels[view.startAt])}
         </AppText>
       ) : null}
 
       <View style={styles.section}>
         <View style={styles.sectionHead}>
-          <AppText variant="small" weight="extrabold" tone="muted" style={styles.flex}>
+          <AppText variant="small" weight="semibold" tone="secondary" style={styles.flex}>
             {p.stairsTitle}
           </AppText>
           {view.offered && !onPlus ? <TextLink inline testID="plus-watch-drop" label={p.watchDrop} onPress={watchDrop} /> : null}
@@ -455,7 +453,7 @@ export function PlusScreen() {
             setPicked(step);
           }}
         />
-        <AppText variant="small" tone="muted" testID="plus-step-line">
+        <AppText variant="small" tone="secondary" testID="plus-step-line">
           {picked !== null || demo !== null ? stepLine(view, shownStep) : p.stairsHint}
         </AppText>
       </View>
@@ -477,8 +475,8 @@ export function PlusScreen() {
         <View style={styles.note} testID="plus-preview">
           <Icon name="time" tint={color.plus} small />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{p.previewTitle}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{p.previewTitle}</AppText>
+            <AppText variant="small" tone="secondary">
               {Platform.OS === 'web' ? p.webLine : p.previewLine}
             </AppText>
           </View>
@@ -486,7 +484,7 @@ export function PlusScreen() {
       ) : null}
 
       {view.unavailable ? (
-        <AppText tone="muted" testID="plus-unavailable">
+        <AppText tone="secondary" testID="plus-unavailable">
           {p.unavailable}
         </AppText>
       ) : null}
@@ -495,7 +493,7 @@ export function PlusScreen() {
         <View style={styles.note} testID="plus-account-hint">
           <Icon name="person-circle" tint={color.plus} small />
           <View style={styles.flex}>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {p.accountHint}
             </AppText>
             <TextLink inline testID="plus-account" label={p.accountLink} onPress={() => router.push('/sign-in')} />
@@ -517,7 +515,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: spacing.xxs },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  badge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, borderRadius: radius.pill, alignSelf: 'flex-start' },
+  badge: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, borderRadius: radius.sm, alignSelf: 'flex-start', backgroundColor: color.accent },
+  badgeText: { letterSpacing: letterSpacing.label },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
   section: { gap: spacing.md },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

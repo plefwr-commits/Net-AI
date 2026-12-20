@@ -55,7 +55,7 @@ export function PartChips({ now, today, numbersOff }: { now: Glp1Now; today: Loc
         const body = (
           <>
             <Icon name={done ? SHIELD_ICON[part] : (`${SHIELD_ICON[part]}-outline` as IconName)} tint={done ? color.onPrimary : tint} small />
-            <AppText variant="caption" weight="extrabold" tone={done ? 'onPrimary' : 'default'} numberOfLines={1}>
+            <AppText variant="caption" weight="semibold" tone={done ? 'onPrimary' : 'default'} numberOfLines={1}>
               {t.parts[part]}
             </AppText>
             {detail ? (
@@ -100,7 +100,7 @@ export function WeekChip({ now }: { now: Glp1Now }) {
     return (
       <View style={[styles.weekChip, styles.weekChipShot]} testID="glp1-shot-day">
         <Icon name="calendar" tint={color.onPrimary} small />
-        <AppText variant="caption" weight="extrabold" tone="onPrimary">
+        <AppText variant="caption" weight="semibold" tone="onPrimary">
           {t.shotDayChip}
         </AppText>
       </View>
@@ -110,7 +110,7 @@ export function WeekChip({ now }: { now: Glp1Now }) {
     return (
       <View style={styles.weekChip} testID="glp1-day-after">
         <Icon name="calendar-outline" tint={color.shieldWater} small />
-        <AppText variant="caption" weight="extrabold">
+        <AppText variant="caption" weight="semibold">
           {t.dayAfter(now.daysSince)}
         </AppText>
       </View>
@@ -160,7 +160,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
     return (
       <View style={styles.tummy} testID="glp1-tummy">
         <View style={styles.tummyHead}>
-          <AppText variant="small" weight="extrabold" style={styles.flex} testID="glp1-tummy-done">
+          <AppText variant="small" weight="semibold" style={styles.flex} testID="glp1-tummy-done">
             {t.tummyDone(good ? t.allGood : kinds.map((k) => t.tummyKinds[k]).join(', '))}
           </AppText>
           <TextLink inline testID="glp1-tummy-change" label={t.change} onPress={() => setOpen(true)} />
@@ -172,7 +172,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
 
   return (
     <View style={styles.tummy} testID="glp1-tummy">
-      <AppText variant="small" weight="extrabold">
+      <AppText variant="small" weight="semibold">
         {t.tummyAsk}
       </AppText>
       <View style={styles.chips} accessibilityRole="none">
@@ -184,7 +184,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
           style={({ pressed }) => [styles.chip, styles.chipGood, good ? styles.chipGoodOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
           <Icon name={good ? 'happy' : 'happy-outline'} tint={good ? color.onPrimary : color.accent} small />
-          <AppText variant="caption" weight="extrabold" tone={good ? 'onPrimary' : 'default'}>
+          <AppText variant="caption" weight="semibold" tone={good ? 'onPrimary' : 'default'}>
             {t.allGood}
           </AppText>
         </Pressable>
@@ -199,7 +199,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
               onPress={() => pick(kind)}
               style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
-              <AppText variant="caption" weight="extrabold" tone={on ? 'onPrimary' : 'default'}>
+              <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
                 {t.tummyKinds[kind]}
               </AppText>
             </Pressable>
@@ -208,7 +208,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
       </View>
       {result}
       {!compact && kinds.length > 0 ? (
-        <AppText variant="small" tone="muted" testID="glp1-tummy-care">
+        <AppText variant="small" tone="secondary" testID="glp1-tummy-care">
           {t.tummyCare}
         </AppText>
       ) : null}
@@ -267,6 +267,6 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: color.shieldWater, borderColor: color.shieldWater },
   chipGood: { borderColor: color.accent },
-  chipGoodOn: { backgroundColor: color.accent },
+  chipGoodOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
 });

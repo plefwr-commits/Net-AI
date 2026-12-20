@@ -101,7 +101,6 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     const mealLabel = copy.ideas.meals[state.meal];
     return (
       <Screen
-        glow="protein"
         tab={inTab}
         scroll={false}
         footer={
@@ -113,15 +112,15 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         }
       >
         <View style={styles.deckHeader}>
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header" style={styles.flex}>
+          <AppText variant="headline" weight="bold" accessibilityRole="header" style={styles.flex}>
             {copy.ideas.title}
           </AppText>
-          <AppText variant="small" weight="extrabold" tone="muted" testID="idea-counter">
+          <AppText variant="small" weight="semibold" tone="secondary" testID="idea-counter">
             {copy.ideas.counter(state.index + 1, state.ideas.length)}
           </AppText>
         </View>
         {state.atMax ? (
-          <AppText variant="small" tone="muted" testID="ideas-at-max">
+          <AppText variant="small" tone="secondary" testID="ideas-at-max">
             {copy.ideas.atMax}
           </AppText>
         ) : null}
@@ -156,12 +155,12 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
               }}
             />
             <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampLog, { opacity: logStamp }]}>
-              <AppText variant="bodyLarge" weight="extrabold" tone="energy" style={styles.stampText}>
+              <AppText variant="bodyLarge" weight="semibold" tone="energy" style={styles.stampText}>
                 {copy.ideas.stampLog}
               </AppText>
             </Animated.View>
             <Animated.View pointerEvents="none" style={[styles.stamp, styles.stampSkip, { opacity: skipStamp }]}>
-              <AppText variant="bodyLarge" weight="extrabold" tone="muted" style={styles.stampText}>
+              <AppText variant="bodyLarge" weight="semibold" tone="secondary" style={styles.stampText}>
                 {copy.ideas.stampSkip}
               </AppText>
             </Animated.View>
@@ -175,7 +174,6 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const done = state.kind === 'done';
   return (
     <Screen
-      glow="protein"
       tab={inTab}
       footer={
         <>
@@ -194,10 +192,10 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {done ? copy.ideas.done : copy.ideas.title}
         </AppText>
-        <AppText tone="muted">{done ? copy.ideas.doneDetail : copy.ideas.subtitle}</AppText>
+        <AppText tone="secondary">{done ? copy.ideas.doneDetail : copy.ideas.subtitle}</AppText>
       </View>
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
@@ -206,7 +204,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         <Segmented testID="idea-meal" options={MEAL_KINDS.map((k) => ({ value: k, label: copy.ideas.meals[k] }))} value={meal} onChange={setMeal} />
       </View>
       {state.kind === 'fallback' ? (
-        <AppText tone="muted" testID="ideas-fallback">
+        <AppText tone="secondary" testID="ideas-fallback">
           {copy.ideas.noneRightNow}
         </AppText>
       ) : null}

@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
-import { Icon, type IconName } from './Icon.tsx';
+import type { IconName } from './Icon.tsx';
+import { IconTile } from './IconTile.tsx';
 
 export interface OptionCardProps {
   title: string;
@@ -25,24 +26,21 @@ export function OptionCard({ title, detail, selected, onPress, testID, icon }: O
       style={({ pressed }) => [
         styles.card,
         {
-          borderColor: selected ? color.accent : color.border,
+          borderColor: selected ? color.accent : color.borderStrong,
           backgroundColor: selected ? color.surfaceRaised : color.surface,
           opacity: pressed ? opacity.pressed : opacity.full,
         },
-        selected ? styles.glow : null,
       ]}
     >
       {icon ? (
-        <View style={[styles.icon, { backgroundColor: selected ? color.accentSoft : color.surfaceRaised }]}>
-          <Icon name={icon} tint={selected ? color.accent : color.textMuted} />
-        </View>
+        <IconTile name={icon} tone={selected ? 'accent' : 'default'} />
       ) : null}
       <View style={styles.text}>
-        <AppText variant="bodyLarge" weight="bold">
+        <AppText variant="bodyLarge" weight="semibold">
           {title}
         </AppText>
         {detail ? (
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {detail}
           </AppText>
         ) : null}
@@ -66,13 +64,6 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   text: { flex: 1, gap: spacing.xxs },
-  icon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
-  glow: {
-    shadowColor: color.accent,
-    shadowOpacity: opacity.soft,
-    shadowRadius: size.glowBlur / 2,
-    shadowOffset: { width: 0, height: 0 },
-  },
   dot: {
     width: size.iconMd,
     height: size.iconMd,

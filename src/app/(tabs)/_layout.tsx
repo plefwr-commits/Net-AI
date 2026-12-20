@@ -1,8 +1,8 @@
-// The tab bar: Today, Progress, the "+" that opens the quick-log menu, Ideas
-// and You. The "+" is a raised, glowing orb; it opens a menu, not a screen.
+// The tab bar: Today, Progress, the "+" that opens the quick-log menu, Health
+// and You. The "+" is a solid lime circle sitting in the bar; it opens a menu,
+// not a screen.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Tabs } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -11,7 +11,7 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
 import { quickAddStore, useQuickAddOpen } from '@/navigation/quickAdd.ts';
-import { color, fontFamily, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 function icon(outline: IconName, filled: IconName) {
   return function TabIcon({ focused }: { focused: boolean }) {
@@ -32,9 +32,9 @@ function AddButton() {
         }}
         style={({ pressed }) => [styles.addPress, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
-        <LinearGradient colors={gradient.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.addOrb}>
-          <Ionicons name="add" size={size.iconLg} color={color.onPrimary} />
-        </LinearGradient>
+        <View style={styles.addOrb}>
+          <Ionicons name="add" size={size.addIcon} color={color.onPrimary} />
+        </View>
       </Pressable>
     </View>
   );
@@ -68,26 +68,21 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.background },
   bar: {
-    backgroundColor: color.surface,
+    backgroundColor: color.background,
     borderTopColor: color.border,
-    borderTopWidth: size.borderWidth,
+    borderTopWidth: size.hairline,
     minHeight: size.tabBar,
     paddingTop: spacing.xs,
   },
-  label: { fontFamily: fontFamily.semibold, fontSize: fontSize.caption },
-  addSlot: { flex: 1, alignItems: 'center' },
-  addPress: { marginTop: -spacing.lg, borderRadius: radius.pill },
+  label: { fontFamily: fontFamily.medium, fontSize: fontSize.caption },
+  addSlot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  addPress: { borderRadius: radius.pill },
   addOrb: {
     width: size.addOrb,
     height: size.addOrb,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: size.borderWidth * 2,
-    borderColor: color.background,
-    shadowColor: color.primary,
-    shadowOpacity: opacity.muted,
-    shadowRadius: size.glowBlur / 2,
-    shadowOffset: { width: 0, height: 0 },
+    backgroundColor: color.primary,
   },
 });

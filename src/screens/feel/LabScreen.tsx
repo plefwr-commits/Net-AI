@@ -119,7 +119,7 @@ function Tube({ day, index, weekday }: { day: LabProgress['days'][number]; index
         </Animated.View>
         {day.felt ? <View style={styles.feltDot} testID={`lab-tube-${day.n}-felt`} /> : null}
       </View>
-      <AppText variant="caption" weight={day.today ? 'extrabold' : 'semibold'} tone={day.today ? 'swap' : 'muted'}>
+      <AppText variant="caption" weight={day.today ? 'bold' : 'semibold'} tone={day.today ? 'swap' : 'muted'}>
         {copy.weekdays[weekday - 1].slice(0, 1)}
       </AppText>
     </View>
@@ -144,16 +144,16 @@ function ResultRow({ dim, result, index }: { dim: FeelDim; result: LabResult; in
     <View style={styles.resultRow} testID={`lab-result-${dim}`}>
       <View style={styles.resultHead}>
         <View style={[styles.dimDot, { backgroundColor: FEEL_COLOR[dim] }]} />
-        <AppText weight="extrabold" style={styles.flex}>
+        <AppText weight="semibold" style={styles.flex}>
           {copy.feel.dims[dim]}
         </AppText>
-        <AppText weight="extrabold" tone={change !== null && change >= 0.5 ? 'accent' : 'muted'} testID={`lab-result-${dim}-change`}>
+        <AppText weight="semibold" tone={change !== null && change >= 0.5 ? 'accent' : 'muted'} testID={`lab-result-${dim}-change`}>
           {change === null ? '' : change === 0 ? copy.feel.noChange : copy.feel.changeBy(change)}
         </AppText>
       </View>
       {result.against ? (
         <View style={styles.barRow}>
-          <AppText variant="caption" tone="muted" style={styles.barLabel}>
+          <AppText variant="caption" tone="secondary" style={styles.barLabel}>
             {copy.feel.beforeLabel}
           </AppText>
           <View style={styles.barTrack}>
@@ -165,13 +165,13 @@ function ResultRow({ dim, result, index }: { dim: FeelDim; result: LabResult; in
         </View>
       ) : null}
       <View style={styles.barRow}>
-        <AppText variant="caption" tone="muted" style={styles.barLabel}>
+        <AppText variant="caption" tone="secondary" style={styles.barLabel}>
           {copy.feel.duringLabel}
         </AppText>
         <View style={styles.barTrack}>
           <Animated.View style={[styles.barFill, { backgroundColor: FEEL_COLOR[dim], width: bar(r.during) }]} />
         </View>
-        <AppText variant="caption" weight="extrabold" style={styles.barValue}>
+        <AppText variant="caption" weight="semibold" style={styles.barValue}>
           {r.during === null ? '' : String(r.during)}
         </AppText>
       </View>
@@ -205,7 +205,7 @@ function VerdictStamp({ result }: { result: LabResult }) {
           : v.thin(name);
   return (
     <Animated.View style={{ opacity: stamp, transform: [{ scale: stamp.interpolate({ inputRange: [0, 1], outputRange: [size.feelPopScale, 1] }) }] }}>
-      <AppText variant="headline" weight="extrabold" tone={result.verdict === 'keeper' ? 'gold' : 'default'} testID="lab-verdict">
+      <AppText variant="headline" weight="bold" tone={result.verdict === 'keeper' ? 'gold' : 'default'} testID="lab-verdict">
         {copy.feel.verdicts[result.verdict]}
       </AppText>
       <AppText testID="lab-verdict-body">{body}</AppText>
@@ -216,13 +216,13 @@ function VerdictStamp({ result }: { result: LabResult }) {
 function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() => void) | null }) {
   const dim = copy.feel.dimWords[pattern.dim];
   return (
-    <Card testID={`lab-pattern-${pattern.key}`} accent={FEEL_COLOR[pattern.dim]}>
+    <Card testID={`lab-pattern-${pattern.key}`}>
       <View style={styles.resultHead}>
         <View style={[styles.dimDot, { backgroundColor: FEEL_COLOR[pattern.dim] }]} />
-        <AppText weight="extrabold" style={styles.flex}>
+        <AppText weight="semibold" style={styles.flex}>
           {copy.feel.patternNames[pattern.key]}
         </AppText>
-        <AppText weight="extrabold" tone="accent">
+        <AppText weight="semibold" tone="accent">
           {`${copy.feel.dims[pattern.dim]} ${copy.feel.changeBy(pattern.diff)}`}
         </AppText>
       </View>
@@ -231,7 +231,7 @@ function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() =>
         <View style={styles.barTrack}>
           <View style={[styles.barFill, { backgroundColor: FEEL_COLOR[pattern.dim], width: `${Math.round((pattern.withAvg / FEEL_MAX) * 100)}%` }]} />
         </View>
-        <AppText variant="caption" weight="extrabold" style={styles.barValue}>
+        <AppText variant="caption" weight="semibold" style={styles.barValue}>
           {String(pattern.withAvg)}
         </AppText>
       </View>
@@ -243,7 +243,7 @@ function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() =>
           {String(pattern.withoutAvg)}
         </AppText>
       </View>
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="secondary">
         {copy.feel.patternDays(pattern.withDays, pattern.withoutDays)}
       </AppText>
       {onTest ? <TextLink inline testID={`lab-pattern-${pattern.key}-test`} label={copy.feel.testIt} onPress={onTest} /> : null}
@@ -314,23 +314,22 @@ export function LabScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={<TextLink testID="lab-back" label={copy.feel.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
       <LinearGradient colors={gradient.lab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {copy.feel.kicker.toUpperCase()}
             </AppText>
-            <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="lab-title">
+            <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="lab-title">
               {copy.feel.title}
             </AppText>
           </View>
           <Beaker />
         </View>
         <AppText tone="onPrimary">{copy.feel.intro}</AppText>
-        <AppText variant="small" weight="extrabold" tone="onPrimary" testID="lab-week-checks">
+        <AppText variant="small" weight="semibold" tone="onPrimary" testID="lab-week-checks">
           {copy.feel.checksWeek(weekChecks)}
         </AppText>
       </LinearGradient>
@@ -344,26 +343,26 @@ export function LabScreen() {
       ) : null}
 
       {running ? (
-        <Card testID="lab-current" accent={color.feelMood}>
-          <AppText variant="caption" weight="extrabold" tone="swap">
+        <Card testID="lab-current">
+          <AppText variant="caption" weight="semibold" tone="swap">
             {copy.feel.dayOf(running.dayNumber, LAB_DAYS).toUpperCase()}
           </AppText>
-          <AppText variant="title" weight="extrabold" testID="lab-current-name">
+          <AppText variant="title" weight="bold" testID="lab-current-name">
             {copy.feel.experiments[running.run.key].name}
           </AppText>
-          <AppText tone="muted">{copy.feel.experiments[running.run.key].what}</AppText>
+          <AppText tone="secondary">{copy.feel.experiments[running.run.key].what}</AppText>
           <View style={styles.tubes}>
             {running.days.map((d, i) => (
               <Tube key={d.date} day={d} index={i} weekday={isoWeekday(d.date)} />
             ))}
           </View>
-          <AppText weight="extrabold" tone={running.days.find((d) => d.today)?.did ? 'accent' : 'default'} testID="lab-today">
+          <AppText weight="semibold" tone={running.days.find((d) => d.today)?.did ? 'accent' : 'default'} testID="lab-today">
             {running.days.find((d) => d.today)?.did ? copy.feel.todayDone : copy.feel.todayNotYet(copy.feel.experiments[running.run.key].what.toLowerCase())}
           </AppText>
-          <AppText variant="small" tone="muted" testID="lab-felt">
+          <AppText variant="small" tone="secondary" testID="lab-felt">
             {`${copy.feel.habitDays(running.doneDays)}. ${copy.feel.feltDays(running.feltDays, running.dayNumber)}.`}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.feel.moreChecks}
           </AppText>
           <TextLink
@@ -380,11 +379,11 @@ export function LabScreen() {
       ) : null}
 
       {ready ? (
-        <Card testID="lab-ready" accent={color.gold}>
+        <Card testID="lab-ready" raised>
           <LinearGradient colors={gradient.labResult} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.readyBadge}>
             <Icon name="flask" tint={color.onPrimary} />
           </LinearGradient>
-          <AppText variant="title" weight="extrabold">
+          <AppText variant="title" weight="bold">
             {copy.feel.readyTitle}
           </AppText>
           <AppText>{copy.feel.readyBody(copy.feel.experiments[ready.run.key].name)}</AppText>
@@ -393,20 +392,20 @@ export function LabScreen() {
       ) : null}
 
       {shown ? (
-        <Card testID="lab-result" accent={shown.verdict === 'keeper' ? color.gold : undefined}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+        <Card testID="lab-result" raised={shown.verdict === 'keeper'}>
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.feel.experiments[shown.key].name.toUpperCase()}
           </AppText>
           <VerdictStamp result={shown} />
           {shown.against ? (
-            <AppText variant="small" tone="muted" testID="lab-against">
+            <AppText variant="small" tone="secondary" testID="lab-against">
               {copy.feel.against[shown.against]}
             </AppText>
           ) : null}
           {FEEL_DIMS.map((dim, i) => (
             <ResultRow key={dim} dim={dim} result={shown} index={i} />
           ))}
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.feel.habitDays(shown.doneDays)}
           </AppText>
           <View style={styles.links}>
@@ -427,7 +426,7 @@ export function LabScreen() {
       {picker && !shown ? (
         <>
           <SectionLabel>{copy.feel.pickTitle}</SectionLabel>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.feel.pickBody}
           </AppText>
           {order.map((key, i) => {
@@ -435,17 +434,17 @@ export function LabScreen() {
             const suggested = i === 0;
             return (
               <FadeIn key={key} delayMs={i * duration.legalStagger}>
-                <Card testID={`lab-pick-${key}`} accent={suggested ? color.feelMood : undefined}>
+                <Card testID={`lab-pick-${key}`} raised={suggested}>
                   {suggested ? (
-                    <AppText variant="caption" weight="extrabold" tone="swap" testID="lab-suggested">
+                    <AppText variant="caption" weight="semibold" tone="swap" testID="lab-suggested">
                       {copy.feel.suggested.toUpperCase()}
                     </AppText>
                   ) : null}
-                  <AppText variant="bodyLarge" weight="extrabold">
+                  <AppText variant="bodyLarge" weight="semibold">
                     {ex.name}
                   </AppText>
                   <AppText weight="semibold">{ex.what}</AppText>
-                  <AppText variant="small" tone="muted">
+                  <AppText variant="small" tone="secondary">
                     {ex.why}
                   </AppText>
                   {suggested && hinted ? (
@@ -466,7 +465,7 @@ export function LabScreen() {
       ) : null}
 
       <SectionLabel>{copy.feel.patternsTitle}</SectionLabel>
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {copy.feel.patternsBody}
       </AppText>
       {now.patterns.length > 0 ? (
@@ -495,7 +494,7 @@ export function LabScreen() {
                     {copy.feel.pastLine(copy.feel.experiments[r.key].name, shortDate(r.start), outcome ? copy.feel.verdicts[outcome.verdict] : copy.feel.verdicts.thin)}
                   </AppText>
                   {outcome?.best && outcome.change !== null ? (
-                    <AppText variant="small" weight="extrabold" tone="accent">
+                    <AppText variant="small" weight="semibold" tone="accent">
                       {copy.feel.pastBest(copy.feel.dims[outcome.best], outcome.change)}
                     </AppText>
                   ) : null}
@@ -507,7 +506,7 @@ export function LabScreen() {
       ) : null}
 
       <SectionLabel>{copy.feel.howTitle}</SectionLabel>
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {copy.feel.how}
       </AppText>
     </Screen>

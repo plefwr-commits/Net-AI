@@ -41,7 +41,7 @@ export function ScaleBubble({
   return (
     <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ selected: picked }} hitSlop={size.hitSlop} onPress={onPress}>
       <Animated.View style={[styles.bubble, ring, { backgroundColor: picked ? tint : soft }, { transform: [{ scale }] }]}>
-        <AppText variant="caption" weight="extrabold" tone={picked ? 'onPrimary' : 'default'}>
+        <AppText variant="caption" weight="semibold" tone={picked ? 'onPrimary' : 'default'}>
           {String(n)}
         </AppText>
       </Animated.View>

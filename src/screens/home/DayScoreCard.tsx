@@ -27,16 +27,16 @@ export function DayScoreCard({ day, yesterday }: { day: DayScore; yesterday: boo
       style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <LinearGradient colors={day.score >= 75 ? gradient.flame : gradient.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.score}>
-        <RollingNumber variant="title" weight="extrabold" tone="onPrimary" value={day.score} testID="day-score-value" />
+        <RollingNumber variant="title" weight="bold" tone="onPrimary" value={day.score} testID="day-score-value" />
       </LinearGradient>
       <View style={styles.flex}>
-        <AppText variant="small" weight="extrabold" tone="muted">
+        <AppText variant="small" weight="semibold" tone="secondary">
           {yesterday ? copy.dayRecap.card.yesterday : copy.dayRecap.card.today}
         </AppText>
-        <AppText weight="extrabold" testID="day-score-tier">
+        <AppText weight="semibold" testID="day-score-tier">
           {copy.dayRecap.tiers[day.tier]}
         </AppText>
-        <AppText variant="small" tone="protein" weight="bold">
+        <AppText variant="small" tone="protein" weight="semibold">
           {copy.dayRecap.card.tapToSee}
         </AppText>
       </View>

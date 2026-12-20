@@ -45,7 +45,7 @@ export function BarcodePanel({ onPick }: { onPick: (item: ConfirmItem) => void }
           onBarcodeScanned={(result) => void onScanned(result)}
         />
       </CameraGate>
-      <AppText variant="small" tone="muted" testID="barcode-status">
+      <AppText variant="small" tone="secondary" testID="barcode-status">
         {state.kind === 'looking'
           ? copy.log.lookingUp
           : state.kind === 'not_found'

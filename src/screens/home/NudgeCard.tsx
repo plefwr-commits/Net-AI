@@ -12,7 +12,7 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function NudgeCard({ nudge }: { nudge: UnderfueledNudge }) {
   return (
-    <Card testID="nudge-card" accent={color.accentSoft}>
+    <Card testID="nudge-card">
       <View style={styles.row} accessibilityRole="text">
         <View style={styles.icon}>
           <Icon name="restaurant" tint={color.accent} />

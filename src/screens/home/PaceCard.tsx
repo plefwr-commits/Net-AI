@@ -13,12 +13,12 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function PaceCard({ onDismiss }: { onDismiss: () => void }) {
   return (
-    <Card testID="pace-card" accent={color.gold}>
+    <Card testID="pace-card">
       <View style={styles.row}>
         <View style={styles.icon}>
           <Icon name="speedometer" tint={color.gold} />
         </View>
-        <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
           {copy.pace.card}
         </AppText>
       </View>

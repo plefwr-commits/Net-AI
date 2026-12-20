@@ -69,7 +69,6 @@ export function ShoppingScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           {inCart > 0 ? (
@@ -95,7 +94,7 @@ export function ShoppingScreen() {
       }
     >
       <View style={styles.titleRow}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header" style={styles.flex}>
+        <AppText variant="headline" weight="bold" accessibilityRole="header" style={styles.flex}>
           {copy.shopping.title}
         </AppText>
         {canShare && toGet > 0 ? (
@@ -111,13 +110,13 @@ export function ShoppingScreen() {
           </Pressable>
         ) : null}
       </View>
-      <AppText tone="muted">{copy.shopping.subtitle}</AppText>
+      <AppText tone="secondary">{copy.shopping.subtitle}</AppText>
 
       <CartRunEntry items={items} />
 
       {items.length > 0 ? (
         <View style={styles.progress}>
-          <AppText weight="extrabold" tone={allShopped ? 'gold' : 'protein'} testID="shopping-status">
+          <AppText weight="semibold" tone={allShopped ? 'gold' : 'protein'} testID="shopping-status">
             {copy.shopping.status(toGet, inCart)}
           </AppText>
           <View style={styles.bar}>
@@ -135,10 +134,10 @@ export function ShoppingScreen() {
         <View style={styles.done} testID="shopping-all-done">
           <Confetti />
           <Icon name="cart" tint={color.gold} big />
-          <AppText variant="title" weight="extrabold" tone="gold" align="center">
+          <AppText variant="title" weight="bold" tone="gold" align="center">
             {copy.shopping.allShopped}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {copy.shopping.allShoppedDetail}
           </AppText>
         </View>
@@ -174,7 +173,7 @@ export function ShoppingScreen() {
       </View>
 
       {items.length === 0 ? (
-        <AppText tone="muted" testID="shopping-empty">
+        <AppText tone="secondary" testID="shopping-empty">
           {copy.shopping.empty}
         </AppText>
       ) : null}
@@ -239,7 +238,7 @@ function Row({ item }: { item: ShoppingItem }) {
             {item.text}
           </AppText>
           {item.dish ? (
-            <AppText variant="caption" tone="muted" numberOfLines={1}>
+            <AppText variant="caption" tone="secondary" numberOfLines={1}>
               {copy.shopping.forDish(item.dish)}
             </AppText>
           ) : null}

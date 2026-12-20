@@ -22,6 +22,7 @@ import { ageOn } from '@core/eligibility.ts';
 import { track } from '@/analytics/index.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { LinkGroup } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -103,14 +104,14 @@ function Stat({
   const inner = (
     <>
       {icon}
-      <AppText variant="title" weight="extrabold">
+      <AppText variant="title" weight="bold">
         {value}
       </AppText>
-      <AppText variant="caption" weight="semibold" tone="muted">
+      <AppText variant="caption" weight="semibold" tone="secondary">
         {label}
       </AppText>
       {detail ? (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {detail}
         </AppText>
       ) : null}
@@ -191,7 +192,6 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   return (
     <View style={styles.root}>
       <Screen
-        glow="protein"
         tab={inTab}
         footer={
           <>
@@ -206,24 +206,26 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
         }
       >
         <View style={styles.header}>
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
             {copy.progress.title}
           </AppText>
-          <AppText tone="muted">{copy.progress.subtitle}</AppText>
+          <AppText tone="secondary">{copy.progress.subtitle}</AppText>
         </View>
 
-        <WrappedEntry weekStart={wrappedWeekStart} />
-        <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
-        <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
+        <LinkGroup>
+          <WrappedEntry weekStart={wrappedWeekStart} />
+          <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
+          <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
+        </LinkGroup>
 
         <Card style={styles.card}>
           <View style={styles.levelRow} testID="progress-level">
             <LevelBadge progress={level} />
             <View style={styles.flex}>
-              <AppText variant="bodyLarge" weight="extrabold">
+              <AppText variant="bodyLarge" weight="semibold">
                 {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
               </AppText>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
               </AppText>
             </View>
@@ -231,15 +233,15 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           <View style={styles.xpTrack}>
             <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
           </View>
-          <AppText variant="caption" weight="semibold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.levels.total(level.xp)}
           </AppText>
           <View style={styles.how}>
-            <AppText variant="small" weight="extrabold" tone="gold">
+            <AppText variant="small" weight="semibold" tone="gold">
               {copy.levels.howTitle}
             </AppText>
             {copy.levels.how.map((line) => (
-              <AppText key={line} variant="caption" tone="muted">
+              <AppText key={line} variant="caption" tone="secondary">
                 {line}
               </AppText>
             ))}
@@ -301,10 +303,10 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           <View style={styles.section}>
             <SectionLabel>{copy.calm.fullnessTitle}</SectionLabel>
             <Card style={styles.card} testID="progress-calm">
-              <AppText weight="bold" tone={fullness.rated > 0 ? 'protein' : 'muted'} testID="progress-fullness">
+              <AppText weight="semibold" tone={fullness.rated > 0 ? 'protein' : 'muted'} testID="progress-fullness">
                 {fullness.rated > 0 ? copy.calm.fullnessWeek(fullness.comfy, fullness.rated) : copy.calm.fullnessHint}
               </AppText>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {copy.calm.progressNote}
               </AppText>
             </Card>
@@ -351,15 +353,15 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             </View>
             <View style={styles.legend}>
               <View style={[styles.swatch, { backgroundColor: CELL.logged }]} />
-              <AppText variant="caption" tone="muted">
+              <AppText variant="caption" tone="secondary">
                 {copy.progress.legendLogged}
               </AppText>
               <View style={[styles.swatch, { backgroundColor: CELL.protein }]} />
-              <AppText variant="caption" tone="muted">
+              <AppText variant="caption" tone="secondary">
                 {copy.progress.legendProtein}
               </AppText>
             </View>
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" tone="secondary">
               {copy.progress.gridHint}
             </AppText>
           </Card>
@@ -379,7 +381,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
               {earned.map((key) => (
                 <View key={key} style={styles.badge} testID={`earned-${key}`}>
                   <Icon name="medal" tint={color.gold} />
-                  <AppText variant="small" weight="bold">
+                  <AppText variant="small" weight="semibold">
                     {copy.milestones[key].title}
                   </AppText>
                 </View>

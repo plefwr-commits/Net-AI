@@ -103,12 +103,12 @@ function TodayFace({ summary }: { summary: TodaySummary }) {
   return (
     <View style={styles.face} testID="watch-page-today">
       <View style={styles.faceTop}>
-        <AppText variant="caption" weight="bold" tone="muted">
+        <AppText variant="caption" weight="semibold" tone="secondary">
           {summary.words.title}
         </AppText>
         <View style={styles.flame}>
           <Icon name="flame" small tint={summary.lit ? color.protein : color.flameUnlit} />
-          <AppText variant="caption" weight="extrabold" tone={summary.lit ? 'gold' : 'muted'}>
+          <AppText variant="caption" weight="semibold" tone={summary.lit ? 'gold' : 'muted'}>
             {String(summary.streak)}
           </AppText>
         </View>
@@ -116,10 +116,10 @@ function TodayFace({ summary }: { summary: TodaySummary }) {
       <View style={styles.ringWrap}>
         <View style={[styles.ringGlow, hit && styles.ringGlowHit]} />
         <ProteinRing fill={summary.ring.fill} diameter={size.watchRing} stroke={size.watchRingStroke} fromEmpty testID="watch-ring">
-          <AppText variant="bodyLarge" weight="extrabold" tone={hit ? 'gold' : 'default'} align="center" testID="watch-big">
+          <AppText variant="bodyLarge" weight="semibold" tone={hit ? 'gold' : 'default'} align="center" testID="watch-big">
             {summary.ring.big}
           </AppText>
-          <AppText variant="caption" tone="muted" align="center" numberOfLines={1}>
+          <AppText variant="caption" tone="secondary" align="center" numberOfLines={1}>
             {summary.ring.of}
           </AppText>
         </ProteinRing>
@@ -135,11 +135,11 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
   const usuals = summary.usuals.slice(0, 3);
   return (
     <View style={styles.face} testID="watch-page-usuals">
-      <AppText variant="caption" weight="bold" tone="protein">
+      <AppText variant="caption" weight="semibold" tone="protein">
         {summary.words.usualsTitle}
       </AppText>
       {usuals.length === 0 ? (
-        <AppText variant="caption" tone="muted" align="center">
+        <AppText variant="caption" tone="secondary" align="center">
           {summary.words.noUsuals}
         </AppText>
       ) : (
@@ -149,10 +149,10 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
               <Icon name="add" small tint={color.onPrimary} />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText variant="caption" weight="extrabold" numberOfLines={1}>
+              <AppText variant="caption" weight="semibold" numberOfLines={1}>
                 {usual.title}
               </AppText>
-              <AppText variant="caption" tone="muted" numberOfLines={1}>
+              <AppText variant="caption" tone="secondary" numberOfLines={1}>
                 {usual.subtitle}
               </AppText>
             </View>
@@ -166,15 +166,15 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
 function WaterFace({ summary }: { summary: TodaySummary }) {
   return (
     <View style={styles.face} testID="watch-page-water">
-      <AppText variant="caption" weight="bold" tone="swap">
+      <AppText variant="caption" weight="semibold" tone="swap">
         {summary.words.waterTitle}
       </AppText>
       <Icon name="water" big tint={color.swap} />
-      <AppText variant="small" weight="extrabold" align="center">
+      <AppText variant="small" weight="semibold" align="center">
         {summary.water.words}
       </AppText>
       <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.glassPill}>
-        <AppText variant="caption" weight="extrabold" tone="onPrimary">
+        <AppText variant="caption" weight="semibold" tone="onPrimary">
           {summary.words.addGlass}
         </AppText>
       </LinearGradient>
@@ -201,7 +201,7 @@ function WatchPreview({ summary }: { summary: TodaySummary | null }) {
             ) : (
               <View style={styles.face}>
                 <Icon name="watch" big tint={color.accent} />
-                <AppText variant="caption" tone="muted" align="center" testID="watch-not-yet">
+                <AppText variant="caption" tone="secondary" align="center" testID="watch-not-yet">
                   {s.notYet}
                 </AppText>
               </View>
@@ -219,7 +219,7 @@ function WatchPreview({ summary }: { summary: TodaySummary | null }) {
         </View>
       ) : null}
       {summary ? (
-        <AppText variant="caption" tone="muted" align="center">
+        <AppText variant="caption" tone="secondary" align="center">
           {s.watchTap}
         </AppText>
       ) : null}
@@ -233,14 +233,14 @@ function StateChip({ state }: { state: WatchState }) {
     <View style={styles.chips}>
       <View style={[styles.chip, live && styles.chipLive]} testID="watch-state">
         <View style={[styles.chipDot, live && styles.chipDotLive]} />
-        <AppText variant="caption" weight="bold" tone={live ? 'accent' : 'muted'}>
+        <AppText variant="caption" weight="semibold" tone={live ? 'accent' : 'muted'}>
           {live ? s.watchLive : s.watchNotYet}
         </AppText>
       </View>
       {state.complication ? (
         <View style={[styles.chip, styles.chipLive]} testID="watch-face-chip">
           <Icon name="watch" small tint={color.gold} />
-          <AppText variant="caption" weight="bold" tone="gold">
+          <AppText variant="caption" weight="semibold" tone="gold">
             {s.onFace}
           </AppText>
         </View>
@@ -297,13 +297,13 @@ function PhraseCard({ item, says, open, onPress }: { item: (typeof s.phrases)[nu
           <Icon name={PHRASE_ICON[item.key]} small tint={open ? color.onPrimary : color.swap} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText weight="extrabold">{s.quoted(item.phrase)}</AppText>
-          <AppText variant="small" tone="muted">
+          <AppText weight="semibold">{s.quoted(item.phrase)}</AppText>
+          <AppText variant="small" tone="secondary">
             {item.what}
           </AppText>
         </View>
         {open ? null : (
-          <AppText variant="caption" weight="bold" tone="swap">
+          <AppText variant="caption" weight="semibold" tone="swap">
             {s.tapHint}
           </AppText>
         )}
@@ -312,7 +312,7 @@ function PhraseCard({ item, says, open, onPress }: { item: (typeof s.phrases)[nu
         <FadeIn style={styles.bubble}>
           <View style={styles.bubbleTop}>
             <Wave />
-            <AppText variant="caption" weight="bold" tone="swap">
+            <AppText variant="caption" weight="semibold" tone="swap">
               {s.siriSays}
             </AppText>
           </View>
@@ -338,11 +338,11 @@ function QuickMenu({ summary }: { summary: TodaySummary | null }) {
         {items.map((item, i) => (
           <View key={item.id} style={[styles.quickRow, i > 0 && styles.quickDivider]} testID={`quick-${item.id}`}>
             <View style={styles.flex}>
-              <AppText variant="small" weight="bold" numberOfLines={1}>
+              <AppText variant="small" weight="semibold" numberOfLines={1}>
                 {item.title}
               </AppText>
               {item.subtitle ? (
-                <AppText variant="caption" tone="muted" numberOfLines={1}>
+                <AppText variant="caption" tone="secondary" numberOfLines={1}>
                   {item.subtitle}
                 </AppText>
               ) : null}
@@ -408,10 +408,10 @@ export function SiriScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {s.title}
         </AppText>
-        <AppText tone="muted">{s.body}</AppText>
+        <AppText tone="secondary">{s.body}</AppText>
       </View>
 
       {web ? (
@@ -437,7 +437,7 @@ export function SiriScreen() {
       ) : null}
 
       {summary?.numbersOff && !web ? (
-        <Card testID="siri-numbers-off" accent={color.accentSoft}>
+        <Card testID="siri-numbers-off">
           <View style={styles.note}>
             <Icon name="eye-off" tint={color.accent} />
             <AppText variant="small" style={styles.flex}>
@@ -455,10 +455,10 @@ export function SiriScreen() {
           </View>
           <Card>
             <View style={styles.inner}>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {s.watchBody}
               </AppText>
-              <AppText variant="caption" weight="bold" tone="accent" align="center">
+              <AppText variant="caption" weight="semibold" tone="accent" align="center">
                 {s.watchPreview}
               </AppText>
               <WatchPreview summary={summary} />
@@ -471,7 +471,7 @@ export function SiriScreen() {
       {ios ? (
         <View style={styles.section} testID="siri-phrases">
           <SectionLabel>{s.siriTitle}</SectionLabel>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {s.siriBody}
           </AppText>
           {s.phrases.map((item) => (
@@ -479,7 +479,7 @@ export function SiriScreen() {
           ))}
           <View style={styles.note}>
             <Icon name="layers" small tint={color.swap} />
-            <AppText variant="caption" tone="muted" style={styles.flex}>
+            <AppText variant="caption" tone="secondary" style={styles.flex}>
               {s.shortcutsTip}
             </AppText>
           </View>
@@ -491,7 +491,7 @@ export function SiriScreen() {
           <SectionLabel>{s.quickTitle}</SectionLabel>
           <Card>
             <View style={styles.inner}>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {s.quickBody}
               </AppText>
               <QuickMenu summary={summary} />

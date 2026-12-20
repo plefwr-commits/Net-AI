@@ -1,0 +1,53 @@
+// DESIGN.md's rules, kept true: flat chrome, no screen glows, three weights,
+// one row component for the way into another screen.
+
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { color, fontFamily, gradient, palette } from '@/theme/tokens.ts';
+
+const SRC = path.join(process.cwd(), 'src');
+
+function files(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const full = path.join(dir, e.name);
+    if (e.isDirectory()) return files(full);
+    return /\.tsx?$/.test(e.name) ? [full] : [];
+  });
+}
+
+const sources = files(SRC).map((file) => ({ file: path.relative(process.cwd(), file), text: fs.readFileSync(file, 'utf8') }));
+const read = (rel: string) => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
+
+describe('design rules', () => {
+  it('draws cards, buttons, rows and the tab bar flat, with no gradient or glow', () => {
+    for (const rel of ['src/components/Card.tsx', 'src/components/Buttons.tsx', 'src/components/LinkRow.tsx', 'src/components/IconTile.tsx', 'src/app/(tabs)/_layout.tsx']) {
+      const text = read(rel);
+      expect({ rel, gradient: /expo-linear-gradient/.test(text) }).toEqual({ rel, gradient: false });
+      expect({ rel, glow: /shadowColor/.test(text) }).toEqual({ rel, glow: false });
+    }
+    expect(gradient.card[0]).toBe(gradient.card[1]);
+  });
+
+  it('keeps the glow for full-screen moments only', () => {
+    expect(read('src/components/Screen.tsx')).not.toMatch(/Ambient|glow/);
+    const users = sources.filter((s) => /<Ambient\b/.test(s.text)).map((s) => s.file);
+    for (const file of users) expect({ file, moment: /Moment(Host)?\.tsx$/.test(file) }).toEqual({ file, moment: true });
+  });
+
+  it('uses three weights, never the heaviest', () => {
+    expect(Object.keys(fontFamily)).not.toContain('extrabold');
+    for (const s of sources) expect({ file: s.file, extrabold: /extrabold|ExtraBold/.test(s.text) }).toEqual({ file: s.file, extrabold: false });
+  });
+
+  it('edges cards with a quiet neutral hairline, not a colored one', () => {
+    expect(color.border.startsWith('rgba(')).toBe(true);
+    expect(color.border).toContain(String(Number.parseInt(palette.snow.slice(1, 3), 16)));
+    expect(read('src/components/Card.tsx')).not.toMatch(/accent/);
+  });
+
+  it('keeps lime for the one main button: a chosen chip is white', () => {
+    expect(color.accent).toBe(color.primary);
+    expect(color.chosen).toBe(palette.snow);
+  });
+});

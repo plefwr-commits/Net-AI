@@ -317,11 +317,11 @@ function RememberedChip({ message }: { message: CoachMessage }) {
       >
         <Icon name={message.forgotten ? 'close-circle' : 'bookmark'} tint={message.forgotten ? color.textMuted : color.gold} small />
         <View style={styles.flexShrink}>
-          <AppText variant="caption" weight="extrabold" tone={message.forgotten ? 'muted' : 'gold'}>
+          <AppText variant="caption" weight="semibold" tone={message.forgotten ? 'muted' : 'gold'}>
             {message.forgotten ? m.undone : m.saved}
           </AppText>
           {!message.forgotten ? (
-            <AppText variant="small" weight="bold" numberOfLines={2}>
+            <AppText variant="small" weight="semibold" numberOfLines={2}>
               {facts}
             </AppText>
           ) : null}
@@ -375,7 +375,7 @@ function CoachBubble({ message, animate, kit, vibe, children }: { message: Coach
                     style={({ pressed }) => [styles.actionChip, a.kind === 'cook' && styles.actionCook, move && styles.actionMove, { opacity: pressed ? opacity.pressed : opacity.full }]}
                   >
                     <Icon name={isMoveAction(a.kind) ? MOVE_ICON[a.kind] : ACTION_ICON[a.kind]} tint={a.kind === 'cook' ? color.onPrimary : move ? color.energy : color.swap} small />
-                    <AppText variant="small" weight="extrabold" tone={a.kind === 'cook' ? 'onPrimary' : move ? 'energy' : 'swap'} numberOfLines={1}>
+                    <AppText variant="small" weight="semibold" tone={a.kind === 'cook' ? 'onPrimary' : move ? 'energy' : 'swap'} numberOfLines={1}>
                       {label}
                     </AppText>
                   </Pressable>
@@ -526,7 +526,7 @@ export function CoachScreen() {
     if (cheerIfDone(dayRef.current)) playHaptic('milestone');
   }, [experimentHit, ready, memoryReady, coach.typing]);
 
-  if (!profile || !maybeDay) return <Screen glow="swap">{null}</Screen>;
+  if (!profile || !maybeDay) return <Screen>{null}</Screen>;
 
   const day = maybeDay;
   const ctx = day.ctx;
@@ -569,7 +569,6 @@ export function CoachScreen() {
 
   return (
     <Screen
-      glow="swap"
       scroll={false}
       footer={
         <>
@@ -585,7 +584,7 @@ export function CoachScreen() {
                   onPress={() => send(q)}
                   style={({ pressed }) => [styles.suggestion, { opacity: pressed ? opacity.pressed : opacity.full }]}
                 >
-                  <AppText variant="small" weight="bold">
+                  <AppText variant="small" weight="semibold">
                     {q}
                   </AppText>
                 </Pressable>
@@ -632,10 +631,10 @@ export function CoachScreen() {
           <View style={styles.online} />
         </View>
         <View style={styles.flex}>
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
             {copy.coachChat.title}
           </AppText>
-          <AppText variant="small" weight="bold" tone="swap">
+          <AppText variant="small" weight="semibold" tone="swap">
             {copy.coachChat.online}
           </AppText>
         </View>
@@ -653,7 +652,7 @@ export function CoachScreen() {
           <Icon name="bookmark" tint={color.gold} small />
           {memoryCount > 0 ? (
             <View style={styles.memoryBadge}>
-              <AppText variant="caption" weight="extrabold" tone="onPrimary" testID="coach-memory-count">
+              <AppText variant="caption" weight="semibold" tone="onPrimary" testID="coach-memory-count">
                 {String(memoryCount)}
               </AppText>
             </View>
@@ -669,7 +668,7 @@ export function CoachScreen() {
         >
           <LinearGradient colors={VIBE_LOOK[coach.vibe].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.vibe}>
             <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.onPrimary} small />
-            <AppText variant="small" weight="extrabold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {copy.coachChat.vibes[coach.vibe]}
             </AppText>
           </LinearGradient>
@@ -678,7 +677,7 @@ export function CoachScreen() {
       <View style={styles.pills} testID="coach-today">
         <View style={[styles.pill, styles.pillProtein]}>
           <Icon name={ctx.calm?.numbersOff ? 'leaf' : 'barbell'} tint={color.protein} small />
-          <AppText variant="small" weight="extrabold" tone="protein" testID="coach-protein-pill">
+          <AppText variant="small" weight="semibold" tone="protein" testID="coach-protein-pill">
             {ctx.calm?.numbersOff ? copy.calm.numbersOffChip : copy.coachChat.proteinPill(ctx.proteinG, ctx.proteinTargetG)}
           </AppText>
         </View>
@@ -692,7 +691,7 @@ export function CoachScreen() {
             style={({ pressed }) => [styles.pill, styles.pillProtein, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <Icon name="heart" tint={color.feelMood} small />
-            <AppText variant="small" weight="extrabold" tone="protein">
+            <AppText variant="small" weight="semibold" tone="protein">
               {copy.calm.careSupport}
             </AppText>
           </Pressable>
@@ -700,7 +699,7 @@ export function CoachScreen() {
         {ctx.glp1 ? (
           <View style={[styles.pill, styles.pillGlp1]} testID="coach-glp1">
             <Icon name="shield-checkmark" tint={color.shieldWater} small />
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {copy.glp1.coachPill}
             </AppText>
           </View>
@@ -708,7 +707,7 @@ export function CoachScreen() {
         {ctx.cycle ? (
           <View style={[styles.pill, { backgroundColor: PHASE_SOFT[ctx.cycle.phase] }]} testID="coach-cycle">
             <Icon name="sync" tint={PHASE_COLOR[ctx.cycle.phase]} small />
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {copy.cycle.coachPill(ctx.cycle.day)}
             </AppText>
           </View>
@@ -716,7 +715,7 @@ export function CoachScreen() {
         {ctx.recovery ? (
           <View style={[styles.pill, styles.pillRecovery]} testID="coach-recovery">
             <Icon name="battery-charging" tint={color.recharge} small />
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {copy.recovery.coachPill}
             </AppText>
           </View>
@@ -724,7 +723,7 @@ export function CoachScreen() {
         {ctx.muscle && ctx.muscle.weeks > 0 ? (
           <View style={[styles.pill, styles.pillProtein]} testID="coach-muscle">
             <Icon name="barbell" tint={color.muscle} small />
-            <AppText variant="small" weight="extrabold" tone="protein">
+            <AppText variant="small" weight="semibold" tone="protein">
               {copy.muscle.coachPill(ctx.muscle.weeks)}
             </AppText>
           </View>
@@ -732,7 +731,7 @@ export function CoachScreen() {
         {ctx.streak > 0 ? (
           <View style={[styles.pill, styles.pillStreak]}>
             <Icon name="flame" tint={color.gold} small />
-            <AppText variant="small" weight="extrabold" tone="gold">
+            <AppText variant="small" weight="semibold" tone="gold">
               {copy.coachChat.streakPill(ctx.streak)}
             </AppText>
           </View>
@@ -740,7 +739,7 @@ export function CoachScreen() {
         {experiment ? (
           <View style={[styles.pill, experiment.hit ? styles.pillStreak : styles.pillExperiment]} testID="coach-experiment">
             <Icon name={experiment.hit ? 'trophy' : EXPERIMENT_ICON[experiment.key]} tint={experiment.hit ? color.gold : color.energy} small />
-            <AppText variant="small" weight="extrabold" tone={experiment.hit ? 'gold' : 'energy'}>
+            <AppText variant="small" weight="semibold" tone={experiment.hit ? 'gold' : 'energy'}>
               {copy.coachMemory.pill(copy.coachMemory.experiments[experiment.key].title, experiment.done, experiment.target)}
             </AppText>
           </View>
@@ -767,7 +766,7 @@ export function CoachScreen() {
           vibe={coach.vibe}
         >
           <View style={styles.movesBlock}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.coachChat.movesTitle}
             </AppText>
             <MovesGrid onMove={move} targetG={ctx.proteinTargetG} quizBest={coach.quizBest} />

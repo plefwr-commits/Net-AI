@@ -130,24 +130,23 @@ export function GardenScreen() {
 
   return (
     <Screen
-      glow="energy"
       footer={<TextLink testID="garden-back" label={copy.legal.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
       <LinearGradient colors={gradient.garden} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-        <AppText variant="caption" weight="extrabold" tone="onPrimary">
+        <AppText variant="caption" weight="semibold" tone="onPrimary">
           {copy.garden.kicker.toUpperCase()}
         </AppText>
-        <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="garden-title">
+        <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="garden-title">
           {copy.garden.title}
         </AppText>
         <View style={styles.heroRow}>
-          <RollingNumber testID="garden-count" value={garden.count} variant="display" weight="extrabold" tone="onPrimary" />
+          <RollingNumber testID="garden-count" value={garden.count} variant="display" weight="bold" tone="onPrimary" />
           <View style={styles.heroText}>
-            <AppText variant="bodyLarge" weight="extrabold" tone="onPrimary">
+            <AppText variant="bodyLarge" weight="semibold" tone="onPrimary">
               {copy.garden.unit(garden.count)}
             </AppText>
             <View style={styles.stageChip} testID="garden-stage">
-              <AppText variant="caption" weight="extrabold">
+              <AppText variant="caption" weight="semibold">
                 {copy.garden.stages[stageIndex]}
               </AppText>
             </View>
@@ -186,18 +185,18 @@ export function GardenScreen() {
 
       {pickedFlower ? (
         <FadeIn>
-          <Card testID="garden-detail" accent={GROUP_COLOR[pickedFlower.plant.group]}>
+          <Card testID="garden-detail">
             <View style={styles.detailHead}>
               <View style={[styles.dot, { backgroundColor: GROUP_COLOR[pickedFlower.plant.group] }]} />
-              <AppText variant="bodyLarge" weight="extrabold">
+              <AppText variant="bodyLarge" weight="semibold">
                 {pickedFlower.plant.name}
               </AppText>
-              <AppText variant="small" weight="semibold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {copy.garden.groups[pickedFlower.plant.group]}
               </AppText>
             </View>
             <AppText>{copy.garden.firstHad(copy.weekdays[isoWeekday(pickedFlower.firstDate) - 1], pickedFlower.firstFood)}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.garden.timesHad(pickedFlower.times)}
             </AppText>
             <TextLink inline testID="garden-detail-close" label={copy.garden.close} onPress={() => setPicked(null)} />
@@ -218,7 +217,7 @@ export function GardenScreen() {
             <AppText variant="caption" weight="semibold">
               {copy.garden.groups[g]}
             </AppText>
-            <AppText variant="caption" weight="extrabold" tone={garden.byGroup[g] > 0 ? 'default' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={garden.byGroup[g] > 0 ? 'default' : 'muted'}>
               {String(garden.byGroup[g])}
             </AppText>
           </View>
@@ -226,10 +225,10 @@ export function GardenScreen() {
       </View>
 
       <SectionLabel>{copy.garden.fiberTitle}</SectionLabel>
-      <Card testID="garden-fiber" accent={fiberGrams >= now.fiberTarget ? color.fiber : undefined}>
+      <Card testID="garden-fiber" raised={fiberGrams >= now.fiberTarget}>
         <View style={styles.fiberHead}>
           <Icon name="leaf" tint={color.fiber} />
-          <AppText variant="title" weight="extrabold" tone="fiber" testID="garden-fiber-line">
+          <AppText variant="title" weight="bold" tone="fiber" testID="garden-fiber-line">
             {copy.garden.fiberLine(fiberGrams, now.fiberTarget)}
           </AppText>
         </View>
@@ -238,7 +237,7 @@ export function GardenScreen() {
         </View>
         {now.fiberMeals.length > 0 ? (
           <View style={styles.list}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.garden.fiberFrom}
             </AppText>
             {now.fiberMeals.slice(0, 5).map((m) => (
@@ -246,14 +245,14 @@ export function GardenScreen() {
                 <AppText style={styles.flex} numberOfLines={1}>
                   {m.foodName}
                 </AppText>
-                <AppText weight="extrabold" tone="fiber">
+                <AppText weight="semibold" tone="fiber">
                   {copy.garden.fiberGrams(m.fiberG)}
                 </AppText>
               </View>
             ))}
           </View>
         ) : (
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.garden.fiberNone}
           </AppText>
         )}
@@ -262,7 +261,7 @@ export function GardenScreen() {
       {adds.length > 0 ? (
         <>
           <SectionLabel>{copy.garden.addsTitle}</SectionLabel>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {copy.garden.addsBody}
           </AppText>
           {adds.map((a, i) => {
@@ -274,8 +273,8 @@ export function GardenScreen() {
                   <View style={styles.addRow}>
                     {plant ? <Flower group={plant.group} size={size.gardenPlot} petal={size.gardenPetal} center={size.gardenCenter} stem={size.gardenStem} /> : null}
                     <View style={styles.flex}>
-                      <AppText weight="extrabold">{plant?.name ?? a.shop}</AppText>
-                      <AppText variant="small" tone="muted">
+                      <AppText weight="semibold">{plant?.name ?? a.shop}</AppText>
+                      <AppText variant="small" tone="secondary">
                         {a.idea}
                       </AppText>
                     </View>
@@ -315,28 +314,28 @@ export function GardenScreen() {
             <View style={styles.pastTrack}>
               <View style={[styles.pastFill, { width: `${Math.round(Math.min(1, w.count / FULL_BLOOM) * 100)}%` }]} />
             </View>
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {String(w.count)}
             </AppText>
             {w.count > 0 && w.count === now.best ? (
-              <AppText variant="caption" weight="extrabold" tone="gold">
+              <AppText variant="caption" weight="semibold" tone="gold">
                 {copy.garden.bestBadge}
               </AppText>
             ) : null}
           </View>
         ))}
-        <AppText variant="small" weight="semibold" tone="muted">
+        <AppText variant="small" weight="semibold" tone="secondary">
           {copy.garden.best(now.best)}
         </AppText>
       </Card>
 
       <Card>
-        <AppText weight="extrabold">{copy.garden.whyTitle}</AppText>
-        <AppText variant="small" tone="muted">
+        <AppText weight="semibold">{copy.garden.whyTitle}</AppText>
+        <AppText variant="small" tone="secondary">
           {copy.garden.why}
         </AppText>
-        <AppText weight="extrabold">{copy.garden.howTitle}</AppText>
-        <AppText variant="small" tone="muted">
+        <AppText weight="semibold">{copy.garden.howTitle}</AppText>
+        <AppText variant="small" tone="secondary">
           {copy.garden.how}
         </AppText>
       </Card>

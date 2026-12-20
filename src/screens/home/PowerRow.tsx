@@ -62,19 +62,19 @@ function Tile({
           </LinearGradient>
           {chip ? (
             <View style={[styles.chip, { borderColor: tint }]}>
-              <AppText variant="caption" weight="extrabold" style={{ color: tint }}>
+              <AppText variant="caption" weight="semibold" style={{ color: tint }}>
                 {chip}
               </AppText>
             </View>
           ) : null}
         </View>
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {title}
         </AppText>
-        <AppText variant="caption" tone="muted" numberOfLines={2}>
+        <AppText variant="caption" tone="secondary" numberOfLines={2}>
           {tagline}
         </AppText>
-        <AppText variant="small" weight="extrabold" style={{ color: tint }} testID={`${testID}-stat`}>
+        <AppText variant="small" weight="semibold" style={{ color: tint }} testID={`${testID}-stat`}>
           {stat}
         </AppText>
       </Pressable>

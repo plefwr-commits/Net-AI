@@ -12,7 +12,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 
@@ -61,7 +61,7 @@ function Tile({ choice, index }: { choice: Choice; index: number }) {
         <View style={[styles.tileIcon, { backgroundColor: choice.soft }]}>
           <Icon name={choice.icon} tint={choice.tint} big />
         </View>
-        <AppText variant="small" weight="extrabold" align="center">
+        <AppText variant="small" weight="semibold" align="center">
           {choice.label}
         </AppText>
       </Pressable>
@@ -74,7 +74,7 @@ export function QuickAddSheet() {
     <View style={styles.scrim} testID="quick-add">
       <Pressable style={StyleSheet.absoluteFill} onPress={() => quickAddStore.set(false)} accessibilityLabel={copy.quickAdd.close} />
       <View style={styles.sheet}>
-        <AppText variant="title" weight="extrabold" accessibilityRole="header">
+        <AppText variant="title" weight="bold" accessibilityRole="header">
           {copy.quickAdd.title}
         </AppText>
         <SayHero
@@ -91,9 +91,7 @@ export function QuickAddSheet() {
           title={copy.eatingOut.quickTitle}
           hint={copy.eatingOut.quickHint}
           icon="restaurant"
-          colors={gradient.protein}
-          edge={color.protein}
-          glow={color.proteinSoft}
+          tone="protein"
           onPress={() => {
             quickAddStore.set(false);
             router.push({ pathname: '/out', params: { from: 'quick' } });

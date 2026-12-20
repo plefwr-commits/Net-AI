@@ -1,28 +1,25 @@
-// A glass card: a raised gradient surface with a faint glowing edge.
+// A card: one flat, calm plane a step lighter than the background, with a
+// hairline edge. A raised card (the thing that's ready, done or chosen) is
+// lifted by tone, never by a colored border or a glow.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
 import { StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function Card({ children, style, testID, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; accent?: string }) {
-  return (
-    <View testID={testID} style={[styles.card, accent ? { borderColor: accent } : null, style]}>
-      <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-      {children}
-    </View>
-  );
+export function Card({ children, style, testID, raised = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; raised?: boolean }) {
+  return <View testID={testID} style={[styles.card, raised ? styles.raised : null, style]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
+    borderWidth: size.hairline,
     borderColor: color.border,
     backgroundColor: color.surface,
-    padding: spacing.lg,
+    padding: spacing.lg + spacing.xs,
     gap: spacing.sm,
     overflow: 'hidden',
   },
+  raised: { backgroundColor: color.surfaceRaised, borderColor: color.borderStrong },
 });

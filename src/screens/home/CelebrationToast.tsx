@@ -50,7 +50,7 @@ export function CelebrationToast({ title, body, icon, tint = color.gold, sound =
             <Icon name={icon} tint={color.onPrimary} />
           </View>
           <View style={styles.text}>
-            <AppText variant="title" weight="extrabold" tone="gold">
+            <AppText variant="title" weight="bold" tone="gold">
               {title}
             </AppText>
             <AppText variant="small" weight="semibold">

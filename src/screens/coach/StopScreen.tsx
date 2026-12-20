@@ -82,10 +82,10 @@ function Badge({ grams }: { grams: number }) {
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
   return (
     <Animated.View style={[styles.badge, { opacity: pop, transform: [{ scale }] }]} testID="stop-protein">
-      <AppText variant="bodyLarge" weight="extrabold" tone="onPrimary">
+      <AppText variant="bodyLarge" weight="semibold" tone="onPrimary">
         {copy.coachChat.path.plus(grams)}
       </AppText>
-      <AppText variant="caption" weight="bold" tone="onPrimary">
+      <AppText variant="caption" weight="semibold" tone="onPrimary">
         {copy.stop.proteinWord}
       </AppText>
     </Animated.View>
@@ -106,7 +106,7 @@ function DayRoute({ nodes, landsAtG, targetG }: { nodes: RouteNode[]; landsAtG: 
   const ICON: Record<RouteNode['kind'], IconName | null> = { done: 'checkmark', stop: null, here: 'restaurant' };
   return (
     <View style={styles.route} testID="stop-route">
-      <AppText variant="small" weight="extrabold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {copy.stop.routeTitle}
       </AppText>
       {nodes.map((n, i) => {
@@ -123,22 +123,22 @@ function DayRoute({ nodes, landsAtG, targetG }: { nodes: RouteNode[]; landsAtG: 
               <View style={[styles.line, n.kind === 'done' && styles.lineDone]} />
             </View>
             <View style={styles.nodeBody} testID={`stop-node-${i}`}>
-              <AppText variant="caption" weight="extrabold" tone={n.kind === 'here' ? 'energy' : 'muted'}>
+              <AppText variant="caption" weight="semibold" tone={n.kind === 'here' ? 'energy' : 'muted'}>
                 {n.kind === 'here' ? `${copy.stop.nowTag}  ${copy.coachNudge.slots[n.slot]}` : n.kind === 'done' ? `${copy.coachNudge.slots[n.slot]}  ${copy.stop.logged}` : `${copy.coachChat.path.times[n.slot]}  ${copy.coachNudge.slots[n.slot]}`}
               </AppText>
-              <AppText weight={n.kind === 'here' ? 'extrabold' : 'semibold'} numberOfLines={1} tone={n.kind === 'done' ? 'muted' : 'default'}>
+              <AppText weight={n.kind === 'here' ? 'bold' : 'semibold'} numberOfLines={1} tone={n.kind === 'done' ? 'muted' : 'default'}>
                 {n.name}
               </AppText>
               {n.planned ? (
                 <View style={styles.tag} testID={`stop-node-planned-${i}`}>
                   <Icon name="calendar" tint={color.swap} small />
-                  <AppText variant="caption" weight="bold" tone="swap">
+                  <AppText variant="caption" weight="semibold" tone="swap">
                     {copy.coachChat.path.planned}
                   </AppText>
                 </View>
               ) : null}
             </View>
-            <AppText variant="small" weight="extrabold" tone={n.kind === 'done' ? 'muted' : 'protein'}>
+            <AppText variant="small" weight="semibold" tone={n.kind === 'done' ? 'muted' : 'protein'}>
               {n.kind === 'done' ? copy.stop.grams(n.grams) : copy.coachChat.path.plus(n.grams)}
             </AppText>
           </FadeIn>
@@ -152,7 +152,7 @@ function DayRoute({ nodes, landsAtG, targetG }: { nodes: RouteNode[]; landsAtG: 
             </View>
           </View>
         </View>
-        <AppText weight="extrabold" tone={landsAtG >= targetG ? 'gold' : 'default'} style={styles.nodeBody} testID="stop-lands">
+        <AppText weight="semibold" tone={landsAtG >= targetG ? 'gold' : 'default'} style={styles.nodeBody} testID="stop-lands">
           {copy.stop.lands(landsAtG, targetG)}
         </AppText>
       </FadeIn>
@@ -190,7 +190,7 @@ export function StopScreen() {
   }, [today, userId]);
 
   // Opened from a nudge with no account on the phone (signed out since): start from the top.
-  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen glow="energy">{null}</Screen>;
+  if (!profile) return boot.ready ? <Redirect href="/" /> : <Screen>{null}</Screen>;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const coachReady = coach.userId === userId && coach.date === today;
@@ -229,16 +229,16 @@ export function StopScreen() {
   if (!stop || !dish) {
     const hit = targetG > 0 && proteinG >= targetG;
     return (
-      <Screen glow={hit ? 'protein' : 'energy'} footer={<PrimaryButton testID="stop-home" label={copy.stop.backHome} onPress={goHome} />}>
+      <Screen footer={<PrimaryButton testID="stop-home" label={copy.stop.backHome} onPress={goHome} />}>
         {hit ? <Confetti /> : null}
         <View style={styles.empty} testID={hit ? 'stop-hit' : 'stop-none'}>
           <View style={[styles.emptyIcon, hit && styles.emptyIconHit]}>
             <Icon name={hit ? 'trophy' : 'map'} tint={color.onPrimary} />
           </View>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
             {hit ? copy.stop.hitTitle : copy.stop.noneTitle}
           </AppText>
-          <AppText align="center" tone="muted">
+          <AppText align="center" tone="secondary">
             {hit ? copy.stop.hitLine(proteinG, targetG) : copy.stop.noneLine}
           </AppText>
           {!hit ? <TextLink testID="stop-say" label={copy.stop.sayElse} onPress={() => router.push('/say')} /> : null}
@@ -279,7 +279,7 @@ export function StopScreen() {
       <View style={styles.pills}>
         <Pressable testID="stop-cook" accessibilityRole="button" onPress={onCook} style={({ pressed }) => [styles.pill, styles.pillCook, { opacity: pressed ? opacity.pressed : opacity.full }]}>
           <Icon name="flame" tint={color.onPrimary} small />
-          <AppText weight="extrabold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {copy.stop.cookIt}
           </AppText>
         </Pressable>
@@ -293,7 +293,7 @@ export function StopScreen() {
             style={({ pressed }) => [styles.pill, styles.pillSwap, { opacity: !coachReady ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
           >
             <Icon name="shuffle" tint={color.swap} small />
-            <AppText weight="extrabold" tone="swap">
+            <AppText weight="semibold" tone="swap">
               {copy.stop.swap}
             </AppText>
           </Pressable>
@@ -301,7 +301,7 @@ export function StopScreen() {
       </View>
       <Pressable testID="stop-say" accessibilityRole="button" onPress={() => router.push('/say')} hitSlop={size.hitSlop} style={({ pressed }) => [styles.say, { opacity: pressed ? opacity.pressed : opacity.full }]}>
         <Icon name="mic" tint={color.accent} small />
-        <AppText weight="bold" tone="accent">
+        <AppText weight="semibold" tone="accent">
           {copy.stop.sayElse}
         </AppText>
       </Pressable>
@@ -309,15 +309,15 @@ export function StopScreen() {
   );
 
   return (
-    <Screen glow="protein" footer={footer}>
+    <Screen footer={footer}>
       <View style={styles.header}>
         <View style={styles.kicker}>
           <View style={styles.kickerDot} />
-          <AppText variant="caption" weight="extrabold" tone="energy">
+          <AppText variant="caption" weight="semibold" tone="energy">
             {copy.stop.kicker}
           </AppText>
         </View>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="stop-title">
+        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="stop-title">
           {copy.stop.heading[stop.slot]}
         </AppText>
       </View>
@@ -327,14 +327,14 @@ export function StopScreen() {
           <FoodImage name={dish.name} emoji={dish.emoji} height={size.foodImage} testID="stop-picture" />
           <Badge grams={dish.proteinG} />
         </View>
-        <AppText variant="title" weight="extrabold" testID="stop-dish">
+        <AppText variant="title" weight="bold" testID="stop-dish">
           {dish.name}
         </AppText>
         <View style={styles.meta}>
           {dish.planned ? (
             <View style={styles.tag} testID="stop-planned">
               <Icon name="calendar" tint={color.swap} small />
-              <AppText variant="small" weight="bold" tone="swap">
+              <AppText variant="small" weight="semibold" tone="swap">
                 {copy.stop.plannedTag}
               </AppText>
             </View>
@@ -342,13 +342,13 @@ export function StopScreen() {
           {dish.minutes ? (
             <View style={styles.tag}>
               <Icon name="time-outline" tint={color.textMuted} small />
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {copy.stop.minutes(dish.minutes)}
               </AppText>
             </View>
           ) : null}
           {showCalories ? (
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.voice.calories(dish.calories)}
             </AppText>
           ) : null}

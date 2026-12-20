@@ -26,6 +26,7 @@ import type { Persona, WeekWrapped } from '@core/weekWrapped.ts';
 import { track } from '@/analytics/index.ts';
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -174,7 +175,7 @@ function Story({ wrapped: w }: { wrapped: WeekWrapped }) {
         ))}
       </View>
       <View style={styles.top}>
-        <AppText variant="small" weight="extrabold" tone={onColor ? 'onPrimary' : 'gold'} style={styles.flex}>
+        <AppText variant="small" weight="semibold" tone={onColor ? 'onPrimary' : 'gold'} style={styles.flex}>
           {copy.wrapped.title}
         </AppText>
         <Pressable testID="wrapped-close" accessibilityRole="button" accessibilityLabel={copy.wrapped.close} onPress={leave} hitSlop={size.hitSlop} style={styles.close}>
@@ -229,7 +230,7 @@ function Hero({ value, format, testID }: { value: number; format?: (n: number) =
   }, [pop, reduceMotion]);
   return (
     <Animated.View style={{ transform: [{ scale: pop }] }}>
-      <RollingNumber variant="hero" weight="extrabold" tone="onPrimary" align="center" value={value} from={0} durationMs={duration.recapCount} format={format} testID={testID} />
+      <RollingNumber variant="hero" weight="bold" tone="onPrimary" align="center" value={value} from={0} durationMs={duration.recapCount} format={format} testID={testID} />
     </Animated.View>
   );
 }
@@ -258,7 +259,7 @@ function Bubble({ name }: { name: IconName }) {
 
 function Title({ children, testID }: { children: ReactNode; testID?: string }) {
   return (
-    <AppText variant="title" weight="extrabold" tone="onPrimary" align="center" accessibilityRole="header" testID={testID}>
+    <AppText variant="title" weight="bold" tone="onPrimary" align="center" accessibilityRole="header" testID={testID}>
       {children}
     </AppText>
   );
@@ -266,7 +267,7 @@ function Title({ children, testID }: { children: ReactNode; testID?: string }) {
 
 function Line({ children, testID }: { children: ReactNode; testID?: string }) {
   return (
-    <AppText variant="bodyLarge" weight="bold" tone="onPrimary" align="center" testID={testID}>
+    <AppText variant="bodyLarge" weight="semibold" tone="onPrimary" align="center" testID={testID}>
       {children}
     </AppText>
   );
@@ -276,11 +277,11 @@ function IntroSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   return (
     <>
       <Bubble name="sparkles" />
-      <AppText variant="display" weight="extrabold" tone="onPrimary" align="center" accessibilityRole="header">
+      <AppText variant="display" weight="bold" tone="onPrimary" align="center" accessibilityRole="header">
         {copy.wrapped.title}
       </AppText>
       <Line testID="wrapped-range">{wrappedRange(w.weekStart)}</Line>
-      <AppText variant="small" weight="bold" tone="onPrimary" align="center" style={styles.hint}>
+      <AppText variant="small" weight="semibold" tone="onPrimary" align="center" style={styles.hint}>
         {copy.wrapped.tapToStart}
       </AppText>
     </>
@@ -301,7 +302,7 @@ function DaysSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
               <View style={[styles.orb, on ? styles.orbOn : styles.orbOff]} testID={`wrapped-orb-${i}`}>
                 {on ? <Icon name="checkmark" tint={color.gold} small /> : null}
               </View>
-              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {copy.weekdays[i]?.slice(0, 1)}
               </AppText>
             </View>
@@ -323,7 +324,7 @@ function ProteinSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
       <FadeIn delayMs={duration.recapCount}>
         <View style={styles.pill}>
           <Icon name="flame" tint={color.gold} small />
-          <AppText weight="extrabold" tone="default">
+          <AppText weight="semibold" tone="default">
             {copy.wrapped.proteinDays(w.proteinDays)}
           </AppText>
         </View>
@@ -346,7 +347,7 @@ function BestSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
     <>
       {big ? <Confetti delayMs={duration.recapCount} /> : null}
       <Title>{copy.wrapped.bestDayTitle}</Title>
-      <AppText variant="headline" weight="extrabold" tone="onPrimary" align="center" testID="wrapped-best-day">
+      <AppText variant="headline" weight="bold" tone="onPrimary" align="center" testID="wrapped-best-day">
         {copy.weekdays[isoWeekday(best.date) - 1]}
       </AppText>
       <Hero value={best.score} testID="wrapped-best-score" />
@@ -354,7 +355,7 @@ function BestSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
       <FadeIn delayMs={duration.recapCount}>
         <View style={styles.pill} testID="wrapped-best-tier">
           <Icon name={big ? 'trophy' : 'star'} tint={color.gold} small />
-          <AppText weight="extrabold">{copy.dayRecap.tiers[best.tier]}</AppText>
+          <AppText weight="semibold">{copy.dayRecap.tiers[best.tier]}</AppText>
         </View>
       </FadeIn>
     </>
@@ -371,7 +372,7 @@ function DishSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
       <View style={styles.dishImage}>
         <FoodImage name={name} height={size.foodImageCard} tone="protein" />
       </View>
-      <AppText variant="headline" weight="extrabold" tone="onPrimary" align="center" testID="wrapped-dish">
+      <AppText variant="headline" weight="bold" tone="onPrimary" align="center" testID="wrapped-dish">
         {name}
       </AppText>
       {dish ? <Line>{copy.wrapped.dishTimes(dish.times)}</Line> : numbersOff ? null : <Line>{copy.wrapped.heroGrams(w.topMeal?.proteinG ?? 0)}</Line>}
@@ -394,10 +395,10 @@ function MovesSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
           <FadeIn key={t.key} delayMs={duration.stagger * (i + 1)} style={styles.tileWrap}>
             <View style={styles.tile} testID={`wrapped-move-${t.key}`}>
               <Icon name={t.icon} tint={color.gold} />
-              <AppText variant="title" weight="extrabold">
+              <AppText variant="title" weight="bold">
                 {t.big}
               </AppText>
-              <AppText variant="small" tone="muted" align="center">
+              <AppText variant="small" tone="secondary" align="center">
                 {t.small}
               </AppText>
             </View>
@@ -446,7 +447,7 @@ function PersonaSlide({ persona }: { persona: Persona }) {
       {shown ? (
         <FadeIn>
           <View style={styles.personaText}>
-            <AppText variant="headline" weight="extrabold" tone="onPrimary" align="center" testID="wrapped-persona">
+            <AppText variant="headline" weight="bold" tone="onPrimary" align="center" testID="wrapped-persona">
               {copy.wrapped.personas[persona].name}
             </AppText>
             <Line>{copy.wrapped.personas[persona].line}</Line>
@@ -473,7 +474,7 @@ function CardSlide({ wrapped: w, onAgain }: { wrapped: WeekWrapped; onAgain: () 
         <StoryCard wrapped={w} cardRef={card} width={cardWidth} />
       </FadeIn>
       {share === 'unavailable' || share === 'failed' ? (
-        <AppText variant="small" tone="muted" align="center" testID="wrapped-share-note">
+        <AppText variant="small" tone="secondary" align="center" testID="wrapped-share-note">
           {share === 'unavailable' ? copy.wrapped.shareUnavailable : copy.wrapped.shareFailed}
         </AppText>
       ) : null}
@@ -517,36 +518,36 @@ export function StoryCard({ wrapped: w, cardRef, width }: { wrapped: WeekWrapped
   return (
     <View ref={cardRef} collapsable={false} style={[styles.storyCard, { width }]} testID="wrapped-card">
       <LinearGradient colors={PERSONA_COLORS[w.persona]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.storyTop}>
-        <AppText variant="small" weight="extrabold" tone="onPrimary">
+        <AppText variant="small" weight="semibold" tone="onPrimary">
           {copy.wrapped.cardWeek(wrappedRange(w.weekStart))}
         </AppText>
         <View style={styles.storyBadge}>
           <Icon name={PERSONA_ICON[w.persona]} tint={color.onPrimary} big />
         </View>
-        <AppText variant="title" weight="extrabold" tone="onPrimary" align="center" testID="wrapped-card-persona">
+        <AppText variant="title" weight="bold" tone="onPrimary" align="center" testID="wrapped-card-persona">
           {copy.wrapped.personas[w.persona].name}
         </AppText>
       </LinearGradient>
       <View style={styles.storyStats}>
         {stats.map((s) => (
           <View key={s.key} style={styles.storyStat} testID={`wrapped-card-${s.key}`}>
-            <AppText variant="title" weight="extrabold" tone="gold">
+            <AppText variant="title" weight="bold" tone="gold">
               {s.value}
             </AppText>
-            <AppText variant="caption" weight="bold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {s.label}
             </AppText>
           </View>
         ))}
       </View>
       {dish ? (
-        <AppText variant="small" weight="bold" align="center" numberOfLines={2}>
+        <AppText variant="small" weight="semibold" align="center" numberOfLines={2}>
           {copy.wrapped.cardDish(dish)}
         </AppText>
       ) : null}
       <View style={styles.brand}>
         <Icon name="leaf" tint={color.accent} small />
-        <AppText variant="small" weight="extrabold" tone="accent">
+        <AppText variant="small" weight="semibold" tone="accent">
           {copy.wrapped.cardBrand}
         </AppText>
       </View>
@@ -586,16 +587,16 @@ export function WrappedHomeCard({ wrapped: w }: { wrapped: WeekWrapped }) {
         </Animated.View>
         <View style={styles.flex}>
           <View style={styles.homeHead}>
-            <AppText weight="extrabold" tone="onPrimary" style={styles.flex}>
+            <AppText weight="semibold" tone="onPrimary" style={styles.flex}>
               {copy.wrapped.homeTitle}
             </AppText>
             <View style={styles.newPill}>
-              <AppText variant="caption" weight="extrabold" tone="gold">
+              <AppText variant="caption" weight="semibold" tone="gold">
                 {copy.wrapped.homeNew}
               </AppText>
             </View>
           </View>
-          <AppText variant="small" weight="bold" tone="onPrimary">
+          <AppText variant="small" weight="semibold" tone="onPrimary">
             {copy.wrapped.homeLine(copy.wrapped.personas[w.persona].name)}
           </AppText>
         </View>
@@ -608,30 +609,14 @@ export function WrappedHomeCard({ wrapped: w }: { wrapped: WeekWrapped }) {
 /** Progress's way in, any day of the week. */
 export function WrappedEntry({ weekStart }: { weekStart: LocalDate }) {
   return (
-    <Pressable
+    <LinkRow
       testID="wrapped-entry"
-      accessibilityRole="button"
-      onPress={() => {
-        playHaptic('select');
-        router.push({ pathname: '/wrapped', params: { week: weekStart } });
-      }}
-      style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
-    >
-      <LinearGradient colors={gradient.flameHot} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeCard}>
-        <View style={styles.homeBadge}>
-          <Icon name="gift" tint={color.onPrimary} />
-        </View>
-        <View style={styles.flex}>
-          <AppText weight="extrabold" tone="onPrimary">
-            {copy.wrapped.progressTitle}
-          </AppText>
-          <AppText variant="small" weight="bold" tone="onPrimary">
-            {copy.wrapped.progressLine}
-          </AppText>
-        </View>
-        <Icon name="chevron-forward" tint={color.onPrimary} />
-      </LinearGradient>
-    </Pressable>
+      icon="gift-outline"
+      iconTone="accent"
+      title={copy.wrapped.progressTitle}
+      line={copy.wrapped.progressLine}
+      onPress={() => router.push({ pathname: '/wrapped', params: { week: weekStart } })}
+    />
   );
 }
 

@@ -70,7 +70,7 @@ function TryLine() {
   }, [reduceMotion]);
   return (
     <FadeIn key={index}>
-      <AppText tone="muted" align="center" testID="voice-try">
+      <AppText tone="secondary" align="center" testID="voice-try">
         {copy.voice.tryLines[index]}
       </AppText>
     </FadeIn>
@@ -322,7 +322,7 @@ export function SayScreen() {
         accessibilityLabel={copy.voice.typeLabel}
         style={styles.input}
       />
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="secondary">
         {copy.voice.typeHint}
       </AppText>
     </View>
@@ -344,9 +344,9 @@ export function SayScreen() {
     );
 
   return (
-    <Screen glow={phase === 'review' ? 'protein' : 'energy'} footer={footer}>
+    <Screen footer={footer}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="voice-title">
+        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="voice-title">
           {phase === 'review' ? copy.voice.found(items.length) : copy.voice.heroTitle}
         </AppText>
         {earlierDay ? (
@@ -370,7 +370,7 @@ export function SayScreen() {
           </AppText>
           {phase === 'ready' ? <TryLine /> : null}
           {phase === 'listening' && !heard ? (
-            <AppText tone="muted" align="center">
+            <AppText tone="secondary" align="center">
               {copy.voice.tapWhenDone}
             </AppText>
           ) : null}
@@ -385,7 +385,7 @@ export function SayScreen() {
 
       {notice ? (
         <View style={styles.notice} testID={`voice-notice-${notice}`}>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {NOTICE_TEXT[notice]}
           </AppText>
           {notice === 'micOff' ? <TextLink label={copy.voice.openSettings} onPress={() => void Linking.openSettings()} /> : null}
@@ -407,20 +407,20 @@ export function SayScreen() {
       {phase === 'review' ? (
         <View style={styles.review}>
           {numbersOff ? (
-            <AppText weight="semibold" tone="muted" testID="voice-total-quiet">
+            <AppText weight="semibold" tone="secondary" testID="voice-total-quiet">
               {copy.calm.sayQuiet(items.length)}
             </AppText>
           ) : (
             <View style={styles.total} testID="voice-total">
               <View style={styles.totalRow}>
-                <RollingNumber value={totals.proteinG} from={0} format={copy.voice.proteinPlus} variant="display" weight="extrabold" tone="protein" testID="voice-total-protein" />
+                <RollingNumber value={totals.proteinG} from={0} format={copy.voice.proteinPlus} variant="display" weight="bold" tone="protein" testID="voice-total-protein" />
                 <AppText variant="bodyLarge" weight="semibold" tone="protein">
                   {copy.voice.proteinWord}
                 </AppText>
               </View>
               {before !== null && target !== null && target > 0 ? <ProteinLanding testID="voice" before={before} added={totals.proteinG} target={target} /> : null}
               {showCalories && totals.calories > 0 ? (
-                <AppText variant="small" tone="muted">
+                <AppText variant="small" tone="secondary">
                   {copy.voice.calories(totals.calories)}
                 </AppText>
               ) : null}
@@ -443,7 +443,7 @@ export function SayScreen() {
 
           {missed.length > 0 ? (
             <View style={styles.missed} testID="voice-missed">
-              <AppText variant="small" weight="semibold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {copy.voice.missedTitle}
               </AppText>
               {missed.map((said, i) => (
@@ -458,7 +458,7 @@ export function SayScreen() {
           ) : null}
 
           {via !== 'ai' ? (
-            <AppText variant="caption" tone="muted" testID="voice-via">
+            <AppText variant="caption" tone="secondary" testID="voice-via">
               {via === 'limit' ? copy.voice.fromListLimit : copy.voice.fromList}
             </AppText>
           ) : null}
@@ -475,7 +475,7 @@ export function SayScreen() {
                 style={({ pressed }) => [styles.morePill, { opacity: draft.trim() === '' ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
               >
                 <Icon name="add" tint={color.accent} small />
-                <AppText weight="bold" tone="accent">
+                <AppText weight="semibold" tone="accent">
                   {copy.voice.addMore}
                 </AppText>
               </Pressable>
@@ -488,7 +488,7 @@ export function SayScreen() {
               style={({ pressed }) => [styles.morePill, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               <Icon name="mic" tint={color.accent} small />
-              <AppText weight="bold" tone="accent">
+              <AppText weight="semibold" tone="accent">
                 {copy.voice.sayMore}
               </AppText>
             </Pressable>

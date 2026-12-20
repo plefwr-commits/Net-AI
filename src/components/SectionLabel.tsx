@@ -8,7 +8,7 @@ import { AppText } from './AppText.tsx';
 
 export function SectionLabel({ children }: { children: string }) {
   return (
-    <AppText variant="caption" weight="extrabold" tone="muted" style={styles.label} accessibilityRole="header">
+    <AppText variant="caption" weight="semibold" tone="muted" style={styles.label} accessibilityRole="header">
       {children}
     </AppText>
   );

@@ -66,7 +66,6 @@ export function FreezesScreen() {
 
   return (
     <Screen
-      glow="freeze"
       footer={
         <>
           {streak.loggedToday ? null : (
@@ -87,10 +86,10 @@ export function FreezesScreen() {
       <FadeIn>
         <View style={styles.hero} testID="freezes-hero">
           <LinearGradient colors={[color.freezeFaint, color.surface]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-          <AppText variant="small" weight="extrabold" tone="freeze" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="freeze" align="center" style={styles.eyebrow}>
             {fz.eyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
             {fz.title}
           </AppText>
           <View style={styles.stage}>
@@ -99,7 +98,7 @@ export function FreezesScreen() {
               <FlameIcon lit={streak.current > 0} big tier={flameTier(streak.current)} />
             </View>
           </View>
-          <AppText variant="small" weight="extrabold" tone={streak.current > 0 ? 'protein' : 'muted'} align="center" testID="freezes-streak">
+          <AppText variant="small" weight="semibold" tone={streak.current > 0 ? 'protein' : 'muted'} align="center" testID="freezes-streak">
             {copy.streak.days(streak.current)}
           </AppText>
           <FreezeCrystals
@@ -112,10 +111,10 @@ export function FreezesScreen() {
             accessibilityLabel={fz.crystalsLabel(streak.freezes, FREEZE_MAX)}
             testID="freezes-crystals"
           />
-          <AppText variant="title" weight="extrabold" align="center" testID="freezes-held">
+          <AppText variant="title" weight="bold" align="center" testID="freezes-held">
             {fz.held(streak.freezes, FREEZE_MAX)}
           </AppText>
-          <AppText variant="small" weight="semibold" tone="muted" align="center" testID="freezes-next">
+          <AppText variant="small" weight="semibold" tone="secondary" align="center" testID="freezes-next">
             {streak.toNextFreeze === null ? fz.full(FREEZE_MAX) : fz.next(streak.toNextFreeze)}
           </AppText>
         </View>
@@ -140,7 +139,7 @@ export function FreezesScreen() {
         <FadeIn delayMs={duration.stagger * 2}>
           <View style={styles.saved} testID="freezes-saved">
             <Icon name="shield-checkmark" tint={color.freeze} small />
-            <AppText variant="small" weight="extrabold" style={styles.flex}>
+            <AppText variant="small" weight="semibold" style={styles.flex}>
               {fz.savedCount(saves)}
             </AppText>
           </View>
@@ -149,7 +148,7 @@ export function FreezesScreen() {
 
       <FadeIn delayMs={duration.stagger * 3}>
         <View style={styles.how} testID="freezes-how">
-          <AppText variant="small" weight="extrabold" tone="muted" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="secondary" style={styles.eyebrow}>
             {fz.howTitle}
           </AppText>
           {how.map((h) => (

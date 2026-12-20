@@ -44,28 +44,28 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
       <Animated.View style={[styles.row, { opacity: fade, transform: [{ translateY }, { scale }] }]}>
         {delta.calories ? (
           <View style={[styles.chip, { borderColor: color.energyEnd }]}>
-            <AppText variant="small" weight="extrabold" tone="energy">
+            <AppText variant="small" weight="semibold" tone="energy">
               {delta.calories}
             </AppText>
           </View>
         ) : null}
         {delta.protein ? (
           <View style={[styles.chip, { borderColor: color.protein }]}>
-            <AppText variant="small" weight="extrabold" tone="protein">
+            <AppText variant="small" weight="semibold" tone="protein">
               {delta.protein}
             </AppText>
           </View>
         ) : null}
         {delta.plants ? (
           <View style={[styles.chip, { borderColor: color.plantVeg }]}>
-            <AppText variant="small" weight="extrabold" tone="energy">
+            <AppText variant="small" weight="semibold" tone="energy">
               {delta.plants}
             </AppText>
           </View>
         ) : null}
         {delta.xp ? (
           <View style={[styles.chip, { borderColor: color.gold }]}>
-            <AppText variant="small" weight="extrabold" tone="gold">
+            <AppText variant="small" weight="semibold" tone="gold">
               {delta.xp}
             </AppText>
           </View>

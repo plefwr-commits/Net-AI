@@ -110,7 +110,7 @@ export function CrewScreen() {
   if (crew.status === 'idle' || (crew.status === 'loading' && crew.inCrew)) {
     return (
       <Screen center footer={<TextLink label={copy.crews.back} onPress={leave} />}>
-        <AppText tone="muted" align="center" testID="crew-loading">
+        <AppText tone="secondary" align="center" testID="crew-loading">
           {copy.crews.loading}
         </AppText>
       </Screen>
@@ -119,7 +119,7 @@ export function CrewScreen() {
   if (crew.status === 'error' && crew.inCrew) {
     return (
       <Screen center onRefresh={onRefresh} refreshing={refreshing} footer={<TextLink label={copy.crews.back} onPress={leave} />}>
-        <AppText tone="muted" align="center" testID="crew-error">
+        <AppText tone="secondary" align="center" testID="crew-error">
           {copy.crews.loadFailed}
         </AppText>
       </Screen>
@@ -181,7 +181,6 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
 
   return (
     <Screen
-      glow="energy"
       footer={
         <>
           <PrimaryButton
@@ -205,16 +204,16 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
               </LinearGradient>
             ))}
           </View>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
             {copy.crews.hero}
           </AppText>
-          <AppText weight="bold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {copy.crews.heroLine}
           </AppText>
           {copy.crews.perks.map((perk, i) => (
             <View key={perk} style={styles.row}>
               <Icon name={(['people', 'hand-left', 'trophy'] as const)[i]} tint={color.onPrimary} small />
-              <AppText variant="small" weight="bold" tone="onPrimary" style={styles.flex}>
+              <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.flex}>
                 {perk}
               </AppText>
             </View>
@@ -223,7 +222,7 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
       </FadeIn>
       <View style={styles.row}>
         <Icon name="lock-closed" tint={color.accent} small />
-        <AppText variant="caption" tone="muted" style={styles.flex}>
+        <AppText variant="caption" tone="secondary" style={styles.flex}>
           {copy.crews.privacy}
         </AppText>
       </View>
@@ -246,7 +245,7 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
       )}
       <Field label={copy.crews.youLabel} value={me} onChange={setMe} placeholder={copy.crews.youPlaceholder} testID="crew-me" maxLength={CREW_DISPLAY_NAME_MAX} />
       {error ? (
-        <AppText variant="small" weight="bold" tone="gold" testID="crew-error-line">
+        <AppText variant="small" weight="semibold" tone="gold" testID="crew-error-line">
           {copy.crews.errors[error]}
         </AppText>
       ) : null}
@@ -270,7 +269,6 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
 
   return (
     <Screen
-      glow="energy"
       onRefresh={onRefresh}
       refreshing={refreshing}
       footer={
@@ -284,10 +282,10 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
         <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="crew-hero">
           <View style={styles.row}>
             <View style={styles.flex}>
-              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {copy.crews.title}
               </AppText>
-              <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="crew-name-title">
+              <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="crew-name-title">
                 {snapshot.crew.name}
               </AppText>
             </View>
@@ -297,23 +295,23 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
               <Avatar key={m.userId} member={m} logged={memberToday(m, today).logged} overlap={i > 0} />
             ))}
           </View>
-          <AppText variant="small" weight="bold" tone="onPrimary" testID="crew-showed-up">
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID="crew-showed-up">
             {`${copy.crews.membersCount(members.length)}. ${copy.crews.showedUp(showedUpToday(members, today), members.length)}`}
           </AppText>
           <View style={styles.codeBox} accessible accessibilityLabel={`${copy.crews.inviteTitle}: ${snapshot.crew.code.split('').join(' ')}`} testID="crew-code-box">
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {copy.crews.inviteTitle}
             </AppText>
             <View style={styles.codeLetters}>
               {snapshot.crew.code.split('').map((ch, i) => (
                 <View key={i} style={styles.codeLetter}>
-                  <AppText variant="title" weight="extrabold" tone="onPrimary">
+                  <AppText variant="title" weight="bold" tone="onPrimary">
                     {ch}
                   </AppText>
                 </View>
               ))}
             </View>
-            <AppText variant="caption" weight="bold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {room ? copy.crews.inviteHint : copy.crews.full}
             </AppText>
           </View>
@@ -328,10 +326,10 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
               <Icon name={challenge.complete ? 'trophy' : 'barbell'} tint={color.onPrimary} small />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText variant="caption" weight="extrabold" tone="muted">
+              <AppText variant="caption" weight="semibold" tone="secondary">
                 {copy.crews.challengeTitle}
               </AppText>
-              <AppText weight="extrabold">{copy.crews.challengeLine(challenge.target)}</AppText>
+              <AppText weight="semibold">{copy.crews.challengeLine(challenge.target)}</AppText>
             </View>
           </View>
           <View style={styles.segments} accessibilityRole="progressbar" accessibilityValue={{ min: 0, max: challenge.target, now: Math.min(challenge.done, challenge.target) }}>
@@ -348,7 +346,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
             )}
             {challenge.done < challenge.target ? <View style={[styles.segment, styles.segmentEmpty, { flex: challenge.target - challenge.done }]} /> : null}
           </View>
-          <AppText variant="small" weight="bold" tone={challenge.complete ? 'gold' : 'protein'} testID="crew-challenge-line">
+          <AppText variant="small" weight="semibold" tone={challenge.complete ? 'gold' : 'protein'} testID="crew-challenge-line">
             {challenge.complete ? copy.crews.challengeDone : copy.crews.challengeProgress(challenge.done, challenge.target)}
           </AppText>
         </Card>
@@ -367,7 +365,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
         <SectionLabel>{copy.crews.cheersTitle}</SectionLabel>
         <Card style={styles.card} testID="crew-cheers">
           {cheersForMe.length === 0 ? (
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.crews.noCheers}
             </AppText>
           ) : (
@@ -376,7 +374,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
                 <LinearGradient colors={CREW_GRADIENTS[members.find((m) => m.userId === c.fromUser)?.color ?? 0]} style={styles.dotSmall}>
                   <Icon name={CHEER_ICON[c.kind]} tint={color.onPrimary} small />
                 </LinearGradient>
-                <AppText variant="small" weight="bold" style={styles.flex}>
+                <AppText variant="small" weight="semibold" style={styles.flex}>
                   {copy.crews.cheerFrom[c.kind](nameOf(c.fromUser))}
                 </AppText>
               </View>
@@ -407,7 +405,7 @@ export function Avatar({ member, logged, overlap = false, small = false }: { mem
   return (
     <View style={[small ? styles.avatarSmallWrap : styles.avatarWrap, overlap ? (small ? styles.avatarSmallOverlap : styles.avatarOverlap) : null]}>
       <LinearGradient colors={CREW_GRADIENTS[member.color] ?? gradient.energy} style={small ? styles.avatarSmall : styles.avatar}>
-        <AppText variant={small ? 'small' : 'bodyLarge'} weight="extrabold" tone="onPrimary">
+        <AppText variant={small ? 'small' : 'bodyLarge'} weight="semibold" tone="onPrimary">
           {initial}
         </AppText>
       </LinearGradient>
@@ -431,10 +429,10 @@ function MemberCard({ member, me, today, snapshot }: { member: CrewMember; me: b
           <Avatar member={member} logged={false} small />
         </ProteinRing>
         <View style={styles.flex}>
-          <AppText weight="extrabold" numberOfLines={1}>
+          <AppText weight="semibold" numberOfLines={1}>
             {me ? `${member.displayName} (${copy.crews.you})` : member.displayName}
           </AppText>
-          <AppText variant="small" weight="bold" tone={day.proteinHit ? 'gold' : day.logged ? 'energy' : 'muted'} testID={`crew-day-${member.userId}`}>
+          <AppText variant="small" weight="semibold" tone={day.proteinHit ? 'gold' : day.logged ? 'energy' : 'muted'} testID={`crew-day-${member.userId}`}>
             {day.proteinHit ? copy.crews.proteinHit : day.logged ? `${copy.crews.logged}, ${copy.crews.proteinPct(day.proteinPct)}` : copy.crews.notYet}
           </AppText>
           <View style={styles.chips}>
@@ -459,7 +457,7 @@ function Chip({ icon, text, tint }: { icon: IconName; text: string; tint: string
   return (
     <View style={styles.chip}>
       <Icon name={icon} tint={tint} small />
-      <AppText variant="caption" weight="bold">
+      <AppText variant="caption" weight="semibold">
         {text}
       </AppText>
     </View>
@@ -499,7 +497,7 @@ function CheerButton({ kind, name, sent, onSend, testID }: { kind: CheerKind; na
           </View>
         )}
       </Animated.View>
-      <AppText variant="caption" weight="bold" tone={sent ? 'gold' : 'muted'}>
+      <AppText variant="caption" weight="semibold" tone={sent ? 'gold' : 'muted'}>
         {label}
       </AppText>
     </Pressable>
@@ -520,8 +518,8 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
             <Icon name="people" tint={color.onPrimary} small />
           </LinearGradient>
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.crews.homeInvite}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.crews.homeInvite}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.crews.homeInviteLine}
             </AppText>
           </View>
@@ -536,10 +534,10 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
       <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeCard}>
         <View style={styles.row}>
           <View style={styles.flex}>
-            <AppText weight="extrabold" tone="onPrimary" numberOfLines={1}>
+            <AppText weight="semibold" tone="onPrimary" numberOfLines={1}>
               {snapshot.crew.name}
             </AppText>
-            <AppText variant="small" weight="bold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {copy.crews.homeLine(showedUpToday(snapshot.members, today), snapshot.members.length)}
             </AppText>
           </View>
@@ -554,7 +552,7 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
           <View style={[styles.homeBarFill, { flex: Math.min(challenge.done, challenge.target) }]} />
           <View style={{ flex: Math.max(challenge.target - challenge.done, 0) }} />
         </View>
-        <AppText variant="caption" weight="extrabold" tone="onPrimary">
+        <AppText variant="caption" weight="semibold" tone="onPrimary">
           {challenge.complete ? copy.crews.challengeDone : copy.crews.challengeProgress(challenge.done, challenge.target)}
         </AppText>
       </LinearGradient>
@@ -578,7 +576,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     color: color.text,
     fontSize: fontSize.bodyLarge,
-    fontFamily: fontFamily.extrabold,
+    fontFamily: fontFamily.bold,
     paddingHorizontal: spacing.lg,
   },
   codeInput: { fontSize: fontSize.title, letterSpacing: spacing.sm, textAlign: 'center' },

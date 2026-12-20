@@ -81,13 +81,13 @@ export function RevealStep() {
         </>
       }
     >
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="secondary">
         {copy.setup.stepCount(3)}
       </AppText>
       <View style={styles.orb}>
         <Confetti delayMs={duration.revealDelay + duration.ringSweep} />
         <EnergyRings energy={1} protein={1} fromEmpty diameter={size.rings} delayMs={duration.revealDelay}>
-          <AppText variant="small" tone="muted" align="center">
+          <AppText variant="small" tone="secondary" align="center">
             {targets.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
           </AppText>
           <RollingNumber
@@ -97,26 +97,26 @@ export function RevealStep() {
             delayMs={duration.revealDelay}
             durationMs={duration.revealFill}
             variant="display"
-            weight="extrabold"
+            weight="bold"
             align="center"
           />
-          <AppText variant="small" tone="muted" align="center">
+          <AppText variant="small" tone="secondary" align="center">
             {copy.setup.revealCaloriesUnit}
           </AppText>
         </EnergyRings>
       </View>
       <FadeIn delayMs={afterFill}>
         <View style={styles.details}>
-          <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="reveal-protein">
+          <AppText variant="title" weight="bold" tone="protein" align="center" testID="reveal-protein">
             {copy.setup.revealProtein(targets.proteinG)}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {why}
           </AppText>
         </View>
       </FadeIn>
       <FadeIn delayMs={afterFill + duration.stagger} style={styles.details}>
-        <AppText variant="caption" tone="muted" align="center">
+        <AppText variant="caption" tone="secondary" align="center">
           {copy.setup.estimatesLine}
         </AppText>
         <LegalAgree />

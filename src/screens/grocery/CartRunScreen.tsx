@@ -121,7 +121,7 @@ export function CartRunScreen() {
   const [run, setRun] = useState<Run | null>(null);
   const [result, setResult] = useState<Result | null>(null);
 
-  if (!listLoaded || !grocery.loaded) return <Screen glow="swap">{null}</Screen>;
+  if (!listLoaded || !grocery.loaded) return <Screen>{null}</Screen>;
   if (result) return <Done result={result} />;
   if (run) return <Running run={run} setRun={setRun} onDone={setResult} prices={prices} />;
   if (picking || !grocery.store) {
@@ -152,7 +152,6 @@ export function CartRunScreen() {
 
   return (
     <Screen
-      glow="swap"
       footer={
         <>
           {cards.length > 0 ? (
@@ -171,10 +170,10 @@ export function CartRunScreen() {
               <Icon name="rocket" tint={color.onPrimary} big />
             </View>
             <View style={styles.flex}>
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {copy.grocery.kicker}
               </AppText>
-              <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="cart-ready-title">
+              <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="cart-ready-title">
                 {cards.length > 0 ? copy.grocery.readyTitle(cards.length) : copy.grocery.entryTitle}
               </AppText>
             </View>
@@ -190,12 +189,12 @@ export function CartRunScreen() {
             style={({ pressed }) => [styles.storeChip, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <Icon name={STORE_ICON[store]} tint={color.onPrimary} small />
-            <AppText variant="small" weight="extrabold" tone="onPrimary" style={styles.flex}>
+            <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.flex}>
               {copy.grocery.shoppingOn(storeName)}
             </AppText>
             <View style={styles.changePill}>
               <Icon name="swap-horizontal" tint={color.onPrimary} small />
-              <AppText variant="small" weight="bold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {copy.grocery.changeStore}
               </AppText>
             </View>
@@ -204,22 +203,22 @@ export function CartRunScreen() {
       </FadeIn>
 
       {cards.length === 0 ? (
-        <AppText tone="muted" testID="cart-empty">
+        <AppText tone="secondary" testID="cart-empty">
           {copy.grocery.empty}
         </AppText>
       ) : (
         <>
-          <AppText tone="muted">{copy.grocery.readyHint(storeName)}</AppText>
+          <AppText tone="secondary">{copy.grocery.readyHint(storeName)}</AppText>
           <View style={styles.bestRow} testID="cart-best">
             <Icon name={grocery.bestPace === null ? 'flash' : 'stopwatch'} tint={color.gold} />
-            <AppText weight="extrabold" tone="gold" style={styles.flex}>
+            <AppText weight="semibold" tone="gold" style={styles.flex}>
               {grocery.bestPace === null ? copy.grocery.readyFirst : copy.grocery.readyBest(grocery.bestPace)}
             </AppText>
           </View>
           {smart.size > 0 ? (
             <View style={styles.smartRow} testID="cart-smart-buys">
               <Icon name="sparkles" tint={color.valueGreat} />
-              <AppText weight="extrabold" tone="gold" style={styles.flex}>
+              <AppText weight="semibold" tone="gold" style={styles.flex}>
                 {copy.value.smartBuys(smart.size)}
               </AppText>
             </View>
@@ -229,7 +228,7 @@ export function CartRunScreen() {
               <FadeIn key={card.query} delayMs={Math.min(i, 8) * duration.quickStagger}>
                 <View style={[styles.chip, smart.has(card.query) && styles.chipSmart]} testID={smart.has(card.query) ? `cart-preview-smart-${i}` : undefined}>
                   <Icon name={smart.has(card.query) ? 'sparkles' : AISLE_ICON[card.aisle]} tint={smart.has(card.query) ? color.valueGreat : color.swap} small />
-                  <AppText variant="small" weight="bold">
+                  <AppText variant="small" weight="semibold">
                     {named(card.query)}
                   </AppText>
                 </View>
@@ -245,14 +244,14 @@ export function CartRunScreen() {
 
 function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (store: GroceryStore) => void }) {
   return (
-    <Screen glow="swap" footer={<TextLink label={copy.grocery.backToList} onPress={goBack} />}>
-      <AppText variant="small" weight="extrabold" tone="swap">
+    <Screen footer={<TextLink label={copy.grocery.backToList} onPress={goBack} />}>
+      <AppText variant="small" weight="semibold" tone="swap">
         {copy.grocery.kicker}
       </AppText>
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.grocery.pickTitle}
       </AppText>
-      <AppText tone="muted">{copy.grocery.pickHint}</AppText>
+      <AppText tone="secondary">{copy.grocery.pickHint}</AppText>
       <View style={styles.grid} testID="cart-stores">
         {GROCERY_STORES.map((store, i) => {
           const on = store === current;
@@ -270,7 +269,7 @@ function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (stor
                 <LinearGradient colors={STORE_GRADIENT[store]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.storeDisc}>
                   <Icon name={STORE_ICON[store]} tint={color.onPrimary} />
                 </LinearGradient>
-                <AppText weight="extrabold" align="center">
+                <AppText weight="semibold" align="center">
                   {copy.grocery.stores[store]}
                 </AppText>
                 {on ? <Icon name="checkmark-circle" tint={color.swap} small /> : null}
@@ -281,7 +280,7 @@ function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (stor
       </View>
       <View style={styles.noteRow}>
         <Icon name="lock-closed" tint={color.textMuted} small />
-        <AppText variant="small" tone="muted" style={styles.flex}>
+        <AppText variant="small" tone="secondary" style={styles.flex}>
           {copy.grocery.pickNote}
         </AppText>
       </View>
@@ -346,7 +345,7 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
     else Animated.timing(fly, { toValue: gotIt ? 1 : -1, duration: duration.cartFly, useNativeDriver: true }).start(land);
   }
 
-  if (!card) return <Screen glow="swap">{null}</Screen>;
+  if (!card) return <Screen>{null}</Screen>;
 
   const translateX = fly.interpolate({ inputRange: [-1, 0, 1], outputRange: [-size.cartFly, 0, size.cartFly] });
   const rotate = fly.interpolate({ inputRange: [-1, 0, 1], outputRange: [`-${size.cartTilt}deg`, '0deg', `${size.cartTilt}deg`] });
@@ -358,7 +357,6 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
 
   return (
     <Screen
-      glow="swap"
       footer={
         <>
           <PrimaryButton
@@ -380,7 +378,7 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
               style={({ pressed }) => [styles.skip, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               <Icon name="play-forward" tint={color.textMuted} />
-              <AppText weight="bold" tone="muted">
+              <AppText weight="semibold" tone="secondary">
                 {copy.grocery.skip}
               </AppText>
             </Pressable>
@@ -393,7 +391,7 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
             >
               <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
               <Icon name="cart" tint={color.onPrimary} />
-              <AppText weight="extrabold" tone="onPrimary">
+              <AppText weight="semibold" tone="onPrimary">
                 {copy.grocery.got}
               </AppText>
             </Pressable>
@@ -404,14 +402,14 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
       <View style={styles.runTop}>
         <View style={styles.storePill}>
           <Icon name={STORE_ICON[run.store]} tint={color.swap} small />
-          <AppText variant="small" weight="extrabold" tone="swap">
+          <AppText variant="small" weight="semibold" tone="swap">
             {storeName}
           </AppText>
         </View>
         <View style={styles.flex} />
         <View style={styles.timer} accessible accessibilityLabel={copy.grocery.timer(formatRunTime(now - run.startedAt))}>
           <Icon name="stopwatch" tint={color.gold} small />
-          <AppText weight="extrabold" tone="gold" testID="cart-timer">
+          <AppText weight="semibold" tone="gold" testID="cart-timer">
             {formatRunTime(Math.max(now - run.startedAt, 0))}
           </AppText>
         </View>
@@ -419,13 +417,13 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
 
       <View style={styles.progress}>
         <View style={styles.progressRow}>
-          <AppText weight="extrabold" tone="swap" testID="cart-progress" style={styles.flex}>
+          <AppText weight="semibold" tone="swap" testID="cart-progress" style={styles.flex}>
             {copy.grocery.progress(run.got, total)}
           </AppText>
           {run.combo >= 2 ? (
             <Animated.View style={[styles.combo, { transform: [{ scale: comboPop }] }]} testID="cart-combo">
               <Icon name="flash" tint={color.onPrimary} small />
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {copy.grocery.combo(run.combo)}
               </AppText>
             </Animated.View>
@@ -456,27 +454,27 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
             <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.aisleDisc}>
               <Icon name={AISLE_ICON[card.aisle]} tint={color.onPrimary} />
             </LinearGradient>
-            <AppText variant="small" weight="bold" tone="muted" style={styles.flex}>
+            <AppText variant="small" weight="semibold" tone="secondary" style={styles.flex}>
               {copy.shopping.aisles[card.aisle]}
             </AppText>
-            <AppText variant="small" weight="extrabold" tone="swap" testID="cart-card-of">
+            <AppText variant="small" weight="semibold" tone="swap" testID="cart-card-of">
               {copy.grocery.cardOf(run.index + 1, total)}
             </AppText>
           </View>
           {value?.tier === 'great' ? <SmartBuyStamp testID="cart-smart-buy" /> : null}
-          <AppText variant="headline" weight="extrabold" testID="cart-card-name">
+          <AppText variant="headline" weight="bold" testID="cart-card-name">
             {name}
           </AppText>
           {value ? <ValueChip per20g={value.per20g} tier={value.tier} testID="cart-card-value" /> : null}
           {asWritten ? (
-            <AppText tone="muted" numberOfLines={2}>
+            <AppText tone="secondary" numberOfLines={2}>
               {asWritten}
             </AppText>
           ) : null}
           {card.dishes.length > 0 ? (
             <View style={styles.dishRow}>
               <Icon name="restaurant" tint={color.protein} small />
-              <AppText variant="small" weight="bold" tone="protein" numberOfLines={1} style={styles.flex}>
+              <AppText variant="small" weight="semibold" tone="protein" numberOfLines={1} style={styles.flex}>
                 {card.dishes.length === 1 ? copy.shopping.forDish(card.dishes[0]) : copy.grocery.forDishes(card.dishes.length)}
               </AppText>
             </View>
@@ -494,7 +492,6 @@ function Done({ result }: { result: Result }) {
   const none = result.got === 0;
   return (
     <Screen
-      glow="swap"
       footer={
         none ? (
           <PrimaryButton testID="cart-back-list" label={copy.grocery.backToList} onPress={goBack} />
@@ -519,10 +516,10 @@ function Done({ result }: { result: Result }) {
         <LinearGradient colors={none ? gradient.card : gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.trophy}>
           <Icon name={none ? 'basket' : 'trophy'} tint={none ? color.textMuted : color.onPrimary} big />
         </LinearGradient>
-        <AppText variant="headline" weight="extrabold" tone={none ? 'default' : 'gold'} align="center" accessibilityRole="header" testID="cart-done-title">
+        <AppText variant="headline" weight="bold" tone={none ? 'default' : 'gold'} align="center" accessibilityRole="header" testID="cart-done-title">
           {none ? copy.grocery.doneNone : all ? copy.grocery.doneTitle : copy.grocery.doneSome(result.got)}
         </AppText>
-        <AppText tone="muted" align="center">
+        <AppText tone="secondary" align="center">
           {none ? copy.grocery.doneNoneDetail : copy.grocery.doneDetail(storeName)}
         </AppText>
       </View>
@@ -531,19 +528,19 @@ function Done({ result }: { result: Result }) {
         <View style={styles.stats}>
           <Card style={styles.stat} testID="cart-done-time">
             <Icon name="stopwatch" tint={color.gold} />
-            <AppText variant="title" weight="extrabold">
+            <AppText variant="title" weight="bold">
               {formatRunTime(result.ms)}
             </AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.grocery.kicker}
             </AppText>
           </Card>
-          <Card style={styles.stat} accent={result.newBest ? color.gold : undefined} testID="cart-done-pace">
+          <Card style={styles.stat} raised={result.newBest} testID="cart-done-pace">
             <Icon name="flash" tint={color.swap} />
-            <AppText variant="title" weight="extrabold">
+            <AppText variant="title" weight="bold">
               {pace === null ? '' : copy.grocery.donePace(pace)}
             </AppText>
-            <AppText variant="small" weight={result.newBest ? 'extrabold' : 'regular'} tone={result.newBest ? 'gold' : 'muted'} testID="cart-done-best">
+            <AppText variant="small" weight={result.newBest ? 'bold' : 'regular'} tone={result.newBest ? 'gold' : 'muted'} testID="cart-done-best">
               {result.newBest ? copy.grocery.newBest : result.bestPace !== null ? copy.grocery.best(result.bestPace) : copy.grocery.doneTime(formatRunTime(result.ms))}
             </AppText>
           </Card>
@@ -553,7 +550,7 @@ function Done({ result }: { result: Result }) {
       {result.skipped > 0 && !none ? (
         <View style={styles.noteRow} testID="cart-done-still">
           <Icon name="list" tint={color.textMuted} small />
-          <AppText variant="small" tone="muted" style={styles.flex}>
+          <AppText variant="small" tone="secondary" style={styles.flex}>
             {copy.grocery.stillOnList(result.skipped)}
           </AppText>
         </View>
@@ -585,14 +582,14 @@ export function CartRunEntry({ items }: { items: readonly ShoppingItem[] }) {
           <Icon name="rocket" tint={color.onPrimary} />
         </View>
         <View style={styles.flex}>
-          <AppText weight="extrabold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {copy.grocery.entryTitle}
           </AppText>
-          <AppText variant="small" weight="bold" tone="onPrimary">
+          <AppText variant="small" weight="semibold" tone="onPrimary">
             {copy.grocery.entryDetail(toGet, storeName)}
           </AppText>
           {grocery.bestPace !== null ? (
-            <AppText variant="caption" weight="extrabold" tone="onPrimary" testID="shopping-deliver-best">
+            <AppText variant="caption" weight="semibold" tone="onPrimary" testID="shopping-deliver-best">
               {copy.grocery.entryBest(grocery.bestPace)}
             </AppText>
           ) : null}

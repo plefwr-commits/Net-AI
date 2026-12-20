@@ -54,7 +54,6 @@ export function WorkoutPlayerScreen() {
     const minutes = minutesToLog(idea.minutes, doneAt - startedAt);
     return (
       <Screen
-        glow="energy"
         footer={
           <>
             <PrimaryButton
@@ -77,16 +76,16 @@ export function WorkoutPlayerScreen() {
           <LinearGradient colors={gradient.energy} style={styles.doneBadge}>
             <Icon name="trophy" tint={color.onPrimary} big />
           </LinearGradient>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
             {copy.workoutPlay.doneTitle}
           </AppText>
-          <AppText variant="bodyLarge" weight="bold" align="center">
+          <AppText variant="bodyLarge" weight="semibold" align="center">
             {idea.name}
           </AppText>
-          <AppText align="center" tone="muted" testID="workout-play-summary">
+          <AppText align="center" tone="secondary" testID="workout-play-summary">
             {copy.workoutPlay.doneLine(minutes, steps.length)}
           </AppText>
-          <AppText align="center" tone="gold" weight="extrabold">
+          <AppText align="center" tone="gold" weight="semibold">
             {copy.workoutPlay.dayPoints}
           </AppText>
         </View>
@@ -110,7 +109,6 @@ export function WorkoutPlayerScreen() {
 
   return (
     <Screen
-      glow="energy"
       footer={
         <>
           <PrimaryButton
@@ -134,15 +132,15 @@ export function WorkoutPlayerScreen() {
         </>
       }
     >
-      <AppText variant="small" weight="extrabold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {idea.name}
       </AppText>
       <View style={styles.head}>
-        <AppText weight="extrabold" tone="accent" testID="workout-play-move-of">
+        <AppText weight="semibold" tone="accent" testID="workout-play-move-of">
           {copy.workoutPlay.moveOf(index + 1, steps.length)}
         </AppText>
         {idea.rounds > 1 ? (
-          <AppText weight="bold" tone="muted" testID="workout-play-round">
+          <AppText weight="semibold" tone="secondary" testID="workout-play-round">
             {copy.workoutPlay.roundOf(step.round, idea.rounds)}
           </AppText>
         ) : null}
@@ -157,22 +155,22 @@ export function WorkoutPlayerScreen() {
       </View>
 
       <View style={styles.card} testID="workout-play-move">
-        <AppText variant="headline" weight="extrabold" align="center">
+        <AppText variant="headline" weight="bold" align="center">
           {step.move.name}
         </AppText>
-        <AppText variant="bodyLarge" weight="bold" tone="accent" align="center" testID="workout-play-detail">
+        <AppText variant="bodyLarge" weight="semibold" tone="accent" align="center" testID="workout-play-detail">
           {step.move.detail}
         </AppText>
         {step.move.seconds ? <MoveTimer key={index} seconds={step.move.seconds} /> : null}
         {cheer ? (
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {cheer}
           </AppText>
         ) : null}
       </View>
 
       {upNext ? (
-        <AppText tone="muted" align="center" testID="workout-play-up-next">
+        <AppText tone="secondary" align="center" testID="workout-play-up-next">
           {copy.workoutPlay.upNext(upNext.move.name)}
         </AppText>
       ) : null}
@@ -219,13 +217,13 @@ function MoveTimer({ seconds }: { seconds: number }) {
           />
         </Svg>
         <View style={styles.timerCenter} pointerEvents="none">
-          <AppText variant="title" weight="extrabold" tone={done ? 'gold' : 'default'} testID="workout-play-left">
+          <AppText variant="title" weight="bold" tone={done ? 'gold' : 'default'} testID="workout-play-left">
             {formatTimer(left)}
           </AppText>
         </View>
       </View>
       {done ? (
-        <AppText weight="extrabold" tone="gold" testID="workout-play-time-up">
+        <AppText weight="semibold" tone="gold" testID="workout-play-time-up">
           {copy.workoutPlay.timeUp}
         </AppText>
       ) : (

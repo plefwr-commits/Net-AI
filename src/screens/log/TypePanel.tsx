@@ -32,7 +32,7 @@ export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDra
 
   return (
     <View style={styles.wrap} testID="type-panel">
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {copy.log.typeHint}
       </AppText>
       <TextInput
@@ -81,7 +81,7 @@ export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDra
         </View>
       </View>
       {note ? (
-        <AppText variant="small" tone="muted" testID="type-note">
+        <AppText variant="small" tone="secondary" testID="type-note">
           {note}
         </AppText>
       ) : null}

@@ -59,10 +59,10 @@ export function SignInScreen() {
   if (flow.status === 'email_sent') {
     return (
       <Screen footer={<TextLink label={copy.signIn.back} onPress={leave} />}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.signIn.checkEmailTitle}
         </AppText>
-        <AppText tone="muted" testID="check-email">
+        <AppText tone="secondary" testID="check-email">
           {copy.signIn.checkEmailBody(flow.email)}
         </AppText>
         <TextLink inline testID="different-email" label={copy.signIn.differentEmail} onPress={resetAuthFlow} />
@@ -90,10 +90,10 @@ export function SignInScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle}
         </AppText>
-        <AppText tone="muted">{signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle}</AppText>
+        <AppText tone="secondary">{signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle}</AppText>
       </View>
 
       <View style={styles.group}>
@@ -136,15 +136,15 @@ export function SignInScreen() {
         />
       </View>
 
-      {working && flow.method !== 'email' ? <AppText tone="muted">{copy.signIn.working}</AppText> : null}
+      {working && flow.method !== 'email' ? <AppText tone="secondary">{copy.signIn.working}</AppText> : null}
       {flow.status === 'failed' ? (
-        <AppText tone="muted" testID="sign-in-failed">
+        <AppText tone="secondary" testID="sign-in-failed">
           {copy.signIn.failed}
         </AppText>
       ) : null}
       {flow.status === 'no_account' ? (
         <View style={styles.group}>
-          <AppText tone="muted" testID="no-account">
+          <AppText tone="secondary" testID="no-account">
             {copy.signIn.noAccount}
           </AppText>
           {signingUp ? null : (

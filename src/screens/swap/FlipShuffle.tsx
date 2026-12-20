@@ -55,10 +55,10 @@ export function FlipShuffle({ craving, emoji }: { craving: string; emoji: string
           </Animated.View>
         </View>
       </LinearGradient>
-      <AppText variant="title" weight="extrabold" align="center">
+      <AppText variant="title" weight="bold" align="center">
         {copy.swap.flipping(craving)}
       </AppText>
-      <AppText tone="muted" align="center">
+      <AppText tone="secondary" align="center">
         {copy.swap.shuffleHint}
       </AppText>
       <View style={styles.cards}>
@@ -76,7 +76,7 @@ export function FlipShuffle({ craving, emoji }: { craving: string; emoji: string
             ]}
           >
             <LinearGradient colors={gradient.card} style={StyleSheet.absoluteFill} />
-            <AppText variant="title" weight="extrabold" tone="swap">
+            <AppText variant="title" weight="bold" tone="swap">
               ?
             </AppText>
           </Animated.View>

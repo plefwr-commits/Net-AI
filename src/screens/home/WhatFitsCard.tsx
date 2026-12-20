@@ -37,9 +37,9 @@ export interface WhatFitsCardProps {
 export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = true }: WhatFitsCardProps) {
   if (state.kind === 'idle') return null;
   return (
-    <Card testID="what-fits-card" accent={color.protein}>
+    <Card testID="what-fits-card" raised>
       {state.kind === 'loading' ? (
-        <AppText tone="muted" align="center">
+        <AppText tone="secondary" align="center">
           {copy.whatFits.finding}
         </AppText>
       ) : null}
@@ -47,18 +47,18 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
         <>
           <View style={styles.lead}>
             <Icon name="sparkles" tint={color.gold} />
-            <AppText variant="small" weight="extrabold" tone="gold" style={styles.eyebrow}>
+            <AppText variant="small" weight="semibold" tone="gold" style={styles.eyebrow}>
               {copy.whatFits.button}
             </AppText>
           </View>
-          <AppText variant="headline" weight="extrabold" tone="protein" testID="what-fits-protein">
+          <AppText variant="headline" weight="bold" tone="protein" testID="what-fits-protein">
             {copy.protein.gainLead(Math.round(state.suggestion.protein_g))}
           </AppText>
           <FoodImage name={state.suggestion.name} height={size.foodImageCard} testID="what-fits-picture" />
-          <AppText variant="bodyLarge" weight="bold">
+          <AppText variant="bodyLarge" weight="semibold">
             {state.suggestion.name}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {showCalories ? `${state.suggestion.portion}, ${copy.calories.kcal(state.suggestion.calories)}` : state.suggestion.portion}
           </AppText>
           {state.atMax ? (
@@ -90,7 +90,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
       ) : null}
       {state.kind === 'fallback' ? (
         <>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {copy.whatFits.noneRightNow}
           </AppText>
           <TextLink testID="what-fits-retry" label={copy.whatFits.tryAgain} onPress={onRetry} />

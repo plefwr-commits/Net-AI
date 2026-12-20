@@ -99,14 +99,14 @@ export function PriceStairs({
                 </FadeIn>
               ) : isMark ? (
                 <View style={styles.markTag} testID={`plus-mark-${step}`}>
-                  <AppText variant="caption" weight="extrabold" tone="energy" numberOfLines={1} adjustsFontSizeToFit>
+                  <AppText variant="caption" weight="semibold" tone="energy" numberOfLines={1} adjustsFontSizeToFit>
                     {markTag}
                   </AppText>
                 </View>
               ) : null}
               <AppText
                 variant="caption"
-                weight="extrabold"
+                weight="semibold"
                 tone={isYou ? 'swap' : isMark ? 'energy' : step === PLUS_TOP_STEP ? 'gold' : 'default'}
                 align="center"
                 numberOfLines={1}
@@ -119,7 +119,7 @@ export function PriceStairs({
             <View style={[styles.barFrame, (isYou || isSelected) && styles.barFrameOn, isMark && styles.barFrameMark]}>
               <Bar step={step} delayMs={i * duration.plusStairStagger} />
             </View>
-            <AppText variant="caption" weight={isYou ? 'extrabold' : 'semibold'} tone={isYou ? 'default' : 'muted'} align="center" numberOfLines={1} adjustsFontSizeToFit>
+            <AppText variant="caption" weight={isYou ? 'bold' : 'semibold'} tone={isYou ? 'default' : 'muted'} align="center" numberOfLines={1} adjustsFontSizeToFit>
               {monthLabel(step)}
             </AppText>
           </Pressable>

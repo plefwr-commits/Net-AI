@@ -116,7 +116,7 @@ function Tile({
         {/* One long word ("Hamburguesa") shrinks to fit rather than breaking in half. */}
         <AppText
           variant="caption"
-          weight="bold"
+          weight="semibold"
           align="center"
           numberOfLines={craving.label.includes(' ') ? 2 : 1}
           adjustsFontSizeToFit={!craving.label.includes(' ')}

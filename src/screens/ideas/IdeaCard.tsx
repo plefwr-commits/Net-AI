@@ -42,7 +42,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
       <View style={styles.top}>
         <View style={styles.tags}>
           <View style={styles.tag}>
-            <AppText variant="caption" weight="extrabold" tone="gold">
+            <AppText variant="caption" weight="semibold" tone="gold">
               {mealLabel}
             </AppText>
           </View>
@@ -57,7 +57,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
               accessibilityLabel={copy.value.bestInDealLabel}
             >
               <Icon name="trophy" tint={color.onPrimary} small />
-              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {copy.value.bestInDeal}
               </AppText>
             </LinearGradient>
@@ -65,7 +65,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
         </View>
         <View style={styles.time}>
           <Icon name="time-outline" tint={color.textMuted} />
-          <AppText variant="small" weight="semibold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.ideas.minutes(idea.minutes)}
           </AppText>
         </View>
@@ -73,11 +73,11 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
 
       {flipped ? (
         <ScrollView style={styles.flex} contentContainerStyle={styles.recipe} testID={testID ? `${testID}-recipe` : undefined}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {idea.name}
           </AppText>
           {onCook ? <CookItButton testID={testID ? `${testID}-cook-back` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
-          <AppText variant="small" weight="semibold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.ideas.ingredients}
           </AppText>
           {idea.ingredients.map((line, i) => (
@@ -85,7 +85,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
               {copy.ideas.ingredientLine(line)}
             </AppText>
           ))}
-          <AppText variant="small" weight="semibold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.ideas.steps}
           </AppText>
           {idea.steps.map((line, i) => (
@@ -104,23 +104,23 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
               </View>
             ) : null}
           </View>
-          <AppText variant="title" weight="extrabold" numberOfLines={2}>
+          <AppText variant="title" weight="bold" numberOfLines={2}>
             {idea.name}
           </AppText>
-          <AppText variant="bodyLarge" weight="bold" tone="protein">
+          <AppText variant="bodyLarge" weight="semibold" tone="protein">
             {idea.hook}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {idea.portion}
           </AppText>
           <View style={styles.chips}>
             <View style={[styles.chip, { backgroundColor: color.proteinSoft }]}>
-              <AppText variant="small" weight="extrabold" tone="protein">
+              <AppText variant="small" weight="semibold" tone="protein">
                 {copy.swap.proteinChip(idea.protein_g)}
               </AppText>
             </View>
             <View style={[styles.chip, { backgroundColor: color.accentSoft }]}>
-              <AppText variant="small" weight="bold">
+              <AppText variant="small" weight="semibold">
                 {copy.swap.caloriesChip(idea.calories)}
               </AppText>
             </View>
@@ -129,7 +129,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
         </View>
       )}
 
-      <AppText variant="caption" weight="semibold" tone="muted" align="center">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center">
         {flipped ? copy.ideas.tapToFlipBack : copy.ideas.tapForRecipe}
       </AppText>
     </Pressable>

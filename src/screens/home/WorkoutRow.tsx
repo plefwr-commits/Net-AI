@@ -57,16 +57,16 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
           <Icon name={ACTIVITY_ICON[workout.activity]} tint={color.workout} />
         </View>
         <View style={styles.text}>
-          <AppText variant="body" weight="bold" numberOfLines={1}>
+          <AppText variant="body" weight="semibold" numberOfLines={1}>
             {name}
           </AppText>
-          <AppText variant="small" tone="muted" numberOfLines={1}>
+          <AppText variant="small" tone="secondary" numberOfLines={1}>
             {showCalories ? `${copy.workout.intensities[workout.intensity]}, ${copy.workouts.burn(workout.burnLogged)}` : copy.workout.intensities[workout.intensity]}
           </AppText>
         </View>
         {added > 0 && showCalories ? (
           <View style={styles.chip}>
-            <AppText variant="small" weight="extrabold" tone="energy">
+            <AppText variant="small" weight="semibold" tone="energy">
               {copy.workouts.added(added)}
             </AppText>
           </View>

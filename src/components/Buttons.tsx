@@ -1,13 +1,12 @@
-// ONE primary button per screen: a glowing energy-gradient pill that springs
-// under the finger. Every other action is a SecondaryButton (glass with a
-// mint edge) or a TextLink.
+// ONE primary button per screen: a solid lime pill that springs under the
+// finger. Every other action is a SecondaryButton (a quiet raised pill) or a
+// TextLink.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useState } from 'react';
 import { Animated, Pressable, StyleSheet } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
 
@@ -44,7 +43,7 @@ export function PrimaryButton({ label, onPress, disabled = false, busy = false, 
   const inactive = disabled || busy;
   const press = usePressScale();
   return (
-    <Animated.View style={[inactive ? null : styles.glow, { transform: [{ scale: press.scale }] }]}>
+    <Animated.View style={{ transform: [{ scale: press.scale }] }}>
       <Pressable
         testID={testID}
         accessibilityRole="button"
@@ -60,11 +59,8 @@ export function PrimaryButton({ label, onPress, disabled = false, busy = false, 
           { backgroundColor: inactive ? color.primaryDisabled : pressed ? color.primaryPressed : color.primary },
         ]}
       >
-        {inactive ? null : (
-          <LinearGradient colors={gradient.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        )}
         {leading}
-        <AppText variant="bodyLarge" weight="extrabold" tone={inactive ? 'muted' : 'onPrimary'} align="center">
+        <AppText variant="bodyLarge" weight="semibold" tone={inactive ? 'muted' : 'onPrimary'} align="center">
           {busy && busyLabel ? busyLabel : label}
         </AppText>
       </Pressable>
@@ -87,11 +83,11 @@ export function SecondaryButton({ label, onPress, disabled = false, testID, lead
         onPressOut={press.pressOut}
         style={({ pressed }) => [
           styles.secondary,
-          { borderColor: disabled ? color.border : color.accent, opacity: pressed ? opacity.pressed : opacity.full },
+          { backgroundColor: pressed ? color.surfaceHigh : color.surfaceRaised },
         ]}
       >
         {leading}
-        <AppText variant="body" weight="bold" tone={disabled ? 'muted' : 'accent'} align="center">
+        <AppText variant="body" weight="semibold" tone={disabled ? 'muted' : 'default'} align="center">
           {label}
         </AppText>
       </Pressable>
@@ -126,14 +122,6 @@ export function TextLink({ label, onPress, disabled = false, testID, inline = fa
 }
 
 const styles = StyleSheet.create({
-  glow: {
-    borderRadius: radius.pill,
-    shadowColor: color.energyEnd,
-    shadowOpacity: opacity.soft,
-    shadowRadius: size.glowBlur,
-    shadowOffset: { width: 0, height: spacing.sm },
-    elevation: spacing.sm,
-  },
   primary: {
     minHeight: size.buttonHeight,
     borderRadius: radius.pill,
@@ -147,8 +135,6 @@ const styles = StyleSheet.create({
   secondary: {
     minHeight: size.touchMin,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    backgroundColor: color.glass,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',

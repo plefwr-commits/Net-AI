@@ -160,18 +160,18 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
   if (phase === 'opened' || already) {
     const until = snapshot ? giftedUntil(snapshot.gifts, nowMs) : null;
     return (
-      <Screen glow="protein" center footer={<PrimaryButton testID="redeem-go" label={iv.openedGo} onPress={leave} />}>
+      <Screen center footer={<PrimaryButton testID="redeem-go" label={iv.openedGo} onPress={leave} />}>
         {already ? null : <Confetti />}
         <OpenedBurst />
         <FadeIn delayMs={already || reduceMotion ? 0 : duration.ticketBurst}>
           <View style={styles.words}>
-            <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.caps}>
+            <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
               {iv.redeemEyebrow}
             </AppText>
-            <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" testID="redeem-opened-title">
+            <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" testID="redeem-opened-title">
               {already ? iv.alreadyTitle : iv.openedTitle}
             </AppText>
-            <AppText variant="bodyLarge" tone="muted" align="center" testID="redeem-opened-body">
+            <AppText variant="bodyLarge" tone="secondary" align="center" testID="redeem-opened-body">
               {already ? iv.alreadyBody : until !== null ? iv.openedBody(shortDate(until)) : iv.redeemBody(USER_AI_ACTIONS_PER_DAY)}
             </AppText>
           </View>
@@ -204,7 +204,6 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           {button}
@@ -214,13 +213,13 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
     >
       <FadeIn>
         <View style={styles.words}>
-          <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.caps}>
+          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
             {iv.redeemEyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header" testID="redeem-title">
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" testID="redeem-title">
             {fromLink ? iv.redeemTitle : iv.enterTitle}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {fromLink ? iv.redeemBody(USER_AI_ACTIONS_PER_DAY) : iv.enterBody(INVITE_REDEEM_DAYS)}
           </AppText>
         </View>
@@ -303,7 +302,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     color: color.text,
     fontSize: fontSize.title,
-    fontFamily: fontFamily.extrabold,
+    fontFamily: fontFamily.bold,
     letterSpacing: spacing.sm,
     textAlign: 'center',
     paddingHorizontal: spacing.lg,

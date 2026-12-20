@@ -83,7 +83,6 @@ export function DayRecapScreen() {
 
   return (
     <Screen
-      glow={day.score >= 75 ? 'protein' : day.score >= 40 ? 'swap' : 'energy'}
       footer={
         <>
           <PrimaryButton testID="recap-done" label={copy.dayRecap.done} onPress={goBack} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
@@ -149,10 +148,10 @@ function Reveal({
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <AppText variant="small" weight="extrabold" tone="muted" testID="recap-date">
+        <AppText variant="small" weight="semibold" tone="secondary" testID="recap-date">
           {title}
         </AppText>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.dayRecap.title(isToday)}
         </AppText>
       </View>
@@ -181,8 +180,8 @@ function Reveal({
           />
         </Svg>
         <View style={styles.ringCenter} pointerEvents="none">
-          <RollingNumber variant="display" weight="extrabold" value={day.score} from={reduceMotion ? day.score : 0} durationMs={duration.recapCount} testID="recap-score-value" />
-          <AppText variant="small" tone="muted">
+          <RollingNumber variant="display" weight="bold" value={day.score} from={reduceMotion ? day.score : 0} durationMs={duration.recapCount} testID="recap-score-value" />
+          <AppText variant="small" tone="secondary">
             {copy.dayRecap.outOf}
           </AppText>
         </View>
@@ -190,22 +189,22 @@ function Reveal({
 
       <Animated.View style={[styles.stampWrap, { opacity: stamp, transform: [{ scale: stamp.interpolate({ inputRange: [0, 1], outputRange: [1.8, 1] }) }] }]}>
         <LinearGradient colors={tierColors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.stamp}>
-          <AppText variant="title" weight="extrabold" tone="onPrimary" testID="recap-tier">
+          <AppText variant="title" weight="bold" tone="onPrimary" testID="recap-tier">
             {tierName}
           </AppText>
         </LinearGradient>
-        <AppText weight="bold" align="center" testID="recap-tier-line">
+        <AppText weight="semibold" align="center" testID="recap-tier-line">
           {copy.dayRecap.tierLines[day.tier]}
         </AppText>
         {newBest ? (
           <View style={styles.best} testID="recap-new-best">
             <Icon name="trophy" tint={color.gold} small />
-            <AppText weight="extrabold" tone="gold">
+            <AppText weight="semibold" tone="gold">
               {copy.dayRecap.newBest}
             </AppText>
           </View>
         ) : bestBefore > 0 && day.mealCount > 0 ? (
-          <AppText variant="small" tone="muted" testID="recap-best">
+          <AppText variant="small" tone="secondary" testID="recap-best">
             {copy.dayRecap.bestSoFar(bestBefore)}
           </AppText>
         ) : null}
@@ -236,7 +235,7 @@ function Reveal({
       <View style={styles.boost} testID="recap-boost">
         <Icon name={day.boost ? 'rocket' : 'trophy'} tint={color.gold} />
         <View style={styles.flex}>
-          <AppText weight="extrabold" tone="gold">
+          <AppText weight="semibold" tone="gold">
             {day.boost ? copy.dayRecap.boostTitle(isToday) : copy.dayRecap.perfect}
           </AppText>
           {day.boost ? <AppText>{copy.dayRecap.boosts[day.boost.part](day.boost.points)}</AppText> : null}
@@ -262,7 +261,7 @@ function PartRow({ part, points, index, reduceMotion }: { part: ScorePart; point
   return (
     <View style={styles.part} testID={`recap-part-${part}`} accessible accessibilityLabel={`${copy.dayRecap.parts[part]}: ${copy.dayRecap.partPoints(points, max)}`}>
       <Icon name={PART_ICONS[part]} tint={full ? color.gold : color.protein} small />
-      <AppText weight="bold" style={styles.partLabel}>
+      <AppText weight="semibold" style={styles.partLabel}>
         {copy.dayRecap.parts[part]}
       </AppText>
       <View style={styles.bar}>
@@ -270,7 +269,7 @@ function PartRow({ part, points, index, reduceMotion }: { part: ScorePart; point
           <LinearGradient colors={full ? gradient.flame : gradient.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fillGradient} />
         </Animated.View>
       </View>
-      <AppText variant="small" weight="extrabold" tone={full ? 'gold' : 'muted'} style={styles.points} testID={`recap-part-${part}-points`}>
+      <AppText variant="small" weight="semibold" tone={full ? 'gold' : 'muted'} style={styles.points} testID={`recap-part-${part}-points`}>
         {copy.dayRecap.partPoints(points, max)}
       </AppText>
     </View>
@@ -282,7 +281,7 @@ function Chip({ icon, text, tone }: { icon: IconName; text: string; tone?: 'prot
   return (
     <View style={[styles.chip, tone === 'protein' && styles.chipProtein, tone === 'gold' && styles.chipGold, tone === 'swap' && styles.chipSwap]}>
       <Icon name={icon} tint={tint} small />
-      <AppText variant="small" weight="bold">
+      <AppText variant="small" weight="semibold">
         {text}
       </AppText>
     </View>

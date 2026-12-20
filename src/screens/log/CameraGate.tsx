@@ -16,7 +16,7 @@ export function CameraGate({ children }: { children: ReactNode }) {
   if (permission.granted) return <>{children}</>;
   return (
     <View style={styles.wrap} testID="camera-gate">
-      <AppText tone="muted">{permission.canAskAgain ? copy.log.cameraNeeded : copy.log.cameraBlocked}</AppText>
+      <AppText tone="secondary">{permission.canAskAgain ? copy.log.cameraNeeded : copy.log.cameraBlocked}</AppText>
       {permission.canAskAgain ? <SecondaryButton label={copy.log.allowCamera} onPress={() => void requestPermission()} /> : null}
     </View>
   );

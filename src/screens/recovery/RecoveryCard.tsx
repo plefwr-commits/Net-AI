@@ -50,7 +50,7 @@ function ReasonChips({ day }: { day: RecoveryDay }) {
       {chips.map((c) => (
         <View key={c.key} style={styles.chip} testID={`recovery-chip-${c.key}`}>
           <Icon name={c.icon} tint={color.recharge} small />
-          <AppText variant="caption" weight="extrabold">
+          <AppText variant="caption" weight="semibold">
             {c.text}
           </AppText>
         </View>
@@ -78,7 +78,7 @@ function PartChips({ now, today }: { now: RecoveryNow; today: LocalDate }) {
         const body = (
           <>
             <Icon name={icon} tint={done ? color.onPrimary : tint} small />
-            <AppText variant="caption" weight="extrabold" tone={done ? 'onPrimary' : 'default'} align="center" numberOfLines={2}>
+            <AppText variant="caption" weight="semibold" tone={done ? 'onPrimary' : 'default'} align="center" numberOfLines={2}>
               {t.parts[part]}
             </AppText>
           </>
@@ -131,36 +131,36 @@ export function RecoveryCard({
   const done = recharge.done.length;
 
   return (
-    <Card testID="recovery-card" accent={recharge.full ? color.rechargeFull : color.recharge}>
+    <Card testID="recovery-card" raised={recharge.full}>
       {justRecharged ? <Confetti /> : null}
       <View style={styles.top}>
         <LinearGradient colors={recharge.full ? gradient.recharged : gradient.recovery} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
           <Icon name={recharge.full ? 'flash' : fromWorkout ? 'barbell' : 'moon'} tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {t.kicker.toUpperCase()}
           </AppText>
-          <AppText variant="bodyLarge" weight="extrabold" testID="recovery-title">
+          <AppText variant="bodyLarge" weight="semibold" testID="recovery-title">
             {t.titles[lead]}
           </AppText>
         </View>
       </View>
       <ReasonChips day={recovery} />
-      <AppText variant="small" tone="muted" testID="recovery-normal">
+      <AppText variant="small" tone="secondary" testID="recovery-normal">
         {recovery.reasons.includes('hard_workout') && recovery.reasons.length === 1 ? t.normalWorkout : t.normalSleep}
       </AppText>
 
       <View style={styles.rechargeHead}>
-        <AppText weight="extrabold">{t.rechargeTitle}</AppText>
-        <AppText weight="extrabold" tone={recharge.full ? 'gold' : 'default'} testID="recovery-count">
+        <AppText weight="semibold">{t.rechargeTitle}</AppText>
+        <AppText weight="semibold" tone={recharge.full ? 'gold' : 'default'} testID="recovery-count">
           {t.rechargeCount(done)}
         </AppText>
       </View>
       <Battery done={recharge.done} full={recharge.full} fromEmpty testID="recovery-battery" accessibilityLabel={t.batteryLabel(done)} />
       {recharge.full ? (
         <FadeIn>
-          <AppText weight="extrabold" tone="gold" testID="recovery-recharged">
+          <AppText weight="semibold" tone="gold" testID="recovery-recharged">
             {justRecharged ? t.recharged : t.rechargedShort}
           </AppText>
         </FadeIn>
@@ -169,7 +169,7 @@ export function RecoveryCard({
 
       {dishes.length > 0 ? (
         <View style={styles.dishes}>
-          <AppText variant="small" weight="extrabold" tone="muted">
+          <AppText variant="small" weight="semibold" tone="secondary">
             {t.dishesTitle}
           </AppText>
           {dishes.map((r) => (
@@ -178,7 +178,7 @@ export function RecoveryCard({
                 <Icon name="restaurant" tint={color.onPrimary} small />
               </LinearGradient>
               <View style={styles.flex}>
-                <AppText weight="extrabold">{r.name}</AppText>
+                <AppText weight="semibold">{r.name}</AppText>
                 <AppText variant="small" weight="semibold" tone={numbersOff ? 'muted' : 'protein'}>
                   {numbersOff ? t.dishLineCalm(r.minutes) : t.dishLine(r.proteinG, r.minutes)}
                 </AppText>

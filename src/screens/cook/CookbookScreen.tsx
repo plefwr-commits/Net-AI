@@ -73,7 +73,6 @@ export function CookbookScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           <PrimaryButton
@@ -86,10 +85,10 @@ export function CookbookScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.cookbook.title}
       </AppText>
-      <AppText tone="muted">{copy.cookbook.subtitle}</AppText>
+      <AppText tone="secondary">{copy.cookbook.subtitle}</AppText>
       <Pressable
         testID="cookbook-grab"
         accessibilityRole="button"
@@ -100,12 +99,12 @@ export function CookbookScreen() {
           <Icon name="link" tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText weight="extrabold">{copy.grab.open}</AppText>
+          <AppText weight="semibold">{copy.grab.open}</AppText>
           <View style={styles.grabSites}>
             {GRAB_SITES.map((s) => (
               <Icon key={s} name={SITE_ICON[s]} tint={color.protein} small />
             ))}
-            <AppText variant="small" tone="muted" style={styles.flex} numberOfLines={1}>
+            <AppText variant="small" tone="secondary" style={styles.flex} numberOfLines={1}>
               {copy.grab.openDetail}
             </AppText>
           </View>
@@ -120,8 +119,8 @@ export function CookbookScreen() {
       >
         <Icon name="cart" tint={color.protein} />
         <View style={styles.flex}>
-          <AppText weight="extrabold">{copy.shopping.open}</AppText>
-          <AppText variant="small" tone="muted">
+          <AppText weight="semibold">{copy.shopping.open}</AppText>
+          <AppText variant="small" tone="secondary">
             {copy.shopping.openDetail(toGet)}
           </AppText>
         </View>
@@ -131,7 +130,7 @@ export function CookbookScreen() {
         <>
           <View style={styles.stats} testID="cookbook-stats">
             <Icon name="ribbon" tint={color.gold} />
-            <AppText weight="extrabold" tone="gold">
+            <AppText weight="semibold" tone="gold">
               {copy.cookbook.stats(cookbook.length, totalCooks(cookbook))}
             </AppText>
           </View>
@@ -140,7 +139,7 @@ export function CookbookScreen() {
       ) : null}
       {shown.length === 0 ? (
         loading ? null : (
-          <AppText tone="muted" testID="cookbook-empty">
+          <AppText tone="secondary" testID="cookbook-empty">
             {filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty}
           </AppText>
         )
@@ -179,25 +178,25 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
           <Icon name={entry.saved ? 'heart' : 'heart-outline'} tint={entry.saved ? color.protein : color.text} />
         </Pressable>
       </View>
-      <AppText variant="bodyLarge" weight="extrabold">
+      <AppText variant="bodyLarge" weight="semibold">
         {r.name}
       </AppText>
       {r.source ? <SourceRow source={r.source} testID={`cookbook-${entry.slug}-source`} /> : null}
       <View style={styles.chips}>
         <View style={[styles.chip, styles.protein]}>
-          <AppText variant="caption" weight="extrabold" tone="protein">
+          <AppText variant="caption" weight="semibold" tone="protein">
             {copy.cook.protein(r.proteinG)}
           </AppText>
         </View>
         {r.minutes ? (
           <View style={styles.chip}>
-            <AppText variant="caption" weight="bold">
+            <AppText variant="caption" weight="semibold">
               {copy.cook.minutes(r.minutes)}
             </AppText>
           </View>
         ) : null}
         <View style={[styles.chip, entry.cooks > 0 && styles.cooked]}>
-          <AppText variant="caption" weight="extrabold" tone={entry.cooks > 0 ? 'gold' : 'muted'} testID={`cookbook-${entry.slug}-cooks`}>
+          <AppText variant="caption" weight="semibold" tone={entry.cooks > 0 ? 'gold' : 'muted'} testID={`cookbook-${entry.slug}-cooks`}>
             {entry.cooks > 0 ? copy.cookbook.cooked(entry.cooks) : copy.cookbook.notYet}
           </AppText>
         </View>
@@ -217,7 +216,7 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
             />
           ) : (
             <>
-              <AppText variant="small" weight="extrabold" tone="protein" testID={`cookbook-${entry.slug}-shopped`}>
+              <AppText variant="small" weight="semibold" tone="protein" testID={`cookbook-${entry.slug}-shopped`}>
                 {copy.shopping.added(shopped)}
               </AppText>
               <TextLink inline label={copy.shopping.openList} onPress={() => router.push('/shopping')} />

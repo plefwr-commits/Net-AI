@@ -32,7 +32,7 @@ export function Glp1Card({ today, now, numbersOff }: { today: LocalDate; now: Gl
   const line = shield.full ? t.shieldUp : now.note ? t.notes[now.note] : t.tapToOpen;
 
   return (
-    <Card testID="glp1-card" accent={shield.full ? color.shieldUp : color.shieldWater}>
+    <Card testID="glp1-card" raised={shield.full}>
       {justUp ? <Confetti /> : null}
       <Pressable
         testID="glp1-open"
@@ -46,10 +46,10 @@ export function Glp1Card({ today, now, numbersOff }: { today: LocalDate; now: Gl
       >
         <Shield parts={shield.parts} full={shield.full} width={size.shieldSmall} testID="glp1-shield" accessibilityLabel={t.shieldLabel(done)} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {t.title.toUpperCase()}
           </AppText>
-          <AppText variant="title" weight="extrabold" tone={shield.full ? 'gold' : 'default'} testID="glp1-count">
+          <AppText variant="title" weight="bold" tone={shield.full ? 'gold' : 'default'} testID="glp1-count">
             {t.shieldCount(done)}
           </AppText>
           <WeekChip now={now} />
@@ -58,12 +58,12 @@ export function Glp1Card({ today, now, numbersOff }: { today: LocalDate; now: Gl
       </Pressable>
       {justUp ? (
         <FadeIn>
-          <AppText weight="extrabold" tone="gold" testID="glp1-up">
+          <AppText weight="semibold" tone="gold" testID="glp1-up">
             {t.shieldUp}
           </AppText>
         </FadeIn>
       ) : (
-        <AppText variant="small" tone="muted" testID="glp1-line">
+        <AppText variant="small" tone="secondary" testID="glp1-line">
           {line}
         </AppText>
       )}

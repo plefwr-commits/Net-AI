@@ -64,7 +64,7 @@ export function PriceDropCard({ view, step, today }: { view: PlusView; step: Plu
           <Shine />
           <View style={styles.kicker}>
             <Icon name="sparkles" tint={color.onPrimary} small />
-            <AppText variant="small" weight="extrabold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {p.dropKicker}
             </AppText>
           </View>
@@ -76,7 +76,7 @@ export function PriceDropCard({ view, step, today }: { view: PlusView; step: Plu
               <View style={styles.strike} />
             </View>
             <Icon name="arrow-forward" tint={color.onPrimary} />
-            <AppText variant="headline" weight="extrabold" tone="onPrimary" testID="plus-drop-card-to">
+            <AppText variant="headline" weight="bold" tone="onPrimary" testID="plus-drop-card-to">
               {to}
             </AppText>
             <Icon name="chevron-forward" tint={color.onPrimary} />

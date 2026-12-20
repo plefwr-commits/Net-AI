@@ -56,7 +56,7 @@ export function NumberField({
         style={styles.input}
       />
       {suffix ? (
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {suffix}
         </AppText>
       ) : null}

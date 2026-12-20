@@ -73,13 +73,13 @@ export function VoiceItemCard({
     <Pop index={index}>
       <View style={styles.card} testID={`voice-item-${index}`}>
         <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.badge}>
-          <AppText variant="small" weight="extrabold" tone="onPrimary" testID={`voice-item-${index}-protein`}>
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID={`voice-item-${index}-protein`}>
             {numbersOff ? String(index + 1) : copy.voice.proteinPlus(protein)}
           </AppText>
         </LinearGradient>
         <View style={styles.body}>
           <View style={styles.top}>
-            <AppText weight="bold" numberOfLines={2} style={styles.name}>
+            <AppText weight="semibold" numberOfLines={2} style={styles.name}>
               {item.name}
             </AppText>
             <Pressable testID={`voice-item-${index}-remove`} accessibilityRole="button" accessibilityLabel={copy.voice.remove(item.name)} hitSlop={size.hitSlop} onPress={onRemove}>
@@ -88,12 +88,12 @@ export function VoiceItemCard({
           </View>
           <View style={styles.bottom}>
             <View style={styles.meta}>
-              <AppText variant="small" tone="muted" numberOfLines={1} testID={`voice-item-${index}-amount`}>
+              <AppText variant="small" tone="secondary" numberOfLines={1} testID={`voice-item-${index}-amount`}>
                 {amount}
               </AppText>
               <View style={styles.tags}>
                 {showCalories ? (
-                  <AppText variant="caption" tone="muted">
+                  <AppText variant="caption" tone="secondary">
                     {copy.voice.calories(calories)}
                   </AppText>
                 ) : null}

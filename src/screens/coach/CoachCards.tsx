@@ -71,7 +71,7 @@ export function MovesGrid({ onMove, targetG, quizBest }: { onMove: (m: CoachMove
                 <Icon name={MOVE_ICON[m]} tint={color.onPrimary} />
               </View>
               <View>
-                <AppText weight="extrabold" tone="onPrimary">
+                <AppText weight="semibold" tone="onPrimary">
                   {c.moves[m].title}
                 </AppText>
                 <AppText variant="caption" weight="semibold" tone="onPrimary" numberOfLines={1}>
@@ -94,7 +94,7 @@ export function MoveChips({ onMove, disabled }: { onMove: (m: CoachMove) => void
         <Pressable key={m} testID={`coach-chip-${m}`} accessibilityRole="button" disabled={disabled} onPress={() => onMove(m)} style={pressedStyle}>
           <LinearGradient colors={MOVE_GRADIENT[m]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.moveChip}>
             <Icon name={MOVE_ICON[m]} tint={color.onPrimary} small />
-            <AppText variant="small" weight="extrabold" tone="onPrimary">
+            <AppText variant="small" weight="semibold" tone="onPrimary">
               {c.moves[m].title}
             </AppText>
           </LinearGradient>
@@ -128,7 +128,7 @@ function Chip({ label, icon, onPress, testID, filled = false, disabled = false }
       style={({ pressed }) => [styles.chip, filled && styles.chipFilled, { opacity: disabled && !filled ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name={icon} tint={filled ? color.onPrimary : color.swap} small />
-      <AppText variant="small" weight="extrabold" tone={filled ? 'onPrimary' : 'swap'} numberOfLines={1}>
+      <AppText variant="small" weight="semibold" tone={filled ? 'onPrimary' : 'swap'} numberOfLines={1}>
         {label}
       </AppText>
     </Pressable>
@@ -186,7 +186,7 @@ export function PathCard({
       <CardShell testID="coach-path" accent={color.energy}>
         <View style={styles.row}>
           <Icon name="trophy" tint={color.gold} />
-          <AppText weight="extrabold">{c.path.lands(p.fromG)}</AppText>
+          <AppText weight="semibold">{c.path.lands(p.fromG)}</AppText>
         </View>
         <View style={styles.track}>
           <Fill share={1} colors={gradient.energy} />
@@ -197,9 +197,9 @@ export function PathCard({
   return (
     <CardShell testID="coach-path" accent={color.energy}>
       <View style={styles.rowBetween}>
-        <AppText weight="extrabold">{c.path.title(p.targetG)}</AppText>
+        <AppText weight="semibold">{c.path.title(p.targetG)}</AppText>
         <View style={styles.pillEnergy}>
-          <AppText variant="small" weight="extrabold" tone="onPrimary" testID="path-lands">
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID="path-lands">
             {c.path.lands(p.landsAtG)}
           </AppText>
         </View>
@@ -226,29 +226,29 @@ export function PathCard({
                 onPress={() => onOpen(s)}
                 style={({ pressed }) => [styles.stopBody, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
-                <AppText variant="caption" weight="extrabold" tone={s.now ? 'energy' : 'muted'}>
+                <AppText variant="caption" weight="semibold" tone={s.now ? 'energy' : 'muted'}>
                   {`${s.now ? c.path.now : c.path.times[s.slot]}  ${c.path.slots[s.slot]}`}
                 </AppText>
-                <AppText weight="bold" numberOfLines={2}>
+                <AppText weight="semibold" numberOfLines={2}>
                   {dish.name}
                 </AppText>
                 {dish.planned ? (
                   <View style={styles.plannedTag} testID={`path-planned-${i}`}>
                     <Icon name="calendar" tint={color.swap} small />
-                    <AppText variant="small" weight="bold" tone="swap">
+                    <AppText variant="small" weight="semibold" tone="swap">
                       {c.path.planned}
                     </AppText>
                   </View>
                 ) : null}
               </Pressable>
               <View style={styles.stopEnd}>
-                <AppText variant="small" weight="extrabold" tone="protein">
+                <AppText variant="small" weight="semibold" tone="protein">
                   {c.path.plus(s.proteinG)}
                 </AppText>
                 <Pressable testID={`path-cook-${i}`} accessibilityRole="button" accessibilityLabel={c.path.cookStop(dish.name)} hitSlop={size.hitSlop} onPress={() => onCook(s)} style={pressedStyle}>
                   <View style={styles.cookPill}>
                     <Icon name="flame" tint={color.onPrimary} small />
-                    <AppText variant="small" weight="extrabold" tone="onPrimary">
+                    <AppText variant="small" weight="semibold" tone="onPrimary">
                       {c.path.cook}
                     </AppText>
                   </View>
@@ -264,7 +264,7 @@ export function PathCard({
           nudge.on ? (
             <View style={styles.nudgeOn} testID="path-nudges-on">
               <Icon name="notifications" tint={color.energy} small />
-              <AppText variant="small" weight="extrabold" tone="energy">
+              <AppText variant="small" weight="semibold" tone="energy">
                 {copy.stop.nudgesOn}
               </AppText>
             </View>
@@ -275,23 +275,23 @@ export function PathCard({
       </View>
       {nudge?.result === 'on' ? (
         <FadeIn>
-          <AppText variant="small" tone="muted" testID="path-nudge-result">
+          <AppText variant="small" tone="secondary" testID="path-nudge-result">
             {copy.stop.nudgesOnToast}
           </AppText>
         </FadeIn>
       ) : nudge?.result === 'blocked' ? (
         <View style={styles.row}>
-          <AppText variant="small" tone="muted" testID="path-nudge-result">
+          <AppText variant="small" tone="secondary" testID="path-nudge-result">
             {copy.stop.nudgesBlocked}
           </AppText>
           <Pressable accessibilityRole="link" onPress={nudge.onOpenSettings} hitSlop={size.hitSlop} testID="path-nudge-settings" style={pressedStyle}>
-            <AppText variant="small" weight="extrabold" tone="energy">
+            <AppText variant="small" weight="semibold" tone="energy">
               {copy.settings.openPhoneSettings}
             </AppText>
           </Pressable>
         </View>
       ) : nudge?.result === 'failed' ? (
-        <AppText variant="small" tone="muted" testID="path-nudge-result">
+        <AppText variant="small" tone="secondary" testID="path-nudge-result">
           {copy.stop.nudgesFailed}
         </AppText>
       ) : null}
@@ -322,7 +322,7 @@ export function FridgeCard({ card, prefs, onToggle, onBuild }: { card: Extract<C
               style={({ pressed }) => [styles.food, on && styles.foodOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               {on ? <Icon name="checkmark" tint={color.onPrimary} small /> : null}
-              <AppText variant="small" weight="bold" tone={on ? 'onPrimary' : 'default'}>
+              <AppText variant="small" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
                 {c.fridge.items[i.key] ?? i.key}
               </AppText>
             </Pressable>
@@ -340,7 +340,7 @@ export function FridgeCard({ card, prefs, onToggle, onBuild }: { card: Extract<C
         >
           <LinearGradient colors={gradient.moveFridge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.wideButton}>
             <Icon name="flash" tint={color.onPrimary} small />
-            <AppText weight="extrabold" tone="onPrimary">
+            <AppText weight="semibold" tone="onPrimary">
               {c.fridge.build(card.selected.length)}
             </AppText>
           </LinearGradient>
@@ -385,7 +385,7 @@ function Reel({ finalName, names, spin, onLand }: { finalName: string; names: re
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spin, finalName]);
   return (
-    <AppText variant="title" weight="extrabold" tone="onPrimary" numberOfLines={2} testID="dish-name">
+    <AppText variant="title" weight="bold" tone="onPrimary" numberOfLines={2} testID="dish-name">
       {shown}
     </AppText>
   );
@@ -422,19 +422,19 @@ export function DishCard({
         {spinning && !landed ? (
           <Reel finalName={dish.name} names={reelNames(prefs)} spin={card.spin} onLand={() => setLandedSpin(card.spin)} />
         ) : (
-          <AppText variant="title" weight="extrabold" tone="onPrimary" numberOfLines={2} testID="dish-name">
+          <AppText variant="title" weight="bold" tone="onPrimary" numberOfLines={2} testID="dish-name">
             {dish.name}
           </AppText>
         )}
         {landed ? (
           <FadeIn style={styles.row}>
             <View style={styles.pillDark}>
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {c.dish.protein(dish.proteinG)}
               </AppText>
             </View>
             <View style={styles.pillDark}>
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {c.dish.minutes(dish.minutes)}
               </AppText>
             </View>
@@ -443,19 +443,19 @@ export function DishCard({
         {spinning && landed ? <Confetti key={card.spin} /> : null}
       </LinearGradient>
       {landed && r && card.from !== 'ai' ? (
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {r.hook}
         </AppText>
       ) : null}
       {landed && card.from === 'ai' ? (
-        <AppText variant="small" tone="muted" numberOfLines={3}>
+        <AppText variant="small" tone="secondary" numberOfLines={3}>
           {dish.ingredients.join(', ')}
         </AppText>
       ) : null}
       {landed && card.from === 'fridge' && option ? (
         <View style={styles.lists}>
           <View style={styles.listCol}>
-            <AppText variant="caption" weight="extrabold" tone="energy">
+            <AppText variant="caption" weight="semibold" tone="energy">
               {c.fridge.have}
             </AppText>
             {option.have.map((line) => (
@@ -469,7 +469,7 @@ export function DishCard({
           </View>
           {option.need.length > 0 ? (
             <View style={styles.listCol}>
-              <AppText variant="caption" weight="extrabold" tone="gold">
+              <AppText variant="caption" weight="semibold" tone="gold">
                 {c.fridge.need}
               </AppText>
               {option.need.map((line) => (
@@ -513,14 +513,14 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
       <CardShell testID="coach-quiz" accent={color.swap}>
         <LinearGradient colors={gradient.moveQuiz} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quizDone}>
           <Icon name="trophy" tint={color.onPrimary} big />
-          <AppText variant="display" weight="extrabold" tone="onPrimary" testID="quiz-final">
+          <AppText variant="display" weight="bold" tone="onPrimary" testID="quiz-final">
             {c.quiz.final(final, total)}
           </AppText>
-          <AppText weight="bold" tone="onPrimary" align="center">
+          <AppText weight="semibold" tone="onPrimary" align="center">
             {c.quiz.tiers[tier]}
           </AppText>
           <View style={styles.pillDark}>
-            <AppText variant="small" weight="extrabold" tone="onPrimary" testID="quiz-best">
+            <AppText variant="small" weight="semibold" tone="onPrimary" testID="quiz-best">
               {newBest ? c.quiz.newBest : c.quiz.best(card.bestBefore)}
             </AppText>
           </View>
@@ -544,10 +544,10 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
   return (
     <CardShell testID="coach-quiz" accent={color.swap}>
       <View style={styles.rowBetween}>
-        <AppText variant="caption" weight="extrabold" tone="swap" testID="quiz-round">
+        <AppText variant="caption" weight="semibold" tone="swap" testID="quiz-round">
           {c.quiz.round(viewing + 1, total)}
         </AppText>
-        <AppText variant="caption" weight="extrabold" tone="muted" testID="quiz-score">
+        <AppText variant="caption" weight="semibold" tone="secondary" testID="quiz-score">
           {c.quiz.score(score)}
         </AppText>
       </View>
@@ -558,11 +558,11 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
           const isPick = revealed && i === picked;
           const body = (
             <>
-              <AppText weight="extrabold" align="center" tone={isWinner ? 'onPrimary' : 'default'}>
+              <AppText weight="semibold" align="center" tone={isWinner ? 'onPrimary' : 'default'}>
                 {f.name}
               </AppText>
               {revealed ? (
-                <AppText variant="headline" weight="extrabold" align="center" tone={isWinner ? 'onPrimary' : 'muted'} testID={`quiz-grams-${i}`}>
+                <AppText variant="headline" weight="bold" align="center" tone={isWinner ? 'onPrimary' : 'muted'} testID={`quiz-grams-${i}`}>
                   {c.quiz.grams(f.proteinG)}
                 </AppText>
               ) : null}
@@ -595,16 +595,16 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
       </View>
       {revealed && winner && loser ? (
         <FadeIn style={styles.quizResult}>
-          <AppText weight="extrabold" tone={picked === answer ? 'energy' : 'gold'} testID="quiz-verdict">
+          <AppText weight="semibold" tone={picked === answer ? 'energy' : 'gold'} testID="quiz-verdict">
             {`${picked === answer ? c.quiz.right : c.quiz.wrong}${combo >= 2 ? `  ${c.quiz.combo(combo)}` : ''}`}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {c.quiz.wins(winner.name, winner.proteinG - loser.proteinG)}
           </AppText>
           <Chip label={viewing + 1 >= total ? c.quiz.results : c.quiz.next} icon="arrow-forward" onPress={() => setViewing((v) => v + 1)} testID="quiz-next" filled />
         </FadeIn>
       ) : (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {c.quiz.note}
         </AppText>
       )}
@@ -652,11 +652,11 @@ export function NoticedCard({ insights }: { insights: Insight[] }) {
               <View style={styles.tileIcon}>
                 <Icon name={INSIGHT_ICON[i.kind]} tint={color.onPrimary} small />
               </View>
-              <AppText variant="small" weight="extrabold" tone="onPrimary">
+              <AppText variant="small" weight="semibold" tone="onPrimary">
                 {t.title}
               </AppText>
             </View>
-            <AppText variant={t.big.length > 12 ? 'title' : 'headline'} weight="extrabold" tone="onPrimary" numberOfLines={3} testID={`insight-${i.kind}`}>
+            <AppText variant={t.big.length > 12 ? 'title' : 'headline'} weight="semibold" tone="onPrimary" numberOfLines={3} testID={`insight-${i.kind}`}>
               {t.big}
             </AppText>
             <AppText variant="small" weight="semibold" tone="onPrimary">
@@ -685,7 +685,7 @@ export function PlateCard({ card, onAdd }: { card: Extract<CoachCard, { kind: 'p
     <CardShell testID="coach-plate" accent={color.energy}>
       <LinearGradient colors={TIER_GRADIENT[tier]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tierBadge}>
         <Icon name={tier === 'power' ? 'trophy' : tier === 'solid' ? 'thumbs-up' : 'trending-up'} tint={color.onPrimary} small />
-        <AppText weight="extrabold" tone="onPrimary" testID="plate-tier">
+        <AppText weight="semibold" tone="onPrimary" testID="plate-tier">
           {c.plate.tiers[tier]}
         </AppText>
       </LinearGradient>
@@ -695,10 +695,10 @@ export function PlateCard({ card, onAdd }: { card: Extract<CoachCard, { kind: 'p
           <View style={[styles.gaugeMark, { left: `${Math.round((PLATE_AIM_G / GAUGE_G) * 100)}%` }]} />
         </View>
         <View style={styles.rowBetween}>
-          <AppText variant="caption" weight="bold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {c.plate.scale(totalG)}
           </AppText>
-          <AppText variant="caption" weight="bold" tone="energy">
+          <AppText variant="caption" weight="semibold" tone="energy">
             {c.plate.scale(PLATE_AIM_G)}
           </AppText>
         </View>
@@ -708,7 +708,7 @@ export function PlateCard({ card, onAdd }: { card: Extract<CoachCard, { kind: 'p
       </AppText>
       {card.boosts.length > 0 ? (
         <>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {c.plate.boostsTitle}
           </AppText>
           <View style={styles.wrap}>

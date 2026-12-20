@@ -96,7 +96,7 @@ export function MuscleWeekStrip({ days }: { days: readonly MuscleWeekDay[] }) {
                 {state === 'protein' ? <Icon name="egg" tint={color.muscle} small /> : null}
               </View>
             )}
-            <AppText variant="caption" weight={d.today ? 'extrabold' : 'semibold'} tone={d.today ? 'default' : 'muted'}>
+            <AppText variant="caption" weight={d.today ? 'bold' : 'semibold'} tone={d.today ? 'default' : 'muted'}>
               {letter(d.weekday)}
             </AppText>
           </View>
@@ -124,19 +124,19 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
 
   if (muscle.mode === 'invite') {
     return (
-      <Card testID="muscle-invite" accent={color.muscle}>
+      <Card testID="muscle-invite">
         <View style={styles.top}>
           <MuscleBadge flexing={false} locked={false} />
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {t.kicker.toUpperCase()}
             </AppText>
-            <AppText variant="bodyLarge" weight="extrabold">
+            <AppText variant="bodyLarge" weight="semibold">
               {t.inviteTitle}
             </AppText>
           </View>
         </View>
-        <AppText variant="small" tone="muted" testID="muscle-invite-body">
+        <AppText variant="small" tone="secondary" testID="muscle-invite-body">
           {glp1On ? t.inviteBodyGlp1 : t.inviteBody}
         </AppText>
         <MuscleWeekStrip days={week.days} />
@@ -149,19 +149,19 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
   }
 
   return (
-    <Card testID="muscle-card" accent={week.locked ? color.muscleLocked : color.muscle}>
+    <Card testID="muscle-card" raised={week.locked}>
       {justMuscle ? <Confetti /> : null}
       <View style={styles.top}>
         <MuscleBadge flexing={muscle.muscleToday} locked={week.locked} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {t.kicker.toUpperCase()}
           </AppText>
-          <AppText variant="title" weight="extrabold" tone={muscle.streak > 0 ? 'protein' : 'default'} testID="muscle-streak">
+          <AppText variant="title" weight="bold" tone={muscle.streak > 0 ? 'protein' : 'default'} testID="muscle-streak">
             {muscle.streak > 0 ? t.streak(muscle.streak) : t.streakNone}
           </AppText>
           {muscle.best > muscle.streak ? (
-            <AppText variant="caption" weight="semibold" tone="muted" testID="muscle-best">
+            <AppText variant="caption" weight="semibold" tone="secondary" testID="muscle-best">
               {t.best(muscle.best)}
             </AppText>
           ) : null}
@@ -169,16 +169,16 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
       </View>
       {justMuscle ? (
         <FadeIn>
-          <AppText weight="extrabold" tone="gold" testID="muscle-up">
+          <AppText weight="semibold" tone="gold" testID="muscle-up">
             {week.locked && week.count === 2 ? t.muscleUpLocked(muscle.streak) : t.muscleUp}
           </AppText>
         </FadeIn>
       ) : null}
       <MuscleWeekStrip days={week.days} />
-      <AppText weight="extrabold" tone={week.locked ? 'gold' : 'default'} testID="muscle-week-count">
+      <AppText weight="semibold" tone={week.locked ? 'gold' : 'default'} testID="muscle-week-count">
         {week.locked ? t.locked(week.count) : t.thisWeek(week.count)}
       </AppText>
-      <AppText variant="small" tone="muted" testID="muscle-today">
+      <AppText variant="small" tone="secondary" testID="muscle-today">
         {todayLine(muscle, numbersOff)}
       </AppText>
       {muscle.liftedToday ? null : <TextLink inline testID="muscle-log" label={t.logLift} onPress={logLift} />}
@@ -189,15 +189,15 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
 /** Progress: the streak and the last eight weeks, oldest first. */
 export function MuscleWeeks({ muscle }: { muscle: MuscleNow }) {
   return (
-    <Card testID="muscle-progress" accent={muscle.week.locked ? color.muscleLocked : color.muscle}>
+    <Card testID="muscle-progress" raised={muscle.week.locked}>
       <View style={styles.top}>
         <MuscleBadge flexing={false} locked={muscle.week.locked} />
         <View style={styles.flex}>
-          <AppText variant="title" weight="extrabold" tone={muscle.streak > 0 ? 'protein' : 'default'} testID="muscle-progress-streak">
+          <AppText variant="title" weight="bold" tone={muscle.streak > 0 ? 'protein' : 'default'} testID="muscle-progress-streak">
             {muscle.streak > 0 ? t.streak(muscle.streak) : t.streakNone}
           </AppText>
           {muscle.best > 0 ? (
-            <AppText variant="caption" weight="semibold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {t.best(muscle.best)}
             </AppText>
           ) : null}
@@ -220,7 +220,7 @@ export function MuscleWeeks({ muscle }: { muscle: MuscleNow }) {
           );
         })}
       </View>
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {t.rule}
       </AppText>
     </Card>

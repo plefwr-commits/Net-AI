@@ -170,7 +170,6 @@ export function ChefMode({
     const all = have.size === recipe.ingredients.length;
     return (
       <Screen
-        glow="protein"
         footer={
           <>
             <PrimaryButton
@@ -185,15 +184,15 @@ export function ChefMode({
       >
         <Hero recipe={recipe} dishes={dishes} saved={saved} onSave={toggleSaved} />
         <View style={styles.gatherHead}>
-          <AppText variant="title" weight="extrabold" style={styles.flex} accessibilityRole="header">
+          <AppText variant="title" weight="bold" style={styles.flex} accessibilityRole="header">
             {copy.chef.gatherTitle}
           </AppText>
-          <AppText weight="extrabold" tone={all ? 'gold' : 'protein'} testID="chef-gathered">
+          <AppText weight="semibold" tone={all ? 'gold' : 'protein'} testID="chef-gathered">
             {copy.chef.gathered(have.size, recipe.ingredients.length)}
           </AppText>
         </View>
         <Bar fill={recipe.ingredients.length > 0 ? have.size / recipe.ingredients.length : 0} />
-        <AppText variant="small" tone={all ? 'gold' : 'muted'} weight={all ? 'extrabold' : 'regular'} testID="chef-gather-hint">
+        <AppText variant="small" tone={all ? 'gold' : 'muted'} weight={all ? 'bold' : 'regular'} testID="chef-gather-hint">
           {all ? copy.chef.allGathered : copy.chef.gatherHint}
         </AppText>
         <View style={styles.list}>
@@ -204,7 +203,7 @@ export function ChefMode({
         {shopped !== null ? (
           <View style={styles.shopped} testID="chef-shopped">
             <Icon name="cart" tint={color.protein} />
-            <AppText weight="extrabold" tone="protein" style={styles.flex}>
+            <AppText weight="semibold" tone="protein" style={styles.flex}>
               {copy.shopping.added(shopped)}
             </AppText>
             <TextLink inline testID="chef-shop-open" label={copy.shopping.openList} onPress={() => router.push('/shopping')} />
@@ -229,7 +228,6 @@ export function ChefMode({
       step === 0 ? null : total >= 4 && step === Math.floor(total / 2) ? copy.chef.halfway : copy.chef.cheers[(step - 1) % copy.chef.cheers.length];
     return (
       <Screen
-        glow="protein"
         footer={
           <>
             <PrimaryButton
@@ -247,7 +245,7 @@ export function ChefMode({
         }
       >
         <View style={styles.cookHead}>
-          <AppText variant="small" weight="extrabold" tone="protein" testID="chef-step-of">
+          <AppText variant="small" weight="semibold" tone="protein" testID="chef-step-of">
             {copy.chef.stepOf(step + 1, total)}
           </AppText>
           <View style={styles.flex} />
@@ -264,7 +262,7 @@ export function ChefMode({
             style={({ pressed }) => [styles.readAloud, handsFree && styles.readAloudOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <Icon name={handsFree ? 'volume-high' : 'volume-mute'} tint={handsFree ? color.onPrimary : color.protein} small />
-            <AppText variant="caption" weight="extrabold" tone={handsFree ? 'onPrimary' : 'protein'}>
+            <AppText variant="caption" weight="semibold" tone={handsFree ? 'onPrimary' : 'protein'}>
               {copy.chef.handsFree}
             </AppText>
           </Pressable>
@@ -272,7 +270,7 @@ export function ChefMode({
         <Segments total={total} done={step} />
         <LivePill />
         {cheer ? (
-          <AppText weight="extrabold" tone="gold" testID="chef-cheer">
+          <AppText weight="semibold" tone="gold" testID="chef-cheer">
             {cheer}
           </AppText>
         ) : null}
@@ -285,7 +283,6 @@ export function ChefMode({
   const rank = plated ? chefRank(plated.dish) : null;
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           <PrimaryButton
@@ -309,30 +306,30 @@ export function ChefMode({
       <View style={styles.plated} testID="chef-plated">
         <Confetti />
         <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-plated-picture" />
-        <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header" testID="chef-done">
+        <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" testID="chef-done">
           {copy.chef.doneTitle}
         </AppText>
-        <AppText variant="bodyLarge" weight="bold" align="center">
+        <AppText variant="bodyLarge" weight="semibold" align="center">
           {recipe.name}
         </AppText>
         {plated && rank ? (
           <View style={styles.rankCard} testID="chef-rank">
             <View style={styles.rankHead}>
               <Icon name="ribbon" tint={color.gold} />
-              <AppText weight="extrabold" tone="gold" style={styles.flex}>
+              <AppText weight="semibold" tone="gold" style={styles.flex}>
                 {plated.rankUp ? copy.chef.rankUp(copy.chef.rank[rank.key]) : copy.chef.rank[rank.key]}
               </AppText>
-              <AppText variant="small" weight="bold" tone="muted" testID="chef-dish-number">
+              <AppText variant="small" weight="semibold" tone="secondary" testID="chef-dish-number">
                 {copy.chef.dishNumber(plated.dish)}
               </AppText>
             </View>
             <Bar fill={rank.progress} gold />
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {rank.next ? copy.chef.toNext(rank.next.dishesToGo, copy.chef.rank[rank.next.key]) : copy.chef.topRank}
             </AppText>
           </View>
         ) : null}
-        <AppText weight="extrabold" tone="protein" align="center" testID="chef-protein">
+        <AppText weight="semibold" tone="protein" align="center" testID="chef-protein">
           {copy.chef.proteinOnLog(recipe.proteinG)}
         </AppText>
         <Pressable
@@ -344,7 +341,7 @@ export function ChefMode({
           style={({ pressed }) => [styles.saveRow, saved && styles.saveRowOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
           <Icon name={saved ? 'heart' : 'heart-outline'} tint={color.protein} />
-          <AppText weight="extrabold" tone="protein">
+          <AppText weight="semibold" tone="protein">
             {saved ? copy.cookbook.savedHere : copy.cookbook.saveHere}
           </AppText>
         </Pressable>
@@ -390,13 +387,13 @@ function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: n
         <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-picture" />
         <View style={styles.rankPill} testID="chef-rank-pill">
           <Icon name="ribbon" tint={color.onPrimary} small />
-          <AppText variant="caption" weight="extrabold" tone="onPrimary">
+          <AppText variant="caption" weight="semibold" tone="onPrimary">
             {copy.chef.rank[rank.key]}
           </AppText>
         </View>
         <SaveHeart saved={saved} onPress={onSave} testID="chef-save" />
       </View>
-      <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="chef-name">
+      <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header" testID="chef-name">
         {recipe.name}
       </AppText>
       <View style={styles.chips}>
@@ -412,7 +409,7 @@ function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: n
 function HeroChip({ text }: { text: string }) {
   return (
     <View style={styles.heroChip}>
-      <AppText variant="caption" weight="extrabold">
+      <AppText variant="caption" weight="semibold">
         {text}
       </AppText>
     </View>
@@ -467,7 +464,7 @@ function StepCard({ number, text }: { number: number; text: string }) {
   return (
     <Animated.View style={[styles.stepCard, { opacity: slide, transform: [{ translateX }] }]} testID="chef-step">
       <LinearGradient colors={gradient.protein} style={styles.stepOrb}>
-        <AppText variant="title" weight="extrabold" tone="onPrimary">
+        <AppText variant="title" weight="bold" tone="onPrimary">
           {String(number)}
         </AppText>
       </LinearGradient>
@@ -499,7 +496,7 @@ function LivePill() {
     <View style={styles.live} testID="chef-live" accessible accessibilityLabel={Platform.OS === 'android' ? copy.cookAlong.liveAndroid : copy.cookAlong.liveIos} accessibilityHint={copy.cookAlong.liveHint}>
       <Animated.View style={[styles.liveDot, { opacity: breath }]} />
       <Icon name={Platform.OS === 'android' ? 'notifications' : 'lock-closed'} tint={color.gold} small />
-      <AppText variant="caption" weight="extrabold" tone="gold">
+      <AppText variant="caption" weight="semibold" tone="gold">
         {Platform.OS === 'android' ? copy.cookAlong.liveAndroid : copy.cookAlong.liveIos}
       </AppText>
     </View>
@@ -573,12 +570,12 @@ function StepTimer({ seconds, step, readAloud }: { seconds: number; step: string
       <View style={styles.dial}>
         <TimerRing left={done ? 1 : timer.remaining / Math.max(seconds, timer.remaining, 1)} done={done} />
         <Icon name={done ? 'alarm' : 'timer-outline'} tint={done ? color.gold : color.protein} />
-        <AppText variant="headline" weight="extrabold" tone={done ? 'gold' : 'default'} testID="chef-timer-time">
+        <AppText variant="headline" weight="bold" tone={done ? 'gold' : 'default'} testID="chef-timer-time">
           {shown}
         </AppText>
       </View>
       {done ? (
-        <AppText weight="extrabold" tone="gold" align="center" testID="chef-timer-done">
+        <AppText weight="semibold" tone="gold" align="center" testID="chef-timer-done">
           {copy.chef.timerDone}
         </AppText>
       ) : null}

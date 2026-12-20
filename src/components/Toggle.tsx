@@ -31,7 +31,7 @@ export function Toggle({ label, value, onChange, detail, testID }: ToggleProps) 
           {label}
         </AppText>
         {detail ? (
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {detail}
           </AppText>
         ) : null}

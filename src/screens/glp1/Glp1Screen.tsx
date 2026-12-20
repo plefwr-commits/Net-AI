@@ -123,15 +123,15 @@ export function Glp1Screen() {
   }
 
   return (
-    <Screen glow="energy" footer={<TextLink testID="glp1-back" label={t.back} onPress={back} />}>
+    <Screen footer={<TextLink testID="glp1-back" label={t.back} onPress={back} />}>
       {justUp ? <Confetti /> : null}
       <LinearGradient colors={gradient.glp1} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {t.title.toUpperCase()}
             </AppText>
-            <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="glp1-title">
+            <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="glp1-title">
               {t.heroTitle}
             </AppText>
           </View>
@@ -143,7 +143,7 @@ export function Glp1Screen() {
       </LinearGradient>
 
       <Card testID="glp1-how">
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.howTitle}
         </AppText>
         <Segmented
@@ -154,7 +154,7 @@ export function Glp1Screen() {
         />
         {glp1.form === 'weekly' ? (
           <View style={styles.gap}>
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {t.shotDayTitle}
             </AppText>
             <View style={styles.days} accessibilityRole="radiogroup">
@@ -171,31 +171,31 @@ export function Glp1Screen() {
                     onPress={() => chooseDay(day)}
                     style={({ pressed }) => [styles.day, on ? styles.dayOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
                   >
-                    <AppText variant="caption" weight="extrabold" tone={on ? 'onPrimary' : 'default'}>
+                    <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
                       {shortDay(day)}
                     </AppText>
                   </Pressable>
                 );
               })}
             </View>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {t.shotDayHint}
             </AppText>
             {now.nextShot ? (
-              <AppText variant="small" weight="extrabold" tone={now.note === 'shot' ? 'gold' : 'accent'} testID="glp1-next-shot">
+              <AppText variant="small" weight="semibold" tone={now.note === 'shot' ? 'gold' : 'accent'} testID="glp1-next-shot">
                 {now.note === 'shot' ? t.shotToday : t.nextShot(copy.weekdays[isoWeekday(now.nextShot) - 1])}
               </AppText>
             ) : null}
           </View>
         ) : null}
         {glp1.form === null || !glp1.on ? (
-          <AppText variant="small" tone="muted" testID="glp1-set-up">
+          <AppText variant="small" tone="secondary" testID="glp1-set-up">
             {t.setUpFirst}
           </AppText>
         ) : null}
         {turnedOn && glp1.on ? (
           <FadeIn>
-            <AppText variant="small" weight="extrabold" tone="accent" testID="glp1-turned-on">
+            <AppText variant="small" weight="semibold" tone="accent" testID="glp1-turned-on">
               {t.turnedOn}
             </AppText>
           </FadeIn>
@@ -204,19 +204,19 @@ export function Glp1Screen() {
 
       {ready ? (
         <>
-          <Card testID="glp1-today" accent={shield.full ? color.shieldUp : color.shieldWater}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+          <Card testID="glp1-today" raised={shield.full}>
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {t.shieldTitle.toUpperCase()}
             </AppText>
             <View style={styles.shieldWrap}>
               <Shield parts={shield.parts} full={shield.full} width={size.shieldBig} icons fromEmpty testID="glp1-big-shield" accessibilityLabel={t.shieldLabel(done)} />
             </View>
-            <AppText variant="headline" weight="extrabold" align="center" tone={shield.full ? 'gold' : 'default'} testID="glp1-big-count">
+            <AppText variant="headline" weight="bold" align="center" tone={shield.full ? 'gold' : 'default'} testID="glp1-big-count">
               {t.shieldCount(done)}
             </AppText>
             {justUp ? (
               <FadeIn>
-                <AppText weight="extrabold" tone="gold" align="center" testID="glp1-big-up">
+                <AppText weight="semibold" tone="gold" align="center" testID="glp1-big-up">
                   {t.shieldUp}
                 </AppText>
               </FadeIn>
@@ -234,10 +234,10 @@ export function Glp1Screen() {
                   <Icon name={SHIELD_ICON[part]} tint={color.onPrimary} small />
                 </View>
                 <View style={styles.flex}>
-                  <AppText variant="small" weight="extrabold">
+                  <AppText variant="small" weight="semibold">
                     {t.parts[part]}
                   </AppText>
-                  <AppText variant="small" tone="muted">
+                  <AppText variant="small" tone="secondary">
                     {t.partWhy[part]}
                   </AppText>
                 </View>
@@ -256,14 +256,14 @@ export function Glp1Screen() {
                     <View style={[styles.weekDot, d.up ? styles.weekDotUp : null, d.today ? styles.weekDotToday : null]}>
                       <Icon name={d.up ? 'shield-checkmark' : 'shield-outline'} tint={d.up ? color.onPrimary : color.textMuted} small />
                     </View>
-                    <AppText variant="caption" weight={d.today ? 'extrabold' : 'semibold'} tone={d.today ? 'default' : 'muted'}>
+                    <AppText variant="caption" weight={d.today ? 'bold' : 'semibold'} tone={d.today ? 'default' : 'muted'}>
                       {shortDay(weekday).slice(0, 1)}
                     </AppText>
                   </View>
                 );
               })}
             </View>
-            <AppText weight="extrabold" tone={shieldsUp > 0 ? 'gold' : 'default'} testID="glp1-week-count">
+            <AppText weight="semibold" tone={shieldsUp > 0 ? 'gold' : 'default'} testID="glp1-week-count">
               {t.weekShields(shieldsUp)}
             </AppText>
           </Card>
@@ -277,7 +277,7 @@ export function Glp1Screen() {
                   {t.tummyWeek(week.good, week.checked)}
                 </AppText>
                 {most ? (
-                  <AppText variant="small" tone="muted" testID="glp1-tummy-most">
+                  <AppText variant="small" tone="secondary" testID="glp1-tummy-most">
                     {t.tummyMost(t.tummyKinds[most.kind].toLowerCase(), most.days)}
                   </AppText>
                 ) : null}
@@ -288,23 +288,23 @@ export function Glp1Screen() {
           {plates.length > 0 ? (
             <>
               <SectionLabel>{t.platesTitle}</SectionLabel>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {t.platesBody}
               </AppText>
               {plates.map((r) => (
-                <Card key={r.key} testID={`glp1-plate-${r.key}`} accent={color.shieldProtein}>
+                <Card key={r.key} testID={`glp1-plate-${r.key}`}>
                   <View style={styles.plateTop}>
                     <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plateIcon}>
                       <Icon name="restaurant" tint={color.onPrimary} />
                     </LinearGradient>
                     <View style={styles.flex}>
-                      <AppText weight="extrabold">{r.name}</AppText>
-                      <AppText variant="small" tone="muted">
+                      <AppText weight="semibold">{r.name}</AppText>
+                      <AppText variant="small" tone="secondary">
                         {r.hook}
                       </AppText>
                     </View>
                   </View>
-                  <AppText variant="small" weight="extrabold" tone="protein">
+                  <AppText variant="small" weight="semibold" tone="protein">
                     {t.plateLine(r.proteinG, r.minutes)}
                   </AppText>
                   <TextLink inline testID={`glp1-cook-${r.key}`} label={t.plateCook(r.name)} onPress={() => cook(r)} />
@@ -314,8 +314,8 @@ export function Glp1Screen() {
           ) : null}
 
           <SectionLabel>{t.strengthTitle}</SectionLabel>
-          <Card testID="glp1-strength" accent={now.strength >= now.strengthTarget ? color.shieldUp : undefined}>
-            <AppText variant="small" tone="muted">
+          <Card testID="glp1-strength" raised={now.strength >= now.strengthTarget}>
+            <AppText variant="small" tone="secondary">
               {t.strengthBody}
             </AppText>
             <View style={styles.strengthRow}>
@@ -324,7 +324,7 @@ export function Glp1Screen() {
                   <Icon name="barbell" tint={i < now.strength ? color.onPrimary : color.textMuted} small />
                 </View>
               ))}
-              <AppText weight="extrabold" testID="glp1-strength-count" style={styles.flex}>
+              <AppText weight="semibold" testID="glp1-strength-count" style={styles.flex}>
                 {now.strength >= now.strengthTarget ? t.strengthDone : t.strengthCount(now.strength, now.strengthTarget)}
               </AppText>
             </View>
@@ -346,7 +346,7 @@ export function Glp1Screen() {
       {glp1.on ? <ReportLink testID="glp1-report" label={copy.report.glp1Link} from="glp1" audience="doctor" /> : null}
       <View style={styles.note}>
         <Icon name="medkit" tint={color.shieldWater} small />
-        <AppText variant="small" tone="muted" style={styles.flex} testID="glp1-note-dose">
+        <AppText variant="small" tone="secondary" style={styles.flex} testID="glp1-note-dose">
           {t.note}
         </AppText>
       </View>

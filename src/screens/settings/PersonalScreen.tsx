@@ -67,7 +67,7 @@ export function PersonalScreen() {
       footer={
         <>
           {failed ? (
-            <AppText variant="small" tone="muted" align="center" testID="personal-failed">
+            <AppText variant="small" tone="secondary" align="center" testID="personal-failed">
               {copy.personal.saveFailed}
             </AppText>
           ) : null}
@@ -77,10 +77,10 @@ export function PersonalScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.personal.title}
         </AppText>
-        <AppText tone="muted">{copy.personal.subtitle}</AppText>
+        <AppText tone="secondary">{copy.personal.subtitle}</AppText>
       </View>
       <View style={styles.section}>
         <SectionLabel>{copy.personal.nameLabel}</SectionLabel>
@@ -96,7 +96,7 @@ export function PersonalScreen() {
       </View>
       <View style={styles.section}>
         <SectionLabel>{copy.kitchens.label}</SectionLabel>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.kitchens.hint}
         </AppText>
         <KitchensField kitchens={kitchens} onChange={setKitchens} />

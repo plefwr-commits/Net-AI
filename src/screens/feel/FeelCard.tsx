@@ -82,7 +82,7 @@ export function FeelCard({
     <View style={styles.labRow} testID="feel-lab">
       <Icon name="flask" tint={color.feelMood} small />
       {ready ? (
-        <AppText variant="small" weight="extrabold" tone="gold" testID="feel-result-ready">
+        <AppText variant="small" weight="semibold" tone="gold" testID="feel-result-ready">
           {copy.feel.resultReady}
         </AppText>
       ) : (
@@ -98,17 +98,17 @@ export function FeelCard({
 
   if (done && !editing) {
     return (
-      <Card testID="feel-card" accent={ready ? color.gold : undefined}>
+      <Card testID="feel-card" raised={ready}>
         <View style={styles.head}>
           <Icon name="pulse" tint={color.feelEnergy} />
-          <AppText variant="bodyLarge" weight="extrabold" style={styles.flex} testID="feel-saved">
+          <AppText variant="bodyLarge" weight="semibold" style={styles.flex} testID="feel-saved">
             {copy.feel.savedTitle(slotWord)}
           </AppText>
           <TextLink inline testID="feel-change" label={copy.feel.change} onPress={() => setEditing(true)} />
         </View>
         {fresh ? (
           <FadeIn>
-            <AppText variant="small" weight="extrabold" tone="accent" testID="feel-saved-note">
+            <AppText variant="small" weight="semibold" tone="accent" testID="feel-saved-note">
               {copy.feel.saved}
             </AppText>
           </FadeIn>
@@ -124,16 +124,16 @@ export function FeelCard({
         >
           {FEEL_DIMS.map((dim) => (
             <View key={dim} style={[styles.chip, { borderColor: FEEL_COLOR[dim] }]} testID={`feel-chip-${dim}`}>
-              <AppText variant="caption" weight="semibold" tone="muted">
+              <AppText variant="caption" weight="semibold" tone="secondary">
                 {copy.feel.dims[dim]}
               </AppText>
-              <AppText variant="caption" weight="extrabold">
+              <AppText variant="caption" weight="semibold">
                 {copy.feel.levels[dim][done[dim] - 1]}
               </AppText>
             </View>
           ))}
         </View>
-        <AppText variant="small" tone="muted" testID="feel-week-count">
+        <AppText variant="small" tone="secondary" testID="feel-week-count">
           {copy.feel.checksWeek(weekChecks)}
         </AppText>
         {labLine}
@@ -143,14 +143,14 @@ export function FeelCard({
   }
 
   return (
-    <Card testID="feel-card" accent={ready ? color.gold : undefined}>
+    <Card testID="feel-card" raised={ready}>
       <View style={styles.head}>
         <Icon name="pulse" tint={color.feelEnergy} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.feel.cardTitle.toUpperCase()}
           </AppText>
-          <AppText variant="bodyLarge" weight="extrabold" testID="feel-ask">
+          <AppText variant="bodyLarge" weight="semibold" testID="feel-ask">
             {copy.feel.ask(slotWord)}
           </AppText>
         </View>
@@ -158,10 +158,10 @@ export function FeelCard({
       {FEEL_DIMS.map((dim) => (
         <View key={dim} style={styles.row}>
           <View style={styles.rowLabel}>
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {copy.feel.dims[dim]}
             </AppText>
-            <AppText variant="caption" weight="semibold" tone="muted" testID={`feel-${dim}-word`} numberOfLines={1}>
+            <AppText variant="caption" weight="semibold" tone="secondary" testID={`feel-${dim}-word`} numberOfLines={1}>
               {picks[dim] ? copy.feel.levels[dim][picks[dim] - 1] : ' '}
             </AppText>
           </View>
@@ -182,7 +182,7 @@ export function FeelCard({
           </View>
         </View>
       ))}
-      <AppText variant="caption" tone="muted">
+      <AppText variant="caption" tone="secondary">
         {copy.feel.pickAll}
       </AppText>
       {labLine}

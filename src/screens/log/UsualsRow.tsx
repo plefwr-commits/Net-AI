@@ -18,10 +18,10 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
     <View style={styles.wrap} testID="usuals">
       <View style={styles.header}>
         <Icon name="repeat" tint={color.accent} />
-        <AppText variant="small" weight="extrabold">
+        <AppText variant="small" weight="semibold">
           {copy.usuals.title}
         </AppText>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.usuals.hint}
         </AppText>
       </View>
@@ -35,19 +35,19 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
             onPress={() => onLog(u)}
             style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
-            <AppText variant="small" weight="extrabold" numberOfLines={2}>
+            <AppText variant="small" weight="semibold" numberOfLines={2}>
               {u.foodName}
             </AppText>
-            <AppText variant="caption" tone="muted" numberOfLines={1}>
+            <AppText variant="caption" tone="secondary" numberOfLines={1}>
               {copy.home.servings(u.servings, u.portion)}
             </AppText>
             <View style={styles.numbers} accessible accessibilityLabel={copy.usuals.numbers(mealProtein(u), mealCalories(u))}>
               <View style={styles.chip}>
-                <AppText variant="caption" weight="extrabold" tone="protein" numberOfLines={1}>
+                <AppText variant="caption" weight="semibold" tone="protein" numberOfLines={1}>
                   {copy.swap.proteinChip(mealProtein(u))}
                 </AppText>
               </View>
-              <AppText variant="caption" weight="semibold" tone="muted" numberOfLines={1}>
+              <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
                 {copy.swap.caloriesChip(mealCalories(u))}
               </AppText>
             </View>

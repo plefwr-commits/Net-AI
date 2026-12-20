@@ -151,7 +151,7 @@ export function DayCheckinScreen() {
     );
 
   return (
-    <Screen glow={step === 'set' || step === 'day' ? 'energy' : quality && quality >= 4 ? 'protein' : 'swap'} footer={footer}>
+    <Screen footer={footer}>
       {step !== 'set' ? (
         <View style={styles.dots} accessibilityLabel={copy.goodMorning.stepOf(index + 1, STEPS.length)} testID="gm-progress">
           {STEPS.map((s, i) => (
@@ -192,10 +192,10 @@ export function DayCheckinScreen() {
 
       {step === 'day' ? (
         <View style={styles.block}>
-          <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
             {copy.goodMorning.pickTitle}
           </AppText>
-          <AppText tone="muted">{copy.goodMorning.pickSubtitle}</AppText>
+          <AppText tone="secondary">{copy.goodMorning.pickSubtitle}</AppText>
           {DAY_TYPES.map((t, i) => (
             <FadeIn key={t} delayMs={i * duration.stagger}>
               <DayCard
@@ -221,10 +221,10 @@ export function DayCheckinScreen() {
 function SleepStep({ name, quality, onPick }: { name: string | null; quality: SleepQuality | null; onPick: (q: SleepQuality) => void }) {
   return (
     <View style={styles.block}>
-      <AppText variant="small" weight="extrabold" tone="gold">
+      <AppText variant="small" weight="semibold" tone="gold">
         {copy.goodMorning.hello(name)}
       </AppText>
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.goodMorning.sleepQ}
       </AppText>
       <Sky quality={quality} />
@@ -266,7 +266,7 @@ function Sky({ quality }: { quality: SleepQuality | null }) {
           <Icon name={quality ? MOOD_ICONS[quality] : 'moon'} tint={quality ? color.onPrimary : color.gold} big />
         </View>
       </Animated.View>
-      <AppText variant="bodyLarge" weight="extrabold" tone={quality ? 'onPrimary' : 'muted'} align="center" testID="gm-mood-line">
+      <AppText variant="bodyLarge" weight="semibold" tone={quality ? 'onPrimary' : 'muted'} align="center" testID="gm-mood-line">
         {quality ? copy.goodMorning.moodLines[quality - 1] : copy.goodMorning.tapToPick}
       </AppText>
     </LinearGradient>
@@ -291,7 +291,7 @@ export function MoodRow({ quality, onPick }: { quality: SleepQuality | null; onP
           <View style={[styles.moodIcon, { borderColor: MOOD_TINTS[q] }, quality === q && { backgroundColor: MOOD_TINTS[q] }]}>
             <Icon name={MOOD_ICONS[q]} tint={quality === q ? color.onPrimary : MOOD_TINTS[q]} />
           </View>
-          <AppText variant="caption" weight="bold" align="center">
+          <AppText variant="caption" weight="semibold" align="center">
             {copy.goodMorning.moodNames[q - 1]}
           </AppText>
         </Pressable>
@@ -338,12 +338,12 @@ function HoursStep({
       {quality ? (
         <View style={[styles.pill, styles.feeling]} testID="gm-feeling">
           <Icon name={MOOD_ICONS[quality]} tint={MOOD_TINTS[quality]} small />
-          <AppText variant="small" weight="extrabold">
+          <AppText variant="small" weight="semibold">
             {copy.goodMorning.feeling(copy.goodMorning.moodNames[quality - 1])}
           </AppText>
         </View>
       ) : null}
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.goodMorning.hoursQ}
       </AppText>
       {health}
@@ -368,10 +368,10 @@ function HoursStep({
             />
           </Svg>
           <View style={styles.ringCenter} pointerEvents="none">
-            <AppText variant="display" weight="extrabold" tone={sweet ? 'gold' : 'default'} testID="gm-hours">
+            <AppText variant="display" weight="bold" tone={sweet ? 'gold' : 'default'} testID="gm-hours">
               {copy.goodMorning.hoursValue(hours)}
             </AppText>
-            <AppText tone="muted">{copy.goodMorning.hoursUnit}</AppText>
+            <AppText tone="secondary">{copy.goodMorning.hoursUnit}</AppText>
           </View>
           {burst > 0 ? <Sparkles key={burst} /> : null}
         </View>
@@ -386,20 +386,20 @@ function HoursStep({
           return <Moon key={hour} lit={lit} inSpot={hour > need.min - 1 && hour <= need.max} onPress={() => onChange(hour)} />;
         })}
       </View>
-      <AppText variant="small" tone="gold" weight="bold" testID="gm-sweet-spot">
+      <AppText variant="small" tone="gold" weight="semibold" testID="gm-sweet-spot">
         {copy.goodMorning.sweetSpot(need.min, need.max)}
       </AppText>
       {sweet ? (
         <FadeIn key={`sweet-${burst}`}>
           <View style={[styles.pill, styles.sweetPill]} testID="gm-sweet-hit">
             <Icon name="star" tint={color.gold} small />
-            <AppText weight="extrabold" tone="gold">
+            <AppText weight="semibold" tone="gold">
               {copy.goodMorning.sweetSpotHit}
             </AppText>
           </View>
         </FadeIn>
       ) : null}
-      <AppText variant="bodyLarge" weight="extrabold" tone={sweet ? 'energy' : 'default'} testID="gm-verdict">
+      <AppText variant="bodyLarge" weight="semibold" tone={sweet ? 'energy' : 'default'} testID="gm-verdict">
         {copy.goodMorning.verdicts[verdict]}
       </AppText>
     </View>
@@ -498,7 +498,7 @@ function ChargeStep({ charge, streak, average, checkins }: { charge: number; str
   return (
     <View style={[styles.block, styles.center]}>
       {tier === 'full' ? <Confetti delayMs={duration.checkinStamp} /> : null}
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.goodMorning.chargeTitle}
       </AppText>
       <View style={styles.batteryRow} accessible accessibilityLabel={`${copy.goodMorning.chargeTitle}: ${copy.goodMorning.chargePercent(charge)}`} testID="gm-charge">
@@ -515,36 +515,36 @@ function ChargeStep({ charge, streak, average, checkins }: { charge: number; str
           </Animated.View>
           <View style={styles.batteryLabel} pointerEvents="none">
             <Icon name="flash" tint={color.text} small />
-            <RollingNumber variant="title" weight="extrabold" value={charge} from={reduceMotion ? charge : 0} durationMs={duration.checkinCharge} format={(n) => copy.goodMorning.chargePercent(n)} testID="gm-charge-value" />
+            <RollingNumber variant="title" weight="bold" value={charge} from={reduceMotion ? charge : 0} durationMs={duration.checkinCharge} format={(n) => copy.goodMorning.chargePercent(n)} testID="gm-charge-value" />
           </View>
         </View>
         <View style={styles.batteryCap} />
       </View>
       <Animated.View style={[styles.center, styles.gapSm, { opacity: stamp, transform: [{ scale: stamp.interpolate({ inputRange: [0, 1], outputRange: [1.7, 1] }) }] }]}>
         <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.stamp}>
-          <AppText variant="title" weight="extrabold" tone="onPrimary" testID="gm-charge-tier">
+          <AppText variant="title" weight="bold" tone="onPrimary" testID="gm-charge-tier">
             {copy.goodMorning.chargeTiers[tier]}
           </AppText>
         </LinearGradient>
-        <AppText weight="bold" align="center">
+        <AppText weight="semibold" align="center">
           {copy.goodMorning.chargeLines[tier]}
         </AppText>
         <View style={[styles.pill, styles.streakPill]} testID="gm-checkin-streak">
           <Icon name="flame" tint={color.protein} small />
-          <AppText variant="small" weight="extrabold" tone="protein">
+          <AppText variant="small" weight="semibold" tone="protein">
             {copy.goodMorning.checkinStreak(checkins)}
           </AppText>
         </View>
         {streak > 0 ? (
           <View style={styles.pill} testID="gm-streak">
             <Icon name="moon" tint={color.gold} small />
-            <AppText variant="small" weight="extrabold" tone="gold">
+            <AppText variant="small" weight="semibold" tone="gold">
               {copy.goodMorning.sleepStreak(streak)}
             </AppText>
           </View>
         ) : null}
         {average !== null ? (
-          <AppText variant="small" tone="muted" testID="gm-average">
+          <AppText variant="small" tone="secondary" testID="gm-average">
             {copy.goodMorning.sleepAverage(average)}
           </AppText>
         ) : null}
@@ -566,7 +566,7 @@ function MissionLines({ mission, stagger = false }: { mission: Mission; stagger?
         <FadeIn key={text} delayMs={stagger ? i * duration.stagger : 0}>
           <View style={styles.line}>
             <Icon name={icon} tint={stagger ? color.accent : color.textMuted} small />
-            <AppText variant="small" weight="bold">
+            <AppText variant="small" weight="semibold">
               {text}
             </AppText>
           </View>
@@ -607,16 +607,16 @@ function DayCard({ type, mission, recommended, selected, onPress }: { type: DayT
           <Icon name={DAY_ICONS[type]} tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {day.name}
           </AppText>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {day.line}
           </AppText>
         </View>
         {recommended ? (
           <View style={styles.recommended} testID={`gm-day-${type}-recommended`}>
-            <AppText variant="caption" weight="extrabold" tone="gold">
+            <AppText variant="caption" weight="semibold" tone="gold">
               {copy.goodMorning.recommended}
             </AppText>
           </View>
@@ -649,16 +649,16 @@ function SetStep({ mission, checkins }: { mission: Mission; checkins: number }) 
           <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} big />
         </LinearGradient>
       </Animated.View>
-      <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
         {copy.goodMorning.setTitle}
       </AppText>
-      <AppText variant="bodyLarge" weight="bold" tone="energy" align="center" testID="gm-set-line">
+      <AppText variant="bodyLarge" weight="semibold" tone="energy" align="center" testID="gm-set-line">
         {copy.goodMorning.setLines[mission.dayType]}
       </AppText>
       <FadeIn delayMs={duration.stagger}>
         <View style={[styles.pill, styles.streakPill]} testID="gm-set-streak">
           <Icon name="flame" tint={color.protein} small />
-          <AppText variant="small" weight="extrabold" tone="protein">
+          <AppText variant="small" weight="semibold" tone="protein">
             {copy.goodMorning.checkinStreak(checkins)}
           </AppText>
         </View>
@@ -698,7 +698,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   hoursRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
-  hoursValue: { alignItems: 'center', minWidth: size.checkinBatteryHeight },
   stepper: {
     width: size.touchMin,
     height: size.touchMin,

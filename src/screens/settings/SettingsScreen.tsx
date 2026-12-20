@@ -16,6 +16,7 @@ import type { Goal, UnitPreference } from '@core/types.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId, useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { LinkGroup } from '@/components/LinkRow.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
@@ -199,7 +200,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         footer={
           <>
             {deleteFailed ? (
-              <AppText variant="small" tone="muted" align="center" testID="delete-failed">
+              <AppText variant="small" tone="secondary" align="center" testID="delete-failed">
                 {copy.settings.deleteFailed}
               </AppText>
             ) : null}
@@ -213,10 +214,10 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </>
         }
       >
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.settings.deleteTitle}
         </AppText>
-        <AppText tone="muted">{copy.settings.deleteBody}</AppText>
+        <AppText tone="secondary">{copy.settings.deleteBody}</AppText>
         {plusActiveNow() ? (
           <AppText weight="semibold" testID="delete-plus-note">
             {copy.plus.deleteNote}
@@ -238,20 +239,22 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         ) : undefined
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.settings.title}
       </AppText>
 
-      <PlusRow />
-      <InviteRow />
+      <LinkGroup>
+        <PlusRow />
+        <InviteRow />
+      </LinkGroup>
 
       <View style={styles.section}>
         <SectionLabel>{copy.personal.title}</SectionLabel>
         <Card testID="personal-summary">
-          <AppText variant="title" weight="extrabold" tone={profile.displayName ? 'default' : 'muted'}>
+          <AppText variant="title" weight="bold" tone={profile.displayName ? 'default' : 'muted'}>
             {profile.displayName ?? copy.personal.summaryNoName}
           </AppText>
-          <AppText tone="muted">
+          <AppText tone="secondary">
             {copy.personal.summary(
               profile.focus ? copy.personal.focus[profile.focus].label : null,
               copy.personal.diets[profile.diet],
@@ -265,7 +268,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           {profile.kitchens.length > 0 ? (
             <View style={styles.kitchensLine} testID="personal-kitchens">
               <Icon name="earth" tint={color.accent} small />
-              <AppText variant="small" weight="bold" tone="accent" style={styles.flex}>
+              <AppText variant="small" weight="semibold" tone="accent" style={styles.flex}>
                 {profile.kitchens.length <= 3 ? kitchenList(profile.kitchens) : copy.kitchens.summary(profile.kitchens.length)}
               </AppText>
             </View>
@@ -280,8 +283,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         >
           <Icon name="book" tint={color.protein} />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.cookbook.open}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.cookbook.open}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.cookbook.openDetail(cookbook.length)}
             </AppText>
           </View>
@@ -295,8 +298,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         >
           <Icon name="cart" tint={color.protein} />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.shopping.open}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.shopping.open}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.shopping.openDetail(shoppingToGet)}
             </AppText>
           </View>
@@ -310,8 +313,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         >
           <Icon name="calendar" tint={color.protein} />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.weekPlan.open}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.weekPlan.open}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.weekPlan.openDetail(planned)}
             </AppText>
           </View>
@@ -325,8 +328,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         >
           <Icon name="bulb" tint={color.swap} />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.learned.open}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.learned.open}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.learned.openDetail(Math.round(learned.taste.known * 100))}
             </AppText>
           </View>
@@ -340,8 +343,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         >
           <Icon name="document-text" tint={color.accent} />
           <View style={styles.flex}>
-            <AppText weight="extrabold">{copy.report.settingsRow}</AppText>
-            <AppText variant="small" tone="muted">
+            <AppText weight="semibold">{copy.report.settingsRow}</AppText>
+            <AppText variant="small" tone="secondary">
               {copy.report.settingsHint}
             </AppText>
           </View>
@@ -356,8 +359,8 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           >
             <Icon name={Platform.OS === 'ios' ? 'watch' : 'apps'} tint={color.swap} />
             <View style={styles.flex}>
-              <AppText weight="extrabold">{Platform.OS === 'ios' ? copy.siri.settings.row : copy.siri.settings.quickTitle}</AppText>
-              <AppText variant="small" tone="muted">
+              <AppText weight="semibold">{Platform.OS === 'ios' ? copy.siri.settings.row : copy.siri.settings.quickTitle}</AppText>
+              <AppText variant="small" tone="secondary">
                 {Platform.OS === 'ios' ? copy.siri.settings.rowHint : copy.siri.settings.rowHintAndroid}
               </AppText>
             </View>
@@ -368,29 +371,29 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
 
       <View style={styles.section}>
         <SectionLabel>{copy.settings.planSection}</SectionLabel>
-        <Card testID="plan-summary" accent={color.accentSoft}>
+        <Card testID="plan-summary">
           <View style={styles.planTop}>
             <View style={styles.goalIcon}>
               <Icon name={GOAL_ICON[profile.goal]} tint={color.accent} />
             </View>
-            <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+            <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
               {copy.setup.goals[profile.goal].label}
             </AppText>
           </View>
           <View style={styles.planStats}>
             <View style={styles.flex}>
-              <AppText variant="headline" weight="extrabold" tone="energy">
+              <AppText variant="headline" weight="bold" tone="energy">
                 {formatNumber(targets.calories)}
               </AppText>
-              <AppText variant="small" weight="semibold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {targets.mode === 'max' ? copy.settings.maxCaption : copy.settings.targetCaption}
               </AppText>
             </View>
             <View style={styles.flex}>
-              <AppText variant="headline" weight="extrabold" tone="protein">
+              <AppText variant="headline" weight="bold" tone="protein">
                 {formatGrams(targets.proteinG)}
               </AppText>
-              <AppText variant="small" weight="semibold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {copy.settings.proteinCaption}
               </AppText>
             </View>
@@ -449,7 +452,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         {glp1.on ? <TextLink inline testID="settings-glp1-open" label={copy.glp1.open} onPress={() => router.push('/glp1')} /> : null}
         {/* Stage 47: cycle-aware mode (kept on the phone, never sent; no event either). Paused while pregnant or breastfeeding. */}
         {profile?.pregnantOrBreastfeeding ? (
-          <AppText variant="small" tone="muted" testID="cycle-paused-setting">
+          <AppText variant="small" tone="secondary" testID="cycle-paused-setting">
             {copy.cycle.paused}
           </AppText>
         ) : (
@@ -493,7 +496,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
               </AppText>
             </FadeIn>
           ) : (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" tone="secondary">
               {copy.settings.languageDetail}
             </AppText>
           )}
@@ -519,7 +522,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             value={String(BURN_SHARE_OPTIONS.find((v) => v === profile.burnShare) ?? DEFAULT_BURN_SHARE)}
             onChange={(v) => void setBurnShare(Number(v))}
           />
-          <AppText variant="caption" tone="muted">
+          <AppText variant="caption" tone="secondary">
             {copy.settings.burnShareDetail}
           </AppText>
         </View>
@@ -554,7 +557,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         />
         {remindersOn && slots.length > 0 ? (
           <View style={styles.slots} testID="reminder-slots">
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" tone="secondary">
               {copy.settings.slotsCaption}
             </AppText>
             {slotKeys(slots).map((key, i) => (
@@ -578,7 +581,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
               onChange={(on) => void setCoachNudges(on)}
             />
             {coachNudgesOn && nextNudge ? (
-              <AppText variant="small" tone="muted" testID="next-nudge">
+              <AppText variant="small" tone="secondary" testID="next-nudge">
                 {copy.settings.nextNudge(nudgeWhen(nextNudge.at, timeZone, todayDate), nextNudge.title, nextNudge.body)}
               </AppText>
             ) : null}
@@ -593,14 +596,14 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         ) : null}
         {remindersOn && remindersBlocked ? (
           <View style={styles.group}>
-            <AppText variant="small" tone="muted" testID="reminders-blocked">
+            <AppText variant="small" tone="secondary" testID="reminders-blocked">
               {copy.settings.remindersBlocked}
             </AppText>
             <TextLink inline testID="open-phone-settings" label={copy.settings.openPhoneSettings} onPress={openPhoneSettings} />
           </View>
         ) : null}
         {saveFailed ? (
-          <AppText variant="small" tone="muted" testID="save-failed">
+          <AppText variant="small" tone="secondary" testID="save-failed">
             {copy.settings.saveFailed}
           </AppText>
         ) : null}

@@ -100,7 +100,7 @@ function PopChip({ testID, label, icon, on, onPress }: { testID: string; label: 
         style={[styles.chip, on && styles.chipOn]}
       >
         {on ? <Icon name="checkmark-circle" tint={color.accent} small /> : icon ? <Icon name={icon} tint={color.textMuted} small /> : null}
-        <AppText variant="small" weight={on ? 'extrabold' : 'medium'} tone={on ? 'default' : 'muted'}>
+        <AppText variant="small" weight={on ? 'bold' : 'medium'} tone={on ? 'default' : 'muted'}>
           {label}
         </AppText>
       </Pressable>
@@ -141,7 +141,7 @@ function DietCard({ diet, on, onPress }: { diet: Diet; on: boolean; onPress: () 
             <Icon name={DIET_ICON[diet]} tint={color.textMuted} />
           </View>
         )}
-        <AppText weight={on ? 'extrabold' : 'bold'} tone={on ? 'default' : 'muted'}>
+        <AppText weight={on ? 'bold' : 'bold'} tone={on ? 'default' : 'muted'}>
           {copy.personal.diets[diet]}
         </AppText>
       </Pressable>
@@ -217,7 +217,7 @@ export function EatingField({
       {picks.length > 0 ? (
         <View style={styles.menu} testID="eating-summary">
           <Icon name="sparkles" tint={color.accent} small />
-          <AppText variant="small" weight="bold" tone="accent" style={styles.flex}>
+          <AppText variant="small" weight="semibold" tone="accent" style={styles.flex}>
             {copy.personal.menuMatches(picks.join(copy.personal.listComma))}
           </AppText>
         </View>
@@ -236,7 +236,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     color: color.text,
     fontSize: fontSize.title,
-    fontFamily: fontFamily.extrabold,
+    fontFamily: fontFamily.bold,
     paddingHorizontal: spacing.lg,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

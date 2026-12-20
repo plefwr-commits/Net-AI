@@ -73,7 +73,7 @@ function PopValue({ value, tone, testID }: { value: string; tone: string; testID
   }, [reduceMotion, scale, value]);
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <AppText variant="bodyLarge" weight="extrabold" style={{ color: tone }} testID={testID}>
+      <AppText variant="bodyLarge" weight="semibold" style={{ color: tone }} testID={testID}>
         {value}
       </AppText>
     </Animated.View>
@@ -127,7 +127,7 @@ function PartRow({ part, index }: { part: ReportPart; index: number }) {
         <Icon name={PART_ICON[part]} tint={color.printPaper} small />
       </View>
       <View style={styles.flex}>
-        <AppText variant="caption" weight="extrabold" style={styles.ink}>
+        <AppText variant="caption" weight="semibold" style={styles.ink}>
           {copy.report.parts[part]}
         </AppText>
         <View style={[styles.line, styles.lineLong]} />
@@ -245,19 +245,19 @@ export function ReportPaper({ tiles, forLine, rangeLine, bars, barTone, parts, p
         >
           <LinearGradient colors={gradient.printBand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.band} />
           <View style={styles.head}>
-            <AppText variant="caption" weight="extrabold" style={styles.brand}>
+            <AppText variant="caption" weight="semibold" style={styles.brand}>
               {copy.report.brand}
             </AppText>
             <View style={styles.pdf}>
-              <AppText variant="caption" weight="extrabold" style={styles.pdfText}>
+              <AppText variant="caption" weight="semibold" style={styles.pdfText}>
                 {copy.report.pdf}
               </AppText>
             </View>
           </View>
-          <AppText variant="bodyLarge" weight="extrabold" style={styles.ink} testID="report-paper-title">
+          <AppText variant="bodyLarge" weight="semibold" style={styles.ink} testID="report-paper-title">
             {copy.report.docTitle}
           </AppText>
-          <AppText variant="small" weight="bold" style={styles.accent} testID="report-paper-for">
+          <AppText variant="small" weight="semibold" style={styles.accent} testID="report-paper-for">
             {forLine}
           </AppText>
           <AppText variant="caption" style={styles.soft} testID="report-paper-range">

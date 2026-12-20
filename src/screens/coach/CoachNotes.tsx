@@ -67,15 +67,15 @@ function Tile({ icon, label, value, detail, index, testID, wide = false }: { ico
       <View style={[styles.tile, wide && styles.tileWide]} testID={testID}>
         <View style={styles.row}>
           <Icon name={icon} tint={color.gold} small />
-          <AppText variant="caption" weight="extrabold" tone="muted" numberOfLines={1}>
+          <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
             {label}
           </AppText>
         </View>
-        <AppText variant={wide ? 'bodyLarge' : 'body'} weight="extrabold" numberOfLines={2}>
+        <AppText variant={wide ? 'bodyLarge' : 'body'} weight="semibold" numberOfLines={2}>
           {value}
         </AppText>
         {detail ? (
-          <AppText variant="caption" weight="bold" tone="gold" numberOfLines={1}>
+          <AppText variant="caption" weight="semibold" tone="gold" numberOfLines={1}>
             {detail}
           </AppText>
         ) : null}
@@ -126,10 +126,10 @@ export function NotesCard({
           <Icon name="newspaper" tint={color.onPrimary} />
         </View>
         <View style={styles.flex}>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
             {notes.soFar ? m.soFarTitle : m.notesTitle}
           </AppText>
-          <AppText variant="small" weight="bold" tone="onPrimary" testID="notes-range">
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID="notes-range">
             {weekRange(notes.weekStart, notes.through)}
           </AppText>
         </View>
@@ -149,20 +149,20 @@ export function NotesCard({
       <Tile wide icon="trophy" label={m.mvp} value={notes.mvp?.name ?? m.notYet} detail={notes.mvp ? m.mvpValue(notes.mvp.proteinG, notes.mvp.times) : ''} index={2} testID="notes-mvp" />
 
       <FadeIn delayMs={3 * duration.coachStagger} style={styles.section}>
-        <AppText variant="caption" weight="extrabold" tone="muted">
+        <AppText variant="caption" weight="semibold" tone="secondary">
           {m.worked}
         </AppText>
         {worked.length > 0 ? (
           worked.map((w) => (
             <View key={w.text} style={styles.row}>
               <Icon name={w.icon} tint={color.energy} small />
-              <AppText variant="small" weight="bold" style={styles.flex}>
+              <AppText variant="small" weight="semibold" style={styles.flex}>
                 {w.text}
               </AppText>
             </View>
           ))
         ) : (
-          <AppText variant="small" weight="bold">
+          <AppText variant="small" weight="semibold">
             {m.quiet}
           </AppText>
         )}
@@ -170,12 +170,12 @@ export function NotesCard({
 
       {tried ? (
         <FadeIn delayMs={4 * duration.coachStagger} style={styles.section}>
-          <AppText variant="caption" weight="extrabold" tone="muted">
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {m.tried}
           </AppText>
           <View style={styles.row}>
             <Icon name={tried.hit ? 'trophy' : EXPERIMENT_ICON[tried.key]} tint={tried.hit ? color.gold : color.energy} small />
-            <AppText variant="small" weight="extrabold" style={styles.flex} testID="notes-tried">
+            <AppText variant="small" weight="semibold" style={styles.flex} testID="notes-tried">
               {tried.hit
                 ? m.triedHit(m.experiments[tried.key].title)
                 : notes.soFar
@@ -191,11 +191,11 @@ export function NotesCard({
         <FadeIn delayMs={5 * duration.coachStagger}>
           <LinearGradient colors={gradient.moveQuiz} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.try} testID="notes-try">
             <View style={styles.row}>
-              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {m.tryTitle}
               </AppText>
               <View style={styles.tag}>
-                <AppText variant="caption" weight="extrabold" tone="onPrimary">
+                <AppText variant="caption" weight="semibold" tone="onPrimary">
                   {thisWeek ? m.tryThisWeek : m.tryNextWeek}
                 </AppText>
               </View>
@@ -205,10 +205,10 @@ export function NotesCard({
                 <Icon name={EXPERIMENT_ICON[next]} tint={color.onPrimary} />
               </View>
               <View style={styles.flex}>
-                <AppText variant="bodyLarge" weight="extrabold" tone="onPrimary" testID="notes-next">
+                <AppText variant="bodyLarge" weight="semibold" tone="onPrimary" testID="notes-next">
                   {m.experiments[next].title}
                 </AppText>
-                <AppText variant="small" weight="bold" tone="onPrimary">
+                <AppText variant="small" weight="semibold" tone="onPrimary">
                   {m.experiments[next].goal(EXPERIMENT_TARGET[next])}
                 </AppText>
               </View>
@@ -219,7 +219,7 @@ export function NotesCard({
             {started ? (
               <View style={styles.inRow} testID="notes-started">
                 <Icon name="checkmark-circle" tint={color.onPrimary} />
-                <AppText weight="extrabold" tone="onPrimary">
+                <AppText weight="semibold" tone="onPrimary">
                   {m.started}
                 </AppText>
               </View>

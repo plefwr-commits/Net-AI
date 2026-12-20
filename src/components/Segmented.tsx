@@ -33,11 +33,11 @@ export function Segmented<T extends string>({ options, value, onChange, testID, 
               styles.segment,
               columns ? styles.half : null,
               tight ? styles.tight : null,
-              { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface },
+              selected ? styles.selected : null,
             ]}
           >
-            {option.icon ? <Icon name={option.icon} tint={selected ? color.accent : color.textMuted} /> : null}
-            <AppText variant={tight ? 'caption' : 'small'} weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : 'muted'} align="center">
+            {option.icon ? <Icon name={option.icon} tint={selected ? color.text : color.textMuted} /> : null}
+            <AppText variant={tight ? 'caption' : 'small'} weight="semibold" tone={selected ? 'default' : 'secondary'} align="center">
               {option.label}
             </AppText>
           </Pressable>
@@ -56,9 +56,14 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: size.segmentHeight,
     borderRadius: radius.md,
-    borderWidth: size.borderWidth,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.xxs,
     paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
+  selected: { backgroundColor: color.surfaceHigh, borderColor: color.borderStrong },
 });

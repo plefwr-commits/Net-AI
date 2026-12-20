@@ -94,7 +94,7 @@ function Stepper({
   }
   return (
     <View style={styles.stepper}>
-      <AppText variant="small" weight="extrabold" style={styles.flex}>
+      <AppText variant="small" weight="semibold" style={styles.flex}>
         {title}
       </AppText>
       <Pressable
@@ -108,7 +108,7 @@ function Stepper({
       >
         <Icon name="remove" tint={color.text} small />
       </Pressable>
-      <AppText weight="extrabold" align="center" style={styles.stepValue} testID={`${testID}-value`}>
+      <AppText weight="semibold" align="center" style={styles.stepValue} testID={`${testID}-value`}>
         {t.daysValue(value)}
       </AppText>
       <Pressable
@@ -202,14 +202,14 @@ export function CycleScreen() {
   }
 
   return (
-    <Screen glow="energy" footer={<TextLink testID="cycle-back" label={t.back} onPress={back} />}>
+    <Screen footer={<TextLink testID="cycle-back" label={t.back} onPress={back} />}>
       <LinearGradient colors={gradient.cycle} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {t.kicker.toUpperCase()}
             </AppText>
-            <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="cycle-title">
+            <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="cycle-title">
               {t.heroTitle}
             </AppText>
           </View>
@@ -233,14 +233,14 @@ export function CycleScreen() {
         <>
           {turnedOn && cycle.on ? (
             <FadeIn>
-              <AppText weight="extrabold" tone="accent" align="center" testID="cycle-turned-on">
+              <AppText weight="semibold" tone="accent" align="center" testID="cycle-turned-on">
                 {t.turnedOn}
               </AppText>
             </FadeIn>
           ) : null}
 
           {live ? (
-            <Card testID="cycle-today" accent={PHASE_COLOR[now.phase]}>
+            <Card testID="cycle-today">
               <View style={styles.ringWrap}>
                 <PhaseRing
                   big
@@ -251,20 +251,20 @@ export function CycleScreen() {
                   testID="cycle-big-ring"
                   accessibilityLabel={t.ringLabel(now.day, t.phaseWords[now.phase])}
                 >
-                  <AppText variant="caption" weight="extrabold" tone="muted">
+                  <AppText variant="caption" weight="semibold" tone="secondary">
                     {t.dayLabel(now.day).toUpperCase()}
                   </AppText>
-                  <AppText variant="headline" weight="extrabold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-big-phase">
+                  <AppText variant="headline" weight="bold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-big-phase">
                     {t.phases[now.phase]}
                   </AppText>
                 </PhaseRing>
               </View>
-              <AppText weight="extrabold" align="center" testID="cycle-big-next">
+              <AppText weight="semibold" align="center" testID="cycle-big-next">
                 {nextLine(now)}
               </AppText>
               {saved && startedToday ? (
                 <FadeIn>
-                  <AppText weight="extrabold" tone="protein" align="center" testID="cycle-big-saved">
+                  <AppText weight="semibold" tone="protein" align="center" testID="cycle-big-saved">
                     {t.startedSaved}
                   </AppText>
                 </FadeIn>
@@ -276,7 +276,7 @@ export function CycleScreen() {
               <View style={[styles.tile, { backgroundColor: PHASE_SOFT[now.phase] }]} testID="cycle-food">
                 <View style={styles.row}>
                   <Icon name="nutrition" tint={PHASE_COLOR[now.phase]} small />
-                  <AppText variant="small" weight="extrabold">
+                  <AppText variant="small" weight="semibold">
                     {t.foodTitle}
                   </AppText>
                 </View>
@@ -285,14 +285,14 @@ export function CycleScreen() {
               <View style={[styles.tile, { backgroundColor: PHASE_SOFT[now.phase] }]} testID="cycle-move">
                 <View style={styles.row}>
                   <Icon name="barbell" tint={PHASE_COLOR[now.phase]} small />
-                  <AppText variant="small" weight="extrabold">
+                  <AppText variant="small" weight="semibold">
                     {t.moveTitle}
                   </AppText>
                 </View>
                 <AppText variant="small">{t.phaseMove[now.phase]}</AppText>
               </View>
               {now.veryLate ? (
-                <AppText variant="small" tone="muted" testID="cycle-big-late">
+                <AppText variant="small" tone="secondary" testID="cycle-big-late">
                   {t.late}
                 </AppText>
               ) : null}
@@ -304,11 +304,11 @@ export function CycleScreen() {
               <PrimaryButton testID="cycle-turn-on" label={t.turnOn} onPress={turnOn} />
             </Card>
           ) : (
-            <Card testID="cycle-set-up" accent={color.cyclePeriod}>
-              <AppText variant="bodyLarge" weight="extrabold">
+            <Card testID="cycle-set-up">
+              <AppText variant="bodyLarge" weight="semibold">
                 {t.setUpTitle}
               </AppText>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {t.setUpBody}
               </AppText>
               <StartButton
@@ -323,12 +323,12 @@ export function CycleScreen() {
 
           <SectionLabel>{t.calendarTitle}</SectionLabel>
           <Card testID="cycle-calendar">
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {t.calendarHint}
             </AppText>
             <View style={styles.calRow}>
               {days.slice(0, 7).map((d) => (
-                <AppText key={d} variant="caption" weight="extrabold" tone="muted" align="center" style={styles.calHead}>
+                <AppText key={d} variant="caption" weight="semibold" tone="secondary" align="center" style={styles.calHead}>
                   {letter(isoWeekday(d))}
                 </AppText>
               ))}
@@ -359,7 +359,7 @@ export function CycleScreen() {
                         { opacity: future && !likely ? opacity.soft : pressed ? opacity.pressed : opacity.full },
                       ]}
                     >
-                      <AppText variant="caption" weight={start || d === today ? 'extrabold' : 'semibold'} tone={start ? 'onPrimary' : 'default'}>
+                      <AppText variant="caption" weight={start || d === today ? 'bold' : 'semibold'} tone={start ? 'onPrimary' : 'default'}>
                         {dayOfMonth === 1 ? copy.months[Number(d.slice(5, 7)) - 1] : dayOfMonth}
                       </AppText>
                     </Pressable>
@@ -370,26 +370,26 @@ export function CycleScreen() {
             <View style={styles.legend}>
               <View style={styles.legendItem}>
                 <View style={[styles.legendDot, styles.calStart]} />
-                <AppText variant="caption" tone="muted">
+                <AppText variant="caption" tone="secondary">
                   {t.legendStart}
                 </AppText>
               </View>
               <View style={styles.legendItem}>
                 <View style={[styles.legendDot, styles.calPeriod]} />
-                <AppText variant="caption" tone="muted">
+                <AppText variant="caption" tone="secondary">
                   {t.legendPeriod}
                 </AppText>
               </View>
               <View style={styles.legendItem}>
                 <View style={[styles.legendDot, styles.calLikely]} />
-                <AppText variant="caption" tone="muted">
+                <AppText variant="caption" tone="secondary">
                   {t.legendNext}
                 </AppText>
               </View>
             </View>
             {calendarNote ? (
               <FadeIn key={calendarNote}>
-                <AppText variant="small" weight="extrabold" tone="accent" testID="cycle-cal-note">
+                <AppText variant="small" weight="semibold" tone="accent" testID="cycle-cal-note">
                   {calendarNote}
                 </AppText>
               </FadeIn>
@@ -399,7 +399,7 @@ export function CycleScreen() {
           <Card testID="cycle-lengths">
             {now?.learned ? (
               <View style={styles.gap}>
-                <AppText variant="small" weight="extrabold">
+                <AppText variant="small" weight="semibold">
                   {t.lengthTitle}
                 </AppText>
                 <AppText variant="small" weight="semibold" tone="accent" testID="cycle-learned">
@@ -416,7 +416,7 @@ export function CycleScreen() {
                   max={CYCLE_DAYS.max}
                   onChange={(n) => void setCycle({ cycleDays: n })}
                 />
-                <AppText variant="small" tone="muted">
+                <AppText variant="small" tone="secondary">
                   {t.lengthHint}
                 </AppText>
               </View>
@@ -450,7 +450,7 @@ export function CycleScreen() {
                               testID={`cycle-ahead-${a.date}`}
                             >
                               <View style={[styles.aheadDot, { backgroundColor: PHASE_COLOR[a.phase] }, a.date === today ? styles.aheadToday : null]} />
-                              <AppText variant="caption" weight={a.date === today ? 'extrabold' : 'semibold'} tone={a.date === today ? 'default' : 'muted'}>
+                              <AppText variant="caption" weight={a.date === today ? 'bold' : 'semibold'} tone={a.date === today ? 'default' : 'muted'}>
                                 {letter(weekday)}
                               </AppText>
                             </View>
@@ -462,7 +462,7 @@ export function CycleScreen() {
                       {CYCLE_PHASES.map((p) => (
                         <View key={p} style={styles.legendItem}>
                           <View style={[styles.legendDot, { backgroundColor: PHASE_COLOR[p] }]} />
-                          <AppText variant="caption" tone="muted">
+                          <AppText variant="caption" tone="secondary">
                             {t.phases[p]}
                           </AppText>
                         </View>
@@ -470,7 +470,7 @@ export function CycleScreen() {
                     </View>
                   </>
                 ) : (
-                  <AppText variant="small" tone="muted" testID="cycle-ahead-late">
+                  <AppText variant="small" tone="secondary" testID="cycle-ahead-late">
                     {t.aheadLate}
                   </AppText>
                 )}
@@ -480,19 +480,19 @@ export function CycleScreen() {
                 <>
                   <SectionLabel>{t.dishesTitle}</SectionLabel>
                   {dishes.map((r) => (
-                    <Card key={r.key} testID={`cycle-dish-${r.key}`} accent={PHASE_COLOR[now.phase]}>
+                    <Card key={r.key} testID={`cycle-dish-${r.key}`}>
                       <View style={styles.row}>
                         <LinearGradient colors={gradient.cycle} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dishIcon}>
                           <Icon name="restaurant" tint={color.onPrimary} />
                         </LinearGradient>
                         <View style={styles.flex}>
-                          <AppText weight="extrabold">{r.name}</AppText>
-                          <AppText variant="small" tone="muted">
+                          <AppText weight="semibold">{r.name}</AppText>
+                          <AppText variant="small" tone="secondary">
                             {r.hook}
                           </AppText>
                         </View>
                       </View>
-                      <AppText variant="small" weight="extrabold" tone="protein">
+                      <AppText variant="small" weight="semibold" tone="protein">
                         {t.dishLine(r.proteinG, r.minutes)}
                       </AppText>
                       <TextLink inline testID={`cycle-cook-${r.key}`} label={t.dishCook(r.name)} onPress={() => cook(r)} />
@@ -524,7 +524,7 @@ export function CycleScreen() {
                   <View key={h.start} style={styles.historyRow} testID={`cycle-history-${h.start}`}>
                     <View style={[styles.historyDot, i === 0 ? styles.calStart : styles.calPeriod]} />
                     <View style={styles.flex}>
-                      <AppText variant="small" weight={i === 0 ? 'extrabold' : 'semibold'}>
+                      <AppText variant="small" weight={i === 0 ? 'bold' : 'semibold'}>
                         {h.days === null ? t.historyNow(dateText(h.start)) : t.historyRow(dateText(h.start), h.days)}
                       </AppText>
                       {h.days !== null ? (
@@ -560,7 +560,7 @@ export function CycleScreen() {
 
       <View style={styles.note}>
         <Icon name="information-circle" tint={color.cyclePeriod} small />
-        <AppText variant="small" tone="muted" style={styles.flex} testID="cycle-note">
+        <AppText variant="small" tone="secondary" style={styles.flex} testID="cycle-note">
           {t.note}
         </AppText>
       </View>

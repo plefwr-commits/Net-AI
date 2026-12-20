@@ -88,7 +88,7 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
             <View key={item.value} style={styles.row}>
               <AppText
                 variant={away === 0 ? 'title' : 'body'}
-                weight={away === 0 ? 'extrabold' : 'medium'}
+                weight={away === 0 ? 'bold' : 'medium'}
                 tone={away === 0 && picked ? 'default' : 'muted'}
                 style={{ opacity: away === 0 ? opacity.full : away === 1 ? opacity.muted : opacity.hairline }}
               >

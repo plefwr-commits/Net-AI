@@ -67,7 +67,7 @@ function SiteBadge({ site, index, lit, dim }: { site: LinkSite; index: number; l
           <Icon name={SITE_ICON[site]} tint={tint} />
         </View>
       )}
-      <AppText variant="caption" weight="extrabold" tone={lit ? 'protein' : 'muted'} align="center" numberOfLines={1}>
+      <AppText variant="caption" weight="semibold" tone={lit ? 'protein' : 'muted'} align="center" numberOfLines={1}>
         {copy.grab.sites[site]}
       </AppText>
     </Animated.View>
@@ -130,14 +130,14 @@ export function GrabbingOrb({ done }: { done: boolean }) {
           return (
             <View key={line} style={[styles.stepRow, !ticked && !now && styles.stepLater]} testID={`grab-step-${i}`}>
               <Icon name={ticked ? 'checkmark-circle' : now ? 'ellipse' : 'ellipse-outline'} tint={ticked ? color.protein : now ? color.gold : color.textMuted} small />
-              <AppText variant={now ? 'bodyLarge' : 'body'} weight={now || ticked ? 'extrabold' : 'regular'} tone={ticked ? 'protein' : now ? 'default' : 'muted'}>
+              <AppText variant={now ? 'bodyLarge' : 'body'} weight={now || ticked ? 'bold' : 'regular'} tone={ticked ? 'protein' : now ? 'default' : 'muted'}>
                 {line}
               </AppText>
             </View>
           );
         })}
         {done ? (
-          <AppText variant="title" weight="extrabold" tone="gold" align="center" testID="grab-got-it">
+          <AppText variant="title" weight="bold" tone="gold" align="center" testID="grab-got-it">
             {copy.grab.readingDone}
           </AppText>
         ) : null}
@@ -164,21 +164,21 @@ export function ProteinHero({ proteinG, from, packed, added }: { proteinG: numbe
   return (
     <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
       <Animated.View style={{ transform: [{ scale: bump }] }}>
-        <RollingNumber value={proteinG} from={from} format={(n) => copy.grab.proteinBig(n)} variant="display" weight="extrabold" tone="onPrimary" testID="grab-protein" />
+        <RollingNumber value={proteinG} from={from} format={(n) => copy.grab.proteinBig(n)} variant="display" weight="bold" tone="onPrimary" testID="grab-protein" />
       </Animated.View>
       <View style={styles.heroText}>
-        <AppText weight="extrabold" tone="onPrimary">
+        <AppText weight="semibold" tone="onPrimary">
           {copy.grab.perServing}
         </AppText>
         {added > 0 ? (
-          <AppText variant="small" weight="bold" tone="onPrimary" testID="grab-protein-added">
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID="grab-protein-added">
             {copy.grab.powerAdded(added)}
           </AppText>
         ) : null}
         {packed ? (
           <View style={styles.packed} testID="grab-packed">
             <Icon name="trophy" tint={color.gold} small />
-            <AppText variant="caption" weight="extrabold" tone="gold">
+            <AppText variant="caption" weight="semibold" tone="gold">
               {copy.grab.packed}
             </AppText>
           </View>
@@ -209,7 +209,7 @@ export function PowerChips({ ups, on, onToggle }: { ups: readonly LinkPowerUp[];
             style={({ pressed }) => [styles.up, active && styles.upOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <Icon name={active ? 'flash' : 'add'} tint={active ? color.onPrimary : color.protein} small />
-            <AppText variant="small" weight="extrabold" tone={active ? 'onPrimary' : 'protein'}>
+            <AppText variant="small" weight="semibold" tone={active ? 'onPrimary' : 'protein'}>
               {copy.grab.powerUp(u.name, u.proteinG)}
             </AppText>
           </Pressable>
@@ -226,7 +226,7 @@ export function IngredientRows({ lines }: { lines: readonly IngredientLine[] }) 
       {lines.map((l, i) => (
         <View key={`${i}-${l.text}`} style={[styles.line, l.powered && styles.linePowered]} testID={l.powered ? `grab-line-powered-${i}` : `grab-line-${i}`}>
           <Icon name={l.powered ? 'flash' : 'ellipse'} tint={l.powered ? color.protein : color.textMuted} small />
-          <AppText variant="small" weight={l.powered ? 'extrabold' : 'regular'} tone={l.powered ? 'protein' : 'default'} style={styles.flex}>
+          <AppText variant="small" weight={l.powered ? 'bold' : 'regular'} tone={l.powered ? 'protein' : 'default'} style={styles.flex}>
             {l.text}
           </AppText>
         </View>
@@ -249,7 +249,7 @@ export function SourceRow({ source, testID }: { source: RecipeSource; testID: st
       style={({ pressed }) => [styles.source, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name={SITE_ICON[source.site]} tint={color.swap} small />
-      <AppText variant="small" weight="bold" tone="swap" numberOfLines={1} style={styles.flexShrink}>
+      <AppText variant="small" weight="semibold" tone="swap" numberOfLines={1} style={styles.flexShrink}>
         {label}
       </AppText>
       <Icon name="open-outline" tint={color.swap} small />

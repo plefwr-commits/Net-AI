@@ -46,10 +46,10 @@ function Fact({ item, fresh, onForget }: { item: MemoryItem; fresh: boolean; onF
   return (
     <FadeIn style={[styles.fact, fresh && styles.factFresh]}>
       <View style={styles.flex}>
-        <AppText weight="bold" testID={`memory-text-${item.id}`}>
+        <AppText weight="semibold" testID={`memory-text-${item.id}`}>
           {item.text}
         </AppText>
-        <AppText variant="caption" weight="semibold" tone="muted">
+        <AppText variant="caption" weight="semibold" tone="secondary">
           {m.sources[item.source]}
         </AppText>
       </View>
@@ -137,25 +137,25 @@ export function CoachMemoryScreen() {
   }
 
   return (
-    <Screen glow="protein" footer={<TextLink label={m.back} onPress={goBack} testID="memory-back" />}>
+    <Screen footer={<TextLink label={m.back} onPress={goBack} testID="memory-back" />}>
       <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <View style={styles.heroIcon}>
           <Icon name="bookmark" tint={color.onPrimary} big />
         </View>
         <View style={styles.flex}>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
             {m.title}
           </AppText>
           <AppText variant="small" weight="semibold" tone="onPrimary">
             {m.subtitle}
           </AppText>
-          <RollingNumber variant="bodyLarge" weight="extrabold" tone="onPrimary" value={memory.on ? items.length : 0} format={(n) => m.count(n)} testID="memory-count" />
+          <RollingNumber variant="bodyLarge" weight="semibold" tone="onPrimary" value={memory.on ? items.length : 0} format={(n) => m.count(n)} testID="memory-count" />
         </View>
       </LinearGradient>
 
       {memory.on ? (
         <View style={styles.teach} testID="memory-teach">
-          <AppText weight="extrabold">{m.teachTitle}</AppText>
+          <AppText weight="semibold">{m.teachTitle}</AppText>
           <View style={styles.starters}>
             {m.starters.map((s) => (
               <Pressable
@@ -165,7 +165,7 @@ export function CoachMemoryScreen() {
                 onPress={() => starter(s.text)}
                 style={({ pressed }) => [styles.starter, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
-                <AppText variant="small" weight="extrabold" tone="gold">
+                <AppText variant="small" weight="semibold" tone="gold">
                   {s.label}
                 </AppText>
               </Pressable>
@@ -193,20 +193,20 @@ export function CoachMemoryScreen() {
           {result === 'added' ? (
             <FadeIn style={styles.row}>
               <Icon name="checkmark-circle" tint={color.energy} small />
-              <AppText variant="small" weight="extrabold" tone="energy" testID="memory-added">
+              <AppText variant="small" weight="semibold" tone="energy" testID="memory-added">
                 {m.added}
               </AppText>
             </FadeIn>
           ) : result === 'cant' ? (
             <FadeIn>
-              <AppText variant="small" weight="semibold" tone="muted" testID="memory-cant">
+              <AppText variant="small" weight="semibold" tone="secondary" testID="memory-cant">
                 {m.cantKeep}
               </AppText>
             </FadeIn>
           ) : null}
         </View>
       ) : (
-        <AppText tone="muted" testID="memory-off">
+        <AppText tone="secondary" testID="memory-off">
           {m.switchOff}
         </AppText>
       )}
@@ -225,10 +225,10 @@ export function CoachMemoryScreen() {
               <LinearGradient colors={KIND_LOOK[g.kind].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.kindIcon}>
                 <Icon name={KIND_LOOK[g.kind].icon} tint={color.onPrimary} small />
               </LinearGradient>
-              <AppText weight="extrabold" style={styles.flex}>
+              <AppText weight="semibold" style={styles.flex}>
                 {m.groups[g.kind]}
               </AppText>
-              <AppText variant="small" weight="extrabold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {String(g.list.length)}
               </AppText>
             </View>
@@ -252,7 +252,7 @@ export function CoachMemoryScreen() {
       {items.length > 0 ? <TextLink label={sure ? m.forgetAllSure(items.length) : m.forgetAll(items.length)} onPress={forgetAll} testID="memory-forget-all" tone="muted" /> : null}
       <View style={styles.row}>
         <Icon name="lock-closed" tint={color.textMuted} small />
-        <AppText variant="small" tone="muted" style={styles.flex}>
+        <AppText variant="small" tone="secondary" style={styles.flex}>
           {m.privacy}
         </AppText>
       </View>

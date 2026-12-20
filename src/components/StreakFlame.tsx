@@ -82,11 +82,11 @@ export function StreakFlame({ count, lit, note, label, testID }: StreakFlameProp
   return (
     <View style={styles.wrap} testID={testID} accessible accessibilityLabel={note ? `${label}. ${note}` : label}>
       <FlameIcon lit={lit} />
-      <AppText variant="headline" weight="extrabold" tone={lit ? 'default' : 'muted'}>
+      <AppText variant="headline" weight="bold" tone={lit ? 'default' : 'muted'}>
         {String(count)}
       </AppText>
       {note ? (
-        <AppText variant="caption" tone="muted" align="center">
+        <AppText variant="caption" tone="secondary" align="center">
           {note}
         </AppText>
       ) : null}

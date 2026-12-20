@@ -18,6 +18,7 @@ import { daysToGo, POINTS_PER_TIER, type SeasonTheme, TIER_COUNT, trophyFor, TRO
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { LinkRow } from '@/components/LinkRow.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -105,33 +106,33 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
   const trophies = history.filter((h) => h.trophy !== null);
 
   return (
-    <Screen glow="energy" footer={<TextLink label={copy.seasons.back} onPress={leave} testID="season-back" />}>
+    <Screen footer={<TextLink label={copy.seasons.back} onPress={leave} testID="season-back" />}>
       <FadeIn>
         <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="season-hero">
           <View style={styles.heroTop}>
             <View style={styles.pill}>
               <Icon name={THEME_ICON[season.theme]} tint={color.onPrimary} small />
-              <AppText variant="caption" weight="extrabold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {copy.seasons.number(season.number)}
               </AppText>
             </View>
             <View style={styles.pill}>
               <Icon name="time-outline" tint={color.onPrimary} small />
-              <AppText variant="caption" weight="extrabold" tone="onPrimary" testID="season-days">
+              <AppText variant="caption" weight="semibold" tone="onPrimary" testID="season-days">
                 {copy.seasons.daysToGo(toGo)}
               </AppText>
             </View>
           </View>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
             {theme.name}
           </AppText>
-          <AppText weight="bold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {theme.line}
           </AppText>
           <View style={styles.heroBody}>
             <TierEmblem tier={tier.tier} />
             <View style={styles.flex}>
-              <AppText variant="title" weight="extrabold" tone="onPrimary" testID="season-rank">
+              <AppText variant="title" weight="bold" tone="onPrimary" testID="season-rank">
                 {rankOf(tier.tier)}
               </AppText>
               <RollingNumber
@@ -139,14 +140,14 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
                 from={0}
                 format={copy.seasons.points}
                 variant="bodyLarge"
-                weight="extrabold"
+                weight="semibold"
                 tone="onPrimary"
                 testID="season-points"
               />
             </View>
           </View>
           <TierBar progress={tier.progress} />
-          <AppText variant="small" weight="bold" tone="onPrimary" testID="season-next">
+          <AppText variant="small" weight="semibold" tone="onPrimary" testID="season-next">
             {tier.tier >= TIER_COUNT
               ? copy.seasons.top
               : tier.tier === 0 && points.total === 0
@@ -163,13 +164,13 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
               <Icon name={THEME_ICON[season.theme]} tint={color.onPrimary} small />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText variant="caption" weight="extrabold" tone="muted">
+              <AppText variant="caption" weight="semibold" tone="secondary">
                 {copy.seasons.bonusTitle}
               </AppText>
-              <AppText weight="extrabold">{theme.bonus}</AppText>
+              <AppText weight="semibold">{theme.bonus}</AppText>
             </View>
           </View>
-          <AppText variant="small" tone={points.bonusCount > 0 ? 'energy' : 'muted'} weight="bold">
+          <AppText variant="small" tone={points.bonusCount > 0 ? 'energy' : 'muted'} weight="semibold">
             {copy.seasons.bonusEarned(points.bonusCount, points.bonus)}
           </AppText>
         </Card>
@@ -181,7 +182,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
       </View>
 
       <Card style={styles.card}>
-        <AppText weight="extrabold">{copy.seasons.earnTitle}</AppText>
+        <AppText weight="semibold">{copy.seasons.earnTitle}</AppText>
         {copy.seasons.earn.map((line) => (
           <View key={line} style={styles.row}>
             <Icon name="add-circle" tint={color.accent} small />
@@ -192,11 +193,11 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
         ))}
         <View style={styles.row}>
           <Icon name="star" tint={color.gold} small />
-          <AppText variant="small" weight="bold" style={styles.flex}>
+          <AppText variant="small" weight="semibold" style={styles.flex}>
             {theme.bonus}
           </AppText>
         </View>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.seasons.earnNote}
         </AppText>
       </Card>
@@ -209,7 +210,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
               <View style={[styles.dot, styles.dotLocked]}>
                 <Icon name="trophy" tint={color.textMuted} small />
               </View>
-              <AppText variant="small" tone="muted" style={styles.flex}>
+              <AppText variant="small" tone="secondary" style={styles.flex}>
                 {copy.seasons.shelfEmpty}
               </AppText>
             </View>
@@ -221,10 +222,10 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
                 <LinearGradient colors={TROPHY_COLORS[h.trophy!]} style={styles.shelfTrophy}>
                   <Icon name="trophy" tint={color.onPrimary} />
                 </LinearGradient>
-                <AppText variant="caption" weight="extrabold" align="center">
+                <AppText variant="caption" weight="semibold" align="center">
                   {copy.seasons.number(h.season.number)}
                 </AppText>
-                <AppText variant="caption" tone="muted" align="center">
+                <AppText variant="caption" tone="secondary" align="center">
                   {copy.seasons.trophies[h.trophy!]}
                 </AppText>
               </View>
@@ -257,7 +258,7 @@ export function TierEmblem({ tier, small = false }: { tier: number; small?: bool
       <Animated.View style={[small ? styles.emblemRingSmall : styles.emblemRing, { transform: [{ scale: glow }] }]} />
       <View style={small ? styles.emblemCoreSmall : styles.emblemCore}>
         {small ? null : <Icon name={trophy ? 'trophy' : 'shield'} tint={color.onPrimary} small />}
-        <AppText variant={small ? 'bodyLarge' : 'headline'} weight="extrabold" tone="onPrimary" testID={small ? undefined : 'season-tier'}>
+        <AppText variant={small ? 'bodyLarge' : 'headline'} weight="semibold" tone="onPrimary" testID={small ? undefined : 'season-tier'}>
           {String(tier)}
         </AppText>
       </View>
@@ -297,7 +298,7 @@ function Track({ tier, colors }: { tier: number; colors: readonly [string, strin
         </View>
       ))}
       {tier < TIER_COUNT ? (
-        <AppText variant="small" weight="bold" tone="gold" align="center">
+        <AppText variant="small" weight="semibold" tone="gold" align="center">
           {copy.seasons.nextReward(copy.seasons.stickers[tier] ?? '', tier + 1)}
         </AppText>
       ) : null}
@@ -345,7 +346,7 @@ function Sticker({ tier, state, colors }: { tier: number; state: 'on' | 'next' |
           </View>
         )}
       </Animated.View>
-      <AppText variant="caption" weight="extrabold" tone={state === 'on' ? 'default' : state === 'next' ? 'gold' : 'muted'} align="center" numberOfLines={1}>
+      <AppText variant="caption" weight="semibold" tone={state === 'on' ? 'default' : state === 'next' ? 'gold' : 'muted'} align="center" numberOfLines={1}>
         {isTrophy ? name.split(' ')[0] : String(tier)}
       </AppText>
     </Pressable>
@@ -370,15 +371,15 @@ export function SeasonHomeCard({ now, toGo }: { now: SeasonNow; toGo: number }) 
         <TierEmblem tier={tier.tier} small />
         <View style={styles.homeText}>
           <View style={styles.homeHead}>
-            <AppText weight="extrabold" tone="onPrimary">
+            <AppText weight="semibold" tone="onPrimary">
               {copy.seasons.themes[season.theme].name}
             </AppText>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {copy.seasons.daysToGo(toGo)}
             </AppText>
           </View>
           <TierBar progress={tier.progress} />
-          <AppText variant="small" weight="bold" tone="onPrimary" numberOfLines={1}>
+          <AppText variant="small" weight="semibold" tone="onPrimary" numberOfLines={1}>
             {tier.tier >= TIER_COUNT
               ? copy.seasons.ranks.champion
               : tier.tier === 0 && points.total === 0
@@ -395,28 +396,13 @@ export function SeasonHomeCard({ now, toGo }: { now: SeasonNow; toGo: number }) 
 /** Progress's way in: the season and the trophies won. */
 export function SeasonEntry({ now, trophies }: { now: SeasonNow; trophies: number }) {
   return (
-    <Pressable
+    <LinkRow
       testID="season-entry"
-      accessibilityRole="button"
-      onPress={() => {
-        playHaptic('select');
-        router.push('/season');
-      }}
-      style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
-    >
-      <Card style={styles.entry}>
-        <LinearGradient colors={THEME_COLORS[now.season.theme]} style={styles.dot}>
-          <Icon name={THEME_ICON[now.season.theme]} tint={color.onPrimary} small />
-        </LinearGradient>
-        <View style={styles.flex}>
-          <AppText weight="extrabold">{copy.seasons.cardTitle(now.season.number, copy.seasons.themes[now.season.theme].name)}</AppText>
-          <AppText variant="small" tone="muted">
-            {`${copy.seasons.tierOf(now.tier.tier, TIER_COUNT)}${trophies > 0 ? `, ${copy.seasons.trophyCount(trophies)}` : ''}`}
-          </AppText>
-        </View>
-        <Icon name="chevron-forward" tint={color.accent} />
-      </Card>
-    </Pressable>
+      icon={THEME_ICON[now.season.theme]}
+      title={copy.seasons.cardTitle(now.season.number, copy.seasons.themes[now.season.theme].name)}
+      line={`${copy.seasons.tierOf(now.tier.tier, TIER_COUNT)}${trophies > 0 ? `, ${copy.seasons.trophyCount(trophies)}` : ''}`}
+      onPress={() => router.push('/season')}
+    />
   );
 }
 
@@ -494,5 +480,4 @@ const styles = StyleSheet.create({
   homeCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.xl, padding: spacing.md },
   homeText: { flex: 1, gap: spacing.xs },
   homeHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: spacing.sm },
-  entry: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
 });

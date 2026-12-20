@@ -79,17 +79,17 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
           <Icon name={SOURCE[meal.source].icon} tint={SOURCE[meal.source].tint} />
         </View>
         <View style={styles.text}>
-          <AppText variant="body" weight="bold" numberOfLines={1}>
+          <AppText variant="body" weight="semibold" numberOfLines={1}>
             {meal.foodName}
           </AppText>
-          <AppText variant="small" tone="muted" numberOfLines={1}>
+          <AppText variant="small" tone="secondary" numberOfLines={1}>
             {copy.home.servings(meal.servings, meal.portion)}
           </AppText>
         </View>
         {numbersOff ? (
           felt ? (
             <View style={styles.feltChip} testID={`meal-felt-${meal.id}`}>
-              <AppText variant="caption" weight="extrabold" tone="accent">
+              <AppText variant="caption" weight="semibold" tone="accent">
                 {felt}
               </AppText>
             </View>
@@ -97,25 +97,25 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
         ) : (
           <View style={styles.numbers}>
             <View style={styles.proteinChip}>
-              <AppText variant="small" weight="extrabold" tone="protein">
+              <AppText variant="small" weight="semibold" tone="protein">
                 {formatGrams(mealProtein(meal))}
               </AppText>
             </View>
             {showCalories ? (
-              <AppText variant="caption" weight="semibold" tone="muted">
+              <AppText variant="caption" weight="semibold" tone="secondary">
                 {copy.home.mealCalories(mealCalories(meal))}
               </AppText>
             ) : null}
           </View>
         )}
         {status === 'still_saving' ? (
-          <AppText variant="caption" tone="muted" testID={`meal-status-${meal.id}`}>
+          <AppText variant="caption" tone="secondary" testID={`meal-status-${meal.id}`}>
             {copy.log.stillSaving}
           </AppText>
         ) : null}
         {status === 'failed' ? (
           <View style={styles.failed}>
-            <AppText variant="caption" tone="muted" testID={`meal-status-${meal.id}`}>
+            <AppText variant="caption" tone="secondary" testID={`meal-status-${meal.id}`}>
               {copy.log.saveFailed}
             </AppText>
             <TextLink label={copy.log.retry} onPress={onRetry} testID={`meal-retry-${meal.id}`} />

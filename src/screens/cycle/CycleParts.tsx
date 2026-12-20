@@ -43,7 +43,7 @@ export function StartButton({ today, onSaved }: { today: LocalDate; onSaved?: ()
       style={({ pressed }) => [styles.start, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name="water" tint={color.onPrimary} small />
-      <AppText variant="small" weight="extrabold" tone="onPrimary">
+      <AppText variant="small" weight="semibold" tone="onPrimary">
         {t.started}
       </AppText>
     </Pressable>
@@ -55,7 +55,7 @@ export function FocusChips({ phase }: { phase: CyclePhase }) {
     <View style={styles.focus}>
       {t.focus[phase].map((word) => (
         <View key={word} style={[styles.focusChip, { backgroundColor: PHASE_SOFT[phase], borderColor: PHASE_COLOR[phase] }]}>
-          <AppText variant="caption" weight="extrabold">
+          <AppText variant="caption" weight="semibold">
             {word}
           </AppText>
         </View>
@@ -105,7 +105,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
     return (
       <View style={styles.check} testID="cycle-symptoms">
         <View style={styles.row}>
-          <AppText variant="small" weight="extrabold" style={styles.flex} testID="cycle-symptoms-done">
+          <AppText variant="small" weight="semibold" style={styles.flex} testID="cycle-symptoms-done">
             {t.symptomsDone(good ? t.allGood : kinds.map((k) => t.symptoms[k]).join(', '))}
           </AppText>
           <TextLink inline testID="cycle-symptoms-change" label={t.change} onPress={() => setOpen(true)} />
@@ -117,7 +117,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
 
   return (
     <View style={styles.check} testID="cycle-symptoms">
-      <AppText variant="small" weight="extrabold">
+      <AppText variant="small" weight="semibold">
         {t.symptomsTitle}
       </AppText>
       <View style={styles.chips}>
@@ -129,7 +129,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
           style={({ pressed }) => [styles.chip, styles.chipGood, good ? styles.chipGoodOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
           <Icon name={good ? 'happy' : 'happy-outline'} tint={good ? color.onPrimary : color.accent} small />
-          <AppText variant="caption" weight="extrabold" tone={good ? 'onPrimary' : 'default'}>
+          <AppText variant="caption" weight="semibold" tone={good ? 'onPrimary' : 'default'}>
             {t.allGood}
           </AppText>
         </Pressable>
@@ -144,7 +144,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
               onPress={() => pick(kind)}
               style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
-              <AppText variant="caption" weight="extrabold" tone={on ? 'onPrimary' : 'default'}>
+              <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
                 {t.symptoms[kind]}
               </AppText>
             </Pressable>
@@ -153,7 +153,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
       </View>
       {tip}
       {!compact && kinds.length > 0 ? (
-        <AppText variant="small" tone="muted" testID="cycle-care">
+        <AppText variant="small" tone="secondary" testID="cycle-care">
           {t.care}
         </AppText>
       ) : null}
@@ -191,6 +191,6 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: color.cyclePeriod, borderColor: color.cyclePeriod },
   chipGood: { borderColor: color.accent },
-  chipGoodOn: { backgroundColor: color.accent },
+  chipGoodOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
 });

@@ -32,12 +32,12 @@ export const ABROAD_LINK = 'https://findahelpline.com';
 function Place({ testID, icon, tint, title, body, action, onPress, index }: { testID: string; icon: IconName; tint: string; title: string; body: string; action?: string; onPress?: () => void; index: number }) {
   return (
     <FadeIn delayMs={index * duration.legalStagger}>
-      <Card testID={testID} accent={tint}>
+      <Card testID={testID}>
         <View style={styles.head}>
           <View style={[styles.icon, { borderColor: tint }]}>
             <Icon name={icon} tint={tint} />
           </View>
-          <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+          <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
             {title}
           </AppText>
         </View>
@@ -65,10 +65,10 @@ export function SupportScreen() {
   };
 
   return (
-    <Screen glow="protein" footer={<TextLink testID="support-back" label={copy.calm.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+    <Screen footer={<TextLink testID="support-back" label={copy.calm.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
       <LinearGradient colors={gradient.lab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
         <Icon name="heart" tint={color.onPrimary} big />
-        <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="support-title">
+        <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="support-title">
           {copy.calm.supportTitle}
         </AppText>
         <AppText tone="onPrimary">{copy.calm.supportIntro}</AppText>
@@ -122,7 +122,7 @@ export function SupportScreen() {
               }
         }
       />
-      <AppText variant="small" tone="muted" testID="support-note">
+      <AppText variant="small" tone="secondary" testID="support-note">
         {copy.calm.supportNote}
       </AppText>
     </Screen>

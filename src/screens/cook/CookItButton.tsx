@@ -23,7 +23,7 @@ export function CookItButton({ onPress, label = copy.chef.cookIt, detail, testID
           <Icon name="flame" tint={color.protein} />
         </View>
         <View style={styles.flex}>
-          <AppText weight="extrabold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {label}
           </AppText>
           {detail ? (

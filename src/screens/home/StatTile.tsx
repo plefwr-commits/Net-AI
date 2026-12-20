@@ -1,4 +1,4 @@
-// A small glowing tile on Home: an icon, a big number and a short label.
+// A small tile on Home: an icon, a big number and a short label.
 
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -9,7 +9,7 @@ import { opacity, spacing } from '@/theme/tokens.ts';
 export function StatTile({
   icon,
   children,
-  accent,
+  raised = false,
   testID,
   label,
   onPress,
@@ -17,7 +17,8 @@ export function StatTile({
 }: {
   icon: ReactNode;
   children: ReactNode;
-  accent: string;
+  /** Lifted when it's lit (a streak that's going). */
+  raised?: boolean;
   testID?: string;
   label: string;
   /** Tiles open the progress screen. */
@@ -34,7 +35,7 @@ export function StatTile({
       accessibilityHint={hint}
       testID={testID}
     >
-      <Card style={styles.card} accent={accent}>
+      <Card style={styles.card} raised={raised}>
         <View style={styles.row}>
           {icon}
           <View style={styles.text}>{children}</View>

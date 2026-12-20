@@ -30,15 +30,15 @@ export function ShareSheet({ card, onClose }: { card: Omit<ShareCardProps, 'card
     <View style={styles.scrim} testID="share-sheet">
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={copy.share.close} />
       <View style={styles.sheet}>
-        <AppText variant="title" weight="extrabold" accessibilityRole="header">
+        <AppText variant="title" weight="bold" accessibilityRole="header">
           {copy.share.title}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.share.hint}
         </AppText>
         <ShareCard {...card} cardRef={ref} />
         {result ? (
-          <AppText variant="small" tone="muted" align="center" testID="share-result">
+          <AppText variant="small" tone="secondary" align="center" testID="share-result">
             {result === 'unavailable' ? copy.share.unavailable : copy.share.failed}
           </AppText>
         ) : null}

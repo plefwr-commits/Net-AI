@@ -98,15 +98,15 @@ export function MissionCard({
         <LinearGradient colors={DAY_COLORS[mission.dayType]} style={styles.badge}>
           <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} small />
         </LinearGradient>
-        <AppText weight="extrabold" style={styles.flex} testID="mission-title">
+        <AppText weight="semibold" style={styles.flex} testID="mission-title">
           {complete ? copy.goodMorning.missionComplete : copy.goodMorning.missionTitle(copy.goodMorning.days[mission.dayType].name)}
         </AppText>
-        <AppText variant="small" weight="extrabold" tone={complete ? 'gold' : 'muted'}>
+        <AppText variant="small" weight="semibold" tone={complete ? 'gold' : 'muted'}>
           {copy.goodMorning.stepOf(items.filter((i) => i.done).length, items.length)}
         </AppText>
       </View>
       {complete ? (
-        <AppText tone="gold" weight="bold">
+        <AppText tone="gold" weight="semibold">
           {copy.goodMorning.missionCompleteLine}
         </AppText>
       ) : null}
@@ -121,17 +121,17 @@ export function MissionCard({
               {row.key === 'steps' && stepsToday !== null ? (
                 <View style={styles.liveRow}>
                   <Pulse beat={stepsToday}>
-                    <RollingNumber weight="bold" value={stepsToday} from={0} format={(n) => copy.healthSync.stepsOf(n, mission.steps)} testID="mission-steps-live" />
+                    <RollingNumber weight="semibold" value={stepsToday} from={0} format={(n) => copy.healthSync.stepsOf(n, mission.steps)} testID="mission-steps-live" />
                   </Pulse>
                   <LiveBadge testID="mission-steps-badge" />
                 </View>
               ) : (
-                <AppText weight="bold">{row.title}</AppText>
+                <AppText weight="semibold">{row.title}</AppText>
               )}
               <View style={styles.bar}>
                 <View style={[styles.barFill, { width: `${Math.round(it.progress * 100)}%` }, it.done && styles.barDone]} />
               </View>
-              <AppText variant="caption" tone={it.done ? 'gold' : 'muted'} weight="bold">
+              <AppText variant="caption" tone={it.done ? 'gold' : 'muted'} weight="semibold">
                 {row.detail}
               </AppText>
             </View>
@@ -160,7 +160,7 @@ export function MissionCard({
       })}
       <View style={styles.bedtime}>
         <Icon name="moon" tint={color.gold} small />
-        <AppText variant="small" weight="bold" tone="gold">
+        <AppText variant="small" weight="semibold" tone="gold">
           {copy.goodMorning.bedtime(mission.bedtimeMinutes)}
         </AppText>
       </View>
@@ -171,8 +171,8 @@ export function MissionCard({
 export function CheckinPromptCard() {
   return (
     <View style={styles.card} testID="checkin-prompt">
-      <AppText weight="extrabold">{copy.goodMorning.promptTitle}</AppText>
-      <AppText variant="small" tone="muted">
+      <AppText weight="semibold">{copy.goodMorning.promptTitle}</AppText>
+      <AppText variant="small" tone="secondary">
         {copy.goodMorning.promptLine}
       </AppText>
       <MoodRow

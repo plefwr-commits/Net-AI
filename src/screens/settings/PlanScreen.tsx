@@ -103,12 +103,12 @@ export function PlanScreen() {
       footer={
         <>
           {result?.status === 'blocked_age' ? (
-            <AppText variant="small" tone="muted" align="center" testID="plan-age-blocked">
+            <AppText variant="small" tone="secondary" align="center" testID="plan-age-blocked">
               {copy.setup.ageBlocked}
             </AppText>
           ) : null}
           {result?.status === 'failed' ? (
-            <AppText variant="small" tone="muted" align="center" testID="plan-failed">
+            <AppText variant="small" tone="secondary" align="center" testID="plan-failed">
               {copy.setup.connectError}
             </AppText>
           ) : null}
@@ -118,10 +118,10 @@ export function PlanScreen() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.plan.title}
         </AppText>
-        <AppText tone="muted">{copy.plan.subtitle}</AppText>
+        <AppText tone="secondary">{copy.plan.subtitle}</AppText>
       </View>
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
@@ -137,7 +137,7 @@ export function PlanScreen() {
       <BodyFields draft={draft} today={today} onChange={update} />
 
       {section.kind === 'no_range' ? (
-        <AppText tone="muted" testID="no-target">
+        <AppText tone="secondary" testID="no-target">
           {copy.pace.noTarget}
         </AppText>
       ) : null}
@@ -163,7 +163,7 @@ export function PlanScreen() {
               maxLength={5}
             />
             {section.target === 'out_of_range' ? (
-              <AppText variant="caption" tone="muted" testID="target-range">
+              <AppText variant="caption" tone="secondary" testID="target-range">
                 {copy.pace.pickBetween(String(section.range.min), String(section.range.max), unitLabel)}
               </AppText>
             ) : null}
@@ -180,9 +180,9 @@ export function PlanScreen() {
               <View style={styles.result} accessible accessibilityLiveRegion="polite" testID="pace-result">
                 <View style={styles.number}>
                   <RollingNumber testID="pace-calories" value={section.selected.calories} durationMs={duration.countUp} variant="title" weight="bold" />
-                  <AppText tone="muted">{copy.pace.calUnit}</AppText>
+                  <AppText tone="secondary">{copy.pace.calUnit}</AppText>
                 </View>
-                <AppText variant="small" tone="muted">
+                <AppText variant="small" tone="secondary">
                   {bodyForPace.goal === 'gain' ? copy.calories.targetLabel : copy.calories.maxLabel}
                 </AppText>
                 {section.arrival ? (
@@ -191,19 +191,19 @@ export function PlanScreen() {
                   </AppText>
                 ) : null}
                 {section.flattened ? (
-                  <AppText variant="small" tone="muted" testID="pace-floor">
+                  <AppText variant="small" tone="secondary" testID="pace-floor">
                     {copy.pace.floorSetsPace}
                   </AppText>
                 ) : null}
                 {section.arrival ? (
-                  <AppText variant="caption" tone="muted">
+                  <AppText variant="caption" tone="secondary">
                     {copy.pace.estimate}
                   </AppText>
                 ) : null}
               </View>
             </>
           ) : (
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.pace.enterTarget}
             </AppText>
           )}
@@ -219,7 +219,7 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
   const Visual = result.profile.homeStyle === 'orb' ? LiquidOrb : EnergyRings;
   return (
     <Screen footer={<PrimaryButton testID="plan-done" label={copy.plan.done} onPress={goBack} />}>
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.plan.savedTitle}
       </AppText>
       {result.change === 'target_reached' ? (
@@ -227,23 +227,23 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
       ) : null}
       <View style={styles.reveal} accessible testID="plan-new-numbers">
         <Visual energy={1} protein={1} theme={look}>
-          <RollingNumber testID="plan-calories" value={after.calories} from={before.calories} durationMs={duration.countUp} variant="display" weight="extrabold" align="center" />
-          <AppText variant="small" tone="muted" align="center">
+          <RollingNumber testID="plan-calories" value={after.calories} from={before.calories} durationMs={duration.countUp} variant="display" weight="bold" align="center" />
+          <AppText variant="small" tone="secondary" align="center">
             {after.mode === 'max' ? copy.calories.maxLabel : copy.calories.targetLabel}
           </AppText>
         </Visual>
-        <AppText variant="title" weight="extrabold" tone="protein" align="center">
+        <AppText variant="title" weight="bold" tone="protein" align="center">
           {copy.setup.revealProtein(after.proteinG)}
         </AppText>
-        <AppText tone="muted" align="center">
+        <AppText tone="secondary" align="center">
           {copy.plan.was(before.calories, before.proteinG)}
         </AppText>
         {after.floorApplied ? (
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {copy.setup.revealWhyFloor}
           </AppText>
         ) : null}
-        <AppText variant="small" tone="muted" align="center">
+        <AppText variant="small" tone="secondary" align="center">
           {copy.setup.estimatesLine}
         </AppText>
       </View>

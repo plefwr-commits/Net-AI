@@ -49,22 +49,22 @@ export function ComebackCard({ view, today, name, onLog }: { view: Exclude<Comeb
   const nodes: NodeState[] = Array.from({ length: RUN_DAYS }, (_, i) => (i < filled ? 'done' : i === filled && !loggedToday ? 'next' : 'waiting'));
 
   return (
-    <Card testID="comeback-card" accent={color.comebackSoft}>
+    <Card testID="comeback-card">
       <View style={styles.head}>
-        <AppText variant="caption" weight="extrabold" tone="gold" style={[styles.flex, styles.eyebrow]}>
+        <AppText variant="caption" weight="semibold" tone="gold" style={[styles.flex, styles.eyebrow]}>
           {cb.eyebrow}
         </AppText>
         <View style={[styles.pill, done ? styles.pillDone : null]}>
-          <AppText variant="caption" weight="extrabold" tone="gold" testID="comeback-xp">
+          <AppText variant="caption" weight="semibold" tone="gold" testID="comeback-xp">
             {copy.levels.xpGain(COMEBACK_XP)}
           </AppText>
         </View>
       </View>
       <View style={styles.titleBlock}>
-        <AppText variant="bodyLarge" weight="extrabold" testID="comeback-title">
+        <AppText variant="bodyLarge" weight="semibold" testID="comeback-title">
           {title}
         </AppText>
-        <AppText variant="small" tone="muted" testID="comeback-body">
+        <AppText variant="small" tone="secondary" testID="comeback-body">
           {body}
         </AppText>
         {extra ? (
@@ -133,7 +133,7 @@ function Node({ day, state, index }: { day: number; state: NodeState; index: num
         {state === 'done' ? (
           <Icon name="flame" tint={color.onPrimary} small />
         ) : (
-          <AppText variant="small" weight="extrabold" tone={next ? 'gold' : 'muted'}>
+          <AppText variant="small" weight="semibold" tone={next ? 'gold' : 'muted'}>
             {String(day)}
           </AppText>
         )}

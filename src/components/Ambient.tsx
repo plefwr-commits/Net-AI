@@ -1,4 +1,5 @@
-// The glow at the top of every screen: two soft light sources behind the content.
+// The glow behind a full-screen moment (a celebration): two soft light sources
+// behind the content. Everyday screens are flat; light is saved for moments.
 
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';

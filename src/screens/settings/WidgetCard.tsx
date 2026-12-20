@@ -34,12 +34,12 @@ function SmallTile({ face }: { face: WidgetFace }) {
     <View style={styles.tile} testID="widget-preview">
       <LinearGradient colors={face.hit ? [color.surfaceHigh, color.background] : [color.surfaceRaised, color.background]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.tileTop}>
-        <AppText variant="caption" weight="bold" tone="muted">
+        <AppText variant="caption" weight="semibold" tone="secondary">
           {copy.widget.title}
         </AppText>
         <View style={styles.flame} testID="widget-preview-streak">
           <Icon name="flame" small tint={face.lit ? color.protein : color.flameUnlit} />
-          <AppText variant="caption" weight="extrabold" tone={face.lit ? 'gold' : 'muted'}>
+          <AppText variant="caption" weight="semibold" tone={face.lit ? 'gold' : 'muted'}>
             {face.streak}
           </AppText>
         </View>
@@ -47,10 +47,10 @@ function SmallTile({ face }: { face: WidgetFace }) {
       <View style={styles.ringRow}>
         <View style={[styles.glow, face.hit && styles.glowHit]} />
         <ProteinRing fill={face.fill} diameter={size.widgetRingSmall} stroke={size.widgetPreviewStroke} fromEmpty testID="widget-preview-ring">
-          <AppText variant="body" weight="extrabold" tone={face.hit ? 'gold' : 'default'} align="center" testID="widget-preview-big">
+          <AppText variant="body" weight="semibold" tone={face.hit ? 'gold' : 'default'} align="center" testID="widget-preview-big">
             {face.big}
           </AppText>
-          <AppText variant="caption" tone="muted" align="center" numberOfLines={1}>
+          <AppText variant="caption" tone="secondary" align="center" numberOfLines={1}>
             {face.of}
           </AppText>
         </ProteinRing>
@@ -67,11 +67,11 @@ function LockScreen({ face }: { face: WidgetFace }) {
   return (
     <View style={styles.lock} testID="widget-preview-lock">
       <ProteinRing fill={face.fill} diameter={size.widgetLockRing} stroke={size.widgetLockStroke}>
-        <AppText variant="caption" weight="extrabold" align="center" numberOfLines={1}>
+        <AppText variant="caption" weight="semibold" align="center" numberOfLines={1}>
           {face.big}
         </AppText>
       </ProteinRing>
-      <AppText variant="caption" weight="semibold" tone="muted" align="center">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center">
         {face.inline}
       </AppText>
     </View>
@@ -85,7 +85,7 @@ export function Steps({ steps }: { steps: readonly string[] }) {
       {steps.map((step, i) => (
         <View key={step} style={styles.step}>
           <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.stepDot}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {String(i + 1)}
             </AppText>
           </LinearGradient>
@@ -130,23 +130,23 @@ export function WidgetCard() {
       <SectionLabel>{w.title}</SectionLabel>
       <Card>
         <View style={styles.inner}>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {w.body}
           </AppText>
           <View style={styles.previews}>
             <SmallTile face={face} />
             {android ? null : <LockScreen face={face} />}
           </View>
-          <AppText variant="small" weight="bold">
+          <AppText variant="small" weight="semibold">
             {w.howTo}
           </AppText>
           <Steps steps={android ? w.androidSteps : w.iosSteps} />
           {android ? null : (
-            <AppText variant="caption" tone="muted">
+            <AppText variant="caption" tone="secondary">
               {w.iosLock}
             </AppText>
           )}
-          <AppText variant="caption" tone="muted" testID="widget-tap">
+          <AppText variant="caption" tone="secondary" testID="widget-tap">
             {android ? w.androidTap : w.iosTap}
           </AppText>
         </View>

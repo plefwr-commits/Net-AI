@@ -38,10 +38,10 @@ export function PlusGiftPanel({ snapshot, nowMs, paid, busy }: { snapshot: Invit
               <Icon name="gift" tint={color.onPrimary} small />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText weight="extrabold" tone="gold">
+              <AppText weight="semibold" tone="gold">
                 {until !== null ? iv.plusGiftTitle : iv.waiting(waiting.length)}
               </AppText>
-              <AppText variant="small" tone="muted" testID="plus-gift-line">
+              <AppText variant="small" tone="secondary" testID="plus-gift-line">
                 {until !== null ? (started ? iv.started(shortDate(until)) : iv.plusGiftBody(shortDate(until))) : iv.waitingBody(INVITE_GIFT_DAYS)}
               </AppText>
             </View>
@@ -77,7 +77,7 @@ export function PlusGiftPanel({ snapshot, nowMs, paid, busy }: { snapshot: Invit
       style={({ pressed }) => [styles.link, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name="ticket" tint={color.ticket} small />
-      <AppText variant="small" weight="extrabold" tone="gold" style={styles.flex}>
+      <AppText variant="small" weight="semibold" tone="gold" style={styles.flex}>
         {iv.plusInvite}
       </AppText>
       <Icon name="chevron-forward" tint={color.ticket} small />

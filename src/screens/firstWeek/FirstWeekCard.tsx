@@ -83,13 +83,13 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
   const next = view.next;
 
   return (
-    <Card testID="first-week-card" accent={color.unlockSoft}>
+    <Card testID="first-week-card">
       <View style={styles.head}>
-        <AppText variant="caption" weight="extrabold" tone="gold" style={[styles.flex, styles.eyebrow]}>
+        <AppText variant="caption" weight="semibold" tone="gold" style={[styles.flex, styles.eyebrow]}>
           {fw.eyebrow}
         </AppText>
         <View style={styles.dayPill}>
-          <AppText variant="caption" weight="extrabold" tone="gold" testID="first-week-day">
+          <AppText variant="caption" weight="semibold" tone="gold" testID="first-week-day">
             {fw.dayOf(Math.min(day, FIRST_WEEK_DAYS))}
           </AppText>
         </View>
@@ -105,10 +105,10 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
         }}
         style={styles.titleBlock}
       >
-        <AppText variant="bodyLarge" weight="extrabold" testID="first-week-title">
+        <AppText variant="bodyLarge" weight="semibold" testID="first-week-title">
           {title}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {body}
         </AppText>
       </Pressable>
@@ -121,7 +121,7 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
             <Icon name="lock-closed" tint={color.unlock} small />
           </View>
           <View style={styles.flex}>
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {next.day === day + 1 ? fw.tomorrow(fw.names[next.key]) : fw.onDay(unlockDay(next.key), fw.names[next.key])}
             </AppText>
             {view.canOpenEarly ? (
@@ -135,7 +135,7 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
                 }}
               />
             ) : view.openedEarlyToday ? (
-              <AppText variant="caption" tone="muted" testID="first-week-opened-early">
+              <AppText variant="caption" tone="secondary" testID="first-week-opened-early">
                 {fw.openedEarly}
               </AppText>
             ) : null}
@@ -213,7 +213,7 @@ function Node({ day, index }: { day: Day; index: number }) {
         )}
         <Icon name={day.state === 'locked' ? 'lock-closed' : day.icon} tint={day.state === 'locked' ? color.weekNodeLockedIcon : color.onPrimary} small />
       </Animated.View>
-      <AppText variant="caption" weight={today ? 'extrabold' : 'semibold'} tone={today ? 'gold' : 'muted'} align="center">
+      <AppText variant="caption" weight={today ? 'bold' : 'semibold'} tone={today ? 'gold' : 'muted'} align="center">
         {String(day.day)}
       </AppText>
     </View>

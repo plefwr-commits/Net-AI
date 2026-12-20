@@ -278,7 +278,6 @@ export function SwapScreen() {
     const option = flip.options[recipe.option];
     return (
       <Screen
-        glow="swap"
         footer={
           <>
             <PrimaryButton testID="log-swap" label={copy.swap.logIt} onPress={() => logFlip(flip, recipe.option)} />
@@ -294,10 +293,10 @@ export function SwapScreen() {
       >
         <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
           <FoodImage name={option.name} emoji={flip.emoji} tone="swap" testID="flip-picture" />
-          <AppText variant="title" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header">
             {option.name}
           </AppText>
-          <AppText weight="bold" tone="onPrimary">
+          <AppText weight="semibold" tone="onPrimary">
             {option.gain_line}
           </AppText>
           <View style={styles.heroChips}>
@@ -306,13 +305,13 @@ export function SwapScreen() {
             {option.fiber_g > 0 ? <HeroChip text={copy.swap.fiberChip(option.fiber_g)} /> : null}
           </View>
         </LinearGradient>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {`${copy.swap.versus(flip.library ? flip.original.name : flip.craving)}: ${copy.swap.boost(flip.original.protein_g, option.protein_g)}`}
         </AppText>
-        {recipe.status === 'loading' ? <AppText tone="muted">{copy.swap.recipeLoading}</AppText> : null}
+        {recipe.status === 'loading' ? <AppText tone="secondary">{copy.swap.recipeLoading}</AppText> : null}
         {recipe.status === 'fallback' ? (
           <View style={styles.row}>
-            <AppText tone="muted">{copy.swap.recipeFailed}</AppText>
+            <AppText tone="secondary">{copy.swap.recipeFailed}</AppText>
             <TextLink label={copy.common.tryAgain} onPress={() => void openRecipe(flip, recipe.option)} testID="recipe-retry" />
           </View>
         ) : null}
@@ -347,7 +346,7 @@ export function SwapScreen() {
 
   if (state.kind === 'shuffling') {
     return (
-      <Screen glow="swap" footer={<TextLink label={copy.swap.back} onPress={startOver} />}>
+      <Screen footer={<TextLink label={copy.swap.back} onPress={startOver} />}>
         <FlipShuffle craving={state.craving} emoji={state.emoji} />
       </Screen>
     );
@@ -361,7 +360,6 @@ export function SwapScreen() {
     const tailored = flip.library !== null && (diet !== 'any' || avoid.length > 0);
     return (
       <Screen
-        glow="swap"
         footer={
           <>
             <TextLink testID="log-original" label={copy.swap.logOriginal} onPress={() => logOriginal(flip)} />
@@ -376,25 +374,25 @@ export function SwapScreen() {
             </AppText>
           </View>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.swap.yourCraving.toUpperCase()}
             </AppText>
-            <AppText variant="bodyLarge" weight="extrabold">
+            <AppText variant="bodyLarge" weight="semibold">
               {flip.library ? flip.original.name : flip.craving}
             </AppText>
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {`${flip.original.portion}, ${copy.swap.cardNumbers(flip.original.calories, flip.original.protein_g)}`}
             </AppText>
           </View>
         </View>
         <View style={styles.flipsHead}>
           <Icon name="sync" tint={color.swap} />
-          <AppText variant="title" weight="extrabold" style={styles.flex} accessibilityRole="header">
+          <AppText variant="title" weight="bold" style={styles.flex} accessibilityRole="header">
             {copy.swap.flipsHeader(flip.shown.length)}
           </AppText>
         </View>
         {tailored ? (
-          <AppText variant="small" weight="bold" tone="swap" testID="flip-tailored">
+          <AppText variant="small" weight="semibold" tone="swap" testID="flip-tailored">
             {copy.swap.tailored}
           </AppText>
         ) : null}
@@ -414,7 +412,7 @@ export function SwapScreen() {
             />
           ))}
         </View>
-        <AppText variant="small" tone="muted" align="center">
+        <AppText variant="small" tone="secondary" align="center">
           {copy.swap.pickOne}
         </AppText>
         {flip.library && flip.typed ? (
@@ -430,7 +428,6 @@ export function SwapScreen() {
   const typed = craving.trim();
   return (
     <Screen
-      glow="swap"
       footer={
         <>
           <PrimaryButton testID="swap-button" label={copy.swap.swapIt} disabled={typed.length < 2} onPress={flipTyped} />
@@ -438,27 +435,27 @@ export function SwapScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+      <AppText variant="headline" weight="bold" accessibilityRole="header">
         {copy.swap.title}
       </AppText>
-      <AppText tone="muted">{copy.swap.tagline}</AppText>
+      <AppText tone="secondary">{copy.swap.tagline}</AppText>
       <View style={styles.chips}>
         <View style={[styles.chip, styles.xpChip]}>
           <Icon name="flash" tint={color.gold} />
-          <AppText variant="small" weight="extrabold" tone="gold">
+          <AppText variant="small" weight="semibold" tone="gold">
             {copy.swap.xpChip(XP.swap)}
           </AppText>
         </View>
         <View style={[styles.chip, styles.collectionChip]} testID="flip-collection">
           <Icon name="albums" tint={color.accent} />
-          <AppText variant="small" weight="extrabold" tone="accent">
+          <AppText variant="small" weight="semibold" tone="accent">
             {copy.swap.collectionChip(totals.made, totals.total)}
           </AppText>
         </View>
         {flipCount !== null && flipCount > 0 ? (
           <View style={[styles.chip, styles.countChip]} testID="flip-count">
             <Icon name="sync" tint={color.swap} />
-            <AppText variant="small" weight="extrabold" tone="swap">
+            <AppText variant="small" weight="semibold" tone="swap">
               {copy.swap.flipsChip(flipCount)}
             </AppText>
           </View>
@@ -484,7 +481,7 @@ export function SwapScreen() {
 
       {state.kind === 'fallback' ? (
         <View style={styles.row}>
-          <AppText tone="muted">{copy.swap.noneRightNow}</AppText>
+          <AppText tone="secondary">{copy.swap.noneRightNow}</AppText>
           <TextLink testID="try-another" label={copy.swap.tryAnother} onPress={startOver} />
         </View>
       ) : null}
@@ -505,7 +502,7 @@ export function SwapScreen() {
 function HeroChip({ text }: { text: string }) {
   return (
     <View style={styles.heroChip}>
-      <AppText variant="small" weight="extrabold">
+      <AppText variant="small" weight="semibold">
         {text}
       </AppText>
     </View>

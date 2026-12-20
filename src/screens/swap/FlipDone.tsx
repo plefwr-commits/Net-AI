@@ -56,7 +56,7 @@ export function FlipDone({
   const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
 
   return (
-    <Screen glow="swap" center scroll={false} footer={<TextLink testID="flip-home" label={copy.swap.doneHome} onPress={onHome} />}>
+    <Screen center scroll={false} footer={<TextLink testID="flip-home" label={copy.swap.doneHome} onPress={onHome} />}>
       <View style={styles.wrap} testID="flip-done" accessibilityLiveRegion="polite">
         <Confetti />
         <View style={styles.swapRow}>
@@ -70,22 +70,22 @@ export function FlipDone({
             <Icon name="checkmark" tint={color.onPrimary} big />
           </LinearGradient>
         </View>
-        <AppText variant="headline" weight="extrabold" align="center" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
           {copy.swap.doneTitle}
         </AppText>
-        <AppText variant="bodyLarge" weight="bold" align="center">
+        <AppText variant="bodyLarge" weight="semibold" align="center">
           {name}
         </AppText>
         <Animated.View style={{ transform: [{ scale }], opacity: pop }}>
           <LinearGradient colors={gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.xp}>
             <Icon name="flash" tint={color.onPrimary} />
-            <AppText variant="title" weight="extrabold" tone="onPrimary" testID="flip-xp">
+            <AppText variant="title" weight="bold" tone="onPrimary" testID="flip-xp">
               {copy.swap.doneXp(xp)}
             </AppText>
           </LinearGradient>
         </Animated.View>
         {proteinGain > 0 ? (
-          <AppText weight="extrabold" tone="protein" align="center">
+          <AppText weight="semibold" tone="protein" align="center">
             {copy.swap.doneProtein(proteinGain)}
           </AppText>
         ) : null}
@@ -94,23 +94,23 @@ export function FlipDone({
             <Confetti delayMs={duration.confettiEncore} />
             <View style={styles.masteredHead}>
               <Icon name="star" tint={color.gold} />
-              <AppText variant="title" weight="extrabold" tone="gold" align="center">
+              <AppText variant="title" weight="bold" tone="gold" align="center">
                 {copy.swap.mastered(collection.label)}
               </AppText>
             </View>
-            <AppText variant="small" tone="muted" align="center">
+            <AppText variant="small" tone="secondary" align="center">
               {copy.swap.masteredLine}
             </AppText>
           </View>
         ) : collection ? (
-          <AppText weight="bold" tone={collection.isNew ? 'swap' : 'muted'} align="center" testID="flip-collected">
+          <AppText weight="semibold" tone={collection.isNew ? 'swap' : 'muted'} align="center" testID="flip-collected">
             {collection.isNew
               ? copy.swap.collectedNew(collection.made, collection.total, collection.craving)
               : copy.swap.collectedAgain(collection.made, collection.total, collection.craving)}
           </AppText>
         ) : null}
         {flipNumber !== null ? (
-          <AppText variant="small" tone="muted" align="center" testID="flip-number">
+          <AppText variant="small" tone="secondary" align="center" testID="flip-number">
             {copy.swap.doneCount(flipNumber)}
           </AppText>
         ) : null}

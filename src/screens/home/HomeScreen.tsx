@@ -835,14 +835,14 @@ export function HomeScreen() {
             testID="streak"
             onPress={() => router.push({ pathname: '/freezes', params: { from: 'home' } })}
             hint={copy.freezes.openHint}
-            accent={streakLit ? color.protein : color.border}
+            raised={streakLit}
             label={`${state.streak.freezeUsedYesterday ? `${copy.streak.days(state.streak.current)}. ${copy.streak.freezeUsed}` : copy.streak.days(state.streak.current)}. ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
             icon={<FlameIcon lit={streakLit} tier={flameTier(state.streak.current)} />}
           >
-            <AppText variant="title" weight="extrabold" tone={streakLit ? 'default' : 'muted'}>
+            <AppText variant="title" weight="bold" tone={streakLit ? 'default' : 'muted'}>
               {String(state.streak.current)}
             </AppText>
-            <AppText variant="caption" weight="semibold" tone="muted">
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {state.streak.freezeUsedYesterday
                 ? copy.streak.freezeUsed
                 : state.streak.status === 'ended'
@@ -865,12 +865,11 @@ export function HomeScreen() {
             testID="swap-counter"
             onPress={() => router.push('/progress')}
             hint={copy.progress.open}
-            accent={color.swapSoft}
             label={copy.swaps.counter(state.swapCount)}
             icon={<Icon name="swap-horizontal" tint={color.swap} big />}
           >
-            <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="extrabold" />
-            <AppText variant="caption" weight="semibold" tone="muted">
+            <RollingNumber value={state.swapCount} durationMs={duration.swapCounterTick} variant="title" weight="bold" />
+            <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.swaps.label(state.swapCount)}
             </AppText>
           </StatTile>
@@ -958,10 +957,10 @@ export function HomeScreen() {
       >
         <View style={styles.header}>
           <View style={styles.flex}>
-            <AppText variant="small" weight="semibold" tone="muted">
+            <AppText variant="small" weight="semibold" tone="secondary">
               {dateLine}
             </AppText>
-            <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="home-title">
+            <AppText variant="headline" weight="bold" accessibilityRole="header" testID="home-title">
               {profile.displayName ? copy.home.greeting(partOfDay(appTime.minutes), profile.displayName) : copy.home.today}
             </AppText>
             {profile.focus ? (
@@ -977,11 +976,11 @@ export function HomeScreen() {
         </View>
 
         {!profile.displayName && !profile.focus && nudgeDismissed === false ? (
-          <Card testID="make-it-yours" accent={color.accentSoft}>
-            <AppText variant="bodyLarge" weight="extrabold">
+          <Card testID="make-it-yours">
+            <AppText variant="bodyLarge" weight="semibold">
               {copy.home.nudgeTitle}
             </AppText>
-            <AppText tone="muted">{copy.home.nudgeBody}</AppText>
+            <AppText tone="secondary">{copy.home.nudgeBody}</AppText>
             <View style={styles.nudgeRow}>
               <TextLink inline testID="make-it-yours-open" label={copy.home.nudgeCta} onPress={() => router.push('/settings/personal')} />
               <TextLink inline tone="muted" testID="make-it-yours-dismiss" label={copy.home.nudgeDismiss} onPress={() => void dismissNudge()} />
@@ -1025,7 +1024,7 @@ export function HomeScreen() {
             <FloatingDelta delta={delta} />
           </View>
           {state.calorie.kind === 'over' && !proteinLead ? (
-            <AppText tone="muted" align="center">
+            <AppText tone="secondary" align="center">
               {copy.calories.overAfter}
             </AppText>
           ) : null}
@@ -1033,13 +1032,13 @@ export function HomeScreen() {
             <View style={styles.legend} testID="calm-legend">
               <View style={styles.legendItem}>
                 <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
-                <AppText variant="small" weight="semibold" tone="muted">
+                <AppText variant="small" weight="semibold" tone="secondary">
                   {copy.calm.legendMeals}
                 </AppText>
               </View>
               <View style={styles.legendItem}>
                 <View style={[styles.dot, { backgroundColor: color.protein }]} />
-                <AppText variant="small" weight="semibold" tone="muted">
+                <AppText variant="small" weight="semibold" tone="secondary">
                   {copy.calm.legendPlants}
                 </AppText>
               </View>
@@ -1048,20 +1047,20 @@ export function HomeScreen() {
             <View style={[styles.legend, proteinLead ? styles.legendFlip : null]}>
               <View style={styles.legendItem} testID="energy-legend">
                 <View style={[styles.dot, { backgroundColor: look.energy[1] }]} />
-                <AppText variant="small" weight="semibold" tone="muted">
+                <AppText variant="small" weight="semibold" tone="secondary">
                   {proteinLead && showCalories ? copy.protein.energySmall(calorieLine(state.calorie)) : copy.home.energyLegend}
                 </AppText>
               </View>
               <View style={styles.legendItem} accessible accessibilityLabel={proteinLine(state.protein)} testID="protein-status">
                 <View style={[styles.dot, { backgroundColor: color.protein }]} />
                 {proteinLead ? (
-                  <AppText variant="small" weight="semibold" tone="muted">
+                  <AppText variant="small" weight="semibold" tone="secondary">
                     {copy.home.proteinLegend}
                   </AppText>
                 ) : (
                   <>
-                    <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="extrabold" tone="protein" />
-                    <AppText variant="small" weight="semibold" tone="muted">
+                    <RollingNumber value={Math.round(state.today.proteinG)} format={(n) => `${n}g`} variant="small" weight="semibold" tone="protein" />
+                    <AppText variant="small" weight="semibold" tone="secondary">
                       {copy.protein.ringOf(state.targets.proteinG)}
                     </AppText>
                   </>
@@ -1072,12 +1071,12 @@ export function HomeScreen() {
           {state.workoutBonus > 0 && showCalories ? (
             <View style={styles.bonus} testID="workout-bonus">
               <Icon name="flame" tint={color.workout} />
-              <AppText variant="small" weight="extrabold" tone="energy">
+              <AppText variant="small" weight="semibold" tone="energy">
                 {copy.workouts.fromWorkouts(state.workoutBonus)}
               </AppText>
             </View>
           ) : null}
-          <AppText variant="title" weight="extrabold" tone="protein" align="center" testID="protein-line">
+          <AppText variant="title" weight="bold" tone="protein" align="center" testID="protein-line">
             {numbersOff ? copy.calm.calmLine(mealsToday) : proteinLine(state.protein)}
           </AppText>
           {garden && cookOpen ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
@@ -1100,11 +1099,11 @@ export function HomeScreen() {
         {nudge && !careCard ? <NudgeCard nudge={nudge} /> : null}
 
         <View style={styles.meals}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {copy.home.mealsTitle}
           </AppText>
           {todayMeals.length === 0 ? (
-            <AppText tone="muted">{copy.home.noMealsYet}</AppText>
+            <AppText tone="secondary">{copy.home.noMealsYet}</AppText>
           ) : (
             todayMeals.map((meal) => (
               <MealRow
@@ -1122,7 +1121,7 @@ export function HomeScreen() {
 
         <View style={styles.meals}>
           <View style={styles.sectionHeader}>
-            <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+            <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
               {copy.workouts.title}
             </AppText>
             <Pressable
@@ -1134,13 +1133,13 @@ export function HomeScreen() {
               style={styles.addChip}
             >
               <Icon name="add" tint={color.workout} />
-              <AppText variant="small" weight="extrabold" tone="energy">
+              <AppText variant="small" weight="semibold" tone="energy">
                 {copy.workouts.add}
               </AppText>
             </Pressable>
           </View>
           {todayWorkouts.length === 0 ? (
-            <AppText tone="muted">{burnShare > 0 ? copy.workouts.emptyShare : copy.workouts.emptyOff}</AppText>
+            <AppText tone="secondary">{burnShare > 0 ? copy.workouts.emptyShare : copy.workouts.emptyOff}</AppText>
           ) : (
             todayWorkouts.map((w) => (
               <WorkoutRow key={w.id} workout={w} added={workoutBonusKcal(w.burnLogged, burnShare)} onDelete={() => deleteWorkout(w.id)} showCalories={showCalories} />
@@ -1344,11 +1343,11 @@ const calmFill = (n: number, full: number) => Math.max(0, Math.min(1, n / full))
 function CalmCenter({ meals, plants }: { meals: number; plants: number }) {
   return (
     <>
-      <RollingNumber testID="calm-meals" value={meals} variant="display" weight="extrabold" tone="protein" align="center" />
-      <AppText variant="small" weight="semibold" tone="muted" align="center">
+      <RollingNumber testID="calm-meals" value={meals} variant="display" weight="bold" tone="protein" align="center" />
+      <AppText variant="small" weight="semibold" tone="secondary" align="center">
         {copy.calm.mealsWord(meals)}
       </AppText>
-      <AppText variant="caption" weight="semibold" tone="muted" align="center" testID="calm-plants">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center" testID="calm-plants">
         {copy.calm.plantsToday(plants)}
       </AppText>
     </>
@@ -1359,8 +1358,8 @@ function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number
   return (
     <>
       {hit ? <Icon name="trophy" tint={color.gold} /> : null}
-      <RollingNumber testID="protein-number" value={Math.round(grams)} format={(n) => `${formatNumber(n)}g`} variant="display" weight="extrabold" tone="protein" align="center" />
-      <AppText variant="small" weight={hit ? 'extrabold' : 'semibold'} tone={hit ? 'gold' : 'muted'} align="center" testID="protein-center-label">
+      <RollingNumber testID="protein-number" value={Math.round(grams)} format={(n) => `${formatNumber(n)}g`} variant="display" weight="bold" tone="protein" align="center" />
+      <AppText variant="small" weight={hit ? 'bold' : 'semibold'} tone={hit ? 'gold' : 'muted'} align="center" testID="protein-center-label">
         {hit ? copy.protein.centerHit : copy.protein.centerOf(targetG)}
       </AppText>
     </>
@@ -1368,9 +1367,9 @@ function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number
 }
 
 function OrbLabel({ calorie }: { calorie: CalorieState }) {
-  const big = (value: number) => <RollingNumber testID="orb-number" value={value} variant="display" weight="extrabold" align="center" />;
+  const big = (value: number) => <RollingNumber testID="orb-number" value={value} variant="display" weight="bold" align="center" />;
   const label = (text: string) => (
-    <AppText variant="small" weight="semibold" tone="muted" align="center">
+    <AppText variant="small" weight="semibold" tone="secondary" align="center">
       {text}
     </AppText>
   );
@@ -1398,13 +1397,13 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
       );
     case 'at_max':
       return (
-        <AppText variant="title" weight="extrabold" align="center">
+        <AppText variant="title" weight="bold" align="center">
           {copy.calories.atMax}
         </AppText>
       );
     case 'target_reached':
       return (
-        <AppText variant="title" weight="extrabold" align="center">
+        <AppText variant="title" weight="bold" align="center">
           {copy.calories.targetReached}
         </AppText>
       );

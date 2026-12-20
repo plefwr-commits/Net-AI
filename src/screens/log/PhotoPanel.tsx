@@ -74,7 +74,7 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
     <View style={styles.wrap}>
       {state.kind === 'unsure' ? (
         <>
-          <AppText tone="muted">{copy.log.pickClosest}</AppText>
+          <AppText tone="secondary">{copy.log.pickClosest}</AppText>
           {state.guesses.map((guess, i) => (
             <Pressable
               key={`${guess.food_name}-${i}`}
@@ -86,14 +86,14 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
               <AppText variant="body" weight="semibold">
                 {guess.food_name}
               </AppText>
-              <AppText variant="small" tone="muted">
+              <AppText variant="small" tone="secondary">
                 {numbersOff ? guess.portion : `${guess.portion}, ${copy.home.mealNumbers(guess.calories, guess.protein_g)}`}
               </AppText>
             </Pressable>
           ))}
         </>
       ) : null}
-      {state.kind === 'fallback' ? <AppText tone="muted">{copy.log.photoFallback}</AppText> : null}
+      {state.kind === 'fallback' ? <AppText tone="secondary">{copy.log.photoFallback}</AppText> : null}
       {state.kind === 'limit' ? (
         <View style={styles.limit}>
           <AppText testID="scan-limit">{copy.ai[limitMessageKey(state.scope)]}</AppText>

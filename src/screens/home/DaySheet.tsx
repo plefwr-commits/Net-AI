@@ -70,23 +70,23 @@ export function DaySheet({
             {copy.days.today}
           </AppText>
         ) : null}
-        <AppText variant="title" weight="extrabold" accessibilityRole="header" testID="day-title">
+        <AppText variant="title" weight="bold" accessibilityRole="header" testID="day-title">
           {title}
         </AppText>
         <ScrollView contentContainerStyle={styles.body}>
           <View style={styles.hero}>
             <MiniOrb fill={fill} hit={story.kind === 'hit'} diameter={size.dayOrb}>
               {numbersOff ? (
-                <RollingNumber testID="day-meals-count" value={story.meals.length} variant="title" weight="extrabold" align="center" />
+                <RollingNumber testID="day-meals-count" value={story.meals.length} variant="title" weight="bold" align="center" />
               ) : (
-                <RollingNumber value={story.proteinG} format={(n) => formatGrams(n)} variant="title" weight="extrabold" align="center" />
+                <RollingNumber value={story.proteinG} format={(n) => formatGrams(n)} variant="title" weight="bold" align="center" />
               )}
             </MiniOrb>
             <View style={styles.heroText}>
-              <AppText variant="small" weight="semibold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {numbersOff ? copy.calm.mealsWord(story.meals.length) : copy.days.proteinOf(story.targetG)}
               </AppText>
-              <AppText weight="bold" tone={story.kind === 'hit' && !numbersOff ? 'gold' : 'default'} testID="day-line">
+              <AppText weight="semibold" tone={story.kind === 'hit' && !numbersOff ? 'gold' : 'default'} testID="day-line">
                 {numbersOff ? copy.calm.calmLine(story.meals.length) : copy.days.lines[story.kind]}
               </AppText>
               <View style={styles.chips}>
@@ -99,7 +99,7 @@ export function DaySheet({
 
           {story.meals.length > 0 ? (
             <View style={styles.list}>
-              <AppText variant="small" weight="extrabold">
+              <AppText variant="small" weight="semibold">
                 {copy.days.mealsTitle}
               </AppText>
               {story.meals.map((m) => (
@@ -116,22 +116,22 @@ export function DaySheet({
                   testID={`day-meal-${m.id}`}
                 >
                   <View style={styles.flex}>
-                    <AppText variant="small" weight="bold" numberOfLines={1}>
+                    <AppText variant="small" weight="semibold" numberOfLines={1}>
                       {m.foodName}
                     </AppText>
                     {m.id === addedMealId ? (
-                      <AppText variant="caption" weight="extrabold" tone="accent">
+                      <AppText variant="caption" weight="semibold" tone="accent">
                         {copy.days.added}
                       </AppText>
                     ) : null}
                   </View>
                   {numbersOff ? null : (
-                    <AppText variant="small" weight="extrabold" tone="protein">
+                    <AppText variant="small" weight="semibold" tone="protein">
                       {formatGrams(mealProtein(m))}
                     </AppText>
                   )}
                   {showCalories && !numbersOff ? (
-                    <AppText variant="caption" tone="muted">
+                    <AppText variant="caption" tone="secondary">
                       {copy.home.mealCalories(mealCalories(m))}
                     </AppText>
                   ) : null}
@@ -143,17 +143,17 @@ export function DaySheet({
 
           {story.workouts.length > 0 ? (
             <View style={styles.list}>
-              <AppText variant="small" weight="extrabold">
+              <AppText variant="small" weight="semibold">
                 {copy.days.workoutsTitle}
               </AppText>
               {story.workouts.map((w) => (
                 <View key={w.id} style={styles.item}>
                   <Icon name={ACTIVITY_ICON[w.activity]} tint={color.workout} />
-                  <AppText variant="small" weight="bold" style={styles.flex}>
+                  <AppText variant="small" weight="semibold" style={styles.flex}>
                     {copy.workouts.row(copy.workout.activities[w.activity], w.minutes)}
                   </AppText>
                   {showCalories && !numbersOff ? (
-                    <AppText variant="caption" tone="muted">
+                    <AppText variant="caption" tone="secondary">
                       {copy.workouts.burn(w.burnLogged)}
                     </AppText>
                   ) : null}
@@ -184,7 +184,7 @@ export function DaySheet({
 function Chip({ text, tint = color.surfaceRaised }: { text: string; tint?: string }) {
   return (
     <View style={[styles.chip, { backgroundColor: tint }]}>
-      <AppText variant="caption" weight="bold">
+      <AppText variant="caption" weight="semibold">
         {text}
       </AppText>
     </View>

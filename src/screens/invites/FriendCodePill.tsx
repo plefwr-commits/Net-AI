@@ -40,7 +40,7 @@ export function FriendCodePill() {
       style={({ pressed }) => [styles.pill, waiting ? styles.saved : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Icon name={waiting ? 'checkmark-circle' : 'ticket'} tint={color.ticket} small />
-      <AppText variant="small" weight="extrabold" tone="gold" style={styles.flex}>
+      <AppText variant="small" weight="semibold" tone="gold" style={styles.flex}>
         {waiting ? copy.invites.pendingSaved(spacedCode(waiting)) : copy.invites.haveCode}
       </AppText>
     </Pressable>

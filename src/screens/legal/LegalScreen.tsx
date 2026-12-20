@@ -29,9 +29,9 @@ export type LegalKind = 'privacy' | 'terms';
 const l = copy.legal;
 type Colors = readonly [string, string];
 
-const HERO: Record<LegalKind, { icon: IconName; colors: Colors; glow: 'energy' | 'protein' }> = {
-  privacy: { icon: 'lock-closed', colors: gradient.swap, glow: 'energy' },
-  terms: { icon: 'document-text', colors: gradient.protein, glow: 'protein' },
+const HERO: Record<LegalKind, { icon: IconName; colors: Colors }> = {
+  privacy: { icon: 'lock-closed', colors: gradient.swap },
+  terms: { icon: 'document-text', colors: gradient.protein },
 };
 
 const PROMISE: Record<string, { icon: IconName; colors: Colors }> = {
@@ -116,8 +116,8 @@ function Section({ section, open, onToggle }: { section: LegalSection; open: boo
           <Icon name={SECTION[section.key] ?? 'ellipse'} tint={open ? color.onPrimary : color.accent} />
         </View>
         <View style={styles.flex}>
-          <AppText weight="extrabold">{section.title}</AppText>
-          <AppText variant="caption" weight="semibold" tone="muted">
+          <AppText weight="semibold">{section.title}</AppText>
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {l.pointCount(section.points.length)}
           </AppText>
         </View>
@@ -154,7 +154,7 @@ function CaughtUp() {
   return (
     <Animated.View style={[styles.caughtUp, { transform: [{ scale }] }]} testID="legal-caught-up">
       <Icon name="checkmark-circle" tint={color.accent} />
-      <AppText weight="extrabold" tone="accent">
+      <AppText weight="semibold" tone="accent">
         {l.caughtUp}
       </AppText>
     </Animated.View>
@@ -201,7 +201,6 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
 
   return (
     <Screen
-      glow={hero.glow}
       onScroll={onScroll}
       header={
         <View style={styles.track} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
@@ -219,10 +218,10 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
           </View>
         </Breathing>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="extrabold" tone="onPrimary">
+          <AppText variant="caption" weight="semibold" tone="onPrimary">
             {doc.kicker}
           </AppText>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header" testID="legal-title">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="legal-title">
             {doc.title}
           </AppText>
           <AppText variant="caption" weight="semibold" tone="onPrimary">
@@ -244,8 +243,8 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
                   <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tileIcon}>
                     <Icon name={look.icon} tint={color.onPrimary} />
                   </LinearGradient>
-                  <AppText weight="extrabold">{promise.title}</AppText>
-                  <AppText variant="small" tone="muted">
+                  <AppText weight="semibold">{promise.title}</AppText>
+                  <AppText variant="small" tone="secondary">
                     {promise.body}
                   </AppText>
                 </View>

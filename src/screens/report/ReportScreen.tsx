@@ -97,7 +97,7 @@ function PartChip({ part, on, line, empty, onToggle }: { part: ReportPart; on: b
         <Icon name={PART_ICON[part]} tint={on ? color.printPaper : color.textMuted} small />
       </View>
       <View style={styles.flex}>
-        <AppText variant="small" weight="extrabold" numberOfLines={1}>
+        <AppText variant="small" weight="semibold" numberOfLines={1}>
           {name}
         </AppText>
         <AppText variant="caption" tone={empty ? 'muted' : on ? 'accent' : 'muted'} numberOfLines={1} testID={`report-part-${part}-line`}>
@@ -123,7 +123,7 @@ function VisitPicker({ today, visit, onPick }: { today: LocalDate; visit: LocalD
         style={({ pressed }) => [styles.visitDay, visit === null ? styles.visitOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <Icon name="close" tint={visit === null ? color.onPrimary : color.textMuted} small />
-        <AppText variant="caption" weight="bold" tone={visit === null ? 'onPrimary' : 'muted'}>
+        <AppText variant="caption" weight="semibold" tone={visit === null ? 'onPrimary' : 'muted'}>
           {t.visitNone}
         </AppText>
       </Pressable>
@@ -140,10 +140,10 @@ function VisitPicker({ today, visit, onPick }: { today: LocalDate; visit: LocalD
             onPress={() => onPick(day)}
             style={({ pressed }) => [styles.visitDay, on ? styles.visitOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
-            <AppText variant="caption" weight="bold" tone={on ? 'onPrimary' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'muted'}>
               {t.weekdaysShort[isoWeekday(day) - 1]}
             </AppText>
-            <AppText variant="bodyLarge" weight="extrabold" tone={on ? 'onPrimary' : 'default'}>
+            <AppText variant="bodyLarge" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
               {String(d)}
             </AppText>
             <AppText variant="caption" tone={on ? 'onPrimary' : 'muted'}>
@@ -251,7 +251,6 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
 
   return (
     <Screen
-      glow="energy"
       footer={
         <View style={styles.footer}>
           <PrimaryButton
@@ -268,13 +267,13 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
     >
       {phase.kind === 'done' && !reduceMotion ? <Confetti /> : null}
       <View style={styles.header}>
-        <AppText variant="caption" weight="extrabold" tone="accent">
+        <AppText variant="caption" weight="semibold" tone="accent">
           {t.eyebrow.toUpperCase()}
         </AppText>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header" testID="report-title">
+        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="report-title">
           {t.title}
         </AppText>
-        <AppText tone="muted">{t.intro}</AppText>
+        <AppText tone="secondary">{t.intro}</AppText>
       </View>
 
       <ReportPaper
@@ -289,16 +288,16 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
       />
 
       {phase.kind === 'done' ? (
-        <Card testID="report-done" accent={color.accent}>
+        <Card testID="report-done" raised>
           <View style={styles.doneTop}>
             <View style={styles.doneIcon}>
               <Icon name="checkmark-done" tint={color.onPrimary} />
             </View>
             <View style={styles.flex}>
-              <AppText variant="bodyLarge" weight="extrabold" testID="report-done-title">
+              <AppText variant="bodyLarge" weight="semibold" testID="report-done-title">
                 {phase.first ? t.madeFirstTitle : t.madeTitle}
               </AppText>
-              <AppText variant="small" tone="muted" testID="report-done-body">
+              <AppText variant="small" tone="secondary" testID="report-done-body">
                 {reportMaker.kind === 'print' ? t.madeWeb : t.madeBody(report.dayCount, phase.pages)}
               </AppText>
             </View>
@@ -319,17 +318,17 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
       ) : null}
 
       {report.loggedDays === 0 ? (
-        <AppText variant="small" tone="muted" testID="report-no-days">
+        <AppText variant="small" tone="secondary" testID="report-no-days">
           {t.noDays}
         </AppText>
       ) : report.loggedDays < REPORT_FEW_DAYS ? (
-        <AppText variant="small" tone="muted" testID="report-few-days">
+        <AppText variant="small" tone="secondary" testID="report-few-days">
           {t.fewDays(report.loggedDays)}
         </AppText>
       ) : null}
 
       <Card testID="report-for">
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.forTitle}
         </AppText>
         <Segmented
@@ -339,7 +338,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
           value={audience}
           onChange={(a) => choose({ audience: a })}
         />
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.rangeTitle}
         </AppText>
         <Segmented
@@ -348,16 +347,16 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
           value={String(range)}
           onChange={(r) => choose({ range: Number(r) as ReportRange })}
         />
-        <AppText variant="small" tone="muted" testID="report-range-note">
+        <AppText variant="small" tone="secondary" testID="report-range-note">
           {t.rangeNote(longDay(report.from), longDay(report.to))}
         </AppText>
       </Card>
 
       <Card testID="report-parts">
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.partsTitle}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {t.partsHint}
         </AppText>
         <View style={styles.chips}>
@@ -378,14 +377,14 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
           </AppText>
         ) : null}
         {available.includes('calories') && !picked.includes('calories') ? (
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {t.caloriesNote}
           </AppText>
         ) : null}
       </Card>
 
       <Card testID="report-notes">
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.nameTitle}
         </AppText>
         {/* In a View so the web draws it above the card's glow. */}
@@ -406,7 +405,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
             style={styles.input}
           />
         </View>
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.notesTitle}
         </AppText>
         {/* In a View so the web draws it above the card's glow. */}
@@ -426,7 +425,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
             style={[styles.input, styles.notes]}
           />
         </View>
-        <AppText variant="caption" tone="muted" align="right" testID="report-notes-count">
+        <AppText variant="caption" tone="secondary" align="right" testID="report-notes-count">
           {t.notesCount(notes.length, NOTE_MAX_CHARS)}
         </AppText>
         <View style={styles.questions}>
@@ -454,10 +453,10 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
       </Card>
 
       <Card testID="report-visit">
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           {t.visitTitle}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {t.visitBody}
         </AppText>
         <VisitPicker today={today} visit={visit} onPick={pickVisit} />
@@ -470,7 +469,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
 
       <View style={styles.privacy}>
         <Icon name="lock-closed" tint={color.textMuted} small />
-        <AppText variant="small" tone="muted" style={styles.flex}>
+        <AppText variant="small" tone="secondary" style={styles.flex}>
           {t.privacy}
         </AppText>
       </View>
@@ -535,7 +534,7 @@ export function ReportScreen() {
   });
   const hasFullness = calm.fullness.some((e) => e.date >= span.from && e.date <= span.to);
 
-  if (!prefs.loaded) return <Screen glow="energy">{null}</Screen>;
+  if (!prefs.loaded) return <Screen>{null}</Screen>;
   return (
     <ReportBody
       profile={profile}
@@ -604,7 +603,7 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-  visitOn: { backgroundColor: color.accent, borderColor: color.accent },
+  visitOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   doneTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   doneIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
   doneActions: { gap: spacing.xs },

@@ -93,7 +93,7 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
     <View style={styles.tiles} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
       {letters.map((letter, i) => (
         <View key={i} style={[styles.tile, i === INVITE_CODE_LENGTH / 2 ? styles.tileGap : null]}>
-          <AppText variant="title" weight="extrabold" tone="onPrimary" testID={testID ? `${testID}-tile-${i}` : undefined}>
+          <AppText variant="title" weight="bold" tone="onPrimary" testID={testID ? `${testID}-tile-${i}` : undefined}>
             {letter}
           </AppText>
         </View>
@@ -109,18 +109,18 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
         <View style={styles.kickerRow}>
           <View style={styles.pill}>
             <Icon name="sparkles" tint={color.ticket} small />
-            <AppText variant="caption" weight="extrabold" style={styles.pillText}>
+            <AppText variant="caption" weight="semibold" style={styles.pillText}>
               {copy.plus.badge}
             </AppText>
           </View>
-          <AppText variant="small" weight="extrabold" tone="onPrimary" style={styles.caps}>
+          <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.caps}>
             {iv.ticketKicker}
           </AppText>
         </View>
-        <AppText variant="headline" weight="extrabold" tone="onPrimary">
+        <AppText variant="headline" weight="bold" tone="onPrimary">
           {iv.ticketFree}
         </AppText>
-        <AppText variant="caption" weight="extrabold" tone="onPrimary" style={styles.caps}>
+        <AppText variant="caption" weight="semibold" tone="onPrimary" style={styles.caps}>
           {iv.ticketCodeLabel}
         </AppText>
         {onPressCode ? (
@@ -140,7 +140,7 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
         <View style={styles.stub}>
           <LinearGradient colors={gradient.inviteStub} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
           <Icon name="ticket" tint={color.onPrimary} small />
-          <AppText variant="small" weight="extrabold" tone="onPrimary" style={styles.flex}>
+          <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.flex}>
             {stub}
           </AppText>
         </View>

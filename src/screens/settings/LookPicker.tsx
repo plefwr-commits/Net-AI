@@ -64,7 +64,7 @@ export function LookPicker({
             value={calorieView}
             onChange={onCalorieView}
           />
-          <AppText variant="caption" tone="muted" testID="calorie-view-hint">
+          <AppText variant="caption" tone="secondary" testID="calorie-view-hint">
             {copy.settings.lookLeadHints[calorieView]}
           </AppText>
         </View>
@@ -111,7 +111,7 @@ export function LookPicker({
                     {!open ? <Icon name="lock-closed" tint={color.onPrimary} /> : null}
                   </LinearGradient>
                 </View>
-                <AppText variant="caption" weight={selected ? 'extrabold' : 'semibold'} tone={selected ? 'default' : open ? 'muted' : 'gold'}>
+                <AppText variant="caption" weight={selected ? 'bold' : 'semibold'} tone={selected ? 'default' : open ? 'muted' : 'gold'}>
                   {open ? copy.settings.lookThemes[name] : copy.settings.lookLocked(needs)}
                 </AppText>
               </Pressable>

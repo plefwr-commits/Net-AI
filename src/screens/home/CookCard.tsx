@@ -81,7 +81,7 @@ export function CookCard({
     <View style={styles.wrap} testID="cook-card">
       <View style={styles.head}>
         <Icon name="flame" tint={color.protein} />
-        <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
           {copy.cook.title}
         </AppText>
         <Pressable
@@ -93,7 +93,7 @@ export function CookCard({
           style={({ pressed }) => [styles.shuffle, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
           <Icon name="shuffle" tint={color.protein} />
-          <AppText variant="small" weight="extrabold" tone="protein">
+          <AppText variant="small" weight="semibold" tone="protein">
             {copy.cook.shuffle}
           </AppText>
         </Pressable>
@@ -110,7 +110,7 @@ export function CookCard({
             onPress={() => (k === meal ? null : change({ meal: k, offset: 0 }))}
             style={[styles.mealChip, k === meal && styles.mealChipOn]}
           >
-            <AppText variant="caption" weight={k === meal ? 'extrabold' : 'semibold'} tone={k === meal ? 'default' : 'muted'}>
+            <AppText variant="caption" weight={k === meal ? 'bold' : 'semibold'} tone={k === meal ? 'default' : 'muted'}>
               {copy.ideas.meals[k]}
             </AppText>
           </Pressable>
@@ -123,26 +123,26 @@ export function CookCard({
             <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
             <FoodImage name={recipe.name} height={size.foodImageCard} testID="cook-picture" />
             <View style={styles.flex}>
-              <AppText variant="title" weight="extrabold" testID="cook-name">
+              <AppText variant="title" weight="bold" testID="cook-name">
                 {recipe.name}
               </AppText>
-              <AppText variant="small" tone="muted" numberOfLines={2}>
+              <AppText variant="small" tone="secondary" numberOfLines={2}>
                 {recipe.hook}
               </AppText>
               <View style={styles.chips}>
                 <View style={[styles.chip, styles.proteinChip]}>
-                  <AppText variant="caption" weight="extrabold" tone="protein">
+                  <AppText variant="caption" weight="semibold" tone="protein">
                     {copy.cook.protein(recipe.proteinG)}
                   </AppText>
                 </View>
                 <View style={styles.chip}>
-                  <AppText variant="caption" weight="bold">
+                  <AppText variant="caption" weight="semibold">
                     {copy.cook.minutes(recipe.minutes)}
                   </AppText>
                 </View>
                 {showCalories ? (
                   <View style={styles.chip}>
-                    <AppText variant="caption" weight="bold" tone="muted">
+                    <AppText variant="caption" weight="semibold" tone="secondary">
                       {copy.cook.calories(recipe.calories)}
                     </AppText>
                   </View>
@@ -150,22 +150,22 @@ export function CookCard({
                 {value ? <ValueChip per20g={value.per20g} tier={value.tier} short testID="cook-value" /> : null}
               </View>
               {reason ? (
-                <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">
+                <AppText variant="caption" weight="semibold" tone="protein" testID="cook-reason">
                   {copy.cook.reason(reason)}
                 </AppText>
               ) : tailored ? (
-                <AppText variant="caption" weight="extrabold" tone="protein" testID="cook-reason">
+                <AppText variant="caption" weight="semibold" tone="protein" testID="cook-reason">
                   {copy.cook.fitsYou(prefs.diet)}
                 </AppText>
               ) : null}
-              <AppText variant="small" weight="extrabold" tone="accent">
+              <AppText variant="small" weight="semibold" tone="accent">
                 {copy.cook.letsCook}
               </AppText>
             </View>
           </Pressable>
         </Animated.View>
       ) : (
-        <AppText tone="muted" testID="cook-none">
+        <AppText tone="secondary" testID="cook-none">
           {copy.cook.noneFit}
         </AppText>
       )}

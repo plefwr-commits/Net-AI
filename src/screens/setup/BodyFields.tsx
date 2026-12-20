@@ -59,7 +59,7 @@ export function SexField({ draft, onChange }: { draft: SetupDraft; onChange: Upd
             onChange={(pregnantOrBreastfeeding) => patch({ pregnantOrBreastfeeding })}
           />
           {draft.pregnantOrBreastfeeding ? (
-            <AppText variant="small" tone="muted">
+            <AppText variant="small" tone="secondary">
               {copy.setup.pregnancyDoctorLine}
             </AppText>
           ) : null}
@@ -87,7 +87,7 @@ export function ActivityField({ draft, onChange, showHint = true }: { draft: Set
   return (
     <View style={styles.group} testID="activity">
       {showHint ? (
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.setup.activityHint}
         </AppText>
       ) : null}

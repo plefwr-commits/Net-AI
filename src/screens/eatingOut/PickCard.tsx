@@ -54,7 +54,7 @@ export function PickCard({
       {best ? (
         <View style={styles.bestTag} testID={`out-pick-${index}-best`}>
           <Icon name="trophy" tint={color.gold} small />
-          <AppText variant="caption" weight="extrabold" tone="gold">
+          <AppText variant="caption" weight="semibold" tone="gold">
             {copy.eatingOut.best}
           </AppText>
         </View>
@@ -63,25 +63,25 @@ export function PickCard({
         <View style={styles.text}>
           <View style={styles.nameRow}>
             {!best ? (
-              <AppText variant="small" weight="extrabold" tone="muted">
+              <AppText variant="small" weight="semibold" tone="secondary">
                 {copy.eatingOut.rank(index + 1)}
               </AppText>
             ) : null}
-            <AppText variant={best ? 'title' : 'bodyLarge'} weight="extrabold" style={styles.flex} testID={`out-pick-${index}-name`}>
+            <AppText variant={best ? 'title' : 'bodyLarge'} weight="semibold" style={styles.flex} testID={`out-pick-${index}-name`}>
               {pick.name}
             </AppText>
           </View>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {showCalories ? `${pick.portion}  ${copy.eatingOut.calories(totals.calories)}` : pick.portion}
           </AppText>
         </View>
         <Animated.View style={{ transform: [{ scale: bump }] }}>
           <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.pill}>
-            <RollingNumber value={totals.proteinG} format={(n) => copy.eatingOut.protein(n)} variant="small" weight="extrabold" tone="onPrimary" testID={`out-pick-${index}-protein`} />
+            <RollingNumber value={totals.proteinG} format={(n) => copy.eatingOut.protein(n)} variant="small" weight="semibold" tone="onPrimary" testID={`out-pick-${index}-protein`} />
           </LinearGradient>
         </Animated.View>
       </View>
-      <AppText variant="small" tone="muted">
+      <AppText variant="small" tone="secondary">
         {pick.why}
       </AppText>
       {pick.powerUps.length > 0 ? (
@@ -100,7 +100,7 @@ export function PickCard({
                 style={({ pressed }) => [styles.up, on && styles.upOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
                 <Icon name={on ? 'checkmark' : 'add'} tint={on ? color.onPrimary : color.protein} small />
-                <AppText variant="small" weight="extrabold" tone={on ? 'onPrimary' : 'protein'}>
+                <AppText variant="small" weight="semibold" tone={on ? 'onPrimary' : 'protein'}>
                   {copy.eatingOut.powerUp(u.name, u.proteinG)}
                 </AppText>
               </Pressable>
@@ -117,7 +117,7 @@ export function PickCard({
         style={({ pressed }) => [styles.add, added && styles.addOn, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <Icon name={added ? 'checkmark-circle' : 'add-circle'} tint={added ? color.onPrimary : color.accent} />
-        <AppText weight="extrabold" tone={added ? 'onPrimary' : 'accent'}>
+        <AppText weight="semibold" tone={added ? 'onPrimary' : 'accent'}>
           {added ? copy.eatingOut.added : copy.eatingOut.add}
         </AppText>
       </Pressable>
@@ -164,5 +164,5 @@ const styles = StyleSheet.create({
     borderWidth: size.borderWidth,
     borderColor: color.accent,
   },
-  addOn: { backgroundColor: color.accent },
+  addOn: { backgroundColor: color.chosen, borderColor: color.chosen },
 });

@@ -22,19 +22,19 @@ export function TonightCard({ dish, today }: { dish: PlannedDish; today: LocalDa
     <View style={styles.card} testID="tonight-card">
       <Pressable accessibilityRole="button" onPress={() => router.push('/week')} style={({ pressed }) => [styles.head, { opacity: pressed ? opacity.pressed : opacity.full }]}>
         <Icon name="calendar" tint={color.protein} small />
-        <AppText variant="small" weight="extrabold" tone="protein" style={styles.flex}>
+        <AppText variant="small" weight="semibold" tone="protein" style={styles.flex}>
           {copy.weekPlan.tonight(dish.slot)}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.weekPlan.title}
         </AppText>
         <Icon name="chevron-forward" tint={color.textMuted} small />
       </Pressable>
       <FoodImage name={r.name} emoji={r.emoji} height={size.foodImageIdea} testID="tonight-picture" />
-      <AppText variant="bodyLarge" weight="extrabold" testID="tonight-name">
+      <AppText variant="bodyLarge" weight="semibold" testID="tonight-name">
         {r.name}
       </AppText>
-      <AppText variant="small" weight="extrabold" tone="protein">
+      <AppText variant="small" weight="semibold" tone="protein">
         {copy.weekPlan.protein(r.proteinG)}
       </AppText>
       <CookItButton testID="tonight-cook" label={copy.weekPlan.tonightCook} detail={copy.chef.stepsCount(r.steps.length)} onPress={() => cookPlanned(today, dish)} />

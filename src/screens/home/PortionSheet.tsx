@@ -27,13 +27,13 @@ export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = t
     <View style={styles.scrim} testID="portion-sheet">
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={copy.home.done} />
       <View style={styles.sheet}>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.home.editPortionTitle}
         </AppText>
         <AppText variant="bodyLarge" weight="semibold">
           {meal.foodName}
         </AppText>
-        <AppText variant="small" tone="muted">
+        <AppText variant="small" tone="secondary">
           {copy.home.servings(meal.servings, meal.portion)}
         </AppText>
         <View style={styles.steps}>
@@ -56,7 +56,7 @@ export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = t
             );
           })}
         </View>
-        <AppText variant="small" tone="muted" align="center">
+        <AppText variant="small" tone="secondary" align="center">
           {showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}
         </AppText>
         <TextLink label={copy.home.done} onPress={onClose} testID="portion-done" />

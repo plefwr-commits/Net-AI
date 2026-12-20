@@ -10,7 +10,7 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 export function RecipePreview({ ingredients, steps, testID }: { ingredients: readonly string[]; steps: readonly string[]; testID?: string }) {
   return (
     <View style={styles.card} testID={testID}>
-      <AppText variant="small" weight="extrabold" tone="protein">
+      <AppText variant="small" weight="semibold" tone="protein">
         {copy.cook.ingredients}
       </AppText>
       {ingredients.map((line, i) => (
@@ -21,12 +21,12 @@ export function RecipePreview({ ingredients, steps, testID }: { ingredients: rea
           </AppText>
         </View>
       ))}
-      <AppText variant="small" weight="extrabold" tone="protein" style={styles.gap}>
+      <AppText variant="small" weight="semibold" tone="protein" style={styles.gap}>
         {copy.cook.steps}
       </AppText>
       {steps.map((line, i) => (
         <View key={`s-${i}`} style={styles.line}>
-          <AppText variant="small" weight="extrabold" tone="protein" style={styles.number}>
+          <AppText variant="small" weight="semibold" tone="protein" style={styles.number}>
             {String(i + 1)}
           </AppText>
           <AppText variant="small" style={styles.flex}>

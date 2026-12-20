@@ -16,22 +16,22 @@ export function WeekChallengeCard({ challenge }: { challenge: WeekChallenge }) {
   const title = copy.weekChallenge.titles[challenge.key](challenge.need);
   const progress = copy.weekChallenge.progress(challenge.current, challenge.need);
   return (
-    <Card style={styles.card} accent={challenge.done ? color.gold : undefined} testID="week-challenge">
+    <Card style={styles.card} raised={challenge.done} testID="week-challenge">
       <View style={styles.row} accessible accessibilityLabel={copy.weekChallenge.label(title, progress, challenge.done)}>
         <MiniOrb fill={challenge.progress} hit={challenge.done} diameter={size.weekOrb}>
           {challenge.done ? (
             <Icon name="trophy" tint={color.onPrimary} />
           ) : (
-            <AppText variant="small" weight="extrabold">
+            <AppText variant="small" weight="semibold">
               {progress}
             </AppText>
           )}
         </MiniOrb>
         <View style={styles.text}>
-          <AppText variant="caption" weight="extrabold" tone="gold">
+          <AppText variant="caption" weight="semibold" tone="gold">
             {copy.weekChallenge.title}
           </AppText>
-          <AppText variant="bodyLarge" weight="extrabold" testID="week-challenge-title">
+          <AppText variant="bodyLarge" weight="semibold" testID="week-challenge-title">
             {title}
           </AppText>
           <AppText variant="caption" weight="semibold" tone={challenge.done ? 'gold' : 'muted'} testID="week-challenge-line">

@@ -14,16 +14,16 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 export function CoachLine({ pick }: { pick: CoachPick }) {
   const { line, source } = coachText(pick);
   return (
-    <Card accent={color.gold}>
+    <Card>
       <View style={styles.row} accessible accessibilityLabel={`${line} ${source}`}>
         <View style={styles.icon}>
           <Icon name="sparkles" tint={color.gold} />
         </View>
         <View style={styles.text}>
-          <AppText variant="body" weight="bold" testID="coach-line">
+          <AppText variant="body" weight="semibold" testID="coach-line">
             {line}
           </AppText>
-          <AppText variant="caption" weight="semibold" tone="muted" testID="coach-source">
+          <AppText variant="caption" weight="semibold" tone="secondary" testID="coach-source">
             {source}
           </AppText>
         </View>

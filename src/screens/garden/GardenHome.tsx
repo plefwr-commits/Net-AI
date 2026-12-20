@@ -43,7 +43,7 @@ export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = fals
         >
           <View style={styles.pillTop}>
             <Icon name="leaf" tint={color.fiber} small />
-            <AppText variant="caption" weight="extrabold" tone="fiber">
+            <AppText variant="caption" weight="semibold" tone="fiber">
               {copy.garden.fiberPill}
             </AppText>
             <RollingNumber
@@ -51,7 +51,7 @@ export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = fals
               value={grams}
               format={(n) => (hit ? copy.garden.fiberHit(n) : copy.garden.fiberOf(n, fiberTarget))}
               variant="caption"
-              weight="extrabold"
+              weight="semibold"
             />
           </View>
           <View style={styles.track}>
@@ -69,8 +69,8 @@ export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = fals
       >
         <Icon name="flower" tint={color.plantVeg} small />
         <View>
-          <RollingNumber testID="plants-count" value={plants} variant="bodyLarge" weight="extrabold" tone="energy" />
-          <AppText variant="caption" weight="semibold" tone="muted">
+          <RollingNumber testID="plants-count" value={plants} variant="bodyLarge" weight="semibold" tone="energy" />
+          <AppText variant="caption" weight="semibold" tone="secondary">
             {copy.garden.plantsCount(plants)}
           </AppText>
         </View>
@@ -84,12 +84,12 @@ export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | n
   const plots = Math.max(FULL_BLOOM, garden.count);
   return (
     <Pressable testID="garden-card" accessibilityRole="button" accessibilityHint={copy.garden.open} onPress={() => openGarden('card')}>
-      <Card accent={garden.stage >= FULL_BLOOM ? color.plantVeg : undefined}>
+      <Card raised={garden.stage >= FULL_BLOOM}>
         <View style={styles.cardHead}>
-          <AppText variant="bodyLarge" weight="extrabold">
+          <AppText variant="bodyLarge" weight="semibold">
             {copy.garden.cardTitle}
           </AppText>
-          <AppText variant="small" weight="extrabold" tone="energy" testID="garden-card-count">
+          <AppText variant="small" weight="semibold" tone="energy" testID="garden-card-count">
             {copy.garden.count(garden.count)}
           </AppText>
         </View>
@@ -107,7 +107,7 @@ export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | n
             );
           })}
         </View>
-        <AppText tone="muted" testID="garden-card-line">
+        <AppText tone="secondary" testID="garden-card-line">
           {copy.garden.cardLine(garden.count)}
         </AppText>
         {next && garden.count < FULL_BLOOM ? (

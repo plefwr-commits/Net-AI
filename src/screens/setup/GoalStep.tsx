@@ -41,13 +41,13 @@ export function GoalStep() {
       }
     >
       <View style={styles.header}>
-        <AppText variant="caption" tone="muted">
+        <AppText variant="caption" tone="secondary">
           {copy.setup.stepCount(1)}
         </AppText>
-        <AppText variant="headline" weight="extrabold" accessibilityRole="header">
+        <AppText variant="headline" weight="bold" accessibilityRole="header">
           {copy.setup.goalTitle}
         </AppText>
-        <AppText tone="muted">{copy.setup.goalSubtitle}</AppText>
+        <AppText tone="secondary">{copy.setup.goalSubtitle}</AppText>
       </View>
       <View style={styles.options} accessibilityRole="radiogroup">
         {GOALS.map((goal) => (

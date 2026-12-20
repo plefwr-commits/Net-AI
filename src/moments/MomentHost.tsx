@@ -100,13 +100,13 @@ export function MomentHost({ moment, recap, checkin = null, onClose, onCheckin }
         {moment.type === 'milestone' ? (
           <View style={styles.center}>
             <Badge icon={BADGE_ICON[moment.key]} colors={badgeColors(moment.key)} />
-            <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.eyebrow}>
+            <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow}>
               {copy.moments.milestoneEyebrow}
             </AppText>
-            <AppText variant="headline" weight="extrabold" align="center" testID="moment-title">
+            <AppText variant="headline" weight="bold" align="center" testID="moment-title">
               {copy.milestones[moment.key].title}
             </AppText>
-            <AppText variant="bodyLarge" tone="muted" align="center">
+            <AppText variant="bodyLarge" tone="secondary" align="center">
               {copy.milestones[moment.key].body}
             </AppText>
           </View>
@@ -125,7 +125,7 @@ export function MomentHost({ moment, recap, checkin = null, onClose, onCheckin }
         ) : null}
       </Animated.View>
       {isCheckin ? null : (
-        <AppText variant="caption" weight="semibold" tone="muted" align="center">
+        <AppText variant="caption" weight="semibold" tone="secondary" align="center">
           {copy.moments.tapToClose}
         </AppText>
       )}
@@ -142,7 +142,7 @@ function ProteinWin() {
           <Icon name="flash" tint={color.gold} big />
         </ProteinRing>
       </View>
-      <AppText variant="headline" weight="extrabold" tone="protein" align="center" testID="moment-title">
+      <AppText variant="headline" weight="bold" tone="protein" align="center" testID="moment-title">
         {copy.protein.winLine}
       </AppText>
     </View>
@@ -172,18 +172,18 @@ function CheckIn({ checkin, onPick, onNotNow }: { checkin: ShownCheckin; onPick:
     <View style={styles.checkin}>
       <FadeIn>
         <View style={styles.checkinTop}>
-          <AppText variant="small" weight="extrabold" tone="energy" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="energy" style={styles.eyebrow}>
             {copy.checkin.eyebrow}
           </AppText>
-          <AppText variant="title" weight="extrabold" testID="moment-title">
+          <AppText variant="title" weight="bold" testID="moment-title">
             {yesterdayText(checkin.content.yesterday)}
           </AppText>
         </View>
       </FadeIn>
       <FadeIn delayMs={duration.stagger}>
-        <Card accent={color.accentSoft}>
+        <Card>
           <View style={styles.sleepAsk} testID="checkin-sleep">
-            <AppText variant="bodyLarge" weight="extrabold">
+            <AppText variant="bodyLarge" weight="semibold">
               {copy.goodMorning.sleepQ}
             </AppText>
             <MoodRow quality={null} onPick={onPick} />
@@ -200,28 +200,28 @@ function CheckIn({ checkin, onPick, onNotNow }: { checkin: ShownCheckin; onPick:
 }
 
 function Recap({ recap }: { recap: WeeklyRecap }) {
-  const stats: { label: string; value: string; tone: TextTone; icon: ReactNode; accent: string }[] = [
-    { label: copy.recap.proteinDays, value: formatNumber(recap.proteinDaysHit), tone: 'protein', icon: <Icon name="flash" tint={color.protein} />, accent: color.protein },
-    { label: copy.recap.mealsLogged, value: formatNumber(recap.mealsLogged), tone: 'energy', icon: <Icon name="restaurant" tint={color.energy} />, accent: color.energyEnd },
-    { label: copy.recap.swapsMade, value: formatNumber(recap.swapsMade), tone: 'swap', icon: <Icon name="swap-horizontal" tint={color.swap} />, accent: color.swap },
-    { label: copy.recap.currentStreak, value: copy.streak.days(recap.currentStreak), tone: 'gold', icon: <FlameIcon lit={recap.currentStreak > 0} />, accent: color.gold },
+  const stats: { label: string; value: string; tone: TextTone; icon: ReactNode }[] = [
+    { label: copy.recap.proteinDays, value: formatNumber(recap.proteinDaysHit), tone: 'protein', icon: <Icon name="flash" tint={color.protein} /> },
+    { label: copy.recap.mealsLogged, value: formatNumber(recap.mealsLogged), tone: 'energy', icon: <Icon name="restaurant" tint={color.energy} /> },
+    { label: copy.recap.swapsMade, value: formatNumber(recap.swapsMade), tone: 'swap', icon: <Icon name="swap-horizontal" tint={color.swap} /> },
+    { label: copy.recap.currentStreak, value: copy.streak.days(recap.currentStreak), tone: 'gold', icon: <FlameIcon lit={recap.currentStreak > 0} /> },
   ];
   return (
     <View style={styles.recap}>
-      <AppText variant="small" weight="extrabold" tone="swap" align="center" style={styles.eyebrow}>
+      <AppText variant="small" weight="semibold" tone="swap" align="center" style={styles.eyebrow}>
         {copy.moments.recapRange(shortDate(recap.weekStart), shortDate(addDays(recap.weekStart, 6)))}
       </AppText>
-      <AppText variant="headline" weight="extrabold" align="center" testID="moment-title">
+      <AppText variant="headline" weight="bold" align="center" testID="moment-title">
         {copy.recap.title}
       </AppText>
       <View style={styles.stats}>
         {stats.map((stat) => (
-          <Card key={stat.label} style={styles.stat} accent={stat.accent}>
+          <Card key={stat.label} style={styles.stat}>
             {stat.icon}
-            <AppText variant="headline" weight="extrabold" tone={stat.tone}>
+            <AppText variant="headline" weight="bold" tone={stat.tone}>
               {stat.value}
             </AppText>
-            <AppText variant="small" weight="semibold" tone="muted">
+            <AppText variant="small" weight="semibold" tone="secondary">
               {stat.label}
             </AppText>
           </Card>
@@ -255,9 +255,6 @@ const styles = StyleSheet.create({
   recap: { gap: spacing.sm },
   checkin: { gap: spacing.xl },
   checkinTop: { gap: spacing.sm },
-  todayRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.xs },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  flex: { flex: 1 },
   checkinActions: { gap: spacing.sm },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.lg },
   stat: { flexBasis: '46%', flexGrow: 1, gap: spacing.xs },

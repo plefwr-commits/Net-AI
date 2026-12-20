@@ -138,13 +138,13 @@ export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onL
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow}>
             {cb.welcomeEyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityLiveRegion="polite" testID="relight-title">
+          <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="relight-title">
             {withName(cb.welcomeTitle, name)}
           </AppText>
-          <AppText variant="bodyLarge" tone="muted" align="center">
+          <AppText variant="bodyLarge" tone="secondary" align="center">
             {cb.welcomeBody}
           </AppText>
           {kept.length > 0 ? (
@@ -152,7 +152,7 @@ export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onL
               {kept.map((k) => (
                 <View key={k.key} style={styles.chip} testID={`relight-kept-${k.key}`}>
                   <Icon name={k.icon} tint={color.gold} small />
-                  <AppText variant="caption" weight="extrabold">
+                  <AppText variant="caption" weight="semibold">
                     {k.label}
                   </AppText>
                 </View>
@@ -161,7 +161,7 @@ export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onL
           ) : null}
           <View style={styles.run} testID="relight-run">
             <Icon name="arrow-redo" tint={color.comeback} small />
-            <AppText variant="small" weight="extrabold" style={styles.flex}>
+            <AppText variant="small" weight="semibold" style={styles.flex}>
               {dayOneDone ? cb.welcomeDayOne(RUN_DAYS - 1, COMEBACK_XP) : cb.welcomeRun(RUN_DAYS, COMEBACK_XP)}
             </AppText>
           </View>

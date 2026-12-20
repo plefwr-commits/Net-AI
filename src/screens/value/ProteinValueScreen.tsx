@@ -87,7 +87,7 @@ function Medal({ rank }: { rank: number }) {
   return (
     <View style={[styles.medal, medal ? { backgroundColor: medal } : styles.medalPlain]}>
       {medal ? <Icon name="medal" tint={color.onPrimary} small /> : null}
-      <AppText variant="caption" weight="extrabold" tone={medal ? 'onPrimary' : 'muted'}>
+      <AppText variant="caption" weight="semibold" tone={medal ? 'onPrimary' : 'muted'}>
         {v.rank(rank)}
       </AppText>
     </View>
@@ -116,14 +116,14 @@ function Details({ item, listed }: { item: ShelfItem; listed: boolean }) {
           {v.tips[item.key]}
         </AppText>
       </View>
-      <AppText variant="small" weight="extrabold" tone="gold">
+      <AppText variant="small" weight="semibold" tone="gold">
         {v.fiveBuys(proteinForDollars(item, 5))}
       </AppText>
-      <AppText variant="small" weight="semibold" tone="muted">
+      <AppText variant="small" weight="semibold" tone="secondary">
         {v.priceLabel(pack)}
       </AppText>
       <View style={styles.priceRow}>
-        <AppText variant="bodyLarge" weight="extrabold">
+        <AppText variant="bodyLarge" weight="semibold">
           $
         </AppText>
         <NumberField
@@ -142,7 +142,7 @@ function Details({ item, listed }: { item: ShelfItem; listed: boolean }) {
         <TextLink inline testID={`value-save-${item.key}`} label={v.savePrice} disabled={price === null || price === item.packUsd} onPress={() => void save()} />
       </View>
       {saved ? (
-        <AppText variant="small" weight="bold" tone="energy" testID={`value-saved-${item.key}`}>
+        <AppText variant="small" weight="semibold" tone="energy" testID={`value-saved-${item.key}`}>
           {v.priceSaved}
         </AppText>
       ) : null}
@@ -213,7 +213,6 @@ export function ProteinValueScreen() {
 
   return (
     <Screen
-      glow="protein"
       footer={
         <>
           {shelf.length === 0 ? null : missing.length > 0 ? (
@@ -227,10 +226,10 @@ export function ProteinValueScreen() {
     >
       <FadeIn>
         <LinearGradient colors={gradient.value} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="value-hero">
-          <AppText variant="small" weight="extrabold" tone="onPrimary">
+          <AppText variant="small" weight="semibold" tone="onPrimary">
             {v.kicker}
           </AppText>
-          <AppText variant="headline" weight="extrabold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
             {v.title}
           </AppText>
           {best ? (
@@ -239,13 +238,13 @@ export function ProteinValueScreen() {
                 <Icon name="trophy" tint={color.onPrimary} big />
               </View>
               <View style={styles.flex}>
-                <AppText variant="caption" weight="extrabold" tone="onPrimary">
+                <AppText variant="caption" weight="semibold" tone="onPrimary">
                   {v.bestBuy}
                 </AppText>
-                <AppText variant="title" weight="extrabold" tone="onPrimary" testID="value-best-name">
+                <AppText variant="title" weight="bold" tone="onPrimary" testID="value-best-name">
                   {titled(foodName(best.key))}
                 </AppText>
-                <AppText weight="extrabold" tone="onPrimary" testID="value-best-price">
+                <AppText weight="semibold" tone="onPrimary" testID="value-best-price">
                   {`${v.usd(best.per20g)} ${v.per20g}`}
                 </AppText>
               </View>
@@ -262,7 +261,7 @@ export function ProteinValueScreen() {
                   from={0}
                   format={(n) => v.fiveBuys(Math.round(n))}
                   variant="small"
-                  weight="extrabold"
+                  weight="semibold"
                   tone="onPrimary"
                   testID="value-five"
                 />
@@ -270,7 +269,7 @@ export function ProteinValueScreen() {
               {times >= 2 && priciest ? (
                 <View style={styles.heroPill}>
                   <Icon name="trending-up" tint={color.onPrimary} small />
-                  <AppText variant="small" weight="extrabold" tone="onPrimary" testID="value-times">
+                  <AppText variant="small" weight="semibold" tone="onPrimary" testID="value-times">
                     {v.timesMore(times, foodName(priciest.key))}
                   </AppText>
                 </View>
@@ -284,17 +283,17 @@ export function ProteinValueScreen() {
         <View style={styles.added} testID="value-added">
           <Confetti />
           <Icon name="cart" tint={color.valueGreat} big />
-          <AppText variant="title" weight="extrabold" tone="gold" align="center">
+          <AppText variant="title" weight="bold" tone="gold" align="center">
             {v.topAdded(added)}
           </AppText>
-          <AppText tone="muted" align="center">
+          <AppText tone="secondary" align="center">
             {v.topAddedDetail}
           </AppText>
         </View>
       ) : null}
 
       {shelf.length === 0 ? (
-        <AppText tone="muted" testID="value-none">
+        <AppText tone="secondary" testID="value-none">
           {v.none}
         </AppText>
       ) : (
@@ -315,14 +314,14 @@ export function ProteinValueScreen() {
                   }}
                   style={[styles.filter, g === group && styles.filterOn]}
                 >
-                  <AppText variant="caption" weight={g === group ? 'extrabold' : 'semibold'} tone={g === group ? 'gold' : 'muted'}>
+                  <AppText variant="caption" weight={g === group ? 'bold' : 'semibold'} tone={g === group ? 'gold' : 'muted'}>
                     {v.filters[g]}
                   </AppText>
                 </Pressable>
               ))}
             </View>
           ) : null}
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {v.tapHint}
           </AppText>
           <View style={styles.list}>
@@ -348,14 +347,14 @@ export function ProteinValueScreen() {
                       <View style={styles.rowHead}>
                         <Medal rank={rank} />
                         <View style={styles.flex}>
-                          <AppText weight="extrabold">{titled(foodName(item.key))}</AppText>
+                          <AppText weight="semibold">{titled(foodName(item.key))}</AppText>
                           <View style={styles.packRow}>
-                            <AppText variant="small" tone="muted">
+                            <AppText variant="small" tone="secondary">
                               {v.pack(item.packUsd, v.packs[item.key] ?? '')}
                             </AppText>
                             {item.mine ? (
                               <View style={styles.mine} testID={`value-mine-${item.key}`}>
-                                <AppText variant="caption" weight="extrabold" tone="swap">
+                                <AppText variant="caption" weight="semibold" tone="swap">
                                   {v.yourPrice}
                                 </AppText>
                               </View>
@@ -363,10 +362,10 @@ export function ProteinValueScreen() {
                           </View>
                         </View>
                         <View style={styles.price}>
-                          <AppText variant="title" weight="extrabold" tone={TIER_TONE[item.tier]} testID={`value-price-shown-${item.key}`}>
+                          <AppText variant="title" weight="bold" tone={TIER_TONE[item.tier]} testID={`value-price-shown-${item.key}`}>
                             {v.usd(item.per20g)}
                           </AppText>
-                          <AppText variant="caption" tone="muted">
+                          <AppText variant="caption" tone="secondary">
                             {v.per20gShort}
                           </AppText>
                         </View>
@@ -374,13 +373,13 @@ export function ProteinValueScreen() {
                       <ValueBar fraction={item.gramsPerDollar / maxGrams} tier={item.tier} delayMs={Math.min(i, 10) * duration.valueBarStagger} testID={`value-bar-${item.key}`} />
                       <View style={styles.rowFoot}>
                         {item.tier === 'great' ? <SmartBuyStamp testID={`value-smart-${item.key}`} /> : null}
-                        <AppText variant="caption" weight="semibold" tone="muted" style={styles.flex}>
+                        <AppText variant="caption" weight="semibold" tone="secondary" style={styles.flex}>
                           {v.gramsPerDollar(item.gramsPerDollar)}
                         </AppText>
                         {onList ? (
                           <View style={styles.listedRow} testID={`value-listed-${item.key}`}>
                             <Icon name="checkmark-circle" tint={color.valueGood} small />
-                            <AppText variant="caption" weight="bold" tone="energy">
+                            <AppText variant="caption" weight="semibold" tone="energy">
                               {v.onList}
                             </AppText>
                           </View>
@@ -399,7 +398,7 @@ export function ProteinValueScreen() {
 
       <View style={styles.noteRow}>
         <Icon name="information-circle" tint={color.textMuted} small />
-        <AppText variant="small" tone="muted" style={styles.flex} testID="value-note">
+        <AppText variant="small" tone="secondary" style={styles.flex} testID="value-note">
           {v.note}
         </AppText>
       </View>

@@ -89,7 +89,7 @@ function DishPicture({ name, emoji, height = size.foodImage, tone = 'protein', t
         {phase === 'drawing' ? (
           <View style={styles.drawing} testID={testID ? `${testID}-drawing` : undefined}>
             <Icon name="sparkles" tint={color.onPrimary} small />
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {copy.food.drawing}
             </AppText>
           </View>
@@ -112,7 +112,7 @@ function DishPicture({ name, emoji, height = size.foodImage, tone = 'protein', t
       {phase === 'shown' ? (
         <View style={styles.tag} testID={testID ? `${testID}-ai` : undefined}>
           <Icon name="sparkles" tint={color.text} small />
-          <AppText variant="caption" weight="bold">
+          <AppText variant="caption" weight="semibold">
             {copy.food.aiTag}
           </AppText>
         </View>

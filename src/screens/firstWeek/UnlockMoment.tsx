@@ -125,17 +125,17 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="extrabold" tone="gold" align="center" style={styles.eyebrow} testID="unlock-eyebrow">
+          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow} testID="unlock-eyebrow">
             {eyebrow}
           </AppText>
-          <AppText variant="headline" weight="extrabold" align="center" accessibilityLiveRegion="polite" testID="unlock-title">
+          <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="unlock-title">
             {title}
           </AppText>
-          <AppText variant="bodyLarge" tone="muted" align="center">
+          <AppText variant="bodyLarge" tone="secondary" align="center">
             {body}
           </AppText>
           {graduate && daysLogged >= GRAD_DAYS_SAID_FROM ? (
-            <AppText variant="body" weight="extrabold" tone="gold" align="center" testID="unlock-grad-days">
+            <AppText variant="body" weight="semibold" tone="gold" align="center" testID="unlock-grad-days">
               {fw.gradDays(daysLogged)}
             </AppText>
           ) : null}
@@ -147,7 +147,7 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
                     <LinearGradient colors={gradient.weekNode} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
                     <Icon name={UNLOCK_ICON[k]} tint={color.onPrimary} small />
                   </View>
-                  <AppText variant="body" weight="extrabold" style={styles.flex}>
+                  <AppText variant="body" weight="semibold" style={styles.flex}>
                     {fw.names[k]}
                   </AppText>
                 </View>

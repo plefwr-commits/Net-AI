@@ -79,10 +79,10 @@ export function HealthConnectCard({ date, testID = 'health-connect' }: { date: L
           </LinearGradient>
         </Animated.View>
         <View style={styles.flex}>
-          <AppText variant="small" weight="extrabold" tone="gold">
+          <AppText variant="small" weight="semibold" tone="gold">
             {source}
           </AppText>
-          <AppText weight="extrabold" testID={`${testID}-title`}>
+          <AppText weight="semibold" testID={`${testID}-title`}>
             {phase === 'done' ? copy.healthSync.synced : copy.healthSync.connectTitle}
           </AppText>
         </View>
@@ -94,7 +94,7 @@ export function HealthConnectCard({ date, testID = 'health-connect' }: { date: L
               <FadeIn>
                 <View style={styles.stat} testID="health-synced-steps">
                   <Icon name="walk" tint={color.energy} small />
-                  <RollingNumber weight="extrabold" value={steps} from={0} durationMs={duration.revealFill} format={copy.healthSync.syncedSteps} />
+                  <RollingNumber weight="semibold" value={steps} from={0} durationMs={duration.revealFill} format={copy.healthSync.syncedSteps} />
                 </View>
               </FadeIn>
             ) : null}
@@ -102,23 +102,23 @@ export function HealthConnectCard({ date, testID = 'health-connect' }: { date: L
               <FadeIn delayMs={duration.stagger}>
                 <View style={styles.stat} testID="health-synced-sleep">
                   <Icon name="moon" tint={color.gold} small />
-                  <RollingNumber weight="extrabold" value={sleep} from={0} durationMs={duration.revealFill} format={(n) => copy.healthSync.syncedSleep(Math.round(n))} />
+                  <RollingNumber weight="semibold" value={sleep} from={0} durationMs={duration.revealFill} format={(n) => copy.healthSync.syncedSleep(Math.round(n))} />
                 </View>
               </FadeIn>
             ) : null}
           </View>
         ) : (
-          <AppText tone="muted">{copy.healthSync.syncedEmpty}</AppText>
+          <AppText tone="secondary">{copy.healthSync.syncedEmpty}</AppText>
         )
       ) : (
         <>
-          <AppText variant="small" tone="muted">
+          <AppText variant="small" tone="secondary">
             {phase === 'failed' ? copy.healthSync.notAllowed(source) : copy.healthSync.connectLine}
           </AppText>
           {phase === 'busy' ? (
             <View style={styles.busy}>
               <ActivityIndicator color={color.accent} />
-              <AppText weight="bold" tone="accent">
+              <AppText weight="semibold" tone="accent">
                 {copy.healthSync.connecting}
               </AppText>
             </View>
@@ -154,7 +154,7 @@ export function LiveBadge({ testID }: { testID?: string }) {
   return (
     <View style={styles.live} testID={testID} accessibilityLabel={copy.healthSync.from(sourceName())}>
       <Animated.View style={[styles.dot, { opacity: glow }]} />
-      <AppText variant="caption" weight="extrabold" tone="energy">
+      <AppText variant="caption" weight="semibold" tone="energy">
         {copy.healthSync.live}
       </AppText>
     </View>
@@ -181,10 +181,10 @@ export function SleepFromHealth({ date, onFilled }: { date: LocalDate; onFilled:
             <Icon name="heart" tint={color.onPrimary} small />
           </Animated.View>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="extrabold" tone="onPrimary">
+            <AppText variant="caption" weight="semibold" tone="onPrimary">
               {copy.healthSync.from(source)}
             </AppText>
-            <AppText weight="extrabold" tone="onPrimary">
+            <AppText weight="semibold" tone="onPrimary">
               {copy.healthSync.slept(minutes)}
             </AppText>
           </View>
@@ -197,12 +197,12 @@ export function SleepFromHealth({ date, onFilled }: { date: LocalDate; onFilled:
   return busy ? (
     <View style={styles.busy}>
       <ActivityIndicator color={color.accent} />
-      <AppText weight="bold" tone="accent">
+      <AppText weight="semibold" tone="accent">
         {copy.healthSync.connecting}
       </AppText>
     </View>
   ) : missed ? (
-    <AppText variant="small" tone="muted" testID="gm-health-missed">
+    <AppText variant="small" tone="secondary" testID="gm-health-missed">
       {copy.healthSync.notAllowed(source)}
     </AppText>
   ) : (
@@ -227,7 +227,7 @@ export function SleepFromHealth({ date, onFilled }: { date: LocalDate; onFilled:
       <Animated.View style={{ transform: [{ scale: heart }] }}>
         <Icon name="heart" tint={color.protein} small />
       </Animated.View>
-      <AppText weight="extrabold" tone="accent">
+      <AppText weight="semibold" tone="accent">
         {copy.healthSync.fillIn}
       </AppText>
     </Pressable>

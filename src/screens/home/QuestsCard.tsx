@@ -65,11 +65,11 @@ function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
       </Animated.View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
-          <AppText variant="small" weight="bold" style={[styles.flex, quest.done ? styles.doneText : null]}>
+          <AppText variant="small" weight="semibold" style={[styles.flex, quest.done ? styles.doneText : null]}>
             {title}
           </AppText>
           {progress ? (
-            <AppText variant="caption" weight="extrabold" tone={quest.done ? 'gold' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={quest.done ? 'gold' : 'muted'}>
               {progress}
             </AppText>
           ) : null}
@@ -91,10 +91,10 @@ export function QuestsCard({ quests, poppedKey, celebrate }: { quests: readonly 
       {all ? <LinearGradient colors={[color.proteinSoft, color.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
       <View style={styles.header}>
         <Icon name={all ? 'trophy' : 'flag'} tint={color.gold} />
-        <AppText variant="bodyLarge" weight="extrabold" style={styles.flex}>
+        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
           {copy.quests.title}
         </AppText>
-        <AppText variant="small" weight="extrabold" tone="gold" testID="quests-count">
+        <AppText variant="small" weight="semibold" tone="gold" testID="quests-count">
           {copy.quests.count(doneCount, quests.length)}
         </AppText>
       </View>
