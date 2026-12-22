@@ -4,7 +4,6 @@
 // numbers off is here too. Nothing here is advice, and the app says so.
 
 import * as WebBrowser from 'expo-web-browser';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
@@ -16,6 +15,7 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -66,13 +66,13 @@ export function SupportScreen() {
 
   return (
     <Screen footer={<TextLink testID="support-back" label={copy.calm.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
-      <LinearGradient colors={gradient.lab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.lab} style={styles.hero}>
         <Icon name="heart" tint={color.onPrimary} big />
         <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="support-title">
           {copy.calm.supportTitle}
         </AppText>
         <AppText tone="onPrimary">{copy.calm.supportIntro}</AppText>
-      </LinearGradient>
+      </PlateView>
 
       <Place index={0} testID="support-doctor" icon="medkit" tint={color.feelMood} title={copy.calm.supportDoctorTitle} body={copy.calm.supportDoctorBody} />
       <Place

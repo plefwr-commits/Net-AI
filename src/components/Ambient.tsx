@@ -1,11 +1,13 @@
 // The glow behind a full-screen moment (a celebration): two soft light sources
-// behind the content. Everyday screens are flat; light is saved for moments.
+// on the marble. Everyday screens are flat; light is saved for moments.
 
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 
 import { useSvgId } from '@/hooks/useSvgId.ts';
 import { color, opacity, size } from '@/theme/tokens.ts';
+
+import { Marble } from './Material.tsx';
 
 export type AmbientTone = 'energy' | 'protein' | 'swap' | 'freeze';
 
@@ -20,6 +22,8 @@ export function Ambient({ tone = 'energy' }: { tone?: AmbientTone }) {
   const glowA = useSvgId('glowA');
   const glowB = useSvgId('glowB');
   return (
+    <>
+    <Marble />
     <View pointerEvents="none" style={styles.wrap}>
       <Svg width="100%" height="100%">
         <Defs>
@@ -36,6 +40,7 @@ export function Ambient({ tone = 'energy' }: { tone?: AmbientTone }) {
         <Rect x="0" y="0" width="100%" height="100%" fill={`url(#${glowB})`} />
       </Svg>
     </View>
+    </>
   );
 }
 

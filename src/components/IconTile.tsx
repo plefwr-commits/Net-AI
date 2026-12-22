@@ -1,4 +1,4 @@
-// The square an icon sits in at the start of a row: one quiet tile for every
+// The square an icon sits in at the start of a row: one quiet marble tile for every
 // row in the app, so a list reads as a list and not as a box of stickers.
 // The glyph is the text color; the accent is kept for the one row that's new
 // or waiting, and protein's amber for the rows about protein.
@@ -24,5 +24,5 @@ export function IconTile({ name, tone = 'default' }: { name: IconName; tone?: Ic
 }
 
 const styles = StyleSheet.create({
-  tile: { width: size.iconTile, height: size.iconTile, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  tile: { width: size.iconTile, height: size.iconTile, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: size.hairline, borderColor: color.border },
 });

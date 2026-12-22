@@ -18,6 +18,7 @@ import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import type { CoachCard } from '@/coach/coachChat.ts';
 import { copy } from '@/copy/en-US.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
@@ -121,7 +122,7 @@ export function NotesCard({
   const thisWeek = card.frame.nextWeek <= today;
   return (
     <View style={styles.card} testID="coach-notes">
-      <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.head}>
+      <PlateView colors={gradient.protein} style={styles.head}>
         <View style={styles.headIcon}>
           <Icon name="newspaper" tint={color.onPrimary} />
         </View>
@@ -133,7 +134,7 @@ export function NotesCard({
             {weekRange(notes.weekStart, notes.through)}
           </AppText>
         </View>
-      </LinearGradient>
+      </PlateView>
 
       <View style={styles.tiles}>
         <Tile

@@ -18,6 +18,7 @@ import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.t
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { SmartBuyStamp } from '@/components/ValueChip.tsx';
@@ -225,7 +226,7 @@ export function ProteinValueScreen() {
       }
     >
       <FadeIn>
-        <LinearGradient colors={gradient.value} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="value-hero">
+        <PlateView colors={gradient.value} style={styles.hero} testID="value-hero">
           <AppText variant="small" weight="semibold" tone="onPrimary">
             {v.kicker}
           </AppText>
@@ -276,7 +277,7 @@ export function ProteinValueScreen() {
               ) : null}
             </View>
           ) : null}
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
 
       {added !== null ? (

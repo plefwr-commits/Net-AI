@@ -33,6 +33,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { PHASE_COLOR, PHASE_SOFT, PhaseRing } from '@/components/PhaseRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -203,7 +204,7 @@ export function CycleScreen() {
 
   return (
     <Screen footer={<TextLink testID="cycle-back" label={t.back} onPress={back} />}>
-      <LinearGradient colors={gradient.cycle} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.cycle} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
             <AppText variant="caption" weight="semibold" tone="onPrimary">
@@ -218,7 +219,7 @@ export function CycleScreen() {
           </View>
         </View>
         <AppText tone="onPrimary">{t.heroBody}</AppText>
-      </LinearGradient>
+      </PlateView>
 
       {paused ? (
         <Card testID="cycle-paused">

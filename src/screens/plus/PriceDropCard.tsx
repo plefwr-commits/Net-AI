@@ -13,6 +13,7 @@ import type { PlusStep } from '@core/plus.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -60,7 +61,7 @@ export function PriceDropCard({ view, step, today }: { view: PlusView; step: Plu
         }}
         style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
       >
-        <LinearGradient colors={gradient.plusDrop} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.card}>
+        <PlateView colors={gradient.plusDrop} style={styles.card}>
           <Shine />
           <View style={styles.kicker}>
             <Icon name="sparkles" tint={color.onPrimary} small />
@@ -84,7 +85,7 @@ export function PriceDropCard({ view, step, today }: { view: PlusView; step: Plu
           <AppText variant="small" weight="semibold" tone="onPrimary">
             {p.homeLine}
           </AppText>
-        </LinearGradient>
+        </PlateView>
       </Pressable>
       <TextLink inline tone="muted" testID="plus-drop-later" label={p.dropLater} onPress={() => putOffPriceDrop(today)} />
     </View>

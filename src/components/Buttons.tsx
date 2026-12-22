@@ -1,5 +1,5 @@
-// ONE primary button per screen: a solid gold pill that springs under the
-// finger. Every other action is a SecondaryButton (a quiet raised pill) or a
+// ONE primary button per screen: a pill of brushed gold that springs under the
+// finger. Every other action is a SecondaryButton (white with a gold edge) or a
 // TextLink.
 
 import { type ReactNode, useState } from 'react';
@@ -9,6 +9,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
+import { Plate, PlateRim } from './Material.tsx';
 
 interface ButtonProps {
   label: string;
@@ -26,13 +27,17 @@ interface ButtonProps {
 function usePressScale() {
   const reduceMotion = useReduceMotion();
   const [scale] = useState(() => new Animated.Value(1));
+  const [held, setHeld] = useState(false);
   return {
     scale,
+    held,
     pressIn: () => {
+      setHeld(true);
       if (reduceMotion) return;
       Animated.timing(scale, { toValue: size.pressScale, duration: duration.pressIn, useNativeDriver: true }).start();
     },
     pressOut: () => {
+      setHeld(false);
       if (reduceMotion) return;
       Animated.spring(scale, { toValue: 1, friction: 4, tension: 180, useNativeDriver: true }).start();
     },
@@ -59,6 +64,12 @@ export function PrimaryButton({ label, onPress, disabled = false, busy = false, 
           { backgroundColor: inactive ? color.primaryDisabled : pressed ? color.primaryPressed : color.primary },
         ]}
       >
+        {inactive ? null : (
+          <>
+            <Plate dim={press.held} />
+            <PlateRim />
+          </>
+        )}
         {leading}
         <AppText variant="bodyLarge" weight="semibold" tone={inactive ? 'muted' : 'onPrimary'} align="center">
           {busy && busyLabel ? busyLabel : label}
@@ -83,7 +94,7 @@ export function SecondaryButton({ label, onPress, disabled = false, testID, lead
         onPressOut={press.pressOut}
         style={({ pressed }) => [
           styles.secondary,
-          { backgroundColor: pressed ? color.surfaceHigh : color.surfaceRaised },
+          { backgroundColor: pressed ? color.surfaceRaised : color.surface },
         ]}
       >
         {leading}
@@ -141,6 +152,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
+    borderWidth: size.hairline,
+    borderColor: color.borderGold,
   },
   link: {
     minHeight: size.touchMin,

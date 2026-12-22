@@ -1,10 +1,9 @@
 // An AI picture of a dish (Stage 16), at a medium size on a rounded card. While
 // it loads, and whenever there's no picture, the dish's own art shows instead:
-// a warm gradient with its emoji (or a plate) and a soft shimmer. A dish with no
+// a gold plate with its emoji (or a plate) and a soft shimmer. A dish with no
 // picture yet is drawn once ("Drawing your dish") and fades in when it's ready.
 // Real pictures carry a small "AI picture" tag. Reduce Motion: no shimmer, no fade.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 
@@ -15,6 +14,7 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 
 import { AppText } from './AppText.tsx';
 import { Icon } from './Icon.tsx';
+import { materialFor, Plate } from './Material.tsx';
 
 export interface FoodImageProps {
   name: string;
@@ -77,7 +77,7 @@ function DishPicture({ name, emoji, height = size.foodImage, tone = 'protein', t
 
   return (
     <View style={[styles.wrap, { height }]} testID={testID} accessible accessibilityRole="image" accessibilityLabel={copy.food.picture(name)}>
-      <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      <Plate material={materialFor(colors)} cut={name.length} />
       <View style={styles.art} testID={testID ? `${testID}-art` : undefined}>
         {emoji ? (
           <AppText variant="display" accessibilityElementsHidden importantForAccessibility="no">

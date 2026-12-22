@@ -13,6 +13,7 @@ import { INVITE_CODE_LENGTH } from '@core/invites.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { materialFor, Plate } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, gradient, letterSpacing, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
@@ -105,7 +106,7 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
     <Animated.View style={[styles.wrap, { transform: [{ rotate }] }]} accessible accessibilityLabel={accessibilityLabel} testID={testID}>
       <Animated.View pointerEvents="none" style={[styles.halo, { opacity: haloFade }]} />
       <Animated.View style={[styles.top, topMove]}>
-        <LinearGradient colors={gradient.inviteTicket} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <Plate material={materialFor(gradient.inviteTicket)} />
         <View style={styles.kickerRow}>
           <View style={styles.pill}>
             <Icon name="sparkles" tint={color.ticket} small />
@@ -138,7 +139,7 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
       </Animated.View>
       <Animated.View style={stubMove}>
         <View style={styles.stub}>
-          <LinearGradient colors={gradient.inviteStub} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Plate material={materialFor(gradient.inviteStub)} cut={2} />
           <Icon name="ticket" tint={color.onPrimary} small />
           <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.flex}>
             {stub}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { color, fontFamily, fontSize, letterSpacing, lineHeight, readable } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, letterSpacing, lineHeight, readable, readableBig } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
 export type TextTone = 'default' | 'secondary' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze' | 'onDark' | 'onDarkSoft' | 'onDarkGold';
@@ -26,6 +26,13 @@ const toneColor: Record<TextTone, string> = {
   onDarkGold: color.gold,
 };
 
+/** Large text in gold shines a step brighter (see readableBig). */
+const bigTone: Partial<Record<TextTone, string>> = {
+  accent: readableBig(color.accent),
+  protein: readableBig(color.protein),
+  gold: readableBig(color.gold),
+};
+
 /** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */
 const TIGHT = new Set<TextVariant>(['headline', 'display', 'hero']);
 const SNUG = new Set<TextVariant>(['title', 'bodyLarge']);
@@ -47,7 +54,7 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
         {
           fontSize: fontSize[variant],
           lineHeight: lineHeight[variant],
-          color: toneColor[tone],
+          color: (TIGHT.has(variant) ? bigTone[tone] : undefined) ?? toneColor[tone],
           fontFamily: fontFamily[weight],
           letterSpacing: TIGHT.has(variant) ? letterSpacing.tight : SNUG.has(variant) ? letterSpacing.snug : letterSpacing.normal,
         },

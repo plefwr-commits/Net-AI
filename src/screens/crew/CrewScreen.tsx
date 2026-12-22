@@ -39,6 +39,7 @@ import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
@@ -196,7 +197,7 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
       }
     >
       <FadeIn>
-        <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <PlateView colors={gradient.swap} style={styles.hero}>
           <View style={styles.avatarStack} importantForAccessibility="no-hide-descendants">
             {CREW_GRADIENTS.slice(0, 4).map((g, i) => (
               <LinearGradient key={i} colors={g} style={[styles.stackDot, i > 0 ? styles.stackOverlap : null]}>
@@ -218,7 +219,7 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
               </AppText>
             </View>
           ))}
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
       <View style={styles.row}>
         <Icon name="lock-closed" tint={color.accent} small />
@@ -279,7 +280,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
       }
     >
       <FadeIn>
-        <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="crew-hero">
+        <PlateView colors={gradient.swap} style={styles.hero} testID="crew-hero">
           <View style={styles.row}>
             <View style={styles.flex}>
               <AppText variant="caption" weight="semibold" tone="onPrimary">
@@ -315,7 +316,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
               {room ? copy.crews.inviteHint : copy.crews.full}
             </AppText>
           </View>
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
 
       <FadeIn delayMs={duration.fast}>
@@ -531,7 +532,7 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
   const challenge = crewChallenge(snapshot.members, today);
   return (
     <Pressable testID="crew-home" accessibilityRole="button" onPress={open}>
-      <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeCard}>
+      <PlateView colors={gradient.swap} style={styles.homeCard}>
         <View style={styles.row}>
           <View style={styles.flex}>
             <AppText weight="semibold" tone="onPrimary" numberOfLines={1}>
@@ -555,7 +556,7 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
         <AppText variant="caption" weight="semibold" tone="onPrimary">
           {challenge.complete ? copy.crews.challengeDone : copy.crews.challengeProgress(challenge.done, challenge.target)}
         </AppText>
-      </LinearGradient>
+      </PlateView>
     </Pressable>
   );
 }

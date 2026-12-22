@@ -47,8 +47,11 @@ export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.p
       <Svg width={diameter} height={diameter}>
         <Defs>
           <LinearGradient id={gradId} x1="1" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={gradient.protein[0]} />
-            <Stop offset="1" stopColor={gradient.protein[1]} />
+            <Stop offset="0" stopColor={gradient.proteinBand[0]} />
+            <Stop offset="0.3" stopColor={gradient.proteinBand[1]} />
+            <Stop offset="0.5" stopColor={gradient.proteinBand[2]} />
+            <Stop offset="0.75" stopColor={gradient.proteinBand[3]} />
+            <Stop offset="1" stopColor={gradient.proteinBand[4]} />
           </LinearGradient>
         </Defs>
         <Circle cx={center} cy={center} r={radius} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />

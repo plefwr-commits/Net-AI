@@ -5,12 +5,12 @@ import SwiftUI
 /// ink with ivory words, protein in amber to gold, water in pearl, and meals in
 /// champagne when numbers are off. No cold grey, no purple, no red.
 enum NetColor {
-  static let ink = rgb(0x26, 0x1D, 0x10)
-  static let ivory = rgb(0xFF, 0xFE, 0xFC)
-  static let amber = rgb(0xCF, 0x8F, 0x26)
-  static let gold = rgb(0xE3, 0xBE, 0x5A)
-  static let champagne = rgb(0xF0, 0xE1, 0xB6)
-  static let pearl = rgb(0xE7, 0xDD, 0xC8)
+  static let ink = rgb(0x19, 0x15, 0x15)
+  static let ivory = rgb(0xF6, 0xF5, 0xF2)
+  static let amber = rgb(0xBD, 0x8D, 0x34)
+  static let gold = rgb(0xDE, 0xB7, 0x67)
+  static let champagne = rgb(0xE1, 0xCC, 0x9C)
+  static let pearl = rgb(0xD4, 0xCE, 0xC1)
 
   private static func rgb(_ red: Double, _ green: Double, _ blue: Double) -> Color {
     return Color(red: red / 255, green: green / 255, blue: blue / 255)

@@ -18,6 +18,7 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -132,7 +133,7 @@ export function GardenScreen() {
     <Screen
       footer={<TextLink testID="garden-back" label={copy.legal.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
-      <LinearGradient colors={gradient.garden} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.garden} style={styles.hero}>
         <AppText variant="caption" weight="semibold" tone="onPrimary">
           {copy.garden.kicker.toUpperCase()}
         </AppText>
@@ -161,7 +162,7 @@ export function GardenScreen() {
         <AppText variant="small" weight="semibold" tone="onPrimary" testID="garden-stage-line">
           {copy.garden.stageLine(garden.count)}
         </AppText>
-      </LinearGradient>
+      </PlateView>
 
       <View style={styles.bed} testID="garden-bed">
         {Array.from({ length: plots }, (_, i) => {

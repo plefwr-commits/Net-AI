@@ -1,44 +1,55 @@
 // THE design tokens. Every color, gradient, font, size, spacing value and
 // duration in the app lives here; components read tokens and never raw values.
 //
-// The look (DESIGN.md): white marble and gold. Surfaces are warm whites, edges
-// are hairlines, text is a near-black with gold in it. Gold is the one thing to
-// do and the protein win; calories stay a quiet stone. Everything else is a
-// shade of the same family: champagne, amber, bronze, pearl.
+// The look (DESIGN.md): white marble and gold. Pages are marble, edges are gold
+// hairlines, text is a warm near-black. Gold is the one thing to do and the
+// protein win; calories are the quiet grey marble. The big gold and marble
+// surfaces are drawn as materials (components/Material.tsx), not flat color.
 // Rules this file enforces (see tests/guards/tokens.test.ts):
-// - Every color is a warm white, a gold, a bronze or a stone. No cold grey, no
-//   purple, no red or warning colors at all.
+// - Every color is a marble, a gold, a bronze or a warm near-black. No cold
+//   grey, no purple, no red or warning colors at all.
 // - A color used as a fill is light enough for dark text on it. The same color
 //   as text or an icon on white uses its deeper twin (see readable).
 // - Over the max, the energy ring stays the same color: it is simply full.
 // - Disabled states and placeholder text are the text color at 50% opacity.
 // - Text is 13px minimum.
 
-/** Base palette. Only this file may contain hex values. */
+/**
+ * Base palette. Only this file may contain hex values. The marble, gold and
+ * grey marble were measured from one reference (white armor on a gold throne,
+ * in a marble hall), so they belong together: each gold is the same metal in
+ * more or less light. The materials in assets/textures use the same tones.
+ */
 export const palette = {
-  // Marble.
-  white: '#FFFEFC',
-  marble: '#FBFAF6',
-  marbleDeep: '#F5F0E4',
-  sand: '#EBE0C9',
-  ink: '#261D10',
-  // Gold.
-  gold: '#D2A941',
-  goldPressed: '#BC9434',
-  goldBright: '#E3BE5A',
-  champagne: '#F0E1B6',
-  amber: '#CF8F26',
-  bronze: '#B9873C',
-  umber: '#8A6936',
-  // Stone.
-  stone: '#BBA37A',
-  stoneLight: '#D8C8A6',
-  pearl: '#E7DDC8',
-  // The deep twins: these colors as text and icons on white.
-  goldDeep: '#7A5A14',
-  amberDeep: '#855808',
-  bronzeDeep: '#6A491C',
-  stoneDeep: '#63563B',
+  // White marble: cards in full light, a tile on a card, then the page, then its shaded veins.
+  white: '#F6F5F2',
+  ivory: '#EDEAE2',
+  marble: '#E4E2DA',
+  marbleDeep: '#DCD5C8',
+  sand: '#D1C9B8',
+  ink: '#191515',
+  // Gold, from full light to shade.
+  goldLight: '#DEB767',
+  goldBright: '#D3AA4A',
+  gold: '#BD8D34',
+  goldPressed: '#B3832C',
+  amber: '#A97725',
+  umber: '#865B1D',
+  /** Gold leaf thin enough for the marble to show through. */
+  champagne: '#E1CC9C',
+  /** Where the gold meets the brown marble. */
+  bronze: '#A3805A',
+  // Grey marble.
+  stone: '#9F988F',
+  stoneLight: '#C0BCB3',
+  pearl: '#D4CEC1',
+  // The deep twins: these colors as text and icons on marble.
+  goldDeep: '#6F480B',
+  amberDeep: '#784C07',
+  bronzeDeep: '#5E4630',
+  stoneDeep: '#57504B',
+  /** Big gold numbers and titles: they're large enough to read a step brighter. */
+  goldTitle: '#8F5E13',
 } as const;
 
 export const opacity = {
@@ -47,9 +58,9 @@ export const opacity = {
   /** Hairline borders and outlines. */
   hairline: 0.22,
   /** The quiet edge of a card or a divider between rows. */
-  line: 0.18,
+  line: 0.26,
   /** An edge that needs to be seen. */
-  edge: 0.42,
+  edge: 0.5,
   /** Secondary text: descriptions under a title. */
   secondary: 0.74,
   /** Small labels: the quietest text that still reads easily on every surface. */
@@ -84,6 +95,7 @@ const DEEP: Readonly<Record<string, string>> = {
   [palette.gold]: palette.goldDeep,
   [palette.goldPressed]: palette.goldDeep,
   [palette.goldBright]: palette.goldDeep,
+  [palette.goldLight]: palette.goldDeep,
   [palette.champagne]: palette.goldDeep,
   [palette.amber]: palette.amberDeep,
   [palette.bronze]: palette.bronzeDeep,
@@ -98,11 +110,17 @@ export function readable(tint: string): string {
   return DEEP[tint] ?? tint;
 }
 
+/** The same, for text of 32px and up: gold can show more of its shine there. */
+export function readableBig(tint: string): string {
+  const deep = readable(tint);
+  return deep === palette.goldDeep || deep === palette.amberDeep ? palette.goldTitle : deep;
+}
+
 export const color = {
   background: palette.marble,
   backgroundDeep: palette.marbleDeep,
   surface: palette.white,
-  surfaceRaised: palette.marbleDeep,
+  surfaceRaised: palette.ivory,
   surfaceHigh: palette.sand,
   glass: withOpacity(palette.white, opacity.glass),
 
@@ -117,6 +135,10 @@ export const color = {
   /** The one accent: links, the selected state, the tab you're on. */
   accent: palette.gold,
   accentDeep: palette.goldBright,
+  /** The rim of a gold plate, where the metal turns away from the light. */
+  plateRim: withOpacity(palette.umber, opacity.muted),
+  /** The light along a gold plate's top edge. */
+  plateLight: withOpacity(palette.white, opacity.edge),
   accentSoft: withOpacity(palette.gold, opacity.soft),
   accentFaint: withOpacity(palette.gold, opacity.track),
   /** The empty part of a neutral ring or bar. */
@@ -133,6 +155,8 @@ export const color = {
   border: withOpacity(palette.umber, opacity.line),
   /** An edge that needs to be seen: an input, a selected option. */
   borderStrong: withOpacity(palette.umber, opacity.edge),
+  /** The gold line around a white button. */
+  borderGold: palette.gold,
 
   /** The one primary button per screen: solid gold with dark text. */
   primary: palette.gold,
@@ -150,7 +174,7 @@ export const color = {
   energyEnd: palette.stoneLight,
   /** Protein: the win. */
   ringFill: palette.amber,
-  ringFillEnd: palette.goldBright,
+  ringFillEnd: palette.goldLight,
   ringTrack: withOpacity(palette.amber, opacity.track),
   protein: palette.amber,
   proteinSoft: withOpacity(palette.amber, opacity.soft),
@@ -282,18 +306,18 @@ export const color = {
   ticketEmpty: withOpacity(palette.goldBright, opacity.hairline),
   // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
   printPaper: '#FFFEFC',
-  printTint: '#F6F0E1',
-  printInk: '#261D10',
-  printInkSoft: '#63563B',
-  printLine: '#E6DCC4',
-  printAccent: '#7A5A14',
-  printProtein: '#8F6010',
-  printFiber: '#76562F',
-  printPlant: '#80631F',
-  printSleep: '#6A491C',
-  printEnergy: '#86590F',
-  printMood: '#6E603C',
-  printGut: '#8A6124',
+  printTint: '#F1EEE6',
+  printInk: '#191515',
+  printInkSoft: '#57504B',
+  printLine: '#DCD5C8',
+  printAccent: '#6F480B',
+  printProtein: '#865B1D',
+  printFiber: '#75593C',
+  printPlant: '#7B5C1C',
+  printSleep: '#5E4630',
+  printEnergy: '#784C07',
+  printMood: '#69615A',
+  printGut: '#825C28',
   reportShadow: palette.ink,
 
   ambientEnergy: withOpacity(palette.champagne, opacity.glass),
@@ -308,7 +332,9 @@ export const color = {
 /** Two-stop gradients, start to end. Every one is light enough for dark text on it. */
 export const gradient = {
   energy: [palette.stone, palette.stoneLight],
-  protein: [palette.amber, palette.goldBright],
+  protein: [palette.amber, palette.goldLight],
+  /** A ring drawn as a gold band: the light catches it twice on the way around. */
+  proteinBand: [palette.amber, palette.goldLight, palette.gold, palette.goldBright, palette.amber],
   swap: [palette.bronze, palette.champagne],
   flame: [palette.amber, palette.goldBright],
   /** Badge tiers 1 to 3 (Stage 6): bronze, pearl, gold. */
@@ -350,7 +376,7 @@ export const gradient = {
   plus: [palette.gold, palette.champagne],
   plusBadge: [palette.goldBright, palette.champagne],
   plusDrop: [palette.goldBright, palette.amber],
-  plusStairs: [palette.bronze, palette.amber, palette.gold, palette.goldBright, palette.champagne, palette.pearl],
+  plusStairs: [palette.amber, palette.goldPressed, palette.gold, palette.goldBright, palette.goldLight, palette.champagne],
   /** Stage 54: an opened day on the first-week track, the vault as it opens, and the week-done trophy. */
   weekNode: [palette.gold, palette.goldBright],
   unlockVault: [palette.goldBright, palette.champagne],

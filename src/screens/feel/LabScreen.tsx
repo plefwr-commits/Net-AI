@@ -32,6 +32,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -316,7 +317,7 @@ export function LabScreen() {
     <Screen
       footer={<TextLink testID="lab-back" label={copy.feel.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
-      <LinearGradient colors={gradient.lab} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.lab} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
             <AppText variant="caption" weight="semibold" tone="onPrimary">
@@ -332,7 +333,7 @@ export function LabScreen() {
         <AppText variant="small" weight="semibold" tone="onPrimary" testID="lab-week-checks">
           {copy.feel.checksWeek(weekChecks)}
         </AppText>
-      </LinearGradient>
+      </PlateView>
 
       {note ? (
         <FadeIn>

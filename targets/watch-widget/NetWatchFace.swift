@@ -86,10 +86,10 @@ struct FaceProvider: TimelineProvider {
 }
 
 private enum FaceColor {
-  static let amber = Color(red: 207.0 / 255, green: 143.0 / 255, blue: 38.0 / 255)
-  static let gold = Color(red: 227.0 / 255, green: 190.0 / 255, blue: 90.0 / 255)
-  static let champagne = Color(red: 240.0 / 255, green: 225.0 / 255, blue: 182.0 / 255)
-  static let pearl = Color(red: 231.0 / 255, green: 221.0 / 255, blue: 200.0 / 255)
+  static let amber = Color(red: 189.0 / 255, green: 141.0 / 255, blue: 52.0 / 255)
+  static let gold = Color(red: 222.0 / 255, green: 183.0 / 255, blue: 103.0 / 255)
+  static let champagne = Color(red: 225.0 / 255, green: 204.0 / 255, blue: 156.0 / 255)
+  static let pearl = Color(red: 212.0 / 255, green: 206.0 / 255, blue: 193.0 / 255)
 
   static func ring(_ calm: Bool) -> Gradient {
     return Gradient(colors: calm ? [champagne, pearl] : [amber, gold])

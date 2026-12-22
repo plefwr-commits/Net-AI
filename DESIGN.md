@@ -8,23 +8,27 @@ why behind them.
 
 ## The rules
 
-1. **Calm chrome, color in the data.** Backgrounds, cards, rows, buttons and
-   the tab bar are flat white marble. Color is for what the person
-   did: the protein ring, the bars, the garden, a level. Never for decoration.
+1. **Marble, white and gold.** Pages are veined white marble. Cards, rows and
+   the tab bar are flat white with a gold hairline. The one main button and a
+   screen's big feature card are brushed gold; the quiet features (GLP-1, the
+   lab, recovery) are grey marble. These three materials are pictures drawn by
+   `scripts/make-textures.mjs` from the same measured tones as the tokens, and
+   `components/Material.tsx` is the only way to use them.
 2. **One accent.** Gold marks the one thing to do on a screen (the
    PrimaryButton), the tab you're on, a link, and a row that has news.
-   Protein's amber is the win; calories stay a quiet stone. The whole app is
-   one family (white, ink, gold, champagne, amber, bronze, stone, pearl), so a
+   Protein is the gold ring; calories are the quiet grey marble one. The whole
+   app is one family (marble, ink, gold from light to shade, grey marble), so a
    feature is told apart by its icon, its shape and its words, never by a loud
    color of its own.
 3. **Gold to fill, deep gold to read.** Bright gold is too light for words on
    white. Fills (buttons, bars, rings, badges) use the bright golds with ink on
-   top; text and icons use the deep twin. `AppText` and `Icon` do this on their
-   own (`readable` in the tokens), and a test measures every pair.
+   top; text and icons use the deep twin, a step brighter from 32px up.
+   `AppText` and `Icon` do this on their own (`readable` in the tokens), and a
+   test measures every pair, and the materials too.
 4. **Lift by tone, not by glow.** A card is white on marble with a hairline
-   edge (`color.border`). A tile inside a card is one step deeper (`Card raised`, `color.borderStrong`). No glows,
-   no colored borders, no gradient fills on cards or buttons. The only
-   glow in the app is behind a full-screen moment (`Ambient`).
+   edge (`color.border`). A tile inside a card is one step deeper (`Card
+   raised`, `color.borderStrong`). No glows and no gradient fills on cards or
+   buttons. The only glow in the app is behind a full-screen moment (`Ambient`).
 5. **Three weights.** Bold for big numbers and screen titles, semibold for
    titles, labels and buttons, regular for reading. Descriptions use
    `tone="secondary"`; `muted` is for disabled, placeholder and small labels.
@@ -52,8 +56,9 @@ before what the app wants to show you. The rings shrink on a short screen
 
 | Use | Component |
 | --- | --- |
-| The one main action on a screen | `PrimaryButton` (solid gold) |
-| Any other action | `SecondaryButton` (raised pill) or `TextLink` |
+| The one main action on a screen | `PrimaryButton` (brushed gold) |
+| Any other action | `SecondaryButton` (white, gold edge) or `TextLink` |
+| A screen's big feature card | `PlateView` (gold or grey marble) |
 | A group of content | `Card` (`raised` for chosen or ready) |
 | A way into another screen | `LinkRow` inside a `LinkGroup` |
 | The icon at the start of a row | `IconTile` (`accent` for news, `protein` for protein) |

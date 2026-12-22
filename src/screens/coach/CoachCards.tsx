@@ -14,6 +14,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { type CoachCard, quizCombo, quizScore, recipeByKey } from '@/coach/coachChat.ts';
 import type { StopDish } from '@/coach/nextStop.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -66,7 +67,7 @@ export function MovesGrid({ onMove, targetG, quizBest }: { onMove: (m: CoachMove
       {COACH_MOVES.map((m, i) => (
         <FadeIn key={m} delayMs={i * duration.coachStagger} style={styles.tileWrap}>
           <Pressable testID={`coach-move-${m}`} accessibilityRole="button" accessibilityLabel={`${c.moves[m].title}. ${moveHint(m, targetG, quizBest)}`} onPress={() => onMove(m)} style={pressedStyle}>
-            <LinearGradient colors={MOVE_GRADIENT[m]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tile}>
+            <PlateView colors={MOVE_GRADIENT[m]} cut={i} style={styles.tile}>
               <View style={styles.tileIcon}>
                 <Icon name={MOVE_ICON[m]} tint={color.onPrimary} />
               </View>
@@ -78,7 +79,7 @@ export function MovesGrid({ onMove, targetG, quizBest }: { onMove: (m: CoachMove
                   {moveHint(m, targetG, quizBest)}
                 </AppText>
               </View>
-            </LinearGradient>
+            </PlateView>
           </Pressable>
         </FadeIn>
       ))}
@@ -338,12 +339,12 @@ export function FridgeCard({ card, prefs, onToggle, onBuild }: { card: Extract<C
           onPress={onBuild}
           style={({ pressed }) => ({ opacity: card.selected.length === 0 ? opacity.muted : pressed ? opacity.pressed : opacity.full })}
         >
-          <LinearGradient colors={gradient.moveFridge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.wideButton}>
+          <PlateView colors={gradient.moveFridge} style={styles.wideButton}>
             <Icon name="flash" tint={color.onPrimary} small />
             <AppText weight="semibold" tone="onPrimary">
               {c.fridge.build(card.selected.length)}
             </AppText>
-          </LinearGradient>
+          </PlateView>
         </Pressable>
       ) : null}
     </CardShell>
@@ -418,7 +419,7 @@ export function DishCard({
   if (!dish) return null;
   return (
     <CardShell testID="coach-dish" accent={color.protein}>
-      <LinearGradient colors={card.from === 'surprise' ? gradient.moveSurprise : gradient.moveFridge} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dishHead}>
+      <PlateView colors={card.from === 'surprise' ? gradient.moveSurprise : gradient.moveFridge} style={styles.dishHead}>
         {spinning && !landed ? (
           <Reel finalName={dish.name} names={reelNames(prefs)} spin={card.spin} onLand={() => setLandedSpin(card.spin)} />
         ) : (
@@ -441,7 +442,7 @@ export function DishCard({
           </FadeIn>
         ) : null}
         {spinning && landed ? <Confetti key={card.spin} /> : null}
-      </LinearGradient>
+      </PlateView>
       {landed && r && card.from !== 'ai' ? (
         <AppText variant="small" tone="secondary">
           {r.hook}
@@ -511,7 +512,7 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
     const newBest = final > card.bestBefore;
     return (
       <CardShell testID="coach-quiz" accent={color.swap}>
-        <LinearGradient colors={gradient.moveQuiz} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quizDone}>
+        <PlateView colors={gradient.moveQuiz} style={styles.quizDone}>
           <Icon name="trophy" tint={color.onPrimary} big />
           <AppText variant="display" weight="bold" tone="onPrimary" testID="quiz-final">
             {c.quiz.final(final, total)}
@@ -525,7 +526,7 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
             </AppText>
           </View>
           {newBest || tier === 'perfect' ? <Confetti /> : null}
-        </LinearGradient>
+        </PlateView>
         <View style={styles.row}>
           <Chip label={c.quiz.again} icon="refresh" onPress={onAgain} testID="quiz-again" filled />
         </View>
@@ -647,7 +648,7 @@ export function NoticedCard({ insights }: { insights: Insight[] }) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.insights} testID="coach-noticed">
       {cards.map(({ i, t }, n) => (
         <FadeIn key={`${i.kind}-${n}`} delayMs={n * duration.coachStagger}>
-          <LinearGradient colors={INSIGHT_COLORS[n % INSIGHT_COLORS.length]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.insight}>
+          <PlateView colors={INSIGHT_COLORS[n % INSIGHT_COLORS.length]} cut={n} style={styles.insight}>
             <View style={styles.row}>
               <View style={styles.tileIcon}>
                 <Icon name={INSIGHT_ICON[i.kind]} tint={color.onPrimary} small />
@@ -662,7 +663,7 @@ export function NoticedCard({ insights }: { insights: Insight[] }) {
             <AppText variant="small" weight="semibold" tone="onPrimary">
               {t.detail}
             </AppText>
-          </LinearGradient>
+          </PlateView>
         </FadeIn>
       ))}
     </ScrollView>

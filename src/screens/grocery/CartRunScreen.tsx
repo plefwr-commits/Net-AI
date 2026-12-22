@@ -38,6 +38,7 @@ import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { checkShopping, shoppingStore, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -164,7 +165,7 @@ export function CartRunScreen() {
       }
     >
       <FadeIn>
-        <LinearGradient colors={STORE_GRADIENT[store]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="cart-ready">
+        <PlateView colors={STORE_GRADIENT[store]} style={styles.hero} testID="cart-ready">
           <View style={styles.heroTop}>
             <View style={styles.heroDisc}>
               <Icon name="rocket" tint={color.onPrimary} big />
@@ -199,7 +200,7 @@ export function CartRunScreen() {
               </AppText>
             </View>
           </Pressable>
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
 
       {cards.length === 0 ? (
@@ -577,7 +578,7 @@ export function CartRunEntry({ items }: { items: readonly ShoppingItem[] }) {
       }}
       style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
     >
-      <LinearGradient colors={grocery.store ? STORE_GRADIENT[grocery.store] : gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.entry}>
+      <PlateView colors={grocery.store ? STORE_GRADIENT[grocery.store] : gradient.swap} style={styles.entry}>
         <View style={styles.heroDisc}>
           <Icon name="rocket" tint={color.onPrimary} />
         </View>
@@ -595,7 +596,7 @@ export function CartRunEntry({ items }: { items: readonly ShoppingItem[] }) {
           ) : null}
         </View>
         <Icon name="chevron-forward" tint={color.onPrimary} />
-      </LinearGradient>
+      </PlateView>
     </Pressable>
   );
 }

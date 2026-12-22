@@ -12,6 +12,7 @@ import { hostLabel, type IngredientLine, type LinkPowerUp, type LinkSite, parseL
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { openOriginal } from '@/cook/recipeLink.ts';
@@ -162,7 +163,7 @@ export function ProteinHero({ proteinG, from, packed, added }: { proteinG: numbe
     return () => spring.stop();
   }, [proteinG, bump, reduceMotion]);
   return (
-    <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+    <PlateView colors={gradient.protein} style={styles.hero}>
       <Animated.View style={{ transform: [{ scale: bump }] }}>
         <RollingNumber value={proteinG} from={from} format={(n) => copy.grab.proteinBig(n)} variant="display" weight="bold" tone="onPrimary" testID="grab-protein" />
       </Animated.View>
@@ -184,7 +185,7 @@ export function ProteinHero({ proteinG, from, packed, added }: { proteinG: numbe
           </View>
         ) : null}
       </View>
-    </LinearGradient>
+    </PlateView>
   );
 }
 

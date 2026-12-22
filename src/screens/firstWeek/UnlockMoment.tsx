@@ -18,6 +18,7 @@ import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { materialFor, Plate } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -113,7 +114,7 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
           </Animated.View>
           <Animated.View style={[styles.vault, { transform: [{ rotate }, { scale: vaultScale }] }]}>
             <View style={styles.vaultFill}>
-              <LinearGradient colors={graduate ? gradient.firstWeekDone : gradient.unlockVault} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+              <Plate material={materialFor(graduate ? gradient.firstWeekDone : gradient.unlockVault)} />
             </View>
             <Animated.View style={[styles.glyph, { opacity: lockFade, transform: [{ scale: size.burstScale }] }]}>
               <Icon name="lock-closed" tint={color.onPrimary} big />

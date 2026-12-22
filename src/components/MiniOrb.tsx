@@ -1,7 +1,7 @@
-// A small orb that fills from the bottom with protein's amber: one per day on
+// A small orb that fills from the bottom with brushed gold: one per day on
 // Home, and big in the day sheet. Full days get a star; today wears a bright
 // outline; days still to come are hollow. The fill rises on first show
-// (instant with Reduce Motion). Flat: no shine, no glow.
+// (instant with Reduce Motion). No glow.
 
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
@@ -10,6 +10,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, size } from '@/theme/tokens.ts';
 
 import { Icon } from './Icon.tsx';
+import { Plate } from './Material.tsx';
 
 export interface MiniOrbProps {
   /** 0..1 */
@@ -52,7 +53,9 @@ export function MiniOrb({ fill, diameter = size.miniOrb, hit = false, isToday = 
         },
       ]}
     >
-      {!future ? <Animated.View style={[StyleSheet.absoluteFill, styles.fill, { transform: [{ translateY }] }]} /> : null}
+      {!future ? <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY }] }]}>
+          <Plate />
+        </Animated.View> : null}
       {hit && !children ? <Icon name="star" tint={color.onPrimary} small /> : null}
       {children ? <View style={styles.center}>{children}</View> : null}
     </View>
@@ -61,6 +64,5 @@ export function MiniOrb({ fill, diameter = size.miniOrb, hit = false, isToday = 
 
 const styles = StyleSheet.create({
   orb: { overflow: 'hidden', borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
-  fill: { backgroundColor: color.protein },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

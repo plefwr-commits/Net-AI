@@ -1,11 +1,11 @@
-// The way into Chef mode from anywhere with a recipe (Stage 15): a glowing
-// protein-gradient button, never the amber one (each screen keeps its one).
+// The way into Chef mode from anywhere with a recipe (Stage 15): a
+// slim gold plate, never the primary button (each screen keeps its one).
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -18,7 +18,7 @@ export function CookItButton({ onPress, label = copy.chef.cookIt, detail, testID
       onPress={onPress}
       style={({ pressed }) => [styles.wrap, { opacity: pressed ? opacity.pressed : opacity.full, transform: [{ scale: pressed ? size.pressScale : 1 }] }]}
     >
-      <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fill}>
+      <PlateView colors={gradient.protein} style={styles.fill}>
         <View style={styles.icon}>
           <Icon name="flame" tint={color.protein} />
         </View>
@@ -33,7 +33,7 @@ export function CookItButton({ onPress, label = copy.chef.cookIt, detail, testID
           ) : null}
         </View>
         <Icon name="chevron-forward" tint={color.onPrimary} />
-      </LinearGradient>
+      </PlateView>
     </Pressable>
   );
 }

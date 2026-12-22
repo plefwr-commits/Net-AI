@@ -1,7 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { celebration, color, fontSize, gradient, opacity, palette, readable, themes, withOpacity } from '@/theme/tokens.ts';
+// @ts-expect-error -- no types ship with it
+import Jimp from 'jimp-compact';
+
+import { celebration, color, fontSize, gradient, opacity, palette, readable, readableBig, themes, withOpacity } from '@/theme/tokens.ts';
 
 function parse(value: string): { r: number; g: number; b: number } {
   if (value.startsWith('#')) {
@@ -56,12 +59,14 @@ function contrast(text: string, surface: string): number {
 const SURFACES = [color.background, color.surface, color.surfaceRaised];
 
 describe('design tokens', () => {
-  it('is all white and gold: every color is a warm white, a gold, a bronze or a stone', () => {
+  it('is all white and gold: every color is a marble, a gold, a bronze or a warm near-black', () => {
     for (const value of allColors) {
-      const { h, s } = hsl(parse(value));
-      expect({ value, warm: h >= 25 && h <= 60 }).toEqual({ value, warm: true });
-      // No plain grey: even the neutrals have gold in them.
-      expect({ value, tinted: s >= 0.18 }).toEqual({ value, tinted: true });
+      const { r, g, b } = parse(value);
+      const { h, s } = hsl({ r, g, b });
+      // Never a cold grey: red leads, blue trails, even in the quietest marble.
+      expect({ value, warm: r >= g && g >= b && r > b }).toEqual({ value, warm: true });
+      // Anything with real color in it is gold.
+      if (s >= 0.25) expect({ value, gold: h >= 25 && h <= 50 }).toEqual({ value, gold: true });
     }
     const names = [...Object.keys(palette), ...Object.keys(color)].join(' ');
     expect(names).not.toMatch(/red|error|danger|warn|grey|gray|purple/i);
@@ -70,7 +75,7 @@ describe('design tokens', () => {
   it('is a light marble page with near-black text', () => {
     expect(color.background).toBe(palette.marble);
     expect(color.text).toBe(palette.ink);
-    expect(hsl(parse(color.background)).l).toBeGreaterThan(0.92);
+    expect(hsl(parse(color.background)).l).toBeGreaterThan(0.86);
     expect(hsl(parse(color.surface)).l).toBeGreaterThan(hsl(parse(color.background)).l);
     expect(hsl(parse(color.text)).l).toBeLessThan(0.12);
   });
@@ -81,6 +86,8 @@ describe('design tokens', () => {
     for (const surface of SURFACES) {
       for (const [name, value] of Object.entries(texts)) expect({ name, surface, ok: contrast(value, surface) >= 4.5 }).toEqual({ name, surface, ok: true });
       for (const value of tones) expect({ value, surface, ok: contrast(readable(value), surface) >= 4.5 }).toEqual({ value, surface, ok: true });
+      // Large gold titles and numbers may shine a step brighter.
+      for (const value of [color.accent, color.protein, color.gold]) expect(contrast(readableBig(value), surface)).toBeGreaterThanOrEqual(3.5);
       // Placeholders and quiet icons.
       expect(contrast(color.textMuted, surface)).toBeGreaterThanOrEqual(3);
     }
@@ -89,6 +96,29 @@ describe('design tokens', () => {
   it('keeps every fill light enough for the dark text on it', () => {
     const fills = [color.primary, color.primaryPressed, color.chosen, ...Object.values(gradient).flat()].filter((c) => c.startsWith('#'));
     for (const value of fills) expect({ value, ok: contrast(color.onPrimary, value) >= 4.5 }).toEqual({ value, ok: true });
+  });
+
+  it('keeps the marble and gold materials the same tones as the tokens, and light enough for dark text', async () => {
+    const near = { marble: color.background, gold: color.primary, stone: palette.stoneLight };
+    for (const [name, token] of Object.entries(near)) {
+      const image = await Jimp.read(path.join(process.cwd(), `assets/textures/${name}.jpg`));
+      const { data } = image.bitmap;
+      const sum = [0, 0, 0];
+      let darkest = '#FFFFFF';
+      let count = 0;
+      for (let i = 0; i < data.length; i += 4 * 97) {
+        const px = `rgb(${data[i]}, ${data[i + 1]}, ${data[i + 2]})`;
+        if (contrast(color.text, px) < contrast(color.text, darkest)) darkest = px;
+        for (let k = 0; k < 3; k++) sum[k]! += data[i + k]!;
+        count += 1;
+      }
+      const want = parse(token);
+      const off = Math.max(...[want.r, want.g, want.b].map((v, k) => Math.abs(v - sum[k]! / count)));
+      expect({ name, near: off <= 18 }).toEqual({ name, near: true });
+      expect({ name, readable: contrast(color.text, darkest) >= 4.4 }).toEqual({ name, readable: true });
+    }
+    // Small quiet labels and links sit right on the page, veins and all.
+    for (const value of [color.textQuiet, readable(color.accent)]) expect(contrast(value, palette.marbleDeep)).toBeGreaterThanOrEqual(4.5);
   });
 
   it("reads on the watch's dark screen too", () => {

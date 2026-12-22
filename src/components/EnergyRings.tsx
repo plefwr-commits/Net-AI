@@ -108,11 +108,15 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
         <Defs>
           <LinearGradient id={energyId} x1="0" y1="0" x2="1" y2="1">
             <Stop offset="0" stopColor={theme.energy[0]} />
-            <Stop offset="1" stopColor={theme.energy[1]} />
+            <Stop offset="0.5" stopColor={theme.energy[1]} />
+            <Stop offset="1" stopColor={theme.energy[0]} />
           </LinearGradient>
           <LinearGradient id={proteinId} x1="1" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={gradient.protein[0]} />
-            <Stop offset="1" stopColor={gradient.protein[1]} />
+            <Stop offset="0" stopColor={gradient.proteinBand[0]} />
+            <Stop offset="0.3" stopColor={gradient.proteinBand[1]} />
+            <Stop offset="0.5" stopColor={gradient.proteinBand[2]} />
+            <Stop offset="0.75" stopColor={gradient.proteinBand[3]} />
+            <Stop offset="1" stopColor={gradient.proteinBand[4]} />
           </LinearGradient>
         </Defs>
         <Arc progress={energySweep.progress} radius={energyR} stroke={stroke} center={center} gradientId={energyId} track={color.orbTrack} />

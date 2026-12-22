@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs + spacing.xxs,
     backgroundColor: color.surface,
   },
-  mealChipOn: { borderColor: color.borderStrong, backgroundColor: color.surfaceHigh },
+  mealChipOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
   card: {
     gap: spacing.md,
     padding: spacing.md,

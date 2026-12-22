@@ -10,8 +10,8 @@ module.exports = {
   bundleIdentifier: '.watchkitapp.face',
   deploymentTarget: '10.0',
   colors: {
-    $accent: '#E3BE5A',
-    $widgetBackground: '#261D10',
+    $accent: '#D3AA4A',
+    $widgetBackground: '#191515',
   },
   entitlements: {
     'com.apple.security.application-groups': ['group.app.netai.nutrition'],

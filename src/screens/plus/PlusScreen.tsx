@@ -31,6 +31,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -183,7 +184,7 @@ function DropPanel({ view, step }: { view: PlusView; step: PlusStep }) {
   const to = view.labels[step];
   return (
     <FadeIn>
-      <LinearGradient colors={gradient.plusDrop} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.drop} testID="plus-drop">
+      <PlateView colors={gradient.plusDrop} style={styles.drop} testID="plus-drop">
         <View style={styles.dropKicker}>
           <Icon name="trending-down" tint={color.onPrimary} small />
           <AppText variant="small" weight="semibold" tone="onPrimary">
@@ -208,7 +209,7 @@ function DropPanel({ view, step }: { view: PlusView; step: PlusStep }) {
         <AppText variant="caption" tone="onPrimary">
           {p.claimHow}
         </AppText>
-      </LinearGradient>
+      </PlateView>
     </FadeIn>
   );
 }
@@ -376,7 +377,7 @@ export function PlusScreen() {
       }
     >
       <FadeIn>
-        <LinearGradient colors={gradient.plus} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="plus-hero">
+        <PlateView colors={gradient.plus} style={styles.hero} testID="plus-hero">
           <View style={styles.heroTop}>
             <PlusBadge testID="plus-badge" />
             <AppText variant="small" weight="semibold" tone="onPrimary">
@@ -419,7 +420,7 @@ export function PlusScreen() {
               </AppText>
             </View>
           </View>
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
 
       <OutcomeNote view={view} />

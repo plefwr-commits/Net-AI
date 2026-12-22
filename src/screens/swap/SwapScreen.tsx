@@ -6,7 +6,6 @@
 // confetti and the XP. "Just log the original" logs the craving with no
 // judgement.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
@@ -22,6 +21,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startChef } from '@/cook/chefSession.ts';
@@ -291,7 +291,7 @@ export function SwapScreen() {
           </>
         }
       >
-        <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+        <PlateView colors={gradient.swap} style={styles.hero}>
           <FoodImage name={option.name} emoji={flip.emoji} tone="swap" testID="flip-picture" />
           <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header">
             {option.name}
@@ -304,7 +304,7 @@ export function SwapScreen() {
             <HeroChip text={copy.swap.caloriesChip(option.calories)} />
             {option.fiber_g > 0 ? <HeroChip text={copy.swap.fiberChip(option.fiber_g)} /> : null}
           </View>
-        </LinearGradient>
+        </PlateView>
         <AppText variant="small" tone="secondary">
           {`${copy.swap.versus(flip.library ? flip.original.name : flip.craving)}: ${copy.swap.boost(flip.original.protein_g, option.protein_g)}`}
         </AppText>

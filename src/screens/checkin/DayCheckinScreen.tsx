@@ -699,7 +699,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  moodIconOn: { backgroundColor: color.surfaceHigh },
+  moodIconOn: { backgroundColor: color.chosen },
   hoursRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   stepper: {
     width: size.touchMin,

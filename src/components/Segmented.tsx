@@ -65,5 +65,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
   },
-  selected: { backgroundColor: color.surfaceHigh, borderColor: color.borderStrong },
+  selected: { backgroundColor: color.chosen, borderColor: color.borderGold },
 });

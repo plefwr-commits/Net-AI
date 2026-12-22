@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { color, duration, gutter, size, spacing } from '@/theme/tokens.ts';
 
+import { Marble } from './Material.tsx';
+
 export interface ScreenProps {
   children: ReactNode;
   /** Pinned under the scrolling content (where the one primary button lives). */
@@ -28,6 +30,7 @@ export function Screen({ children, footer, scroll = true, center = false, onRefr
   );
   return (
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
+      <Marble />
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {header ? <View style={styles.header}>{header}</View> : null}
         {scroll ? (

@@ -21,6 +21,7 @@ import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
@@ -125,7 +126,7 @@ export function Glp1Screen() {
   return (
     <Screen footer={<TextLink testID="glp1-back" label={t.back} onPress={back} />}>
       {justUp ? <Confetti /> : null}
-      <LinearGradient colors={gradient.glp1} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.glp1} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
             <AppText variant="caption" weight="semibold" tone="onPrimary">
@@ -140,7 +141,7 @@ export function Glp1Screen() {
           </View>
         </View>
         <AppText tone="onPrimary">{t.heroBody}</AppText>
-      </LinearGradient>
+      </PlateView>
 
       <Card testID="glp1-how">
         <AppText variant="bodyLarge" weight="semibold">

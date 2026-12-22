@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import type { IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { Plate, PlateRim } from '@/components/Material.tsx';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
 import { quickAddStore, useQuickAddOpen } from '@/navigation/quickAdd.ts';
 import { color, fontFamily, fontSize, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
@@ -33,6 +34,8 @@ function AddButton() {
         style={({ pressed }) => [styles.addPress, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
         <View style={styles.addOrb}>
+          <Plate cut={1} />
+          <PlateRim />
           <Ionicons name="add" size={size.addIcon} color={color.onPrimary} />
         </View>
       </Pressable>
@@ -68,7 +71,7 @@ export default function TabsLayout() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.background },
   bar: {
-    backgroundColor: color.background,
+    backgroundColor: color.surface,
     borderTopColor: color.border,
     borderTopWidth: size.hairline,
     minHeight: size.tabBar,
@@ -84,5 +87,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: color.primary,
+    overflow: 'hidden',
   },
 });

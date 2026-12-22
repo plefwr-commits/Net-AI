@@ -48,6 +48,13 @@ describe('design rules', () => {
     }
   });
 
+  it('makes every page marble and the one main button brushed gold', () => {
+    expect(read('src/components/Screen.tsx')).toMatch(/<Marble \/>/);
+    expect(read('src/components/Buttons.tsx')).toMatch(/<Plate dim/);
+    // The metal is for the main button and the big feature cards, never a plain card or row.
+    for (const rel of ['src/components/Card.tsx', 'src/components/LinkRow.tsx', 'src/components/IconTile.tsx']) expect(read(rel)).not.toMatch(/Plate/);
+  });
+
   it('gives the navigators our colors, so no default border or flash shows', () => {
     const root = read('src/app/_layout.tsx');
     expect(root).toMatch(/<ThemeProvider value=\{NAVIGATION_THEME\}>/);

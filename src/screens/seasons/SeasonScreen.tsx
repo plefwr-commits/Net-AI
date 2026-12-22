@@ -23,6 +23,7 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -108,7 +109,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
   return (
     <Screen footer={<TextLink label={copy.seasons.back} onPress={leave} testID="season-back" />}>
       <FadeIn>
-        <LinearGradient colors={colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero} testID="season-hero">
+        <PlateView colors={colors} style={styles.hero} testID="season-hero">
           <View style={styles.heroTop}>
             <View style={styles.pill}>
               <Icon name={THEME_ICON[season.theme]} tint={color.onPrimary} small />
@@ -154,7 +155,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
                 ? copy.seasons.notStarted
                 : copy.seasons.toNext(tier.forNext - tier.intoTier, tier.tier + 1)}
           </AppText>
-        </LinearGradient>
+        </PlateView>
       </FadeIn>
 
       <FadeIn delayMs={duration.fast}>
@@ -367,7 +368,7 @@ export function SeasonHomeCard({ now, toGo }: { now: SeasonNow; toGo: number }) 
       }}
       style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
     >
-      <LinearGradient colors={THEME_COLORS[season.theme]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeCard}>
+      <PlateView colors={THEME_COLORS[season.theme]} style={styles.homeCard}>
         <TierEmblem tier={tier.tier} small />
         <View style={styles.homeText}>
           <View style={styles.homeHead}>
@@ -388,7 +389,7 @@ export function SeasonHomeCard({ now, toGo }: { now: SeasonNow; toGo: number }) 
           </AppText>
         </View>
         <Icon name="chevron-forward" tint={color.onPrimary} />
-      </LinearGradient>
+      </PlateView>
     </Pressable>
   );
 }

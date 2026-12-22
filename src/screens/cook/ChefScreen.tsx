@@ -26,6 +26,7 @@ import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.t
 import { Confetti } from '@/components/Confetti.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { loadHandsFree, setHandsFree, useHandsFree } from '@/cook/chefStore.ts';
 import { cookbookSlug, recordCook, setRecipeSaved, totalCooks, useCookbook } from '@/cook/cookbook.ts';
@@ -382,7 +383,7 @@ function SaveHeart({ saved, onPress, testID }: { saved: boolean; onPress: () => 
 function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: number; saved: boolean; onSave: () => void }) {
   const rank = chefRank(dishes);
   return (
-    <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+    <PlateView colors={gradient.protein} style={styles.hero}>
       <View>
         <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-picture" />
         <View style={styles.rankPill} testID="chef-rank-pill">
@@ -402,7 +403,7 @@ function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: n
         <HeroChip text={copy.cook.calories(recipe.calories)} />
         <HeroChip text={copy.chef.stepsCount(recipe.steps.length)} />
       </View>
-    </LinearGradient>
+    </PlateView>
   );
 }
 

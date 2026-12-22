@@ -15,6 +15,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
 import { config } from '@/config.ts';
@@ -211,7 +212,7 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
       }
       footer={<TextLink label={l.back} onPress={goBack} testID="legal-back" />}
     >
-      <LinearGradient colors={hero.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={hero.colors} style={styles.hero}>
         <Breathing>
           <View style={styles.heroIcon}>
             <Icon name={hero.icon} tint={color.onPrimary} big />
@@ -228,7 +229,7 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
             {l.updated}
           </AppText>
         </View>
-      </LinearGradient>
+      </PlateView>
 
       <AppText variant="bodyLarge">{doc.intro}</AppText>
 

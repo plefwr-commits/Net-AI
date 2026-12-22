@@ -17,6 +17,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
@@ -138,7 +139,7 @@ export function CoachMemoryScreen() {
 
   return (
     <Screen footer={<TextLink label={m.back} onPress={goBack} testID="memory-back" />}>
-      <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
+      <PlateView colors={gradient.protein} style={styles.hero}>
         <View style={styles.heroIcon}>
           <Icon name="bookmark" tint={color.onPrimary} big />
         </View>
@@ -151,7 +152,7 @@ export function CoachMemoryScreen() {
           </AppText>
           <RollingNumber variant="bodyLarge" weight="semibold" tone="onPrimary" value={memory.on ? items.length : 0} format={(n) => m.count(n)} testID="memory-count" />
         </View>
-      </LinearGradient>
+      </PlateView>
 
       {memory.on ? (
         <View style={styles.teach} testID="memory-teach">

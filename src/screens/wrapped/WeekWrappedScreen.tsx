@@ -12,7 +12,6 @@
 // Never calories or weight. Reduce Motion: nothing moves on by itself, and no
 // counting, popping or flipping.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -32,6 +31,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FoodImage } from '@/components/FoodImage.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -162,7 +162,7 @@ function Story({ wrapped: w }: { wrapped: WeekWrapped }) {
   const onColor = slide !== 'card';
 
   return (
-    <LinearGradient colors={background} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.root, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.md }]} testID="wrapped">
+    <PlateView colors={background} style={[styles.root, { paddingTop: insets.top + spacing.sm, paddingBottom: insets.bottom + spacing.md }]} testID="wrapped">
       <View style={styles.bars} accessibilityLabel={copy.wrapped.slideOf(index + 1, slides.length)} testID="wrapped-bars">
         {slides.map((key, i) => (
           <View key={key} style={[styles.bar, onColor ? styles.barOnColor : styles.barOnDark]}>
@@ -214,7 +214,7 @@ function Story({ wrapped: w }: { wrapped: WeekWrapped }) {
           </FadeIn>
         </Pressable>
       )}
-    </LinearGradient>
+    </PlateView>
   );
 }
 
@@ -517,7 +517,7 @@ export function StoryCard({ wrapped: w, cardRef, width }: { wrapped: WeekWrapped
   const dish = w.signatureDish?.name ?? w.topMeal?.name ?? null;
   return (
     <View ref={cardRef} collapsable={false} style={[styles.storyCard, { width }]} testID="wrapped-card">
-      <LinearGradient colors={PERSONA_COLORS[w.persona]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.storyTop}>
+      <PlateView colors={PERSONA_COLORS[w.persona]} style={styles.storyTop}>
         <AppText variant="small" weight="semibold" tone="onPrimary">
           {copy.wrapped.cardWeek(wrappedRange(w.weekStart))}
         </AppText>
@@ -527,7 +527,7 @@ export function StoryCard({ wrapped: w, cardRef, width }: { wrapped: WeekWrapped
         <AppText variant="title" weight="bold" tone="onPrimary" align="center" testID="wrapped-card-persona">
           {copy.wrapped.personas[w.persona].name}
         </AppText>
-      </LinearGradient>
+      </PlateView>
       <View style={styles.storyStats}>
         {stats.map((s) => (
           <View key={s.key} style={styles.storyStat} testID={`wrapped-card-${s.key}`}>
@@ -581,7 +581,7 @@ export function WrappedHomeCard({ wrapped: w }: { wrapped: WeekWrapped }) {
       }}
       style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
     >
-      <LinearGradient colors={PERSONA_COLORS[w.persona]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.homeCard}>
+      <PlateView colors={PERSONA_COLORS[w.persona]} style={styles.homeCard}>
         <Animated.View style={[styles.homeBadge, { transform: [{ scale: glow }] }]}>
           <Icon name="gift" tint={color.onPrimary} />
         </Animated.View>
@@ -601,7 +601,7 @@ export function WrappedHomeCard({ wrapped: w }: { wrapped: WeekWrapped }) {
           </AppText>
         </View>
         <Icon name="chevron-forward" tint={color.onPrimary} />
-      </LinearGradient>
+      </PlateView>
     </Pressable>
   );
 }
