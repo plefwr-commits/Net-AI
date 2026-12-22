@@ -139,6 +139,7 @@ function Compare() {
 function Perks() {
   const perks: { icon: IconName; title: string; line: string }[] = [
     { icon: 'sparkles-outline', title: p.perkAiTitle(USER_AI_ACTIONS_PER_DAY), line: p.perkAiLine(FREE_AI_ACTIONS_PER_DAY) },
+    { icon: 'nutrition-outline', title: p.perkWeekTitle, line: p.perkWeekLine },
     { icon: 'trending-down-outline', title: p.perkDropTitle, line: p.perkDropLine },
     { icon: 'heart-outline', title: p.perkFreeTitle, line: p.perkFreeLine },
   ];

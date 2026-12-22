@@ -168,6 +168,8 @@ export function feelDays(input: {
   to: LocalDate;
   proteinTargetG: number;
   fiberTargetG: number;
+  /** Women part 1: how each night felt (1 to 5), for days without a good morning check-in. */
+  nights?: Record<LocalDate, number>;
 }): FeelDay[] {
   const meals = [...input.meals]
     .map((m) => ({ m, at: toAppDay(m.loggedAt, input.timeZone) }))
@@ -187,7 +189,7 @@ export function feelDays(input: {
       const g = garden.get(m.id);
       return g ? mealPlants(g) : [];
     }));
-    const checkin = input.checkins[date];
+    const night = input.checkins[date]?.quality ?? input.nights?.[date] ?? null;
     days.push({
       date,
       meals: today.length,
@@ -196,7 +198,7 @@ export function feelDays(input: {
       fiberHit: today.length > 0 && fiber >= input.fiberTargetG,
       plants: plants.size,
       workout: workoutDays.has(date),
-      goodSleep: checkin ? checkin.quality >= 4 : null,
+      goodSleep: night === null ? null : night >= 4,
     });
   }
   return days;
@@ -228,6 +230,7 @@ export function feelNow(input: {
   today: LocalDate;
   proteinTargetG: number;
   fiberTargetG: number;
+  nights?: Record<LocalDate, number>;
 }): FeelNow {
   const from = addDays(input.today, -(PATTERN_WINDOW_DAYS - 1));
   const days = feelDays({ ...input, from, to: input.today });

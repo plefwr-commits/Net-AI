@@ -33,6 +33,8 @@ export const plusCopyEs: Widen<typeof plusCopy> = {
   perkAiTitle: (plus: number) => `${plus} usos de IA al día`,
   perkAiLine: (free: number) =>
     `Fotos, Pregúntale al Coach, ideas de comida, cambios, menús, recetas desde enlaces, entrenamientos y Habla para registrar. Gratis tiene ${free} al día.`,
+  perkWeekTitle: 'Tu semana de hierro, calcio y fibra',
+  perkWeekLine: 'Mira los 7 días, de qué comidas vienen y qué agregar. El día de hoy siempre es gratis.',
   perkDropTitle: 'Un precio que baja cada mes',
   perkDropLine: 'Reclama cada bajada con un toque. Si te pierdes una, reclamas el mejor precio que ganaste.',
   perkFreeTitle: 'Todo lo demás sigue gratis',

@@ -13,14 +13,16 @@ export interface OptionCardProps {
   onPress: () => void;
   testID?: string;
   icon?: IconName;
+  /** More than one can be picked. */
+  many?: boolean;
 }
 
-export function OptionCard({ title, detail, selected, onPress, testID, icon }: OptionCardProps) {
+export function OptionCard({ title, detail, selected, onPress, testID, icon, many = false }: OptionCardProps) {
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
+      accessibilityRole={many ? 'checkbox' : 'radio'}
+      accessibilityState={many ? { checked: selected } : { selected }}
       aria-checked={selected}
       onPress={onPress}
       style={({ pressed }) => [

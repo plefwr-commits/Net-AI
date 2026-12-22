@@ -12,6 +12,7 @@ import { daysBetween, toAppDay } from '@core/days.ts';
 import { cycleNow } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
+import { helpTopicsFor } from '@core/feelGood.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
 import { KG_PER_LB, kgToLb } from '@core/units.ts';
 
@@ -38,6 +39,10 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { currentRun, useFeel } from '@/feel/feel.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
 import { useCycle } from '@/cycle/cycle.ts';
+import { feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
+import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { openTopic } from '@/screens/feelGood/openTopic.ts';
+import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { useReportPrefs } from '@/report/reportPrefs.ts';
 import { shortDay, weekdayDay } from '@/report/reportView.ts';
@@ -369,6 +374,30 @@ function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }
   );
 }
 
+/** Women part 1: iron, calcium and fiber, and the pages of help they chose (cycle-aware mode has its own row). */
+function FeelGoodEntries() {
+  const foods = useFoodsNow();
+  if (!foods) return null;
+  const { week } = foods.now;
+  const allowed = helpTopicsFor(foods.profile);
+  return (
+    <LinkGroup testID="health-feel-good">
+      <LinkRow
+        testID="health-nutrients"
+        icon="nutrition-outline"
+        title={copy.feelGood.nutrientsTitle}
+        line={week.loggedDays > 0 ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
+        onPress={() => router.push('/nutrients')}
+      />
+      {foods.data.topics
+        .filter((t) => t !== 'cycle' && allowed.includes(t))
+        .map((t) => (
+          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={copy.feelGood.topics[t].detail} onPress={() => openTopic(t)} />
+        ))}
+    </LinkGroup>
+  );
+}
+
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
@@ -378,6 +407,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const nowMs = useNow(MINUTE_MS);
   const [open, setOpen] = useState<HealthKey | null>(null);
   const cycle = useCycle();
+  const feelGood = useFeelGood();
 
   const day = toAppDay(nowMs, timeZone).date;
   useEffect(() => {
@@ -447,6 +477,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
         ) : null}
       </ScreenHeader>
       <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} />
+      {feelGoodOn(feelGood.on, profile.sex) ? <FeelGoodEntries /> : null}
       {/* A mode that's on (a shield to fill, a phase) comes before the measurements; until then it waits below. */}
       {modeOn ? ways : null}
       <WaterCard text={cardText('water', health, profile)} open={open === 'water'} onToggle={() => toggle('water')}>

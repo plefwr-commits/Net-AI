@@ -25,6 +25,7 @@ import { loadCoachMemory, memoryPicks, useCoachMemory } from '@/coach/coachMemor
 import { coachPrefs } from '@/coach/nextStop.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
+import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { todayState } from '@/home/today.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -88,6 +89,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const [room, setRoom] = useState<number>(size.ideaCard);
   const learning = useTaste();
   const memory = useCoachMemory();
+  const { topics } = useFeelGood();
   const [meal, setMeal] = useState<MealKind>(() => mealForNow(timeZone));
   const [flipped, setFlipped] = useState<number | null>(null);
 
@@ -104,7 +106,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     const today = todayState(profile, data.server, ops, timeZone);
     setFlipped(null);
     void deal(kind, { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus }, () =>
-      dealHouse(kind, today, coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory))),
+      dealHouse(kind, today, coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics)),
     );
   }
 

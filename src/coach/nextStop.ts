@@ -5,6 +5,7 @@
 import type { CoachVibe } from '@core/coachChat.ts';
 import type { FixedStop, PathSlot, PathStop } from '@core/coachMoves.ts';
 import type { Nudge } from '@core/coachNudges.ts';
+import type { HelpTopic } from '@core/feelGood.ts';
 import type { Avoid } from '@core/personal.ts';
 import type { Recipe, RecipePrefs } from '@core/recipes.ts';
 import type { ProteinKey } from '@core/taste.ts';
@@ -17,6 +18,7 @@ import { memoryPicks, rememberWin } from '@/coach/coachMemory.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { cookPlanned, markCooked } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { isExpecting } from '@/feelGood/feelGood.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import type { Profile } from '@/profile/profile.ts';
 
@@ -24,11 +26,14 @@ import type { Profile } from '@/profile/profile.ts';
  * How they eat, plus what the app has learned they like (when learning is on)
  * and (Stage 39) what they told the coach: foods to leave out and foods they
  * love. The coach, its nudges, the next stop and the widget all pick with this.
+ * `topics` is what they want extra help with (Women part 1); a screen passes it
+ * so its dishes follow a change.
  */
 export function coachPrefs(
-  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens'] },
+  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens']; pregnantOrBreastfeeding?: boolean },
   likes: readonly ProteinKey[],
   memory: { leaveOut: readonly string[]; avoid: readonly Avoid[]; loves: readonly string[] } = memoryPicks(),
+  topics?: readonly HelpTopic[],
 ): RecipePrefs {
   return {
     diet: profile.diet,
@@ -37,6 +42,7 @@ export function coachPrefs(
     practices: profile.practices,
     ...(profile.kitchens && profile.kitchens.length > 0 ? { kitchens: [...profile.kitchens] } : {}),
     likes: [...likes],
+    ...(isExpecting(profile, topics) ? { expecting: true } : {}),
     ...(memory.leaveOut.length > 0 ? { leaveOut: [...memory.leaveOut] } : {}),
     ...(memory.loves.length > 0 ? { loves: [...memory.loves] } : {}),
   };

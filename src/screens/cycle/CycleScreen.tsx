@@ -41,6 +41,7 @@ import { DishRow } from '@/components/DishRow.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, removeStart, setCycle, useCycle } from '@/cycle/cycle.ts';
+import { isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
@@ -134,6 +135,7 @@ export function CycleScreen() {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
+  const { topics } = useFeelGood();
   const [turnedOn, setTurnedOn] = useState(false);
   const [saved, setSaved] = useState(false);
   const [calendarNote, setCalendarNote] = useState<string | null>(null);
@@ -157,6 +159,7 @@ export function CycleScreen() {
         focus: profile.focus,
         practices: profile.practices,
         kitchens: profile.kitchens,
+        expecting: isExpecting(profile, topics),
         likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [],
       })
     : [];

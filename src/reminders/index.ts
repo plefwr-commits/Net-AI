@@ -33,6 +33,7 @@ import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.t
 import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { onLanguageChange } from '@/copy/languageState.ts';
+import { loadFeelGood } from '@/feelGood/feelGood.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
 import { homeDataStore } from '@/home/homeData.ts';
@@ -228,7 +229,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFirstWeek(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadFirstWeek(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;

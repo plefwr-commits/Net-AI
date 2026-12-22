@@ -144,6 +144,7 @@ export const esPart1: Part1 = {
     cards: {
       name: { title: '¡Hola! ¿Cómo te llamamos?', detail: 'Solo un nombre, para que Net AI te eche porras. Solo tú lo ves.' },
       focus: { title: '¿Qué es lo que más te importa?', detail: 'Net AI lo pone primero, desde Inicio hasta tu centro de Salud.' },
+      help: { title: '¿Quieres ayuda extra con algo?', detail: 'Elige lo que quieras, o nada. Se queda en tu teléfono.' },
       eating: { title: '¿Cómo te gusta comer?', detail: 'Las recetas y las ideas lo van a seguir.' },
       kitchens: { title: '¿Qué cocinas te encantan?', detail: 'Elige todas las que quieras. Sus platillos salen primero.' },
       you: { title: 'Primero: ¿para quién es este plan?', detail: 'Define cuánta energía y proteína necesita tu cuerpo.' },
@@ -172,6 +173,8 @@ export const esPart1: Part1 = {
         confidence: 'Confianza será. Pequeñas victorias, todos los días.',
         performance: 'Rendimiento será. Combustible para los días grandes.',
       },
+      helpEmpty: 'Elige lo que va con tu vida ahora, o sigue sin elegir.',
+      help: 'Cuenta con nosotros. Puedes cambiarlo en Ajustes.',
       eatingEmpty: 'De todo también funciona. Elige lo que va contigo.',
       eating: 'Tu menú se está volviendo personal.',
       kitchensEmpty: 'Toca las que te dan hambre, o sigue sin elegir.',
@@ -266,6 +269,11 @@ export const esPart1: Part1 = {
       swap: 'Voltea un antojo',
       workout: 'Registra un entrenamiento',
       idea: 'Registra una idea de comida',
+    },
+    quiet: {
+      protein_target: 'Llénate de proteína hoy',
+      protein_half_by_2: 'Come algo con proteína antes de las 2\u00A0p.\u00A0m.',
+      protein_30_meal: 'Haz una comida con mucha proteína',
     },
   },
   time: {

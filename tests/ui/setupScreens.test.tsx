@@ -101,8 +101,8 @@ describe('Setup step 2', () => {
     await fireEvent.press(screen.getByTestId('sex-female'));
     await next();
     // One progress sign: the bar, which also says which question this is.
-    expect(screen.getByTestId('setup-built').props.accessibilityLabel).toBe('Question 3 of 9');
-    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 30% built');
+    expect(screen.getByTestId('setup-built').props.accessibilityLabel).toBe('Question 3 of 10');
+    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 28% built');
     expect(screen.getByTestId('step-cheer').props.children).toBe('Got it.');
 
     // Birthday: nothing is picked until a wheel moves, then the age shows.
@@ -137,6 +137,19 @@ describe('Setup step 2', () => {
     expect(screen.getByTestId('about-card-focus')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('focus-strength'));
     await next();
+
+    // Women part 1: extra help, optional, and never part of the profile that's saved.
+    expect(screen.getByTestId('about-card-help')).toBeTruthy();
+    expect(allText(screen.toJSON())).toContain('Skip for now');
+    expect(screen.queryByTestId('help-topic-baby')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('help-topic-perimenopause'));
+    await fireEvent.press(screen.getByTestId('help-topic-energy'));
+    expect(setupDraftStore.get().help).toEqual(['perimenopause', 'energy']);
+    expect(screen.getByTestId('setup-reaction').props.children).toBe("We've got you. Change it any time in Settings.");
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+    await next();
+
     expect(screen.getByTestId('about-card-eating')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('diet-vegetarian'));
     await fireEvent.press(screen.getByTestId('avoid-nuts'));
@@ -164,6 +177,7 @@ describe('Setup step 2', () => {
       'guest-1',
       expect.objectContaining({ displayName: 'Sam', focus: 'strength', diet: 'vegetarian', avoid: ['dairy', 'nuts'], kitchens: ['mexican', 'korean'] }),
     );
+    expect(JSON.stringify((saveProfile as jest.Mock).mock.calls)).not.toMatch(/perimenopause|help/);
   });
 
   it('days never run past the end of the month', async () => {

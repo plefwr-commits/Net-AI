@@ -28,7 +28,7 @@ const KIND: Record<QuestKey, { icon: IconName; tint: string }> = {
   idea: { icon: 'bulb-outline', tint: color.accent },
 };
 
-function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
+function QuestRow({ quest, popped, numbersOff }: { quest: Quest; popped: boolean; numbersOff: boolean }) {
   const reduceMotion = useReduceMotion();
   const [pop] = useState(() => new Animated.Value(1));
   const [fill] = useState(() => new Animated.Value(quest.progress));
@@ -50,8 +50,8 @@ function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
   }, [quest.progress, reduceMotion, fill]);
 
   const kind = KIND[quest.key];
-  const title = questTitle(quest);
-  const progress = questProgress(quest);
+  const title = questTitle(quest, numbersOff);
+  const progress = questProgress(quest, numbersOff);
   const width = fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] });
   return (
     <View style={styles.row} accessible accessibilityLabel={copy.quests.row(title, quest.done)} testID={`quest-${quest.key}`}>
@@ -82,7 +82,7 @@ function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
   );
 }
 
-export function QuestsCard({ quests, poppedKey, celebrate }: { quests: readonly Quest[]; poppedKey: QuestKey | null; celebrate: boolean }) {
+export function QuestsCard({ quests, numbersOff = false, poppedKey, celebrate }: { numbersOff?: boolean; quests: readonly Quest[]; poppedKey: QuestKey | null; celebrate: boolean }) {
   const reduceMotion = useReduceMotion();
   const doneCount = quests.filter((q) => q.done).length;
   const all = doneCount === quests.length && quests.length > 0;
@@ -97,7 +97,7 @@ export function QuestsCard({ quests, poppedKey, celebrate }: { quests: readonly 
         </AppText>
       </View>
       {quests.map((q) => (
-        <QuestRow key={q.key} quest={q} popped={poppedKey === q.key} />
+        <QuestRow key={q.key} quest={q} popped={poppedKey === q.key} numbersOff={numbersOff} />
       ))}
       <AppText variant="caption" tone={all ? 'accent' : 'muted'} testID="quests-line">
         {all ? copy.quests.allDone : copy.quests.fresh}

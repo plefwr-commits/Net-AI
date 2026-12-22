@@ -8,6 +8,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
+import { PROTEIN_QUESTS } from '@core/quests.ts';
 import { wrapWeek } from '@core/weekWrapped.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -15,7 +16,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { calmStore, clearCalm, type CalmData } from '@/calm/calm.ts';
-import { copy } from '@/copy/en-US.ts';
+import { copy, questProgress, questTitle } from '@/copy/en-US.ts';
 import { clearFeel } from '@/feel/feel.ts';
 import { resetGardenState } from '@/garden/garden.ts';
 import { homeDataStore, shownNudgeStore } from '@/home/homeData.ts';
@@ -136,6 +137,18 @@ describe('Numbers off on Home (Stage 45)', () => {
     expect(screen.getByTestId('day-orb-2026-11-30').props.accessibilityLabel).toBe('Monday');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+  });
+
+  it('asks for protein in the quests without grams', async () => {
+    for (const key of PROTEIN_QUESTS) {
+      const quest = { key, current: 20, need: 56, progress: 0.4, done: false };
+      expect(questTitle(quest)).toContain('56g');
+      expect(questTitle(quest, true)).not.toMatch(/\d+g/);
+      expect(questProgress(quest, true)).toBeNull();
+    }
+    await setCalm({ numbersOff: true });
+    await renderHome(snapshotJson({ ...seen, meals: [meal()] }));
+    expect(screen.getAllByTestId(/^quest-/).map((q) => q.props.accessibilityLabel).join(' ')).not.toMatch(/\d+g/);
   });
 
   it('tells the day by its meals in the day sheet, with no grams', async () => {

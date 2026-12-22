@@ -464,7 +464,9 @@ describe('Morning check-in', () => {
 
   it('after "Not now", Home still offers the sleep check-in (Stage 23)', async () => {
     jest.setSystemTime(MORNING);
-    await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen] }));
+    // Women part 1: the feel-good check-in asks about sleep instead, when it's on.
+    const man: Profile = { ...profile, sex: 'male' };
+    await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen], profile: man }), man);
     await fireEvent.press(screen.getByTestId('checkin-not-now'));
     await flush();
     expect(screen.getByTestId('checkin-prompt')).toBeTruthy();
@@ -1100,14 +1102,16 @@ describe('Plant garden on Home (Stage 43)', () => {
   });
 });
 
+// Women part 1: women get the feel-good check-in instead (feelGood.test.tsx). For men, this card stays.
 describe('Food and feel on Home (Stage 44)', () => {
+  const man: Profile = { ...profile, sex: 'male' };
   const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
   beforeEach(async () => {
     await AsyncStorage.clear();
   });
 
   it('saves a feel check once all three rows are tapped, then shows how the afternoon felt', async () => {
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     expect(allText(screen.getByTestId('feel-ask')).join('')).toBe('How do you feel this afternoon?');
     await fireEvent.press(screen.getByTestId('feel-energy-4'));
     await fireEvent.press(screen.getByTestId('feel-mood-5'));
@@ -1129,7 +1133,7 @@ describe('Food and feel on Home (Stage 44)', () => {
   });
 
   it('can change the check, and opens the lab', async () => {
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     for (const id of ['feel-energy-2', 'feel-mood-3', 'feel-gut-4']) await fireEvent.press(screen.getByTestId(id));
     await fireEvent.press(screen.getByTestId('feel-change'));
     expect(screen.getByTestId('feel-ask')).toBeTruthy();
@@ -1143,7 +1147,7 @@ describe('Food and feel on Home (Stage 44)', () => {
 
   it("shows the lab's day on the card, and a waiting result jumps the card to second", async () => {
     await act(async () => feelStore.set({ userId: 'user-1', checks: [], runs: [{ key: 'five_plants', start: '2026-11-28', seen: false }] }));
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     expect(allText(screen.getByTestId('feel-lab-day')).join('')).toBe('Lab day 3 of 7: Five plants a day');
     await act(async () => feelStore.set({ userId: 'user-1', checks: [], runs: [{ key: 'five_plants', start: '2026-11-20', seen: false }] }));
     expect(screen.getByTestId('feel-result-ready')).toBeTruthy();

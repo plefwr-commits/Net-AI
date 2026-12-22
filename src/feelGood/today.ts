@@ -1,0 +1,73 @@
+// Women part 1: what today's answers and the last seven days of meals come to.
+// Today's card, Foods for today and the iron, calcium and fiber page all read
+// it from here, so they never disagree. Nothing is requested.
+
+import { addDays, dayNumber, toAppDay, weekStart } from '@core/days.ts';
+import { type FeelGoodDay, foodsForNeeds, type FoodPick, type HelpTopic, type Need, needsOf } from '@core/feelGood.ts';
+import type { MealRecord } from '@core/meals.ts';
+import { slotName } from '@core/mealSlots.ts';
+import { type NutrientWeek, nutrientWeek, shortOn } from '@core/nutrients.ts';
+import { fiberTargetG, type Garden, gardenFor, mealFiber } from '@core/plants.ts';
+import type { RecipePrefs } from '@core/recipes.ts';
+import type { LocalDate } from '@core/types.ts';
+
+import { gardenMeals } from '@/garden/garden.ts';
+
+/** Dishes for the meal that's next, and how many snacks go with them. */
+export const PICKS = 3;
+
+export interface FoodsNow {
+  /** Today's answers, or null before the check. */
+  day: FeelGoodDay | null;
+  needs: Need[];
+  meal: ReturnType<typeof slotName>;
+  picks: FoodPick[];
+  /** One for later, when the meal itself isn't a snack. */
+  snack: FoodPick | null;
+  week: NutrientWeek;
+  fiberTarget: number;
+  /** This week's plants, so the fiber ideas are ones they haven't had. */
+  garden: Garden;
+}
+
+export function foodsNow(input: {
+  days: readonly FeelGoodDay[];
+  topics: readonly HelpTopic[];
+  meals: Iterable<MealRecord>;
+  timeZone: string;
+  today: LocalDate;
+  /** App-day minutes. */
+  minutes: number;
+  prefs: RecipePrefs;
+  maintainCalories: number;
+  pregnantOrBreastfeeding: boolean;
+}): FoodsNow {
+  const { today, topics, prefs } = input;
+  const day = input.days.find((d) => d.date === today) ?? null;
+  const needs = needsOf(day);
+  const fiberTarget = fiberTargetG(input.maintainCalories, input.pregnantOrBreastfeeding);
+  const from = addDays(today, -6);
+  const recent = [...input.meals].filter((m) => {
+    const { date } = toAppDay(m.loggedAt, input.timeZone);
+    return date >= from && date <= today;
+  });
+  const eaten = gardenMeals(recent, input.timeZone);
+  const week = nutrientWeek(
+    eaten.map((m) => ({ date: m.date, foodName: m.foodName, fiberG: mealFiber(m) })),
+    today,
+    fiberTarget,
+  );
+  const meal = slotName(input.minutes);
+  const shared = { needs, topics, short: shortOn(week, fiberTarget), prefs, dayNumber: dayNumber(today) };
+  return {
+    day,
+    needs,
+    meal,
+    picks: foodsForNeeds({ ...shared, meal, count: PICKS }),
+    // What they're craving is answered even on a day with a lot of low answers: the snack takes it.
+    snack: meal === 'snack' ? null : (foodsForNeeds({ ...shared, needs: day?.craving ? [day.craving, ...needs.filter((n) => n !== day.craving)] : needs, meal: 'snack', count: 1 })[0] ?? null),
+    week,
+    fiberTarget,
+    garden: gardenFor(weekStart(today), today, eaten),
+  };
+}

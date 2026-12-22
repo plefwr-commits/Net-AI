@@ -8,6 +8,7 @@
 import { checkAge, isGoalAvailable, pregnancyQuestionApplies, validateProfile } from '@core/eligibility.ts';
 import { computeTargets, type Targets } from '@core/nutrition.ts';
 import { DEFAULT_ACTIVITY } from '@core/activity.ts';
+import { feelGoodApplies, type HelpTopic, helpTopicsFor } from '@core/feelGood.ts';
 import type { Kitchen } from '@core/kitchens.ts';
 import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@core/personal.ts';
 import { DEFAULT_BURN_SHARE } from '@core/workouts.ts';
@@ -44,6 +45,8 @@ export interface SetupDraft {
   practices: Practice[];
   /** Stage 53: the kitchens of the world they love. */
   kitchens: Kitchen[];
+  /** Women part 1: what they'd like extra help with. Kept on the phone, never part of the profile. */
+  help: HelpTopic[];
 }
 
 export const emptyDraft: SetupDraft = {
@@ -65,6 +68,7 @@ export const emptyDraft: SetupDraft = {
   avoid: [],
   practices: [],
   kitchens: [],
+  help: [],
 };
 
 /** Input ranges in each unit, matching BODY_LIMITS (30-350 kg, 100-250 cm). */
@@ -145,12 +149,26 @@ export function activityApplies(draft: SetupDraft): boolean {
 }
 
 /** Setup's About you, one question per card (Stage 10). */
-export type AboutCard = 'name' | 'you' | 'birth' | 'height' | 'weight' | 'activity' | 'focus' | 'eating' | 'kitchens';
+export type AboutCard = 'name' | 'you' | 'birth' | 'height' | 'weight' | 'activity' | 'focus' | 'help' | 'eating' | 'kitchens';
+
+/** The help on offer to whoever this plan is for (none for men: they can turn it on in Settings). */
+export function helpChoices(draft: SetupDraft): HelpTopic[] {
+  return draft.sex !== null && feelGoodApplies(draft.sex) ? helpTopicsFor({ sex: draft.sex, pregnantOrBreastfeeding: draft.pregnantOrBreastfeeding }) : [];
+}
 
 export function aboutCards(draft: SetupDraft): AboutCard[] {
-  return activityApplies(draft)
-    ? ['name', 'you', 'birth', 'height', 'weight', 'activity', 'focus', 'eating', 'kitchens']
-    : ['name', 'you', 'birth', 'height', 'weight', 'focus', 'eating', 'kitchens'];
+  return [
+    'name',
+    'you',
+    'birth',
+    'height',
+    'weight',
+    ...(activityApplies(draft) ? (['activity'] as const) : []),
+    'focus',
+    ...(helpChoices(draft).length > 0 ? (['help'] as const) : []),
+    'eating',
+    'kitchens',
+  ];
 }
 
 /** A card's question is answered well enough to move on (the age itself is checked on Continue). */
@@ -159,6 +177,7 @@ export function cardAnswered(card: AboutCard, draft: SetupDraft, today: LocalDat
   switch (card) {
     case 'name':
     case 'focus':
+    case 'help':
     case 'eating':
     case 'kitchens':
       // Optional: Next reads "Skip" until something is picked.

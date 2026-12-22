@@ -33,6 +33,7 @@ import { gardenCopy } from './gardenCopy.ts';
 import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
+import { feelGoodCopy } from './feelGoodCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
@@ -221,6 +222,7 @@ const en = {
     cards: {
       name: { title: 'Hi! What should we call you?', detail: 'Just a first name, so Net AI can cheer you on. Only you see it.' },
       focus: { title: 'What matters most to you?', detail: 'Net AI puts it first, from Home to your Health hub.' },
+      help: { title: 'Want extra help with anything?', detail: 'Pick any, or none. It stays on your phone.' },
       eating: { title: 'How do you like to eat?', detail: 'Recipes and ideas will follow it.' },
       kitchens: { title: 'Which kitchens do you love?', detail: 'Pick as many as you like. Their dishes come first.' },
       you: { title: "First up: who's this plan for?", detail: 'It sets how much energy and protein your body needs.' },
@@ -250,6 +252,8 @@ const en = {
         confidence: 'Confidence it is. Small wins, every day.',
         performance: 'Performance it is. Fuel for big days.',
       } as Record<Focus, string>,
+      helpEmpty: 'Choose what fits your life right now, or skip.',
+      help: "We've got you. Change it any time in Settings.",
       eatingEmpty: 'Everything works too. Pick what fits you.',
       eating: 'Your menu is getting personal.',
       kitchensEmpty: 'Tap the ones that make you hungry, or skip.',
@@ -345,6 +349,12 @@ const en = {
       swap: 'Flip a craving',
       workout: 'Log a workout',
       idea: 'Log a meal idea',
+    },
+    /** The protein ones with numbers off: the same quest, said without grams. */
+    quiet: {
+      protein_target: 'Fill up on protein today',
+      protein_half_by_2: 'Have some protein by 2pm',
+      protein_30_meal: 'Make one meal big on protein',
     },
   },
   /** Stage 53: times and dates as words. */
@@ -2254,6 +2264,7 @@ const en = {
   calm: calmCopy,
   glp1: glp1Copy,
   cycle: cycleCopy,
+  feelGood: feelGoodCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */
@@ -2320,23 +2331,23 @@ export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year:
   return copy.time.arrival(part, month, year, thisYear);
 }
 
-/** A quest's line, with its numbers where it has them. */
-export function questTitle(q: Quest): string {
-  const titles = copy.quests.titles;
+/** A quest's line, with its numbers where it has them (and none with numbers off). */
+export function questTitle(q: Quest, numbersOff = false): string {
+  const { titles, quiet } = copy.quests;
   switch (q.key) {
     case 'protein_target':
     case 'protein_half_by_2':
     case 'protein_30_meal':
-      return titles[q.key](q.need);
+      return numbersOff ? quiet[q.key] : titles[q.key](q.need);
     default:
       return titles[q.key];
   }
 }
 
 /** A quest's progress, or nothing for a one-step quest. */
-export function questProgress(q: Quest): string | null {
+export function questProgress(q: Quest, numbersOff = false): string | null {
   if (q.done) return copy.quests.done;
-  if (q.key === 'protein_target' || q.key === 'protein_half_by_2' || q.key === 'protein_30_meal') return copy.quests.grams(q.current, q.need);
+  if (q.key === 'protein_target' || q.key === 'protein_half_by_2' || q.key === 'protein_30_meal') return numbersOff ? null : copy.quests.grams(q.current, q.need);
   if (q.key === 'two_meals' || q.key === 'three_meals') return copy.quests.meals(q.current, q.need);
   return null;
 }

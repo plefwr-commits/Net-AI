@@ -20,6 +20,8 @@
 // Stage 50: a Plus price drop to claim sits second, like something new the app
 // noticed (it only shows until it's claimed or put off for the day).
 // Stage 54: during the first week, "Your first week" always leads.
+// Women part 1: with the feel-good check-in on, it has its own place above the
+// meals, so the feel check isn't in the feed.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
 export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';

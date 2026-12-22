@@ -1,0 +1,72 @@
+// Women part 1: today's foods for the screens beyond Today (Foods for today,
+// the nutrients page, the pages of help). Today works the same thing out from
+// the data it already has.
+
+import { toAppDay } from '@core/days.ts';
+import type { FeelGoodDay } from '@core/feelGood.ts';
+import type { RecipePrefs } from '@core/recipes.ts';
+import type { LocalDate } from '@core/types.ts';
+
+import { memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
+import { coachPrefs } from '@/coach/nextStop.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
+import { homeNow } from '@/home/today.ts';
+import { useNow } from '@/hooks/useNow.ts';
+import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { useTaste } from '@/learn/taste.ts';
+import { useOutboxOps } from '@/offline/index.ts';
+import { type Profile, useProfile } from '@/profile/profile.ts';
+
+import { type FeelGoodData, useFeelGood } from './feelGood.ts';
+import { type FoodsNow, foodsNow } from './today.ts';
+
+const MINUTE_MS = 60_000;
+
+export interface FoodsToday {
+  profile: Profile;
+  /** Still reading this account's meals or answers for the first time. */
+  waiting: boolean;
+  data: FeelGoodData;
+  prefs: RecipePrefs;
+  nowMs: number;
+  today: LocalDate;
+  minutes: number;
+  now: FoodsNow;
+}
+
+/** Null without a profile. `days` stands in for the saved answers (a page of help has its own needs). */
+export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
+  const profile = useProfile();
+  const home = useHomeData();
+  const waiting = useWaitingForHome();
+  const ops = useOutboxOps();
+  const timeZone = useTimeZone();
+  const nowMs = useNow(MINUTE_MS);
+  const learning = useTaste();
+  const memory = useCoachMemory();
+  const data = useFeelGood();
+  if (!profile) return null;
+  const { merged, state } = homeNow(profile, home.server, ops, timeZone, nowMs);
+  const { date: today, minutes } = toAppDay(nowMs, timeZone);
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics);
+  return {
+    profile,
+    waiting: waiting || !data.loaded,
+    data,
+    prefs,
+    nowMs,
+    today,
+    minutes,
+    now: foodsNow({
+      days: days ?? data.days,
+      topics: data.topics,
+      meals: [...merged.meals.values()],
+      timeZone,
+      today,
+      minutes,
+      prefs,
+      maintainCalories: state.targets.maintainCalories,
+      pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+    }),
+  };
+}

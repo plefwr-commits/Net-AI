@@ -225,7 +225,9 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    stops anyone under 18 at setup; say so in the review notes.
 5. **Before you submit:** check the crisis and support lines on the Find support page
    are right for the US, including the Spanish option on 988 ("Para español, oprime
-   2"), by calling or checking 988lifeline.org.
+   2"), by calling or checking 988lifeline.org. Check the mothers' line on the
+   Pregnancy and new baby page too: 1-833-TLC-MAMA (1-833-852-6262), at
+   mchb.hrsa.gov/national-maternal-mental-health-hotline.
 6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
    that AI estimates are not medical advice, that the GLP-1 and cycle modes never give
    dose or fertility advice and keep their data on the phone, and how Plus's price steps

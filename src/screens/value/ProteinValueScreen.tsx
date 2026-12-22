@@ -27,6 +27,7 @@ import { loadCoachMemory, memoryPicks, useCoachMemory } from '@/coach/coachMemor
 import { coachPrefs } from '@/coach/nextStop.ts';
 import { addToShoppingList, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
@@ -178,6 +179,7 @@ export function ProteinValueScreen() {
   const profile = useProfile();
   const memory = useCoachMemory();
   const prices = usePrices();
+  const { topics } = useFeelGood();
   const list = useShoppingList();
   const [group, setGroup] = useState<ShelfGroup | 'all'>('all');
   const [open, setOpen] = useState<ShelfKey | null>(null);
@@ -189,7 +191,7 @@ export function ProteinValueScreen() {
 
   if (!profile) return <Redirect href="/" />;
 
-  const shelf = proteinShelf(coachPrefs(profile, [], memoryPicks(memory)), prices);
+  const shelf = proteinShelf(coachPrefs(profile, [], memoryPicks(memory), topics), prices);
   const groups = SHELF_GROUPS.filter((g) => shelf.some((i) => i.group === g));
   const shown = group === 'all' ? shelf : shelf.filter((i) => i.group === group);
   const best = shelf[0] ?? null;

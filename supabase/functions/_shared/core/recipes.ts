@@ -879,7 +879,15 @@ export interface RecipePrefs {
   loves?: readonly string[];
   /** Stage 53: the kitchens of the world they love (their recipes first). */
   kitchens?: readonly Kitchen[];
+  /** Pregnant or breastfeeding: dishes with cold deli meat, smoked fish or ceviche stay out. */
+  expecting?: boolean;
 }
+
+/**
+ * Not suggested while pregnant (US food safety advice): refrigerated smoked
+ * fish, sliced deli meat eaten cold, and ceviche, which is so often raw.
+ */
+export const NOT_EXPECTING: ReadonlySet<string> = new Set(['smoked-salmon-bagel', 'turkey-hummus-wrap', 'turkey-roll-ups', 'shrimp-ceviche-tostadas']);
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
 
@@ -899,6 +907,7 @@ export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recip
   const fit = RECIPES.filter(
     (r) =>
       r.meal === meal &&
+      !(prefs.expecting && NOT_EXPECTING.has(r.key)) &&
       suitsDiet(r.diet, prefs.diet) &&
       !r.contains.some((c) => prefs.avoid.includes(c)) &&
       suitsPractices(english(r).name, english(r).ingredients, prefs.practices ?? []) &&

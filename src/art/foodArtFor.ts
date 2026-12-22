@@ -27,6 +27,7 @@ const DISHES: readonly Rule[] = [
   ['burger', /burger|hamburgues|slider/],
   ['wrap', /burrito(?! bowl)|\bwraps?\b|\brollo\b|spring roll|hot dog|perrito caliente/],
   ['sub', /sandwich|\bsub\b|hoagie|panini|\bblt\b|\btorta\b|\bmelt\b|bocadillo/],
+  ['salad', /\bsalad\b|\bensalada\b/],
   ['soup', /soup|\bsopa\b|stew|\bguiso|estofado|\bchili\b(?! lime)|\bcaldo\b|broth|pozole|bisque|chowder|lentej|gumbo/],
   ['shake', /shake|smoothie|batido|licuado|malteada/],
   ['yogurt', /oatmeal|\bavena\b|\boats\b|porridge|yogurt|yogur|parfait|cereal|granola|\bchia\b|cottage|requeson/],

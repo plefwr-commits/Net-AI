@@ -33,6 +33,8 @@ export const plusCopy = {
   perksTitle: 'What you get',
   perkAiTitle: (plus: number) => `${plus} AI uses a day`,
   perkAiLine: (free: number) => `Photo scans, Ask Coach, meal ideas, swaps, menus, recipe links, workouts and Talk to log. Free has ${free} a day.`,
+  perkWeekTitle: 'Your week of iron, calcium and fiber',
+  perkWeekLine: 'See all 7 days, the foods they came from and what to add. Today is always free.',
   perkDropTitle: 'A price that drops every month',
   perkDropLine: 'Claim each drop with one tap. Miss one, and you claim the best price you earned.',
   perkFreeTitle: 'Everything else stays free',

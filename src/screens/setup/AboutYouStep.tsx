@@ -19,12 +19,14 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { setHelpTopics } from '@/feelGood/feelGood.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { appNow } from '@/lib/time.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
+import { TopicsField } from '@/screens/feelGood/parts.tsx';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { ActivityField, SexField } from './BodyFields.tsx';
@@ -33,7 +35,7 @@ import { BuiltBar, GOAL_SHARE } from './BuiltBar.tsx';
 import { KitchensField } from './KitchensField.tsx';
 import { EatingField, FocusField, NameField } from './PersonalFields.tsx';
 import { setupDraftStore, useSetupDraft } from './draftStore.ts';
-import { type AboutCard, aboutCards, canContinue, cardAnswered, completeAboutYou } from './setupFlow.ts';
+import { type AboutCard, aboutCards, canContinue, cardAnswered, completeAboutYou, helpChoices } from './setupFlow.ts';
 
 const CARD_ICON: Record<AboutCard, IconName> = {
   name: 'hand-left',
@@ -43,6 +45,7 @@ const CARD_ICON: Record<AboutCard, IconName> = {
   weight: 'barbell',
   activity: 'walk',
   focus: 'compass',
+  help: 'heart',
   eating: 'leaf',
   kitchens: 'earth',
 };
@@ -125,6 +128,9 @@ export function AboutYouStep() {
       cacheProfile,
       track,
     });
+    const help = helpChoices(setupDraftStore.get()).filter((t) => setupDraftStore.get().help.includes(t));
+    // On this phone only, once there's an account to keep it under.
+    if (result.status === 'done' && help.length > 0) await setHelpTopics(help);
     setBusy(false);
     if (result.status === 'blocked_age') router.replace('/setup/not-available');
     else if (result.status === 'done') router.replace('/setup/reveal');
@@ -133,9 +139,10 @@ export function AboutYouStep() {
 
   const answered = cardAnswered(card, draft, today);
   const named = cleanName(draft.name);
+  const helpPicked = helpChoices(draft).some((t) => draft.help.includes(t));
   const eatingPicked = !(draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0);
   const filled =
-    card === 'name' ? named !== null : card === 'focus' ? draft.focus !== null : card === 'eating' ? eatingPicked : card === 'kitchens' ? draft.kitchens.length > 0 : answered;
+    card === 'name' ? named !== null : card === 'focus' ? draft.focus !== null : card === 'help' ? helpPicked : card === 'eating' ? eatingPicked : card === 'kitchens' ? draft.kitchens.length > 0 : answered;
   const reaction =
     card === 'name'
       ? named
@@ -149,6 +156,10 @@ export function AboutYouStep() {
           ? draft.focus
             ? copy.setup.reactions.focus[draft.focus]
             : copy.setup.reactions.focusEmpty
+          : card === 'help'
+            ? helpPicked
+              ? copy.setup.reactions.help
+              : copy.setup.reactions.helpEmpty
           : card === 'eating'
             ? eatingPicked
               ? copy.setup.reactions.eating
@@ -166,6 +177,7 @@ export function AboutYouStep() {
   const skippable =
     (card === 'name' && cleanName(draft.name) === null) ||
     (card === 'focus' && draft.focus === null) ||
+    (card === 'help' && !helpPicked) ||
     (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0) ||
     (card === 'kitchens' && draft.kitchens.length === 0);
   const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [spacing.sm, spacing.none] });
@@ -244,6 +256,7 @@ export function AboutYouStep() {
         ) : null}
         {card === 'activity' ? <ActivityField draft={draft} onChange={onChange} showHint={false} /> : null}
         {card === 'focus' ? <FocusField value={draft.focus} onChange={(focus) => onChange((prev) => ({ ...prev, focus }))} /> : null}
+        {card === 'help' ? <TopicsField options={helpChoices(draft)} value={draft.help} onChange={(help) => onChange((prev) => ({ ...prev, help }))} /> : null}
         {card === 'eating' ? (
           <EatingField
             diet={draft.diet}

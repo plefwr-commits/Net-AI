@@ -10,6 +10,7 @@ import { coachMemoryCopyEs } from './coachMemoryCopy.ts';
 import { cookAlongCopyEs } from './cookAlongCopy.ts';
 import { cycleCopyEs } from './cycleCopy.ts';
 import { feelCopyEs } from './feelCopy.ts';
+import { feelGoodCopyEs } from './feelGoodCopy.ts';
 import { comebackCopyEs } from './comebackCopy.ts';
 import { freezeCopyEs } from './freezeCopy.ts';
 import { inviteCopyEs } from './inviteCopy.ts';
@@ -52,6 +53,7 @@ export const spanishCopy: Widen<Copy> = {
   calm: calmCopyEs,
   glp1: glp1CopyEs,
   cycle: cycleCopyEs,
+  feelGood: feelGoodCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

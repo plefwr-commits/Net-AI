@@ -51,6 +51,7 @@ import { TextField } from '@/components/TextField.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelDays, useFeel } from '@/feel/feel.ts';
+import { nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -472,6 +473,7 @@ export function ReportScreen() {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const feel = useFeel();
+  const feelGood = useFeelGood();
   const checkins = useCheckins();
   const calm = useCalm();
   const glp1 = useGlp1();
@@ -501,7 +503,7 @@ export function ReportScreen() {
   const fiberTarget = fiberTargetG(state.targets.maintainCalories, profile.pregnantOrBreastfeeding);
   const meals = [...merged.meals.values()];
   const workouts = [...merged.workouts.values()];
-  const days = feelDays({ meals, workouts, checkins, timeZone, from: span.from, to: span.to, proteinTargetG, fiberTargetG: fiberTarget });
+  const days = feelDays({ meals, workouts, checkins, nights: nightsOf(feelGood.days), timeZone, from: span.from, to: span.to, proteinTargetG, fiberTargetG: fiberTarget });
   const report = buildCareReport({
     from: span.from,
     to: span.to,

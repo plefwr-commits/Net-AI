@@ -29,6 +29,7 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
+import { feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { copy, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { useLanguage } from '@/copy/language.ts';
@@ -69,6 +70,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const { photos } = useMealPhotos();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
   const learned = useTaste();
+  const feelGood = useFeelGood();
   const todayDate = toAppDay(nowMs, timeZone).date;
   const planned = usePlan(todayDate).filter((d) => !d.cooked && d.date >= todayDate).length;
 
@@ -223,6 +225,13 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             onPress={() => router.push('/settings/look')}
           />
           <LinkRow testID="open-reminders" icon="notifications-outline" title={copy.settings.remindersRow} line={copy.settings.remindersLine(profile.reminderEnabled, soundsOn)} onPress={() => router.push('/settings/reminders')} />
+          <LinkRow
+            testID="open-feel-good"
+            icon="heart-outline"
+            title={copy.feelGood.settingsTitle}
+            line={!feelGoodOn(feelGood.on, profile.sex) ? copy.feelGood.settingsRowOff : feelGood.topics.length > 0 ? copy.feelGood.settingsRowTopics(feelGood.topics.length) : copy.feelGood.settingsRowOn}
+            onPress={() => router.push('/settings/feel-good')}
+          />
           <LinkRow testID="open-preferences" icon="options-outline" title={copy.settings.generalRow} line={copy.settings.generalLine(copy.settings.languages[language.choice], copy.setup.units[profile.unitPreference])} onPress={() => router.push('/settings/preferences')} />
           {Platform.OS === 'web' ? null : (
             <LinkRow

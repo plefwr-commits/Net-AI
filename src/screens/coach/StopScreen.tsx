@@ -35,6 +35,7 @@ import { myCoachDay } from '@/coach/myCoachContext.ts';
 import { coachPrefs, cookStop, fixedStops, logStop, type StopDish, stopDish } from '@/coach/nextStop.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { waterStore } from '@/health/water.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -191,6 +192,7 @@ export function StopScreen() {
   const ops = useOutboxOps();
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
+  const { topics } = useFeelGood();
   const coach = useCoach();
   const water = useStore(waterStore);
   const boot = useStore(bootStore);
@@ -228,7 +230,7 @@ export function StopScreen() {
   const extras: CoachExtras = {
     name: profile.displayName,
     gentle: profile.pregnantOrBreastfeeding === true,
-    prefs: coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : []),
+    prefs: coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], undefined, topics),
     fixed: fixedStops(dishes, today),
   };
   const proteinG = Math.round(state.today.proteinG);

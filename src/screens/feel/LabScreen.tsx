@@ -38,6 +38,7 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelNow, PATTERN_NEED_DAYS, seeLab, startLab, stopLab, useFeel } from '@/feel/feel.ts';
+import { nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -261,6 +262,7 @@ export function LabScreen() {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const feel = useFeel();
+  const feelGood = useFeelGood();
   const checkins = useCheckins();
   const [shown, setShown] = useState<LabResult | null>(null);
   const [note, setNote] = useState<string | null>(null);
@@ -280,6 +282,7 @@ export function LabScreen() {
     meals: [...merged.meals.values()],
     workouts: [...merged.workouts.values()],
     checkins,
+    nights: nightsOf(feelGood.days),
     timeZone,
     today,
     proteinTargetG: state.targets.proteinG,

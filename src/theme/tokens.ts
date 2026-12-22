@@ -401,6 +401,17 @@ export const gradient = {
  * The food drawings (art/foodArt.ts): five paints, the line around them, and a
  * noodle's two widths. Widths are on the drawing's own 48-point grid.
  */
+/** The five faces of the daily check-in (FeelFace.tsx), drawn on a 48-unit grid in the food drawings' gold line. */
+export const feelFace = {
+  line: palette.goldDeep,
+  fill: palette.white,
+  picked: palette.champagne,
+  /** The warmth in the cheeks of a good day. */
+  cheek: palette.goldLight,
+  cheekSoft: 0.6,
+  lineWidth: 2,
+} as const;
+
 export const foodArt = {
   marble: palette.white,
   cream: palette.champagne,
@@ -846,6 +857,12 @@ export const size = {
   gardenWeekLabel: 116,
   /** Stage 44, Food and feel: a feel bubble, how big it pops when tapped, a lab tube, a result bar, the lab's beaker. */
   feelBubble: 38,
+  /** Women part 1: a check-in face, a dish on the check-in's answer, and a day's dot in the 7-day rows (least and most). */
+  feelFace: 44,
+  feelWeekDot: 26,
+  feelWeekDotLeast: 10,
+  /** The column with each feeling's name. */
+  feelWeekName: 76,
   feelPopScale: 1.22,
   labTubeWidth: 30,
   labTubeHeight: 88,

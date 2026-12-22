@@ -1,0 +1,120 @@
+// Women part 1: a page of help for a new baby, perimenopause, feeling tired, or
+// stress and sleep. A few plain tips, dishes to have on repeat, and when a doctor
+// is the right person to ask. The baby page has the US maternal mental health
+// hotline. Ideas and estimates, never medical advice.
+
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Linking, StyleSheet, View } from 'react-native';
+
+import { dayNumber } from '@core/days.ts';
+import { foodsForNeeds, HELP_TOPICS, type HelpTopic, TOPIC_NEEDS } from '@core/feelGood.ts';
+
+import { AppText } from '@/components/AppText.tsx';
+import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { playHaptic } from '@/lib/haptics.ts';
+import { color, spacing } from '@/theme/tokens.ts';
+
+import { goBack } from './FoodsTodayScreen.tsx';
+import { PickRows } from './parts.tsx';
+
+/** The National Maternal Mental Health Hotline (HRSA), day and night in English and Spanish. */
+export const MATERNAL_HOTLINE = 'tel:18338526262';
+const DISHES = 3;
+
+type Page = Exclude<HelpTopic, 'cycle'>;
+
+export function HelpScreen() {
+  const params = useLocalSearchParams<{ topic?: string }>();
+  const foods = useFoodsNow();
+  const topic = HELP_TOPICS.find((t): t is Page => t !== 'cycle' && t === params.topic) ?? null;
+  if (!foods) return <Redirect href="/" />;
+  if (!topic) return <Redirect href="/settings/feel-good" />;
+  if (foods.waiting) return <HoldingScreen />;
+
+  const { profile, now, prefs, today } = foods;
+  const page = copy.feelGood.pages[topic];
+  const baby = topic === 'baby' ? copy.feelGood.pages.baby : null;
+  const dishes = foodsForNeeds({
+    needs: TOPIC_NEEDS[topic],
+    topics: [topic],
+    short: [],
+    meal: now.meal,
+    // The baby page is for pregnancy too, so its dishes are always the careful ones.
+    prefs: topic === 'baby' ? { ...prefs, expecting: true } : prefs,
+    dayNumber: dayNumber(today),
+    count: DISHES,
+  });
+
+  return (
+    <Screen back={goBack} leaveID="help-back">
+      <ScreenHeader title={page.title} line={page.line} testID="help-title" />
+      {baby && !profile.pregnantOrBreastfeeding && profile.sex !== 'male' ? (
+        <Card testID="help-plan">
+          <AppText>{baby.planNote}</AppText>
+          <TextLink inline testID="help-plan-open" label={baby.planLink} onPress={() => router.push('/settings/plan')} />
+        </Card>
+      ) : null}
+      <Card testID="help-tips">
+        {page.tips.map((tip) => (
+          <View key={tip.title} style={styles.tip}>
+            <AppText weight="semibold">{tip.title}</AppText>
+            <AppText tone="secondary">{tip.body}</AppText>
+          </View>
+        ))}
+      </Card>
+      {dishes.length > 0 ? (
+        <Section title={copy.feelGood.foodsForYou}>
+          <PickRows picks={dishes} reasons={false} />
+        </Section>
+      ) : null}
+      {baby ? (
+        <Card testID="help-hotline" raised>
+          <View style={styles.row}>
+            <Icon name="heart" tint={color.accent} />
+            <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
+              {baby.hotlineTitle}
+            </AppText>
+          </View>
+          <AppText>{baby.hotlineBody}</AppText>
+          <SecondaryButton
+            testID="help-hotline-call"
+            label={baby.hotlineCall}
+            onPress={() => {
+              playHaptic('select');
+              void Linking.openURL(MATERNAL_HOTLINE).catch(() => {});
+            }}
+          />
+        </Card>
+      ) : null}
+      <Section title={copy.feelGood.doctorTitle}>
+        <Card testID="help-doctor">
+          {page.doctor.map((line) => (
+            <View key={line} style={styles.point}>
+              <Icon name="medkit-outline" tint={color.accent} small />
+              <AppText style={styles.flex}>{line}</AppText>
+            </View>
+          ))}
+        </Card>
+      </Section>
+      {topic === 'calm' ? <SecondaryButton testID="help-support" label={copy.feelGood.pages.calm.supportLink} onPress={() => router.push('/support')} /> : null}
+      <AppText variant="small" tone="secondary">
+        {copy.feelGood.estimates}
+      </AppText>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  tip: { gap: spacing.xxs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  point: { flexDirection: 'row', gap: spacing.sm },
+});

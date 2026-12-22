@@ -1,0 +1,244 @@
+// Women part 1: Feel-good tracking. One quick check a day (sleep, energy, mood,
+// stress, tummy and what they're craving) that answers with foods for today,
+// and what they'd like extra help with. Women see it unless they turn it off;
+// everyone else can turn it on in Settings.
+//
+// Every answer adds something to eat. Nothing here counts calories, suggests
+// eating less or says what food can cure. Pure; the phone keeps the answers on
+// the phone and sends none of them anywhere.
+
+import { addDays } from './days.ts';
+import type { MealKind } from './aiSchemas.ts';
+import { dishNutrients, type Mineral } from './nutrients.ts';
+import { plantsAndFiber } from './plants.ts';
+import { RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import type { LocalDate, Sex } from './types.ts';
+
+// ---------- the check
+
+/** In the order they're asked. */
+export const FEEL_GOOD_DIMS = ['sleep', 'energy', 'mood', 'calm', 'gut'] as const;
+export type FeelGoodDim = (typeof FEEL_GOOD_DIMS)[number];
+
+/** 1 (rough, very stressed) to 5 (great, very calm): higher always feels better. */
+export type FeelLevel = 1 | 2 | 3 | 4 | 5;
+export const FEEL_LEVELS: readonly FeelLevel[] = [1, 2, 3, 4, 5];
+
+export const CRAVINGS = ['sweet', 'salty', 'comfort', 'fresh'] as const;
+export type Craving = (typeof CRAVINGS)[number];
+
+export interface FeelGoodDay extends Record<FeelGoodDim, FeelLevel> {
+  date: LocalDate;
+  craving: Craving | null;
+  /** When it was tapped (ISO). */
+  at: string;
+}
+
+const level = (v: unknown): FeelLevel | null => ((FEEL_LEVELS as readonly unknown[]).includes(v) ? (v as FeelLevel) : null);
+
+/** A day read back from storage, or null when it isn't one. */
+export function cleanFeelGoodDay(raw: unknown): FeelGoodDay | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) return null;
+  const sleep = level(r.sleep);
+  const energy = level(r.energy);
+  const mood = level(r.mood);
+  const calm = level(r.calm);
+  const gut = level(r.gut);
+  if (!sleep || !energy || !mood || !calm || !gut) return null;
+  const craving = (CRAVINGS as readonly unknown[]).includes(r.craving) ? (r.craving as Craving) : null;
+  return { date: r.date, sleep, energy, mood, calm, gut, craving, at: typeof r.at === 'string' ? r.at : `${r.date}T12:00:00.000Z` };
+}
+
+/** Adds a day, replacing that day's earlier answer. Newest first. */
+export function withFeelGoodDay(days: readonly FeelGoodDay[], day: FeelGoodDay, keepFrom: LocalDate): FeelGoodDay[] {
+  return [day, ...days.filter((d) => d.date !== day.date)].filter((d) => d.date >= keepFrom).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** Women, and anyone who'd rather not say, start with it on. */
+export function feelGoodApplies(sex: Sex): boolean {
+  return sex !== 'male';
+}
+
+/** The last seven days, oldest first, with the answers there are. */
+export function feelGoodWeek(days: readonly FeelGoodDay[], today: LocalDate): { date: LocalDate; day: FeelGoodDay | null }[] {
+  return Array.from({ length: 7 }, (_, i) => {
+    const date = addDays(today, i - 6);
+    return { date, day: days.find((d) => d.date === date) ?? null };
+  });
+}
+
+/** Low mood or high stress on this many of the last seven days shows a way to talk to someone. */
+export const ROUGH_DAYS = 4;
+
+export function roughPatch(days: readonly FeelGoodDay[], today: LocalDate): boolean {
+  return feelGoodWeek(days, today).filter(({ day }) => day !== null && (day.mood <= 2 || day.calm <= 2)).length >= ROUGH_DAYS;
+}
+
+// ---------- what they'd like extra help with
+
+export const HELP_TOPICS = ['cycle', 'baby', 'perimenopause', 'energy', 'calm'] as const;
+export type HelpTopic = (typeof HELP_TOPICS)[number];
+
+export function cleanHelpTopics(raw: unknown): HelpTopic[] {
+  return Array.isArray(raw) ? HELP_TOPICS.filter((t) => raw.includes(t)) : [];
+}
+
+/** The topics that make sense for someone. Cycle mode is paused while pregnant or breastfeeding. */
+export function helpTopicsFor(who: { sex: Sex; pregnantOrBreastfeeding: boolean }): HelpTopic[] {
+  if (who.sex === 'male') return ['energy', 'calm'];
+  if (who.pregnantOrBreastfeeding) return ['baby', 'energy', 'calm'];
+  return [...HELP_TOPICS];
+}
+
+// ---------- from answers to foods
+
+/** What today asks for: a low answer, a craving, or nothing in particular. */
+export const NEEDS = ['gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'good'] as const;
+export type Need = (typeof NEEDS)[number];
+
+const LOW = 2;
+/** When two answers are just as low, the tummy leads (it rules foods out), then the night. */
+const FIRST: readonly FeelGoodDim[] = ['gut', 'sleep', 'energy', 'calm', 'mood'];
+
+/** The day's needs, the lowest answer first, then the craving. A good day with no craving is just that. */
+export function needsOf(day: FeelGoodDay | null): Need[] {
+  if (!day) return ['good'];
+  const low: Need[] = FIRST.filter((d) => day[d] <= LOW).sort((a, b) => day[a] - day[b] || FIRST.indexOf(a) - FIRST.indexOf(b));
+  const needs: Need[] = day.craving ? [...low, day.craving] : low;
+  return needs.length > 0 ? needs : ['good'];
+}
+
+const has = (text: string, words: RegExp) => words.test(text);
+
+const GENTLE = /\b(rice|banana|oats|yogurt|ginger|egg|eggs|toast|plantain|potato)\b/;
+/** Spice, beans and raw onion can sit heavy on an unsettled tummy. */
+const HEAVY = /\b(gochujang|sriracha|jalapeno|jerk|chili|beans?|chickpeas|lentils|onion|cabbage|broccoli|garam masala)\b/;
+const SWEET = /\b(berries|banana|honey|pineapple|pancakes)\b/;
+const SALTY = /\b(sea salt|soy sauce|feta|cotija|queso fresco|cheddar|string cheese|tuna|capers|ranch|teriyaki|tostadas)\b/;
+const COMFORT = /\b(pancakes|pasta|noodles|burrito|chili|fried rice|adobo|bolognese|masala|jollof|arepa|shakshuka|naan|pita|bagel|ranch|shake)\b/;
+const FRESH = /\b(cucumber|lime|lemon|mint|lettuce|greens|salsa|pico de gallo|berries|pineapple|tomatoes)\b/;
+
+/** How well a dish answers one need, 0 for not at all. */
+export function needScore(recipe: Recipe, need: Need): number {
+  const text = recipeEnglish(recipe).toLowerCase();
+  const minerals = dishNutrients(recipe.key);
+  switch (need) {
+    case 'gut':
+      return has(text, HEAVY) ? 0 : has(text, GENTLE) ? 3 : 0;
+    case 'sleep':
+      // Nobody wants a project after a rough night.
+      return recipe.minutes <= 5 ? 3 : recipe.minutes <= 10 ? 2 : recipe.minutes <= 15 ? 1 : 0;
+    case 'energy':
+      return (minerals.includes('iron') ? 3 : 0) + (recipe.proteinG >= 30 ? 1 : 0);
+    case 'calm':
+      return recipe.steps.length <= 2 ? 3 : recipe.steps.length === 3 ? 2 : 0;
+    case 'mood':
+      return has(text, COMFORT) ? 2 : 0;
+    case 'sweet':
+      return has(text, SWEET) ? 3 : 0;
+    case 'salty':
+      return has(text, SALTY) ? 3 : 0;
+    case 'comfort':
+      return has(text, COMFORT) ? 3 : 0;
+    case 'fresh':
+      return has(text, FRESH) ? 3 : 0;
+    case 'good':
+      return 0;
+  }
+}
+
+/** What a chosen topic leans toward, on top of the day's needs. */
+function topicScore(recipe: Recipe, topics: readonly HelpTopic[]): number {
+  const minerals = dishNutrients(recipe.key);
+  let n = 0;
+  if (topics.includes('energy') && minerals.includes('iron')) n += 1;
+  if (topics.includes('perimenopause')) n += (minerals.includes('calcium') ? 1 : 0) + (recipe.proteinG >= 30 ? 0.5 : 0);
+  if (topics.includes('baby')) n += (minerals.length > 0 ? 1 : 0) + (recipe.minutes <= 10 ? 0.5 : 0);
+  if (topics.includes('calm') && recipe.steps.length <= 3) n += 0.5;
+  return n;
+}
+
+export interface FoodPick {
+  recipe: Recipe;
+  /** The need it answers. */
+  why: Need;
+  tags: DishTag[];
+}
+
+export type DishTag = Mineral | 'fiber';
+
+/** Grams of fiber a serving needs before a dish is called a fiber dish (a quarter of a day's amount). */
+export const FIBER_DISH_G = 7;
+
+const TAGS = new Map<string, DishTag[]>();
+
+/** Iron, calcium and fiber a dish brings plenty of. Worked out once a dish: reading its fiber from the ingredients is slow. */
+export function dishTags(recipe: Recipe): DishTag[] {
+  const known = TAGS.get(recipe.key);
+  if (known) return known;
+  const fiber = plantsAndFiber(recipe.name, recipe.ingredients).fiberG;
+  const tags: DishTag[] = [...dishNutrients(recipe.key), ...(fiber >= FIBER_DISH_G ? (['fiber'] as const) : [])];
+  TAGS.set(recipe.key, tags);
+  return tags;
+}
+
+/**
+ * Dishes for a meal that answer how someone feels: each need in turn gets the
+ * dish that suits it best, then the best of the rest fill in. `short` are
+ * nutrients they've had on the fewest days, so good days still have a reason.
+ * Eating style, allergies and foods left out hold throughout, and an unsettled
+ * tummy never gets a dish that sits heavy. The day turns ties over, so the same
+ * answers bring something new tomorrow.
+ */
+export function foodsForNeeds(input: {
+  needs: readonly Need[];
+  topics: readonly HelpTopic[];
+  short: readonly DishTag[];
+  meal: MealKind;
+  prefs?: RecipePrefs;
+  dayNumber: number;
+  count: number;
+}): FoodPick[] {
+  const { needs, topics, short, meal, prefs, dayNumber, count } = input;
+  const all = recipesFor(meal, prefs);
+  if (all.length === 0) return [];
+  const settled = needs.includes('gut') ? all.filter((r) => !has(recipeEnglish(r).toLowerCase(), HEAVY)) : all;
+  const pool = settled.length > 0 ? settled : all;
+  // Each dish is scored once, before any sorting.
+  const scored = pool.map((recipe) => {
+    const tags = dishTags(recipe);
+    const byNeed = needs.map((need) => needScore(recipe, need));
+    const all = byNeed.reduce((n, x) => n + x, 0) + topicScore(recipe, topics) + tags.filter((t) => short.includes(t)).length * 0.5;
+    return { recipe, tags, byNeed, all, turn: (RECIPES.indexOf(recipe) + dayNumber) % 7 };
+  });
+  type Scored = (typeof scored)[number];
+  const picks: FoodPick[] = [];
+  const best = (score: (s: Scored) => number) =>
+    scored
+      .filter((s) => score(s) > 0 && !picks.some((p) => p.recipe.key === s.recipe.key))
+      .sort((a, b) => score(b) - score(a) || b.all - a.all || a.turn - b.turn)[0] ?? null;
+
+  needs.forEach((need, i) => {
+    if (picks.length >= count || need === 'good') return;
+    const pick = best((s) => s.byNeed[i]);
+    if (pick) picks.push({ recipe: pick.recipe, why: need, tags: pick.tags });
+  });
+  while (picks.length < count) {
+    const pick = best((s) => 1 + s.all);
+    if (!pick) break;
+    // Said by the need it suits best, or as a plain good pick.
+    const top = Math.max(...pick.byNeed);
+    picks.push({ recipe: pick.recipe, why: top > 0 ? needs[pick.byNeed.indexOf(top)] : 'good', tags: pick.tags });
+  }
+  return picks;
+}
+
+/** The need a topic's page picks its dishes by. */
+export const TOPIC_NEEDS: Record<Exclude<HelpTopic, 'cycle'>, readonly Need[]> = {
+  baby: ['sleep', 'energy'],
+  perimenopause: ['good'],
+  energy: ['energy'],
+  calm: ['calm', 'comfort'],
+};

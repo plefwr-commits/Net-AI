@@ -30,6 +30,7 @@ import { DishRow } from '@/components/DishRow.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
+import { isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
 import { setGlp1 } from '@/glp1/glp1.ts';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { useShieldUp } from '@/glp1/shieldUp.ts';
@@ -71,6 +72,7 @@ export function Glp1Screen() {
   const nowMs = useNow(MINUTE_MS);
   const calm = useCalm();
   const learning = useTaste();
+  const { topics } = useFeelGood();
   const today = toAppDay(nowMs, timeZone).date;
   const appMinutes = toAppDay(nowMs, timeZone).minutes;
   const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
@@ -100,6 +102,7 @@ export function Glp1Screen() {
     focus: profile.focus,
     practices: profile.practices,
     kitchens: profile.kitchens,
+    expecting: isExpecting(profile, topics),
     likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [],
   });
   const week = tummyWeek(glp1.tummy, addDays(today, -6), today);

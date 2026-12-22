@@ -14,13 +14,14 @@
 //   up on their own when they're ready.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { type Href, router } from 'expo-router';
+import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
 import type { CoachMove, PathStop } from '@core/coachMoves.ts';
 import { toAppDay } from '@core/days.ts';
+import { NEEDS } from '@core/feelGood.ts';
 import { fiberTargetG } from '@core/plants.ts';
 import type { LocalDate } from '@core/types.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
@@ -78,6 +79,7 @@ import { startChef } from '@/cook/chefSession.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { coachFeel, feelNow, useFeel } from '@/feel/feel.ts';
+import { nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { waterStore } from '@/health/water.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -411,7 +413,10 @@ export function CoachScreen() {
   const memory = useCoachMemory();
   const prices = usePrices();
   const reduceMotion = useReduceMotion();
-  const [draft, setDraft] = useState('');
+  // Women part 1: Foods for today writes the question into the box. It's only sent if they send it.
+  const params = useLocalSearchParams<{ ask?: string }>();
+  const ask = NEEDS.find((n) => n === params.ask) ?? null;
+  const [draft, setDraft] = useState(ask ? copy.feelGood.coachAsk[ask] : '');
   const nudgesOn = useCoachNudgesOn();
   const [nudgeResult, setNudgeResult] = useState<'on' | 'blocked' | 'failed' | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -440,6 +445,7 @@ export function CoachScreen() {
   const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
   // Stage 44: the lab running now and the clearest pattern (worked out only when what it reads changes).
   const feelData = useFeel();
+  const feelGood = useFeelGood();
   const checkins = useCheckins();
   // Stage 45: numbers off and the safety net.
   const calm = useCalm();
@@ -481,6 +487,7 @@ export function CoachScreen() {
         meals: [...merged.meals.values()],
         workouts: [...merged.workouts.values()],
         checkins,
+        nights: nightsOf(feelGood.days),
         timeZone,
         today,
         proteinTargetG: state.targets.proteinG,
@@ -489,7 +496,7 @@ export function CoachScreen() {
     );
     // nowMs only matters through today.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile, data.server, ops, timeZone, today, feelData, checkins]);
+  }, [profile, data.server, ops, timeZone, today, feelData, feelGood.days, checkins]);
   const maybeDay =
     profile && home
       ? myCoachDay({
@@ -533,7 +540,7 @@ export function CoachScreen() {
 
   const day = maybeDay;
   const ctx = day.ctx;
-  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory));
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics);
   const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today), prices };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {

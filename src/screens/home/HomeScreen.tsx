@@ -61,6 +61,9 @@ import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, wee
 import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
+import { feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { foodsNow } from '@/feelGood/today.ts';
+import { FeelGoodCard } from '@/screens/feelGood/FeelGoodCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
 import { useCalm } from '@/calm/calm.ts';
@@ -214,6 +217,9 @@ export function HomeScreen() {
   const weekDone = useStore(weekDoneStore);
   const gardenStage = useStore(gardenStageStore);
   const feelData = useFeel();
+  // Women part 1: the feel-good check-in, on for women until they turn it off.
+  const feelGood = useFeelGood();
+  const feelGoodShows = profile !== null && feelGoodOn(feelGood.on, profile.sex);
   const calm = useCalm();
   const seasonTierUp = useStore(seasonTierStore);
   const crewCheers = useStore(crewCheerStore);
@@ -611,13 +617,14 @@ export function HomeScreen() {
             meals: [...merged.meals.values()],
             workouts: [...merged.workouts.values()],
             checkins,
+            nights: nightsOf(feelGood.days),
             timeZone,
             today: appTime.date,
             proteinTargetG,
             fiberTargetG: fiberTarget,
           })
         : null,
-    [feelData, merged, checkins, timeZone, appTime.date, proteinTargetG, fiberTarget],
+    [feelData, feelGood.days, merged, checkins, timeZone, appTime.date, proteinTargetG, fiberTarget],
   );
   const gardenKey = garden && hasData && cookOpen ? `${garden.garden.weekStart}:${garden.garden.stage}` : '';
   const recordGarden = useEffectEvent(() => {
@@ -667,7 +674,22 @@ export function HomeScreen() {
   const editing = editingId ? merged.meals.get(editingId) ?? null : null;
 
   // How they eat, with what they told the coach to leave out (the coach picks the same way).
-  const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory));
+  const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory), feelGood.topics);
+
+  const foods =
+    feelGoodShows && feelGood.loaded
+      ? foodsNow({
+          days: feelGood.days,
+          topics: feelGood.topics,
+          meals: [...merged.meals.values()],
+          timeZone,
+          today: appTime.date,
+          minutes: appTime.minutes,
+          prefs: recipePrefs,
+          maintainCalories: state.targets.maintainCalories,
+          pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+        })
+      : null;
 
   async function onWhatFits() {
     track('what_fits_opened');
@@ -788,7 +810,8 @@ export function HomeScreen() {
             />
             <HealthConnectCard date={appTime.date} />
           </View>
-        ) : askSleep ? (
+        ) : askSleep && !feelGoodShows ? (
+          // The feel-good check-in asks about the night itself.
           <CheckinPromptCard />
         ) : null,
     tonight: tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null,
@@ -826,12 +849,14 @@ export function HomeScreen() {
     quests: (
         <QuestsCard
           quests={quests}
+          numbersOff={numbersOff}
           poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
           celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
         />
     ),
     challenge: challenge ? <WeekChallengeCard challenge={challenge} /> : null,
-    feel: feel ? (
+    // With the feel-good check-in on, that card asks instead, above the meals.
+    feel: !feelGoodShows && feel ? (
       <FeelCard
         today={appTime.date}
         slot={feelSlot(appTime.minutes)}
@@ -1102,6 +1127,21 @@ export function HomeScreen() {
             />
           )}
         </View>
+
+        {/* Women part 1: how today feels, answered with food for it. */}
+        {foods ? (
+          <FeelGoodCard
+            today={appTime.date}
+            slot={feelSlot(appTime.minutes)}
+            day={foods.day}
+            needs={foods.needs}
+            picks={foods.snack ? [...foods.picks.slice(0, 2), foods.snack] : foods.picks}
+            sleep={todayCheckin?.quality ?? null}
+            canPlanDay={askSleep}
+            lab={feel?.lab ?? null}
+            labName={feel?.lab ? copy.feel.experiments[feel.lab.run.key].name : null}
+          />
+        ) : null}
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
 

@@ -43,6 +43,27 @@ export function LabDots({ lab }: { lab: LabProgress }) {
   );
 }
 
+/** The lab's own line: which day it is, or that its result is ready. */
+export function LabLine({ lab, labName }: { lab: LabProgress; labName: string | null }) {
+  return (
+    <View style={styles.labRow} testID="feel-lab">
+      <Icon name="flask" tint={color.feelMood} small />
+      {lab.finished ? (
+        <AppText variant="small" weight="semibold" tone="gold" testID="feel-result-ready">
+          {copy.feel.resultReady}
+        </AppText>
+      ) : (
+        <>
+          <AppText variant="small" weight="semibold" testID="feel-lab-day" style={styles.flex} numberOfLines={1}>
+            {`${copy.feel.labDay(lab.dayNumber, lab.days.length)}${labName ? `: ${labName}` : ''}`}
+          </AppText>
+          <LabDots lab={lab} />
+        </>
+      )}
+    </View>
+  );
+}
+
 export function FeelCard({
   today,
   slot,
@@ -78,23 +99,7 @@ export function FeelCard({
     }
   }
 
-  const labLine = lab ? (
-    <View style={styles.labRow} testID="feel-lab">
-      <Icon name="flask" tint={color.feelMood} small />
-      {ready ? (
-        <AppText variant="small" weight="semibold" tone="gold" testID="feel-result-ready">
-          {copy.feel.resultReady}
-        </AppText>
-      ) : (
-        <>
-          <AppText variant="small" weight="semibold" testID="feel-lab-day" style={styles.flex} numberOfLines={1}>
-            {`${copy.feel.labDay(lab.dayNumber, lab.days.length)}${labName ? `: ${labName}` : ''}`}
-          </AppText>
-          <LabDots lab={lab} />
-        </>
-      )}
-    </View>
-  ) : null;
+  const labLine = lab ? <LabLine lab={lab} labName={labName} /> : null;
 
   if (done && !editing) {
     return (

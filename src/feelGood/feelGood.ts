@@ -1,0 +1,132 @@
+// Women part 1: feel-good tracking on the phone. Whether the daily check is on,
+// what they'd like extra help with, and each day's answers. Kept on this phone
+// for each account and never sent anywhere, not even as an analytics event.
+// Energy, mood and tummy also go to the Food and feel lab (Stage 44), which
+// lives on the phone too, so its patterns keep learning from the same taps.
+
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect } from 'react';
+
+import { addDays } from '@core/days.ts';
+import { cleanFeelGoodDay, cleanHelpTopics, feelGoodApplies, type FeelGoodDay, type FeelLevel, type HelpTopic, withFeelGoodDay } from '@core/feelGood.ts';
+import type { FeelSlot } from '@core/feel.ts';
+import type { LocalDate, Sex } from '@core/types.ts';
+
+import { currentUserId } from '@/auth/session.ts';
+import { setCycle } from '@/cycle/cycle.ts';
+import { saveFeelCheck } from '@/feel/feel.ts';
+import { createStore, useStore } from '@/state/store.ts';
+
+const KEY = 'net-ai/feel-good/v1';
+/** Answers older than this are dropped (the lab's patterns look back 60 days). */
+export const FEEL_GOOD_KEEP_DAYS = 90;
+const key = (userId: string) => `${KEY}/${userId}`;
+
+export interface FeelGoodData {
+  /** Null until they choose: women start with it on, men with it off. */
+  on: boolean | null;
+  topics: HelpTopic[];
+  /** Newest first. */
+  days: FeelGoodDay[];
+}
+
+export interface FeelGoodState extends FeelGoodData {
+  userId: string | null;
+}
+
+const EMPTY: FeelGoodData = { on: null, topics: [], days: [] };
+
+export const feelGoodStore = createStore<FeelGoodState>({ userId: null, ...EMPTY });
+
+function parse(raw: string | null): FeelGoodData {
+  if (!raw) return EMPTY;
+  try {
+    const v = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      on: typeof v.on === 'boolean' ? v.on : null,
+      topics: cleanHelpTopics(v.topics),
+      days: (Array.isArray(v.days) ? v.days : []).map(cleanFeelGoodDay).filter((d): d is FeelGoodDay => d !== null),
+    };
+  } catch {
+    return EMPTY;
+  }
+}
+
+let loading: Promise<void> | null = null;
+
+export function loadFeelGood(): Promise<void> {
+  const userId = currentUserId();
+  if (!userId || feelGoodStore.get().userId === userId) return Promise.resolve();
+  loading ??= (async () => {
+    const raw = await AsyncStorage.getItem(key(userId)).catch(() => null);
+    feelGoodStore.set({ userId, ...parse(raw) });
+  })().finally(() => {
+    loading = null;
+  });
+  return loading;
+}
+
+function save(next: FeelGoodData): void {
+  const userId = currentUserId();
+  feelGoodStore.set({ userId, ...next });
+  if (userId) void AsyncStorage.setItem(key(userId), JSON.stringify(next)).catch(() => {});
+}
+
+function data(): FeelGoodData {
+  const { on, topics, days } = feelGoodStore.get();
+  return { on, topics, days };
+}
+
+/** `loaded` is false until this account's answers have been read, so nothing flashes on and off. */
+export function useFeelGood(): FeelGoodData & { loaded: boolean } {
+  const state = useStore(feelGoodStore);
+  const userId = currentUserId();
+  useEffect(() => {
+    void loadFeelGood();
+  }, [userId]);
+  return state.userId === userId && userId !== null ? { ...state, loaded: true } : { ...EMPTY, loaded: false };
+}
+
+/** Whether the daily check shows: what they chose, or how it starts for them. */
+export function feelGoodOn(on: boolean | null, sex: Sex): boolean {
+  return on ?? feelGoodApplies(sex);
+}
+
+export async function setFeelGoodOn(on: boolean): Promise<void> {
+  await loadFeelGood();
+  save({ ...data(), on });
+}
+
+/** What they'd like help with. Choosing their cycle turns cycle mode on (it stays on if they take the topic back). */
+export async function setHelpTopics(topics: readonly HelpTopic[]): Promise<void> {
+  await loadFeelGood();
+  const before = data();
+  save({ ...before, topics: cleanHelpTopics(topics) });
+  if (topics.includes('cycle') && !before.topics.includes('cycle')) await setCycle({ on: true });
+}
+
+/**
+ * Whether dishes stay the careful kind (nothing raw, smoked or cold from the
+ * deli): it's in their profile, or they asked for help with a pregnancy or a new baby.
+ */
+export function isExpecting(profile: { pregnantOrBreastfeeding?: boolean }, topics: readonly HelpTopic[] = feelGoodStore.get().topics): boolean {
+  return profile.pregnantOrBreastfeeding === true || topics.includes('baby');
+}
+
+/** Today's answers (a second check replaces the first), and the lab's share of them. */
+export async function saveFeelGoodDay(day: FeelGoodDay, slot: FeelSlot): Promise<void> {
+  await loadFeelGood();
+  const now = data();
+  save({ ...now, days: withFeelGoodDay(now.days, day, addDays(day.date, -FEEL_GOOD_KEEP_DAYS)) });
+  await saveFeelCheck(day.date, slot, day.energy, day.mood, day.gut);
+}
+
+/** How each night felt, for the lab's sleep pattern on days without a good morning check-in. */
+export function nightsOf(days: readonly FeelGoodDay[]): Record<LocalDate, FeelLevel> {
+  return Object.fromEntries(days.map((d) => [d.date, d.sleep]));
+}
+
+export async function clearFeelGood(userId: string | null, options: { erase: boolean }): Promise<void> {
+  feelGoodStore.set({ userId: null, ...EMPTY });
+  if (userId && options.erase) await AsyncStorage.removeItem(key(userId)).catch(() => {});
+}
