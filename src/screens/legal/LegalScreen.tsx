@@ -18,6 +18,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { config } from '@/config.ts';
 import { copy } from '@/copy/en-US.ts';
 import type { LegalSection } from '@/copy/legalCopy.ts';
@@ -51,6 +52,7 @@ const SECTION: Record<string, IconName> = {
   log: 'restaurant',
   ai: 'sparkles',
   phone: 'phone-portrait',
+  plus: 'ribbon',
   crew: 'people',
   usage: 'stats-chart',
   helpers: 'server',
@@ -241,9 +243,7 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
             return (
               <FadeIn key={promise.key} delayMs={i * duration.legalStagger} style={styles.tile}>
                 <View testID={`legal-promise-${promise.key}`} style={styles.tileInner}>
-                  <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.tileIcon}>
-                    <Icon name={look.icon} tint={color.onPrimary} />
-                  </LinearGradient>
+                  <IconTile name={look.icon} tone="accent" />
                   <AppText weight="semibold">{promise.title}</AppText>
                   <AppText variant="small" tone="secondary">
                     {promise.body}
@@ -317,7 +317,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     padding: spacing.md,
   },
-  tileIcon: { width: size.coachTileIcon, height: size.coachTileIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   card: { borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, overflow: 'hidden' },
   cardOpen: { borderColor: color.accent },
   cardHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.touchMin, padding: spacing.md },

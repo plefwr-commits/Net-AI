@@ -1,5 +1,5 @@
 // "Craving flipped!" (Stage 12): the payoff after logging a flip. Confetti,
-// the craving's emoji turning into a check, a +25 XP pill that pops, the
+// the craving's drawing turning into a check, a +25 XP pill that pops, the
 // protein it added and which flip number this is. It heads home on its own
 // after a moment, or on a tap. With Reduce Motion: no confetti, no pop.
 
@@ -7,9 +7,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, StyleSheet, View } from 'react-native';
 
+import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
+import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -27,7 +29,7 @@ export interface FlipCollected {
 }
 
 export function FlipDone({
-  emoji,
+  art,
   name,
   xp,
   proteinGain,
@@ -35,7 +37,7 @@ export function FlipDone({
   collection = null,
   onHome,
 }: {
-  emoji: string;
+  art: FoodArtName;
   name: string;
   xp: number;
   proteinGain: number;
@@ -61,9 +63,7 @@ export function FlipDone({
         <Confetti />
         <View style={styles.swapRow}>
           <View style={styles.from}>
-            <AppText variant="headline" accessibilityElementsHidden importantForAccessibility="no">
-              {emoji}
-            </AppText>
+            <FoodArt name={art} />
           </View>
           <Icon name="arrow-forward" tint={color.swap} big />
           <LinearGradient colors={gradient.swap} style={styles.to}>
@@ -123,8 +123,8 @@ const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.md },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingBottom: spacing.sm },
   from: {
-    width: size.versusEmoji,
-    height: size.versusEmoji,
+    width: size.versusArt,
+    height: size.versusArt,
     borderRadius: radius.pill,
     backgroundColor: color.surface,
     alignItems: 'center',
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     opacity: opacity.muted,
   },
   to: {
-    width: size.versusEmoji,
-    height: size.versusEmoji,
+    width: size.versusArt,
+    height: size.versusArt,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',

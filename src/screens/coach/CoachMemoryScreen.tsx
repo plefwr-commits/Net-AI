@@ -7,8 +7,8 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { MEMORY_KINDS, MEMORY_TEXT_MAX, memoryFromTeach, type MemoryItem, type MemoryKind } from '@core/coachMemory.ts';
 
@@ -21,19 +21,20 @@ import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
+import { TextField, type TextFieldRef } from '@/components/TextField.tsx';
 import { forgetAllMemory, forgetMemory, loadCoachMemory, remember, setMemoryOn, useCoachMemory } from '@/coach/coachMemory.ts';
 import { copy } from '@/copy/en-US.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const m = copy.coachMemory;
 
 const KIND_LOOK: Record<MemoryKind, { icon: IconName; colors: readonly [string, string] }> = {
   love: { icon: 'heart', colors: gradient.protein },
-  nope: { icon: 'ban', colors: gradient.moveQuiz },
+  nope: { icon: 'ban', colors: gradient.swap },
   routine: { icon: 'time', colors: gradient.swap },
-  aim: { icon: 'rocket', colors: gradient.energy },
+  aim: { icon: 'rocket', colors: gradient.flame },
   win: { icon: 'trophy', colors: gradient.moveSurprise },
   note: { icon: 'bookmark', colors: gradient.moveNoticed },
 };
@@ -75,7 +76,7 @@ export function CoachMemoryScreen() {
   const [result, setResult] = useState<'added' | 'cant' | 'forgot' | null>(null);
   const [fresh, setFresh] = useState<readonly string[]>([]);
   const [sure, setSure] = useState(false);
-  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const input = useRef<TextFieldRef>(null);
 
   useEffect(() => {
     void loadCoachMemory();
@@ -166,13 +167,13 @@ export function CoachMemoryScreen() {
                 onPress={() => starter(s.text)}
                 style={({ pressed }) => [styles.starter, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
-                <AppText variant="small" weight="semibold" tone="gold">
+                <AppText variant="small" weight="semibold">
                   {s.label}
                 </AppText>
               </Pressable>
             ))}
           </View>
-          <TextInput
+          <TextField
             ref={input}
             testID="memory-input"
             value={draft}
@@ -182,13 +183,9 @@ export function CoachMemoryScreen() {
             }}
             onSubmitEditing={teach}
             placeholder={m.teachPlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.gold}
-            cursorColor={color.gold}
             maxLength={MEMORY_TEXT_MAX}
             returnKeyType="done"
             accessibilityLabel={m.teachLabel}
-            style={styles.input}
           />
           <PrimaryButton label={m.add} onPress={teach} disabled={!draft.trim()} testID="memory-add" leading={<Icon name="bookmark" tint={color.onPrimary} small />} />
           {result === 'added' ? (
@@ -273,25 +270,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  teach: { gap: spacing.sm, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.gold, backgroundColor: color.surface, padding: spacing.md },
+  teach: { gap: spacing.sm, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, padding: spacing.lg },
   starters: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   starter: {
     justifyContent: 'center',
     minHeight: size.touchMin,
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,
-    borderColor: color.gold,
-    backgroundColor: color.goldSoft,
-    paddingHorizontal: spacing.md,
-  },
-  input: {
-    minHeight: size.touchMin,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
-    color: color.text,
-    fontSize: fontSize.body,
     paddingHorizontal: spacing.md,
   },
   empty: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border, padding: spacing.md },

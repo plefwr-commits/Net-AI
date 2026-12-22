@@ -21,8 +21,10 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy, formatClock } from '@/copy/en-US.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -215,9 +217,12 @@ function HealthCard({ id, text, open, onToggle, children }: { id: HealthKey; tex
           <AppText variant="small">{text.how}</AppText>
         </View>
       ) : (
-        <AppText variant="caption" weight="semibold" tone="accent">
-          {copy.health.how} ›
-        </AppText>
+        <View style={styles.more}>
+          <AppText variant="small" weight="semibold" tone="accent">
+            {copy.health.how}
+          </AppText>
+          <Icon name="chevron-down" tint={color.accent} small />
+        </View>
       )}
     </Pressable>
   );
@@ -306,6 +311,7 @@ function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }
 export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -330,6 +336,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   });
 
   if (!profile || !home) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen title={copy.health.title(profile.displayName)} line={copy.health.subtitle} tab={inTab} />;
 
   const { merged } = home;
   const today = day;
@@ -356,17 +363,13 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
 
   return (
     <Screen tab={inTab}>
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="health-title">
-          {copy.health.title(profile.displayName)}
-        </AppText>
-        <AppText tone="secondary">{copy.health.subtitle}</AppText>
+      <ScreenHeader title={copy.health.title(profile.displayName)} line={copy.health.subtitle} testID="health-title">
         {profile.pregnantOrBreastfeeding ? (
           <AppText variant="small" weight="semibold" tone="accent" testID="health-pregnant">
             {copy.health.pregnantNote}
           </AppText>
         ) : null}
-      </View>
+      </ScreenHeader>
       <ScoreCard score={score} />
       <LinkGroup>
         <LabEntry today={today} />
@@ -394,7 +397,6 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
@@ -407,6 +409,7 @@ const styles = StyleSheet.create({
   },
   cardPressed: { backgroundColor: color.surfaceRaised },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  more: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   status: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm + spacing.xxs, paddingVertical: spacing.xxs },
   track: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },

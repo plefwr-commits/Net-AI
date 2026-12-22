@@ -9,12 +9,15 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import type { SwapOption } from '@core/aiSchemas.ts';
 
+import { foodArtFor } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { FoodTile } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const FACE_DOWN = '90deg';
@@ -33,7 +36,7 @@ export function SwapCard({
   onPress,
 }: {
   option: SwapOption;
-  /** Where the card sits (0 is first): its number and when it flips. */
+  /** Where the card sits (0 is first), which is when it flips. */
   position: number;
   testID: string;
   tag?: CardTag;
@@ -46,6 +49,7 @@ export function SwapCard({
   onPress: () => void;
 }) {
   const reduceMotion = useReduceMotion();
+  const photo = useDishPhoto(option.name);
   // With Reduce Motion the card is face up from its first frame.
   const [flip] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
 
@@ -92,7 +96,7 @@ export function SwapCard({
                 end={{ x: 1, y: 0 }}
                 style={styles.tag}
               >
-                <Icon name={tag === 'protein' ? 'trophy' : 'leaf'} tint={color.onPrimary} />
+                <Icon name={tag === 'protein' ? 'trophy' : 'leaf'} tint={color.onPrimary} small />
                 <AppText variant="caption" weight="semibold" tone="onPrimary">
                   {tag === 'protein' ? copy.swap.mostProtein : copy.swap.mostFiber}
                 </AppText>
@@ -100,7 +104,7 @@ export function SwapCard({
             ) : null}
             {made !== null ? (
               <View style={[styles.pill, made ? styles.madePill : styles.newPill]} testID={`${testID}-${made ? 'made' : 'new'}`}>
-                <Icon name={made ? 'checkmark-circle' : 'sparkles'} tint={made ? color.accent : color.gold} />
+                <Icon name={made ? 'checkmark-circle' : 'sparkles'} tint={made ? color.accent : color.gold} small />
                 <AppText variant="caption" weight="semibold" tone={made ? 'accent' : 'gold'}>
                   {made ? copy.swap.madePill : copy.swap.newPill}
                 </AppText>
@@ -109,17 +113,13 @@ export function SwapCard({
           </View>
         ) : null}
         <View style={styles.top}>
-          <LinearGradient colors={gradient.swap} style={styles.number}>
-            <AppText variant="small" weight="semibold" tone="onPrimary">
-              {String(position + 1)}
-            </AppText>
-          </LinearGradient>
+          {photo ? null : <FoodTile name={foodArtFor(option.name)} big />}
           <AppText variant="bodyLarge" weight="semibold" style={styles.name}>
             {option.name}
           </AppText>
-          <Icon name="chevron-forward" tint={color.swap} />
+          <Icon name="chevron-forward" tint={color.textMuted} small />
         </View>
-        <AppText variant="body" weight="semibold" tone="swap">
+        <AppText variant="body" tone="secondary">
           {option.gain_line}
         </AppText>
         {baseProtein !== null && gain > 0 ? (
@@ -166,13 +166,13 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radius.lg,
     borderWidth: size.borderWidth,
-    borderColor: color.swapSoft,
+    borderColor: color.border,
     backgroundColor: color.surface,
     padding: spacing.lg,
     gap: spacing.sm,
     overflow: 'hidden',
   },
-  tagged: { borderColor: color.swap },
+  tagged: { borderColor: color.borderGold },
   badges: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm },
   pill: {
     flexDirection: 'row',
@@ -195,17 +195,10 @@ const styles = StyleSheet.create({
   },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { flex: 1 },
-  number: {
-    width: size.iconLg,
-    height: size.iconLg,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   boost: { gap: spacing.xs },
   track: { height: size.boostBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill },
-  base: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: color.textMuted },
+  base: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: color.onPrimarySoft },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
 });

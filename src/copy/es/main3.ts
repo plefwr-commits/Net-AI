@@ -124,7 +124,7 @@ export const esPart3: Part3 = {
       fire: 'Estuviste en llamas. Mira eso.',
       legendary: 'Legendario. No hay nada mejor que esto.',
     },
-    parts: { protein: 'Proteína', logging: 'Registros', fuel: 'Combustible', move: 'Movimiento', quests: 'Misiones' },
+    parts: { protein: 'Proteína', logging: 'Registro', fuel: 'Energía', move: 'Moverte', quests: 'Misiones' },
     partPoints: (points: number, max: number) => `${formatNumber(points)} de ${formatNumber(max)}`,
     breakdown: 'Cómo sumaste',
     highlights: 'Lo mejor',

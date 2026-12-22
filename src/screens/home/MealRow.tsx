@@ -9,12 +9,10 @@ import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { mealCalories, mealProtein, type MealRecord } from '@core/meals.ts';
-import type { MealSource } from '@core/types.ts';
 
 import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
-import type { IconName } from '@/components/Icon.tsx';
 import { MealThumb, openPhoto } from '@/components/MealThumb.tsx';
 import { createSwipe } from '@/components/swipe.ts';
 import { copy, formatGrams } from '@/copy/en-US.ts';
@@ -82,7 +80,7 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
           if (event.nativeEvent.actionName === 'photo' && photo) openPhoto(photo.id);
         }}
       >
-        <MealThumb meal={meal} icon={SOURCE_ICON[meal.source]} testID={`meal-photo-${meal.id}`} />
+        <MealThumb meal={meal} testID={`meal-photo-${meal.id}`} />
         <Pressable testID={`meal-open-${meal.id}`} accessibilityRole="button" onPress={act(onEdit)} style={({ pressed }) => [styles.open, { opacity: pressed ? opacity.pressed : opacity.full }]}>
           <View style={styles.text}>
             <AppText variant="body" weight="semibold" numberOfLines={1}>
@@ -130,18 +128,6 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
     </View>
   );
 }
-
-/** Where a meal came from. */
-export const SOURCE_ICON: Record<MealSource, IconName> = {
-  photo: 'camera-outline',
-  search: 'search-outline',
-  barcode: 'barcode-outline',
-  swap: 'swap-horizontal-outline',
-  what_fits: 'sparkles-outline',
-  idea: 'bulb-outline',
-  recent: 'repeat-outline',
-  manual: 'create-outline',
-};
 
 const styles = StyleSheet.create({
   wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised, borderWidth: size.hairline, borderColor: color.border },

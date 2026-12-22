@@ -10,9 +10,12 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import { CUISINE_KITCHENS, type CuisineKey, cuisinesInOrder } from '@core/eatingOut.ts';
 import type { Kitchen } from '@core/kitchens.ts';
 
+import { CUISINE_ART } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
-import { Icon, type IconName } from '@/components/Icon.tsx';
+import { FoodArt } from '@/components/FoodArt.tsx';
+import { Icon } from '@/components/Icon.tsx';
+import { TileLabel } from '@/components/TileLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { Spot } from '@/eatingOut/spots.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -21,36 +24,8 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 
 import { CameraGate } from '@/screens/log/CameraGate.tsx';
 
-const CUISINE_ICON: Record<CuisineKey, IconName> = {
-  mexican: 'sunny',
-  burgers: 'fast-food',
-  pizza: 'pizza',
-  japanese: 'fish',
-  chinese: 'cube',
-  indian: 'sparkles',
-  thai: 'flower',
-  korean: 'flash',
-  vietnamese: 'water',
-  caribbean: 'boat',
-  latin: 'musical-notes',
-  italian: 'wine',
-  steakhouse: 'flame',
-  breakfast: 'egg',
-  mediterranean: 'leaf',
-  sandwiches: 'layers',
-  chicken: 'restaurant',
-  coffee: 'cafe',
-  bowls: 'nutrition',
-  bbq: 'bonfire',
-};
-
-/** Each tile its own color, in turn: protein, energy, swap, gold. */
-const TINTS = [
-  { tint: color.protein, soft: color.proteinSoft },
-  { tint: color.energy, soft: color.workoutSoft },
-  { tint: color.swap, soft: color.swapSoft },
-  { tint: color.gold, soft: color.goldSoft },
-] as const;
+/** The sparks around the reading plate: every gold in turn. */
+const SPARKS = [color.protein, color.energy, color.swap, color.gold] as const;
 
 function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; index: number; loved: boolean; onPick: (c: CuisineKey) => void }) {
   const reduceMotion = useReduceMotion();
@@ -61,7 +36,6 @@ function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; i
     spring.start();
     return () => spring.stop();
   }, [pop, index, reduceMotion]);
-  const t = TINTS[index % TINTS.length];
   return (
     <Animated.View style={[styles.tileWrap, { opacity: pop, transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }]}>
       <Pressable
@@ -72,19 +46,15 @@ function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; i
           playHaptic('select');
           onPick(cuisine);
         }}
-        style={({ pressed }) => [styles.tile, { borderColor: t.soft, opacity: pressed ? opacity.pressed : opacity.full }]}
+        style={({ pressed }) => [styles.tile, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
-        <View style={[styles.tileIcon, { backgroundColor: t.soft }]}>
-          <Icon name={CUISINE_ICON[cuisine]} tint={t.tint} />
-        </View>
+        <FoodArt name={CUISINE_ART[cuisine]} />
         {loved ? (
           <View style={styles.lovedBadge} testID={`out-cuisine-loved-${cuisine}`}>
             <Icon name="heart" tint={color.protein} small />
           </View>
         ) : null}
-        <AppText variant="caption" weight="semibold" align="center" numberOfLines={1} adjustsFontSizeToFit>
-          {copy.eatingOut.cuisines[cuisine]}
-        </AppText>
+        <TileLabel>{copy.eatingOut.cuisines[cuisine]}</TileLabel>
       </Pressable>
     </Animated.View>
   );
@@ -128,7 +98,7 @@ export function ReadingPlate({ menu }: { menu: boolean }) {
               style={[
                 styles.spark,
                 {
-                  backgroundColor: TINTS[i % TINTS.length].tint,
+                  backgroundColor: SPARKS[i % SPARKS.length],
                   transform: [{ rotate: `${i * 60}deg` }, { translateY: -(size.outPlateRing / 2) + spacing.xs }],
                 },
               ]}
@@ -218,16 +188,17 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   tileWrap: { width: '23%' },
   tile: {
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    backgroundColor: color.surfaceRaised,
+    minHeight: size.cravingTile,
+    borderRadius: radius.md,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xxs,
   },
-  tileIcon: { width: size.outTileIcon, height: size.outTileIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   lovedBadge: { position: 'absolute', top: spacing.xxs, right: spacing.xxs },
   reading: { alignItems: 'center', gap: spacing.xl, paddingVertical: spacing.xxl },
   plateBox: { width: size.outPlateRing, height: size.outPlateRing, alignItems: 'center', justifyContent: 'center' },

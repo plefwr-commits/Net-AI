@@ -14,11 +14,12 @@ import type { BestKey, FavoriteWorkout, Moves } from '@core/moves.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { SecondaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { ActivityIcon } from '@/components/ActivityIcon.tsx';
 import { copy, distanceBestValue } from '@/copy/en-US.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
-import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
 const BESTS: BestKey[] = ['longest', 'bestDayMinutes', 'bestWeekCount'];
 const LOGGED_MS = 1800;
@@ -67,7 +68,7 @@ export function MovesCard({
           ) : null}
         </View>
         <View style={styles.streak} testID="moves-streak" accessible accessibilityLabel={moves.weekStreak > 0 ? copy.moves.weekStreak(moves.weekStreak) : copy.moves.weekStreakStart}>
-          <LinearGradient colors={moves.weekStreak > 0 ? gradient.energy : [color.surfaceRaised, color.surfaceRaised]} style={styles.streakOrb}>
+          <LinearGradient colors={moves.weekStreak > 0 ? gradient.flame : [color.surfaceRaised, color.surfaceRaised]} style={styles.streakOrb}>
             <Icon name="flash" tint={moves.weekStreak > 0 ? color.onPrimary : color.textMuted} big />
           </LinearGradient>
           <AppText variant="caption" weight="semibold" tone={moves.weekStreak > 0 ? 'energy' : 'muted'} align="center">
@@ -90,7 +91,7 @@ export function MovesCard({
             >
               <View style={[styles.barTrack, d.date === today && styles.barToday]}>
                 {d.minutes > 0 ? (
-                  <LinearGradient colors={[gradient.energy[1], gradient.energy[0]]} style={[styles.barFill, { height: `${Math.max(12, Math.round(fill * 100))}%` }]} />
+                  <LinearGradient colors={[gradient.protein[1], gradient.protein[0]]} style={[styles.barFill, { height: `${Math.max(12, Math.round(fill * 100))}%` }]} />
                 ) : null}
               </View>
               <AppText variant="caption" weight={d.date === today ? 'bold' : 'semibold'} tone={future ? 'muted' : 'default'}>
@@ -155,7 +156,7 @@ export function MovesCard({
               return (
                 <View key={activity} style={[styles.distanceRow, isNew && styles.bestNew]} testID={`distance-best-${activity}`}>
                   <View style={styles.favIcon}>
-                    <Icon name={ACTIVITY_ICON[activity]} tint={color.gold} />
+                    <ActivityIcon activity={activity} tint={color.gold} />
                   </View>
                   <View style={styles.flex}>
                     <AppText weight="semibold">{copy.moves.distanceActivity[activity]}</AppText>
@@ -204,7 +205,7 @@ export function MovesCard({
                 style={({ pressed }) => [styles.fav, done && styles.favDone, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
                 <View style={styles.favIcon}>
-                  <Icon name={ACTIVITY_ICON[f.activity]} tint={color.workout} />
+                  <ActivityIcon activity={f.activity} tint={color.workout} />
                 </View>
                 <View style={styles.flex}>
                   <AppText weight="semibold">{label}</AppText>
@@ -229,26 +230,7 @@ export function MovesCard({
         </AppText>
       )}
 
-      <Pressable
-        testID="moves-power-up"
-        accessibilityRole="button"
-        accessibilityLabel={`${copy.moves.powerUp}. ${copy.moves.powerUpDetail}`}
-        onPress={() => router.push('/workout')}
-        style={({ pressed }) => [styles.powerUp, { opacity: pressed ? opacity.pressed : opacity.full }]}
-      >
-        <LinearGradient colors={gradient.energy} style={styles.powerIcon}>
-          <Icon name="flash" tint={color.onPrimary} />
-        </LinearGradient>
-        <View style={styles.flex}>
-          <AppText weight="semibold">{copy.moves.powerUp}</AppText>
-          <AppText variant="caption" tone="secondary">
-            {copy.moves.powerUpDetail}
-          </AppText>
-        </View>
-        <AppText variant="caption" weight="semibold" tone="energy">
-          {copy.power.xp}
-        </AppText>
-      </Pressable>
+      <SecondaryButton testID="moves-power-up" label={copy.moves.powerUp} onPress={() => router.push('/workout')} leading={<Icon name="flash" tint={color.energy} small />} />
     </Card>
   );
 }
@@ -307,15 +289,4 @@ const styles = StyleSheet.create({
   },
   favDone: { borderColor: color.energy },
   favIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, backgroundColor: color.workoutSoft, alignItems: 'center', justifyContent: 'center' },
-  powerUp: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: withOpacity(color.workout, opacity.hairline * 2),
-    backgroundColor: withOpacity(color.workout, opacity.track),
-  },
-  powerIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 });

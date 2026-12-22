@@ -15,7 +15,7 @@ import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
-import { color, letterSpacing, spacing } from '@/theme/tokens.ts';
+import { color, spacing } from '@/theme/tokens.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 export type WhatFitsState =
@@ -47,7 +47,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
         <>
           <View style={styles.lead}>
             <Icon name="sparkles-outline" tint={color.accent} small />
-            <AppText variant="small" weight="semibold" tone="accent" style={styles.eyebrow}>
+            <AppText variant="small" weight="semibold" tone="accent">
               {copy.whatFits.button}
             </AppText>
           </View>
@@ -114,7 +114,6 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
 
 const styles = StyleSheet.create({
   lead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm },
   flex: { flex: 1 },
 });

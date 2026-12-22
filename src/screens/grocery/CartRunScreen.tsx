@@ -40,6 +40,7 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { checkShopping, shoppingStore, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { finishCartRun, setGroceryStore, useGrocery } from '@/grocery/grocery.ts';
@@ -62,7 +63,7 @@ export const STORE_ICON: Record<GroceryStore, IconName> = {
 };
 
 export const STORE_GRADIENT: Record<GroceryStore, readonly [string, string, ...string[]]> = {
-  instacart: gradient.energy,
+  instacart: gradient.swap,
   walmart: gradient.flameHot,
   amazon_fresh: gradient.protein,
   target: gradient.swap,
@@ -246,13 +247,7 @@ export function CartRunScreen() {
 function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (store: GroceryStore) => void }) {
   return (
     <Screen footer={<TextLink label={copy.grocery.backToList} onPress={goBack} />}>
-      <AppText variant="small" weight="semibold" tone="swap">
-        {copy.grocery.kicker}
-      </AppText>
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.grocery.pickTitle}
-      </AppText>
-      <AppText tone="secondary">{copy.grocery.pickHint}</AppText>
+      <ScreenHeader title={copy.grocery.pickTitle} kicker={copy.grocery.kicker} line={copy.grocery.pickHint} />
       <View style={styles.grid} testID="cart-stores">
         {GROCERY_STORES.map((store, i) => {
           const on = store === current;
@@ -638,7 +633,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tileWrap: { flexBasis: '47%', flexGrow: 1 },
+  tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
   tile: {
     alignItems: 'center',
     gap: spacing.xs,

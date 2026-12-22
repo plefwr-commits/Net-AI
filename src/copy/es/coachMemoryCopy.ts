@@ -71,7 +71,7 @@ export const coachMemoryCopyEs: Widen<typeof coachMemoryCopy> = {
   mvpValue: (g: number, times: number) => (times === 1 ? `+${g}g` : `+${g}g en ${times} registros`),
   proteinDays: 'Días de proteína',
   proteinDaysValue: (n: number, of: number) => `${n} de ${of}`,
-  weekTotal: (g: number) => `${g}g en toda la semana`,
+  weekTotal: (g: number) => `${g}g en la semana`,
   notYet: 'Todavía no',
   worked: 'Lo que funcionó',
   workedWin: (name: string, g: number) => `${name}, +${g}g`,

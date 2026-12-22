@@ -2,19 +2,25 @@
 // protein-first hook, the numbers); a tap turns it over to the recipe.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { MealIdea } from '@core/aiSchemas.ts';
 import type { DishValue } from '@core/proteinValue.ts';
 
+import { foodArtFor } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ValueChip } from '@/components/ValueChip.tsx';
+import { DishArt } from '@/components/DishArt.tsx';
+import { FoodTile } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+
+/** The most of the phone's height a card may take, so its title and buttons always fit around it. */
+const SHORT_SHARE = 0.55;
 
 export interface IdeaCardProps {
   idea: MealIdea;
@@ -30,6 +36,9 @@ export interface IdeaCardProps {
 }
 
 export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = null, best = false, testID }: IdeaCardProps) {
+  const { height } = useWindowDimensions();
+  // No room for a picture on a short phone: the drawing sits next to the name.
+  const short = height * SHORT_SHARE < size.ideaCard;
   // A dish they've made and snapped before shows their own photo.
   const photo = useDishPhoto(idea.name);
   const price = value ? <ValueChip per20g={value.per20g} tier={value.tier} short testID={testID ? `${testID}-value` : undefined} /> : null;
@@ -40,7 +49,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
       accessibilityHint={flipped ? copy.ideas.tapToFlipBack : copy.ideas.tapForRecipe}
       onPress={onFlip}
       disabled={!onFlip}
-      style={styles.card}
+      style={[styles.card, { height: Math.min(size.ideaCard, height * SHORT_SHARE) }]}
     >
       <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.top}>
@@ -104,11 +113,16 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
             <PhotoFrame uri={photo.uri} label={copy.photos.of(idea.name)} testID={testID ? `${testID}-picture` : undefined}>
               {price ? <View style={styles.sticker}>{price}</View> : null}
             </PhotoFrame>
-          ) : null}
-          <AppText variant={photo ? 'title' : 'headline'} weight="bold" numberOfLines={2}>
-            {idea.name}
-          </AppText>
-          <AppText variant="bodyLarge" weight="semibold" tone="protein">
+          ) : short ? null : (
+            <DishArt name={idea.name} />
+          )}
+          <View style={styles.nameRow}>
+            {short && !photo ? <FoodTile name={foodArtFor(idea.name)} big /> : null}
+            <AppText variant="title" weight="bold" numberOfLines={2} style={styles.flex}>
+              {idea.name}
+            </AppText>
+          </View>
+          <AppText weight="semibold" tone="protein">
             {idea.hook}
           </AppText>
           <AppText variant="small" tone="secondary">
@@ -140,7 +154,6 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
 
 const styles = StyleSheet.create({
   card: {
-    height: size.ideaCard,
     borderRadius: radius.xl,
     borderWidth: size.borderWidth,
     borderColor: color.border,
@@ -170,6 +183,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
     transform: [{ rotate: `-${size.valueRibbonTilt}deg` }],
   },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   time: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   front: { flex: 1, gap: spacing.xs },
   flex: { flex: 1 },

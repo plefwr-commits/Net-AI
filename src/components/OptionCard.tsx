@@ -26,8 +26,8 @@ export function OptionCard({ title, detail, selected, onPress, testID, icon }: O
       style={({ pressed }) => [
         styles.card,
         {
-          borderColor: selected ? color.accent : color.borderStrong,
-          backgroundColor: selected ? color.surfaceRaised : color.surface,
+          borderColor: selected ? color.borderGold : color.border,
+          backgroundColor: selected ? color.chosen : color.surface,
           opacity: pressed ? opacity.pressed : opacity.full,
         },
       ]}
@@ -45,7 +45,7 @@ export function OptionCard({ title, detail, selected, onPress, testID, icon }: O
           </AppText>
         ) : null}
       </View>
-      <View style={[styles.dot, { borderColor: selected ? color.accent : color.border }]}>
+      <View style={[styles.dot, { borderColor: selected ? color.accent : color.borderStrong }]}>
         {selected ? <View style={styles.dotFill} /> : null}
       </View>
     </Pressable>

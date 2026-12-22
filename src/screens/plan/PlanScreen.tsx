@@ -20,6 +20,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { cookPlanned, fillMyWeek, planChoices, planDish, removeDish, shopForWeek, swapPlanned, usePlan } from '@/cook/weekPlan.ts';
@@ -95,10 +96,7 @@ export function PlanScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.weekPlan.title}
-      </AppText>
-      <AppText tone="secondary">{copy.weekPlan.subtitle}</AppText>
+      <ScreenHeader title={copy.weekPlan.title} line={copy.weekPlan.subtitle} />
 
       <Segmented
         testID="plan-slot"

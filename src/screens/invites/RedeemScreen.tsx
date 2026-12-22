@@ -9,7 +9,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { USER_AI_ACTIONS_PER_DAY } from '@core/aiLimits.ts';
 import { giftedUntil, INVITE_REDEEM_DAYS, isInviteCode, normalizeInviteCode, type RedeemError, spacedCode } from '@core/invites.ts';
@@ -21,6 +21,8 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -29,7 +31,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { shortDate } from '@/plus/plus.ts';
 import { PlusBadge } from '@/screens/plus/PlusScreen.tsx';
-import { color, duration, fontFamily, fontSize, gradient, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { GoldenTicket } from './GoldenTicket.tsx';
 
@@ -165,7 +167,7 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
         <OpenedBurst />
         <FadeIn delayMs={already || reduceMotion ? 0 : duration.ticketBurst}>
           <View style={styles.words}>
-            <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
+            <AppText variant="small" weight="semibold" tone="gold" align="center">
               {iv.redeemEyebrow}
             </AppText>
             <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" accessibilityLiveRegion="polite" testID="redeem-opened-title">
@@ -207,22 +209,18 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
       footer={
         <>
           {button}
-          {saved ? null : <TextLink testID="redeem-not-now" tone="muted" label={iv.notNow} onPress={leave} />}
+          {saved ? null : <TextLink testID="redeem-not-now" label={iv.notNow} onPress={leave} />}
         </>
       }
     >
       <FadeIn>
-        <View style={styles.words}>
-          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
-            {iv.redeemEyebrow}
-          </AppText>
-          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" testID="redeem-title">
-            {fromLink ? iv.redeemTitle : iv.enterTitle}
-          </AppText>
-          <AppText tone="secondary" align="center">
-            {fromLink ? iv.redeemBody(USER_AI_ACTIONS_PER_DAY) : iv.enterBody(INVITE_REDEEM_DAYS)}
-          </AppText>
-        </View>
+        <ScreenHeader
+          align="center"
+          kicker={iv.redeemEyebrow}
+          title={fromLink ? iv.redeemTitle : iv.enterTitle}
+          line={fromLink ? iv.redeemBody(USER_AI_ACTIONS_PER_DAY) : iv.enterBody(INVITE_REDEEM_DAYS)}
+          testID="redeem-title"
+        />
       </FadeIn>
 
       <FadeIn delayMs={duration.stagger}>
@@ -245,7 +243,8 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
           <AppText variant="small" weight="semibold">
             {iv.enterLabel}
           </AppText>
-          <TextInput
+          <TextField
+            code
             testID="redeem-input"
             value={typed}
             onChangeText={(v) => {
@@ -255,9 +254,6 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
               if (isInviteCode(next) && !isInviteCode(typed)) playHaptic('select');
             }}
             placeholder={iv.enterPlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.ticket}
-            cursorColor={color.ticket}
             maxLength={TYPED_MAX}
             autoCapitalize="characters"
             autoCorrect={false}
@@ -265,7 +261,6 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
             returnKeyType="go"
             onSubmitEditing={() => void open()}
             accessibilityLabel={iv.enterLabel}
-            style={styles.input}
           />
         </View>
       ) : null}
@@ -291,22 +286,8 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
 
 const styles = StyleSheet.create({
   words: { gap: spacing.sm },
-  caps: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   ticketRoom: { paddingVertical: spacing.sm },
   field: { gap: spacing.sm },
-  input: {
-    minHeight: size.buttonHeight,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.ticketSoft,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.title,
-    fontFamily: fontFamily.bold,
-    letterSpacing: spacing.sm,
-    textAlign: 'center',
-    paddingHorizontal: spacing.lg,
-  },
   burst: { height: size.ticketRays, alignItems: 'center', justifyContent: 'center', alignSelf: 'center', width: '100%' },
   rays: { position: 'absolute', width: size.ticketRays, height: size.ticketRays, alignItems: 'center', justifyContent: 'center' },
   ray: { position: 'absolute', width: size.ticketRayWidth, height: size.ticketRays, borderRadius: radius.pill, backgroundColor: color.ticketRay },

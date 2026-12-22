@@ -7,7 +7,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '@core/eatingOut.ts';
 
@@ -20,6 +20,8 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { logOrder, logSpotAgain, type OutRead, type PlaceRead, readCuisine, readMenu, readPlace } from '@/eatingOut/eatingOutRead.ts';
 import { loadSpots, type Spot, useSpots } from '@/eatingOut/spots.ts';
@@ -33,7 +35,7 @@ import { dropPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { useStore } from '@/state/store.ts';
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
 import { PickCard } from './PickCard.tsx';
@@ -199,12 +201,7 @@ export function EatingOutScreen() {
     return (
       <Screen key="results" footer={footer}>
         <FadeIn style={styles.head}>
-          <AppText variant="caption" weight="semibold" tone="protein">
-            {copy.eatingOut.resultKicker}
-          </AppText>
-          <AppText variant="headline" weight="bold" accessibilityRole="header" testID="out-place">
-            {read.place}
-          </AppText>
+          <ScreenHeader title={read.place} kicker={copy.eatingOut.resultKicker} testID="out-place" />
           <View style={styles.via} testID="out-via">
             <Icon name={VIA_ICON[read.via]} tint={color.swap} small />
             <AppText variant="small" weight="semibold" tone="swap">
@@ -276,14 +273,7 @@ export function EatingOutScreen() {
   // ---------- Where are you eating? ----------
   return (
     <Screen key="pick" footer={<TextLink label={copy.eatingOut.back} onPress={goHome} testID="out-back" />}>
-      <View style={styles.head}>
-        <AppText variant="caption" weight="semibold" tone="protein">
-          {copy.eatingOut.kicker}
-        </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.eatingOut.title}
-        </AppText>
-      </View>
+      <ScreenHeader title={copy.eatingOut.title} kicker={copy.eatingOut.kicker} />
       {phase.notice ? (
         <AppText tone="secondary" testID="out-notice">
           {phase.notice}
@@ -294,23 +284,19 @@ export function EatingOutScreen() {
         title={copy.eatingOut.snapTitle}
         hint={copy.eatingOut.snapHint}
         icon="camera"
-        tone="protein"
         onPress={() => setPhase({ kind: 'camera' })}
       />
       <View style={styles.typeRow}>
-        <TextInput
+        <TextField
+          round
           testID="out-input"
           value={draft}
           onChangeText={setDraft}
           placeholder={copy.eatingOut.typePlaceholder}
-          placeholderTextColor={color.textMuted}
-          selectionColor={color.accent}
-          cursorColor={color.accent}
           accessibilityLabel={copy.eatingOut.typeLabel}
           returnKeyType="search"
           maxLength={60}
           onSubmitEditing={() => findPlace(draft)}
-          style={styles.input}
         />
         <Pressable
           testID="out-go"
@@ -351,18 +337,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing.sm },
   spots: { gap: spacing.md },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: {
-    flex: 1,
-    minHeight: size.touchMin,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surfaceRaised,
-    color: color.text,
-    fontSize: fontSize.body,
-  },
-  go: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.protein },
+  go: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', borderWidth: size.borderWidth, borderColor: color.borderGold, backgroundColor: color.chosen },
   goOff: { backgroundColor: color.proteinSoft },
   footer: { gap: spacing.sm },
   links: { alignItems: 'center', gap: spacing.xs },

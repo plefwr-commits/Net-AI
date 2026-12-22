@@ -72,7 +72,7 @@ function KitchenTile({ kitchen, on, onPress }: { kitchen: Kitchen; on: boolean; 
           <Animated.View
             style={[styles.stampWrap, { opacity: stampFade, transform: [{ scale: stampScale }, { rotate: `-${size.kitchenStampTiltDeg}deg` }] }]}
           >
-            <LinearGradient colors={gradient.energy} style={styles.stamp}>
+            <LinearGradient colors={gradient.flame} style={styles.stamp}>
               <Icon name="checkmark" tint={color.onPrimary} small />
             </LinearGradient>
           </Animated.View>
@@ -154,7 +154,7 @@ const styles = StyleSheet.create({
   },
   passportOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tileWrap: { width: '48%', flexGrow: 1 },
+  tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
   tile: {
     minHeight: size.kitchenTileMin,
     borderRadius: radius.lg,
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     padding: spacing.sm,
   },
-  tileOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
+  tileOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
   tileText: { gap: spacing.xs, paddingRight: spacing.lg },
   stampWrap: { position: 'absolute', top: spacing.xs, right: spacing.xs },
   stamp: { width: size.kitchenStamp, height: size.kitchenStamp, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

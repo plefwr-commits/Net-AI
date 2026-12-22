@@ -9,12 +9,11 @@ import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { earlierLogStore, logMeal } from '@/meals/mealActions.ts';
-import { setOutboxForTests } from '@/offline/index.ts';
+import { getOutbox, setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { ProgressScreen } from '@/screens/progress/ProgressScreen.tsx';
 
 import { meal, profile, SwitchableServer, testOutbox, workout } from './fixtures.ts';
-import { getOutbox } from '@/offline/index.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
 
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
@@ -204,6 +203,9 @@ describe('Share your progress', () => {
     expect(text()).toContain('Personal bests');
     expect(screen.getByTestId('best-longest-new')).toBeTruthy();
     expect(text()).toContain('2 Power Ups'); // best week
+    // How levels work opens on a tap.
+    expect(text()).not.toContain('Each Power Up: +15 (up to 2 a day)');
+    await fireEvent.press(screen.getByTestId('xp-how'));
     expect(text()).toContain('Each Power Up: +15 (up to 2 a day)');
     expect(screen.getByTestId('badge-mover').props.accessibilityLabel).toContain('Mover');
     expect(text()).not.toMatch(BANNED);

@@ -211,7 +211,7 @@ export const esPart6: Part6 = {
     title: 'Voltea el antojo',
     tagline: 'El mismo antojo, más proteína. Toca uno, o escribe el tuyo.',
     prompt: '¿Qué se te antoja?',
-    placeholder: 'O escribe cualquier antojo, como "un Oreo Blizzard"',
+    placeholder: 'O escribe cualquier antojo',
     swapIt: 'Voltearlo',
     finding: 'Volteando',
     xpChip: (xp: number) => `+${formatNumber(xp)} XP por antojo`,

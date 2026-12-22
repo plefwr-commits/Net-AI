@@ -46,8 +46,8 @@ export function Glp1Card({ today, now, numbersOff }: { today: LocalDate; now: Gl
       >
         <Shield parts={shield.parts} full={shield.full} width={size.shieldSmall} testID="glp1-shield" accessibilityLabel={t.shieldLabel(done)} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {t.title.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {t.title}
           </AppText>
           <AppText variant="title" weight="bold" tone={shield.full ? 'gold' : 'default'} testID="glp1-count">
             {t.shieldCount(done)}

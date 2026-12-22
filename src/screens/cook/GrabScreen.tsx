@@ -9,7 +9,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
 
 import type { AiLimitScope } from '@core/aiLimits.ts';
 import { cleanPasted, findLink, hostLabel, isOpenableLink, LINK_TEXT_MAX, type LinkRecipe, type LinkSite, parseLink, proteinPacked, siteOf } from '@core/recipeLink.ts';
@@ -24,6 +24,8 @@ import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { takeSharedText } from '@/cook/incomingShare';
 import { cookGrabbed, grabRecipe, type GrabResult, logGrabbed, powered, saveGrabbed, shopGrabbed } from '@/cook/recipeLink.ts';
@@ -36,7 +38,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
-import { color, duration, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CookItButton } from './CookItButton.tsx';
 import { GrabbingOrb, IngredientRows, PowerChips, ProteinHero, SiteBadges, SourceRow } from './GrabParts.tsx';
@@ -349,9 +351,7 @@ export function GrabScreen() {
             {copy.grab.resultKicker}
           </AppText>
           <DishPhoto name={recipe.name} height={size.photoHero} testID="grab-picture" />
-          <AppText variant="headline" weight="bold" accessibilityRole="header" testID="grab-name">
-            {recipe.name}
-          </AppText>
+          <ScreenHeader title={recipe.name} testID="grab-name" />
           {recipe.source ? <SourceRow source={recipe.source} testID="grab-source" /> : null}
           {recipe.hook ? (
             <AppText weight="semibold" testID="grab-hook">
@@ -513,15 +513,7 @@ export function GrabScreen() {
         </>
       }
     >
-      <View style={styles.head}>
-        <AppText variant="caption" weight="semibold" tone="protein">
-          {copy.grab.kicker}
-        </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {textMode ? copy.grab.textTitle : copy.grab.title}
-        </AppText>
-        <AppText tone="secondary">{textMode ? copy.grab.textHint : copy.grab.subtitle}</AppText>
-      </View>
+      <ScreenHeader title={textMode ? copy.grab.textTitle : copy.grab.title} kicker={copy.grab.kicker} line={textMode ? copy.grab.textHint : copy.grab.subtitle} />
       {phase.notice ? (
         <AppText tone="secondary" testID="grab-notice">
           {phase.notice}
@@ -529,19 +521,14 @@ export function GrabScreen() {
       ) : null}
       {textMode ? (
         <>
-          <TextInput
+          <TextField
+            tall
             testID="grab-text"
             value={textDraft}
             onChangeText={setTextDraft}
             placeholder={copy.grab.textPlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.accent}
-            cursorColor={color.accent}
             accessibilityLabel={copy.grab.textLabel}
-            multiline
             maxLength={LINK_TEXT_MAX}
-            textAlignVertical="top"
-            style={[styles.input, styles.textInput]}
           />
           <View style={styles.pasteRow}>
             <PasteButton onText={pasted} />
@@ -559,21 +546,18 @@ export function GrabScreen() {
         <>
           <SiteBadges lit={site} />
           <View style={styles.typeRow}>
-            <TextInput
+            <TextField
+              round
               testID="grab-input"
               value={draft}
               onChangeText={setDraft}
               placeholder={copy.grab.placeholder}
-              placeholderTextColor={color.textMuted}
-              selectionColor={color.accent}
-              cursorColor={color.accent}
               accessibilityLabel={copy.grab.inputLabel}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="url"
               returnKeyType="go"
               onSubmitEditing={send}
-              style={[styles.input, styles.rowInput]}
             />
             <PasteButton onText={pasted} />
           </View>
@@ -612,20 +596,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: spacing.xs },
   section: { gap: spacing.sm },
-  rowInput: { flex: 1, minWidth: 0 },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pasteRow: { flexDirection: 'row', justifyContent: 'flex-end' },
-  input: {
-    minHeight: size.touchMin,
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surfaceRaised,
-    color: color.text,
-    fontSize: fontSize.body,
-  },
-  textInput: { minHeight: size.grabInputMin, borderRadius: radius.lg, paddingVertical: spacing.md },
   paste: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -633,7 +605,9 @@ const styles = StyleSheet.create({
     minHeight: size.touchMin,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
-    backgroundColor: color.protein,
+    borderWidth: size.borderWidth,
+    borderColor: color.borderGold,
+    backgroundColor: color.surface,
   },
   nativePaste: { height: size.touchMin, minWidth: size.grabPasteWidth },
   detected: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

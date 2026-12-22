@@ -1,5 +1,5 @@
-// The craving tiles on Craving Flip (Stage 12): the popular cravings as big
-// emoji tiles, four to a row. They pop in one after another (not with Reduce
+// The craving tiles on Craving Flip (Stage 12): the popular cravings, each with
+// the app's own drawing of it, four to a row. They pop in one after another (not with Reduce
 // Motion), and one tap starts the flip. Stage 13: a dot under each tile for
 // every flip that suits the user, lit once it's made; with all of them made
 // the tile turns gold with a star (mastered). Stage 53: a heart on the ones
@@ -11,8 +11,10 @@ import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 import type { CravingProgress, LibraryCraving } from '@core/flips.ts';
 import type { Kitchen } from '@core/kitchens.ts';
 
-import { AppText } from '@/components/AppText.tsx';
+import { cravingArt } from '@/art/foodArtFor.ts';
+import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { TileLabel } from '@/components/TileLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -110,21 +112,8 @@ function Tile({
             <Icon name="heart" tint={color.protein} small />
           </View>
         ) : null}
-        <AppText variant="headline" align="center" accessibilityElementsHidden importantForAccessibility="no">
-          {craving.emoji}
-        </AppText>
-        {/* One long word ("Hamburguesa") shrinks to fit rather than breaking in half. */}
-        <AppText
-          variant="caption"
-          weight="semibold"
-          align="center"
-          numberOfLines={craving.label.includes(' ') ? 2 : 1}
-          adjustsFontSizeToFit={!craving.label.includes(' ')}
-          minimumFontScale={0.7}
-          tone={progress.mastered ? 'gold' : 'default'}
-        >
-          {craving.label}
-        </AppText>
+        <FoodArt name={cravingArt(craving.key)} />
+        <TileLabel tone={progress.mastered ? 'gold' : 'default'}>{craving.label}</TileLabel>
         {progress.total > 0 ? (
           <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {Array.from({ length: progress.total }, (_, i) => (
@@ -144,17 +133,19 @@ const styles = StyleSheet.create({
   grid: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
+  // Fills its row, so a two-line name never makes one tile taller than its neighbors.
   tile: {
+    flexGrow: 1,
     minHeight: size.cravingTile,
     borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.swapSoft,
+    borderWidth: size.hairline,
+    borderColor: color.border,
     backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.xxs,
-    gap: spacing.xxs,
+    gap: spacing.xs,
   },
   mastered: { borderColor: color.gold, backgroundColor: color.goldSoft },
   pressed: { opacity: opacity.pressed, transform: [{ scale: size.pressScale }], borderColor: color.swap },

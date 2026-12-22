@@ -9,7 +9,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   availableParts,
@@ -45,11 +45,14 @@ import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelDays, useFeel } from '@/feel/feel.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
-import { homeDataStore, loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -64,7 +67,7 @@ import { pageSize } from '@/report/makeTypes.ts';
 import { reportHtml } from '@/report/reportHtml.ts';
 import { setReportPrefs, useReportPrefs } from '@/report/reportPrefs.ts';
 import { addQuestion, glanceTiles, longDay, partLine, shortDay, suggestedQuestions } from '@/report/reportView.ts';
-import { color, duration, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PART_ICON, PART_TONE, ReportPaper } from './ReportPaper.tsx';
 
@@ -266,15 +269,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
       }
     >
       {phase.kind === 'done' && !reduceMotion ? <Confetti /> : null}
-      <View style={styles.header}>
-        <AppText variant="caption" weight="semibold" tone="accent">
-          {t.eyebrow.toUpperCase()}
-        </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="report-title">
-          {t.title}
-        </AppText>
-        <AppText tone="secondary">{t.intro}</AppText>
-      </View>
+      <ScreenHeader title={t.title} kicker={t.eyebrow} line={t.intro} testID="report-title" />
 
       <ReportPaper
         tiles={tiles}
@@ -389,20 +384,16 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
         </AppText>
         {/* In a View so the web draws it above the card's glow. */}
         <View>
-          <TextInput
+          <TextField
             testID="report-name"
             value={name}
             onChangeText={setName}
             onBlur={() => void setReportPrefs({ name: name.trim() })}
             placeholder={t.namePlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.gold}
-            cursorColor={color.gold}
             maxLength={NAME_MAX_CHARS}
             autoCapitalize="words"
             returnKeyType="done"
             accessibilityLabel={t.nameTitle}
-            style={styles.input}
           />
         </View>
         <AppText variant="bodyLarge" weight="semibold">
@@ -410,19 +401,15 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
         </AppText>
         {/* In a View so the web draws it above the card's glow. */}
         <View>
-          <TextInput
+          <TextField
+            tall
             testID="report-notes-input"
             value={notes}
             onChangeText={setNotes}
             onBlur={() => void setReportPrefs({ notes })}
             placeholder={t.notesPlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.gold}
-            cursorColor={color.gold}
             maxLength={NOTE_MAX_CHARS}
-            multiline
             accessibilityLabel={t.notesTitle}
-            style={[styles.input, styles.notes]}
           />
         </View>
         <AppText variant="caption" tone="secondary" align="right" testID="report-notes-count">
@@ -481,6 +468,7 @@ export function ReportScreen() {
   const profile = useProfile();
   const params = useLocalSearchParams<{ for?: string; from?: string }>();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -496,10 +484,6 @@ export function ReportScreen() {
     track('report_opened', { from });
   }, [from]);
 
-  // Opened straight from a reminder or a link, before Home has loaded the food.
-  useEffect(() => {
-    if (homeDataStore.get().status === 'idle') void loadCachedHome().then(() => refreshHome());
-  }, []);
 
   // Opened for someone (the GLP-1 page opens it for a doctor): that's who it's for from now on,
   // and once it's saved the picker is back in charge.
@@ -508,6 +492,7 @@ export function ReportScreen() {
   }, [asked, prefs.loaded]);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen title={copy.report.title} />;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
@@ -551,7 +536,6 @@ export function ReportScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.xs },
   flex: { flex: 1 },
   footer: { gap: spacing.xs },
   chips: { gap: spacing.xs },
@@ -567,19 +551,6 @@ const styles = StyleSheet.create({
   },
   chipOn: { borderColor: color.accent, backgroundColor: color.surfaceRaised },
   chipIcon: { width: size.touchMin - spacing.sm, height: size.touchMin - spacing.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  input: {
-    minHeight: size.touchMin,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surfaceRaised,
-    color: color.text,
-    fontSize: fontSize.body,
-    fontFamily: fontFamily.medium,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  notes: { minHeight: size.touchMin * 2.5, textAlignVertical: 'top' },
   questions: { gap: spacing.xs },
   question: {
     flexDirection: 'row',

@@ -18,7 +18,8 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section, SectionLabel } from '@/components/SectionLabel.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { copy } from '@/copy/en-US.ts';
 import { waterStore } from '@/health/water.ts';
@@ -351,7 +352,7 @@ function QuickMenu({ summary }: { summary: TodaySummary | null }) {
           </View>
         ))}
       </View>
-      <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.appIcon}>
+      <LinearGradient colors={gradient.primary} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.appIcon}>
         <Icon name="nutrition" tint={color.onPrimary} />
       </LinearGradient>
     </View>
@@ -407,12 +408,7 @@ export function SiriScreen() {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {s.title}
-        </AppText>
-        <AppText tone="secondary">{s.body}</AppText>
-      </View>
+      <ScreenHeader title={s.title} line={s.body} />
 
       {web ? (
         <Card testID="siri-phone-only">
@@ -469,11 +465,7 @@ export function SiriScreen() {
       ) : null}
 
       {ios ? (
-        <View style={styles.section} testID="siri-phrases">
-          <SectionLabel>{s.siriTitle}</SectionLabel>
-          <AppText variant="small" tone="secondary">
-            {s.siriBody}
-          </AppText>
+        <Section title={s.siriTitle} line={s.siriBody} testID="siri-phrases">
           {s.phrases.map((item) => (
             <PhraseCard key={item.key} item={item} says={siriSays(item.key, summary)} open={open === item.key} onPress={() => toggle(item.key)} />
           ))}
@@ -483,12 +475,11 @@ export function SiriScreen() {
               {s.shortcutsTip}
             </AppText>
           </View>
-        </View>
+        </Section>
       ) : null}
 
       {web ? null : (
-        <View style={styles.section} testID="siri-quick">
-          <SectionLabel>{s.quickTitle}</SectionLabel>
+        <Section title={s.quickTitle} testID="siri-quick">
           <Card>
             <View style={styles.inner}>
               <AppText variant="small" tone="secondary">
@@ -497,7 +488,7 @@ export function SiriScreen() {
               <QuickMenu summary={summary} />
             </View>
           </Card>
-        </View>
+        </Section>
       )}
     </Screen>
   );
@@ -506,7 +497,6 @@ export function SiriScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   fill: { flex: 1, alignSelf: 'stretch' },
-  header: { gap: spacing.sm },
   section: { gap: spacing.md },
   sectionTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm, flexWrap: 'wrap' },
   inner: { gap: spacing.md },

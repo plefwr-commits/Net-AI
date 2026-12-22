@@ -6,6 +6,7 @@ import { type CookbookRecipe, emptyServerSnapshot } from '@core/homeSnapshot.ts'
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearShoppingList, shoppingStore } from '@/cook/shoppingList.ts';
 import { homeDataStore } from '@/home/homeData.ts';
@@ -160,6 +161,7 @@ describe('Your cookbook (Stage 17)', () => {
   it('loads the cookbook itself when opened straight to (a web reload)', async () => {
     const saved = { slug: 'egg-bites', recipe: recipe('Egg bites', 24), saved: true, updated_at: '2026-12-01T08:00:00.000Z' };
     rpc.mockResolvedValue({ data: { ...snapshotJson(), cookbook: [saved], cookbook_cooks: [] }, error: null });
+    await act(async () => bootStore.set({ ready: true, hasProfile: true }));
     await render(<CookbookScreen />);
     expect(screen.queryByTestId('cookbook-empty')).toBeNull(); // not "empty" while it loads
     await act(async () => {
@@ -167,6 +169,7 @@ describe('Your cookbook (Stage 17)', () => {
     });
     expect(rpc).toHaveBeenCalledWith('home_snapshot', expect.anything());
     expect(screen.getByTestId('cookbook-egg-bites')).toBeTruthy();
+    await act(async () => bootStore.set({ ready: false, hasProfile: false }));
   });
 
   it("puts a dish's ingredients on the shopping list, once, and links to it (Stage 18)", async () => {

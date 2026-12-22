@@ -161,5 +161,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.sm,
   },
-  linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0 },
+  // Still a full-size target, but it takes a line's worth of room: no hole under the last link in a card.
+  linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0, marginVertical: -spacing.sm },
 });

@@ -130,6 +130,9 @@ Claude and it will add it. It shows on the Find support and privacy pages.
    Google Play asks for a **Health apps** declaration and a **Data safety** form
    because of Health Connect. Use the answers in [Privacy answers](#privacy-answers-for-the-stores).
 
+   The "Continue with Google" button shows a one-color G. If Google's sign-in review asks for
+   its four-color logo, that one icon is in `src/screens/signin/SignInScreen.tsx`.
+
 ## 6. Prove the scan is the best
 
 The photo scan is the first thing people judge. Measure it before telling anyone it's

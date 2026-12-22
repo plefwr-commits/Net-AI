@@ -87,8 +87,7 @@ function Medal({ rank }: { rank: number }) {
   const medal = rank <= MEDAL.length ? MEDAL[rank - 1] : null;
   return (
     <View style={[styles.medal, medal ? { backgroundColor: medal } : styles.medalPlain]}>
-      {medal ? <Icon name="medal" tint={color.onPrimary} small /> : null}
-      <AppText variant="caption" weight="semibold" tone={medal ? 'onPrimary' : 'muted'}>
+      <AppText variant="small" weight="semibold" tone={medal ? 'onPrimary' : 'secondary'}>
         {v.rank(rank)}
       </AppText>
     </View>
@@ -270,7 +269,7 @@ export function ProteinValueScreen() {
               {times >= 2 && priciest ? (
                 <View style={styles.heroPill}>
                   <Icon name="trending-up" tint={color.onPrimary} small />
-                  <AppText variant="small" weight="semibold" tone="onPrimary" testID="value-times">
+                  <AppText variant="small" weight="semibold" tone="onPrimary" style={styles.shrink} testID="value-times">
                     {v.timesMore(times, foodName(priciest.key))}
                   </AppText>
                 </View>
@@ -373,7 +372,7 @@ export function ProteinValueScreen() {
                       </View>
                       <ValueBar fraction={item.gramsPerDollar / maxGrams} tier={item.tier} delayMs={Math.min(i, 10) * duration.valueBarStagger} testID={`value-bar-${item.key}`} />
                       <View style={styles.rowFoot}>
-                        {item.tier === 'great' ? <SmartBuyStamp testID={`value-smart-${item.key}`} /> : null}
+                        {item.tier === 'great' && rank <= MEDAL.length ? <SmartBuyStamp testID={`value-smart-${item.key}`} /> : null}
                         <AppText variant="caption" weight="semibold" tone="secondary" style={styles.flex}>
                           {v.gramsPerDollar(item.gramsPerDollar)}
                         </AppText>
@@ -408,6 +407,7 @@ export function ProteinValueScreen() {
 }
 
 const styles = StyleSheet.create({
+  shrink: { flexShrink: 1 },
   flex: { flex: 1, gap: spacing.xxs },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
   bestRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
@@ -421,6 +421,7 @@ const styles = StyleSheet.create({
   },
   heroStats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: spacing.xs },
   heroPill: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

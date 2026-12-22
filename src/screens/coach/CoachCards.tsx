@@ -15,6 +15,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { type CoachCard, quizCombo, quizScore, recipeByKey } from '@/coach/coachChat.ts';
 import type { StopDish } from '@/coach/nextStop.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -67,19 +68,17 @@ export function MovesGrid({ onMove, targetG, quizBest }: { onMove: (m: CoachMove
       {COACH_MOVES.map((m, i) => (
         <FadeIn key={m} delayMs={i * duration.coachStagger} style={styles.tileWrap}>
           <Pressable testID={`coach-move-${m}`} accessibilityRole="button" accessibilityLabel={`${c.moves[m].title}. ${moveHint(m, targetG, quizBest)}`} onPress={() => onMove(m)} style={pressedStyle}>
-            <PlateView colors={MOVE_GRADIENT[m]} cut={i} style={styles.tile}>
-              <View style={styles.tileIcon}>
-                <Icon name={MOVE_ICON[m]} tint={color.onPrimary} />
-              </View>
+            <View style={styles.tile}>
+              <IconTile name={MOVE_ICON[m]} tone="accent" />
               <View>
-                <AppText weight="semibold" tone="onPrimary">
+                <AppText weight="semibold">
                   {c.moves[m].title}
                 </AppText>
-                <AppText variant="caption" weight="semibold" tone="onPrimary" numberOfLines={1}>
+                <AppText variant="caption" tone="secondary" numberOfLines={1}>
                   {moveHint(m, targetG, quizBest)}
                 </AppText>
               </View>
-            </PlateView>
+            </View>
           </Pressable>
         </FadeIn>
       ))}
@@ -93,12 +92,12 @@ export function MoveChips({ onMove, disabled }: { onMove: (m: CoachMove) => void
     <>
       {COACH_MOVES.map((m) => (
         <Pressable key={m} testID={`coach-chip-${m}`} accessibilityRole="button" disabled={disabled} onPress={() => onMove(m)} style={pressedStyle}>
-          <LinearGradient colors={MOVE_GRADIENT[m]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.moveChip}>
-            <Icon name={MOVE_ICON[m]} tint={color.onPrimary} small />
-            <AppText variant="small" weight="semibold" tone="onPrimary">
+          <View style={styles.moveChip}>
+            <Icon name={MOVE_ICON[m]} tint={color.accent} small />
+            <AppText variant="small" weight="semibold">
               {c.moves[m].title}
             </AppText>
-          </LinearGradient>
+          </View>
         </Pressable>
       ))}
     </>
@@ -190,7 +189,7 @@ export function PathCard({
           <AppText weight="semibold">{c.path.lands(p.fromG)}</AppText>
         </View>
         <View style={styles.track}>
-          <Fill share={1} colors={gradient.energy} />
+          <Fill share={1} colors={gradient.protein} />
         </View>
       </CardShell>
     ) : null;
@@ -206,7 +205,7 @@ export function PathCard({
         </View>
       </View>
       <View style={styles.track}>
-        <Fill share={p.landsAtG / Math.max(p.targetG, 1)} colors={gradient.energy} />
+        <Fill share={p.landsAtG / Math.max(p.targetG, 1)} colors={gradient.protein} />
         <View style={[styles.fillNow, { width: `${Math.round(Math.min(p.fromG / Math.max(p.targetG, 1), 1) * 100)}%` }]} />
       </View>
       <View>
@@ -584,7 +583,7 @@ export function QuizCard({ card, onPick, onAgain }: { card: Extract<CoachCard, {
               style={({ pressed }) => [styles.quizOption, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               {isWinner ? (
-                <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quizInner}>
+                <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.quizInner}>
                   {body}
                 </LinearGradient>
               ) : (
@@ -692,7 +691,7 @@ export function PlateCard({ card, onAdd }: { card: Extract<CoachCard, { kind: 'p
       </LinearGradient>
       <View>
         <View style={styles.gauge}>
-          <Fill share={Math.min(totalG, GAUGE_G) / GAUGE_G} colors={gradient.energy} testID="plate-fill" />
+          <Fill share={Math.min(totalG, GAUGE_G) / GAUGE_G} colors={gradient.protein} testID="plate-fill" />
           <View style={[styles.gaugeMark, { left: `${Math.round((PLATE_AIM_G / GAUGE_G) * 100)}%` }]} />
         </View>
         <View style={styles.rowBetween}>
@@ -732,8 +731,8 @@ const styles = StyleSheet.create({
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tileWrap: { width: '48%', flexGrow: 1 },
-  tile: { minHeight: size.coachTile, borderRadius: radius.lg, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
+  tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
+  tile: { minHeight: size.coachTile, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
   tileIcon: {
     width: size.coachTileIcon,
     height: size.coachTileIcon,
@@ -742,7 +741,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  moveChip: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin, borderRadius: radius.pill, paddingHorizontal: spacing.md },
+  moveChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+  },
   card: { gap: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, backgroundColor: color.surface, padding: spacing.md, overflow: 'hidden' },
   chip: {
     flexDirection: 'row',
@@ -756,16 +765,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     flexShrink: 1,
   },
-  chipFilled: { borderColor: color.protein, backgroundColor: color.protein },
+  chipFilled: { borderColor: color.borderGold, backgroundColor: color.chosen },
   track: { height: size.coachGauge, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radius.pill, overflow: 'hidden' },
   fillNow: { position: 'absolute', left: 0, top: 0, bottom: 0, borderRadius: radius.pill, backgroundColor: color.protein },
-  pillEnergy: { borderRadius: radius.pill, backgroundColor: color.energy, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  pillEnergy: { borderRadius: radius.pill, backgroundColor: color.chosen, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   pillDark: { borderRadius: radius.pill, backgroundColor: color.onPrimarySoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, alignSelf: 'flex-start' },
   stop: { flexDirection: 'row', gap: spacing.sm },
   stopRail: { alignItems: 'center', width: size.coachPathDot },
   stopDot: { width: size.coachPathDot, height: size.coachPathDot, borderRadius: radius.pill, borderWidth: size.borderWidth, borderColor: color.energy, marginTop: spacing.xs },
-  stopDotNow: { backgroundColor: color.energy },
+  stopDotNow: { backgroundColor: color.gold },
   stopLine: { flex: 1, width: size.coachPathLine, backgroundColor: color.border, marginVertical: spacing.xxs },
   stopBody: { flex: 1, paddingBottom: spacing.md, gap: spacing.xxs },
   stopEnd: { alignItems: 'flex-end', gap: spacing.xs },
@@ -780,7 +789,7 @@ const styles = StyleSheet.create({
     borderColor: color.energy,
     paddingHorizontal: spacing.md,
   },
-  cookPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: size.touchMin, borderRadius: radius.pill, backgroundColor: color.protein, paddingHorizontal: spacing.md },
+  cookPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, minHeight: size.touchMin, borderRadius: radius.pill, borderWidth: size.borderWidth, borderColor: color.borderGold, backgroundColor: color.surface, paddingHorizontal: spacing.md },
   food: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -792,7 +801,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.md,
   },
-  foodOn: { borderColor: color.protein, backgroundColor: color.protein },
+  foodOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
   wideButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, minHeight: size.touchMin, borderRadius: radius.pill, paddingHorizontal: spacing.lg },
   dishHead: { borderRadius: radius.md, padding: spacing.md, gap: spacing.sm, overflow: 'hidden' },
   lists: { gap: spacing.md },

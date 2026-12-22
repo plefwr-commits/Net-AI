@@ -4,7 +4,6 @@
 // move and your signature dish. New ones wear a "New" badge the first time.
 // A switch turns learning off (suggestions stop leaning on it).
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -14,13 +13,16 @@ import { LEARN_MIN_MEALS, type Taste } from '@core/taste.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { markInsightsSeen, setLearning, useTaste } from '@/learn/taste.ts';
-import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -85,6 +87,8 @@ export function LearnedScreen() {
 
   const pct = Math.round(taste.known * 100);
   const insights = insightsFor(taste);
+  // On a first visit all of it is new, so the tag would say nothing.
+  const someSeen = insights.some((insight) => !isNew(insight, newOnes ?? []));
   const d = size.chefTimer;
   const stroke = size.chefRing;
   const r = (d - stroke) / 2;
@@ -99,12 +103,10 @@ export function LearnedScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.learned.title}
-      </AppText>
-      <AppText tone="secondary">{copy.learned.subtitle}</AppText>
+      <ScreenHeader title={copy.learned.title} line={copy.learned.subtitle} />
 
-      <View style={styles.meter} testID="learned-meter" accessible accessibilityLabel={`${copy.learned.knowYou}: ${copy.learned.knowYouPercent(pct)}`}>
+      <Card>
+        <View style={styles.meter} testID="learned-meter" accessible accessibilityLabel={`${copy.learned.knowYou}: ${copy.learned.knowYouPercent(pct)}`}>
         <View>
           <Svg width={d} height={d}>
             <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
@@ -112,7 +114,7 @@ export function LearnedScreen() {
               cx={d / 2}
               cy={d / 2}
               r={r}
-              stroke={color.swap}
+              stroke={color.gold}
               strokeWidth={stroke}
               strokeLinecap="round"
               fill="none"
@@ -131,7 +133,8 @@ export function LearnedScreen() {
             {taste.meals < LEARN_MIN_MEALS ? copy.learned.notYet(LEARN_MIN_MEALS - taste.meals) : copy.learned.knowYouHint(taste.meals)}
           </AppText>
         </View>
-      </View>
+        </View>
+      </Card>
 
       {!on ? (
         <AppText tone="secondary" testID="learned-off">
@@ -142,15 +145,13 @@ export function LearnedScreen() {
       <View style={styles.list}>
         {insights.map((insight) => (
           <View key={insight.key} style={styles.card} testID={`learned-${insight.key.split(':')[0]}`}>
-            <LinearGradient colors={gradient.swap} style={styles.icon}>
-              <Icon name={insight.icon} tint={color.onPrimary} small />
-            </LinearGradient>
+            <IconTile name={insight.icon} />
             <View style={styles.flex}>
               <View style={styles.titleRow}>
                 <AppText weight="semibold" style={styles.flex}>
                   {insight.title}
                 </AppText>
-                {isNew(insight, newOnes ?? []) ? (
+                {someSeen && isNew(insight, newOnes ?? []) ? (
                   <View style={styles.newBadge}>
                     <AppText variant="caption" weight="semibold" tone="gold">
                       {copy.learned.newBadge}
@@ -186,11 +187,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
-    borderColor: color.swap,
-    backgroundColor: color.swapSoft,
-    padding: spacing.md,
   },
   meterCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   list: { gap: spacing.sm },
@@ -198,12 +194,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: spacing.md,
     borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
+    borderWidth: size.hairline,
     borderColor: color.border,
     backgroundColor: color.surface,
-    padding: spacing.md,
+    padding: spacing.lg,
   },
-  icon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   newBadge: { borderRadius: radius.pill, backgroundColor: color.goldSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
 });

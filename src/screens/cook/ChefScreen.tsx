@@ -42,6 +42,9 @@ import { playSound } from '@/lib/sounds.ts';
 import { useDishPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+/** A browser may refuse to hold the screen on; letting go of a hold it never gave shouldn't be an error. */
+const KEEP_AWAKE = { suppressDeactivateWarnings: true };
+
 type Stage = 'gather' | 'cook' | 'plated';
 
 function leave() {
@@ -92,7 +95,7 @@ export function ChefMode({
   const handsFree = useHandsFree();
   const total = recipe.steps.length;
   // Stage 17: the screen stays on while cooking (hands busy, phone on the counter).
-  useKeepAwake();
+  useKeepAwake(undefined, KEEP_AWAKE);
 
   useEffect(() => {
     void loadHandsFree();
@@ -742,7 +745,7 @@ const styles = StyleSheet.create({
     borderColor: color.protein,
     paddingHorizontal: spacing.md,
   },
-  readAloudOn: { backgroundColor: color.protein },
+  readAloudOn: { backgroundColor: color.chosen },
   live: {
     flexDirection: 'row',
     alignItems: 'center',

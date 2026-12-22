@@ -19,6 +19,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import type { CoachCard } from '@/coach/coachChat.ts';
 import { copy } from '@/copy/en-US.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
@@ -88,7 +89,7 @@ function Tile({ icon, label, value, detail, index, testID, wide = false }: { ico
 function Bar({ share }: { share: number }) {
   return (
     <View style={styles.track}>
-      <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(Math.min(Math.max(share, 0), 1) * 100)}%` }]} />
+      <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(Math.min(Math.max(share, 0), 1) * 100)}%` }]} />
     </View>
   );
 }
@@ -127,7 +128,7 @@ export function NotesCard({
           <Icon name="newspaper" tint={color.onPrimary} />
         </View>
         <View style={styles.flex}>
-          <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header">
+          <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header">
             {notes.soFar ? m.soFarTitle : m.notesTitle}
           </AppText>
           <AppText variant="small" weight="semibold" tone="onPrimary" testID="notes-range">
@@ -190,43 +191,41 @@ export function NotesCard({
 
       {next ? (
         <FadeIn delayMs={5 * duration.coachStagger}>
-          <LinearGradient colors={gradient.moveQuiz} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.try} testID="notes-try">
+          <View style={styles.try} testID="notes-try">
             <View style={styles.row}>
-              <AppText variant="caption" weight="semibold" tone="onPrimary">
+              <AppText variant="caption" weight="semibold">
                 {m.tryTitle}
               </AppText>
               <View style={styles.tag}>
-                <AppText variant="caption" weight="semibold" tone="onPrimary">
+                <AppText variant="caption" weight="semibold">
                   {thisWeek ? m.tryThisWeek : m.tryNextWeek}
                 </AppText>
               </View>
             </View>
             <View style={styles.row}>
-              <View style={styles.headIcon}>
-                <Icon name={EXPERIMENT_ICON[next]} tint={color.onPrimary} />
-              </View>
+              <IconTile name={EXPERIMENT_ICON[next]} tone="accent" />
               <View style={styles.flex}>
-                <AppText variant="bodyLarge" weight="semibold" tone="onPrimary" testID="notes-next">
+                <AppText variant="bodyLarge" weight="semibold" testID="notes-next">
                   {m.experiments[next].title}
                 </AppText>
-                <AppText variant="small" weight="semibold" tone="onPrimary">
+                <AppText variant="small" weight="semibold">
                   {m.experiments[next].goal(EXPERIMENT_TARGET[next])}
                 </AppText>
               </View>
             </View>
-            <AppText variant="small" weight="semibold" tone="onPrimary">
+            <AppText variant="small" weight="semibold">
               {`${m.experiments[next].why(WHY_COUNT[next](notes))} ${m.experiments[next].how}`}
             </AppText>
             {started ? (
               <View style={styles.inRow} testID="notes-started">
-                <Icon name="checkmark-circle" tint={color.onPrimary} />
-                <AppText weight="semibold" tone="onPrimary">
+                <Icon name="checkmark-circle" tint={color.accent} />
+                <AppText weight="semibold">
                   {m.started}
                 </AppText>
               </View>
             ) : null}
             {burst ? <Confetti /> : null}
-          </LinearGradient>
+          </View>
           {!started && canStart ? (
             <View style={styles.button}>
               <PrimaryButton
@@ -247,7 +246,7 @@ export function NotesCard({
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  card: { gap: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.gold, backgroundColor: color.surface, padding: spacing.md, overflow: 'hidden' },
+  card: { gap: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, padding: spacing.md, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md },
   headIcon: {
     width: size.coachTileIcon,
@@ -257,7 +256,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   tiles: { flexDirection: 'row', gap: spacing.xs },
   tileWrap: { flex: 1 },
   tileWide: { flex: 0 },
@@ -274,8 +273,8 @@ const styles = StyleSheet.create({
   section: { gap: spacing.xs },
   track: { height: size.coachGauge, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },
-  try: { gap: spacing.sm, borderRadius: radius.md, padding: spacing.md, overflow: 'hidden' },
-  tag: { borderRadius: radius.pill, backgroundColor: color.onPrimarySoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  try: { gap: spacing.sm, borderRadius: radius.md, borderWidth: size.borderWidth, borderColor: color.borderGold, backgroundColor: color.surfaceRaised, padding: spacing.md, overflow: 'hidden' },
+  tag: { borderRadius: radius.pill, backgroundColor: color.chosen, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   inRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   button: { marginTop: spacing.sm },
 });

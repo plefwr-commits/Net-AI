@@ -27,16 +27,16 @@ import { FlameIcon } from '@/components/StreakFlame.tsx';
 import { copy, formatNumber } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { useFullScreenMoment } from '@/moments/fullScreen.ts';
 import type { ShownCheckin } from '@/moments/momentStore.ts';
 import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
-import { color, duration, gradient, gutter, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface MomentHostProps {
   moment: Moment;
   recap: WeeklyRecap | null;
   checkin?: ShownCheckin | null;
   onClose: () => void;
-  /** The check-in's "Log breakfast". */
   /** Stage 23: a mood was picked; carry on to the rest of the check-in. */
   onCheckin?: (quality: SleepQuality) => void;
 }
@@ -51,13 +51,6 @@ const BADGE_ICON: Record<MilestoneKey, IconName> = {
   streak_7: 'flame',
   streak_30: 'medal',
 };
-
-/** Protein and streak badges wear the protein colors; swaps wear bronze; the rest, energy. */
-function badgeColors(key: MilestoneKey): readonly [string, string] {
-  if (key === 'first_protein_hit' || key === 'protein_3_in_week' || key === 'streak_7' || key === 'streak_30') return gradient.protein;
-  if (key === 'first_swap' || key === 'swaps_10') return gradient.swap;
-  return gradient.energy;
-}
 
 function shortDate(date: string): string {
   const [, m, d] = date.split('-').map(Number);
@@ -85,6 +78,7 @@ export function MomentHost({ moment, recap, checkin = null, onClose, onCheckin }
     if (moment.type === 'protein_win') playHaptic('proteinWin');
     if (moment.type === 'milestone') playHaptic('milestone');
   }, [moment]);
+  useFullScreenMoment();
   const rise = useRise();
   const isCheckin = moment.type === 'checkin' && checkin !== null;
   const dismiss = () => {
@@ -99,8 +93,8 @@ export function MomentHost({ moment, recap, checkin = null, onClose, onCheckin }
       <Animated.View style={[styles.content, rise]}>
         {moment.type === 'milestone' ? (
           <View style={styles.center}>
-            <Badge icon={BADGE_ICON[moment.key]} colors={badgeColors(moment.key)} />
-            <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow}>
+            <Badge icon={BADGE_ICON[moment.key]} />
+            <AppText variant="small" weight="semibold" tone="gold" align="center">
               {copy.moments.milestoneEyebrow}
             </AppText>
             <AppText variant="headline" weight="bold" align="center" testID="moment-title">
@@ -172,7 +166,7 @@ function CheckIn({ checkin, onPick, onNotNow }: { checkin: ShownCheckin; onPick:
     <View style={styles.checkin}>
       <FadeIn>
         <View style={styles.checkinTop}>
-          <AppText variant="small" weight="semibold" tone="energy" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="energy">
             {copy.checkin.eyebrow}
           </AppText>
           <AppText variant="title" weight="bold" testID="moment-title">
@@ -208,7 +202,7 @@ function Recap({ recap }: { recap: WeeklyRecap }) {
   ];
   return (
     <View style={styles.recap}>
-      <AppText variant="small" weight="semibold" tone="swap" align="center" style={styles.eyebrow}>
+      <AppText variant="small" weight="semibold" tone="swap" align="center">
         {copy.moments.recapRange(shortDate(recap.weekStart), shortDate(addDays(recap.weekStart, 6)))}
       </AppText>
       <AppText variant="headline" weight="bold" align="center" testID="moment-title">
@@ -242,7 +236,6 @@ const styles = StyleSheet.create({
     gap: spacing.xxl,
   },
   content: { alignItems: 'stretch' },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   center: { alignItems: 'center', gap: spacing.md },
   winRing: {
     borderRadius: radius.pill,

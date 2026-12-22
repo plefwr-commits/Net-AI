@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import {
@@ -34,10 +34,11 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelNow, PATTERN_NEED_DAYS, seeLab, startLab, stopLab, useFeel } from '@/feel/feel.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -46,7 +47,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { FEEL_COLOR } from './FeelCard.tsx';
 
@@ -255,6 +256,7 @@ function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() =>
 export function LabScreen() {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -268,6 +270,7 @@ export function LabScreen() {
   }, []);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
@@ -320,8 +323,8 @@ export function LabScreen() {
       <PlateView colors={gradient.lab} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="semibold" tone="onPrimary">
-              {copy.feel.kicker.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="onPrimary">
+              {copy.feel.kicker}
             </AppText>
             <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="lab-title">
               {copy.feel.title}
@@ -345,8 +348,8 @@ export function LabScreen() {
 
       {running ? (
         <Card testID="lab-current">
-          <AppText variant="caption" weight="semibold" tone="swap">
-            {copy.feel.dayOf(running.dayNumber, LAB_DAYS).toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="swap">
+            {copy.feel.dayOf(running.dayNumber, LAB_DAYS)}
           </AppText>
           <AppText variant="title" weight="bold" testID="lab-current-name">
             {copy.feel.experiments[running.run.key].name}
@@ -394,8 +397,8 @@ export function LabScreen() {
 
       {shown ? (
         <Card testID="lab-result" raised={shown.verdict === 'keeper'}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {copy.feel.experiments[shown.key].name.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {copy.feel.experiments[shown.key].name}
           </AppText>
           <VerdictStamp result={shown} />
           {shown.against ? (
@@ -425,26 +428,38 @@ export function LabScreen() {
       ) : null}
 
       {picker && !shown ? (
-        <>
-          <SectionLabel>{copy.feel.pickTitle}</SectionLabel>
-          <AppText variant="small" tone="secondary">
-            {copy.feel.pickBody}
-          </AppText>
+        <Section title={copy.feel.pickTitle} line={copy.feel.pickBody}>
           {order.map((key, i) => {
             const ex = copy.feel.experiments[key];
             const suggested = i === 0;
             return (
               <FadeIn key={key} delayMs={i * duration.legalStagger}>
-                <Card testID={`lab-pick-${key}`} raised={suggested}>
+                <Card testID={`lab-pick-${key}`}>
                   {suggested ? (
-                    <AppText variant="caption" weight="semibold" tone="swap" testID="lab-suggested">
-                      {copy.feel.suggested.toUpperCase()}
+                    <AppText variant="small" weight="semibold" tone="accent" testID="lab-suggested">
+                      {copy.feel.suggested}
                     </AppText>
                   ) : null}
-                  <AppText variant="bodyLarge" weight="semibold">
-                    {ex.name}
-                  </AppText>
-                  <AppText weight="semibold">{ex.what}</AppText>
+                  <View style={styles.pickHead}>
+                    <View style={styles.flex}>
+                      <AppText variant="bodyLarge" weight="semibold">
+                        {ex.name}
+                      </AppText>
+                      <AppText>{ex.what}</AppText>
+                    </View>
+                    {suggested ? null : (
+                      <Pressable
+                        testID={`lab-start-${key}`}
+                        accessibilityRole="button"
+                        accessibilityLabel={copy.feel.startOne(ex.name)}
+                        hitSlop={size.hitSlop}
+                        onPress={() => start(key)}
+                        style={({ pressed }) => [styles.go, { opacity: pressed ? opacity.pressed : opacity.full }]}
+                      >
+                        <Icon name="play" tint={color.accent} small />
+                      </Pressable>
+                    )}
+                  </View>
                   <AppText variant="small" tone="secondary">
                     {ex.why}
                   </AppText>
@@ -454,21 +469,18 @@ export function LabScreen() {
                     </AppText>
                   ) : null}
                   {suggested ? (
-                    <PrimaryButton testID={`lab-start-${key}`} label={copy.feel.start} onPress={() => start(key)} />
-                  ) : (
-                    <TextLink inline testID={`lab-start-${key}`} label={copy.feel.startOne(ex.name)} onPress={() => start(key)} />
-                  )}
+                    <View style={styles.start}>
+                      <PrimaryButton testID={`lab-start-${key}`} label={copy.feel.start} onPress={() => start(key)} />
+                    </View>
+                  ) : null}
                 </Card>
               </FadeIn>
             );
           })}
-        </>
+        </Section>
       ) : null}
 
-      <SectionLabel>{copy.feel.patternsTitle}</SectionLabel>
-      <AppText variant="small" tone="secondary">
-        {copy.feel.patternsBody}
-      </AppText>
+      <Section title={copy.feel.patternsTitle} line={copy.feel.patternsBody}>
       {now.patterns.length > 0 ? (
         now.patterns.map((p) => (
           <PatternCard key={p.key} pattern={p} onTest={!running && !ready && p.key !== 'good_sleep' ? () => start(p.key as LabKey) : null} />
@@ -481,10 +493,10 @@ export function LabScreen() {
           </View>
         </Card>
       )}
+      </Section>
 
       {now.past.length > 0 ? (
-        <>
-          <SectionLabel>{copy.feel.pastTitle}</SectionLabel>
+        <Section title={copy.feel.pastTitle}>
           <Card testID="lab-past">
             {now.past.map((r) => {
               const outcome = r.outcome;
@@ -503,13 +515,14 @@ export function LabScreen() {
               );
             })}
           </Card>
-        </>
+        </Section>
       ) : null}
 
-      <SectionLabel>{copy.feel.howTitle}</SectionLabel>
-      <AppText variant="small" tone="secondary">
-        {copy.feel.how}
-      </AppText>
+      <Section title={copy.feel.howTitle}>
+        <AppText variant="small" tone="secondary">
+          {copy.feel.how}
+        </AppText>
+      </Section>
     </Screen>
   );
 }
@@ -567,6 +580,17 @@ const styles = StyleSheet.create({
   barFill: { height: '100%', borderRadius: radius.pill },
   barBefore: { backgroundColor: color.labGlassEdge },
   barValue: { width: size.touchMin, textAlign: 'right' },
+  pickHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  go: {
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.hairline,
+    borderColor: color.borderGold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  start: { paddingTop: spacing.xs },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   pastRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

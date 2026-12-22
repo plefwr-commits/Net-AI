@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     borderWidth: size.borderWidth,
     borderColor: color.protein,
   },
-  upOn: { backgroundColor: color.protein },
+  upOn: { backgroundColor: color.chosen },
   lines: { gap: spacing.xs },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxs, paddingHorizontal: spacing.sm, borderRadius: radius.md },
   linePowered: { backgroundColor: color.proteinSoft },

@@ -195,7 +195,7 @@ const en = {
   },
   setup: {
     stepCount: (step: number) => `Step ${step} of 3`,
-    goalTitle: 'What do you want to do?',
+    goalTitle: "What's the plan?",
     goalSubtitle: 'This sets your daily numbers. You can change it any time.',
     goals: {
       lose: { label: 'Lose weight', detail: 'A daily max that helps you lose steadily.' },
@@ -529,7 +529,7 @@ const en = {
     lookingUp: 'Looking it up',
     barcodeNotFound: "We couldn't find that product. Search for it instead.",
     barcodeError: "Couldn't look that up right now. Search for it instead.",
-    searchPlaceholder: 'Search foods, like "banana" or "chicken breast"',
+    searchPlaceholder: 'Search foods, like "banana"',
     searching: 'Searching',
     noMatches: 'No matches yet. Try fewer words.',
     portionLabel: 'Portion',
@@ -1802,7 +1802,7 @@ const en = {
     title: 'Craving Flip',
     tagline: 'Same craving, more protein. Tap one, or type your own.',
     prompt: 'What are you craving?',
-    placeholder: 'Or type any craving, like "Oreo Blizzard"',
+    placeholder: 'Or type any craving',
     swapIt: 'Flip it',
     finding: 'Flipping',
     xpChip: (xp: number) => `+${formatNumber(xp)} XP a flip`,
@@ -2221,6 +2221,12 @@ const en = {
   kitchens: kitchensCopy,
   common: {
     tryAgain: 'Try again',
+  },
+  /** A link to a page that isn't there. */
+  notFound: {
+    title: 'Nothing on this plate',
+    line: "This link doesn't lead anywhere in Net AI. It may be old, or missing a letter.",
+    home: 'Go to Today',
   },
 } as const;
 

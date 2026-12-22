@@ -25,17 +25,19 @@ import { AppText } from '@/components/AppText.tsx';
 import { LinkGroup } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
-import { Icon, type IconName } from '@/components/Icon.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { towardNext } from '@core/freezes.ts';
 import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
 import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { useDaySheet } from '@/days/useDaySheet.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -79,70 +81,30 @@ function goBack() {
   else router.replace('/home');
 }
 
-function Stat({
-  icon,
-  label,
-  value,
-  detail,
-  extra,
-  extraLabel,
-  onPress,
-  hint,
-  testID,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: string;
-  detail?: string;
-  /** Drawn under the words (the streak's freeze crystals). */
-  extra?: React.ReactNode;
-  /** What the extra says to a screen reader. */
-  extraLabel?: string;
-  onPress?: () => void;
-  hint?: string;
-  testID: string;
-}) {
-  const inner = (
-    <>
-      {icon}
-      <AppText variant="title" weight="bold">
+/** One number of the week: big, with what it counts under it. */
+function Stat({ label, value, testID }: { label: string; value: string; testID: string }) {
+  return (
+    <View style={styles.stat} accessible accessibilityLabel={`${label}: ${value}`} testID={testID}>
+      <AppText variant="headline" weight="bold" align="center" numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </AppText>
-      <AppText variant="caption" weight="semibold" tone="secondary">
+      <AppText variant="caption" weight="semibold" tone="secondary" align="center">
         {label}
       </AppText>
-      {detail ? (
-        <AppText variant="caption" tone="secondary">
-          {detail}
-        </AppText>
-      ) : null}
-      {extra}
-    </>
-  );
-  const a11y = `${label}: ${value}${detail ? `. ${detail}` : ''}${extraLabel ? `. ${extraLabel}` : ''}`;
-  return (
-    <Card style={styles.stat}>
-      {onPress ? (
-        <Pressable style={styles.statInner} onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityHint={hint} testID={testID}>
-          {inner}
-        </Pressable>
-      ) : (
-        <View style={styles.statInner} accessible accessibilityLabel={a11y} testID={testID}>
-          {inner}
-        </View>
-      )}
-    </Card>
+    </View>
   );
 }
 
 export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const kept = useStore(keptBadgesStore);
   const [sharing, setSharing] = useState(false);
+  const [how, setHow] = useState(false);
   const checkins = useCheckins();
   const daySheet = useDaySheet(useIsFocused());
   const calm = useCalm();
@@ -153,6 +115,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   }, []);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen title={copy.progress.title} line={copy.progress.subtitle} tab={inTab} />;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
@@ -174,7 +137,8 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
     }),
     kept,
   );
-  const icon = (name: IconName, tint: string) => <Icon name={name} tint={tint} big />;
+  const streakValue = copy.progress.streakValue(state.streak.current);
+  const bestStreak = copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current));
   // Stage 48: the muscle streak's last eight weeks, once they've lifted lately (or have a streak).
   const { muscle } = muscleNow({
     workouts: [...merged.workouts.values()],
@@ -206,104 +170,49 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           </>
         }
       >
-        <View style={styles.header}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
-            {copy.progress.title}
-          </AppText>
-          <AppText tone="secondary">{copy.progress.subtitle}</AppText>
-        </View>
+        <ScreenHeader title={copy.progress.title} line={copy.progress.subtitle} />
 
-        <LinkGroup>
-          <WrappedEntry weekStart={wrappedWeekStart} />
-          <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
-          <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
-        </LinkGroup>
-        <PlatesEntry />
-
-        <Card style={styles.card}>
-          <View style={styles.levelRow} testID="progress-level">
-            <LevelBadge progress={level} />
+        {/* The numbers come first: this week, then the streak. */}
+        <View style={styles.section}>
+          <Card style={styles.stats}>
+            <Stat testID="progress-days" label={copy.progress.daysLogged} value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)} />
+            <View style={styles.rule} />
+            <Stat testID="progress-protein" label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
+            <View style={styles.rule} />
+            <Stat testID="progress-swaps" label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
+          </Card>
+          <Pressable
+            testID="progress-streak"
+            accessibilityRole="button"
+            accessibilityLabel={`${copy.progress.streak}: ${streakValue}. ${bestStreak}. ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
+            accessibilityHint={copy.freezes.openHint}
+            onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
+            style={({ pressed }) => [styles.streak, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />
             <View style={styles.flex}>
               <AppText variant="bodyLarge" weight="semibold">
-                {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
+                {`${copy.progress.streak}: ${streakValue}`}
               </AppText>
               <AppText variant="small" tone="secondary">
-                {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
+                {bestStreak}
               </AppText>
             </View>
-          </View>
-          <View style={styles.xpTrack}>
-            <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
-          </View>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {copy.levels.total(level.xp)}
-          </AppText>
-          <View style={styles.how}>
-            <AppText variant="small" weight="semibold" tone="gold">
-              {copy.levels.howTitle}
-            </AppText>
-            {copy.levels.how.map((line) => (
-              <AppText key={line} variant="caption" tone="secondary">
-                {line}
-              </AppText>
-            ))}
-          </View>
-        </Card>
-
-        <View style={styles.grid2}>
-          <Stat
-            testID="progress-days"
-            icon={icon('calendar', color.accent)}
-            label={copy.progress.daysLogged}
-            value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)}
-          />
-          <Stat testID="progress-protein" icon={icon('star', color.gold)} label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
-          <Stat testID="progress-swaps" icon={icon('swap-horizontal', color.swap)} label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
-          <Stat
-            testID="progress-streak"
-            icon={<FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />}
-            label={copy.progress.streak}
-            value={copy.progress.streakValue(state.streak.current)}
-            detail={copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current))}
-            extraLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
-            extra={
-              <FreezeCrystals
-                held={state.streak.freezes}
-                max={FREEZE_MAX}
-                toward={towardNext(state.streak, FREEZE_EVERY)}
-                every={FREEZE_EVERY}
-                accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
-                testID="progress-freezes"
-              />
-            }
-            onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
-            hint={copy.freezes.openHint}
-          />
+            <FreezeCrystals
+              held={state.streak.freezes}
+              max={FREEZE_MAX}
+              toward={towardNext(state.streak, FREEZE_EVERY)}
+              every={FREEZE_EVERY}
+              accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
+              testID="progress-freezes"
+            />
+            <Icon name="chevron-forward" tint={color.textMuted} small />
+          </Pressable>
         </View>
-
-        <View style={styles.section}>
-          <SectionLabel>{copy.moves.title}</SectionLabel>
-          <MovesCard
-            moves={buildMoves(merged.workoutDays, today)}
-            favorites={favoriteWorkouts(merged.workouts.values())}
-            today={today}
-            onRepeat={(f) => logWorkout({ activity: f.activity, intensity: f.intensity, minutes: f.minutes, weightKg: profile.weightKg })}
-            distanceBests={distanceBests(merged.distanceWorkouts)}
-            imperial={profile.unitPreference === 'imperial'}
-          />
-        </View>
-
-        {muscle?.mode === 'streak' ? (
-          <View style={styles.section}>
-            <SectionLabel>{copy.muscle.progressTitle}</SectionLabel>
-            <MuscleWeeks muscle={muscle} />
-          </View>
-        ) : null}
 
         {/* Stage 45: with numbers off, the protein chart steps aside for hunger and fullness. */}
         {calm.numbersOff ? (
-          <View style={styles.section}>
-            <SectionLabel>{copy.calm.fullnessTitle}</SectionLabel>
+          <Section title={copy.calm.fullnessTitle}>
             <Card style={styles.card} testID="progress-calm">
               <AppText weight="semibold" tone={fullness.rated > 0 ? 'protein' : 'muted'} testID="progress-fullness">
                 {fullness.rated > 0 ? copy.calm.fullnessWeek(fullness.comfy, fullness.rated) : copy.calm.fullnessHint}
@@ -312,10 +221,9 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                 {copy.calm.progressNote}
               </AppText>
             </Card>
-          </View>
+          </Section>
         ) : (
-          <View style={styles.section}>
-            <SectionLabel>{copy.progress.chartTitle}</SectionLabel>
+          <Section title={copy.progress.chartTitle}>
             <Card style={styles.card}>
               <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
               <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
@@ -324,11 +232,10 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                   : copy.progress.noProteinYet}
               </AppText>
             </Card>
-          </View>
+          </Section>
         )}
 
-        <View style={styles.section}>
-          <SectionLabel>{copy.progress.gridTitle}</SectionLabel>
+        <Section title={copy.progress.gridTitle}>
           <Card style={styles.card}>
             <View style={styles.weeks} testID="progress-grid">
               {[0, 1, 2, 3].map((week) => (
@@ -367,18 +274,70 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
               {copy.progress.gridHint}
             </AppText>
           </Card>
-        </View>
+        </Section>
 
-        <View style={styles.section}>
-          <SectionLabel>{copy.badges.title}</SectionLabel>
+        <LinkGroup>
+          <WrappedEntry weekStart={wrappedWeekStart} />
+          <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
+          <PlatesEntry />
+          <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
+        </LinkGroup>
+
+        <Card style={styles.card}>
+          <View style={styles.levelRow} testID="progress-level">
+            <LevelBadge progress={level} />
+            <View style={styles.flex}>
+              <AppText variant="bodyLarge" weight="semibold">
+                {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
+              </AppText>
+              <AppText variant="small" tone="secondary">
+                {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
+              </AppText>
+            </View>
+          </View>
+          <View style={styles.xpTrack}>
+            <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
+          </View>
+          <AppText variant="caption" weight="semibold" tone="secondary">
+            {copy.levels.total(level.xp)}
+          </AppText>
+          <TextLink inline testID="xp-how" label={copy.levels.howTitle} onPress={() => setHow((on) => !on)} />
+          {how ? (
+            <View style={styles.how} testID="xp-how-list">
+              {copy.levels.how.map((line) => (
+                <AppText key={line} variant="small" tone="secondary">
+                  {line}
+                </AppText>
+              ))}
+            </View>
+          ) : null}
+        </Card>
+
+        <Section title={copy.moves.title}>
+          <MovesCard
+            moves={buildMoves(merged.workoutDays, today)}
+            favorites={favoriteWorkouts(merged.workouts.values())}
+            today={today}
+            onRepeat={(f) => logWorkout({ activity: f.activity, intensity: f.intensity, minutes: f.minutes, weightKg: profile.weightKg })}
+            distanceBests={distanceBests(merged.distanceWorkouts)}
+            imperial={profile.unitPreference === 'imperial'}
+          />
+        </Section>
+
+        {muscle?.mode === 'streak' ? (
+          <Section title={copy.muscle.progressTitle}>
+            <MuscleWeeks muscle={muscle} />
+          </Section>
+        ) : null}
+
+        <Section title={copy.badges.title}>
           <Card style={styles.card}>
             <BadgeGrid badges={badges} />
           </Card>
-        </View>
+        </Section>
 
         {earned.length > 0 ? (
-          <View style={styles.section}>
-            <SectionLabel>{copy.progress.milestonesTitle}</SectionLabel>
+          <Section title={copy.progress.milestonesTitle}>
             <View style={styles.badges}>
               {earned.map((key) => (
                 <View key={key} style={styles.badge} testID={`earned-${key}`}>
@@ -389,7 +348,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                 </View>
               ))}
             </View>
-          </View>
+          </Section>
         ) : null}
       </Screen>
       {sharing ? (
@@ -411,11 +370,22 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  header: { gap: spacing.sm },
   section: { gap: spacing.sm },
-  grid2: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-  stat: { flexBasis: '45%', flexGrow: 1, paddingVertical: spacing.md },
-  statInner: { gap: spacing.xxs },
+  stats: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.none, paddingHorizontal: spacing.sm },
+  stat: { flex: 1, gap: spacing.xxs, paddingHorizontal: spacing.xs },
+  rule: { width: size.hairline, backgroundColor: color.border },
+  streak: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    minHeight: size.rowMin,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
   card: { gap: spacing.md },
   weeks: { gap: spacing.xs },
   week: { flexDirection: 'row', gap: spacing.xs },

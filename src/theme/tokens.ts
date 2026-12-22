@@ -389,6 +389,51 @@ export const gradient = {
   inviteStub: [palette.amber, palette.goldBright],
 } as const;
 
+/**
+ * The food drawings (art/foodArt.ts): five paints, the line around them, and a
+ * noodle's two widths. Widths are on the drawing's own 48-point grid.
+ */
+export const foodArt = {
+  marble: palette.white,
+  cream: palette.champagne,
+  bright: palette.goldBright,
+  amber: palette.amber,
+  dark: palette.goldDeep,
+  line: palette.goldDeep,
+  /** How much of the line a texture mark keeps. */
+  soft: 0.55,
+  lineWidth: 1.5,
+  rope: 5.4,
+  ropeInside: 2.4,
+} as const;
+
+/**
+ * A milestone's medal (Badge.tsx): the ribbon behind it, the line and beads
+ * struck into its edge, and the laurel on its face (angles in degrees, from the
+ * bottom of the wreath up).
+ */
+export const medal = {
+  line: palette.goldDeep,
+  ribbon: palette.amber,
+  ribbonLight: palette.goldLight,
+  leaf: palette.goldBright,
+  shadow: palette.umber,
+  bead: 3,
+  beads: 52,
+  beadInset: 9,
+  wreath: 37,
+  leafFrom: 18,
+  leafTo: 128,
+  leafLength: 15,
+  leafWidth: 6,
+  leafTilt: 16,
+  ribbonDrop: 30,
+  ribbonGap: 2,
+  ribbonWidth: 26,
+  ribbonLean: 12,
+  ribbonNotch: 9,
+} as const;
+
 /** Confetti and spark colors: every gold in the family, and pearl. */
 export const celebration = [palette.gold, palette.goldBright, palette.champagne, palette.amber, palette.bronze, palette.pearl] as const;
 
@@ -415,6 +460,9 @@ export const fontSize = {
   display: 48,
   hero: 64,
 } as const;
+
+/** A name in a small tile (TileLabel): how many letters fit at full size on a phone this wide, and how small a longer one may get. */
+export const tileLabel = { letters: 8, onWidth: 360, smallest: 0.7 } as const;
 
 export const lineHeight = {
   caption: 18,
@@ -483,6 +531,8 @@ export const size = {
   flame: 28,
   buttonHeight: 56,
   inputHeight: 52,
+  /** A field for a few lines of text. */
+  fieldTall: 112,
   touchMin: 44,
   hitSlop: 12,
   iconSm: 16,
@@ -496,6 +546,10 @@ export const size = {
   /** A list row: an icon tile, a title and a line under it. */
   rowMin: 64,
   iconTile: 40,
+  /** A food drawing: on a tile, in a list row, and big in the middle of a moment. */
+  foodArt: 40,
+  foodArtRow: 30,
+  foodArtBig: 72,
   swapCard: 320,
   optionCardMinHeight: 76,
   segmentHeight: 44,
@@ -506,6 +560,8 @@ export const size = {
   fieldNarrow: 72,
   fieldYear: 96,
   contentMaxWidth: 560,
+  /** Phones narrower than this (360 points across) drop a header's extra words. */
+  narrowPhone: 380,
   proteinWinRing: 200,
   proteinWinRingStroke: 16,
   burstScale: 1.6,
@@ -527,7 +583,7 @@ export const size = {
   flipPerspective: 900,
   statIcon: 36,
   badge: 132,
-  badgeIcon: 56,
+  badgeFace: 100,
   confetti: 9,
   confettiSpread: 300,
   confettiRise: 340,
@@ -585,12 +641,11 @@ export const size = {
   rulerNeedle: 4,
   wheelItem: 44,
   wheelVisible: 5,
-  stepOrb: 26,
   stepIcon: 72,
   /** Craving Flip (Stage 12): a craving tile, the big emoji while it flips, the craving's own chip, and the protein boost bar. */
-  cravingTile: 78,
-  flipEmoji: 112,
-  versusEmoji: 52,
+  cravingTile: 104,
+  flipArt: 112,
+  versusArt: 52,
   boostBar: 8,
   /** How far the emoji rocks while it flips, in degrees. */
   flipWobble: 14,
@@ -615,6 +670,7 @@ export const size = {
   chefCheck: 28,
   /** The daily recap (Stage 19): the score ring and its stroke, and a part's bar. */
   recapRing: 208,
+  scoreLabel: 72,
   recapRingStroke: 16,
   recapBar: 10,
   /** The good morning check-in (Stage 23): the battery, its cap, a mood button and an hour's moon. */
@@ -693,7 +749,6 @@ export const size = {
   stopLine: 3,
   stopBadge: 72,
   /** Eating out (Stage 36): a kind-of-food tile's icon circle, the spinning plate while a menu is read, and the camera frame for a menu. */
-  outTileIcon: 44,
   outPlate: 120,
   outPlateRing: 164,
   outCamera: 420,

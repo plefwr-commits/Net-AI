@@ -1,6 +1,6 @@
-// The way into Talk to log: a wide card with a small mic that breathes. Used on
-// Log food and at the top of the "+" menu, and (with its own icon, in
-// protein's amber) for Eating out's "Snap the menu" (Stage 36).
+// The way into Talk to log: a row like every other row, with a gold mic
+// that breathes. Used on Log food and at the top of the "+" menu, and (with its
+// own icon) for Eating out's "Snap the menu" (Stage 36).
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
@@ -18,15 +18,12 @@ export function SayHero({
   onPress,
   testID,
   icon = 'mic',
-  tone = 'accent',
 }: {
   title: string;
   hint: string;
   onPress: () => void;
   testID: string;
   icon?: IconName;
-  /** The circle's color: the accent, or protein's amber for food out. */
-  tone?: 'accent' | 'protein';
 }) {
   const reduceMotion = useReduceMotion();
   const [breath] = useState(() => new Animated.Value(0));
@@ -56,14 +53,13 @@ export function SayHero({
       <Animated.View
         style={[
           styles.orb,
-          { backgroundColor: tone === 'protein' ? color.protein : color.accent },
           { transform: [{ scale: breath.interpolate({ inputRange: [0, 1], outputRange: [1, size.voiceBreath] }) }] },
         ]}
       >
-        <Ionicons name={icon} size={size.iconMd} color={color.onPrimary} />
+        <Ionicons name={icon} size={size.iconRow} color={color.onPrimary} />
       </Animated.View>
       <View style={styles.text}>
-        <AppText variant="bodyLarge" weight="semibold">
+        <AppText weight="semibold">
           {title}
         </AppText>
         <AppText variant="small" tone="secondary" numberOfLines={2}>
@@ -80,7 +76,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md + spacing.xxs,
-    paddingVertical: spacing.lg,
+    minHeight: size.rowMin,
+    paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.lg,
     borderWidth: size.hairline,
@@ -88,6 +85,15 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   pressed: { backgroundColor: color.surfaceRaised },
-  orb: { width: size.touchMin + spacing.xs, height: size.touchMin + spacing.xs, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  orb: {
+    width: size.iconTile,
+    height: size.iconTile,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: size.hairline,
+    borderColor: color.borderGold,
+    backgroundColor: color.chosen,
+  },
   text: { flex: 1, gap: spacing.xxs },
 });

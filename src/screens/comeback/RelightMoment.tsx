@@ -22,7 +22,8 @@ import { FlameIcon } from '@/components/StreakFlame.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, gutter, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { useFullScreenMoment } from '@/moments/fullScreen.ts';
+import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const cb = copy.comeback;
 const SPARKS = 7;
@@ -43,6 +44,7 @@ export interface RelightMomentProps {
 }
 
 export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onLog, onClose }: RelightMomentProps) {
+  useFullScreenMoment();
   const reduceMotion = useReduceMotion();
   const [ember] = useState(() => new Animated.Value(0));
   const [lit] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -138,7 +140,7 @@ export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onL
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="gold" align="center">
             {cb.welcomeEyebrow}
           </AppText>
           <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="relight-title">
@@ -227,7 +229,6 @@ const styles = StyleSheet.create({
   glyph: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   ember: { transform: [{ scale: size.relightFlameScale }] },
   words: { gap: spacing.sm, alignSelf: 'stretch' },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.xs, marginTop: spacing.xs },
   chip: {
     flexDirection: 'row',

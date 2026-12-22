@@ -21,11 +21,12 @@ import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { addToShoppingList, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
 import { gardenNow } from '@/garden/garden.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -33,7 +34,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Flower, GROUP_COLOR } from './Flower.tsx';
 
@@ -85,6 +86,7 @@ function Plot({ flower, index, sway, selected, onPress }: { flower: GardenFlower
 export function GardenScreen() {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -109,6 +111,7 @@ export function GardenScreen() {
   }, [sway]);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
@@ -134,8 +137,8 @@ export function GardenScreen() {
       footer={<TextLink testID="garden-back" label={copy.legal.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
     >
       <PlateView colors={gradient.garden} style={styles.hero}>
-        <AppText variant="caption" weight="semibold" tone="onPrimary">
-          {copy.garden.kicker.toUpperCase()}
+        <AppText variant="small" weight="semibold" tone="onPrimary">
+          {copy.garden.kicker}
         </AppText>
         <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="garden-title">
           {copy.garden.title}
@@ -225,7 +228,7 @@ export function GardenScreen() {
         ))}
       </View>
 
-      <SectionLabel>{copy.garden.fiberTitle}</SectionLabel>
+      <Section title={copy.garden.fiberTitle}>
       <Card testID="garden-fiber" raised={fiberGrams >= now.fiberTarget}>
         <View style={styles.fiberHead}>
           <Icon name="leaf" tint={color.fiber} />
@@ -258,54 +261,50 @@ export function GardenScreen() {
           </AppText>
         )}
       </Card>
+      </Section>
 
       {adds.length > 0 ? (
-        <>
-          <SectionLabel>{copy.garden.addsTitle}</SectionLabel>
-          <AppText variant="small" tone="secondary">
-            {copy.garden.addsBody}
-          </AppText>
+        <Section title={copy.garden.addsTitle} line={copy.garden.addsBody}>
           {adds.map((a, i) => {
             const plant = plantByKey(a.key);
             const listed = onList.has(a.shop.toLowerCase());
             return (
               <FadeIn key={a.key} delayMs={i * duration.legalStagger}>
-                <Card testID={`garden-add-${a.key}`}>
-                  <View style={styles.addRow}>
-                    {plant ? <Flower group={plant.group} size={size.gardenPlot} petal={size.gardenPetal} center={size.gardenCenter} stem={size.gardenStem} /> : null}
-                    <View style={styles.flex}>
-                      <AppText weight="semibold">{plant?.name ?? a.shop}</AppText>
-                      <AppText variant="small" tone="secondary">
-                        {a.idea}
-                      </AppText>
-                    </View>
+                <Card testID={`garden-add-${a.key}`} style={styles.add}>
+                  {plant ? <Flower group={plant.group} size={size.gardenPlot} petal={size.gardenPetal} center={size.gardenCenter} stem={size.gardenStem} /> : null}
+                  <View style={styles.flex}>
+                    <AppText weight="semibold">{plant?.name ?? a.shop}</AppText>
+                    <AppText variant="small" tone="secondary">
+                      {a.idea}
+                    </AppText>
                   </View>
                   {listed ? (
-                    <View style={styles.listed}>
-                      <Icon name="checkmark-circle" tint={color.accent} small />
-                      <AppText variant="small" weight="semibold" tone="accent">
-                        {copy.garden.onList}
-                      </AppText>
+                    <View style={styles.listed} accessible accessibilityLabel={copy.garden.onList}>
+                      <Icon name="checkmark" tint={color.accent} />
                     </View>
                   ) : (
-                    <TextLink
-                      inline
+                    <Pressable
                       testID={`garden-add-${a.key}-list`}
-                      label={copy.garden.addToList}
+                      accessibilityRole="button"
+                      accessibilityLabel={`${copy.garden.addToList}: ${plant?.name ?? a.shop}`}
+                      hitSlop={size.hitSlop}
                       onPress={() => {
                         playHaptic('select');
                         void addToShoppingList([a.shop], null, 'garden');
                       }}
-                    />
+                      style={({ pressed }) => [styles.addButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
+                    >
+                      <Icon name="add" tint={color.accent} />
+                    </Pressable>
                   )}
                 </Card>
               </FadeIn>
             );
           })}
-        </>
+        </Section>
       ) : null}
 
-      <SectionLabel>{copy.garden.pastTitle}</SectionLabel>
+      <Section title={copy.garden.pastTitle}>
       <Card testID="garden-past">
         {now.pastWeeks.map((w) => (
           <View key={w.weekStart} style={styles.pastRow}>
@@ -329,6 +328,7 @@ export function GardenScreen() {
           {copy.garden.best(now.best)}
         </AppText>
       </Card>
+      </Section>
 
       <Card>
         <AppText weight="semibold">{copy.garden.whyTitle}</AppText>
@@ -388,8 +388,18 @@ const styles = StyleSheet.create({
   fiberBar: { height: '100%', borderRadius: radius.pill },
   list: { gap: spacing.xs },
   fiberRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  listed: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  add: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  addButton: {
+    width: size.touchMin,
+    height: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.hairline,
+    borderColor: color.borderGold,
+    backgroundColor: color.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  listed: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, backgroundColor: color.accentFaint, alignItems: 'center', justifyContent: 'center' },
   pastRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pastLabel: { width: size.gardenWeekLabel },
   pastTrack: { flex: 1, height: size.fiberBar, borderRadius: radius.pill, backgroundColor: color.soil, overflow: 'hidden' },

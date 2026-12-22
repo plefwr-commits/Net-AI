@@ -42,7 +42,7 @@ export const valueCopyEs: Widen<typeof valueCopy> = {
   addToList: 'Agregar a mi lista',
   onList: 'En tu lista',
   added: (food: string) => `${food} está en tu lista`,
-  addTop: (count: number) => `Agregar los ${count} mejores a mi lista`,
+  addTop: (count: number) => `Agregar los ${count} mejores`,
   topOnList: (count: number) => `Tus ${count} mejores ya están en tu lista`,
   topAdded: (count: number) => `¡${count} ${plural(count, 'mejor compra', 'mejores compras')} en tu lista!`,
   topAddedDetail: 'Más proteína por tu dinero, en cada compra.',

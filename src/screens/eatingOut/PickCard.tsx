@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
     borderWidth: size.borderWidth,
     borderColor: color.protein,
   },
-  upOn: { backgroundColor: color.protein },
+  upOn: { backgroundColor: color.chosen },
   add: {
     flexDirection: 'row',
     alignItems: 'center',

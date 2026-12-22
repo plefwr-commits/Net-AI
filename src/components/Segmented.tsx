@@ -50,7 +50,8 @@ export function Segmented<T extends string>({ options, value, onChange, testID, 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   wrap: { flexWrap: 'wrap' },
-  half: { flexBasis: '40%' },
+  // A last one on its own keeps its column instead of stretching across.
+  half: { flexBasis: '40%', maxWidth: '49%' },
   tight: { paddingHorizontal: spacing.xs },
   segment: {
     flex: 1,

@@ -8,7 +8,7 @@ import type { Widen } from '../types.ts';
 
 type Part7 = Pick<
   Widen<Copy>,
-  'plan' | 'signIn' | 'coach' | 'checkin' | 'pace' | 'voice' | 'coachNudge' | 'stop' | 'eatingOut' | 'common'
+  'plan' | 'signIn' | 'coach' | 'checkin' | 'pace' | 'voice' | 'coachNudge' | 'stop' | 'eatingOut' | 'common' | 'notFound'
 >;
 
 const NUDGE_SLOTS = { breakfast: 'Desayuno', lunch: 'Almuerzo', snack: 'Snack', dinner: 'Cena', late: 'Snack nocturno' } as const;
@@ -301,5 +301,10 @@ export const esPart7: Part7 = {
   },
   common: {
     tryAgain: 'Intentar de nuevo',
+  },
+  notFound: {
+    title: 'Este plato está vacío',
+    line: 'Este enlace no lleva a ninguna parte de Net AI. Puede ser viejo o faltarle una letra.',
+    home: 'Ir a Hoy',
   },
 };

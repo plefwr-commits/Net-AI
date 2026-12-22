@@ -45,6 +45,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { type DayCheckin, saveCheckin, sleepEntries, useCheckins } from '@/checkin/dayCheckin.ts';
 import { copy } from '@/copy/en-US.ts';
 import { sleepOn, useHealth, useHealthSync } from '@/health/health.ts';
@@ -69,11 +70,11 @@ export const MOOD_ICONS: Record<SleepQuality, IconName> = { 1: 'thunderstorm', 2
 /** The same moods, drawn as outlines until one is picked. */
 const MOOD_OUTLINES: Record<SleepQuality, IconName> = { 1: 'thunderstorm-outline', 2: 'cloudy-outline', 3: 'partly-sunny-outline', 4: 'sunny-outline', 5: 'sparkles-outline' };
 export const MOOD_TINTS: Record<SleepQuality, string> = { 1: color.swap, 2: color.swap, 3: color.accent, 4: color.energy, 5: color.gold };
-const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = { 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.energy, 5: gradient.flame };
+const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = { 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.garden, 5: gradient.flame };
 /** How long a picked mood shows its reaction before the next step. */
 const MOOD_HOLD_MS = 900;
 const DAY_ICONS: Record<DayType, IconName> = { full: 'flash', light: 'leaf', rest: 'bed' };
-const DAY_COLORS: Record<DayType, readonly [string, string]> = { full: gradient.energy, light: gradient.swap, rest: gradient.protein };
+const DAY_COLORS: Record<DayType, readonly [string, string]> = { full: gradient.flame, light: gradient.swap, rest: gradient.protein };
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -194,10 +195,7 @@ export function DayCheckinScreen() {
 
       {step === 'day' ? (
         <View style={styles.block}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
-            {copy.goodMorning.pickTitle}
-          </AppText>
-          <AppText tone="secondary">{copy.goodMorning.pickSubtitle}</AppText>
+          <ScreenHeader title={copy.goodMorning.pickTitle} line={copy.goodMorning.pickSubtitle} />
           {DAY_TYPES.map((t, i) => (
             <FadeIn key={t} delayMs={i * duration.stagger}>
               <DayCard
@@ -223,12 +221,7 @@ export function DayCheckinScreen() {
 function SleepStep({ name, quality, onPick }: { name: string | null; quality: SleepQuality | null; onPick: (q: SleepQuality) => void }) {
   return (
     <View style={styles.block}>
-      <AppText variant="small" weight="semibold" tone="gold">
-        {copy.goodMorning.hello(name)}
-      </AppText>
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.goodMorning.sleepQ}
-      </AppText>
+      <ScreenHeader title={copy.goodMorning.sleepQ} kicker={copy.goodMorning.hello(name)} />
       <Sky quality={quality} />
       <MoodRow quality={quality} onPick={onPick} />
     </View>
@@ -345,9 +338,7 @@ function HoursStep({
           </AppText>
         </View>
       ) : null}
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.goodMorning.hoursQ}
-      </AppText>
+      <ScreenHeader title={copy.goodMorning.hoursQ} />
       {health}
       <View style={styles.hoursRow}>
         <Pressable testID="gm-less" accessibilityRole="button" accessibilityLabel={copy.goodMorning.less} onPress={() => onChange(hours - SLEEP_HOURS.step)} style={styles.stepper}>
@@ -488,7 +479,7 @@ function ChargeStep({ charge, streak, average, checkins }: { charge: number; str
       clearTimeout(id);
     };
   }, [charge, fill, stamp, reduceMotion, tier]);
-  const colors = tier === 'low' ? gradient.protein : tier === 'half' ? gradient.swap : gradient.energy;
+  const colors = tier === 'low' ? gradient.protein : tier === 'half' ? gradient.swap : gradient.flame;
   // A band of light sweeps across the battery while it's charging.
   const [shine] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -500,9 +491,7 @@ function ChargeStep({ charge, streak, average, checkins }: { charge: number; str
   return (
     <View style={[styles.block, styles.center]}>
       {tier === 'full' ? <Confetti delayMs={duration.checkinStamp} /> : null}
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.goodMorning.chargeTitle}
-      </AppText>
+      <ScreenHeader title={copy.goodMorning.chargeTitle} />
       <View style={styles.batteryRow} accessible accessibilityLabel={`${copy.goodMorning.chargeTitle}: ${copy.goodMorning.chargePercent(charge)}`} testID="gm-charge">
         <View style={styles.battery}>
           <Animated.View style={[styles.batteryFill, { width: fill.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]}>

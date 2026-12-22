@@ -1,13 +1,14 @@
 // Text search over the foods table. Unlimited (not an AI action).
 
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { searchFoods } from '@/log/api.ts';
 import type { FoodSearchResult } from '@/log/foods.ts';
-import { color, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, opacity, radius, spacing } from '@/theme/tokens.ts';
 
 const DEBOUNCE_MS = 250;
 const MIN_QUERY = 2;
@@ -36,19 +37,15 @@ export function SearchPanel({ onPick, autoFocus = false, initialQuery = '' }: { 
 
   return (
     <View style={styles.wrap}>
-      <TextInput
+      <TextField
         testID="search-input"
         value={query}
         onChangeText={setQuery}
         placeholder={copy.log.searchPlaceholder}
-        placeholderTextColor={color.textMuted}
-        selectionColor={color.accent}
-        cursorColor={color.accent}
         autoFocus={autoFocus}
         autoCorrect={false}
         returnKeyType="search"
         accessibilityLabel={copy.log.modes.search}
-        style={styles.input}
       />
       {status === 'searching' && results.length === 0 ? (
         <AppText variant="small" tone="secondary">
@@ -87,16 +84,6 @@ export function SearchPanel({ onPick, autoFocus = false, initialQuery = '' }: { 
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
-  input: {
-    minHeight: size.inputHeight,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.body,
-    paddingHorizontal: spacing.md,
-  },
   row: {
     backgroundColor: color.surface,
     borderRadius: radius.md,

@@ -75,7 +75,7 @@ import { RecoveryCard } from '@/screens/recovery/RecoveryCard.tsx';
 import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
-import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
+import { homeDataStore, loadCachedHome, refreshHome, shownNudgeStore } from '@/home/homeData.ts';
 import { heroDiameter } from '@/home/heroSize.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -179,7 +179,7 @@ export function HomeScreen() {
   const profile = useProfile();
   const hero = heroDiameter(useWindowDimensions().height);
   const nudgeDismissed = useNudgeDismissed();
-  const data = useHomeData();
+  const data = useStore(homeDataStore);
   const ops = useOutboxOps();
   const open = useAppOpen();
   const trigger = useStore(momentTriggerStore);

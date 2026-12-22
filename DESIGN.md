@@ -39,8 +39,9 @@ why behind them.
 7. **Spacing is a grid.** 4, 8, 12, 16, 20, 24, 32. Screen gutter 20. Card
    padding 20. Sections 24 apart; rows in a group 8 apart.
 8. **Real things over made-up things.** A meal shows the photo the person
-   took, not a generated picture. If there is no real photo, the food's name
-   and numbers are the picture. A photo gets the full width, a hairline rim and
+   took, not a generated picture. With no photo, a food gets one of the app's
+   own gold-leaf drawings (`FoodArt`), which is plainly a drawing and never
+   passes for the dish. No emoji anywhere. A photo gets the full width, a hairline rim and
    nothing on top of it but what belongs there (where it stays, a price, a
    heart); it is never used as a backdrop for text. It is shown in fresh light:
    relit so the plate is white and the food looks as good as it tasted, and
@@ -69,4 +70,19 @@ before what the app wants to show you. The rings shrink on a short screen
 | The icon at the start of a row | `IconTile` (`accent` for news, `protein` for protein) |
 | The person's own photo | `MealThumb` on a meal, `DishPhoto` on a dish's card, `PhotoRow` for several |
 | Picking one of a few | `Segmented` or `OptionCard` |
-| A label over a group | `SectionLabel` |
+| A label over a group | `Section` (label, its line, the group), or `SectionLabel` alone |
+| A screen's name and its one line | `ScreenHeader` (`kicker` above, `side` for one small action) |
+| Anything typed | `TextField` (`round` beside a button, `tall`, `code`) |
+| A food with no photo | `FoodTile` in a row, `DishArt` where a photo would go |
+| A dish the app suggests | `DishRow` |
+| Start cooking, or a workout | `CookItButton` (white, gold edge, so it never competes with the gold one) |
+| A workout's icon | `ActivityTile` in a row, `ActivityIcon` alone |
+| A name in a small tile | `TileLabel` (a long word gets smaller, never cut) |
+| A screen still waiting for its numbers | `HoldingScreen` (never zeros that aren't true) |
+| A milestone's medal | `Badge` |
+
+Chosen is always champagne with a gold edge (`color.chosen`, `color.borderGold`),
+on every chip, tile and option. The gold button keeps brushed gold to itself.
+
+Check a new screen at 360 points wide, on a short phone, and in Spanish: words run
+about a third longer there, and that is where a tidy layout breaks first.

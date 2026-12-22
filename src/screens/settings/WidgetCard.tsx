@@ -9,7 +9,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { currentUserId } from '@/auth/session.ts';
 import { useCoach } from '@/coach/coachChat.ts';
 import { planStore } from '@/cook/weekPlan.ts';
@@ -126,8 +126,7 @@ export function WidgetCard() {
   )[0];
 
   return (
-    <View style={styles.section} testID="widget-section">
-      <SectionLabel>{w.title}</SectionLabel>
+    <Section title={w.title} testID="widget-section">
       <Card>
         <View style={styles.inner}>
           <AppText variant="small" tone="secondary">
@@ -151,12 +150,11 @@ export function WidgetCard() {
           </AppText>
         </View>
       </Card>
-    </View>
+    </Section>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
   inner: { gap: spacing.md },
   previews: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   tile: {

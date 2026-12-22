@@ -20,12 +20,11 @@ import { Icon } from '@/components/Icon.tsx';
 import { MealThumb } from '@/components/MealThumb.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { ActivityIcon } from '@/components/ActivityIcon.tsx';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
-import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
-import { SOURCE_ICON } from './MealRow.tsx';
 
 export function DaySheet({
   story,
@@ -118,7 +117,7 @@ export function DaySheet({
                   style={({ pressed }) => [styles.item, m.id === addedMealId && styles.added, pressed && styles.pressed]}
                   testID={`day-meal-${m.id}`}
                 >
-                  <MealThumb meal={m} icon={SOURCE_ICON[m.source]} tappable={false} testID={`day-meal-photo-${m.id}`} />
+                  <MealThumb meal={m} tappable={false} testID={`day-meal-photo-${m.id}`} />
                   <View style={styles.flex}>
                     <AppText variant="small" weight="semibold" numberOfLines={1}>
                       {m.foodName}
@@ -152,7 +151,7 @@ export function DaySheet({
               </AppText>
               {story.workouts.map((w) => (
                 <View key={w.id} style={styles.item}>
-                  <Icon name={ACTIVITY_ICON[w.activity]} tint={color.workout} />
+                  <ActivityIcon activity={w.activity} tint={color.workout} />
                   <AppText variant="small" weight="semibold" style={styles.flex}>
                     {copy.workouts.row(copy.workout.activities[w.activity], w.minutes)}
                   </AppText>

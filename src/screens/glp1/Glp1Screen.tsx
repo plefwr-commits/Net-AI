@@ -5,7 +5,6 @@
 // along in Chef mode; and strength sessions this week. Net AI never gives dose,
 // timing or medicine advice, and none of this leaves the phone.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -23,16 +22,18 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Shield, SHIELD_COLOR, SHIELD_ICON } from '@/components/Shield.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
+import { DishRow } from '@/components/DishRow.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { setGlp1 } from '@/glp1/glp1.ts';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { useShieldUp } from '@/glp1/shieldUp.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -64,6 +65,7 @@ function cook(recipe: Recipe) {
 export function Glp1Screen() {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -86,6 +88,7 @@ export function Glp1Screen() {
   const justUp = useShieldUp(today, ready && now.shield.full);
 
   if (!profile || !home) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
 
   const numbersOff = calm.numbersOff;
   const { shield } = now;
@@ -129,8 +132,8 @@ export function Glp1Screen() {
       <PlateView colors={gradient.glp1} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="semibold" tone="onPrimary">
-              {t.title.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="onPrimary">
+              {t.title}
             </AppText>
             <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="glp1-title">
               {t.heroTitle}
@@ -206,8 +209,8 @@ export function Glp1Screen() {
       {ready ? (
         <>
           <Card testID="glp1-today" raised={shield.full}>
-            <AppText variant="caption" weight="semibold" tone="secondary">
-              {t.shieldTitle.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="secondary">
+              {t.shieldTitle}
             </AppText>
             <View style={styles.shieldWrap}>
               <Shield parts={shield.parts} full={shield.full} width={size.shieldBig} icons fromEmpty testID="glp1-big-shield" accessibilityLabel={t.shieldLabel(done)} />
@@ -247,7 +250,7 @@ export function Glp1Screen() {
             {now.glasses < now.waterTarget ? <TextLink inline testID="glp1-add-water" label={t.addWater} onPress={() => addGlass(today, now)} /> : null}
           </Card>
 
-          <SectionLabel>{t.weekTitle}</SectionLabel>
+          <Section title={t.weekTitle}>
           <Card testID="glp1-week">
             <View style={styles.weekRow}>
               {now.week.map((d) => {
@@ -268,8 +271,9 @@ export function Glp1Screen() {
               {t.weekShields(shieldsUp)}
             </AppText>
           </Card>
+          </Section>
 
-          <SectionLabel>{t.tummyTitle}</SectionLabel>
+          <Section title={t.tummyTitle}>
           <Card testID="glp1-tummy-card">
             <TummyCheck today={today} now={now} compact={false} />
             {week.checked > 0 ? (
@@ -285,36 +289,26 @@ export function Glp1Screen() {
               </View>
             ) : null}
           </Card>
+          </Section>
 
           {plates.length > 0 ? (
-            <>
-              <SectionLabel>{t.platesTitle}</SectionLabel>
-              <AppText variant="small" tone="secondary">
-                {t.platesBody}
-              </AppText>
+            <Section title={t.platesTitle} line={t.platesBody}>
               {plates.map((r) => (
-                <Card key={r.key} testID={`glp1-plate-${r.key}`}>
-                  <View style={styles.plateTop}>
-                    <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plateIcon}>
-                      <Icon name="restaurant" tint={color.onPrimary} />
-                    </LinearGradient>
-                    <View style={styles.flex}>
-                      <AppText weight="semibold">{r.name}</AppText>
-                      <AppText variant="small" tone="secondary">
-                        {r.hook}
-                      </AppText>
-                    </View>
-                  </View>
-                  <AppText variant="small" weight="semibold" tone="protein">
-                    {t.plateLine(r.proteinG, r.minutes)}
-                  </AppText>
-                  <TextLink inline testID={`glp1-cook-${r.key}`} label={t.plateCook(r.name)} onPress={() => cook(r)} />
-                </Card>
+                <DishRow
+                  key={r.key}
+                  testID={`glp1-plate-${r.key}`}
+                  pressTestID={`glp1-cook-${r.key}`}
+                  name={r.name}
+                  hook={r.hook}
+                  detail={t.plateLine(r.proteinG, r.minutes)}
+                  accessibilityLabel={t.plateCook(r.name)}
+                  onPress={() => cook(r)}
+                />
               ))}
-            </>
+            </Section>
           ) : null}
 
-          <SectionLabel>{t.strengthTitle}</SectionLabel>
+          <Section title={t.strengthTitle}>
           <Card testID="glp1-strength" raised={now.strength >= now.strengthTarget}>
             <AppText variant="small" tone="secondary">
               {t.strengthBody}
@@ -341,6 +335,7 @@ export function Glp1Screen() {
               />
             ) : null}
           </Card>
+          </Section>
         </>
       ) : null}
 
@@ -396,8 +391,6 @@ const styles = StyleSheet.create({
   },
   weekDotUp: { backgroundColor: color.shieldUp },
   weekDotToday: { borderWidth: size.borderWidth, borderColor: color.accent },
-  plateTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  plateIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   strengthRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   strengthDot: {
     width: size.glp1WeekDot,

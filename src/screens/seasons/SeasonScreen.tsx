@@ -26,9 +26,10 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -84,10 +85,12 @@ function leave() {
 export function SeasonScreen() {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
   const now = seasonNow(today, merged, state, timeZone);
@@ -177,10 +180,9 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
         </Card>
       </FadeIn>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.seasons.trackTitle}</SectionLabel>
+      <Section title={copy.seasons.trackTitle}>
         <Track tier={tier.tier} colors={colors} />
-      </View>
+      </Section>
 
       <Card style={styles.card}>
         <AppText weight="semibold">{copy.seasons.earnTitle}</AppText>
@@ -203,8 +205,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
         </AppText>
       </Card>
 
-      <View style={styles.section} testID="season-shelf">
-        <SectionLabel>{copy.seasons.shelfTitle}</SectionLabel>
+      <Section title={copy.seasons.shelfTitle} testID="season-shelf">
         {trophies.length === 0 ? (
           <Card style={styles.card}>
             <View style={styles.row}>
@@ -233,7 +234,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
             ))}
           </View>
         )}
-      </View>
+      </Section>
     </Screen>
   );
 }
@@ -466,7 +467,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { width: size.seasonDot, height: size.seasonDot, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dotLocked: { backgroundColor: color.surfaceRaised },
-  section: { gap: spacing.sm },
   trackRow: { flexDirection: 'row', justifyContent: 'space-between' },
   trackCell: { flex: 1 },
   sticker: { alignItems: 'center', gap: spacing.xxs, paddingVertical: spacing.xs },

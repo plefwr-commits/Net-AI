@@ -55,6 +55,7 @@ export function RevealStep() {
     <Screen
       footer={
         <>
+          <LegalAgree />
           <PrimaryButton
             testID="start-logging"
             label={copy.setup.startLogging}
@@ -115,17 +116,16 @@ export function RevealStep() {
           </AppText>
         </View>
       </FadeIn>
-      <FadeIn delayMs={afterFill + duration.stagger} style={styles.details}>
+      <FadeIn delayMs={afterFill + duration.stagger}>
         <AppText variant="caption" tone="secondary" align="center">
           {copy.setup.estimatesLine}
         </AppText>
-        <LegalAgree />
       </FadeIn>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  orb: { alignItems: 'center', paddingVertical: spacing.lg },
+  orb: { alignItems: 'center' },
   details: { gap: spacing.sm },
 });

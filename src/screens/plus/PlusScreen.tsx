@@ -34,6 +34,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -111,14 +112,14 @@ function Compare() {
   }, [fill, reduceMotion]);
   const freeShare = FREE_AI_ACTIONS_PER_DAY / USER_AI_ACTIONS_PER_DAY;
   const rows = [
-    { key: 'free', name: p.compareFree, n: FREE_AI_ACTIONS_PER_DAY, share: freeShare, colors: gradient.card },
+    { key: 'free', name: p.compareFree, n: FREE_AI_ACTIONS_PER_DAY, share: freeShare, colors: gradient.energy },
     { key: 'plus', name: p.comparePlus, n: USER_AI_ACTIONS_PER_DAY, share: 1, colors: gradient.plusBadge },
   ] as const;
   return (
     <View style={styles.compare} testID="plus-compare">
       {rows.map((row) => (
         <View key={row.key} style={styles.compareRow}>
-          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'swap' : 'muted'} style={styles.compareName}>
+          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'swap' : 'secondary'} style={styles.compareName}>
             {row.name}
           </AppText>
           <View style={styles.compareTrack}>
@@ -126,7 +127,7 @@ function Compare() {
               <LinearGradient colors={row.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
             </Animated.View>
           </View>
-          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'default' : 'muted'} testID={`plus-compare-${row.key}`}>
+          <AppText variant="small" weight="semibold" tone={row.key === 'plus' ? 'default' : 'secondary'} testID={`plus-compare-${row.key}`}>
             {p.comparePerDay(row.n)}
           </AppText>
         </View>
@@ -137,9 +138,9 @@ function Compare() {
 
 function Perks() {
   const perks: { icon: IconName; title: string; line: string }[] = [
-    { icon: 'sparkles', title: p.perkAiTitle(USER_AI_ACTIONS_PER_DAY), line: p.perkAiLine(FREE_AI_ACTIONS_PER_DAY) },
-    { icon: 'trending-down', title: p.perkDropTitle, line: p.perkDropLine },
-    { icon: 'heart', title: p.perkFreeTitle, line: p.perkFreeLine },
+    { icon: 'sparkles-outline', title: p.perkAiTitle(USER_AI_ACTIONS_PER_DAY), line: p.perkAiLine(FREE_AI_ACTIONS_PER_DAY) },
+    { icon: 'trending-down-outline', title: p.perkDropTitle, line: p.perkDropLine },
+    { icon: 'heart-outline', title: p.perkFreeTitle, line: p.perkFreeLine },
   ];
   return (
     <View style={styles.perks} testID="plus-perks">
@@ -149,9 +150,7 @@ function Perks() {
       {perks.map((perk, i) => (
         <FadeIn key={perk.title} delayMs={i * duration.quickStagger}>
           <View style={styles.perk}>
-            <LinearGradient colors={gradient.plusBadge} style={styles.perkIcon}>
-              <Icon name={perk.icon} tint={color.onPrimary} small />
-            </LinearGradient>
+            <IconTile name={perk.icon} tone="accent" />
             <View style={styles.flex}>
               <AppText weight="semibold">{perk.title}</AppText>
               <AppText variant="small" tone="secondary">
@@ -521,16 +520,15 @@ const styles = StyleSheet.create({
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, marginTop: spacing.xs },
   section: { gap: spacing.md },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  compare: { gap: spacing.sm, backgroundColor: color.surface, borderRadius: radius.lg, padding: spacing.lg },
+  compare: { gap: spacing.sm, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, borderRadius: radius.lg, padding: spacing.lg },
   compareRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   compareName: { width: size.touchMin },
   compareTrack: { flex: 1, height: size.plusCompareBar, borderRadius: radius.pill, backgroundColor: color.plusStairTrack, overflow: 'hidden' },
   compareFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
   perks: { gap: spacing.md },
   perk: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
-  perkIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm },
-  stat: { flex: 1, alignItems: 'center', gap: spacing.xxs, backgroundColor: color.surface, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
+  stat: { flex: 1, alignItems: 'center', gap: spacing.xxs, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, borderRadius: radius.lg, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
   drop: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
   dropKicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dropPrices: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

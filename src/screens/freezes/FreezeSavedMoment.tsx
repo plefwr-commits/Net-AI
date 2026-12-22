@@ -26,7 +26,8 @@ import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, gutter, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { useFullScreenMoment } from '@/moments/fullScreen.ts';
+import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const fz = copy.freezes;
 const SPIKES = 6;
@@ -52,6 +53,7 @@ export interface FreezeSavedMomentProps {
 }
 
 export function FreezeSavedMoment({ name, streak, held, day, today, loggedToday, onLog, onOpenFreezes, onClose }: FreezeSavedMomentProps) {
+  useFullScreenMoment();
   const reduceMotion = useReduceMotion();
   const [frost] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   const [burst] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -179,7 +181,7 @@ export function FreezeSavedMoment({ name, streak, held, day, today, loggedToday,
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="semibold" tone="freeze" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="freeze" align="center">
             {fz.savedEyebrow}
           </AppText>
           <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="freeze-saved-title">
@@ -290,7 +292,6 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xxs,
   },
   words: { gap: spacing.sm, alignSelf: 'stretch' },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   held: {
     flexDirection: 'row',
     alignItems: 'center',

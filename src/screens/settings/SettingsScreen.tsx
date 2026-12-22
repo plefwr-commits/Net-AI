@@ -4,7 +4,7 @@
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { slotKeys } from '@core/mealSlots.ts';
 import { levelFor, allXp } from '@core/levels.ts';
@@ -16,9 +16,10 @@ import type { Goal, UnitPreference } from '@core/types.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId, useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { LinkGroup } from '@/components/LinkRow.tsx';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -28,7 +29,7 @@ import { useMealPhotos } from '@/photos/mealPhotos.ts';
 import { plusActiveNow } from '@/plus/plus.ts';
 import { InviteRow } from '@/screens/invites/InviteRow.tsx';
 import { PlusRow } from '@/screens/plus/PlusRow.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
@@ -64,7 +65,7 @@ import { LookPicker } from './LookPicker.tsx';
 import { WidgetCard } from './WidgetCard.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
 import { useStore } from '@/state/store.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 const UNITS: UnitPreference[] = ['imperial', 'metric'];
 const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pause', gain: 'trending-up' };
@@ -216,10 +217,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           </>
         }
       >
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.settings.deleteTitle}
-        </AppText>
-        <AppText tone="secondary">{copy.settings.deleteBody}</AppText>
+        <ScreenHeader title={copy.settings.deleteTitle} line={copy.settings.deleteBody} />
         {plusActiveNow() ? (
           <AppText weight="semibold" testID="delete-plus-note">
             {copy.plus.deleteNote}
@@ -241,17 +239,14 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         ) : undefined
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.settings.title}
-      </AppText>
+      <ScreenHeader title={copy.settings.title} />
 
       <LinkGroup>
         <PlusRow />
         <InviteRow />
       </LinkGroup>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.personal.title}</SectionLabel>
+      <Section title={copy.personal.title}>
         <Card testID="personal-summary">
           <AppText variant="title" weight="bold" tone={profile.displayName ? 'default' : 'muted'}>
             {profile.displayName ?? copy.personal.summaryNoName}
@@ -277,117 +272,32 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           ) : null}
           <TextLink inline testID="edit-personal" label={copy.personal.edit} onPress={() => router.push('/settings/personal')} />
         </Card>
-        <Pressable
-          testID="open-cookbook"
-          accessibilityRole="button"
-          onPress={() => router.push('/cookbook')}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="book" tint={color.protein} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.cookbook.open}</AppText>
-            <AppText variant="small" tone="secondary">
-              {copy.cookbook.openDetail(cookbook.length)}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.protein} />
-        </Pressable>
-        <Pressable
-          testID="open-photos"
-          accessibilityRole="button"
-          onPress={() => router.push('/photos')}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="images" tint={color.protein} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.photos.title}</AppText>
-            <AppText variant="small" tone="secondary" testID="settings-photos">
-              {copy.photos.openDetail(photos.length)}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.protein} />
-        </Pressable>
-        <Pressable
-          testID="open-shopping"
-          accessibilityRole="button"
-          onPress={() => router.push('/shopping')}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="cart" tint={color.protein} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.shopping.open}</AppText>
-            <AppText variant="small" tone="secondary">
-              {copy.shopping.openDetail(shoppingToGet)}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.protein} />
-        </Pressable>
-        <Pressable
-          testID="open-week"
-          accessibilityRole="button"
-          onPress={() => router.push('/week')}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="calendar" tint={color.protein} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.weekPlan.open}</AppText>
-            <AppText variant="small" tone="secondary">
-              {copy.weekPlan.openDetail(planned)}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.protein} />
-        </Pressable>
-        <Pressable
-          testID="open-learned"
-          accessibilityRole="button"
-          onPress={() => router.push('/learned')}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="bulb" tint={color.swap} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.learned.open}</AppText>
-            <AppText variant="small" tone="secondary">
-              {copy.learned.openDetail(Math.round(learned.taste.known * 100))}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.swap} />
-        </Pressable>
-        <Pressable
-          testID="open-report"
-          accessibilityRole="button"
-          onPress={() => router.push({ pathname: '/report', params: { from: 'settings' } })}
-          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="document-text" tint={color.accent} />
-          <View style={styles.flex}>
-            <AppText weight="semibold">{copy.report.settingsRow}</AppText>
-            <AppText variant="small" tone="secondary">
-              {copy.report.settingsHint}
-            </AppText>
-          </View>
-          <Icon name="chevron-forward" tint={color.accent} />
-        </Pressable>
-        {Platform.OS === 'web' ? null : (
-          <Pressable
-            testID="open-siri"
-            accessibilityRole="button"
-            onPress={() => router.push('/settings/siri')}
-            style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-          >
-            <Icon name={Platform.OS === 'ios' ? 'watch' : 'apps'} tint={color.swap} />
-            <View style={styles.flex}>
-              <AppText weight="semibold">{Platform.OS === 'ios' ? copy.siri.settings.row : copy.siri.settings.quickTitle}</AppText>
-              <AppText variant="small" tone="secondary">
-                {Platform.OS === 'ios' ? copy.siri.settings.rowHint : copy.siri.settings.rowHintAndroid}
-              </AppText>
-            </View>
-            <Icon name="chevron-forward" tint={color.swap} />
-          </Pressable>
-        )}
-      </View>
+        <LinkGroup>
+          <LinkRow testID="open-cookbook" icon="book-outline" title={copy.cookbook.open} line={copy.cookbook.openDetail(cookbook.length)} onPress={() => router.push('/cookbook')} />
+          <LinkRow testID="open-photos" icon="images-outline" title={copy.photos.title} line={copy.photos.openDetail(photos.length)} lineTestID="settings-photos" onPress={() => router.push('/photos')} />
+          <LinkRow testID="open-shopping" icon="cart-outline" title={copy.shopping.open} line={copy.shopping.openDetail(shoppingToGet)} onPress={() => router.push('/shopping')} />
+          <LinkRow testID="open-week" icon="calendar-outline" title={copy.weekPlan.open} line={copy.weekPlan.openDetail(planned)} onPress={() => router.push('/week')} />
+          <LinkRow testID="open-learned" icon="bulb-outline" title={copy.learned.open} line={copy.learned.openDetail(Math.round(learned.taste.known * 100))} onPress={() => router.push('/learned')} />
+          <LinkRow
+            testID="open-report"
+            icon="document-text-outline"
+            title={copy.report.settingsRow}
+            line={copy.report.settingsHint}
+            onPress={() => router.push({ pathname: '/report', params: { from: 'settings' } })}
+          />
+          {Platform.OS === 'web' ? null : (
+            <LinkRow
+              testID="open-siri"
+              icon={Platform.OS === 'ios' ? 'watch-outline' : 'apps-outline'}
+              title={Platform.OS === 'ios' ? copy.siri.settings.row : copy.siri.settings.quickTitle}
+              line={Platform.OS === 'ios' ? copy.siri.settings.rowHint : copy.siri.settings.rowHintAndroid}
+              onPress={() => router.push('/settings/siri')}
+            />
+          )}
+        </LinkGroup>
+      </Section>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.settings.planSection}</SectionLabel>
+      <Section title={copy.settings.planSection}>
         <Card testID="plan-summary">
           <View style={styles.planTop}>
             <View style={styles.goalIcon}>
@@ -425,10 +335,9 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
           ) : null}
           <TextLink inline testID="edit-plan" label={copy.settings.editPlan} onPress={() => router.push('/settings/plan')} />
         </Card>
-      </View>
+      </Section>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.settings.lookSection}</SectionLabel>
+      <Section title={copy.settings.lookSection}>
         <LookPicker
           homeStyle={profile.homeStyle}
           calorieView={profile.calorieView}
@@ -487,12 +396,11 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             {cycle.on ? <TextLink inline testID="settings-cycle-open" label={copy.cycle.open} onPress={() => router.push('/cycle')} /> : null}
           </>
         )}
-      </View>
+      </Section>
 
       <WidgetCard />
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.settings.preferencesSection}</SectionLabel>
+      <Section title={copy.settings.preferencesSection}>
         <View style={styles.units}>
           <AppText variant="small" weight="semibold">
             {copy.settings.languageLabel}
@@ -624,10 +532,9 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             {copy.settings.saveFailed}
           </AppText>
         ) : null}
-      </View>
+      </Section>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.settings.accountSection}</SectionLabel>
+      <Section title={copy.settings.accountSection}>
         {isGuest ? (
           <AppText>{copy.settings.guestLine}</AppText>
         ) : (
@@ -639,13 +546,12 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
         <TextLink inline testID="privacy" label={copy.settings.privacy} onPress={() => router.push('/privacy')} />
         <TextLink inline testID="terms" label={copy.settings.terms} onPress={() => router.push('/terms')} />
         <TextLink inline tone="muted" testID="delete-account" label={copy.settings.deleteAccount} onPress={() => setConfirmDelete(true)} />
-      </View>
+      </Section>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: spacing.md },
   group: { gap: spacing.sm, alignItems: 'flex-start' },
   kitchensLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   units: { gap: spacing.sm },
@@ -654,15 +560,4 @@ const styles = StyleSheet.create({
   goalIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
   planStats: { flexDirection: 'row', gap: spacing.lg, paddingVertical: spacing.sm },
   flex: { flex: 1 },
-  cookbookRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: size.touchMin,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    padding: spacing.md,
-  },
 });

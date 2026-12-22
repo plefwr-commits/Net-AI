@@ -138,7 +138,7 @@ describe('Plant garden (Stage 43)', () => {
     expect(shoppingStore.get().items).toHaveLength(1);
     expect(track).toHaveBeenCalledWith('shopping_added', { from: 'garden', count: 1 });
     expect(screen.queryByTestId(`garden-add-${keys[0]}-list`)).toBeNull();
-    expect(within(screen.getByTestId(`garden-add-${keys[0]}`)).getByText('On your list')).toBeTruthy();
+    expect(within(screen.getByTestId(`garden-add-${keys[0]}`)).getByLabelText('On your list')).toBeTruthy();
   });
 
   it('never suggests a plant the person avoids', async () => {

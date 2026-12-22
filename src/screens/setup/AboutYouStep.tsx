@@ -17,6 +17,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -45,24 +46,8 @@ const CARD_ICON: Record<AboutCard, IconName> = {
   kitchens: 'earth',
 };
 
-function StepOrbs({ count, current }: { count: number; current: number }) {
-  return (
-    <View style={styles.orbs} accessible accessibilityLabel={copy.setup.stepDots(current + 1, count)}>
-      {Array.from({ length: count }, (_, i) =>
-        i < current ? (
-          <LinearGradient key={i} colors={gradient.energy} style={styles.orb} testID={`step-orb-done-${i}`}>
-            <Icon name="checkmark" tint={color.onPrimary} />
-          </LinearGradient>
-        ) : (
-          <View key={i} style={[styles.orb, i === current ? styles.orbNow : styles.orbLater]} />
-        ),
-      )}
-    </View>
-  );
-}
-
-/** "Your plan: 40% built": a glowing bar that grows with every answer (Stage 24). */
-function BuiltBar({ pct }: { pct: number }) {
+/** "Your plan: 40% built": one gold bar that grows with every answer (Stage 24), and the only progress sign there is. */
+function BuiltBar({ pct, step, count }: { pct: number; step: number; count: number }) {
   const reduceMotion = useReduceMotion();
   const [fill] = useState(() => new Animated.Value(pct));
   useEffect(() => {
@@ -75,15 +60,15 @@ function BuiltBar({ pct }: { pct: number }) {
     return () => anim.stop();
   }, [pct, fill, reduceMotion]);
   return (
-    <View style={styles.built} testID="setup-built">
-      <View style={styles.builtTrack}>
-        <Animated.View style={[styles.builtFill, { width: fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]}>
-          <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
-        </Animated.View>
-      </View>
+    <View style={styles.built} testID="setup-built" accessible accessibilityLabel={copy.setup.stepDots(step, count)}>
       <AppText variant="caption" weight="semibold" tone="accent" testID="setup-built-text">
         {copy.setup.built(Math.round(pct))}
       </AppText>
+      <View style={styles.builtTrack}>
+        <Animated.View style={[styles.builtFill, { width: fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]}>
+          <LinearGradient colors={gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
+        </Animated.View>
+      </View>
     </View>
   );
 }
@@ -107,7 +92,7 @@ function Reaction({ text }: { text: string }) {
       ]}
     >
       <Icon name="chatbubble-ellipses" tint={color.accent} small />
-      <AppText weight="semibold" tone="accent" style={styles.flex} testID="setup-reaction">
+      <AppText variant="small" weight="semibold" tone="accent" style={styles.flex} testID="setup-reaction">
         {text}
       </AppText>
     </Animated.View>
@@ -209,11 +194,12 @@ export function AboutYouStep() {
     (card === 'focus' && draft.focus === null) ||
     (card === 'eating' && draft.diet === 'any' && draft.avoid.length === 0 && draft.practices.length === 0) ||
     (card === 'kitchens' && draft.kitchens.length === 0);
-  const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [0, -size.floatRise] });
+  const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [spacing.sm, spacing.none] });
   const fade = pop.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
 
   return (
     <Screen
+      page={card}
       footer={
         <>
           {failed ? (
@@ -244,11 +230,10 @@ export function AboutYouStep() {
       }
     >
       <View style={styles.top}>
-        <StepOrbs count={cards.length} current={at} />
-        <BuiltBar pct={builtPct} />
+        <BuiltBar pct={builtPct} step={at + 1} count={cards.length} />
         {cheer ? (
           <Animated.View pointerEvents="none" style={[styles.cheer, reduceMotion ? null : { opacity: fade, transform: [{ translateY: lift }] }]}>
-            <AppText variant="title" weight="bold" tone="accent" testID="step-cheer">
+            <AppText weight="semibold" tone="accent" testID="step-cheer">
               {cheer.text}
             </AppText>
           </Animated.View>
@@ -264,13 +249,7 @@ export function AboutYouStep() {
           { transform: [{ translateX: slide.interpolate({ inputRange: [0, 1], outputRange: [0, size.floatRise] }) }] },
         ]}
       >
-        <View style={styles.header}>
-          <BouncyIcon icon={CARD_ICON[card]} answered={filled} />
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
-            {copy.setup.cards[card].title}
-          </AppText>
-          <AppText tone="secondary">{copy.setup.cards[card].detail}</AppText>
-        </View>
+        <ScreenHeader title={copy.setup.cards[card].title} line={copy.setup.cards[card].detail} side={<BouncyIcon icon={CARD_ICON[card]} answered={filled} />} />
         {reaction ? <Reaction text={reaction} /> : null}
 
         {card === 'name' ? <NameField value={draft.name} onChange={(name) => onChange((prev) => ({ ...prev, name }))} /> : null}
@@ -319,8 +298,8 @@ function BouncyIcon({ icon, answered }: { icon: IconName; answered: boolean }) {
   }, [answered, scale, reduceMotion]);
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
-      <LinearGradient colors={answered ? gradient.primary : gradient.energy} style={styles.icon}>
-        <Icon name={answered ? 'checkmark' : icon} tint={color.onPrimary} big />
+      <LinearGradient colors={answered ? gradient.primary : gradient.flame} style={styles.icon}>
+        <Icon name={answered ? 'checkmark' : icon} tint={color.onPrimary} />
       </LinearGradient>
     </Animated.View>
   );
@@ -328,18 +307,13 @@ function BouncyIcon({ icon, answered }: { icon: IconName; answered: boolean }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  top: { alignItems: 'center', gap: spacing.sm },
-  built: { alignSelf: 'stretch', gap: spacing.xxs, alignItems: 'center' },
+  top: { gap: spacing.sm },
+  built: { gap: spacing.xs },
   builtTrack: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   builtFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
-  reaction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.lg, backgroundColor: color.accentSoft, padding: spacing.md },
-  orbs: { flexDirection: 'row', justifyContent: 'center', gap: spacing.sm },
-  orb: { width: size.stepOrb, height: size.stepOrb, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  orbNow: { borderWidth: size.borderWidth * 2, borderColor: color.accent, backgroundColor: color.accentSoft },
-  orbLater: { borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface },
-  cheer: { position: 'absolute', top: size.stepOrb },
-  card: { gap: spacing.md },
-  header: { gap: spacing.sm, alignItems: 'flex-start' },
-  icon: { width: size.stepIcon, height: size.stepIcon, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  reaction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cheer: { position: 'absolute', top: 0, right: 0 },
+  card: { gap: spacing.lg },
+  icon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   group: { gap: spacing.md },
 });

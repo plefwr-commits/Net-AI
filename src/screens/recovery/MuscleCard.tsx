@@ -128,8 +128,8 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
         <View style={styles.top}>
           <MuscleBadge flexing={false} locked={false} />
           <View style={styles.flex}>
-            <AppText variant="caption" weight="semibold" tone="secondary">
-              {t.kicker.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="secondary">
+              {t.kicker}
             </AppText>
             <AppText variant="bodyLarge" weight="semibold">
               {t.inviteTitle}
@@ -154,8 +154,8 @@ export function MuscleCard({ today, muscle, numbersOff, glp1On }: { today: Local
       <View style={styles.top}>
         <MuscleBadge flexing={muscle.muscleToday} locked={week.locked} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {t.kicker.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {t.kicker}
           </AppText>
           <AppText variant="title" weight="bold" tone={muscle.streak > 0 ? 'protein' : 'default'} testID="muscle-streak">
             {muscle.streak > 0 ? t.streak(muscle.streak) : t.streakNone}

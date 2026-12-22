@@ -139,8 +139,9 @@ describe('The cheap protein shelf', () => {
     expect(text()).toContain('$2.49 for 1 lb');
     expect(screen.getByTestId('value-price-shown-chicken_breast').props.children).toBe(`$${shelfFood('chicken_breast', { chicken_breast: 2.49 }).per20g.toFixed(2)}`);
     expect(JSON.parse((await AsyncStorage.getItem(KEY))!)).toEqual({ chicken_breast: 2.49 });
-    // Now a smart buy, it moves up the shelf.
-    expect(screen.getByTestId('value-smart-chicken_breast')).toBeTruthy();
+    // Cheaper now, it moves up the shelf. The stamp stays with the top three.
+    expect(screen.getAllByTestId(/^value-smart-/)).toHaveLength(3);
+    expect(screen.queryByTestId('value-smart-chicken_breast')).toBeNull();
     expect(rows().indexOf('chicken_breast')).toBeLessThan(rows().indexOf('pork_loin'));
 
     // Back to the typical price.

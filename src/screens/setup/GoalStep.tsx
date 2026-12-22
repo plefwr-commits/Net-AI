@@ -12,6 +12,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import type { IconName } from '@/components/Icon.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { FriendCodePill } from '@/screens/invites/FriendCodePill.tsx';
 import { spacing } from '@/theme/tokens.ts';
@@ -44,10 +45,7 @@ export function GoalStep() {
         <AppText variant="caption" tone="secondary">
           {copy.setup.stepCount(1)}
         </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.setup.goalTitle}
-        </AppText>
-        <AppText tone="secondary">{copy.setup.goalSubtitle}</AppText>
+        <ScreenHeader title={copy.setup.goalTitle} line={copy.setup.goalSubtitle} />
       </View>
       <View style={styles.options} accessibilityRole="radiogroup">
         {GOALS.map((goal) => (

@@ -19,6 +19,7 @@ import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { PaceDial } from '@/components/PaceDial.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { arrivalWhen, copy } from '@/copy/en-US.ts';
 import { appNow } from '@/lib/time.ts';
@@ -117,12 +118,7 @@ export function PlanScreen() {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.plan.title}
-        </AppText>
-        <AppText tone="secondary">{copy.plan.subtitle}</AppText>
-      </View>
+      <ScreenHeader title={copy.plan.title} line={copy.plan.subtitle} />
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
           {copy.plan.whatToDo}
@@ -219,9 +215,7 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
   const Visual = result.profile.homeStyle === 'orb' ? LiquidOrb : EnergyRings;
   return (
     <Screen footer={<PrimaryButton testID="plan-done" label={copy.plan.done} onPress={goBack} />}>
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.plan.savedTitle}
-      </AppText>
+      <ScreenHeader title={copy.plan.savedTitle} />
       {result.change === 'target_reached' ? (
         <AppText testID="target-reached">{copy.pace.reached}</AppText>
       ) : null}
@@ -252,7 +246,6 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
   group: { gap: spacing.sm },
   pace: { gap: spacing.lg },
   result: { gap: spacing.xs },

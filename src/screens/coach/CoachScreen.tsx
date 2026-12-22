@@ -16,7 +16,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
 import type { CoachMove, PathStop } from '@core/coachMoves.ts';
@@ -40,6 +40,8 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import {
   addPlateBoost,
   answerQuiz,
@@ -92,7 +94,7 @@ import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
-import { color, duration, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
 import { EXPERIMENT_ICON, NotesCard } from './CoachNotes.tsx';
@@ -132,9 +134,9 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Hre
 
 /** Each vibe has its own look. */
 const VIBE_LOOK: Record<CoachVibe, { colors: readonly [string, string]; icon: IconName }> = {
-  hype: { colors: gradient.energy, icon: 'flash' },
-  chill: { colors: gradient.swap, icon: 'leaf' },
-  science: { colors: gradient.moveQuiz, icon: 'flask' },
+  hype: { colors: gradient.flame, icon: 'flash' },
+  chill: { colors: gradient.garden, icon: 'leaf' },
+  science: { colors: gradient.swap, icon: 'flask' },
 };
 
 function goBack() {
@@ -215,7 +217,7 @@ export function CoachAvatar({ small = false, vibe = null }: { small?: boolean; v
   }, [breath, reduceMotion, small]);
   const scale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, size.coachBreath] });
   const dim = small ? size.coachAvatarSmall : size.coachAvatar;
-  const look = vibe ? VIBE_LOOK[vibe] : { colors: gradient.swap, icon: 'sparkles' as IconName };
+  const look = vibe ? VIBE_LOOK[vibe] : { colors: gradient.flame, icon: 'sparkles' as IconName };
   return (
     <Animated.View style={{ transform: [{ scale }] }}>
       <LinearGradient colors={look.colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.avatar, { width: dim, height: dim }]}>
@@ -397,6 +399,7 @@ function CoachBubble({ message, animate, kit, vibe, children }: { message: Coach
 }
 
 export function CoachScreen() {
+  const { width } = useWindowDimensions();
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -592,19 +595,16 @@ export function CoachScreen() {
             </ScrollView>
           ) : null}
           <View style={styles.inputRow}>
-            <TextInput
+            <TextField
+              round
               testID="coach-input"
               value={draft}
               onChangeText={setDraft}
               onSubmitEditing={() => send(draft)}
               placeholder={copy.coachChat.placeholder}
-              placeholderTextColor={color.textMuted}
-              selectionColor={color.accent}
-              cursorColor={color.accent}
               maxLength={400}
               returnKeyType="send"
               accessibilityLabel={copy.coachChat.inputLabel}
-              style={styles.input}
             />
             <Pressable
               testID="coach-send"
@@ -631,10 +631,8 @@ export function CoachScreen() {
           <View style={styles.online} />
         </View>
         <View style={styles.flex}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header">
-            {copy.coachChat.title}
-          </AppText>
-          <AppText variant="small" weight="semibold" tone="swap">
+          <ScreenHeader title={copy.coachChat.title} />
+          <AppText variant="small" tone="secondary">
             {copy.coachChat.online}
           </AppText>
         </View>
@@ -666,12 +664,14 @@ export function CoachScreen() {
           onPress={nextVibe}
           style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
         >
-          <LinearGradient colors={VIBE_LOOK[coach.vibe].colors} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.vibe}>
-            <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.onPrimary} small />
-            <AppText variant="small" weight="semibold" tone="onPrimary">
-              {copy.coachChat.vibes[coach.vibe]}
-            </AppText>
-          </LinearGradient>
+          <View style={styles.vibe}>
+            <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.accent} small />
+            {width < size.narrowPhone ? null : (
+              <AppText variant="small" weight="semibold">
+                {copy.coachChat.vibes[coach.vibe]}
+              </AppText>
+            )}
+          </View>
         </Pressable>
       </View>
       <View style={styles.pills} testID="coach-today">
@@ -776,11 +776,11 @@ export function CoachScreen() {
           ? coach.messages.map((m) =>
               m.role === 'user' ? (
                 <View key={m.id} style={styles.userRow}>
-                  <LinearGradient colors={gradient.energy} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[styles.bubble, styles.userBubble]}>
+                  <View style={[styles.bubble, styles.userBubble]}>
                     <AppText tone="onPrimary" weight="semibold" testID={`coach-msg-${m.id}`}>
                       {m.text}
                     </AppText>
-                  </LinearGradient>
+                  </View>
                 </View>
               ) : (
                 <CoachBubble key={m.id} message={m} animate={!reduceMotion && !seenAtOpen.has(m.id)} kit={kit} vibe={coach.vibe} />
@@ -826,9 +826,19 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,
     borderColor: color.background,
-    backgroundColor: color.energy,
+    backgroundColor: color.gold,
   },
-  vibe: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin, borderRadius: radius.pill, paddingHorizontal: spacing.md },
+  vibe: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+  },
   pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: -spacing.md },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   pillProtein: { backgroundColor: color.proteinSoft },
@@ -841,8 +851,8 @@ const styles = StyleSheet.create({
     height: size.touchMin,
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,
-    borderColor: color.gold,
-    backgroundColor: color.goldSoft,
+    borderColor: color.border,
+    backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -893,7 +903,7 @@ const styles = StyleSheet.create({
   userRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   bubble: { borderRadius: radius.lg, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   coachBubble: { borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, borderBottomLeftRadius: radius.sm },
-  userBubble: { maxWidth: '82%', borderBottomRightRadius: radius.sm, overflow: 'hidden' },
+  userBubble: { maxWidth: '82%', borderBottomRightRadius: radius.sm, backgroundColor: color.chosen },
   dots: { flexDirection: 'row', gap: spacing.xs, paddingVertical: spacing.md },
   dot: { width: size.coachDot, height: size.coachDot, borderRadius: radius.pill, backgroundColor: color.swap },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
@@ -904,13 +914,13 @@ const styles = StyleSheet.create({
     minHeight: size.touchMin,
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,
-    borderColor: color.swap,
-    backgroundColor: color.swapSoft,
+    borderColor: color.border,
+    backgroundColor: color.surface,
     paddingHorizontal: spacing.md,
     flexShrink: 1,
   },
-  actionCook: { borderColor: color.protein, backgroundColor: color.protein },
-  actionMove: { borderColor: color.energy, backgroundColor: color.accentSoft },
+  actionCook: { borderColor: color.borderGold, backgroundColor: color.chosen },
+  actionMove: { borderColor: color.border, backgroundColor: color.surface },
   suggestions: { gap: spacing.xs, paddingRight: spacing.md },
   suggestion: {
     justifyContent: 'center',
@@ -922,17 +932,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: {
-    flex: 1,
-    minHeight: size.touchMin,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.body,
-    paddingHorizontal: spacing.md,
-  },
   sendWrap: { borderRadius: radius.pill, overflow: 'hidden' },
   send: { width: size.touchMin, height: size.touchMin, alignItems: 'center', justifyContent: 'center' },
 });

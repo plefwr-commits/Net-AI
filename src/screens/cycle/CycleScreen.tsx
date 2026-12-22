@@ -36,7 +36,8 @@ import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { PHASE_COLOR, PHASE_SOFT, PhaseRing } from '@/components/PhaseRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { DishRow } from '@/components/DishRow.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, removeStart, setCycle, useCycle } from '@/cycle/cycle.ts';
@@ -207,8 +208,8 @@ export function CycleScreen() {
       <PlateView colors={gradient.cycle} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>
-            <AppText variant="caption" weight="semibold" tone="onPrimary">
-              {t.kicker.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="onPrimary">
+              {t.kicker}
             </AppText>
             <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="cycle-title">
               {t.heroTitle}
@@ -252,8 +253,8 @@ export function CycleScreen() {
                   testID="cycle-big-ring"
                   accessibilityLabel={t.ringLabel(now.day, t.phaseWords[now.phase])}
                 >
-                  <AppText variant="caption" weight="semibold" tone="secondary">
-                    {t.dayLabel(now.day).toUpperCase()}
+                  <AppText variant="small" weight="semibold" tone="secondary">
+                    {t.dayLabel(now.day)}
                   </AppText>
                   <AppText variant="headline" weight="bold" style={{ color: readable(PHASE_COLOR[now.phase]) }} testID="cycle-big-phase">
                     {t.phases[now.phase]}
@@ -322,7 +323,7 @@ export function CycleScreen() {
             </Card>
           )}
 
-          <SectionLabel>{t.calendarTitle}</SectionLabel>
+          <Section title={t.calendarTitle}>
           <Card testID="cycle-calendar">
             <AppText variant="small" tone="secondary">
               {t.calendarHint}
@@ -396,6 +397,7 @@ export function CycleScreen() {
               </FadeIn>
             ) : null}
           </Card>
+          </Section>
 
           <Card testID="cycle-lengths">
             {now?.learned ? (
@@ -434,7 +436,7 @@ export function CycleScreen() {
 
           {live ? (
             <>
-              <SectionLabel>{t.aheadTitle}</SectionLabel>
+              <Section title={t.aheadTitle}>
               <Card testID="cycle-ahead">
                 {ahead.length > 0 ? (
                   <>
@@ -476,33 +478,26 @@ export function CycleScreen() {
                   </AppText>
                 )}
               </Card>
+              </Section>
 
               {dishes.length > 0 ? (
-                <>
-                  <SectionLabel>{t.dishesTitle}</SectionLabel>
+                <Section title={t.dishesTitle}>
                   {dishes.map((r) => (
-                    <Card key={r.key} testID={`cycle-dish-${r.key}`}>
-                      <View style={styles.row}>
-                        <LinearGradient colors={gradient.cycle} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.dishIcon}>
-                          <Icon name="restaurant" tint={color.onPrimary} />
-                        </LinearGradient>
-                        <View style={styles.flex}>
-                          <AppText weight="semibold">{r.name}</AppText>
-                          <AppText variant="small" tone="secondary">
-                            {r.hook}
-                          </AppText>
-                        </View>
-                      </View>
-                      <AppText variant="small" weight="semibold" tone="protein">
-                        {t.dishLine(r.proteinG, r.minutes)}
-                      </AppText>
-                      <TextLink inline testID={`cycle-cook-${r.key}`} label={t.dishCook(r.name)} onPress={() => cook(r)} />
-                    </Card>
+                    <DishRow
+                      key={r.key}
+                      testID={`cycle-dish-${r.key}`}
+                      pressTestID={`cycle-cook-${r.key}`}
+                      name={r.name}
+                      hook={r.hook}
+                      detail={t.dishLine(r.proteinG, r.minutes)}
+                      accessibilityLabel={t.dishCook(r.name)}
+                      onPress={() => cook(r)}
+                    />
                   ))}
-                </>
+                </Section>
               ) : null}
 
-              <SectionLabel>{t.symptomsTitle}</SectionLabel>
+              <Section title={t.symptomsTitle}>
               <Card testID="cycle-symptom-card">
                 <SymptomCheck today={today} log={log} compact={false} />
                 {pattern ? (
@@ -514,12 +509,12 @@ export function CycleScreen() {
                   </View>
                 ) : null}
               </Card>
+              </Section>
             </>
           ) : null}
 
           {history.length > 0 ? (
-            <>
-              <SectionLabel>{t.historyTitle}</SectionLabel>
+            <Section title={t.historyTitle}>
               <Card testID="cycle-history">
                 {history.map((h, i) => (
                   <View key={h.start} style={styles.historyRow} testID={`cycle-history-${h.start}`}>
@@ -554,7 +549,7 @@ export function CycleScreen() {
                   </View>
                 ))}
               </Card>
-            </>
+            </Section>
           ) : null}
         </>
       )}
@@ -616,7 +611,6 @@ const styles = StyleSheet.create({
   aheadCell: { width: size.cycleCalDay, alignItems: 'center', gap: spacing.xxs },
   aheadDot: { width: size.cycleAheadDot, height: size.cycleAheadDot, borderRadius: radius.pill },
   aheadToday: { borderWidth: size.borderWidth, borderColor: color.text, transform: [{ scale: 1.3 }] },
-  dishIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   historyDot: { width: size.cycleDot, height: size.cycleDot, borderRadius: radius.pill },
   historyTrack: { height: spacing.xs, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden', marginTop: spacing.xxs },

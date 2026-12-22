@@ -4,7 +4,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { wouldBeat } from '@core/distanceBests.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
@@ -28,15 +28,18 @@ import { Icon } from '@/components/Icon.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { ActivityTile } from '@/components/ActivityIcon.tsx';
+import { LinkRow } from '@/components/LinkRow.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
-import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 
 const MINUTE_CHOICES = [15, 30, 45, 60, 90] as const;
@@ -164,28 +167,9 @@ export function WorkoutScreen() {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.workout.title}
-        </AppText>
-        <AppText tone="secondary">{copy.workout.subtitleShare(share, mode)}</AppText>
-      </View>
+      <ScreenHeader title={copy.workout.title} line={copy.workout.subtitleShare(share, mode)} />
 
-      <Pressable
-        testID="workout-ideas-open"
-        accessibilityRole="button"
-        onPress={() => router.push('/workout-ideas')}
-        style={({ pressed }) => [styles.ideasRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
-      >
-        <Icon name="sparkles" tint={color.accent} />
-        <View style={styles.ideasText}>
-          <AppText weight="semibold">{copy.workoutIdeas.open}</AppText>
-          <AppText variant="small" tone="secondary">
-            {copy.workoutIdeas.openHint}
-          </AppText>
-        </View>
-        <Icon name="chevron-forward" tint={color.accent} />
-      </Pressable>
+      <LinkRow testID="workout-ideas-open" icon="sparkles-outline" title={copy.workoutIdeas.open} line={copy.workoutIdeas.openHint} onPress={() => router.push('/workout-ideas')} />
 
       <Segmented
         testID="workout-mode"
@@ -205,18 +189,13 @@ export function WorkoutScreen() {
           <AppText variant="small" weight="semibold">
             {copy.workout.describeLabel}
           </AppText>
-          <TextInput
+          <TextField
             testID="workout-describe"
             value={text}
             onChangeText={setText}
             placeholder={copy.workout.describePlaceholder}
-            placeholderTextColor={color.textMuted}
-            selectionColor={color.workout}
-            cursorColor={color.workout}
-            multiline
             maxLength={NOTE_MAX}
             accessibilityLabel={copy.workout.describeLabel}
-            style={styles.describe}
           />
           {text.trim().length === 0 ? (
             <View style={styles.chips}>
@@ -237,9 +216,7 @@ export function WorkoutScreen() {
               {multi.map((p, i) => (
                 <View key={`${p.text}-${i}`} style={styles.part} testID={`workout-part-${i}`}>
                   <View style={styles.readTop}>
-                    <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
-                      <Icon name={ACTIVITY_ICON[p.activity]} tint={color.workout} />
-                    </View>
+                    <ActivityTile activity={p.activity} />
                     <AppText variant="bodyLarge" weight="semibold" style={styles.flex} testID={`workout-part-${i}-label`}>
                       {p.label}
                     </AppText>
@@ -266,9 +243,7 @@ export function WorkoutScreen() {
           ) : parsed ? (
             <View style={styles.readAs} testID="workout-read-as" accessible accessibilityLiveRegion="polite">
               <View style={styles.readTop}>
-                <View style={[styles.tileIcon, { backgroundColor: color.workoutSoft }]}>
-                  <Icon name={ACTIVITY_ICON[parsed.activity]} tint={color.workout} />
-                </View>
+                <ActivityTile activity={parsed.activity} />
                 <View style={styles.flex}>
                   <AppText variant="caption" weight="semibold" tone="secondary">
                     {copy.workout.readAs}
@@ -327,16 +302,14 @@ export function WorkoutScreen() {
                   style={({ pressed }) => [
                     styles.tile,
                     {
-                      borderColor: selected ? color.workout : color.border,
-                      backgroundColor: selected ? color.surfaceRaised : color.surface,
+                      borderColor: selected ? color.borderGold : color.border,
+                      backgroundColor: selected ? color.chosen : color.surface,
                       opacity: pressed ? opacity.pressed : opacity.full,
                     },
                   ]}
                 >
-                  <View style={[styles.tileIcon, { backgroundColor: selected ? color.workoutSoft : color.surfaceRaised }]}>
-                    <Icon name={ACTIVITY_ICON[a]} tint={selected ? color.workout : color.textMuted} />
-                  </View>
-                  <AppText variant="small" weight={selected ? 'bold' : 'semibold'} tone={selected ? 'default' : 'muted'}>
+                  <ActivityTile activity={a} on={selected} />
+                  <AppText variant="small" weight="semibold">
                     {copy.workout.activities[a]}
                   </AppText>
                 </Pressable>
@@ -364,7 +337,7 @@ export function WorkoutScreen() {
                   onPress={() => setMinutesText(String(m))}
                   style={[
                     styles.chip,
-                    { borderColor: selected ? color.workout : color.border, backgroundColor: selected ? color.workoutSoft : color.surface },
+                    { borderColor: selected ? color.borderGold : color.border, backgroundColor: selected ? color.chosen : color.surface },
                   ]}
                 >
                   <AppText variant="small" weight="semibold">
@@ -437,33 +410,8 @@ export function WorkoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  ideasRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    minHeight: size.touchMin,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.accent,
-    backgroundColor: color.accentSoft,
-    padding: spacing.md,
-  },
-  ideasText: { flex: 1 },
-  header: { gap: spacing.sm },
   group: { gap: spacing.sm },
   flex: { flex: 1 },
-  describe: {
-    minHeight: size.buttonHeight * 1.6,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.workout,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontFamily: fontFamily.semibold,
-    fontSize: fontSize.bodyLarge,
-    padding: spacing.md,
-    textAlignVertical: 'top',
-  },
   example: { backgroundColor: color.surface },
   readAs: {
     gap: spacing.sm,
@@ -501,6 +449,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexBasis: '30%',
+    maxWidth: '32%',
     flexGrow: 1,
     minHeight: size.activityTile,
     borderRadius: radius.lg,
@@ -510,7 +459,6 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     paddingVertical: spacing.sm,
   },
-  tileIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   chips: { flexDirection: 'row', gap: spacing.sm },
   chip: {
     flex: 1,

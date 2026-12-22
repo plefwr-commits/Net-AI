@@ -88,7 +88,7 @@ describe('Food and feel lab (Stage 44)', () => {
     expect(track).toHaveBeenCalledWith('lab_started', { key: 'five_plants' });
     expect(words('lab-note')).toBe('Five plants a day starts today. Feel checks make it count.');
     expect(words('lab-current-name')).toBe('Five plants a day');
-    expect(text()).toContain('DAY 1 OF 7');
+    expect(text()).toContain('Day 1 of 7');
     expect(screen.getByTestId('lab-tube-1').props.accessibilityLabel).toBe('Day 1, today');
     expect(screen.getByTestId('lab-tube-7').props.accessibilityLabel).toBe('Day 7, still to come');
     expect(screen.queryByTestId('lab-pick-strong_start')).toBeNull();

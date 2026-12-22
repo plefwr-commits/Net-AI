@@ -147,8 +147,8 @@ export function FeelCard({
       <View style={styles.head}>
         <Icon name="pulse" tint={color.feelEnergy} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {copy.feel.cardTitle.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {copy.feel.cardTitle}
           </AppText>
           <AppText variant="bodyLarge" weight="semibold" testID="feel-ask">
             {copy.feel.ask(slotWord)}

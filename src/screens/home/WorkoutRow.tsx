@@ -7,11 +7,10 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import type { WorkoutRecord } from '@core/workouts.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { IconTile } from '@/components/IconTile.tsx';
 import { createSwipe } from '@/components/swipe.ts';
+import { ActivityTile } from '@/components/ActivityIcon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
-import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
 
 export interface WorkoutRowProps {
   workout: WorkoutRecord;
@@ -53,7 +52,7 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
           if (event.nativeEvent.actionName === 'delete') onDelete();
         }}
       >
-        <IconTile name={ACTIVITY_ICON[workout.activity]} />
+        <ActivityTile activity={workout.activity} />
         <View style={styles.text}>
           <AppText variant="body" weight="semibold" numberOfLines={1}>
             {name}

@@ -145,8 +145,8 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
       <View style={styles.head}>
         <Icon name="restaurant" tint={color.feelGut} />
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {copy.calm.fullnessTitle.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {copy.calm.fullnessTitle}
           </AppText>
           <AppText variant="bodyLarge" weight="semibold" testID="fullness-ask" numberOfLines={2}>
             {copy.calm.fullnessAsk(meal.name)}

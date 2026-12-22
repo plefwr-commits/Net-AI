@@ -1,5 +1,5 @@
 // The moment between picking a craving and seeing its flips (Stage 12): the
-// craving's emoji rocks inside a glowing ring while three face-down cards
+// craving's drawing rocks inside a glowing ring while three face-down cards
 // shimmer. It's brief for a built-in flip and lasts as long as an AI flip
 // takes. Still, with Reduce Motion.
 
@@ -7,12 +7,14 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
+import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { FoodArt } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function FlipShuffle({ craving, emoji }: { craving: string; emoji: string }) {
+export function FlipShuffle({ craving, art }: { craving: string; art: FoodArtName }) {
   const reduceMotion = useReduceMotion();
   const [rock] = useState(() => new Animated.Value(0));
   const [shimmer] = useState(() => new Animated.Value(0));
@@ -49,9 +51,7 @@ export function FlipShuffle({ craving, emoji }: { craving: string; emoji: string
       <LinearGradient colors={gradient.swap} style={styles.ring}>
         <View style={styles.inner}>
           <Animated.View style={{ transform: [{ rotate }, { scale }] }}>
-            <AppText variant="display" align="center" accessibilityElementsHidden importantForAccessibility="no">
-              {emoji}
-            </AppText>
+            <FoodArt name={art} width={size.foodArtBig} />
           </Animated.View>
         </View>
       </LinearGradient>
@@ -89,8 +89,8 @@ export function FlipShuffle({ craving, emoji }: { craving: string; emoji: string
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
   ring: {
-    width: size.flipEmoji,
-    height: size.flipEmoji,
+    width: size.flipArt,
+    height: size.flipArt,
     borderRadius: radius.pill,
     padding: spacing.xs,
     shadowColor: color.swap,

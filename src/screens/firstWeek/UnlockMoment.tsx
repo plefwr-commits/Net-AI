@@ -23,7 +23,8 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
-import { color, duration, gradient, gutter, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { useFullScreenMoment } from '@/moments/fullScreen.ts';
+import { color, duration, gradient, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { UNLOCK_ICON } from './FirstWeekCard.tsx';
 
@@ -50,6 +51,7 @@ export interface UnlockMomentProps {
 }
 
 export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onTry, onClose }: UnlockMomentProps) {
+  useFullScreenMoment();
   const reduceMotion = useReduceMotion();
   const [shake] = useState(() => new Animated.Value(0));
   const [opened] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -126,7 +128,7 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
         </View>
 
         <FadeIn delayMs={textAt} style={styles.words}>
-          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.eyebrow} testID="unlock-eyebrow">
+          <AppText variant="small" weight="semibold" tone="gold" align="center" testID="unlock-eyebrow">
             {eyebrow}
           </AppText>
           <AppText variant="headline" weight="bold" align="center" accessibilityLiveRegion="polite" testID="unlock-title">
@@ -202,7 +204,6 @@ const styles = StyleSheet.create({
   vaultFill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, overflow: 'hidden' },
   glyph: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   words: { gap: spacing.sm, alignSelf: 'stretch' },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   list: { gap: spacing.sm, marginTop: spacing.sm },
   row: {
     flexDirection: 'row',

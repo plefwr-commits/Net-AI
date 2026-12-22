@@ -361,7 +361,7 @@ in Stage 3: see STAGE3.md.)
 - Guest to account: the anonymous user is converted in place. If the account
   already exists, the guest's rows move to it. Guest AI use that day counts
   toward the 40.
-- "Goal" is never shown: Setup step 1 asks "What do you want to do?" and
+- "Goal" is never shown: Setup step 1 asks "What's the plan?" and
   Settings calls it "Plan".
 - Every Claude call opts into server-side refusal fallback ("default"); models
   without one simply run alone.

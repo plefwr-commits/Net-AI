@@ -23,6 +23,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { type IconName } from '@/components/Icon.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -159,9 +160,7 @@ export function LogFoodScreen() {
   return (
     <Screen key="ways" footer={<TextLink label={copy.log.back} onPress={goHome} />}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="log-title">
-          {earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title}
-        </AppText>
+        <ScreenHeader title={earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title} testID="log-title" />
         {earlierDay ? <AppText tone="secondary">{copy.log.earlierDetail(dayTitle(earlierDay))}</AppText> : null}
       </View>
       {earlierDay ? (
@@ -183,7 +182,6 @@ export function LogFoodScreen() {
           <LinkRow
             testID="log-out"
             icon="restaurant-outline"
-            iconTone="protein"
             title={copy.eatingOut.logTitle}
             line={copy.eatingOut.logHint}
             onPress={() => router.push({ pathname: '/out', params: { from: 'log' } })}

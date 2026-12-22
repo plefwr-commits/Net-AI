@@ -56,7 +56,7 @@ export const esPart2: Part2 = {
     lookingUp: 'Buscándolo',
     barcodeNotFound: 'No encontramos ese producto. Mejor búscalo.',
     barcodeError: 'No pudimos buscarlo ahora. Mejor búscalo.',
-    searchPlaceholder: 'Busca comidas, como "plátano" o "pechuga de pollo"',
+    searchPlaceholder: 'Busca comidas, como "plátano"',
     searching: 'Buscando',
     noMatches: 'Todavía no hay resultados. Prueba con menos palabras.',
     portionLabel: 'Porción',

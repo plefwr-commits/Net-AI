@@ -18,14 +18,17 @@ import type { LocalDate } from '@core/types.ts';
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PhotoRow } from '@/components/PhotoCell.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -44,8 +47,8 @@ const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Each tier's colors: warm to hot to gold. */
 const TIER_COLORS: Record<DayTier, readonly [string, string]> = {
-  fresh: gradient.energy,
-  warm: gradient.energy,
+  fresh: gradient.garden,
+  warm: gradient.garden,
   solid: gradient.swap,
   strong: gradient.primary,
   fire: gradient.protein,
@@ -68,6 +71,7 @@ export function DayRecapScreen() {
   const params = useLocalSearchParams<{ date?: string }>();
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -80,6 +84,7 @@ export function DayRecapScreen() {
   }, [asked, today]);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const { day, bestBefore, newBest } = recapOn(date, profile, merged, state, timeZone);
   const isToday = date === today;
@@ -93,8 +98,8 @@ export function DayRecapScreen() {
         <>
           <PrimaryButton testID="recap-done" label={copy.dayRecap.done} onPress={goBack} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
           <View style={styles.nav}>
-            {date > earliest ? <TextLink inline testID="recap-prev" label={copy.dayRecap.dayBefore} onPress={() => setDate(addDays(date, -1))} /> : <View />}
-            {date < today ? <TextLink inline testID="recap-next" label={copy.dayRecap.nextDay} onPress={() => setDate(addDays(date, 1))} /> : <View />}
+            {date > earliest ? <TextLink testID="recap-prev" label={copy.dayRecap.dayBefore} onPress={() => setDate(addDays(date, -1))} /> : null}
+            {date < today ? <TextLink testID="recap-next" label={copy.dayRecap.nextDay} onPress={() => setDate(addDays(date, 1))} /> : null}
           </View>
         </>
       }
@@ -155,14 +160,7 @@ function Reveal({
 
   return (
     <View style={styles.root}>
-      <View style={styles.head}>
-        <AppText variant="small" weight="semibold" tone="secondary" testID="recap-date">
-          {title}
-        </AppText>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.dayRecap.title(isToday)}
-        </AppText>
-      </View>
+      <ScreenHeader kicker={title} kickerTestID="recap-date" title={copy.dayRecap.title(isToday)} />
 
       <View style={styles.ringWrap} accessible accessibilityLabel={copy.dayRecap.scoreLabel(day.score, tierName)} testID="recap-score">
         {stamped && day.score >= 75 ? <Confetti /> : null}
@@ -219,24 +217,23 @@ function Reveal({
       </Animated.View>
 
       {plates.length > 0 ? (
-        <View style={styles.section} testID="recap-plates">
-          <SectionLabel>{copy.photos.title}</SectionLabel>
+        <Section title={copy.photos.title} testID="recap-plates">
           {Array.from({ length: Math.ceil(plates.length / 3) }, (_, i) => (
             <PhotoRow key={i} photos={plates.slice(i * 3, i * 3 + 3)} of={Math.min(3, Math.max(2, plates.length))} />
           ))}
-        </View>
+        </Section>
       ) : null}
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.dayRecap.breakdown}</SectionLabel>
-        {SCORE_PARTS.map((part, i) => (
-          <PartRow key={part} part={part} points={day.parts[part]} index={i} reduceMotion={reduceMotion} />
-        ))}
-      </View>
+      <Section title={copy.dayRecap.breakdown}>
+        <Card style={styles.parts}>
+          {SCORE_PARTS.map((part, i) => (
+            <PartRow key={part} part={part} points={day.parts[part]} index={i} reduceMotion={reduceMotion} />
+          ))}
+        </Card>
+      </Section>
 
       {day.mealCount > 0 ? (
-        <View style={styles.section}>
-          <SectionLabel>{copy.dayRecap.highlights}</SectionLabel>
+        <Section title={copy.dayRecap.highlights}>
           <View style={styles.chips} testID="recap-highlights">
             <Chip icon="barbell" text={copy.dayRecap.protein(day.proteinG, day.proteinTargetG)} tone="protein" />
             <Chip icon="restaurant" text={copy.dayRecap.meals(day.mealCount)} />
@@ -246,7 +243,7 @@ function Reveal({
             {day.swaps > 0 ? <Chip icon="swap-horizontal" text={copy.dayRecap.flips(day.swaps)} tone="swap" /> : null}
             {isToday && streak > 1 ? <Chip icon="flame" text={copy.dayRecap.streak(streak)} tone="gold" /> : null}
           </View>
-        </View>
+        </Section>
       ) : null}
 
       <View style={styles.boost} testID="recap-boost">
@@ -306,17 +303,16 @@ function Chip({ icon, text, tone }: { icon: IconName; text: string; tone?: 'prot
 }
 
 const styles = StyleSheet.create({
-  root: { gap: spacing.lg },
-  head: { gap: spacing.xxs },
+  root: { gap: spacing.xl },
+  parts: { gap: spacing.none, paddingVertical: spacing.sm },
   flex: { flex: 1 },
   ringWrap: { alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   ringCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   stampWrap: { alignItems: 'center', gap: spacing.sm },
   stamp: { borderRadius: radius.pill, paddingHorizontal: spacing.xl, paddingVertical: spacing.sm },
   best: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  section: { gap: spacing.sm },
   part: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: size.touchMin },
-  partLabel: { width: size.recapRing / 3 },
+  partLabel: { width: size.scoreLabel },
   bar: { flex: 1, height: size.recapBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
   fillGradient: { flex: 1 },
@@ -344,5 +340,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.goldSoft,
     padding: spacing.md,
   },
-  nav: { flexDirection: 'row', justifyContent: 'space-between' },
+  nav: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
 });

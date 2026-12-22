@@ -14,7 +14,7 @@ export function paintWebPage(): void {
   style.id = STYLE_ID;
   style.textContent = [
     `html, body { background-color: ${color.background}; }`,
-    `input:focus-visible, textarea:focus-visible { outline: ${size.borderWidth * 2}px solid ${color.accent}; outline-offset: 0; }`,
+    `input:focus-visible, textarea:focus-visible { outline: ${size.borderWidth}px solid ${color.accent}; outline-offset: 0; }`,
     `:focus-visible { outline-color: ${color.accent}; }`,
     `::selection { background-color: ${color.chosen}; }`,
   ].join('\n');

@@ -60,7 +60,7 @@ export function VoiceOrb({ mode, level, onPress, label, disabled = false }: { mo
   const breathScale = breath.interpolate({ inputRange: [0, 1], outputRange: [1, size.voiceBreath] });
   const voiceScale = reduceMotion ? 1 : Animated.add(1, Animated.multiply(level, size.voiceLevelScale));
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
-  const colors = mode === 'reading' ? gradient.swap : gradient.energy;
+  const colors = mode === 'reading' ? gradient.swap : gradient.flame;
   const listening = mode === 'listening';
 
   return (

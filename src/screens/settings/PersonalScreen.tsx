@@ -4,7 +4,6 @@
 
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import type { Kitchen } from '@core/kitchens.ts';
 import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@core/personal.ts';
@@ -13,14 +12,14 @@ import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { KitchensField } from '@/screens/setup/KitchensField.tsx';
 import { EatingField, FocusField, NameField } from '@/screens/setup/PersonalFields.tsx';
 import { savePreferences } from '@/settings/preferences.ts';
-import { spacing } from '@/theme/tokens.ts';
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -76,36 +75,19 @@ export function PersonalScreen() {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.personal.title}
-        </AppText>
-        <AppText tone="secondary">{copy.personal.subtitle}</AppText>
-      </View>
-      <View style={styles.section}>
-        <SectionLabel>{copy.personal.nameLabel}</SectionLabel>
+      <ScreenHeader title={copy.personal.title} line={copy.personal.subtitle} />
+      <Section title={copy.personal.nameLabel}>
         <NameField value={name} onChange={setName} />
-      </View>
-      <View style={styles.section}>
-        <SectionLabel>{copy.setup.cards.focus.title}</SectionLabel>
+      </Section>
+      <Section title={copy.setup.cards.focus.title}>
         <FocusField value={focus} onChange={setFocus} />
-      </View>
-      <View style={styles.section}>
-        <SectionLabel>{copy.setup.cards.eating.title}</SectionLabel>
+      </Section>
+      <Section title={copy.setup.cards.eating.title}>
         <EatingField diet={diet} avoid={avoid} practices={practices} onDiet={setDiet} onAvoid={setAvoid} onPractices={setPractices} />
-      </View>
-      <View style={styles.section}>
-        <SectionLabel>{copy.kitchens.label}</SectionLabel>
-        <AppText variant="small" tone="secondary">
-          {copy.kitchens.hint}
-        </AppText>
+      </Section>
+      <Section title={copy.kitchens.label} line={copy.kitchens.hint}>
         <KitchensField kitchens={kitchens} onChange={setKitchens} />
-      </View>
+      </Section>
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
-  section: { gap: spacing.sm },
-});

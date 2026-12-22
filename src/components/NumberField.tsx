@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
 
@@ -83,6 +83,7 @@ const styles = StyleSheet.create({
     // Lets the input shrink so the unit label always fits inside the box.
     minWidth: 0,
     color: color.text,
+    fontFamily: fontFamily.semibold,
     fontSize: fontSize.bodyLarge,
     paddingVertical: spacing.sm,
   },

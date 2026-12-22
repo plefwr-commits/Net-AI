@@ -14,6 +14,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PhotoCell, PhotoRow } from '@/components/PhotoCell.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -64,12 +65,7 @@ export function PhotosScreen() {
         keyExtractor={(row) => row.key}
         renderItem={({ item }) => (item.kind === 'month' ? <Month title={item.title} /> : <Row photos={item.photos} big={item.big} />)}
         ListHeaderComponent={
-          <View style={styles.head}>
-            <AppText variant="headline" weight="bold" accessibilityRole="header">
-              {copy.photos.title}
-            </AppText>
-            <AppText tone="secondary">{copy.photos.subtitle}</AppText>
-          </View>
+          <ScreenHeader title={copy.photos.title} line={copy.photos.subtitle} />
         }
         ListEmptyComponent={
           ready ? (
@@ -147,7 +143,6 @@ function Row({ photos, big }: { photos: MealPhoto[]; big: boolean }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  head: { gap: spacing.xs, paddingBottom: spacing.sm },
   month: { paddingTop: spacing.lg, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.sm },
   gapBelow: { paddingBottom: spacing.sm },

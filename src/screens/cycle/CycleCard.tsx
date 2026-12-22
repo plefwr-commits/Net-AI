@@ -41,8 +41,8 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
         <View style={styles.top}>
           <Icon name="ellipse-outline" tint={color.cyclePeriod} big />
           <View style={styles.flex}>
-            <AppText variant="caption" weight="semibold" tone="secondary">
-              {t.title.toUpperCase()}
+            <AppText variant="small" weight="semibold" tone="secondary">
+              {t.title}
             </AppText>
             <AppText variant="bodyLarge" weight="semibold">
               {t.setUpTitle}
@@ -74,8 +74,8 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
           </AppText>
         </PhaseRing>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {t.title.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {t.title}
           </AppText>
           <AppText variant="title" weight="bold" style={{ color: readable(PHASE_COLOR[now.phase]) }} testID="cycle-phase">
             {t.phases[now.phase]}

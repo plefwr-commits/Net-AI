@@ -138,8 +138,8 @@ export function RecoveryCard({
           <Icon name={recharge.full ? 'flash' : fromWorkout ? 'barbell' : 'moon'} tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText variant="caption" weight="semibold" tone="secondary">
-            {t.kicker.toUpperCase()}
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {t.kicker}
           </AppText>
           <AppText variant="bodyLarge" weight="semibold" testID="recovery-title">
             {t.titles[lead]}

@@ -9,7 +9,7 @@ import { type CycleNow, type CyclePhase, type Symptom, SYMPTOMS, type SymptomLog
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { TextLink } from '@/components/Buttons.tsx';
+import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PHASE_COLOR, PHASE_SOFT } from '@/components/PhaseRing.tsx';
@@ -28,25 +28,20 @@ export function nextLine(now: CycleNow): string {
   return t.nextIn(now.daysToNext);
 }
 
-/** The "Period started today" pill (not an amber button: Home keeps one of those). */
+/** "Period started today": white with a gold edge (Home keeps its one gold button). */
 export function StartButton({ today, onSaved }: { today: LocalDate; onSaved?: () => void }) {
   return (
-    <Pressable
+    <SecondaryButton
       testID="cycle-started"
-      accessibilityRole="button"
+      label={t.started}
+      leading={<Icon name="water" tint={color.accent} small />}
       onPress={() => {
         playHaptic('milestone');
         playSound('quest');
         void addStart(today);
         onSaved?.();
       }}
-      style={({ pressed }) => [styles.start, { opacity: pressed ? opacity.pressed : opacity.full }]}
-    >
-      <Icon name="water" tint={color.onPrimary} small />
-      <AppText variant="small" weight="semibold" tone="onPrimary">
-        {t.started}
-      </AppText>
-    </Pressable>
+    />
   );
 }
 
@@ -164,16 +159,6 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  start: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: spacing.xs,
-    minHeight: size.touchMin,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    backgroundColor: color.cyclePeriod,
-  },
   focus: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   focusChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, borderRadius: radius.pill, borderWidth: size.borderWidth },
   check: { gap: spacing.sm },

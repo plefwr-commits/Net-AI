@@ -63,7 +63,7 @@ export const inviteCopy = {
   enterTitle: "Enter a friend's code",
   enterBody: (days: number) => `Codes work in your first ${days} days on Net AI.`,
   enterLabel: "Friend's code",
-  enterPlaceholder: '6 letters and numbers',
+  enterPlaceholder: 'ABC123',
   openedTitle: 'A month of Plus is yours!',
   openedBody: (date: string) => `Plus is on until ${date}. Have fun with it!`,
   openedGo: "Let's go",

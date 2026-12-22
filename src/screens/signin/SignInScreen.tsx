@@ -4,7 +4,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { authFlowStore, resetAuthFlow, runAuth } from '@/auth/authFlow.ts';
 import { useSession } from '@/auth/session.ts';
@@ -13,10 +13,13 @@ import { appleSignInAvailable, signInDeps } from '@/auth/signInDeps.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { useStore } from '@/state/store.ts';
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 
 function leave() {
@@ -59,9 +62,7 @@ export function SignInScreen() {
   if (flow.status === 'email_sent') {
     return (
       <Screen footer={<TextLink label={copy.signIn.back} onPress={leave} />}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {copy.signIn.checkEmailTitle}
-        </AppText>
+        <ScreenHeader title={copy.signIn.checkEmailTitle} />
         <AppText tone="secondary" testID="check-email">
           {copy.signIn.checkEmailBody(flow.email)}
         </AppText>
@@ -89,12 +90,7 @@ export function SignInScreen() {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle}
-        </AppText>
-        <AppText tone="secondary">{signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle}</AppText>
-      </View>
+      <ScreenHeader title={signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle} line={signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle} />
 
       <View style={styles.group}>
         {apple ? (
@@ -107,21 +103,18 @@ export function SignInScreen() {
             onPress={() => void runAuth('apple', () => continueWithApple(deps()))}
           />
         ) : null}
-        <SecondaryButton testID="google" label={copy.signIn.google} disabled={working} onPress={() => void runAuth('google', () => continueWithGoogle(deps()))} />
+        <SecondaryButton testID="google" label={copy.signIn.google} leading={<Icon name="logo-google" tint={color.text} small />} disabled={working} onPress={() => void runAuth('google', () => continueWithGoogle(deps()))} />
       </View>
 
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
           {copy.signIn.orEmail}
         </AppText>
-        <TextInput
+        <TextField
           testID="email-input"
           value={email}
           onChangeText={setEmail}
           placeholder={copy.signIn.emailPlaceholder}
-          placeholderTextColor={color.textMuted}
-          selectionColor={color.accent}
-          cursorColor={color.accent}
           keyboardType="email-address"
           autoCapitalize="none"
           autoCorrect={false}
@@ -132,7 +125,6 @@ export function SignInScreen() {
             if (emailOk && !working) void runAuth('email', () => continueWithEmail(deps(), email));
           }}
           accessibilityLabel={copy.signIn.emailLabel}
-          style={styles.input}
         />
       </View>
 
@@ -166,17 +158,6 @@ export function SignInScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
   group: { gap: spacing.sm },
   apple: { height: size.buttonHeight },
-  input: {
-    minHeight: size.inputHeight,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.bodyLarge,
-    paddingHorizontal: spacing.md,
-  },
 });

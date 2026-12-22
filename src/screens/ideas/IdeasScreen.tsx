@@ -18,7 +18,9 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
+import { FoodArt } from '@/components/FoodArt.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { todayState } from '@/home/today.ts';
@@ -66,6 +68,9 @@ const tilt = deckDrag.interpolate({
 });
 const logStamp = deckDrag.interpolate({ inputRange: [0, size.ideaSwipeThreshold], outputRange: [opacity.none, opacity.full], extrapolate: 'clamp' });
 const skipStamp = deckDrag.interpolate({ inputRange: [-size.ideaSwipeThreshold, 0], outputRange: [opacity.full, opacity.none], extrapolate: 'clamp' });
+
+/** The three cards waiting to be dealt. */
+const FAN = ['egg', 'salad', 'fish'] as const;
 
 export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const profile = useProfile();
@@ -191,12 +196,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         </>
       }
     >
-      <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {done ? copy.ideas.done : copy.ideas.title}
-        </AppText>
-        <AppText tone="secondary">{done ? copy.ideas.doneDetail : copy.ideas.subtitle}</AppText>
-      </View>
+      <ScreenHeader title={done ? copy.ideas.done : copy.ideas.title} line={done ? copy.ideas.doneDetail : copy.ideas.subtitle} />
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
           {copy.ideas.mealLabel}
@@ -221,7 +221,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
       <View style={styles.fan} importantForAccessibility="no-hide-descendants" pointerEvents="none">
         {[0, 1, 2].map((i) => (
           <View key={i} style={[styles.fanCard, { transform: [{ rotate: `${(i - 1) * size.ideaTiltDeg}deg` }] }]}>
-            <Icon name={i === 1 ? 'restaurant' : 'nutrition'} tint={i === 1 ? color.protein : color.textMuted} big />
+            <FoodArt name={FAN[i]} width={size.foodArtBig} />
           </View>
         ))}
       </View>
@@ -230,7 +230,6 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
   group: { gap: spacing.sm, alignItems: 'stretch' },
   deckHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   deck: { flex: 1, justifyContent: 'center' },

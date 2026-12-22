@@ -65,7 +65,7 @@ export const inviteCopyEs: Widen<typeof inviteCopy> = {
   enterTitle: 'Escribe el código de un amigo',
   enterBody: (days: number) => `Los códigos funcionan en tus primeros ${days} días en Net AI.`,
   enterLabel: 'Código de tu amigo',
-  enterPlaceholder: '6 letras y números',
+  enterPlaceholder: 'ABC123',
   openedTitle: '¡Un mes de Plus es tuyo!',
   openedBody: (date: string) => `Plus está activo hasta el ${date}. ¡Disfrútalo!`,
   openedGo: '¡Vamos!',

@@ -6,20 +6,20 @@
 import type { CameraView } from 'expo-camera';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FreshLightChip } from '@/components/FreshLight.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto } from '@/log/api.ts';
 import { freshenPhoto } from '@/photos/freshen.ts';
 import { dropPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { useSnappedPhoto } from '@/photos/useSnappedPhoto.ts';
-import { color, spacing } from '@/theme/tokens.ts';
+import { color } from '@/theme/tokens.ts';
 import { CameraGate } from '@/screens/log/CameraGate.tsx';
 
 import { SnapWindow } from './SnapWindow.tsx';
@@ -77,12 +77,7 @@ export function SnapScreen() {
         </>
       }
     >
-      <View style={styles.head}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header">
-          {forMeal ? copy.photos.snapTitle : copy.photos.chefTitle}
-        </AppText>
-        <AppText tone="secondary">{forMeal ? copy.photos.snapDetail : copy.photos.chefDetail}</AppText>
-      </View>
+      <ScreenHeader title={forMeal ? copy.photos.snapTitle : copy.photos.chefTitle} line={forMeal ? copy.photos.snapDetail : copy.photos.chefDetail} />
       <CameraGate>
         <SnapWindow camera={camera} still={photo?.uri ?? null} fresh={freshLight ? photo?.fresh : null} onReady={() => setReady(true)}>
           {photo?.fresh ? <FreshLightChip on={freshLight} testID="snap-light" /> : null}
@@ -101,7 +96,3 @@ export function SnapScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  head: { gap: spacing.xs },
-});

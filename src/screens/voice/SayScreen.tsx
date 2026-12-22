@@ -9,7 +9,7 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { isoWeekday, toAppDay } from '@core/days.ts';
@@ -25,6 +25,8 @@ import { Icon } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { todayState } from '@/home/today.ts';
@@ -34,7 +36,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { logMeals } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { speechEngine } from '@/voice/speechEngine';
 import type { SpeechProblem } from '@/voice/speechCore.ts';
 import { readSpoken, type VoiceItem, voiceHints, voiceTotals } from '@/voice/voiceRead.ts';
@@ -310,17 +312,13 @@ export function SayScreen() {
 
   const typeBox = (
     <View style={styles.typeBox}>
-      <TextInput
+      <TextField
+        tall
         testID="voice-input"
         value={draft}
         onChangeText={setDraft}
         placeholder={copy.voice.typePlaceholder}
-        placeholderTextColor={color.textMuted}
-        selectionColor={color.accent}
-        cursorColor={color.accent}
-        multiline
         accessibilityLabel={copy.voice.typeLabel}
-        style={styles.input}
       />
       <AppText variant="caption" tone="secondary">
         {copy.voice.typeHint}
@@ -346,9 +344,7 @@ export function SayScreen() {
   return (
     <Screen footer={footer}>
       <View style={styles.header}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="voice-title">
-          {phase === 'review' ? copy.voice.found(items.length) : copy.voice.heroTitle}
-        </AppText>
+        <ScreenHeader title={phase === 'review' ? copy.voice.found(items.length) : copy.voice.heroTitle} testID="voice-title" />
         {earlierDay ? (
           <AppText weight="semibold" tone="accent" testID="voice-earlier">
             {copy.log.addingTo(copy.weekdays[isoWeekday(earlierDay) - 1], copy.ideas.meals[mealKind].toLowerCase())}
@@ -516,17 +512,6 @@ const styles = StyleSheet.create({
   },
   notice: { alignItems: 'center', gap: spacing.xs },
   typeBox: { gap: spacing.xs },
-  input: {
-    minHeight: size.buttonHeight * 2,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.bodyLarge,
-    padding: spacing.md,
-    textAlignVertical: 'top',
-  },
   review: { gap: spacing.md },
   total: { gap: spacing.sm },
   totalRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },

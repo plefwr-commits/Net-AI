@@ -1,19 +1,20 @@
 // Make it yours (Stage 11): a first name, what matters most, and how you eat.
 // Used one per card in Setup and together on Settings' Make it yours screen.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Pressable, StyleSheet, View } from 'react-native';
 
 import { AVOIDS, type Avoid, DIETS, type Diet, FOCUSES, type Focus, NAME_MAX, PRACTICES, type Practice } from '@core/personal.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, fontFamily, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const FOCUS_ICON: Record<Focus, IconName> = {
   energy: 'flash',
@@ -25,21 +26,18 @@ export const FOCUS_ICON: Record<Focus, IconName> = {
 
 export function NameField({ value, onChange }: { value: string; onChange: (name: string) => void }) {
   return (
-    <TextInput
+    <TextField
+      strong
       testID="name-input"
       value={value}
       onChangeText={onChange}
       placeholder={copy.personal.namePlaceholder}
-      placeholderTextColor={color.textMuted}
-      selectionColor={color.accent}
-      cursorColor={color.accent}
       maxLength={NAME_MAX}
       autoCapitalize="words"
       autoComplete="given-name"
       textContentType="givenName"
       returnKeyType="done"
       accessibilityLabel={copy.personal.nameLabel}
-      style={styles.name}
     />
   );
 }
@@ -100,7 +98,7 @@ function PopChip({ testID, label, icon, on, onPress }: { testID: string; label: 
         style={[styles.chip, on && styles.chipOn]}
       >
         {on ? <Icon name="checkmark-circle" tint={color.accent} small /> : icon ? <Icon name={icon} tint={color.textMuted} small /> : null}
-        <AppText variant="small" weight={on ? 'bold' : 'medium'} tone={on ? 'default' : 'muted'}>
+        <AppText variant="small" weight={on ? 'semibold' : 'medium'}>
           {label}
         </AppText>
       </Pressable>
@@ -132,16 +130,8 @@ function DietCard({ diet, on, onPress }: { diet: Diet; on: boolean; onPress: () 
         }}
         style={[styles.diet, on && styles.dietOn]}
       >
-        {on ? (
-          <LinearGradient colors={gradient.energy} style={styles.dietIcon}>
-            <Icon name={DIET_ICON[diet]} tint={color.onPrimary} />
-          </LinearGradient>
-        ) : (
-          <View style={[styles.dietIcon, styles.dietIconOff]}>
-            <Icon name={DIET_ICON[diet]} tint={color.textMuted} />
-          </View>
-        )}
-        <AppText weight={on ? 'bold' : 'bold'} tone={on ? 'default' : 'muted'}>
+        <IconTile name={DIET_ICON[diet]} tone={on ? 'accent' : 'default'} />
+        <AppText variant="small" weight="semibold" style={styles.flex}>
           {copy.personal.diets[diet]}
         </AppText>
       </Pressable>
@@ -171,15 +161,12 @@ export function EatingField({
   ];
   return (
     <View style={styles.group}>
-      <AppText variant="small" weight="semibold">
-        {copy.personal.dietLabel}
-      </AppText>
-      <View style={styles.diets} testID="diet" accessibilityRole="radiogroup">
+      <View style={styles.diets} testID="diet" accessibilityRole="radiogroup" accessibilityLabel={copy.personal.dietLabel}>
         {DIETS.map((d) => (
           <DietCard key={d} diet={d} on={diet === d} onPress={() => onDiet(d)} />
         ))}
       </View>
-      <AppText variant="small" weight="semibold">
+      <AppText variant="small" weight="semibold" style={styles.label}>
         {copy.personal.practiceLabel}
       </AppText>
       <View style={styles.chips}>
@@ -197,7 +184,7 @@ export function EatingField({
           );
         })}
       </View>
-      <AppText variant="small" weight="semibold">
+      <AppText variant="small" weight="semibold" style={styles.label}>
         {copy.personal.avoidLabel}
       </AppText>
       <View style={styles.chips}>
@@ -228,21 +215,11 @@ export function EatingField({
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm },
-  name: {
-    minHeight: size.buttonHeight,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.accent,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.title,
-    fontFamily: fontFamily.bold,
-    paddingHorizontal: spacing.lg,
-  },
+  label: { marginTop: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   flex: { flex: 1 },
   diets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  dietWrap: { width: '48%', flexGrow: 1 },
+  dietWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
   diet: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -254,9 +231,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     paddingHorizontal: spacing.sm,
   },
-  dietOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
-  dietIcon: { width: size.chefStepOrb, height: size.chefStepOrb, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dietIconOff: { backgroundColor: color.surfaceRaised },
+  dietOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
   menu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.md, backgroundColor: color.accentSoft, padding: spacing.sm },
   chip: {
     flexDirection: 'row',
@@ -270,5 +245,5 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     paddingHorizontal: spacing.md,
   },
-  chipOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
+  chipOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
 });

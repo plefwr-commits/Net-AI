@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,9 +20,15 @@ export interface ScreenProps {
   /** Pinned above the scrolling content (Stage 42's reading bar). */
   header?: ReactNode;
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** For a screen that changes its content in place (setup's questions): each new page starts at the top. */
+  page?: string;
 }
 
-export function Screen({ children, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll }: ScreenProps) {
+export function Screen({ children, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll, page }: ScreenProps) {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  useEffect(() => {
+    if (page !== undefined) scroller.current?.scrollTo?.({ y: 0, animated: false });
+  }, [page]);
   const body = (
     // Without its own scroll, the body fills what's above the footer and no more
     // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
@@ -35,6 +41,7 @@ export function Screen({ children, footer, scroll = true, center = false, onRefr
         {header ? <View style={styles.header}>{header}</View> : null}
         {scroll ? (
           <ScrollView
+            ref={scroller}
             testID="screen-scroll"
             style={styles.flex}
             onScroll={onScroll}

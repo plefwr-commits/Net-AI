@@ -28,6 +28,8 @@ import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { DishArt } from '@/components/DishArt.tsx';
 import { type CoachExtras, loadCoach, rerollToday, useCoach } from '@/coach/coachChat.ts';
 import { myCoachDay } from '@/coach/myCoachContext.ts';
 import { coachPrefs, cookStop, fixedStops, logStop, type StopDish, stopDish } from '@/coach/nextStop.ts';
@@ -78,20 +80,15 @@ function DishLead({ name, grams }: { name: string; grams: number }) {
   const photo = useDishPhoto(name);
   return (
     <>
-      {photo ? (
-        <View>
-          <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoHero} testID="stop-picture" />
-          <View style={styles.badgeOver}>
-            <Badge grams={grams} />
-          </View>
+      <View>
+        {photo ? <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoHero} testID="stop-picture" /> : <DishArt name={name} height={size.photoCard} />}
+        <View style={styles.badgeOver}>
+          <Badge grams={grams} />
         </View>
-      ) : null}
-      <View style={styles.dishRow}>
-        <AppText variant={photo ? 'title' : 'headline'} weight="bold" style={styles.dishName} testID="stop-dish">
-          {name}
-        </AppText>
-        {photo ? null : <Badge grams={grams} />}
       </View>
+      <AppText variant="title" weight="bold" testID="stop-dish">
+        {name}
+      </AppText>
     </>
   );
 }
@@ -301,9 +298,9 @@ export function StopScreen() {
     <>
       <PrimaryButton testID="stop-log" label={copy.stop.logIt} onPress={onLog} />
       <View style={styles.pills}>
-        <Pressable testID="stop-cook" accessibilityRole="button" onPress={onCook} style={({ pressed }) => [styles.pill, styles.pillCook, { opacity: pressed ? opacity.pressed : opacity.full }]}>
-          <Icon name="flame" tint={color.onPrimary} small />
-          <AppText weight="semibold" tone="onPrimary">
+        <Pressable testID="stop-cook" accessibilityRole="button" onPress={onCook} style={({ pressed }) => [styles.pill, { opacity: pressed ? opacity.pressed : opacity.full }]}>
+          <Icon name="flame" tint={color.accent} small />
+          <AppText weight="semibold">
             {copy.stop.cookIt}
           </AppText>
         </Pressable>
@@ -314,10 +311,10 @@ export function StopScreen() {
             accessibilityLabel={copy.stop.swapLabel(dish.name)}
             disabled={!coachReady}
             onPress={onSwap}
-            style={({ pressed }) => [styles.pill, styles.pillSwap, { opacity: !coachReady ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
+            style={({ pressed }) => [styles.pill, { opacity: !coachReady ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
           >
-            <Icon name="shuffle" tint={color.swap} small />
-            <AppText weight="semibold" tone="swap">
+            <Icon name="shuffle" tint={color.accent} small />
+            <AppText weight="semibold">
               {copy.stop.swap}
             </AppText>
           </Pressable>
@@ -334,17 +331,7 @@ export function StopScreen() {
 
   return (
     <Screen footer={footer}>
-      <View style={styles.header}>
-        <View style={styles.kicker}>
-          <View style={styles.kickerDot} />
-          <AppText variant="caption" weight="semibold" tone="energy">
-            {copy.stop.kicker}
-          </AppText>
-        </View>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" testID="stop-title">
-          {copy.stop.heading[stop.slot]}
-        </AppText>
-      </View>
+      <ScreenHeader kicker={copy.stop.kicker} title={copy.stop.heading[stop.slot]} testID="stop-title" />
 
       <FadeIn key={dish.name} style={styles.hero}>
         <DishLead name={dish.name} grams={dish.proteinG} />
@@ -381,20 +368,15 @@ export function StopScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.xxs },
-  kicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  kickerDot: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: color.energy },
   hero: { gap: spacing.sm },
   badgeOver: { position: 'absolute', right: spacing.sm, bottom: -spacing.md },
-  dishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  dishName: { flex: 1 },
   badge: {
     width: size.stopBadge,
     height: size.stopBadge,
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.protein,
+    backgroundColor: color.gold,
     borderWidth: size.borderWidth * 2,
     borderColor: color.background,
   },
@@ -405,7 +387,7 @@ const styles = StyleSheet.create({
   node: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   rail: { alignItems: 'center', width: size.stopNodeNow },
   dotBox: { width: size.stopNodeNow, height: size.stopNodeNow, alignItems: 'center', justifyContent: 'center' },
-  glow: { position: 'absolute', width: size.stopNodeNow, height: size.stopNodeNow, borderRadius: radius.pill, backgroundColor: color.energy },
+  glow: { position: 'absolute', width: size.stopNodeNow, height: size.stopNodeNow, borderRadius: radius.pill, backgroundColor: color.gold },
   dot: {
     width: size.stopNode,
     height: size.stopNode,
@@ -417,7 +399,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.background,
   },
   dotDone: { backgroundColor: color.proteinSoft, borderColor: color.proteinSoft },
-  dotHere: { width: size.stopNodeNow, height: size.stopNodeNow, backgroundColor: color.energy, borderColor: color.energy },
+  dotHere: { width: size.stopNodeNow, height: size.stopNodeNow, backgroundColor: color.gold, borderColor: color.gold },
   dotFlag: { backgroundColor: color.gold, borderColor: color.gold },
   line: { width: size.stopLine, minHeight: spacing.md, flexGrow: 1, borderRadius: radius.pill, backgroundColor: color.border },
   lineDone: { backgroundColor: color.proteinSoft },
@@ -431,12 +413,13 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     minHeight: size.touchMin,
     borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.borderGold,
+    backgroundColor: color.surface,
     paddingHorizontal: spacing.md,
   },
-  pillCook: { backgroundColor: color.protein },
-  pillSwap: { borderWidth: size.borderWidth, borderColor: color.swap },
   say: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, minHeight: size.touchMin },
   empty: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
-  emptyIcon: { width: size.stopBadge, height: size.stopBadge, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.energy },
+  emptyIcon: { width: size.stopBadge, height: size.stopBadge, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.gold },
   emptyIconHit: { backgroundColor: color.gold },
 });

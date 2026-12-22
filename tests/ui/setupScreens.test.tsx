@@ -100,7 +100,9 @@ describe('Setup step 2', () => {
     expect(isDisabled(screen.getByTestId('about-next'))).toBe(true);
     await fireEvent.press(screen.getByTestId('sex-female'));
     await next();
-    expect(screen.getByTestId('step-orb-done-1')).toBeTruthy();
+    // One progress sign: the bar, which also says which question this is.
+    expect(screen.getByTestId('setup-built').props.accessibilityLabel).toBe('Question 3 of 9');
+    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 22% built');
     expect(screen.getByTestId('step-cheer').props.children).toBe('Got it.');
 
     // Birthday: nothing is picked until a wheel moves, then the age shows.

@@ -2,16 +2,17 @@
 // label without a barcode. Next goes to the same confirm step as every way in,
 // where the one amber button logs it.
 
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { readTypedNumbers } from '@core/typedMeal.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton } from '@/components/Buttons.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { type ConfirmItem, fromTyped } from '@/log/foods.ts';
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { spacing } from '@/theme/tokens.ts';
 
 export interface TypedDraft {
   name: string;
@@ -35,18 +36,14 @@ export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDra
       <AppText variant="small" tone="secondary">
         {copy.log.typeHint}
       </AppText>
-      <TextInput
+      <TextField
         testID="type-name"
         value={name}
         onChangeText={setName}
         placeholder={copy.log.typeNamePlaceholder}
-        placeholderTextColor={color.textMuted}
-        selectionColor={color.accent}
-        cursorColor={color.accent}
         maxLength={120}
         returnKeyType="next"
         accessibilityLabel={copy.log.typeNameLabel}
-        style={styles.input}
       />
       <View style={styles.row}>
         <View style={styles.field}>
@@ -101,14 +98,4 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
   field: { flex: 1, gap: spacing.xs },
-  input: {
-    minHeight: size.inputHeight,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.body,
-    paddingHorizontal: spacing.md,
-  },
 });

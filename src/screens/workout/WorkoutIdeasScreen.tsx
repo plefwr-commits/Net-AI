@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import {
   pickWorkouts,
@@ -25,13 +25,15 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section, SectionLabel } from '@/components/SectionLabel.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
-import { color, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { requestWorkoutIdeas } from '@/workouts/workoutIdeasApi.ts';
 import { startWorkout } from '@/workouts/workoutSession.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
@@ -99,45 +101,50 @@ export function WorkoutIdeasScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.workoutIdeas.title}
-      </AppText>
-      <AppText tone="secondary">{copy.workoutIdeas.subtitle}</AppText>
+      <ScreenHeader title={copy.workoutIdeas.title} line={copy.workoutIdeas.subtitle} />
 
-      <View style={styles.pick}>
-        <SectionLabel>{copy.workoutIdeas.time}</SectionLabel>
-        <Segmented
-          testID="workout-ideas-time"
-          options={WORKOUT_LENGTHS.map((m) => ({ value: String(m), label: copy.workoutIdeas.minutes(m) }))}
-          value={String(minutes)}
-          onChange={(v) => setMinutes(Number(v))}
-        />
-        <SectionLabel>{copy.workoutIdeas.place}</SectionLabel>
-        <Segmented
-          testID="workout-ideas-place"
-          options={WORKOUT_PLACES.map((p) => ({ value: p, label: copy.workoutIdeas.places[p] }))}
-          value={place}
-          onChange={setPlace}
-        />
-        <SectionLabel>{copy.workoutIdeas.focus}</SectionLabel>
-        <Segmented
-          testID="workout-ideas-focus"
-          columns={2}
-          options={WORKOUT_FOCUSES.map((f) => ({ value: f, label: copy.workoutIdeas.focuses[f] }))}
-          value={focus}
-          onChange={setFocus}
-        />
-        <TextInput
+      <View style={styles.picks}>
+        <View style={styles.pick}>
+          <AppText variant="small" weight="semibold">
+            {copy.workoutIdeas.time}
+          </AppText>
+          <Segmented
+            testID="workout-ideas-time"
+            options={WORKOUT_LENGTHS.map((m) => ({ value: String(m), label: copy.workoutIdeas.minutes(m) }))}
+            value={String(minutes)}
+            onChange={(v) => setMinutes(Number(v))}
+          />
+        </View>
+        <View style={styles.pick}>
+          <AppText variant="small" weight="semibold">
+            {copy.workoutIdeas.place}
+          </AppText>
+          <Segmented
+            testID="workout-ideas-place"
+            options={WORKOUT_PLACES.map((p) => ({ value: p, label: copy.workoutIdeas.places[p] }))}
+            value={place}
+            onChange={setPlace}
+          />
+        </View>
+        <View style={styles.pick}>
+          <AppText variant="small" weight="semibold">
+            {copy.workoutIdeas.focus}
+          </AppText>
+          <Segmented
+            testID="workout-ideas-focus"
+            columns={2}
+            options={WORKOUT_FOCUSES.map((f) => ({ value: f, label: copy.workoutIdeas.focuses[f] }))}
+            value={focus}
+            onChange={setFocus}
+          />
+        </View>
+        <TextField
           testID="workout-ideas-note"
           value={note}
           onChangeText={setNote}
           placeholder={copy.workoutIdeas.notePlaceholder}
-          placeholderTextColor={color.textMuted}
-          selectionColor={color.accent}
-          cursorColor={color.accent}
           maxLength={200}
           accessibilityLabel={copy.workoutIdeas.noteLabel}
-          style={styles.input}
         />
       </View>
 
@@ -167,12 +174,11 @@ export function WorkoutIdeasScreen() {
         </View>
       ) : null}
 
-      <View style={styles.section} testID="workout-ideas-ready">
-        <SectionLabel>{copy.workoutIdeas.ready}</SectionLabel>
+      <Section title={copy.workoutIdeas.ready} testID="workout-ideas-ready">
         {ready.map((w) => (
           <WorkoutCard key={w.key} idea={w} madeForYou={false} />
         ))}
-      </View>
+      </Section>
     </Screen>
   );
 }
@@ -232,16 +238,7 @@ function Chip({ text }: { text: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   pick: { gap: spacing.sm },
-  input: {
-    minHeight: size.touchMin,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.body,
-    paddingHorizontal: spacing.md,
-  },
+  picks: { gap: spacing.lg },
   section: { gap: spacing.md },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   card: {

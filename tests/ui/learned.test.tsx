@@ -49,14 +49,21 @@ describe("What I've learned (Stage 21)", () => {
   });
 
   it('shows what it noticed, marks new ones, and remembers they were seen', async () => {
+    // The first look has nothing to compare with, so nothing says New.
     seed(20);
+    const first = await render(<LearnedScreen />);
+    await flush();
+    expect(text()).not.toContain('| New |');
+    const known = [...learnStore.get().seen].slice(0, -1);
+    await first.unmount();
+    learnStore.set((prev) => ({ ...prev, seen: new Set(known) }));
     await render(<LearnedScreen />);
     await flush();
     expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('How well I know you: 33%');
     expect(text()).toContain('You keep coming back to chicken and Greek yogurt.');
     expect(text()).toContain('You love bowls and Mexican.');
     expect(text()).toContain('Chicken burrito bowl, 10 times');
-    expect(text()).toContain('New');
+    expect(text()).toContain('| New |');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(text()).not.toMatch(BANNED);
     expect(learnStore.get().seen.has('protein:chicken')).toBe(true);

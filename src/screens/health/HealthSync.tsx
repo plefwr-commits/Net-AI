@@ -74,7 +74,7 @@ export function HealthConnectCard({ date, testID = 'health-connect' }: { date: L
       {phase === 'done' ? <Confetti /> : null}
       <View style={styles.head}>
         <Animated.View style={{ transform: [{ scale: heart }] }}>
-          <LinearGradient colors={phase === 'done' ? gradient.energy : gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heart}>
+          <LinearGradient colors={phase === 'done' ? gradient.flame : gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.heart}>
             <Icon name={phase === 'done' ? 'checkmark' : 'heart'} tint={color.onPrimary} />
           </LinearGradient>
         </Animated.View>

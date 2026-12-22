@@ -32,12 +32,13 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { copyInviteCode, loadInvites, shareInvite, startGift, useInvites } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { shortDate, usePlusBought } from '@/plus/plus.ts';
-import { color, duration, gradient, letterSpacing, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { GoldenTicket } from './GoldenTicket.tsx';
 
@@ -291,24 +292,14 @@ export function InviteScreen() {
         <>
           {button}
           <View style={styles.links}>
-            {code && !guest ? <TextLink inline testID="invite-copy" label={copied ? iv.copied : iv.copyCode} onPress={() => void onCopy()} /> : null}
-            <TextLink inline tone="muted" testID="invite-close" label={iv.close} onPress={goBack} />
+            {code && !guest ? <TextLink testID="invite-copy" label={copied ? iv.copied : iv.copyCode} onPress={() => void onCopy()} /> : null}
+            <TextLink testID="invite-close" label={iv.close} onPress={goBack} />
           </View>
         </>
       }
     >
       <FadeIn>
-        <View style={styles.head}>
-          <AppText variant="small" weight="semibold" tone="gold" align="center" style={styles.caps}>
-            {iv.eyebrow}
-          </AppText>
-          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
-            {iv.title}
-          </AppText>
-          <AppText tone="secondary" align="center">
-            {iv.subtitle(INVITE_GOING_DAYS)}
-          </AppText>
-        </View>
+        <ScreenHeader align="center" kicker={iv.eyebrow} title={iv.title} line={iv.subtitle(INVITE_GOING_DAYS)} />
       </FadeIn>
 
       <FadeIn delayMs={duration.stagger}>
@@ -371,8 +362,6 @@ export function InviteScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { gap: spacing.sm },
-  caps: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   flex: { flex: 1 },
   card: { gap: spacing.md },
   cardHead: { flexDirection: 'row', alignItems: 'center' },

@@ -8,6 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useMomentShowing } from '@/moments/fullScreen.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { Plate, PlateRim } from '@/components/Material.tsx';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
@@ -45,6 +46,7 @@ function AddButton() {
 
 export default function TabsLayout() {
   const quickOpen = useQuickAddOpen();
+  const moment = useMomentShowing();
   return (
     <View style={styles.root}>
       <Tabs
@@ -52,7 +54,7 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: readable(color.accent),
           tabBarInactiveTintColor: color.textQuiet,
-          tabBarStyle: styles.bar,
+          tabBarStyle: moment ? styles.hidden : styles.bar,
           tabBarLabelStyle: styles.label,
           sceneStyle: styles.root,
         }}
@@ -77,6 +79,7 @@ const styles = StyleSheet.create({
     minHeight: size.tabBar,
     paddingTop: spacing.xs,
   },
+  hidden: { display: 'none' },
   label: { fontFamily: fontFamily.medium, fontSize: fontSize.caption },
   addSlot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   addPress: { borderRadius: radius.pill },

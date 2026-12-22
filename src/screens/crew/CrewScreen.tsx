@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import {
   CHEER_KINDS,
@@ -43,7 +43,8 @@ import { PlateView } from '@/components/Material.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { createCrew, type CrewError, joinCrew, leaveCrew, pushCrewStatus, refreshCrew, sendCheer, useCrew } from '@/crews/crews.ts';
 import { myCrewStatus } from '@/crews/myStatus.ts';
@@ -56,7 +57,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, fontFamily, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
 
@@ -135,20 +136,18 @@ function Field({ label, value, onChange, placeholder, testID, maxLength, code = 
       <AppText variant="small" weight="semibold">
         {label}
       </AppText>
-      <TextInput
+      <TextField
+        strong={!code}
+        code={code}
         testID={testID}
         value={value}
         onChangeText={onChange}
         placeholder={placeholder}
-        placeholderTextColor={color.textMuted}
-        selectionColor={color.accent}
-        cursorColor={color.accent}
         maxLength={maxLength}
         autoCapitalize={code ? 'characters' : 'words'}
         autoCorrect={false}
         returnKeyType="done"
         accessibilityLabel={label}
-        style={[styles.input, code ? styles.codeInput : null]}
       />
     </View>
   );
@@ -353,17 +352,15 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
         </Card>
       </FadeIn>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.crews.todayTitle}</SectionLabel>
+      <Section title={copy.crews.todayTitle}>
         {members.map((m, i) => (
           <FadeIn key={m.userId} delayMs={duration.fast + i * duration.stagger}>
             <MemberCard member={m} me={m.userId === snapshot.me} today={today} snapshot={snapshot} />
           </FadeIn>
         ))}
-      </View>
+      </Section>
 
-      <View style={styles.section}>
-        <SectionLabel>{copy.crews.cheersTitle}</SectionLabel>
+      <Section title={copy.crews.cheersTitle}>
         <Card style={styles.card} testID="crew-cheers">
           {cheersForMe.length === 0 ? (
             <AppText variant="small" tone="secondary">
@@ -382,7 +379,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
             ))
           )}
         </Card>
-      </View>
+      </Section>
 
       <TextLink
         testID="crew-leave"
@@ -565,22 +562,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  section: { gap: spacing.sm },
   card: { gap: spacing.sm },
   meCard: { borderColor: color.accent },
   field: { gap: spacing.xs },
-  input: {
-    minHeight: size.buttonHeight,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.accent,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.bodyLarge,
-    fontFamily: fontFamily.bold,
-    paddingHorizontal: spacing.lg,
-  },
-  codeInput: { fontSize: fontSize.title, letterSpacing: spacing.sm, textAlign: 'center' },
   avatarStack: { flexDirection: 'row' },
   stackDot: {
     width: size.crewAvatar,

@@ -20,15 +20,16 @@ import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { useHomeData } from '@/home/homeData.ts';
+import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { quickAddStore } from '@/navigation/quickAdd.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, duration, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const fz = copy.freezes;
 const MINUTE_MS = 60_000;
@@ -42,6 +43,7 @@ function goBack() {
 export function FreezesScreen() {
   const profile = useProfile();
   const data = useHomeData();
+  const waiting = useWaitingForHome();
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -53,6 +55,7 @@ export function FreezesScreen() {
   }, [from]);
 
   if (!profile) return <Redirect href="/" />;
+  if (waiting) return <HoldingScreen />;
   const { state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const streak = state.streak;
   const toward = towardNext(streak, FREEZE_EVERY);
@@ -86,7 +89,7 @@ export function FreezesScreen() {
       <FadeIn>
         <View style={styles.hero} testID="freezes-hero">
           <LinearGradient colors={[color.freezeFaint, color.surface]} start={{ x: 0, y: 0 }} end={{ x: 0, y: 1 }} style={StyleSheet.absoluteFill} />
-          <AppText variant="small" weight="semibold" tone="freeze" align="center" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="freeze" align="center">
             {fz.eyebrow}
           </AppText>
           <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
@@ -148,7 +151,7 @@ export function FreezesScreen() {
 
       <FadeIn delayMs={duration.stagger * 3}>
         <View style={styles.how} testID="freezes-how">
-          <AppText variant="small" weight="semibold" tone="secondary" style={styles.eyebrow}>
+          <AppText variant="small" weight="semibold" tone="secondary">
             {fz.howTitle}
           </AppText>
           {how.map((h) => (
@@ -177,7 +180,6 @@ const styles = StyleSheet.create({
     borderColor: color.freezeSoft,
     padding: spacing.xl,
   },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   stage: { width: size.freezeStage, height: size.freezeStage, alignItems: 'center', justifyContent: 'center' },
   flame: { transform: [{ scale: size.relightFlameScale }] },
   frost: {
@@ -225,7 +227,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.freezeFaint,
     padding: spacing.md,
   },
-  how: { gap: spacing.md, borderRadius: radius.lg, backgroundColor: color.surface, padding: spacing.lg },
+  how: { gap: spacing.md, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, padding: spacing.lg },
   howRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   howIcon: {
     width: size.freezeDay,

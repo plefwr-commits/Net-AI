@@ -2,11 +2,13 @@
 // Home open instantly, and offline; the request refreshes it.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect } from 'react';
 
 import { currentUserId } from '@/auth/session.ts';
+import { bootStore } from '@/boot/boot.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
-import { getOutbox } from '@/offline/index.ts';
+import { getOutbox, outboxReady } from '@/offline/index.ts';
 import { cacheProfile, rowToProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
 import type { ServerSnapshot } from '@core/homeSnapshot.ts';
@@ -23,8 +25,28 @@ export interface HomeDataState {
 
 export const homeDataStore = createStore<HomeDataState>({ server: null, status: 'idle', loads: 0 });
 
+/**
+ * Home's data, for every screen that isn't Home. Usually Home has loaded it
+ * already. When a screen is the first one open (a link straight to it, the web
+ * page refreshed), it asks for the same one request Home would have made.
+ */
 export function useHomeData(): HomeDataState {
-  return useStore(homeDataStore);
+  const state = useStore(homeDataStore);
+  const { ready, hasProfile } = useStore(bootStore);
+  useEffect(() => {
+    if (!ready || !hasProfile || homeDataStore.get().status !== 'idle') return;
+    void outboxReady()
+      .then(() => loadCachedHome())
+      .then(() => (homeDataStore.get().status === 'idle' ? refreshHome() : undefined));
+  }, [ready, hasProfile]);
+  return state;
+}
+
+/** True while a screen opened on its own is still waiting for the first numbers, so it can hold its shape instead of showing zeros. */
+export function useWaitingForHome(): boolean {
+  const { server, status } = useStore(homeDataStore);
+  const { ready, hasProfile } = useStore(bootStore);
+  return ready && hasProfile && server === null && (status === 'idle' || status === 'loading');
 }
 
 /**

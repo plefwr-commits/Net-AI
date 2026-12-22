@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Platform, Pressable, Share, StyleSheet, TextInput, View } from 'react-native';
+import { Animated, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
 
 import { type ShoppingItem, shoppingByAisle, shoppingText } from '@core/shopping.ts';
 
@@ -18,7 +18,9 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { SectionLabel } from '@/components/SectionLabel.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
+import { TextField } from '@/components/TextField.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { CartRunEntry } from '@/screens/grocery/CartRunScreen.tsx';
 import { addToShoppingList, clearShoppingCart, removeShopping, shoppingStore, toggleShopping, useShoppingList } from '@/cook/shoppingList.ts';
 import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
@@ -26,7 +28,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
-import { color, fontSize, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -93,24 +95,24 @@ export function ShoppingScreen() {
         </>
       }
     >
-      <View style={styles.titleRow}>
-        <AppText variant="headline" weight="bold" accessibilityRole="header" style={styles.flex}>
-          {copy.shopping.title}
-        </AppText>
-        {canShare && toGet > 0 ? (
-          <Pressable
-            testID="shopping-share"
-            accessibilityRole="button"
-            accessibilityLabel={copy.shopping.share}
-            hitSlop={size.hitSlop}
-            onPress={share}
-            style={({ pressed }) => [styles.iconButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
-          >
-            <Icon name="share-outline" tint={color.protein} />
-          </Pressable>
-        ) : null}
-      </View>
-      <AppText tone="secondary">{copy.shopping.subtitle}</AppText>
+      <ScreenHeader
+        title={copy.shopping.title}
+        line={copy.shopping.subtitle}
+        side={
+          canShare && toGet > 0 ? (
+            <Pressable
+              testID="shopping-share"
+              accessibilityRole="button"
+              accessibilityLabel={copy.shopping.share}
+              hitSlop={size.hitSlop}
+              onPress={share}
+              style={({ pressed }) => [styles.iconButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
+            >
+              <Icon name="share-outline" tint={color.protein} />
+            </Pressable>
+          ) : undefined
+        }
+      />
 
       <CartRunEntry items={items} />
 
@@ -144,19 +146,16 @@ export function ShoppingScreen() {
       ) : null}
 
       <View style={styles.addRow}>
-        <TextInput
+        <TextField
+          round
           testID="shopping-input"
           value={draft}
           onChangeText={setDraft}
           onSubmitEditing={() => void addTyped()}
           placeholder={copy.shopping.addPlaceholder}
-          placeholderTextColor={color.textMuted}
-          selectionColor={color.accent}
-          cursorColor={color.accent}
           maxLength={120}
           returnKeyType="done"
           accessibilityLabel={copy.shopping.addLabel}
-          style={styles.input}
         />
         <Pressable
           testID="shopping-add"
@@ -179,23 +178,21 @@ export function ShoppingScreen() {
       ) : null}
 
       {shoppingByAisle(items).map(({ aisle, items: inAisle }) => (
-        <View key={aisle} style={styles.section} testID={`shopping-aisle-${aisle}`}>
-          <SectionLabel>{copy.shopping.aisles[aisle]}</SectionLabel>
+        <Section key={aisle} title={copy.shopping.aisles[aisle]} testID={`shopping-aisle-${aisle}`}>
           {inAisle.map((item) => (
             <Row key={item.id} item={item} />
           ))}
-        </View>
+        </Section>
       ))}
 
       {inCart > 0 ? (
-        <View style={styles.section} testID="shopping-cart">
-          <SectionLabel>{copy.shopping.inCart}</SectionLabel>
+        <Section title={copy.shopping.inCart} testID="shopping-cart">
           {items
             .filter((i) => i.checked)
             .map((item) => (
               <Row key={item.id} item={item} />
             ))}
-        </View>
+        </Section>
       ) : null}
 
       <ShelfLink testID="shopping-value-shelf" />
@@ -263,7 +260,6 @@ function Row({ item }: { item: ShoppingItem }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   iconButton: {
     width: size.touchMin,
     height: size.touchMin,
@@ -285,17 +281,6 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   addRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  input: {
-    flex: 1,
-    minHeight: size.touchMin,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.body,
-    paddingHorizontal: spacing.md,
-  },
   addButton: {
     width: size.touchMin,
     height: size.touchMin,
@@ -306,7 +291,6 @@ const styles = StyleSheet.create({
     borderColor: color.protein,
     backgroundColor: color.proteinSoft,
   },
-  section: { gap: spacing.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

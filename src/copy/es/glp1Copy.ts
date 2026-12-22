@@ -10,7 +10,7 @@ export const glp1CopyEs: Widen<typeof glp1Copy> = {
   title: 'Compañero GLP-1',
   settingBody: 'Para quien toma un medicamento GLP-1, como semaglutida o tirzepatida. Proteína primero, agua, fibra y comidas pequeñas, con un escudo diario.',
   settingNote: 'Se queda en este teléfono, y Net AI nunca da consejos de dosis ni de medicamentos.',
-  entryOff: '¿Tomas un medicamento GLP-1? Proteína primero, de forma fácil.',
+  entryOff: '¿Usas un GLP-1? Proteína primero, así de fácil.',
   entryOn: (done: number) => `Escudo: ${done} de 4 hoy`,
   entryFull: 'Escudo arriba hoy',
   open: 'Abrir el compañero GLP-1',

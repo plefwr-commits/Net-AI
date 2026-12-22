@@ -8,7 +8,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
@@ -17,12 +17,17 @@ import { emptyServerSnapshot, type LibrarySwap, mergeLocal } from '@core/homeSna
 import { XP } from '@core/levels.ts';
 
 import { track } from '@/analytics/index.ts';
+import type { FoodArtName } from '@/art/foodArt.ts';
+import { cravingArt, foodArtFor } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { DishPhoto } from '@/components/DishPhoto.tsx';
+import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { useHomeData } from '@/home/homeData.ts';
@@ -35,7 +40,7 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
 import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
-import { color, duration, fontSize, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CravingTiles } from './CravingTiles.tsx';
 import { CookItButton } from '../cook/CookItButton.tsx';
@@ -49,6 +54,7 @@ interface Flip {
   swapId: string;
   /** The craving as typed, or the tile's name. */
   craving: string;
+  /** Goes with the recipe into the cookbook; the screens show the drawing instead. */
   emoji: string;
   original: SwapOriginal;
   options: SwapOption[];
@@ -62,7 +68,7 @@ interface Flip {
 
 type SwapState =
   | { kind: 'input' }
-  | { kind: 'shuffling'; craving: string; emoji: string; ready: Flip | null }
+  | { kind: 'shuffling'; craving: string; art: FoodArtName; ready: Flip | null }
   | { kind: 'cards'; flip: Flip }
   | { kind: 'fallback' }
   | { kind: 'limit'; scope: AiLimitScope }
@@ -72,6 +78,11 @@ type RecipeState =
   | { option: number; status: 'loading' }
   | { option: number; status: 'ok'; recipe: RecipeResult }
   | { option: number; status: 'fallback' };
+
+/** The drawing for a flip: the tile's own, or the closest to what was typed. */
+function flipArt(flip: Flip): FoodArtName {
+  return flip.library?.key ? cravingArt(flip.library.key) : foodArtFor(flip.craving);
+}
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -151,13 +162,13 @@ export function SwapScreen() {
       library: made.swap,
       typed: typed !== '',
     };
-    setState(reduceMotion ? { kind: 'cards', flip } : { kind: 'shuffling', craving: flip.craving, emoji: c.emoji, ready: flip });
+    setState(reduceMotion ? { kind: 'cards', flip } : { kind: 'shuffling', craving: flip.craving, art: flipArt(flip), ready: flip });
   }
 
   async function flipWithAi(typed: string, emoji: string) {
     playHaptic('flipStart');
     setRecipe(null);
-    setState({ kind: 'shuffling', craving: typed, emoji, ready: null });
+    setState({ kind: 'shuffling', craving: typed, art: foodArtFor(typed), ready: null });
     const request = ++flipRequest.current;
     const result = await requestSwap(typed);
     if (request !== flipRequest.current) return;
@@ -261,7 +272,7 @@ export function SwapScreen() {
     const chosen = state.flip.options[state.option];
     return (
       <FlipDone
-        emoji={state.flip.emoji}
+        art={flipArt(state.flip)}
         name={chosen.name}
         xp={XP.swap}
         proteinGain={Math.round(chosen.protein_g - state.flip.original.protein_g)}
@@ -347,7 +358,7 @@ export function SwapScreen() {
   if (state.kind === 'shuffling') {
     return (
       <Screen footer={<TextLink label={copy.swap.back} onPress={startOver} />}>
-        <FlipShuffle craving={state.craving} emoji={state.emoji} />
+        <FlipShuffle craving={state.craving} art={state.art} />
       </Screen>
     );
   }
@@ -368,14 +379,12 @@ export function SwapScreen() {
         }
       >
         <View style={styles.versus} testID="your-craving">
-          <View style={styles.versusEmoji}>
-            <AppText variant="title" accessibilityElementsHidden importantForAccessibility="no">
-              {flip.emoji}
-            </AppText>
+          <View style={styles.versusArt}>
+            <FoodArt name={flipArt(flip)} />
           </View>
           <View style={styles.flex}>
             <AppText variant="caption" weight="semibold" tone="secondary">
-              {copy.swap.yourCraving.toUpperCase()}
+              {copy.swap.yourCraving}
             </AppText>
             <AppText variant="bodyLarge" weight="semibold">
               {flip.library ? flip.original.name : flip.craving}
@@ -434,10 +443,7 @@ export function SwapScreen() {
         </>
       }
     >
-      <AppText variant="headline" weight="bold" accessibilityRole="header">
-        {copy.swap.title}
-      </AppText>
-      <AppText tone="secondary">{copy.swap.tagline}</AppText>
+      <ScreenHeader title={copy.swap.title} line={copy.swap.tagline} />
       <View style={styles.chips}>
         <View style={[styles.chip, styles.xpChip]}>
           <Icon name="flash" tint={color.gold} />
@@ -463,19 +469,15 @@ export function SwapScreen() {
 
       <CravingTiles cravings={cravingsInOrder(profile?.kitchens ?? [])} progress={progress} loved={profile?.kitchens ?? []} onPick={(c) => flipBuiltIn(c, '')} />
 
-      <TextInput
+      <TextField
         testID="craving-input"
         value={craving}
         onChangeText={setCraving}
         placeholder={copy.swap.placeholder}
-        placeholderTextColor={color.textMuted}
-        selectionColor={color.accent}
-        cursorColor={color.accent}
         maxLength={120}
         returnKeyType="go"
         onSubmitEditing={flipTyped}
         accessibilityLabel={copy.swap.prompt}
-        style={styles.input}
       />
 
       {state.kind === 'fallback' ? (
@@ -511,16 +513,6 @@ function HeroChip({ text }: { text: string }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   center: { alignItems: 'center' },
-  input: {
-    minHeight: size.inputHeight,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    color: color.text,
-    fontSize: fontSize.bodyLarge,
-    paddingHorizontal: spacing.md,
-  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     flexDirection: 'row',
@@ -543,9 +535,9 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     padding: spacing.md,
   },
-  versusEmoji: {
-    width: size.versusEmoji,
-    height: size.versusEmoji,
+  versusArt: {
+    width: size.versusArt,
+    height: size.versusArt,
     borderRadius: radius.pill,
     backgroundColor: color.surfaceRaised,
     alignItems: 'center',

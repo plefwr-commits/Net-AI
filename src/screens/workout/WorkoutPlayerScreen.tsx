@@ -29,6 +29,9 @@ import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { useWorkoutSession, workoutSessionStore } from '@/workouts/workoutSession.ts';
 
+/** A browser may refuse to hold the screen on; letting go of a hold it never gave shouldn't be an error. */
+const KEEP_AWAKE = { suppressDeactivateWarnings: true };
+
 const SECOND_MS = 1000;
 
 function leave() {
@@ -42,7 +45,7 @@ export function WorkoutPlayerScreen() {
   const profile = useProfile();
   const [index, setIndex] = useState(0);
   const [doneAt, setDoneAt] = useState<number | null>(null);
-  useKeepAwake();
+  useKeepAwake(undefined, KEEP_AWAKE);
 
   if (!session || !profile) return <Redirect href="/home" />;
   const { idea, startedAt } = session;
@@ -73,7 +76,7 @@ export function WorkoutPlayerScreen() {
       >
         <View style={styles.done} testID="workout-play-done">
           <Confetti />
-          <LinearGradient colors={gradient.energy} style={styles.doneBadge}>
+          <LinearGradient colors={gradient.flame} style={styles.doneBadge}>
             <Icon name="trophy" tint={color.onPrimary} big />
           </LinearGradient>
           <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
@@ -147,7 +150,7 @@ export function WorkoutPlayerScreen() {
       </View>
       <View style={styles.bar}>
         <LinearGradient
-          colors={gradient.energy}
+          colors={gradient.flame}
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 0 }}
           style={[styles.barFill, { width: `${Math.round((index / steps.length) * 100)}%` }]}
