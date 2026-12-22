@@ -10,6 +10,7 @@ import type { LocalDate, MealSource } from '@core/types.ts';
 import { track } from '@/analytics/index.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { getOutbox } from '@/offline/index.ts';
+import { matchFreshPhoto, removeMealPhotos } from '@/photos/mealPhotos.ts';
 import { createStore } from '@/state/store.ts';
 
 export interface NewMeal {
@@ -97,6 +98,7 @@ export function logMeal(input: NewMeal, earlier?: { day: LocalDate; atMs: number
   if (!outbox) return null;
   const meal = buildMeal(input, earlier?.atMs ?? input.loggedAtMs);
   outbox.enqueue({ kind: 'meal_insert', meal });
+  matchFreshPhoto(meal);
   track('meal_logged', earlier ? { source: meal.source, earlierDay: true } : { source: meal.source });
   if (meal.countsAsSwap) track('swap_made');
   if (earlier) earlierLogStore.set({ mealId: meal.id, day: earlier.day });
@@ -119,7 +121,10 @@ export function editServings(mealId: string, servings: number): void {
   getOutbox()?.enqueue({ kind: 'meal_update', mealId, servings });
 }
 
-/** Deletes a logged meal. It stops counting toward everything at once. */
+/** Deletes a logged meal, and its photo. It stops counting toward everything at once. */
 export function deleteMeal(mealId: string): void {
-  getOutbox()?.enqueue({ kind: 'meal_delete', mealId });
+  const outbox = getOutbox();
+  if (!outbox) return;
+  outbox.enqueue({ kind: 'meal_delete', mealId });
+  removeMealPhotos(mealId);
 }

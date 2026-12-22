@@ -1,12 +1,14 @@
 // Log food: four ways in (photo, search, barcode, type it in), then one confirm step.
 // Talk to log (Stage 34) sits on top as its own screen, since it logs several
 // foods at once. ?q= starts a search (from a food Talk to log couldn't find).
+// A snapped photo stays with the search until something is picked, then goes on
+// the meal it's logged as (only on this phone, see photos/mealPhotos).
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
 // and saves in the background through the outbox. Opened with ?day= (from a
 // day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
@@ -29,12 +31,14 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { dropPhoto, keepPhoto, type SnappedPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { spacing } from '@/theme/tokens.ts';
 
 import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
 import { PhotoPanel } from './PhotoPanel.tsx';
+import { PhotoStrip } from './PhotoStrip.tsx';
 import { SearchPanel } from './SearchPanel.tsx';
 import { EMPTY_DRAFT, TypePanel } from './TypePanel.tsx';
 import { UsualsRow } from './UsualsRow.tsx';
@@ -67,6 +71,9 @@ export function LogFoodScreen() {
   const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : earlierDay ? 'search' : 'photo');
   const [mealKind, setMealKind] = useState<MealKind>('lunch');
   const [item, setItem] = useState<ConfirmItem | null>(null);
+  const [photo, setPhoto] = useState<SnappedPhoto | null>(null);
+  const photoLogged = useRef(false);
+  const { keep: keepsPhotos } = useMealPhotos();
   const [typed, setTyped] = useState(EMPTY_DRAFT);
   const [choice, setChoice, resetChoice] = useConfirmChoice();
   const data = useHomeData();
@@ -76,6 +83,14 @@ export function LogFoodScreen() {
   const [usuals] = useState(() =>
     findUsuals(mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values(), Date.now(), timeZone),
   );
+
+  // A photo that's replaced, left out or never logged is thrown away.
+  useEffect(() => {
+    if (!photo) return;
+    return () => {
+      if (!photoLogged.current) dropPhoto(photo);
+    };
+  }, [photo]);
 
   function pick(next: ConfirmItem) {
     resetChoice();
@@ -96,7 +111,12 @@ export function LogFoodScreen() {
       plants: item.plants,
       fiberGPerServing: portion.fiberGPerServing,
     }, earlier);
-    if (meal) goHome();
+    if (!meal) return;
+    if (photo) {
+      photoLogged.current = true;
+      void keepPhoto(photo, { mealId: meal.id, name: meal.foodName, at: meal.loggedAt });
+    }
+    goHome();
   }
 
   /** A usual, logged again exactly as last time. */
@@ -117,7 +137,9 @@ export function LogFoodScreen() {
 
   if (item) {
     return (
+      // Its own key, so it always opens at the top.
       <Screen
+        key="confirm"
         footer={
           <>
             <PrimaryButton testID="log-it" label={copy.log.logIt} onPress={logIt} />
@@ -140,13 +162,13 @@ export function LogFoodScreen() {
             {copy.log.addingTo(weekdayOf(earlierDay), copy.ideas.meals[mealKind].toLowerCase())}
           </AppText>
         ) : null}
-        <ConfirmMeal item={item} choice={choice} onChange={setChoice} />
+        <ConfirmMeal item={item} choice={choice} onChange={setChoice} photo={photo} photoKept={keepsPhotos} onLeavePhotoOut={() => setPhoto(null)} />
       </Screen>
     );
   }
 
   return (
-    <Screen footer={<TextLink label={copy.log.back} onPress={goHome} />}>
+    <Screen key="ways" footer={<TextLink label={copy.log.back} onPress={goHome} />}>
       <View style={styles.header}>
         <AppText variant="headline" weight="bold" accessibilityRole="header" testID="log-title">
           {earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title}
@@ -186,7 +208,8 @@ export function LogFoodScreen() {
         value={mode}
         onChange={setMode}
       />
-      {mode === 'photo' ? <PhotoPanel onPick={pick} isGuest={session.isGuest} /> : null}
+      {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
+      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} isGuest={session.isGuest} /> : null}
       {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}

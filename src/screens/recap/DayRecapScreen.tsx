@@ -20,6 +20,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { PhotoRow } from '@/components/PhotoCell.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -32,6 +33,8 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { useMealPhotos } from '@/photos/mealPhotos.ts';
+import type { MealPhoto } from '@/photos/photoIndex.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { recapOn, RECAP_DAYS_BACK } from '@/recap/dayRecap.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
@@ -68,6 +71,7 @@ export function DayRecapScreen() {
   const ops = useOutboxOps();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
+  const { photos } = useMealPhotos();
   const today = toAppDay(nowMs, timeZone).date;
   const asked = typeof params.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(params.date) ? params.date : today;
   const [date, setDate] = useState<LocalDate>(asked > today ? today : asked);
@@ -79,6 +83,8 @@ export function DayRecapScreen() {
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const { day, bestBefore, newBest } = recapOn(date, profile, merged, state, timeZone);
   const isToday = date === today;
+  // The day's own plates, first to last (a dish's older photo doesn't count here).
+  const plates = photos.filter((p) => p.mealId !== null && merged.meals.has(p.mealId) && toAppDay(p.at, timeZone).date === date).reverse();
   const earliest = addDays(today, -RECAP_DAYS_BACK);
 
   return (
@@ -94,7 +100,7 @@ export function DayRecapScreen() {
       }
     >
       {/* A new key per day replays the whole reveal. */}
-      <Reveal key={date} day={day} isToday={isToday} title={isToday ? copy.days.today : dayTitle(date)} newBest={newBest} bestBefore={bestBefore} streak={state.streak.current} />
+      <Reveal key={date} day={day} isToday={isToday} title={isToday ? copy.days.today : dayTitle(date)} newBest={newBest} bestBefore={bestBefore} streak={state.streak.current} plates={plates} />
     </Screen>
   );
 }
@@ -106,6 +112,7 @@ function Reveal({
   newBest,
   bestBefore,
   streak,
+  plates,
 }: {
   day: DayScore;
   isToday: boolean;
@@ -113,6 +120,7 @@ function Reveal({
   newBest: boolean;
   bestBefore: number;
   streak: number;
+  plates: readonly MealPhoto[];
 }) {
   const reduceMotion = useReduceMotion();
   const [fill] = useState(() => new Animated.Value(reduceMotion ? day.score / 100 : 0));
@@ -209,6 +217,15 @@ function Reveal({
           </AppText>
         ) : null}
       </Animated.View>
+
+      {plates.length > 0 ? (
+        <View style={styles.section} testID="recap-plates">
+          <SectionLabel>{copy.photos.title}</SectionLabel>
+          {Array.from({ length: Math.ceil(plates.length / 3) }, (_, i) => (
+            <PhotoRow key={i} photos={plates.slice(i * 3, i * 3 + 3)} of={Math.min(3, Math.max(2, plates.length))} />
+          ))}
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <SectionLabel>{copy.dayRecap.breakdown}</SectionLabel>

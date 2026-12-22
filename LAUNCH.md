@@ -45,9 +45,11 @@ Supabase, **Edge Functions**, **Secrets**. These must be there:
 | Secret | What it's for | Needed for launch |
 | --- | --- | --- |
 | `ANTHROPIC_API_KEY` | Photo scans, Coach and every AI feature | Yes |
-| `OPENAI_API_KEY` | Drawing dish pictures | No (dishes show an icon without it) |
 | `REVENUECAT_WEBHOOK_SECRET`, `REVENUECAT_SECRET_KEY` | Plus | At step 5 |
 | `PLUS_LIVE` | Starts the free plan's 5 AI uses a day | Only after Plus is live in both stores |
+
+If `OPENAI_API_KEY` is there, delete it: nothing uses it any more (dishes show the
+person's own photos, never drawn ones). Under **Edge Functions**, delete `food-image` too.
 
 Then in the Claude Console (platform.claude.com), **Limits**: set a monthly spend
 limit you're comfortable with, so a bug or abuse can't run up a big bill. The app
@@ -210,7 +212,7 @@ for tracking, and nothing is sold.
 | --- | --- | --- | --- |
 | Contact info: email address | Yes, when signing in with email, Apple or Google | Yes | Sign-in |
 | Health and fitness | Yes: meals, weight, height, workouts | Yes | App functionality |
-| User content: photos | No. Read by the AI in real time, never stored | | |
+| User content: photos | No. A scan is read by the AI in real time and never stored on the server; the copy a person keeps stays on their phone | | |
 | User content: other | Yes: recipes saved to the cookbook. Coach questions are answered, not kept | Yes | App functionality |
 | Purchases | Yes, through RevenueCat | Yes | App functionality |
 | Identifiers: user ID | Yes | Yes | App functionality |

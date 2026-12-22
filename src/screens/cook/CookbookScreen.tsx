@@ -14,7 +14,7 @@ import type { LinkSite } from '@core/recipeLink.ts';
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
@@ -25,6 +25,7 @@ import { copy } from '@/copy/en-US.ts';
 import { homeDataStore, loadCachedHome, refreshHome, useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { logMeal } from '@/meals/mealActions.ts';
+import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CookItButton } from './CookItButton.tsx';
@@ -158,10 +159,8 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
   const r = entry.recipe;
   // Stage 18: how many of its ingredients just went on the shopping list (null: not yet).
   const [shopped, setShopped] = useState<number | null>(null);
-  return (
-    <View style={styles.card} testID={`cookbook-${entry.slug}`}>
-      <View>
-        <FoodImage name={r.name} emoji={r.emoji} height={size.foodImageCard} testID={`cookbook-${entry.slug}-picture`} />
+  const photo = useDishPhoto(r.name);
+  const heart = (
         <Pressable
           testID={`cookbook-${entry.slug}-heart`}
           accessibilityRole="switch"
@@ -173,14 +172,24 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
             playHaptic(entry.saved ? 'tick' : 'stepDone');
             setRecipeSaved(r, !entry.saved);
           }}
-          style={({ pressed }) => [styles.heart, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          style={({ pressed }) => [styles.heart, photo ? styles.heartOver : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
           <Icon name={entry.saved ? 'heart' : 'heart-outline'} tint={entry.saved ? color.protein : color.text} />
         </Pressable>
+  );
+  return (
+    <View style={styles.card} testID={`cookbook-${entry.slug}`}>
+      {photo ? (
+        <PhotoFrame uri={photo.uri} label={copy.photos.of(r.name)} height={size.photoCard} testID={`cookbook-${entry.slug}-picture`}>
+          {heart}
+        </PhotoFrame>
+      ) : null}
+      <View style={styles.nameRow}>
+        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
+          {r.name}
+        </AppText>
+        {photo ? null : heart}
       </View>
-      <AppText variant="bodyLarge" weight="semibold">
-        {r.name}
-      </AppText>
       {r.source ? <SourceRow source={r.source} testID={`cookbook-${entry.slug}-source`} /> : null}
       <View style={styles.chips}>
         <View style={[styles.chip, styles.protein]}>
@@ -273,17 +282,9 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     padding: spacing.md,
   },
-  heart: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    width: size.touchMin,
-    height: size.touchMin,
-    borderRadius: radius.pill,
-    backgroundColor: color.glass,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  heart: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  heartOver: { position: 'absolute', top: spacing.sm, right: spacing.sm, backgroundColor: color.surface },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   protein: { backgroundColor: color.proteinSoft },

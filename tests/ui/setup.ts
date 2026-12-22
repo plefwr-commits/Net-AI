@@ -76,3 +76,20 @@ jest.mock('react-native-purchases', () => {
   const { revenueCat } = require('./purchasesMock.ts');
   return { __esModule: true, default: revenueCat };
 });
+
+// Premium Part 3: the folder meal photos are kept in, steered by tests/ui/photoFilesMock.ts.
+jest.mock('@/photos/photoFiles', () => {
+  const { photoFolder } = require('./photoFilesMock.ts');
+  return {
+    photoFiles: {
+      keep: (id: string, tempUri: string) => {
+        if (photoFolder.full) return { uri: tempUri, saved: Promise.resolve(false) };
+        photoFolder.kept.set(id, tempUri);
+        return { uri: `file:///kept/${id}.jpg`, saved: Promise.resolve(true) };
+      },
+      uri: (id: string) => (photoFolder.kept.has(id) ? `file:///kept/${id}.jpg` : null),
+      remove: async (ids: readonly string[]) => ids.forEach((id) => photoFolder.kept.delete(id)),
+      dropTemp: (uri: string) => photoFolder.dropped.push(uri),
+    },
+  };
+});

@@ -53,14 +53,14 @@ never say different things. The app's copy rules check every line of it.
 - **What you log** is stored on the server so it follows you to a new phone.
 - **What the AI sees:** what you asked about, plus what the answer needs (targets,
   today's log, eating style). Never your name or email. Photos are read once and never
-  stored. Talk to log sends only the text. Dish pictures are drawn from the dish name only.
+  stored on the server. Talk to log sends only the text.
 - **What stays on your phone:** steps and sleep, Ask Coach chats and the coach's memory,
-  reminders, the widget and the Lock Screen cook-along.
+  meal photos (since Premium Part 3), reminders, the widget and the Lock Screen cook-along.
 - **What your crew sees:** protein progress, streaks and levels, never calories, weight
   or food.
 - **Usage notes** stay on Net AI's own server. No ad networks, no advertising IDs, no
   tracking across apps.
-- **Who helps:** Supabase, Anthropic, OpenAI (dish pictures), Open Food Facts (barcode
+- **Who helps:** Supabase, Anthropic, Open Food Facts (barcode
   only), Apple and Google (sign-in and speech), and grocery stores for Cart Run.
 - **Your controls**, including Delete account, which erases everything and clears the phone.
 - **For adults** (18 and older).
@@ -92,7 +92,7 @@ and the Play Console (**Data safety**).
 | Name (first name, optional) | Yes | Yes | App functionality |
 | Health (height, weight, pregnancy, meals) | Yes | Yes | App functionality |
 | Fitness (workouts you log) | Yes | Yes | App functionality |
-| Photos | Sent for a scan, not kept. The safest answer is "collected" for app functionality. | Yes | App functionality |
+| Photos | Sent for a scan, not kept on the server (the person's own copy stays on their phone). The safest answer is "collected" for app functionality. | Yes | App functionality |
 | Other user content (cookbook, crew cheers) | Yes | Yes | App functionality |
 | User ID | Yes | Yes | App functionality, analytics |
 | Product interaction | Yes | Yes | Analytics |

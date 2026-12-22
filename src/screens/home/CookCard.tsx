@@ -14,7 +14,7 @@ import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ValueChip } from '@/components/ValueChip.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -118,7 +118,7 @@ export function CookCard({
       {recipe ? (
         <Animated.View style={{ transform: [{ perspective: size.flipPerspective }, { rotateY: turn }] }}>
           <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={({ pressed }) => [styles.card, pressed ? styles.cardPressed : null]}>
-            <FoodImage name={recipe.name} height={size.foodImageCard} testID="cook-picture" />
+            <DishPhoto name={recipe.name} testID="cook-picture" />
             <View style={styles.flex}>
               <AppText variant="title" weight="bold" testID="cook-name">
                 {recipe.name}

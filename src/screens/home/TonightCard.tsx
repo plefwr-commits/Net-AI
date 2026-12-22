@@ -9,7 +9,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { cookPlanned } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -30,7 +30,7 @@ export function TonightCard({ dish, today }: { dish: PlannedDish; today: LocalDa
         </AppText>
         <Icon name="chevron-forward" tint={color.textMuted} small />
       </Pressable>
-      <FoodImage name={r.name} emoji={r.emoji} height={size.foodImageIdea} testID="tonight-picture" />
+      <DishPhoto name={r.name} testID="tonight-picture" />
       <AppText variant="bodyLarge" weight="semibold" testID="tonight-name">
         {r.name}
       </AppText>

@@ -19,7 +19,7 @@ import { XP } from '@core/levels.ts';
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -292,7 +292,7 @@ export function SwapScreen() {
         }
       >
         <PlateView colors={gradient.swap} style={styles.hero}>
-          <FoodImage name={option.name} emoji={flip.emoji} tone="swap" testID="flip-picture" />
+          <DishPhoto name={option.name} height={size.photoHero} testID="flip-picture" />
           <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header">
             {option.name}
           </AppText>
@@ -405,7 +405,6 @@ export function SwapScreen() {
               position={position}
               tag={tags.get(i) ?? null}
               made={flip.library?.key ? (collected.get(flip.library.key)?.has(i) ?? false) : null}
-              emoji={flip.emoji}
               baseProtein={flip.original.protein_g}
               topProtein={topProtein}
               onPress={() => void openRecipe(flip, i)}

@@ -8,7 +8,7 @@ import { kitchensCopyEs } from './kitchensCopy.ts';
 
 type Part3 = Pick<
   Widen<Copy>,
-  'cook' | 'food' | 'cookbook' | 'feed' | 'dayRecap' | 'goodMorning' | 'crews' | 'seasons' | 'wrapped'
+  'cook' | 'cookbook' | 'feed' | 'dayRecap' | 'goodMorning' | 'crews' | 'seasons' | 'wrapped'
 >;
 
 /** How each protein the app learns is named, with its article. */
@@ -72,11 +72,6 @@ export const esPart3: Part3 = {
     portion: '1 porción',
     estimates: 'Los números son aproximados para una porción.',
     close: 'Cerrar',
-  },
-  food: {
-    drawing: 'Dibujando tu plato',
-    aiTag: 'Imagen de IA',
-    picture: (name: string) => `Imagen de ${name}`,
   },
   cookbook: {
     title: 'Tu recetario',

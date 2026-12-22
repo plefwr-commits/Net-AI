@@ -24,7 +24,7 @@ import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -39,6 +39,7 @@ import { currentLanguage, localeTag } from '@/copy/languageState.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { useDishPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 type Stage = 'gather' | 'cook' | 'plated';
@@ -306,7 +307,7 @@ export function ChefMode({
     >
       <View style={styles.plated} testID="chef-plated">
         <Confetti />
-        <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-plated-picture" />
+        <PlatedPhoto name={recipe.name} />
         <AppText variant="headline" weight="bold" align="center" accessibilityRole="header" testID="chef-done">
           {copy.chef.doneTitle}
         </AppText>
@@ -380,20 +381,60 @@ function SaveHeart({ saved, onPress, testID }: { saved: boolean; onPress: () => 
   );
 }
 
+/** A dish just cooked: your photo of it, or an empty frame waiting for one. */
+function PlatedPhoto({ name }: { name: string }) {
+  const photo = useDishPhoto(name);
+  const { keep } = useMealPhotos();
+  const snap = () => router.push({ pathname: '/snap', params: { name } });
+  if (photo) {
+    return (
+      <View style={styles.platedPhoto}>
+        <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoHero} testID="chef-plated-picture" />
+        {keep ? <TextLink testID="chef-snap-again" label={copy.photos.another} onPress={snap} /> : null}
+      </View>
+    );
+  }
+  if (!keep) return null;
+  return (
+    <Pressable
+      testID="chef-snap"
+      accessibilityRole="button"
+      accessibilityLabel={`${copy.photos.chefTitle}. ${copy.photos.chefDetail}`}
+      onPress={snap}
+      style={({ pressed }) => [styles.emptyFrame, pressed ? styles.emptyFramePressed : null]}
+    >
+      <Icon name="camera-outline" tint={color.accent} big />
+      <AppText weight="semibold">{copy.photos.chefTitle}</AppText>
+      <AppText variant="small" tone="secondary" align="center">
+        {copy.photos.chefDetail}
+      </AppText>
+    </Pressable>
+  );
+}
+
 function Hero({ recipe, dishes, saved, onSave }: { recipe: ChefRecipe; dishes: number; saved: boolean; onSave: () => void }) {
   const rank = chefRank(dishes);
+  const photo = useDishPhoto(recipe.name);
+  const tools = (
+    <View style={[styles.heroTools, photo ? styles.heroToolsOver : null]}>
+      <View style={styles.rankPill} testID="chef-rank-pill">
+        <Icon name="ribbon" tint={color.onPrimary} small />
+        <AppText variant="caption" weight="semibold" tone="onPrimary">
+          {copy.chef.rank[rank.key]}
+        </AppText>
+      </View>
+      <SaveHeart saved={saved} onPress={onSave} testID="chef-save" />
+    </View>
+  );
   return (
     <PlateView colors={gradient.protein} style={styles.hero}>
-      <View>
-        <FoodImage name={recipe.name} emoji={recipe.emoji} height={size.foodImage} testID="chef-picture" />
-        <View style={styles.rankPill} testID="chef-rank-pill">
-          <Icon name="ribbon" tint={color.onPrimary} small />
-          <AppText variant="caption" weight="semibold" tone="onPrimary">
-            {copy.chef.rank[rank.key]}
-          </AppText>
-        </View>
-        <SaveHeart saved={saved} onPress={onSave} testID="chef-save" />
-      </View>
+      {photo ? (
+        <PhotoFrame uri={photo.uri} label={copy.photos.of(recipe.name)} height={size.photoHero} testID="chef-picture">
+          {tools}
+        </PhotoFrame>
+      ) : (
+        tools
+      )}
       <AppText variant="title" weight="bold" tone="onPrimary" accessibilityRole="header" testID="chef-name">
         {recipe.name}
       </AppText>
@@ -658,10 +699,9 @@ function Segments({ total, done }: { total: number; done: number }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
+  heroTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  heroToolsOver: { position: 'absolute', top: spacing.sm, left: spacing.sm, right: spacing.sm },
   rankPill: {
-    position: 'absolute',
-    top: spacing.sm,
-    left: spacing.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
@@ -717,9 +757,6 @@ const styles = StyleSheet.create({
   },
   liveDot: { width: size.cookLiveDot, height: size.cookLiveDot, borderRadius: radius.pill, backgroundColor: color.gold },
   heart: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
     width: size.touchMin,
     height: size.touchMin,
     borderRadius: radius.pill,
@@ -768,6 +805,21 @@ const styles = StyleSheet.create({
   bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill },
   plated: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.lg },
+  platedPhoto: { alignSelf: 'stretch', gap: spacing.xs },
+  emptyFrame: {
+    alignSelf: 'stretch',
+    height: size.photoCard,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.lg,
+    borderWidth: size.borderWidth,
+    borderStyle: 'dashed',
+    borderColor: color.borderGold,
+    backgroundColor: color.surface,
+  },
+  emptyFramePressed: { backgroundColor: color.surfaceRaised },
   rankCard: {
     alignSelf: 'stretch',
     gap: spacing.sm,

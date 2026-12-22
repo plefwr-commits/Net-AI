@@ -26,15 +26,15 @@ export async function searchFoods(query: string): Promise<FoodSearchResult[]> {
   return data.map((row: Record<string, unknown>) => foodFromSearchRow(row, spanish));
 }
 
-/** Resizes to at most 1024 px (JPEG) and returns base64 for upload. */
-export async function preparePhoto(uri: string, width: number, height: number): Promise<string> {
+/** Resizes to at most 1024 px (JPEG): base64 for the scan, and the small picture's own address in temporary storage. */
+export async function preparePhoto(uri: string, width: number, height: number): Promise<{ base64: string; uri: string }> {
   const context = ImageManipulator.manipulate(uri);
   const resize = fitWithin(width, height);
   if (resize) context.resize(resize);
   const image = await context.renderAsync();
   const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: UPLOAD_JPEG_QUALITY, base64: true });
   if (!saved.base64) throw new Error('No image data');
-  return saved.base64;
+  return { base64: saved.base64, uri: saved.uri };
 }
 
 export type ScanResult =

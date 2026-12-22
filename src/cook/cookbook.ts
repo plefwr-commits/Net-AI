@@ -5,7 +5,7 @@
 
 import { randomUUID } from 'expo-crypto';
 
-import { foodImageSlug } from '@core/foodImage.ts';
+import { dishSlug } from '@core/dishName.ts';
 import { type CookbookEntry, type CookbookRecipe, emptyServerSnapshot, fitCookbookRecipe, mergeLocal } from '@core/homeSnapshot.ts';
 
 import type { ChefRecipe } from '@/cook/chefSession.ts';
@@ -13,9 +13,9 @@ import { useHomeData } from '@/home/homeData.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { getOutbox, useOutboxOps } from '@/offline/index.ts';
 
-/** A recipe's cookbook name: the same one its picture uses. */
+/** A recipe's cookbook name: the same one its photo is found by. */
 export function cookbookSlug(name: string): string | null {
-  return foodImageSlug(name);
+  return dishSlug(name);
 }
 
 export function toCookbookRecipe(r: ChefRecipe): CookbookRecipe {

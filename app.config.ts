@@ -86,7 +86,7 @@ const config: ExpoConfig = {
     [
       'expo-camera',
       {
-        cameraPermission: 'Net AI uses the camera to read your meals and barcodes.',
+        cameraPermission: 'Net AI uses the camera to read your meals and barcodes. The photos you keep stay on your phone.',
         // Stage 34 adds Talk to log, which uses the mic. Every plugin that writes the
         // iPhone microphone message has to agree, because `false` deletes it.
         microphonePermission: MICROPHONE,

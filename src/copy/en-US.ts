@@ -34,6 +34,7 @@ import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
+import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
 import { comebackCopy } from './comebackCopy.ts';
@@ -788,12 +789,6 @@ const en = {
     portion: '1 serving',
     estimates: 'Numbers are estimates for one serving.',
     close: 'Close',
-  },
-  /** AI pictures of the food (Stage 16). */
-  food: {
-    drawing: 'Drawing your dish',
-    aiTag: 'AI picture',
-    picture: (name: string) => `Picture of ${name}`,
   },
   /** Your cookbook (Stage 17): recipes saved with the heart or cooked in Chef mode. */
   cookbook: {
@@ -2212,6 +2207,7 @@ const en = {
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */
   value: valueCopy,
+  photos: photosCopy,
   /** Stage 50: Net AI Plus. */
   plus: plusCopy,
   /** Stage 54: the first week. */

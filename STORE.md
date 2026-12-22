@@ -74,7 +74,7 @@ Recipes from any link, Chef mode with timers on your Lock Screen, a shopping lis
 each protein costs per dollar, and picks for eating out.
 
 YOUR DATA STAYS YOURS
-Meal photos are read once and never stored. Apple Health steps and sleep never leave
+The meal photos you keep stay on your phone, never on our servers. Apple Health steps and sleep never leave
 your phone. Nothing is sold, and there are no ads. Delete your account in two taps.
 
 EN ESPAÑOL
@@ -154,7 +154,7 @@ Recetas desde cualquier enlace, modo Chef con temporizadores en la pantalla bloq
 lista del súper, cuánto cuesta cada proteína por dólar y opciones para comer fuera.
 
 TUS DATOS SON TUYOS
-Las fotos de tus comidas se leen una vez y nunca se guardan. Tus pasos y sueño de Apple
+Las fotos de tus comidas se guardan solo en tu teléfono, nunca en nuestros servidores. Tus pasos y sueño de Apple
 Health nunca salen de tu teléfono. Nada se vende y no hay anuncios. Borra tu cuenta en
 dos toques.
 

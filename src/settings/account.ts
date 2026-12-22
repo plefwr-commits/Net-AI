@@ -46,6 +46,7 @@ import { clearFreezes } from '@/freezes/freezes.ts';
 import { clearInvites } from '@/invites/invites.ts';
 import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
+import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -78,6 +79,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearComebackNotePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });
+  await clearMealPhotos(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);
   earlierLogStore.set(null);

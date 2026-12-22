@@ -24,6 +24,7 @@ import { Toggle } from '@/components/Toggle.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
+import { useMealPhotos } from '@/photos/mealPhotos.ts';
 import { plusActiveNow } from '@/plus/plus.ts';
 import { InviteRow } from '@/screens/invites/InviteRow.tsx';
 import { PlusRow } from '@/screens/plus/PlusRow.tsx';
@@ -110,6 +111,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const comebackNotesOn = useComebackNotesOn();
   const nextNudge = useStore(nextNudgeStore);
   const cookbook = useCookbook();
+  const { photos } = useMealPhotos();
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
   const learned = useTaste();
   const todayDate = toAppDay(nowMs, timeZone).date;
@@ -286,6 +288,21 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             <AppText weight="semibold">{copy.cookbook.open}</AppText>
             <AppText variant="small" tone="secondary">
               {copy.cookbook.openDetail(cookbook.length)}
+            </AppText>
+          </View>
+          <Icon name="chevron-forward" tint={color.protein} />
+        </Pressable>
+        <Pressable
+          testID="open-photos"
+          accessibilityRole="button"
+          onPress={() => router.push('/photos')}
+          style={({ pressed }) => [styles.cookbookRow, { opacity: pressed ? opacity.pressed : opacity.full }]}
+        >
+          <Icon name="images" tint={color.protein} />
+          <View style={styles.flex}>
+            <AppText weight="semibold">{copy.photos.title}</AppText>
+            <AppText variant="small" tone="secondary" testID="settings-photos">
+              {copy.photos.openDetail(photos.length)}
             </AppText>
           </View>
           <Icon name="chevron-forward" tint={color.protein} />

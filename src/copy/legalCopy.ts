@@ -26,7 +26,7 @@ export interface LegalDoc {
   sections: readonly LegalSection[];
 }
 
-const UPDATED = 'Updated December 10, 2026';
+const UPDATED = 'Updated December 22, 2026';
 
 const privacy: LegalDoc = {
   kicker: 'Privacy policy',
@@ -35,7 +35,7 @@ const privacy: LegalDoc = {
     'Net AI keeps what you log so it can build your day around protein and energy. Here is what it keeps, where it goes, and how to wipe it.',
   promises: [
     { key: 'sold', title: 'Never sold', body: 'No ads and no data brokers. What you log is never sold or rented.' },
-    { key: 'photos', title: 'Photos are not kept', body: 'A meal photo is read by the AI, then dropped. Net AI never stores it.' },
+    { key: 'photos', title: 'Photos stay with you', body: 'The AI reads a meal photo once. The copy you keep is on your phone, never on Net AI\'s servers.' },
     { key: 'health', title: 'Health stays home', body: 'Steps and sleep from Apple Health or Health Connect never leave your phone.' },
     { key: 'wipe', title: 'Wipe it in two taps', body: 'Delete account in Settings erases your account and everything in it.' },
   ],
@@ -64,10 +64,9 @@ const privacy: LegalDoc = {
       points: [
         'Photo scans, Talk to log, Ask Coach, Eating out, Recipe from a link, Swap It, What fits next, Meal ideas and Workout ideas send what you asked about to Claude, an AI made by Anthropic.',
         'Along with it goes what the answer needs to fit you, like your targets, what you have logged today and your eating style. Your name and email are never sent.',
-        'Photos are shrunk on your phone, read once and never stored.',
+        'A photo you scan is shrunk on your phone and read once. Net AI\'s servers never store it. Net AI does not keep menu photos at all.',
         'Talk to log: your phone turns your voice into text (Apple speech on iPhone, Google speech on Android). Only the text reaches Net AI.',
         'Recipe from a link: Net AI\'s server opens the link to read the recipe.',
-        'Dish pictures are drawn by an OpenAI image model from the dish name only, then shared with everyone who logs that dish.',
       ],
     },
     {
@@ -75,6 +74,7 @@ const privacy: LegalDoc = {
       title: 'What stays on your phone',
       points: [
         'Steps and sleep from Apple Health or Health Connect. Net AI only reads them, and never uploads them.',
+        'Your meal photos: the latest 500, so your meals show the real thing. They never go in a share picture, a report or a crew, and they are not counted in usage notes. Delete one or all of them, or stop keeping them, under Your plates in Settings. If your phone makes its own backup, your photos can be part of that backup.',
         'Ask Coach chats and what the coach remembers about you. Turn off Let the coach remember any time, and it keeps and sends nothing new.',
         'Feel checks (energy, mood and tummy) and Food and feel lab experiments. If you ask Coach something, it also sees your lab experiment and your clearest pattern, never the checks themselves.',
         'Numbers off, hunger and fullness ratings, and the gentle check that notices a few light days in a row. If you ask Coach something, it only learns that numbers are off or that it should go easy.',
@@ -118,7 +118,7 @@ const privacy: LegalDoc = {
       title: 'Who helps run Net AI',
       points: [
         'Supabase hosts the database and sign-in.',
-        'Anthropic reads AI requests. OpenAI draws dish pictures from dish names.',
+        'Anthropic reads AI requests.',
         'Open Food Facts looks up barcodes. Only the barcode is sent.',
         'Apple and Google handle Sign in with Apple, Google sign-in and speech for Talk to log.',
         'Cart Run opens a grocery store in your browser with the items you picked. Net AI sends the store nothing else.',
@@ -131,8 +131,8 @@ const privacy: LegalDoc = {
       title: 'Your controls',
       points: [
         'Change anything in your plan from Settings.',
-        'Delete account erases your account and everything Net AI keeps for it on the server, then clears this phone. It cannot be undone.',
-        'Reminders, sounds, the coach\'s memory and Apple Health or Health Connect can each be turned off any time.',
+        'Delete account erases your account and everything Net AI keeps for it on the server, then clears this phone, your meal photos included. It cannot be undone.',
+        'Reminders, sounds, meal photos, the coach\'s memory and Apple Health or Health Connect can each be turned off any time.',
       ],
     },
     {

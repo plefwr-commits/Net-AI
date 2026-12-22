@@ -29,7 +29,7 @@ import { LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
@@ -43,6 +43,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { shareProgressCard } from '@/share/shareProgress.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -366,12 +367,12 @@ function DishSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   const dish = w.signatureDish;
   const name = dish?.name ?? w.topMeal?.name ?? '';
   const numbersOff = useNumbersOff();
+  const photo = useDishPhoto(name);
   return (
     <>
+      {photo ? null : <Bubble name="restaurant" />}
       <Title>{dish ? copy.wrapped.dishTitle : copy.wrapped.heroTitle}</Title>
-      <View style={styles.dishImage}>
-        <FoodImage name={name} height={size.foodImageCard} tone="protein" />
-      </View>
+      {photo ? <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoHero} testID="wrapped-dish-photo" /> : null}
       <AppText variant="headline" weight="bold" tone="onPrimary" align="center" testID="wrapped-dish">
         {name}
       </AppText>
@@ -657,7 +658,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
-  dishImage: { width: '100%', borderRadius: radius.xl, overflow: 'hidden' },
   tiles: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'center', width: '100%' },
   tileWrap: { width: '47%' },
   tile: { alignItems: 'center', gap: spacing.xxs, borderRadius: radius.lg, backgroundColor: color.surface, padding: spacing.md },

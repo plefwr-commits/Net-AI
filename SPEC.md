@@ -108,8 +108,15 @@ US English in all app copy (fiber, color).
   free to keep scanning." Recipe taps are part of their swap and don't count.
 - Signed-in users: 40 AI actions per day. When reached: "You've hit today's AI
   limit. Search and barcode still work."
-- Resize photos to a max of 1024px (JPEG) on the phone before upload. Photos are
-  not stored.
+- Resize photos to a max of 1024px (JPEG) on the phone before upload. The server
+  reads a photo once and never stores it.
+- Meal photos are kept only on the person's own phone (`src/photos/`): the
+  latest 500, one per meal, deleted with the meal, all of them erased by Delete
+  account. They are never uploaded to keep, never in a share picture, a report
+  or a crew, and never counted in usage events. "Keep my meal photos" turns it
+  off.
+- No generated food pictures anywhere. A dish shows the person's own photo of it
+  or its name and numbers.
 
 ## Habit rules
 
@@ -291,6 +298,9 @@ portion to confirm or adjust in one tap.
 
 - Photo: if Claude is unsure or the photo is unclear, show the top 3 guesses
   plus a search box. Never log a guess without the user's tap.
+- The photo taken stays with whatever they pick (a guess, a search result, a
+  barcode) and goes on the meal, saying "Stays on this phone", with a way to leave
+  it out. A meal without one can get one from its portion sheet, with no AI.
 - Barcode: if the product isn't in Open Food Facts, fall back to search with the
   scanner still open.
 

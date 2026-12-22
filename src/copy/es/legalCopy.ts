@@ -6,7 +6,7 @@
 import type { LegalDoc, legalCopy } from '../legalCopy.ts';
 import type { Widen } from '../types.ts';
 
-const UPDATED = 'Actualizado el 10 de diciembre de 2026';
+const UPDATED = 'Actualizado el 22 de diciembre de 2026';
 const ENGLISH_APPLIES = 'Esta es una traducción. Si algo difiere, aplica la versión en inglés.';
 
 const privacy: LegalDoc = {
@@ -15,7 +15,7 @@ const privacy: LegalDoc = {
   intro: `Net AI guarda lo que registras para armar tu día alrededor de la proteína y la energía. Aquí está qué guarda, a dónde va y cómo borrarlo. ${ENGLISH_APPLIES}`,
   promises: [
     { key: 'sold', title: 'Nunca se vende', body: 'Sin anuncios y sin corredores de datos. Lo que registras nunca se vende ni se renta.' },
-    { key: 'photos', title: 'Las fotos no se guardan', body: 'La IA lee la foto de una comida y luego la descarta. Net AI nunca la guarda.' },
+    { key: 'photos', title: 'Tus fotos son solo tuyas', body: 'La IA lee la foto de una comida una vez. La copia que guardas está en tu teléfono, nunca en los servidores de Net AI.' },
     { key: 'health', title: 'La salud se queda en casa', body: 'Los pasos y el sueño de Apple Salud o Health Connect nunca salen de tu teléfono.' },
     { key: 'wipe', title: 'Bórralo en dos toques', body: 'Borrar cuenta en Ajustes elimina tu cuenta y todo lo que contiene.' },
   ],
@@ -44,10 +44,9 @@ const privacy: LegalDoc = {
       points: [
         'Fotos, Habla para registrar, Pregúntale al Coach, Comer fuera, Receta desde un enlace, Cámbialo, Qué va después, Ideas de comida e Ideas de entrenamiento envían lo que preguntaste a Claude, una IA hecha por Anthropic.',
         'Junto con eso va lo que la respuesta necesita para ser para ti, como tus objetivos, lo que registraste hoy y tu estilo de comida. Tu nombre y tu correo nunca se envían.',
-        'Las fotos se reducen en tu teléfono, se leen una vez y nunca se guardan.',
+        'La foto que escaneas se reduce en tu teléfono y se lee una vez. Los servidores de Net AI nunca la guardan. Net AI no guarda las fotos de menús.',
         'Habla para registrar: tu teléfono convierte tu voz en texto (el reconocimiento de voz de Apple en iPhone, el de Google en Android). Solo el texto llega a Net AI.',
         'Receta desde un enlace: el servidor de Net AI abre el enlace para leer la receta.',
-        'Las imágenes de los platos las dibuja un modelo de imágenes de OpenAI solo a partir del nombre del plato, y luego se comparten con todos los que registran ese plato.',
       ],
     },
     {
@@ -55,6 +54,7 @@ const privacy: LegalDoc = {
       title: 'Lo que se queda en tu teléfono',
       points: [
         'Los pasos y el sueño de Apple Salud o Health Connect. Net AI solo los lee y nunca los sube.',
+        'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
         'Los chats de Pregúntale al Coach y lo que el Coach recuerda de ti. Apaga Deja que el Coach recuerde cuando quieras, y no guarda ni envía nada nuevo.',
         'Las revisiones de ánimo (energía, ánimo y estómago) y los experimentos del laboratorio de Comida y ánimo. Si le preguntas algo al Coach, también ve tu experimento y tu patrón más claro, nunca las revisiones en sí.',
         'Sin números, las calificaciones de hambre y saciedad, y la revisión amable que nota varios días ligeros seguidos. Si le preguntas algo al Coach, solo sabe que los números están apagados o que debe ir con calma.',
@@ -98,7 +98,7 @@ const privacy: LegalDoc = {
       title: 'Quién ayuda a que Net AI funcione',
       points: [
         'Supabase aloja la base de datos y el inicio de sesión.',
-        'Anthropic lee las solicitudes de IA. OpenAI dibuja las imágenes de los platos a partir de sus nombres.',
+        'Anthropic lee las solicitudes de IA.',
         'Open Food Facts busca los códigos de barras. Solo se envía el código de barras.',
         'Apple y Google manejan Iniciar sesión con Apple, el inicio de sesión de Google y el reconocimiento de voz de Habla para registrar.',
         'Carrito abre una tienda de abarrotes en tu navegador con lo que elegiste. Net AI no le envía nada más a la tienda.',
@@ -111,8 +111,8 @@ const privacy: LegalDoc = {
       title: 'Tus controles',
       points: [
         'Cambia lo que quieras de tu plan desde Ajustes.',
-        'Borrar cuenta elimina tu cuenta y todo lo que Net AI guarda de ella en el servidor, y luego limpia este teléfono. No se puede deshacer.',
-        'Los recordatorios, los sonidos, la memoria del Coach y Apple Salud o Health Connect se pueden apagar cuando quieras.',
+        'Borrar cuenta elimina tu cuenta y todo lo que Net AI guarda de ella en el servidor, y luego limpia este teléfono, incluidas las fotos de tus comidas. No se puede deshacer.',
+        'Los recordatorios, los sonidos, las fotos de tus comidas, la memoria del Coach y Apple Salud o Health Connect se pueden apagar cuando quieras.',
       ],
     },
     {

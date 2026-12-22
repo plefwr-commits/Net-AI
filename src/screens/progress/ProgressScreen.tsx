@@ -42,6 +42,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
+import { PlatesEntry } from '@/screens/photos/PlatesEntry.tsx';
 import { WrappedEntry } from '@/screens/wrapped/WeekWrappedScreen.tsx';
 import { SeasonEntry } from '@/screens/seasons/SeasonScreen.tsx';
 import { seasonHistory, seasonNow } from '@/seasons/seasonState.ts';
@@ -217,6 +218,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
           <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
           <ReportLink testID="progress-report" label={copy.report.progressLink} from="progress" />
         </LinkGroup>
+        <PlatesEntry />
 
         <Card style={styles.card}>
           <View style={styles.levelRow} testID="progress-level">

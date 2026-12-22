@@ -13,6 +13,7 @@ import { moveFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { forgetOutbox, getOutbox, outboxReady, takeStoredOps } from '@/offline/index.ts';
+import { moveMealPhotos } from '@/photos/mealPhotos.ts';
 import { cacheProfile, clearCachedProfile } from '@/profile/profile.ts';
 import { fetchProfile } from '@/profile/profileApi.ts';
 
@@ -66,6 +67,8 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
   if (profile) await cacheProfile(profile);
   // Stage 54: the guest's first week, if it's theirs to keep.
   await moveFirstWeek(guestId, userId, profile?.createdAt ?? null);
+  // Their meal photos live on this phone, so they come along too.
+  await moveMealPhotos(guestId, userId);
   bootStore.set({ ready: true, hasProfile: profile !== null });
 }
 

@@ -9,10 +9,12 @@ import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
 import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
+import { clearMealPhotos, loadMealPhotos, mealPhotosStore, setKeepPhotos } from '@/photos/mealPhotos.ts';
 import { LogFoodScreen } from '@/screens/log/LogFoodScreen.tsx';
 
 import { meal, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
+import { photoFolder } from './photoFilesMock.ts';
 
 const mockCamera: { props: Record<string, unknown> | null } = { props: null };
 
@@ -35,7 +37,7 @@ jest.mock('expo-camera', () => {
 jest.mock('@/log/api.ts', () => ({
   searchFoods: jest.fn(),
   scanPhoto: jest.fn(),
-  preparePhoto: jest.fn(async () => '/9j/resized'),
+  preparePhoto: jest.fn(async () => ({ base64: '/9j/resized', uri: 'file:///small.jpg' })),
   lookupBarcode: jest.fn(),
 }));
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
@@ -138,6 +140,93 @@ describe('Log food: Just say it (Stage 34)', () => {
     expect(screen.getByTestId('search-input').props.value).toBe('a kombucha');
     await wait(300);
     expect(searchFoods).toHaveBeenCalledWith('a kombucha');
+  });
+});
+
+describe('Log food: your photo goes with the meal (Premium Part 3)', () => {
+  const sure = { status: 'ok', confident: true, guesses: [{ food_name: 'Chicken burrito bowl', portion: '1 bowl', calories: 650, protein_g: 42 }] };
+  const kept = () => mealPhotosStore.get().photos;
+
+  beforeEach(async () => {
+    photoFolder.reset();
+    await clearMealPhotos('user-1', { erase: true });
+    await loadMealPhotos();
+  });
+
+  it('shows the photo to confirm, says it stays on the phone, and keeps it with the meal', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(screen.getByTestId('confirm-photo-image').props.source).toEqual({ uri: 'file:///small.jpg' });
+    expect(text()).toContain('Stays on this phone');
+    expect(photoFolder.dropped).toEqual(['file:///photo.jpg']); // the camera's original
+    expect(kept()).toEqual([]);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(kept()).toEqual([expect.objectContaining({ mealId: loggedMeals()[0].id, name: 'Chicken burrito bowl' })]);
+  });
+
+  it('can leave the photo out', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await fireEvent.press(screen.getByTestId('confirm-photo-out'));
+    expect(screen.queryByTestId('confirm-photo')).toBeNull();
+    expect(photoFolder.dropped).toContain('file:///small.jpg');
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toHaveLength(1);
+    expect(kept()).toEqual([]);
+  });
+
+  it('carries the photo to a search when the guess is wrong', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    (searchFoods as jest.Mock).mockResolvedValue([banana]);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await fireEvent.press(screen.getByText('Not right? Search instead'));
+    expect(screen.getByTestId('photo-strip')).toBeTruthy();
+    expect(text()).toContain('Your photo goes with whatever you pick.');
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'banana');
+    await wait(300);
+    await fireEvent.press(screen.getByTestId('search-result-173944'));
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(kept()).toEqual([expect.objectContaining({ name: 'Banana', slug: 'banana' })]);
+  });
+
+  it('keeps the photo to look at while it is unsure, and can take another', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'fallback' });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(screen.getByTestId('photo-strip')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('photo-again'));
+    expect(screen.getByTestId('camera')).toBeTruthy();
+    expect(photoFolder.dropped).toContain('file:///small.jpg');
+  });
+
+  it('throws the photo away when nothing is logged', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    const view = await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await view.unmount();
+    expect(photoFolder.dropped).toContain('file:///small.jpg');
+    expect(kept()).toEqual([]);
+  });
+
+  it('does not say it stays, or keep it, when photos are switched off', async () => {
+    await setKeepPhotos(false);
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(screen.getByTestId('confirm-photo')).toBeTruthy();
+    expect(screen.queryByTestId('confirm-photo-stays')).toBeNull();
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(photoFolder.dropped).toContain('file:///small.jpg');
+    expect(kept()).toEqual([]);
   });
 });
 

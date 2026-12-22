@@ -43,7 +43,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 13: Flip collection (mastered cravings), pace and distance personal bests | Done |
 | Stage 14: Small-phone polish, Plan ruler fix, two activities in one description | Done |
 | Stage 15: Chef mode (cook-along with timers and a chef rank) for every recipe | Done |
-| Stage 16: AI pictures of the food (drawn once per dish, shared) | Done |
+| Stage 16: AI pictures of the food (drawn once per dish, shared) | Retired: dishes show your own photos now (see PREMIUM3.md) |
 | Stage 17: Chef mode in a real kitchen (screen on, read aloud, timer alerts), your cookbook | Done |
 | Stage 18: Shopping list (aisle by aisle, from Chef mode and the cookbook) | Done |
 | Stage 19: Daily recap (a day score out of 100 with a replay) | Done |
@@ -85,6 +85,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Stage 55: Welcome back: after 3 days away the flame relights in a full-screen welcome (sparks off a cold ember, then it catches with a gold halo and confetti) that shows the level, best streak and badges are still theirs; a comeback run card leads Home (a meal on 3 days within a week is worth +50 XP and the new Bounce back badge); if someone stays away, two come-back notes (9 and 20 days after the last open, then nothing) with a Welcome-back notes switch in Settings (see STAGE55.md) | Done |
 | Stage 56: Streak freezes you earn: ice crystals next to the flame (start with 1, every 5 days in a row earns another, hold up to 3), a quiet day uses one, a "Freeze earned!" toast, a full-screen moment when a freeze saved the streak (frost closes around the flame, then shatters), and a freezes sheet from the streak tile (see STAGE56.md) | Done |
 | Stage 57: Invite friends, give a month get a month: a golden ticket with your code to share, a friend's month of Plus that tears open, a month for you once they log on 3 days (up to 6), friends' day dots, months that wait to start, a code from a link kept through setup, Plus and Settings entries (see STAGE57.md) | Part 1 done; Part 2 (Home card, friend toast) on hold for launch |
+| Premium look: Part 1, the design foundation; Part 2, a calm Home; white marble and gold; Part 3, your own meal photos in place of AI pictures, kept only on your phone (see DESIGN.md and PREMIUM3.md) | Parts 1 to 3 done; Part 4, a polish pass on every screen, is next |
 
 ## Web preview
 
@@ -92,10 +93,8 @@ The app runs in a phone's browser at **https://plefwr-commits.github.io/Net-AI/*
 (GitHub Pages, from the `gh-pages` branch), against the live Supabase project. As a
 website it has no reminders or vibration; everything else works, and the AI features
 work once `ANTHROPIC_API_KEY` is set in Supabase (Craving Flip's built-in flips and
-described workouts need no AI). AI pictures of the food appear once `OPENAI_API_KEY` is
-set too (Supabase, Edge Functions, Secrets); until then each dish shows its drawn art.
-`FOOD_IMAGE_MODEL` (default `gpt-image-1`) and `FOOD_IMAGE_QUALITY` (default `low`)
-change the picture model and quality without a deploy.
+described workouts need no AI). Meal photos are kept in that
+browser's own storage, the way the phone app keeps them on the phone.
 
 To update it, build with the project's public Supabase URL and publishable key, then
 replace the `gh-pages` branch's files with `dist-pages/`:
@@ -113,6 +112,7 @@ EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co EXPO_PUBLIC_SUPABASE_ANON
 src/
   theme/tokens.ts        every color, opacity, size, spacing value and duration
   copy/en-US.ts          every string the app shows
+  photos/                meal photos, kept only on the phone (or in the browser)
 supabase/
   migrations/            tables, row-level security, triggers and SQL functions
   functions/

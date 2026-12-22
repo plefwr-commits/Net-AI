@@ -29,6 +29,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto } from '@/log/api.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { dropPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { useStore } from '@/state/store.ts';
@@ -102,8 +103,11 @@ export function EatingOutScreen() {
     setPhase({ kind: 'reading', menu: true });
     let notice: string = copy.eatingOut.menuFailed;
     try {
-      const base64 = await preparePhoto(picture.uri, picture.width, picture.height);
-      const result = await readMenu(base64);
+      const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
+      // A menu isn't a meal: neither copy of it is kept.
+      dropPhoto({ uri: picture.uri });
+      dropPhoto({ uri: prepared.uri });
+      const result = await readMenu(prepared.base64);
       if (!alive.current) return;
       if (result.status === 'ok') {
         showResults(result.read);

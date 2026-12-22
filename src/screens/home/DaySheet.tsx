@@ -17,12 +17,15 @@ import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { MealThumb } from '@/components/MealThumb.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { ACTIVITY_ICON } from '@/workouts/activityIcons.ts';
+
+import { SOURCE_ICON } from './MealRow.tsx';
 
 export function DaySheet({
   story,
@@ -115,6 +118,7 @@ export function DaySheet({
                   style={({ pressed }) => [styles.item, m.id === addedMealId && styles.added, pressed && styles.pressed]}
                   testID={`day-meal-${m.id}`}
                 >
+                  <MealThumb meal={m} icon={SOURCE_ICON[m.source]} tappable={false} testID={`day-meal-photo-${m.id}`} />
                   <View style={styles.flex}>
                     <AppText variant="small" weight="semibold" numberOfLines={1}>
                       {m.foodName}
@@ -213,7 +217,7 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   list: { gap: spacing.sm },
-  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   added: {
     borderRadius: radius.md,
     borderWidth: size.borderWidth,

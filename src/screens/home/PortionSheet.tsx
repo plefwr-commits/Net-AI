@@ -1,7 +1,9 @@
 // Edit a logged meal's portion: one tap on a step changes it (optimistic).
 // Editing never triggers a celebration or milestone. With onDelete it also
-// offers Delete, which asks for a second tap so a slip can't lose a meal.
+// offers Delete, which asks for a second tap so a slip can't lose a meal. The
+// meal's photo sits by its name; one without a photo can get one here.
 
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,7 +11,9 @@ import { mealCalories, mealProtein, type MealRecord, SERVING_STEPS } from '@core
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
+import { useMealPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface PortionSheetProps {
@@ -23,19 +27,30 @@ export interface PortionSheetProps {
 
 export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = true }: PortionSheetProps) {
   const [confirming, setConfirming] = useState(false);
+  const photo = useMealPhoto(meal);
+  const { ready, keep } = useMealPhotos();
   return (
     <View style={styles.scrim} testID="portion-sheet">
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel={copy.home.done} />
       <View style={styles.sheet}>
-        <AppText variant="caption" tone="secondary">
-          {copy.home.editPortionTitle}
-        </AppText>
-        <AppText variant="bodyLarge" weight="semibold">
-          {meal.foodName}
-        </AppText>
-        <AppText variant="small" tone="secondary">
-          {copy.home.servings(meal.servings, meal.portion)}
-        </AppText>
+        <View style={styles.head}>
+          {photo ? (
+            <View style={styles.photo}>
+              <PhotoFrame uri={photo.uri} label={copy.photos.of(meal.foodName)} testID="portion-photo" />
+            </View>
+          ) : null}
+          <View style={styles.words}>
+            <AppText variant="caption" tone="secondary">
+              {copy.home.editPortionTitle}
+            </AppText>
+            <AppText variant="bodyLarge" weight="semibold" numberOfLines={2}>
+              {meal.foodName}
+            </AppText>
+            <AppText variant="small" tone="secondary">
+              {copy.home.servings(meal.servings, meal.portion)}
+            </AppText>
+          </View>
+        </View>
         <View style={styles.steps}>
           {SERVING_STEPS.map((step) => {
             const selected = step === meal.servings;
@@ -59,6 +74,13 @@ export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = t
         <AppText variant="small" tone="secondary" align="center">
           {showCalories ? copy.home.mealNumbers(mealCalories(meal), mealProtein(meal)) : copy.home.mealProtein(mealProtein(meal))}
         </AppText>
+        {ready && keep ? (
+          <TextLink
+            label={photo ? copy.photos.change : copy.photos.add}
+            onPress={() => router.push({ pathname: '/snap', params: { meal: meal.id, name: meal.foodName, at: meal.loggedAt } })}
+            testID="portion-snap"
+          />
+        ) : null}
         <TextLink label={copy.home.done} onPress={onClose} testID="portion-done" />
         {onDelete ? (
           <TextLink
@@ -84,6 +106,9 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.sm,
   },
+  head: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  photo: { width: size.photoPortion, height: size.photoPortion },
+  words: { flex: 1, gap: spacing.xxs },
   steps: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingVertical: spacing.sm },
   step: {
     minWidth: size.fieldNarrow,

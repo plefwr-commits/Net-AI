@@ -1,8 +1,9 @@
-// Photo: snap, resize to 1024 px, ask Claude (one AI action). Confident: the
-// confirm step. Unsure or unclear: the top 3 guesses plus a search box. A
-// guess is never logged without the user's tap.
+// Photo: snap, resize to 1024 px, ask Claude (one AI action). The picture holds
+// still while it's read. Confident: the confirm step. Unsure or unclear: the top
+// 3 guesses plus a search box, with the photo still there to look at. A guess is
+// never logged without the user's tap, and the photo goes with whatever they pick.
 
-import { CameraView } from 'expo-camera';
+import type { CameraView } from 'expo-camera';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -13,23 +14,36 @@ import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto, scanPhoto } from '@/log/api.ts';
 import { type ConfirmItem, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { dropPhoto, type SnappedPhoto } from '@/photos/mealPhotos.ts';
+import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
+import { color, opacity, radius, spacing } from '@/theme/tokens.ts';
 
 import { CameraGate } from './CameraGate.tsx';
+import { PhotoStrip } from './PhotoStrip.tsx';
 import { SearchPanel } from './SearchPanel.tsx';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 type PhotoState =
   | { kind: 'camera' }
-  | { kind: 'reading' }
+  | { kind: 'reading'; still: string | null }
   | { kind: 'unsure'; guesses: PhotoGuess[] }
   | { kind: 'fallback' }
   | { kind: 'limit'; scope: AiLimitScope };
 
-export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) => void; isGuest: boolean }) {
+export interface PhotoPanelProps {
+  onPick: (item: ConfirmItem) => void;
+  /** The small picture that goes with the meal; null when they start over. */
+  photo: SnappedPhoto | null;
+  onPhoto: (photo: SnappedPhoto | null) => void;
+  isGuest: boolean;
+}
+
+export function PhotoPanel({ onPick, photo, onPhoto, isGuest }: PhotoPanelProps) {
   const camera = useRef<CameraView>(null);
   const numbersOff = useNumbersOff();
   const [ready, setReady] = useState(false);
@@ -37,11 +51,17 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
 
   async function snap() {
     if (!camera.current) return;
-    setState({ kind: 'reading' });
+    setState({ kind: 'reading', still: null });
     try {
       const picture = await camera.current.takePictureAsync({ quality: 0.8 });
-      const base64 = await preparePhoto(picture.uri, picture.width, picture.height);
-      const result = await scanPhoto(base64);
+      playHaptic('tick');
+      setState({ kind: 'reading', still: picture.uri });
+      const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
+      onPhoto({ uri: prepared.uri });
+      setState({ kind: 'reading', still: prepared.uri });
+      // The camera's full-size original has done its job.
+      dropPhoto({ uri: picture.uri });
+      const result = await scanPhoto(prepared.base64);
       if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
       else if (result.status === 'fallback') setState({ kind: 'fallback' });
       else if (result.confident && result.guesses.length > 0) onPick(fromPhotoGuess(result.guesses[0]));
@@ -52,18 +72,26 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
     }
   }
 
+  function startOver() {
+    onPhoto(null);
+    setReady(false);
+    setState({ kind: 'camera' });
+  }
+
   if (state.kind === 'camera' || state.kind === 'reading') {
+    const reading = state.kind === 'reading';
     return (
       <CameraGate>
         <View style={styles.wrap}>
-          <CameraView ref={camera} style={styles.camera} facing="back" onCameraReady={() => setReady(true)} />
+          <SnapWindow camera={camera} still={state.kind === 'reading' ? state.still : null} reading={reading} onReady={() => setReady(true)} />
           <PrimaryButton
             testID="snap"
             label={copy.log.snap}
-            busy={state.kind === 'reading'}
+            busy={reading}
             busyLabel={copy.log.reading}
             disabled={!ready}
             onPress={() => void snap()}
+            leading={reading ? undefined : <Icon name="camera" tint={ready ? color.onPrimary : color.textMuted} />}
           />
         </View>
       </CameraGate>
@@ -72,6 +100,7 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
 
   return (
     <View style={styles.wrap}>
+      {photo ? <PhotoStrip photo={photo} onLeaveOut={() => onPhoto(null)} onAgain={startOver} /> : null}
       {state.kind === 'unsure' ? (
         <>
           <AppText tone="secondary">{copy.log.pickClosest}</AppText>
@@ -110,7 +139,6 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
-  camera: { height: size.cameraHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.dark },
   guess: { backgroundColor: color.surface, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xxs },
   limit: { gap: spacing.xs, alignItems: 'flex-start' },
 });

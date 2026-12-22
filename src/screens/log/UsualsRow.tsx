@@ -1,6 +1,6 @@
 // "Your usuals": the meals logged most (and most at this time of day), one tap
-// each to log again with the same portion. Scrolls sideways; hidden until
-// there is something to show.
+// each to log again with the same portion, with your own photo of it when you
+// have one. Scrolls sideways; hidden until there is something to show.
 
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -8,6 +8,7 @@ import { mealCalories, mealProtein } from '@core/meals.ts';
 import type { Usual } from '@core/usuals.ts';
 
 import { AppText } from '@/components/AppText.tsx';
+import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -35,6 +36,7 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
             onPress={() => onLog(u)}
             style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
+            <DishPhoto name={u.foodName} height={size.usualPhoto} testID={`usual-${u.key}-photo`} />
             <AppText variant="small" weight="semibold" numberOfLines={2}>
               {u.foodName}
             </AppText>

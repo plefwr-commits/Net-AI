@@ -1,5 +1,9 @@
 # Net AI: Stage 16, pictures of the food
 
+> **Retired in Premium Part 3 (December 22, 2026).** Dishes show the person's own
+> photos now, never a generated picture. See PREMIUM3.md. What follows is how it
+> used to work.
+
 Every earlier rule still applies (SPEC.md through STAGE15.md).
 
 Every dish the app suggests now shows a medium-size AI picture of the food.

@@ -24,7 +24,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -42,6 +42,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -72,6 +73,29 @@ function NowGlow() {
 }
 
 /** "+42g" popping onto the dish (just there with Reduce Motion). */
+/** The dish: your photo of it with the protein stamped on, or its name and the stamp side by side. */
+function DishLead({ name, grams }: { name: string; grams: number }) {
+  const photo = useDishPhoto(name);
+  return (
+    <>
+      {photo ? (
+        <View>
+          <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoHero} testID="stop-picture" />
+          <View style={styles.badgeOver}>
+            <Badge grams={grams} />
+          </View>
+        </View>
+      ) : null}
+      <View style={styles.dishRow}>
+        <AppText variant={photo ? 'title' : 'headline'} weight="bold" style={styles.dishName} testID="stop-dish">
+          {name}
+        </AppText>
+        {photo ? null : <Badge grams={grams} />}
+      </View>
+    </>
+  );
+}
+
 function Badge({ grams }: { grams: number }) {
   const reduceMotion = useReduceMotion();
   const [pop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -323,13 +347,7 @@ export function StopScreen() {
       </View>
 
       <FadeIn key={dish.name} style={styles.hero}>
-        <View>
-          <FoodImage name={dish.name} emoji={dish.emoji} height={size.foodImage} testID="stop-picture" />
-          <Badge grams={dish.proteinG} />
-        </View>
-        <AppText variant="title" weight="bold" testID="stop-dish">
-          {dish.name}
-        </AppText>
+        <DishLead name={dish.name} grams={dish.proteinG} />
         <View style={styles.meta}>
           {dish.planned ? (
             <View style={styles.tag} testID="stop-planned">
@@ -367,10 +385,10 @@ const styles = StyleSheet.create({
   kicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   kickerDot: { width: spacing.sm, height: spacing.sm, borderRadius: radius.pill, backgroundColor: color.energy },
   hero: { gap: spacing.sm },
+  badgeOver: { position: 'absolute', right: spacing.sm, bottom: -spacing.md },
+  dishRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  dishName: { flex: 1 },
   badge: {
-    position: 'absolute',
-    right: spacing.sm,
-    bottom: -spacing.md,
     width: size.stopBadge,
     height: size.stopBadge,
     borderRadius: radius.pill,

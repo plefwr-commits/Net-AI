@@ -1,5 +1,6 @@
 // The confirm step for every way in: the estimated portion to confirm or adjust
-// in one tap, then "Log it". Nothing is logged until the user taps it.
+// in one tap, then "Log it". Nothing is logged until the user taps it. A snapped
+// meal leads with its photo, which says where it stays and can be left out.
 
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -8,8 +9,11 @@ import { SERVING_STEPS } from '@core/meals.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { PhotoFrame } from '@/components/DishPhoto.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import type { SnappedPhoto } from '@/photos/mealPhotos.ts';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import type { ConfirmItem } from '@/log/foods.ts';
 
@@ -47,16 +51,48 @@ export function ConfirmMeal({
   item,
   choice,
   onChange,
+  photo = null,
+  photoKept = true,
+  onLeavePhotoOut,
 }: {
   item: ConfirmItem;
   choice: ConfirmChoice;
   onChange: (choice: ConfirmChoice) => void;
+  /** The photo just taken, which goes with this meal. */
+  photo?: SnappedPhoto | null;
+  /** Off when photos aren't kept: it shows here, then it's gone. */
+  photoKept?: boolean;
+  onLeavePhotoOut?: () => void;
 }) {
   // Stage 45: with numbers off, no calories or grams before it's logged.
   const numbersOff = useNumbersOff();
   const totals = confirmTotals(item, choice);
   return (
     <View style={styles.wrap} testID="confirm-meal">
+      {photo ? (
+        <PhotoFrame uri={photo.uri} label={copy.photos.of(item.name)} height={size.photoSnapped} testID="confirm-photo">
+          {photoKept ? (
+            <>
+              <View style={styles.stays} testID="confirm-photo-stays">
+                <Icon name="lock-closed" small />
+                <AppText variant="caption" weight="semibold">
+                  {copy.photos.onlyHere}
+                </AppText>
+              </View>
+              <Pressable
+                testID="confirm-photo-out"
+                accessibilityRole="button"
+                accessibilityLabel={copy.photos.leaveOut}
+                hitSlop={size.hitSlop}
+                onPress={onLeavePhotoOut}
+                style={({ pressed }) => [styles.out, { opacity: pressed ? opacity.pressed : opacity.full }]}
+              >
+                <Icon name="close" small />
+              </Pressable>
+            </>
+          ) : null}
+        </PhotoFrame>
+      ) : null}
       <AppText variant="title" weight="bold">
         {item.name}
       </AppText>
@@ -126,6 +162,29 @@ export function useConfirmChoice(): [ConfirmChoice, (c: ConfirmChoice) => void, 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
   group: { gap: spacing.sm },
+  stays: {
+    position: 'absolute',
+    left: spacing.md,
+    bottom: spacing.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    borderRadius: radius.pill,
+    backgroundColor: color.surface,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  out: {
+    position: 'absolute',
+    top: spacing.md,
+    right: spacing.md,
+    width: size.iconLg,
+    height: size.iconLg,
+    borderRadius: radius.pill,
+    backgroundColor: color.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: {
     minHeight: size.touchMin,

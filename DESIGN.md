@@ -40,7 +40,9 @@ why behind them.
    padding 20. Sections 24 apart; rows in a group 8 apart.
 8. **Real things over made-up things.** A meal shows the photo the person
    took, not a generated picture. If there is no real photo, the food's name
-   and numbers are the picture.
+   and numbers are the picture. A photo gets the full width, a hairline rim and
+   nothing on top of it but what belongs there (where it stays, a price, a
+   heart); it is never tinted, blurred or used as a backdrop for text.
 9. **Moments are where it gets loud.** Logging, protein wins, levels, badges
    and streaks still celebrate with motion, sound and color (and respect
    Reduce Motion). Because everything around them is quiet, they land.
@@ -62,5 +64,6 @@ before what the app wants to show you. The rings shrink on a short screen
 | A group of content | `Card` (`raised` for chosen or ready) |
 | A way into another screen | `LinkRow` inside a `LinkGroup` |
 | The icon at the start of a row | `IconTile` (`accent` for news, `protein` for protein) |
+| The person's own photo | `MealThumb` on a meal, `DishPhoto` on a dish's card, `PhotoRow` for several |
 | Picking one of a few | `Segmented` or `OptionCard` |
 | A label over a group | `SectionLabel` |

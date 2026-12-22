@@ -20,7 +20,7 @@ import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
-import { FoodImage } from '@/components/FoodImage.tsx';
+import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ProteinLanding } from '@/components/ProteinLanding.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -348,7 +348,7 @@ export function GrabScreen() {
           <AppText variant="caption" weight="semibold" tone="protein">
             {copy.grab.resultKicker}
           </AppText>
-          <FoodImage name={recipe.name} height={size.foodImageCard} testID="grab-picture" />
+          <DishPhoto name={recipe.name} height={size.photoHero} testID="grab-picture" />
           <AppText variant="headline" weight="bold" accessibilityRole="header" testID="grab-name">
             {recipe.name}
           </AppText>

@@ -36,7 +36,7 @@ jest.mock('expo-camera', () => {
   });
   return { CameraView, useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] };
 });
-jest.mock('@/log/api.ts', () => ({ preparePhoto: jest.fn(async () => '/9j/menu') }));
+jest.mock('@/log/api.ts', () => ({ preparePhoto: jest.fn(async () => ({ base64: '/9j/menu', uri: 'file:///menu-small.jpg' })) }));
 jest.mock('@/lib/supabase.ts', () => {
   const rpc = jest.fn();
   const invoke = jest.fn(async () => ({ data: { status: 'fallback' }, error: null }));
