@@ -8,7 +8,7 @@
 // day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
 
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
@@ -31,7 +31,8 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
-import { dropPhoto, keepPhoto, type SnappedPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
+import { useMealPhotos } from '@/photos/mealPhotos.ts';
+import { useSnappedPhoto } from '@/photos/useSnappedPhoto.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { spacing } from '@/theme/tokens.ts';
 
@@ -71,8 +72,7 @@ export function LogFoodScreen() {
   const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : earlierDay ? 'search' : 'photo');
   const [mealKind, setMealKind] = useState<MealKind>('lunch');
   const [item, setItem] = useState<ConfirmItem | null>(null);
-  const [photo, setPhoto] = useState<SnappedPhoto | null>(null);
-  const photoLogged = useRef(false);
+  const { photo, setPhoto, setFresh, keep: keepSnapped } = useSnappedPhoto();
   const { keep: keepsPhotos } = useMealPhotos();
   const [typed, setTyped] = useState(EMPTY_DRAFT);
   const [choice, setChoice, resetChoice] = useConfirmChoice();
@@ -83,14 +83,6 @@ export function LogFoodScreen() {
   const [usuals] = useState(() =>
     findUsuals(mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values(), Date.now(), timeZone),
   );
-
-  // A photo that's replaced, left out or never logged is thrown away.
-  useEffect(() => {
-    if (!photo) return;
-    return () => {
-      if (!photoLogged.current) dropPhoto(photo);
-    };
-  }, [photo]);
 
   function pick(next: ConfirmItem) {
     resetChoice();
@@ -112,10 +104,7 @@ export function LogFoodScreen() {
       fiberGPerServing: portion.fiberGPerServing,
     }, earlier);
     if (!meal) return;
-    if (photo) {
-      photoLogged.current = true;
-      void keepPhoto(photo, { mealId: meal.id, name: meal.foodName, at: meal.loggedAt });
-    }
+    keepSnapped({ mealId: meal.id, name: meal.foodName, at: meal.loggedAt });
     goHome();
   }
 
@@ -209,7 +198,7 @@ export function LogFoodScreen() {
         onChange={setMode}
       />
       {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
-      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} isGuest={session.isGuest} /> : null}
+      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} /> : null}
       {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}

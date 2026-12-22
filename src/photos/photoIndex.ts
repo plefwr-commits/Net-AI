@@ -14,6 +14,8 @@ export interface MealPhoto {
   name: string;
   /** When the meal was eaten. */
   at: string;
+  /** Kept in fresh light (freshen.ts), not as the camera took it. */
+  fresh?: true;
 }
 
 /** The latest this many are kept; an older one makes room for a new one. */
@@ -50,6 +52,7 @@ export function cleanPhotos(value: unknown): MealPhoto[] {
       slug: typeof item.slug === 'string' ? item.slug : null,
       name: item.name,
       at: item.at,
+      ...(item.fresh === true ? { fresh: true as const } : null),
     });
   }
   return out.sort(newestFirst);
@@ -67,6 +70,12 @@ export function withPhoto(photos: readonly MealPhoto[], photo: MealPhoto, max: n
   const kept = [photo, ...photos.filter((p) => !replaced.includes(p))].sort(newestFirst);
   const over = kept.slice(max);
   return { photos: kept.slice(0, max), gone: [...replaced, ...over].map((p) => p.id).filter((id) => id !== photo.id || over.includes(photo)) };
+}
+
+/** A kept photo's new look: the same meal and place in the list, with another picture. */
+export function withNewLook(photos: readonly MealPhoto[], id: string, newId: string): PhotoChange {
+  if (!photos.some((p) => p.id === id)) return { photos: [...photos], gone: [newId] };
+  return { photos: photos.map((p) => (p.id === id ? { ...p, id: newId, fresh: true as const } : p)), gone: [id] };
 }
 
 export function withoutPhotos(photos: readonly MealPhoto[], drop: (photo: MealPhoto) => boolean): PhotoChange {

@@ -10,9 +10,10 @@ import { SERVING_STEPS } from '@core/meals.ts';
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
+import { FreshLightChip } from '@/components/FreshLight.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
-import type { SnappedPhoto } from '@/photos/mealPhotos.ts';
+import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import type { ConfirmItem } from '@/log/foods.ts';
@@ -67,12 +68,14 @@ export function ConfirmMeal({
   // Stage 45: with numbers off, no calories or grams before it's logged.
   const numbersOff = useNumbersOff();
   const totals = confirmTotals(item, choice);
+  const freshLight = useFreshLight();
   return (
     <View style={styles.wrap} testID="confirm-meal">
       {photo ? (
-        <PhotoFrame uri={photo.uri} label={copy.photos.of(item.name)} height={size.photoSnapped} testID="confirm-photo">
+        <PhotoFrame uri={photo.uri} fresh={freshLight ? photo.fresh : null} label={copy.photos.of(item.name)} height={size.photoSnapped} testID="confirm-photo">
           {photoKept ? (
             <>
+              {photo.fresh ? <FreshLightChip on={freshLight} testID="confirm-photo-light" /> : null}
               <View style={styles.stays} testID="confirm-photo-stays">
                 <Icon name="lock-closed" small />
                 <AppText variant="caption" weight="semibold">

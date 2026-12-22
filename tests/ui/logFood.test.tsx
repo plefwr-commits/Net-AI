@@ -9,6 +9,7 @@ import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
 import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
+import { freshenPhoto } from '@/photos/freshen.ts';
 import { clearMealPhotos, loadMealPhotos, mealPhotosStore, setKeepPhotos } from '@/photos/mealPhotos.ts';
 import { LogFoodScreen } from '@/screens/log/LogFoodScreen.tsx';
 
@@ -164,6 +165,36 @@ describe('Log food: your photo goes with the meal (Premium Part 3)', () => {
     expect(kept()).toEqual([]);
     await fireEvent.press(screen.getByTestId('log-it'));
     expect(kept()).toEqual([expect.objectContaining({ mealId: loggedMeals()[0].id, name: 'Chicken burrito bowl' })]);
+  });
+
+  it('lights the photo up on the phone, while the scan reads it as it was taken', async () => {
+    photoFolder.fresh = 'file:///fresh.jpg';
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(scanPhoto).toHaveBeenCalledWith('/9j/resized');
+    expect(freshenPhoto).toHaveBeenCalledWith('file:///photo.jpg', 4032, 3024);
+    expect(screen.getByTestId('confirm-photo-fresh').props.source).toEqual({ uri: 'file:///fresh.jpg' });
+    expect(photoFolder.dropped).toEqual(['file:///photo.jpg']);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect([...photoFolder.kept.values()]).toEqual(['file:///fresh.jpg']);
+    expect(photoFolder.dropped).toContain('file:///small.jpg');
+  });
+
+  it('keeps the photo as it was taken with fresh light switched off', async () => {
+    photoFolder.fresh = 'file:///fresh.jpg';
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    await fireEvent.press(screen.getByTestId('confirm-photo-light'));
+    await wait(0);
+    expect(screen.queryByTestId('confirm-photo-fresh')).toBeNull();
+    expect(screen.getByTestId('confirm-photo-image').props.source).toEqual({ uri: 'file:///small.jpg' });
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect([...photoFolder.kept.values()]).toEqual(['file:///small.jpg']);
+    expect(photoFolder.dropped).toContain('file:///fresh.jpg');
   });
 
   it('can leave the photo out', async () => {

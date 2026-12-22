@@ -42,7 +42,10 @@ why behind them.
    took, not a generated picture. If there is no real photo, the food's name
    and numbers are the picture. A photo gets the full width, a hairline rim and
    nothing on top of it but what belongs there (where it stays, a price, a
-   heart); it is never tinted, blurred or used as a backdrop for text.
+   heart); it is never used as a backdrop for text. It is shown in fresh light:
+   relit so the plate is white and the food looks as good as it tasted, and
+   cropped closer. That happens on the phone, with nothing added to the plate,
+   and one tap shows it as the camera took it.
 9. **Moments are where it gets loud.** Logging, protein wins, levels, badges
    and streaks still celebrate with motion, sound and color (and respect
    Reduce Motion). Because everything around them is quiet, they land.

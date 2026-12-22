@@ -115,6 +115,10 @@ US English in all app copy (fiber, color).
   account. They are never uploaded to keep, never in a share picture, a report
   or a crew, and never counted in usage events. "Keep my meal photos" turns it
   off.
+- Fresh light (`src/photos/freshen.ts`) relights and crops a meal photo on the
+  phone, with no AI and no network, and never adds anything to the plate. The scan
+  always reads the photo as it was taken. If it fails or takes over 5 seconds, the
+  photo stays as it was. One tap switches it off.
 - No generated food pictures anywhere. A dish shows the person's own photo of it
   or its name and numbers.
 

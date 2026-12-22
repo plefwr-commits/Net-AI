@@ -7,15 +7,17 @@ import type { ReactNode } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { copy } from '@/copy/en-US.ts';
+import { FreshPicture } from '@/components/FreshLight.tsx';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { color, radius, size } from '@/theme/tokens.ts';
 
-/** A photo filling its frame, with a gold hairline around it. No `height` fills the space it's given. */
-export function PhotoFrame({ uri, label, height, children, testID }: { uri: string; label: string; height?: number; children?: ReactNode; testID?: string }) {
+/** A photo filling its frame, with a gold hairline around it. No `height` fills the space it's given. `fresh` is the same photo relit, on top. */
+export function PhotoFrame({ uri, fresh, label, height, children, testID }: { uri: string; fresh?: string | null; label: string; height?: number; children?: ReactNode; testID?: string }) {
   return (
     <View style={[styles.frame, height === undefined ? styles.fill : { height }]} testID={testID}>
       <View style={StyleSheet.absoluteFill} accessible accessibilityRole="image" accessibilityLabel={label}>
         <Image testID={testID ? `${testID}-image` : undefined} source={{ uri }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+        {fresh ? <FreshPicture uri={fresh} testID={testID ? `${testID}-fresh` : undefined} /> : null}
       </View>
       <View pointerEvents="none" style={styles.rim} />
       {children}

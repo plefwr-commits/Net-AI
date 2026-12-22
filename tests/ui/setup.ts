@@ -93,3 +93,9 @@ jest.mock('@/photos/photoFiles', () => {
     },
   };
 });
+
+// Premium Part 3b: the phone's graphics chip, which relights a photo.
+jest.mock('@/photos/freshen.ts', () => {
+  const { photoFolder } = require('./photoFilesMock.ts');
+  return { freshenPhoto: jest.fn(async () => photoFolder.fresh) };
+});

@@ -1,32 +1,41 @@
 // The camera window every photo starts from: the live camera, then the picture
-// held still the moment it's taken. While a meal is being read, a band of light
-// runs down the photo (still, with Reduce Motion).
+// held still the moment it's taken, then lit up in fresh light. While a meal is
+// being read, a band of light runs down the photo (still, with Reduce Motion).
 
 import { CameraView } from 'expo-camera';
 import { LinearGradient } from 'expo-linear-gradient';
-import { type RefObject, useEffect, useState } from 'react';
+import { type ReactNode, type RefObject, useEffect, useState } from 'react';
 import { Animated, Easing, Image, StyleSheet, View } from 'react-native';
 
+import { FreshPicture } from '@/components/FreshLight.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, gradient, radius, size } from '@/theme/tokens.ts';
 
 export function SnapWindow({
   camera,
   still,
+  fresh = null,
   reading = false,
   onReady,
+  children,
 }: {
   camera: RefObject<CameraView | null>;
   /** The picture just taken; null while the camera is live. */
   still: string | null;
+  /** The same picture in fresh light, once it's ready. */
+  fresh?: string | null;
   reading?: boolean;
   onReady: () => void;
+  /** What sits on the picture. */
+  children?: ReactNode;
 }) {
   return (
     <View style={styles.window}>
       <CameraView ref={camera} style={styles.fill} facing="back" onCameraReady={onReady} />
       {still ? <Image testID="snap-still" source={{ uri: still }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {still && fresh ? <FreshPicture uri={fresh} testID="snap-fresh" /> : null}
       {still && reading ? <ReadingLight /> : null}
+      {children}
     </View>
   );
 }

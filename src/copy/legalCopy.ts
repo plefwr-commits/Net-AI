@@ -74,7 +74,7 @@ const privacy: LegalDoc = {
       title: 'What stays on your phone',
       points: [
         'Steps and sleep from Apple Health or Health Connect. Net AI only reads them, and never uploads them.',
-        'Your meal photos: the latest 500, so your meals show the real thing. They never go in a share picture, a report or a crew, and they are not counted in usage notes. Delete one or all of them, or stop keeping them, under Your plates in Settings. If your phone makes its own backup, your photos can be part of that backup.',
+        'Your meal photos: the latest 500, so your meals show the real thing. They never go in a share picture, a report or a crew, and they are not counted in usage notes. Fresh light, which brightens and crops them, runs on your phone too, with no AI. Delete one or all of them, or stop keeping them, under Your plates in Settings. If your phone makes its own backup, your photos can be part of that backup.',
         'Ask Coach chats and what the coach remembers about you. Turn off Let the coach remember any time, and it keeps and sends nothing new.',
         'Feel checks (energy, mood and tummy) and Food and feel lab experiments. If you ask Coach something, it also sees your lab experiment and your clearest pattern, never the checks themselves.',
         'Numbers off, hunger and fullness ratings, and the gentle check that notices a few light days in a row. If you ask Coach something, it only learns that numbers are off or that it should go easy.',

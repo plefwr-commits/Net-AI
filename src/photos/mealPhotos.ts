@@ -14,14 +14,17 @@ import { createStore, useStore } from '@/state/store.ts';
 // No extension on purpose: phones load photoFiles.native.ts.
 import { photoFiles } from '@/photos/photoFiles';
 
-import { cleanPhotos, joinPhotos, type MealPhoto, photoOfDish, photoOfMeal, photoSlug, type PhotoChange, withLoggedMeal, withoutPhotos, withPhoto } from './photoIndex.ts';
+import { cleanPhotos, joinPhotos, type MealPhoto, photoOfDish, photoOfMeal, photoSlug, type PhotoChange, withLoggedMeal, withNewLook, withoutPhotos, withPhoto } from './photoIndex.ts';
 
 const KEY = 'net-ai/meal-photos/v1';
 const key = (userId: string) => `${KEY}/${userId}`;
 
 /** A picture just taken: small, in temporary storage, not kept yet. */
 export interface SnappedPhoto {
+  /** As the camera took it. */
   uri: string;
+  /** The same picture in fresh light (freshen.ts), when that worked. */
+  fresh?: string;
 }
 
 /** A kept photo that's ready to show. */
@@ -34,25 +37,27 @@ interface PhotosState {
   userId: string | null;
   /** "Keep my meal photos": off means a photo is read and dropped. */
   keep: boolean;
+  /** "Fresh light on my photos": off means they're kept as the camera took them. */
+  fresh: boolean;
   photos: readonly MealPhoto[];
   /** Addresses looked up so far; null when the picture's file is gone. */
   uris: Readonly<Record<string, string | null>>;
 }
 
-const EMPTY: PhotosState = { userId: null, keep: true, photos: [], uris: {} };
+const EMPTY: PhotosState = { userId: null, keep: true, fresh: true, photos: [], uris: {} };
 
 export const mealPhotosStore = createStore<PhotosState>(EMPTY);
 
-function parse(raw: string | null): Pick<PhotosState, 'keep' | 'photos'> {
+function parse(raw: string | null): Pick<PhotosState, 'keep' | 'fresh' | 'photos'> {
   if (raw) {
     try {
-      const value = JSON.parse(raw) as { keep?: unknown; photos?: unknown };
-      return { keep: value.keep !== false, photos: cleanPhotos(value.photos) };
+      const value = JSON.parse(raw) as { keep?: unknown; fresh?: unknown; photos?: unknown };
+      return { keep: value.keep !== false, fresh: value.fresh !== false, photos: cleanPhotos(value.photos) };
     } catch {
       // Damaged: start again.
     }
   }
-  return { keep: true, photos: [] };
+  return { keep: true, fresh: true, photos: [] };
 }
 
 let loading: Promise<void> | null = null;
@@ -71,7 +76,7 @@ export function loadMealPhotos(): Promise<void> {
 
 function write(state: PhotosState): void {
   mealPhotosStore.set(state);
-  if (state.userId) void AsyncStorage.setItem(key(state.userId), JSON.stringify({ keep: state.keep, photos: state.photos })).catch(() => {});
+  if (state.userId) void AsyncStorage.setItem(key(state.userId), JSON.stringify({ keep: state.keep, fresh: state.fresh, photos: state.photos })).catch(() => {});
 }
 
 /** Saves a changed list and deletes the pictures that left it. */
@@ -93,21 +98,45 @@ export async function keepPhoto(snapped: SnappedPhoto, meal: { mealId: string | 
   if (userId && mealPhotosStore.get().userId !== userId) await loadMealPhotos();
   const state = mealPhotosStore.get();
   if (!userId || !state.keep) {
-    photoFiles.dropTemp(snapped.uri);
+    dropPhoto(snapped);
     return false;
   }
   const id = randomUUID();
-  const { uri, saved } = photoFiles.keep(id, snapped.uri);
+  const chosen = state.fresh && snapped.fresh ? snapped.fresh : snapped.uri;
+  const { uri, saved } = photoFiles.keep(id, chosen);
+  const isFresh = chosen === snapped.fresh;
+  // The look that wasn't chosen has done its job.
+  if (snapped.fresh) photoFiles.dropTemp(isFresh ? snapped.uri : snapped.fresh);
   mealPhotosStore.set({ ...state, uris: { ...state.uris, [id]: uri } });
-  apply(withPhoto(state.photos, { id, mealId: meal.mealId, slug: photoSlug(meal.name), name: meal.name, at: meal.at ?? new Date().toISOString() }));
+  apply(withPhoto(state.photos, { id, mealId: meal.mealId, slug: photoSlug(meal.name), name: meal.name, at: meal.at ?? new Date().toISOString(), ...(isFresh ? { fresh: true as const } : null) }));
   if (await saved) return true;
   removePhoto(id);
   return false;
 }
 
-/** The picture was never kept: throw it away. */
+/** The picture was never kept: throw it away, in both looks. */
 export function dropPhoto(snapped: SnappedPhoto): void {
   photoFiles.dropTemp(snapped.uri);
+  if (snapped.fresh) photoFiles.dropTemp(snapped.fresh);
+}
+
+/**
+ * Swaps a kept photo for its picture in fresh light. It gets a new name, so no
+ * screen shows the old one from memory. Gives back that name, or null when the
+ * phone couldn't store it and the photo stayed as it was.
+ */
+export async function relightPhoto(id: string, freshUri: string): Promise<string | null> {
+  const newId = randomUUID();
+  const { uri, saved } = photoFiles.keep(newId, freshUri);
+  if (!(await saved)) {
+    photoFiles.dropTemp(freshUri);
+    return null;
+  }
+  const state = mealPhotosStore.get();
+  mealPhotosStore.set({ ...state, uris: { ...state.uris, [newId]: uri } });
+  const change = withNewLook(state.photos, id, newId);
+  apply(change);
+  return change.gone.includes(newId) ? null : newId;
 }
 
 export function removePhoto(id: string): void {
@@ -126,6 +155,11 @@ export function removeAllPhotos(): void {
 export async function setKeepPhotos(keep: boolean): Promise<void> {
   await loadMealPhotos();
   write({ ...mealPhotosStore.get(), keep });
+}
+
+export async function setFreshLight(fresh: boolean): Promise<void> {
+  await loadMealPhotos();
+  write({ ...mealPhotosStore.get(), fresh });
 }
 
 /** A dish snapped in Chef mode becomes the photo of the meal it's logged as. */
@@ -185,10 +219,15 @@ export function usePhoto(photo: MealPhoto): ShownPhoto | null {
   return useShown(photo, usePhotos());
 }
 
-/** Every photo, newest first, and whether new ones are kept. */
-export function useMealPhotos(): { ready: boolean; keep: boolean; photos: readonly MealPhoto[] } {
-  const { userId, keep, photos, uris } = usePhotos();
-  return useMemo(() => ({ ready: userId !== null, keep, photos: photos.filter((p) => uris[p.id] !== null) }), [userId, keep, photos, uris]);
+/** Every photo, newest first, whether new ones are kept, and in which light. */
+export function useMealPhotos(): { ready: boolean; keep: boolean; fresh: boolean; photos: readonly MealPhoto[] } {
+  const { userId, keep, fresh, photos, uris } = usePhotos();
+  return useMemo(() => ({ ready: userId !== null, keep, fresh, photos: photos.filter((p) => uris[p.id] !== null) }), [userId, keep, fresh, photos, uris]);
+}
+
+/** Whether photos are shown and kept in fresh light. */
+export function useFreshLight(): boolean {
+  return usePhotos().fresh;
 }
 
 /** A guest signed in to an account: their photos come along. */
@@ -196,8 +235,8 @@ export async function moveMealPhotos(guestId: string, userId: string): Promise<v
   const guest = parse(await AsyncStorage.getItem(key(guestId)).catch(() => null));
   const theirs = parse(await AsyncStorage.getItem(key(userId)).catch(() => null));
   const { photos, gone } = joinPhotos(theirs.photos, guest.photos);
-  if (guest.photos.length > 0 || !guest.keep) {
-    await AsyncStorage.setItem(key(userId), JSON.stringify({ keep: theirs.keep && guest.keep, photos })).catch(() => {});
+  if (guest.photos.length > 0 || !guest.keep || !guest.fresh) {
+    await AsyncStorage.setItem(key(userId), JSON.stringify({ keep: theirs.keep && guest.keep, fresh: theirs.fresh && guest.fresh, photos })).catch(() => {});
   }
   await AsyncStorage.removeItem(key(guestId)).catch(() => {});
   await photoFiles.remove(gone).catch(() => {});

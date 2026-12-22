@@ -37,6 +37,25 @@ default) turns the whole thing off.
 - **Chef mode, plated:** an empty frame, "Snap your plate".
 - **Your plates** (Settings and Progress): every photo by month.
 
+## Fresh light (Part 3b)
+
+Phone photos of dinner are dim, yellow and half table. Each one is relit on the phone
+the moment it is taken, while the scan reads the untouched photo:
+
+- `src/photos/foodLook.ts` reads a 64 px copy: what white is (usually the plate, also
+  under yellow bulbs or in blue shade), how much light is missing, where the food is.
+- `src/photos/foodStudio.ts` draws it again on the graphics chip: more light with soft
+  highlights, a clean white plate, crisper and richer food, fresher greens, a tighter
+  crop (never less than about half of either side), and a soft, light table around it.
+  A very dark, grainy photo is smoothed instead of sharpened.
+- `src/photos/developPhoto.native.ts` (expo-gl) and `developPhoto.ts` (the browser)
+  load and save the picture; `freshen.ts` gives up after 5 seconds and keeps the photo.
+- The "Fresh light" chip on a new photo shows it as the camera took it, and the choice
+  sticks. The same switch is on Your plates. An older photo gets "Give it fresh light",
+  which shows the result first and swaps it only on "Keep it".
+
+Only one look is kept. Nothing is drawn in, removed or generated.
+
 ## What was removed
 
 The `food-image` Edge Function, its server code, the drawing counts table

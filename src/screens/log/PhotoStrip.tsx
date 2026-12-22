@@ -7,13 +7,14 @@ import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
-import type { SnappedPhoto } from '@/photos/mealPhotos.ts';
+import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function PhotoStrip({ photo, onLeaveOut, onAgain }: { photo: SnappedPhoto; onLeaveOut: () => void; onAgain?: () => void }) {
+  const freshLight = useFreshLight();
   return (
     <View style={styles.strip} testID="photo-strip">
-      <Image source={{ uri: photo.uri }} style={styles.picture} resizeMode="cover" accessibilityIgnoresInvertColors />
+      <Image source={{ uri: (freshLight && photo.fresh) || photo.uri }} style={styles.picture} resizeMode="cover" accessibilityIgnoresInvertColors />
       <View style={styles.words}>
         <AppText variant="small" weight="semibold">
           {copy.photos.carried}

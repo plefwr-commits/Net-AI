@@ -7,7 +7,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { deleteMeal, logMeal } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
-import { clearMealPhotos, keepPhoto, loadMealPhotos, mealPhotosStore, moveMealPhotos, setKeepPhotos } from '@/photos/mealPhotos.ts';
+import { clearMealPhotos, keepPhoto, loadMealPhotos, mealPhotosStore, moveMealPhotos, setFreshLight, setKeepPhotos } from '@/photos/mealPhotos.ts';
 import { MealRow } from '@/screens/home/MealRow.tsx';
 import { PortionSheet } from '@/screens/home/PortionSheet.tsx';
 import { PhotoScreen } from '@/screens/photos/PhotoScreen.tsx';
@@ -21,7 +21,7 @@ import { photoFolder } from './photoFilesMock.ts';
 
 let mockParams: Record<string, string> = {};
 jest.mock('expo-router', () => {
-  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), canGoBack: jest.fn(() => true) };
+  const router = { push: jest.fn(), replace: jest.fn(), back: jest.fn(), setParams: jest.fn(), canGoBack: jest.fn(() => true) };
   return { router, useRouter: () => router, useLocalSearchParams: () => mockParams, Redirect: () => null, Slot: () => null };
 });
 jest.mock('expo-camera', () => {
@@ -74,7 +74,7 @@ describe('keeping a photo', () => {
     expect([...photoFolder.kept.values()]).toEqual(['file:///small.jpg']);
     // Only the list is written: never the picture or where it is.
     expect(JSON.stringify(await stored('user-1'))).not.toMatch(/file:|base64|9j/);
-    mealPhotosStore.set({ userId: null, keep: true, photos: [], uris: {} });
+    mealPhotosStore.set({ userId: null, keep: true, fresh: true, photos: [], uris: {} });
     await loadMealPhotos();
     expect(photos()).toHaveLength(1);
   });
@@ -113,6 +113,32 @@ describe('keeping a photo', () => {
     await keepPhoto({ uri: 'file:///small.jpg' }, { mealId: null, name: 'Chicken bowl' });
     const logged = logMeal(input);
     expect(photos()[0].mealId).toBe(logged?.id);
+  });
+});
+
+describe('fresh light', () => {
+  const both = { uri: 'file:///small.jpg', fresh: 'file:///fresh.jpg' };
+
+  it('keeps the relit picture, and throws away the other look', async () => {
+    await keepPhoto(both, { mealId: 'm', name: 'Oats' });
+    expect([...photoFolder.kept.values()]).toEqual(['file:///fresh.jpg']);
+    expect(photoFolder.dropped).toEqual(['file:///small.jpg']);
+    expect(photos()[0].fresh).toBe(true);
+  });
+
+  it('keeps it as the camera took it when switched off, and remembers that', async () => {
+    await setFreshLight(false);
+    await keepPhoto(both, { mealId: 'm', name: 'Oats' });
+    expect([...photoFolder.kept.values()]).toEqual(['file:///small.jpg']);
+    expect(photoFolder.dropped).toEqual(['file:///fresh.jpg']);
+    expect(photos()[0].fresh).toBeUndefined();
+    expect((await stored('user-1')).fresh).toBe(false);
+  });
+
+  it('drops both looks when photos are switched off', async () => {
+    await setKeepPhotos(false);
+    await keepPhoto(both, { mealId: 'm', name: 'Oats' });
+    expect(photoFolder.dropped).toEqual(['file:///small.jpg', 'file:///fresh.jpg']);
   });
 });
 
@@ -197,6 +223,22 @@ describe('Snap your plate', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
+  it('lights the photo up, and the chip switches the look', async () => {
+    photoFolder.fresh = 'file:///fresh.jpg';
+    mockParams = { meal: 'meal-9', name: 'Ramen' };
+    await render(<SnapScreen />);
+    await fireEvent.press(screen.getByTestId('photo-snap'));
+    await settle();
+    expect(screen.getByTestId('snap-fresh').props.source).toEqual({ uri: 'file:///fresh.jpg' });
+    await fireEvent.press(screen.getByTestId('snap-light'));
+    await settle();
+    expect(screen.queryByTestId('snap-fresh')).toBeNull();
+    await fireEvent.press(screen.getByTestId('snap-light'));
+    await settle();
+    await fireEvent.press(screen.getByTestId('photo-keep'));
+    expect([...photoFolder.kept.values()]).toEqual(['file:///fresh.jpg']);
+  });
+
   it('throws away a photo that is taken again or left behind', async () => {
     mockParams = { name: 'Ramen' };
     const view = await render(<SnapScreen />);
@@ -256,6 +298,41 @@ describe('Your plates', () => {
 describe('One photo', () => {
   beforeEach(() => {
     jest.spyOn(Image, 'getSize').mockImplementation(((_uri: string, done: (w: number, h: number) => void) => done(900, 1200)) as typeof Image.getSize);
+  });
+
+  it('shows an older photo in fresh light first, and swaps it only on Keep it', async () => {
+    photoFolder.fresh = 'file:///fresh.jpg';
+    await keepPhoto({ uri: 'file:///small.jpg' }, { mealId: 'm', name: 'Oats' });
+    const before = photos()[0];
+    mockParams = { id: before.id };
+    await render(<PhotoScreen />);
+    await settle();
+    await fireEvent.press(screen.getByTestId('photo-relight'));
+    await settle();
+    expect(screen.getByTestId('photo-relit').props.source).toEqual({ uri: 'file:///fresh.jpg' });
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    // Leaving it changes nothing.
+    await fireEvent.press(screen.getByTestId('photo-relight-leave'));
+    expect(photoFolder.dropped).toEqual(['file:///fresh.jpg']);
+    expect(photos()).toEqual([before]);
+    await fireEvent.press(screen.getByTestId('photo-relight'));
+    await settle();
+    await fireEvent.press(screen.getByTestId('photo-relight-keep'));
+    await settle();
+    expect(photos()).toEqual([{ ...before, id: expect.not.stringMatching(before.id), fresh: true }]);
+    expect([...photoFolder.kept.values()]).toEqual(['file:///fresh.jpg']);
+    expect(router.setParams).toHaveBeenCalledWith({ id: photos()[0].id });
+  });
+
+  it('says so when a photo cannot be relit, and leaves it alone', async () => {
+    await keepPhoto({ uri: 'file:///small.jpg' }, { mealId: 'm', name: 'Oats' });
+    mockParams = { id: photos()[0].id };
+    await render(<PhotoScreen />);
+    await settle();
+    await fireEvent.press(screen.getByTestId('photo-relight'));
+    await settle();
+    expect(text()).toContain('This one stays as it is.');
+    expect(photoFolder.kept.size).toBe(1);
   });
 
   it('names the dish and the day, and deletes only on a second tap', async () => {

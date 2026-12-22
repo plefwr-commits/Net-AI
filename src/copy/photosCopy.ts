@@ -19,6 +19,14 @@ export const photosCopy = {
   removeAll: 'Delete all my photos',
   removeAllConfirm: (n: number) => `Tap again to delete ${photos(n)}`,
 
+  // ---------- Fresh light: brighter, cleaner, closer
+  freshLight: 'Fresh light',
+  freshToggle: 'Fresh light on my photos',
+  freshDetail: 'Brighter, clearer and closer to the food. Done on this phone, with nothing added to your plate.',
+  relight: 'Give it fresh light',
+  relightLeave: 'Leave it as it was',
+  relightFailed: 'This one stays as it is.',
+
   // ---------- One photo
   of: (name: string) => `Your photo of ${name}`,
   see: 'See the photo',

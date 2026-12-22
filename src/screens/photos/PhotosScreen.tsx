@@ -1,7 +1,7 @@
 // Your plates: every meal you snapped, as a wall of real food, month by month.
 // The newest three of a month open with a big one. The pictures come from this
 // phone, so the wall needs no network. The switch to stop keeping photos and
-// "Delete all my photos" live here too.
+// "Delete all my photos" live here too, with the light they're kept in.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -17,7 +17,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
-import { removeAllPhotos, setKeepPhotos, useMealPhotos } from '@/photos/mealPhotos.ts';
+import { removeAllPhotos, setFreshLight, setKeepPhotos, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { type MealPhoto, PHOTOS_KEPT, photosByMonth } from '@/photos/photoIndex.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -42,7 +42,7 @@ function goBack() {
 }
 
 export function PhotosScreen() {
-  const { ready, keep, photos } = useMealPhotos();
+  const { ready, keep, fresh, photos } = useMealPhotos();
   const timeZone = useTimeZone();
   const [confirming, setConfirming] = useState(false);
   const rows = wallRows(photos, timeZone);
@@ -90,6 +90,7 @@ export function PhotosScreen() {
           ready ? (
             <View style={styles.foot}>
               <Toggle testID="photos-keep" label={copy.photos.keep} detail={copy.photos.keepDetail} value={keep} onChange={(on) => void setKeepPhotos(on)} />
+              {keep ? <Toggle testID="photos-fresh" label={copy.photos.freshToggle} detail={copy.photos.freshDetail} value={fresh} onChange={(on) => void setFreshLight(on)} /> : null}
               {photos.length > 0 ? (
                 <>
                   <AppText variant="small" tone="secondary">
@@ -164,5 +165,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  foot: { gap: spacing.sm, paddingTop: spacing.xl },
+  foot: { gap: spacing.lg, paddingTop: spacing.xl },
 });

@@ -1,5 +1,6 @@
 // Photo: snap, resize to 1024 px, ask Claude (one AI action). The picture holds
-// still while it's read. Confident: the confirm step. Unsure or unclear: the top
+// still while it's read, and lights up on the phone meanwhile; Claude always
+// reads it as it was taken. Confident: the confirm step. Unsure or unclear: the top
 // 3 guesses plus a search box, with the photo still there to look at. A guess is
 // never logged without the user's tap, and the photo goes with whatever they pick.
 
@@ -19,7 +20,8 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto, scanPhoto } from '@/log/api.ts';
 import { type ConfirmItem, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
-import { dropPhoto, type SnappedPhoto } from '@/photos/mealPhotos.ts';
+import { freshenPhoto } from '@/photos/freshen.ts';
+import { dropPhoto, type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
 import { color, opacity, radius, spacing } from '@/theme/tokens.ts';
 
@@ -40,12 +42,15 @@ export interface PhotoPanelProps {
   /** The small picture that goes with the meal; null when they start over. */
   photo: SnappedPhoto | null;
   onPhoto: (photo: SnappedPhoto | null) => void;
+  /** That picture in fresh light, a moment later. */
+  onFresh: (uri: string, fresh: string | null) => void;
   isGuest: boolean;
 }
 
-export function PhotoPanel({ onPick, photo, onPhoto, isGuest }: PhotoPanelProps) {
+export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest }: PhotoPanelProps) {
   const camera = useRef<CameraView>(null);
   const numbersOff = useNumbersOff();
+  const freshLight = useFreshLight();
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<PhotoState>({ kind: 'camera' });
 
@@ -59,9 +64,12 @@ export function PhotoPanel({ onPick, photo, onPhoto, isGuest }: PhotoPanelProps)
       const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
       onPhoto({ uri: prepared.uri });
       setState({ kind: 'reading', still: prepared.uri });
-      // The camera's full-size original has done its job.
-      dropPhoto({ uri: picture.uri });
-      const result = await scanPhoto(prepared.base64);
+      const lighting = freshenPhoto(picture.uri, picture.width, picture.height).then((fresh) => {
+        onFresh(prepared.uri, fresh);
+        // The camera's full-size original has done its job.
+        dropPhoto({ uri: picture.uri });
+      });
+      const [result] = await Promise.all([scanPhoto(prepared.base64), lighting]);
       if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
       else if (result.status === 'fallback') setState({ kind: 'fallback' });
       else if (result.confident && result.guesses.length > 0) onPick(fromPhotoGuess(result.guesses[0]));
@@ -83,7 +91,7 @@ export function PhotoPanel({ onPick, photo, onPhoto, isGuest }: PhotoPanelProps)
     return (
       <CameraGate>
         <View style={styles.wrap}>
-          <SnapWindow camera={camera} still={state.kind === 'reading' ? state.still : null} reading={reading} onReady={() => setReady(true)} />
+          <SnapWindow camera={camera} still={state.kind === 'reading' ? state.still : null} fresh={freshLight ? photo?.fresh : null} reading={reading} onReady={() => setReady(true)} />
           <PrimaryButton
             testID="snap"
             label={copy.log.snap}
