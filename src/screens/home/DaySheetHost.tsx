@@ -43,8 +43,8 @@ export function DaySheetHost({
           date: day,
           today,
           days: merged.days,
-          meals: merged.meals.values(),
-          workouts: merged.workouts.values(),
+          meals: [...merged.meals.values()],
+          workouts: [...merged.workouts.values()],
           timeZone,
           proteinTargetG,
         })}

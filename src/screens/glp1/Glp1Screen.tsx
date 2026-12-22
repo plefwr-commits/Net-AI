@@ -76,8 +76,8 @@ export function Glp1Screen() {
   const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
   const { glp1, now } = useGlp1Now({
     profile: profile ?? { weightKg: 0, pregnantOrBreastfeeding: false, unitPreference: 'metric' },
-    meals: home ? home.merged.meals.values() : [],
-    workouts: home ? home.merged.workouts.values() : [],
+    meals: home ? [...home.merged.meals.values()] : [],
+    workouts: home ? [...home.merged.workouts.values()] : [],
     timeZone,
     today,
     proteinTargetG: home?.state.targets.proteinG ?? 0,
@@ -225,9 +225,11 @@ export function Glp1Screen() {
                 </AppText>
               </FadeIn>
             ) : null}
-            <WeekChip now={now} />
+            <View style={styles.middle}>
+              <WeekChip now={now} />
+            </View>
             {now.note ? (
-              <AppText variant="small" weight="semibold" testID="glp1-note">
+              <AppText variant="small" weight="semibold" align="center" testID="glp1-note">
                 {t.notes[now.note]}
               </AppText>
             ) : null}
@@ -376,6 +378,7 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
   },
   dayOn: { backgroundColor: color.shieldWater, borderColor: color.shieldWater },
+  middle: { flexDirection: 'row', justifyContent: 'center' },
   shieldWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   why: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   whyIcon: { width: size.glp1Chip, height: size.glp1Chip, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

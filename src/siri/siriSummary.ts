@@ -45,9 +45,9 @@ export function currentSummary(nowMs: number = Date.now(), timeZone: string = de
   return todaySummary({
     day,
     numbersOff: numbersOffNow(),
-    mealsToday: mealsOnDay(merged.meals.values(), today, timeZone),
+    mealsToday: mealsOnDay([...merged.meals.values()], today, timeZone),
     water: { glasses: water.date === today ? water.glasses : 0, target: waterTargetToday(profile, merged, today) },
-    usuals: findUsuals(merged.meals.values(), nowMs, timeZone, SIRI_USUALS),
+    usuals: findUsuals([...merged.meals.values()], nowMs, timeZone, SIRI_USUALS),
     applied: appliedWatchIds(),
   });
 }

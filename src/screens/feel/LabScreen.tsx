@@ -277,8 +277,8 @@ export function LabScreen() {
   const now = feelNow({
     checks: feel.checks,
     runs: feel.runs,
-    meals: merged.meals.values(),
-    workouts: merged.workouts.values(),
+    meals: [...merged.meals.values()],
+    workouts: [...merged.workouts.values()],
     checkins,
     timeZone,
     today,

@@ -8,7 +8,8 @@ A phone-first nutrition app. Expo (React Native) + TypeScript with an EAS develo
 New features are on hold until the app is in real people's hands. [LAUNCH.md](LAUNCH.md) is
 the ordered list from here to the stores (accounts, keys, builds, TestFlight, Plus, review),
 with what's already done in the code. [STORE.md](STORE.md) has the store listing in English
-and Spanish. Two tools measure whether the app is working:
+and Spanish, and the store pictures (`npm run store:pictures` makes them again from the
+app as it is). Two tools measure whether the app is working:
 
 - `npm run bench:scan`: the photo scan's accuracy, speed and cost on 60 weighed meals
   (Nutrition5k), for one model or several, and against another app on the same photos.

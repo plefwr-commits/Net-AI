@@ -96,7 +96,9 @@ describe('Log food: search', () => {
     expect(screen.queryByTestId('confirm-estimate')).toBeNull(); // search data is not an AI estimate
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     await fireEvent.press(screen.getByTestId('confirm-servings-2'));
-    expect(text()).toContain('210 cal, 3g protein'); // protein shows in whole grams
+    // Protein first and in whole grams; a screen reader hears both as one line.
+    expect(text()).toMatch(/3g \| protein \| 210 \| calories/);
+    expect(screen.getByTestId('confirm-totals').props.accessibilityLabel).toBe('210 cal, 3g protein');
     await fireEvent.press(screen.getByTestId('log-it'));
     expect(loggedMeals()).toEqual([
       expect.objectContaining({ foodName: 'Banana', portion: '1 medium', servings: 2, caloriesPerServing: 105, source: 'search', isEstimate: false }),

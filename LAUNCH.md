@@ -211,9 +211,9 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
 
 1. Words: [STORE.md](STORE.md) has the name, subtitle, keywords and description in
    English and Spanish.
-2. Screenshots: iPhone 6.9-inch (1320 x 2868) is the one size Apple requires now.
-   Take them from the development build on your phone, or ask Claude to make framed
-   ones with captions.
+2. Pictures: ready in `store/pictures`, in English and Spanish, for both stores.
+   [STORE.md](STORE.md) says which folder goes where. After a change to the app, run
+   `npm run store:pictures` to make them again.
 3. **App Privacy** in App Store Connect: see [Privacy answers](#privacy-answers-for-the-stores).
 4. **Age rating:** answer the questionnaire honestly (no mature content). The app itself
    stops anyone under 18 at setup; say so in the review notes.

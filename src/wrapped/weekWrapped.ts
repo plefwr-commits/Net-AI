@@ -50,7 +50,7 @@ export function wrappedFor(input: {
     weekStart,
     through,
     scores: days.map((d) => scoreOn(d, input.profile, input.merged, input.state, input.timeZone)),
-    meals: input.merged.meals.values(),
+    meals: [...input.merged.meals.values()],
     timeZone: input.timeZone,
     sleep: Object.values(input.checkins).map((c) => ({ date: c.date, hours: c.hours })),
     sleepMin: sleepNeed(ageOn(input.profile.birthDate, app.date)).min,

@@ -83,6 +83,7 @@
     "typecheck": "tsc --noEmit",
     "latency": "tsx scripts/latency.ts",
     "bench:scan": "tsx scripts/bench/scan-accuracy.ts",
+    "store:pictures": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning scripts/store/make.mjs",
     "typecheck:functions": "cd supabase/functions && deno check --config deno.json _shared/*.ts _shared/core/*.ts */index.ts",
     "check": "npm run lint && npm run typecheck && npm run typecheck:functions && npm test",
     "lint": "expo lint --max-warnings 0",

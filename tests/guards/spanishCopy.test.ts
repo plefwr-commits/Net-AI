@@ -95,7 +95,7 @@ describe('Spanish copy', () => {
   });
 
   it('keeps the exact lines the app depends on, in Spanish', () => {
-    expect(spanishCopy.protein.toGo(38)).toBe('faltan 38g');
+    expect(spanishCopy.protein.toGo(38)).toBe('Faltan 38g');
     expect(spanishCopy.settings.languages).toEqual({ auto: 'Automático', en: 'English', es: 'Español' });
     expect(spanishCopy.time.shortDate(1, 9)).toBe('9 ene');
     expect(spanishCopy.time.longDate(12, 9, 2026)).toBe('9 dic 2026');

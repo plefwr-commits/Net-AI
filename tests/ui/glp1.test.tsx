@@ -234,7 +234,7 @@ describe('The GLP-1 card on Home (Stage 46)', () => {
     await fireEvent.press(screen.getByTestId('glp1-part-water'));
     await flush();
     expect(words('glp1-count')).toBe('Shield up!');
-    expect(words('glp1-up')).toBe('Shield up! Protein, water, fiber and meals all done.');
+    expect(words('glp1-up')).toBe('Protein, water, fiber and meals, all done.');
     expect(screen.getByTestId('glp1-shield-up')).toBeTruthy();
     expect(screen.getByTestId('glp1-shield').props.accessibilityLabel).toBe('Shield up: protein, water, fiber and meals all done');
     expect(glp1Store.get().shieldDays).toEqual([TODAY]);
@@ -313,7 +313,7 @@ describe('The GLP-1 companion screen (Stage 46)', () => {
     await setGlp1({});
     await openScreen(fullDay());
     expect(words('glp1-big-count')).toBe('Shield up!');
-    expect(words('glp1-big-up')).toBe('Shield up! Protein, water, fiber and meals all done.');
+    expect(words('glp1-big-up')).toBe('Protein, water, fiber and meals, all done.');
     expect(screen.getByTestId('glp1-big-shield-protein-done')).toBeTruthy();
     expect(screen.getByTestId(`glp1-week-${TODAY}`).props.accessibilityLabel).toBe('Monday: shield up');
     expect(words('glp1-week-count')).toBe('1 shield up this week');

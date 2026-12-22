@@ -35,7 +35,7 @@ export const glp1CopyEs: Widen<typeof glp1Copy> = {
   shieldCount: (done: number) => (done >= 4 ? '¡Escudo arriba!' : `${done} de 4`),
   shieldLabel: (done: number) =>
     done >= 4 ? 'Escudo arriba: proteína, agua, fibra y comidas, todo listo' : `Escudo: ${done} de 4 partes listas`,
-  shieldUp: '¡Escudo arriba! Proteína, agua, fibra y comidas, todo listo.',
+  shieldUp: 'Las cuatro partes, completas.',
   addWater: 'Agregar un vaso de agua',
   glasses: (n: number, of: number) => `${n} de ${of} ${plural(of, 'vaso', 'vasos')}`,
   partGrams: (n: number, of: number) => `${n}/${of}g`,

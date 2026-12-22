@@ -94,7 +94,7 @@ const TOPIC_WORDS_ES: Readonly<Partial<Record<CoachTopic, RegExp>>> = {
   calories: spanishWords('calor[ií]as?|kcal'),
   snack: spanishWords('snacks?|botanas?|botanita|bocadillos?|tentempi[eé]s?|refrigerios?|entre comidas|algo ligero|un poco de hambre|algo para picar'),
   workout: spanishStems('entren|ejercicio|gimnasio|gym|correr|corriendo|pesas|levantar|pre[- ]?entreno|post[- ]?entreno|power ?ups?'),
-  meal: spanishStems('comer(?![a-záéíóúñü])|comida|desayun|almuerz|almorzar|cena|cenar|com[ií](?![a-záéíóúñü])|cocin|recetas?|hambre|qu[eé] (?:hago|como|puedo hacer|preparo)'),
+  meal: spanishStems('comer(?![a-záéíóúñü])|comida|desayun|almuerz|almorzar|cena|cenar|ceno(?![a-záéíóúñü])|cen[eé](?![a-záéíóúñü])|meriend|merend|com[ií](?![a-záéíóúñü])|cocin|recetas?|hambre|qu[eé] (?:hago|como|puedo hacer|preparo)'),
   week: spanishWords('semanas?|semanal|progreso|c[oó]mo me fue|resumen|mes'),
   streak: spanishWords('rachas?|seguidos|seguidas|motivaci[oó]n|motivad[oa]|seguir|rendirme|me rindo'),
   water: spanishWords('agua|hidrataci[oó]n|hidratad[oa]|hidratarme|sed|beber|tomar agua'),

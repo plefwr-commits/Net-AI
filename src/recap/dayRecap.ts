@@ -18,7 +18,7 @@ import type { Profile } from '@/profile/profile.ts';
 export const RECAP_DAYS_BACK = 30;
 
 export function scoreOn(date: LocalDate, profile: Profile, merged: MergedHome, state: HomeState, timeZone: string): DayScore {
-  const meals = mealsOnDay(merged.meals.values(), date, timeZone);
+  const meals = mealsOnDay([...merged.meals.values()], date, timeZone);
   const workouts = [...merged.workouts.values()].filter((w) => w.date === date);
   return scoreDay({
     date,

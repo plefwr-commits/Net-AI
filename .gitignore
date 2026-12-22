@@ -55,3 +55,6 @@ dist-pages/
 
 # Photo scan accuracy test downloads (scripts/bench)
 .bench/
+
+# Working files of npm run store:pictures
+.store/

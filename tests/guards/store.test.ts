@@ -6,6 +6,8 @@ import path from 'node:path';
 
 import { findBannedAiPhrase } from '@core/aiText.ts';
 
+import { BANNER, PICTURES } from '../../scripts/store/captions.ts';
+
 const md = fs.readFileSync(path.join(process.cwd(), 'STORE.md'), 'utf8');
 const [, english = '', spanish = ''] = md.split(/^## (?:English \(U\.S\.\)|Español \(México\))$/m);
 const spanishListing = spanish.split(/^## /m)[0];
@@ -66,5 +68,34 @@ describe.each(LISTINGS)('store listing ($lang)', (l) => {
     expect(description).toMatch(/renews automatically|se renueva solo/);
     expect(description).toContain('https://plefwr-commits.github.io/Net-AI/terms/');
     expect(description).toContain('https://plefwr-commits.github.io/Net-AI/privacy/');
+  });
+});
+
+describe('store pictures', () => {
+  const headline = (text: string) => text.split('/').join(' ');
+  const words = [...PICTURES.flatMap((p) => [...p.en, ...p.es]), BANNER.en, BANNER.es].map(headline);
+
+  it('carry the headlines STORE.md lists, in that order', () => {
+    const rows = [...md.matchAll(/^\| \d \| [^|]+ \| ([^|]+) \| ([^|]+) \|$/gm)].map((m) => [m[1], m[2]]);
+    expect(PICTURES.map((p) => [headline(p.en[0]), headline(p.es[0])])).toEqual(rows);
+  });
+
+  it('are all there, in both languages and every size', () => {
+    for (const lang of ['en', 'es']) {
+      for (const store of ['iphone-large', 'iphone-medium', 'google-play']) {
+        const made = fs.readdirSync(path.join(process.cwd(), 'store/pictures', lang, store)).filter((f) => /^\d/.test(f));
+        expect(made.sort()).toEqual(PICTURES.map((p, i) => `${i + 1}-${p.key}.jpg`));
+      }
+      expect(fs.existsSync(path.join(process.cwd(), 'store/pictures', lang, 'google-play/feature-graphic.jpg'))).toBe(true);
+    }
+  });
+
+  it("say nothing a store turns down, and follow the app's copy rules", () => {
+    for (const text of words) {
+      expect(findBannedAiPhrase(text)).toBeNull();
+      expect(text.includes(EM_DASH) || EMOJI.test(text)).toBe(false);
+      expect(text).not.toMatch(/[$€#%]|\b(free|best|cheap\w*|price|sale|gratis|mejor|precio|oferta)\b/i);
+      expect(text).not.toMatch(/\b(left|remaining|budgets?|goals?|eat less|metas?|come menos|quedan)\b/i);
+    }
   });
 });

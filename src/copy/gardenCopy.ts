@@ -12,7 +12,7 @@ export const gardenCopy = {
   fiberOf: (grams: number, target: number) => `${grams}g of ${target}g`,
   fiberHit: (grams: number) => `${grams}g, hit`,
   plantsPill: 'Plants',
-  plantsCount: (n: number) => `${n} this week`,
+  plantsCount: (n: number) => plural(n, 'plant', 'plants'),
   fiberLabel: (grams: number, target: number) => `Fiber today: ${grams} grams of ${target}`,
   plantsLabel: (n: number) => `${n} different ${plural(n, 'plant', 'plants')} this week`,
   newPlants: (n: number) => `+${n} new ${plural(n, 'plant', 'plants')}`,

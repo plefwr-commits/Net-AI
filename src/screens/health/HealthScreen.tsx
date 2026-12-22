@@ -327,8 +327,8 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const home = profile ? homeNow(profile, data.server, ops, timeZone, nowMs) : null;
   const glp1 = useGlp1Now({
     profile: profile ?? { weightKg: 0, pregnantOrBreastfeeding: false, unitPreference: 'metric' },
-    meals: home ? home.merged.meals.values() : [],
-    workouts: home ? home.merged.workouts.values() : [],
+    meals: home ? [...home.merged.meals.values()] : [],
+    workouts: home ? [...home.merged.workouts.values()] : [],
     timeZone,
     today: day,
     proteinTargetG: home?.state.targets.proteinG ?? 0,

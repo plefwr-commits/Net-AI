@@ -78,8 +78,8 @@ export function PartChips({ now, today, numbersOff }: { now: Glp1Now; today: Loc
               style={({ pressed }) => [...style, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               {body}
-              <View style={[styles.plus, { backgroundColor: done ? color.onPrimary : tint }]}>
-                <Icon name="add" tint={done ? tint : color.onPrimary} small />
+              <View style={[styles.plus, { backgroundColor: done ? color.surface : tint }]}>
+                <Icon name="add" tint={color.onPrimary} small />
               </View>
             </Pressable>
           );

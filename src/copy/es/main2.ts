@@ -61,6 +61,8 @@ export const esPart2: Part2 = {
     noMatches: 'Todavía no hay resultados. Prueba con menos palabras.',
     portionLabel: 'Porción',
     howMuch: 'Cuánto',
+    resultProtein: 'proteína',
+    resultCalories: 'calorías',
     logIt: 'Registrarlo',
     perPortion: (kcal: number, protein: number, portion: string) =>
       `${formatNumber(kcal)} cal, ${formatGrams(protein)} de proteína por ${portion}`,
@@ -221,7 +223,7 @@ export const esPart2: Part2 = {
     waterHow: 'Unos 35 ml por kg de peso, más unos 500 ml por hora de ejercicio. La comida y otras bebidas también cuentan.',
     scoreTitle: 'Puntaje de salud',
     scoreLabels: { building: 'Construyendo', onTheWay: 'En camino', strong: 'Fuerte', thriving: 'Brillando' },
-    parts: { showingUp: 'Aparecer', protein: 'Proteína', moving: 'Moverte', spread: 'Proteína repartida' },
+    parts: { showingUp: 'Constancia', protein: 'Proteína', moving: 'Movimiento', spread: 'Proteína repartida' },
     wins: {
       showingUp: 'registra algo hoy para seguir apareciendo.',
       protein: 'agrega una comida con proteína a tu próxima comida.',
@@ -244,7 +246,7 @@ export const esPart2: Part2 = {
       energy: { label: 'Más energía', detail: 'Combustible constante que dura todo el día.' },
       strength: { label: 'Más fuerza', detail: 'Proteína para construir y mantener músculo.' },
       health: { label: 'Salud a largo plazo', detail: 'Hábitos pequeños que suman.' },
-      confidence: { label: 'Sentirme bien', detail: 'Aparecer por ti, todos los días.' },
+      confidence: { label: 'Sentirme bien', detail: 'Estar ahí para ti, todos los días.' },
       performance: { label: 'Rendimiento', detail: 'Combustible para entrenar y competir.' },
     },
     dietLabel: '¿Cómo comes?',

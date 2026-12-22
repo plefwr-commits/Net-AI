@@ -9,10 +9,11 @@ import { SERVING_STEPS } from '@core/meals.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { Card } from '@/components/Card.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { FreshLightChip } from '@/components/FreshLight.tsx';
 import { Icon } from '@/components/Icon.tsx';
-import { copy, formatServings } from '@/copy/en-US.ts';
+import { copy, formatGrams, formatNumber, formatServings } from '@/copy/en-US.ts';
 import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -31,7 +32,7 @@ export function confirmTotals(item: ConfirmItem, choice: ConfirmChoice) {
   };
 }
 
-function Chip({ label, selected, onPress, testID }: { label: string; selected: boolean; onPress: () => void; testID?: string }) {
+function Chip({ label, selected, onPress, testID, quarter = false }: { label: string; selected: boolean; onPress: () => void; testID?: string; quarter?: boolean }) {
   return (
     <Pressable
       testID={testID}
@@ -39,12 +40,39 @@ function Chip({ label, selected, onPress, testID }: { label: string; selected: b
       accessibilityState={{ selected }}
       aria-checked={selected}
       onPress={onPress}
-      style={[styles.chip, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
+      style={[styles.chip, quarter ? styles.quarter : null, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
     >
       <AppText variant="small" weight={selected ? 'semibold' : 'medium'}>
         {label}
       </AppText>
     </Pressable>
+  );
+}
+
+/** What the meal comes to, protein first: the numbers change as the portion does. */
+function Totals({ calories, protein }: { calories: number; protein: number }) {
+  return (
+    <Card style={styles.totals}>
+      <View style={styles.totalsRow} accessible accessibilityLabel={copy.home.mealNumbers(calories, protein)} accessibilityLiveRegion="polite" testID="confirm-totals">
+        <View style={styles.total}>
+          <AppText variant="display" weight="bold" tone="protein" align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.tails} testID="confirm-protein">
+            {formatGrams(protein)}
+          </AppText>
+          <AppText variant="small" weight="semibold" tone="secondary" align="center">
+            {copy.log.resultProtein}
+          </AppText>
+        </View>
+        <View style={styles.rule} />
+        <View style={styles.total}>
+          <AppText variant="headline" weight="semibold" align="center" numberOfLines={1} adjustsFontSizeToFit testID="confirm-calories">
+            {formatNumber(calories)}
+          </AppText>
+          <AppText variant="small" weight="semibold" tone="secondary" align="center">
+            {copy.log.resultCalories}
+          </AppText>
+        </View>
+      </View>
+    </Card>
   );
 }
 
@@ -104,6 +132,7 @@ export function ConfirmMeal({
           {copy.log.estimate}
         </AppText>
       ) : null}
+      {numbersOff ? null : <Totals calories={totals.calories} protein={totals.protein} />}
 
       {item.portions.length > 1 ? (
         <View style={styles.group}>
@@ -130,11 +159,12 @@ export function ConfirmMeal({
         <AppText variant="small" weight="semibold">
           {copy.log.howMuch}
         </AppText>
-        <View style={styles.chips}>
+        <View style={[styles.chips, styles.steps]}>
           {SERVING_STEPS.map((step) => (
             <Chip
               key={step}
               testID={`confirm-servings-${step}`}
+              quarter
               label={formatServings(step)}
               selected={step === choice.servings}
               onPress={() => onChange({ ...choice, servings: step })}
@@ -147,11 +177,7 @@ export function ConfirmMeal({
         <AppText weight="semibold" tone="secondary" testID="confirm-totals">
           {copy.calm.logQuiet}
         </AppText>
-      ) : (
-        <AppText variant="bodyLarge" weight="semibold" testID="confirm-totals">
-          {copy.home.mealNumbers(totals.calories, totals.protein)}
-        </AppText>
-      )}
+      ) : null}
     </View>
   );
 }
@@ -188,7 +214,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  totals: { paddingVertical: spacing.md },
+  totalsRow: { flexDirection: 'row', alignItems: 'stretch' },
+  total: { flex: 1, justifyContent: 'flex-end', gap: spacing.xxs, paddingHorizontal: spacing.sm },
+  /** Room for the tail of the "g", which a one-line text would cut off. */
+  tails: { paddingBottom: spacing.xs, marginBottom: -spacing.xs },
+  rule: { width: size.hairline, backgroundColor: color.border },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  steps: { gap: spacing.xs },
+  /** Eight steps in two even rows of four. */
+  quarter: { flexGrow: 1, flexBasis: '22%', paddingHorizontal: spacing.xs },
   chip: {
     minHeight: size.touchMin,
     borderRadius: radius.md,

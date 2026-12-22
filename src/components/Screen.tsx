@@ -2,9 +2,10 @@ import { type ComponentRef, type ReactNode, useEffect, useRef } from 'react';
 import { KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { color, duration, gutter, size, spacing } from '@/theme/tokens.ts';
+import { color, gutter, size, spacing } from '@/theme/tokens.ts';
 
 import { Marble } from './Material.tsx';
+import { SoftEdges, useBeyond } from './SoftEdge.tsx';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -26,6 +27,7 @@ export interface ScreenProps {
 
 export function Screen({ children, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll, page }: ScreenProps) {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { beyond, watch } = useBeyond();
   useEffect(() => {
     if (page !== undefined) scroller.current?.scrollTo?.({ y: 0, animated: false });
   }, [page]);
@@ -40,23 +42,29 @@ export function Screen({ children, footer, scroll = true, center = false, onRefr
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {header ? <View style={styles.header}>{header}</View> : null}
         {scroll ? (
-          <ScrollView
-            ref={scroller}
-            testID="screen-scroll"
-            style={styles.flex}
-            onScroll={onScroll}
-            scrollEventThrottle={onScroll ? duration.scrollThrottle : undefined}
-            contentContainerStyle={styles.scrollContent}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-            refreshControl={
-              onRefresh ? (
-                <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.accent} colors={[color.accent]} progressBackgroundColor={color.surface} />
-              ) : undefined
-            }
-          >
-            {body}
-          </ScrollView>
+          // The tab bar has an edge of its own.
+          <SoftEdges beyond={beyond} bottom={footer !== undefined || !tab}>
+            <ScrollView
+              {...watch}
+              ref={scroller}
+              testID="screen-scroll"
+              style={styles.flex}
+              onScroll={(event) => {
+                watch.onScroll(event);
+                onScroll?.(event);
+              }}
+              contentContainerStyle={styles.scrollContent}
+              keyboardShouldPersistTaps="handled"
+              showsVerticalScrollIndicator={false}
+              refreshControl={
+                onRefresh ? (
+                  <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={color.accent} colors={[color.accent]} progressBackgroundColor={color.surface} />
+                ) : undefined
+              }
+            >
+              {body}
+            </ScrollView>
+          </SoftEdges>
         ) : (
           body
         )}

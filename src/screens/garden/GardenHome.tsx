@@ -38,7 +38,7 @@ export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = fals
           accessibilityLabel={copy.garden.fiberLabel(grams, fiberTarget)}
           accessibilityHint={copy.garden.open}
           onPress={() => openGarden('pill')}
-          style={({ pressed }) => [styles.pill, hit ? styles.pillHit : null, pressed ? styles.pressed : null]}
+          style={({ pressed }) => [styles.pill, styles.fiberPill, hit ? styles.pillHit : null, pressed ? styles.pressed : null]}
         >
           <View style={styles.pillTop}>
             <Icon name="leaf" tint={color.fiber} small />
@@ -122,7 +122,6 @@ export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | n
 const styles = StyleSheet.create({
   strip: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
   pill: {
-    flex: 1,
     borderRadius: radius.md,
     borderWidth: size.hairline,
     borderColor: color.border,
@@ -132,8 +131,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     minHeight: size.touchMin,
   },
+  fiberPill: { flex: 1 },
   pillHit: { backgroundColor: color.surfaceRaised, borderColor: color.borderStrong },
-  plantsPill: { flex: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: color.border },
+  plantsPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: color.border },
   pressed: { backgroundColor: color.surfaceRaised, transform: [{ scale: size.pressScale }] },
   pillTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
   track: { height: size.fiberBar, borderRadius: radius.pill, backgroundColor: color.fiberTrack, overflow: 'hidden' },

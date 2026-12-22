@@ -56,6 +56,8 @@ describe('coach topics in Spanish', () => {
     ['Quiero una botana', 'snack'],
     ['Hoy voy al gimnasio', 'workout'],
     ['¿Qué hago de cenar?', 'meal'],
+    ['¿Qué ceno hoy?', 'meal'],
+    ['¿Qué meriendo?', 'meal'],
     ['¿Cómo me fue esta semana?', 'week'],
     ['Perdí mi racha', 'streak'],
     ['¿Cuánta agua debo tomar?', 'water'],

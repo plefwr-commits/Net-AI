@@ -13,7 +13,7 @@ export const gardenCopyEs: Widen<typeof gardenCopy> = {
   fiberOf: (grams: number, target: number) => `${grams}g de ${target}g`,
   fiberHit: (grams: number) => `${grams}g, ¡logrado!`,
   plantsPill: 'Plantas',
-  plantsCount: (n: number) => `${n} esta semana`,
+  plantsCount: (n: number) => plural(n, 'planta', 'plantas'),
   fiberLabel: (grams: number, target: number) => `Fibra de hoy: ${grams} gramos de ${target}`,
   plantsLabel: (n: number) => `${n} ${plural(n, 'planta distinta', 'plantas distintas')} esta semana`,
   newPlants: (n: number) => `+${n} ${plural(n, 'planta nueva', 'plantas nuevas')}`,
@@ -26,7 +26,7 @@ export const gardenCopyEs: Widen<typeof gardenCopy> = {
         : n < 20
           ? `¡Brotando! ${n} plantas esta semana.`
           : n < 30
-            ? `¡Con botones! ${n} plantas. ${30 - n} más para la floración completa.`
+            ? `¡En capullo! ${n} plantas. ${30 - n} más para la floración completa.`
             : `¡Floración completa! ${n} plantas distintas esta semana.`,
   tryNext: (idea: string) => {
     const text = String(idea);
@@ -47,7 +47,7 @@ export const gardenCopyEs: Widen<typeof gardenCopy> = {
       : n >= 30
         ? 'Floración completa. Cada planta desde aquí es una flor extra.'
         : `${30 - n} más para la floración completa.`,
-  stages: ['Semillas', 'Brotando', 'Con botones', 'Floración completa'],
+  stages: ['Semillas', 'Brotando', 'En capullo', 'Floración completa'],
   groups: {
     veg: 'Verduras',
     fruit: 'Frutas',

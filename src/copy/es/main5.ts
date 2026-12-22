@@ -163,8 +163,8 @@ export const esPart5: Part5 = {
       fridge: 'Cocina lo que tienes',
       surprise: 'Gira por un plato',
       quiz: (best: number) => (best > 0 ? `Tu mejor: ${n(best)} de 5` : 'Cinco rondas. ¡Vamos!'),
-      noticed: 'Patrones en tus registros',
-      plate: 'Cómo le fue a tu última comida',
+      noticed: 'En tus registros',
+      plate: 'Tu última comida',
     },
     path: {
       title: (target: number) => `Camino a ${n(target)}g`,

@@ -40,6 +40,7 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
+import { SoftEdges, useBeyond } from '@/components/SoftEdge.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import {
@@ -94,7 +95,7 @@ import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
-import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
 import { EXPERIMENT_ICON, NotesCard } from './CoachNotes.tsx';
@@ -416,6 +417,7 @@ export function CoachScreen() {
   const nudgesOn = useCoachNudgesOn();
   const [nudgeResult, setNudgeResult] = useState<'on' | 'blocked' | 'failed' | null>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const { beyond, watch } = useBeyond();
   // Answers that arrive while the screen is open type in; older ones are just there.
   const [seenAtOpen] = useState(() => new Set(coach.messages.map((m) => m.id)));
 
@@ -456,8 +458,8 @@ export function CoachScreen() {
     profile && home && home.state.targets.proteinG > 0
       ? recoveryNow({
           profile,
-          meals: home.merged.meals.values(),
-          workouts: home.merged.workouts.values(),
+          meals: [...home.merged.meals.values()],
+          workouts: [...home.merged.workouts.values()],
           days: home.merged.days,
           timeZone,
           today,
@@ -478,8 +480,8 @@ export function CoachScreen() {
       feelNow({
         checks: feelData.checks,
         runs: feelData.runs,
-        meals: merged.meals.values(),
-        workouts: merged.workouts.values(),
+        meals: [...merged.meals.values()],
+        workouts: [...merged.workouts.values()],
         checkins,
         timeZone,
         today,
@@ -577,7 +579,7 @@ export function CoachScreen() {
         <>
           {coach.limited ? <PlusLimitLink inline scope={limitScope} from="coach" /> : null}
           {!coach.typing ? (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.suggestions} keyboardShouldPersistTaps="handled" testID="coach-suggestions">
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.suggestionRow} contentContainerStyle={styles.suggestions} keyboardShouldPersistTaps="handled" testID="coach-suggestions">
               {coach.messages.length > 0 ? <MoveChips onMove={move} disabled={coach.typing} /> : null}
               {suggestions.map((q) => (
                 <Pressable
@@ -674,7 +676,7 @@ export function CoachScreen() {
           </View>
         </Pressable>
       </View>
-      <View style={styles.pills} testID="coach-today">
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillRow} contentContainerStyle={styles.pills} keyboardShouldPersistTaps="handled" testID="coach-today">
         <View style={[styles.pill, styles.pillProtein]}>
           <Icon name={ctx.calm?.numbersOff ? 'leaf' : 'barbell'} tint={color.protein} small />
           <AppText variant="small" weight="semibold" tone="protein" testID="coach-protein-pill">
@@ -744,51 +746,55 @@ export function CoachScreen() {
             </AppText>
           </View>
         ) : null}
-      </View>
-
-      <ScrollView
-        ref={scroll}
-        style={styles.flex}
-        contentContainerStyle={styles.chat}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-        // Follows the chat as answers type in and their cards appear (the opener stays at the top until there's a chat).
-        onContentSizeChange={() => {
-          if (coach.messages.length > 0) scroll.current?.scrollToEnd({ animated: !reduceMotion });
-        }}
-        testID="coach-chat"
-      >
-        <CoachBubble
-          key={`read-${coach.vibe}`}
-          message={{ id: 'read', role: 'coach', text: coachRead(day, coach.vibe, profile.displayName, memory.on ? memory.items : []), actions: [], at: '' }}
-          animate={false}
-          kit={kit}
-          vibe={coach.vibe}
-        >
-          <View style={styles.movesBlock}>
-            <AppText variant="caption" weight="semibold" tone="secondary">
-              {copy.coachChat.movesTitle}
-            </AppText>
-            <MovesGrid onMove={move} targetG={ctx.proteinTargetG} quizBest={coach.quizBest} />
-          </View>
-        </CoachBubble>
-        {ready
-          ? coach.messages.map((m) =>
-              m.role === 'user' ? (
-                <View key={m.id} style={styles.userRow}>
-                  <View style={[styles.bubble, styles.userBubble]}>
-                    <AppText tone="onPrimary" weight="semibold" testID={`coach-msg-${m.id}`}>
-                      {m.text}
-                    </AppText>
-                  </View>
-                </View>
-              ) : (
-                <CoachBubble key={m.id} message={m} animate={!reduceMotion && !seenAtOpen.has(m.id)} kit={kit} vibe={coach.vibe} />
-              ),
-            )
-          : null}
-        {coach.typing ? <TypingDots vibe={coach.vibe} /> : null}
       </ScrollView>
+
+      <SoftEdges beyond={beyond}>
+        <ScrollView
+          {...watch}
+          ref={scroll}
+          style={styles.flex}
+          contentContainerStyle={styles.chat}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+          // Follows the chat as answers type in and their cards appear (the opener stays at the top until there's a chat).
+          onContentSizeChange={(width, height) => {
+            watch.onContentSizeChange(width, height);
+            if (coach.messages.length > 0) scroll.current?.scrollToEnd({ animated: !reduceMotion });
+          }}
+          testID="coach-chat"
+        >
+          <CoachBubble
+            key={`read-${coach.vibe}`}
+            message={{ id: 'read', role: 'coach', text: coachRead(day, coach.vibe, profile.displayName, memory.on ? memory.items : []), actions: [], at: '' }}
+            animate={false}
+            kit={kit}
+            vibe={coach.vibe}
+          >
+            <View style={styles.movesBlock}>
+              <AppText variant="caption" weight="semibold" tone="secondary">
+                {copy.coachChat.movesTitle}
+              </AppText>
+              <MovesGrid onMove={move} targetG={ctx.proteinTargetG} quizBest={coach.quizBest} />
+            </View>
+          </CoachBubble>
+          {ready
+            ? coach.messages.map((m) =>
+                m.role === 'user' ? (
+                  <View key={m.id} style={styles.userRow}>
+                    <View style={[styles.bubble, styles.userBubble]}>
+                      <AppText tone="onPrimary" weight="semibold" testID={`coach-msg-${m.id}`}>
+                        {m.text}
+                      </AppText>
+                    </View>
+                  </View>
+                ) : (
+                  <CoachBubble key={m.id} message={m} animate={!reduceMotion && !seenAtOpen.has(m.id)} kit={kit} vibe={coach.vibe} />
+                ),
+              )
+            : null}
+          {coach.typing ? <TypingDots vibe={coach.vibe} /> : null}
+        </ScrollView>
+      </SoftEdges>
     </Screen>
   );
 }
@@ -839,7 +845,9 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     paddingHorizontal: spacing.md,
   },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginTop: -spacing.md },
+  /** One line that slides, so the day's facts never push the chat down. */
+  pillRow: { flexGrow: 0, flexShrink: 0, marginHorizontal: -gutter, marginTop: -spacing.md },
+  pills: { gap: spacing.xs, paddingHorizontal: gutter },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   pillProtein: { backgroundColor: color.proteinSoft },
   pillStreak: { backgroundColor: color.goldSoft },
@@ -895,7 +903,7 @@ const styles = StyleSheet.create({
   },
   memoryChipOff: { borderColor: color.border, backgroundColor: color.surface },
   flexShrink: { flexShrink: 1 },
-  chat: { gap: spacing.md, paddingBottom: spacing.md },
+  chat: { gap: spacing.md, paddingTop: spacing.sm, paddingBottom: spacing.xl },
   coachBlock: { gap: spacing.sm },
   coachRow: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, maxWidth: '92%' },
   coachCol: { flexShrink: 1, gap: spacing.xs },
@@ -921,7 +929,9 @@ const styles = StyleSheet.create({
   },
   actionCook: { borderColor: color.borderGold, backgroundColor: color.chosen },
   actionMove: { borderColor: color.border, backgroundColor: color.surface },
-  suggestions: { gap: spacing.xs, paddingRight: spacing.md },
+  /** The chips slide off the edge of the screen, not off a margin. */
+  suggestionRow: { marginHorizontal: -gutter },
+  suggestions: { gap: spacing.xs, paddingHorizontal: gutter },
   suggestion: {
     justifyContent: 'center',
     minHeight: size.touchMin,

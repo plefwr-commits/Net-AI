@@ -5,6 +5,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -47,6 +48,9 @@ function AddButton() {
 export default function TabsLayout() {
   const quickOpen = useQuickAddOpen();
   const moment = useMomentShowing();
+  // The bar's own default height leaves too little room above the home bar, and
+  // the labels get cut off. So it's told: room for icon and label, then the inset.
+  const { bottom } = useSafeAreaInsets();
   return (
     <View style={styles.root}>
       <Tabs
@@ -54,7 +58,7 @@ export default function TabsLayout() {
           headerShown: false,
           tabBarActiveTintColor: readable(color.accent),
           tabBarInactiveTintColor: color.textQuiet,
-          tabBarStyle: moment ? styles.hidden : styles.bar,
+          tabBarStyle: moment ? styles.hidden : [styles.bar, { height: size.tabBar + bottom }],
           tabBarLabelStyle: styles.label,
           sceneStyle: styles.root,
         }}
@@ -76,7 +80,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     borderTopColor: color.border,
     borderTopWidth: size.hairline,
-    minHeight: size.tabBar,
     paddingTop: spacing.xs,
   },
   hidden: { display: 'none' },

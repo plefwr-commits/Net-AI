@@ -61,7 +61,7 @@ describe("What I've learned (Stage 21)", () => {
     await flush();
     expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('How well I know you: 33%');
     expect(text()).toContain('You keep coming back to chicken and Greek yogurt.');
-    expect(text()).toContain('You love bowls and Mexican.');
+    expect(text()).toContain('You love bowls and Mexican food.');
     expect(text()).toContain('Chicken burrito bowl, 10 times');
     expect(text()).toContain('| New |');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);

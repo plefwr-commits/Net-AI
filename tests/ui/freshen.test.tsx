@@ -24,7 +24,7 @@ beforeEach(() => {
 it('works from a smaller copy, and cleans up after itself', async () => {
   develop.mockResolvedValue('file:///fresh.jpg');
   expect(await freshenPhoto('file:///big.jpg', 4032, 3024)).toBe('file:///fresh.jpg');
-  expect(mockResize).toHaveBeenCalledWith({ width: 1920, height: null });
+  expect(mockResize).toHaveBeenCalledWith({ width: 1920 });
   expect(develop).toHaveBeenCalledWith('file:///work.jpg', 1600, 1200);
   expect(photoFolder.dropped).toEqual(['file:///work.jpg']);
 });

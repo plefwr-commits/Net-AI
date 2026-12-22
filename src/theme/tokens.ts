@@ -26,6 +26,8 @@ export const palette = {
   ivory: '#EDEAE2',
   marble: '#E4E2DA',
   marbleDeep: '#DCD5C8',
+  /** The marble picture's own average, for what has to vanish into the page. */
+  marblePage: '#E6E4DE',
   sand: '#D1C9B8',
   ink: '#191515',
   // Gold, from full light to shade.
@@ -344,6 +346,8 @@ export const gradient = {
   primary: [palette.gold, palette.goldBright],
   /** A plain card's surface: flat, so it reads as one calm plane. */
   card: [palette.white, palette.white],
+  /** Where a scrolling page meets something still: the marble, thinning to nothing. */
+  pageEdge: [palette.marblePage, withOpacity(palette.marblePage, opacity.none)],
   /** The band of light that sweeps across a badge. */
   shine: [withOpacity(palette.white, opacity.none), withOpacity(palette.white, opacity.glass), withOpacity(palette.white, opacity.none)],
   /** Stage 33: the coach's moves, each its own color. */

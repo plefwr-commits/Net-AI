@@ -82,7 +82,7 @@ export function LogFoodScreen() {
   const earlier = earlierDay ? { day: earlierDay, atMs: earlierMealInstant(earlierDay, mealKind, timeZone) } : undefined;
   // Ranked once per visit, so the row never reshuffles under a finger.
   const [usuals] = useState(() =>
-    findUsuals(mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values(), Date.now(), timeZone),
+    findUsuals([...mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values()], Date.now(), timeZone),
   );
 
   function pick(next: ConfirmItem) {

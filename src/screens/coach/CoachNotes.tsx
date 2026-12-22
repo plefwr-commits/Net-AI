@@ -66,7 +66,7 @@ function daysIn(from: LocalDate, through: LocalDate): number {
 function Tile({ icon, label, value, detail, index, testID, wide = false }: { icon: IconName; label: string; value: string; detail: string; index: number; testID: string; wide?: boolean }) {
   return (
     <FadeIn delayMs={index * duration.coachStagger} style={wide ? undefined : styles.tileWrap}>
-      <View style={[styles.tile, wide && styles.tileWide]} testID={testID}>
+      <View style={[styles.tile, wide ? null : styles.tileHalf]} testID={testID}>
         <View style={styles.row}>
           <Icon name={icon} tint={color.gold} small />
           <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
@@ -259,9 +259,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   tiles: { flexDirection: 'row', gap: spacing.xs },
   tileWrap: { flex: 1 },
-  tileWide: { flex: 0 },
+  tileHalf: { flex: 1 },
   tile: {
-    flex: 1,
     minHeight: size.coachNotesTile,
     gap: spacing.xxs,
     borderRadius: radius.md,

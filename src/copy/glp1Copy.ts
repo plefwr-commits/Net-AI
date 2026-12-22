@@ -35,7 +35,7 @@ export const glp1Copy = {
   partLabel: (part: string, done: boolean) => (done ? `${part}: done` : `${part}: not yet`),
   shieldCount: (done: number) => (done >= 4 ? 'Shield up!' : `${done} of 4`),
   shieldLabel: (done: number) => (done >= 4 ? 'Shield up: protein, water, fiber and meals all done' : `Shield: ${done} of 4 parts done`),
-  shieldUp: 'Shield up! Protein, water, fiber and meals all done.',
+  shieldUp: 'Protein, water, fiber and meals, all done.',
   addWater: 'Add a glass of water',
   glasses: (n: number, of: number) => `${n} of ${of} ${plural(of, 'glass', 'glasses')}`,
   partGrams: (n: number, of: number) => `${n}/${of}g`,

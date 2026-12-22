@@ -15,6 +15,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { PhotoCell, PhotoRow } from '@/components/PhotoCell.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { SoftEdges, useBeyond } from '@/components/SoftEdge.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -46,6 +47,7 @@ export function PhotosScreen() {
   const { ready, keep, fresh, photos } = useMealPhotos();
   const timeZone = useTimeZone();
   const [confirming, setConfirming] = useState(false);
+  const { beyond, watch } = useBeyond();
   const rows = wallRows(photos, timeZone);
   return (
     <Screen
@@ -57,57 +59,60 @@ export function PhotosScreen() {
         </>
       }
     >
-      <FlatList
-        testID="photo-wall"
-        style={styles.flex}
-        showsVerticalScrollIndicator={false}
-        data={rows}
-        keyExtractor={(row) => row.key}
-        renderItem={({ item }) => (item.kind === 'month' ? <Month title={item.title} /> : <Row photos={item.photos} big={item.big} />)}
-        ListHeaderComponent={
-          <ScreenHeader title={copy.photos.title} line={copy.photos.subtitle} />
-        }
-        ListEmptyComponent={
-          ready ? (
-            <View style={styles.empty} testID="photos-empty">
-              <View style={styles.emptyFrame}>
-                <Icon name="camera-outline" big />
+      <SoftEdges beyond={beyond}>
+        <FlatList
+          {...watch}
+          testID="photo-wall"
+          style={styles.flex}
+          showsVerticalScrollIndicator={false}
+          data={rows}
+          keyExtractor={(row) => row.key}
+          renderItem={({ item }) => (item.kind === 'month' ? <Month title={item.title} /> : <Row photos={item.photos} big={item.big} />)}
+          ListHeaderComponent={
+            <ScreenHeader title={copy.photos.title} line={copy.photos.subtitle} />
+          }
+          ListEmptyComponent={
+            ready ? (
+              <View style={styles.empty} testID="photos-empty">
+                <View style={styles.emptyFrame}>
+                  <Icon name="camera-outline" big />
+                </View>
+                <AppText variant="bodyLarge" weight="semibold" align="center">
+                  {copy.photos.emptyTitle}
+                </AppText>
+                <AppText tone="secondary" align="center">
+                  {copy.photos.emptyBody}
+                </AppText>
               </View>
-              <AppText variant="bodyLarge" weight="semibold" align="center">
-                {copy.photos.emptyTitle}
-              </AppText>
-              <AppText tone="secondary" align="center">
-                {copy.photos.emptyBody}
-              </AppText>
-            </View>
-          ) : undefined
-        }
-        ListFooterComponent={
-          ready ? (
-            <View style={styles.foot}>
-              <Toggle testID="photos-keep" label={copy.photos.keep} detail={copy.photos.keepDetail} value={keep} onChange={(on) => void setKeepPhotos(on)} />
-              {keep ? <Toggle testID="photos-fresh" label={copy.photos.freshToggle} detail={copy.photos.freshDetail} value={fresh} onChange={(on) => void setFreshLight(on)} /> : null}
-              {photos.length > 0 ? (
-                <>
-                  <AppText variant="small" tone="secondary">
-                    {copy.photos.keepsLatest(PHOTOS_KEPT)}
-                  </AppText>
-                  <TextLink
-                    inline
-                    tone="muted"
-                    testID="photos-delete-all"
-                    label={confirming ? copy.photos.removeAllConfirm(photos.length) : copy.photos.removeAll}
-                    onPress={() => {
-                      if (confirming) removeAllPhotos();
-                      setConfirming(!confirming);
-                    }}
-                  />
-                </>
-              ) : null}
-            </View>
-          ) : undefined
-        }
-      />
+            ) : undefined
+          }
+          ListFooterComponent={
+            ready ? (
+              <View style={styles.foot}>
+                <Toggle testID="photos-keep" label={copy.photos.keep} detail={copy.photos.keepDetail} value={keep} onChange={(on) => void setKeepPhotos(on)} />
+                {keep ? <Toggle testID="photos-fresh" label={copy.photos.freshToggle} detail={copy.photos.freshDetail} value={fresh} onChange={(on) => void setFreshLight(on)} /> : null}
+                {photos.length > 0 ? (
+                  <>
+                    <AppText variant="small" tone="secondary">
+                      {copy.photos.keepsLatest(PHOTOS_KEPT)}
+                    </AppText>
+                    <TextLink
+                      inline
+                      tone="muted"
+                      testID="photos-delete-all"
+                      label={confirming ? copy.photos.removeAllConfirm(photos.length) : copy.photos.removeAll}
+                      onPress={() => {
+                        if (confirming) removeAllPhotos();
+                        setConfirming(!confirming);
+                      }}
+                    />
+                  </>
+                ) : null}
+              </View>
+            ) : undefined
+          }
+        />
+      </SoftEdges>
     </Screen>
   );
 }

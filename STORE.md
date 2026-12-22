@@ -30,8 +30,8 @@ Snap a meal. Hit your protein.
 
 **Promotional text** (170 max; can change any time without review)
 
-Snap your plate and it's logged in seconds. Protein first, zero judgment, and a price
-that drops every month you stay with Plus.
+Snap your plate and it's logged in seconds. Protein first, zero judgment, and a streak
+that forgives a busy day.
 
 **Keywords** (100 max, commas, no spaces)
 
@@ -111,7 +111,7 @@ Tu proteína con una foto
 **Texto promocional** (170 máx.)
 
 Toma una foto de tu plato y queda registrado en segundos. Primero la proteína, sin
-juzgarte, y con Plus tu precio baja cada mes que te quedas.
+juzgarte, y con una racha que perdona los días ocupados.
 
 **Palabras clave** (100 máx.)
 
@@ -171,16 +171,39 @@ Net AI da estimaciones, no consejos médicos. Es para personas de 18 años o má
 Términos: https://plefwr-commits.github.io/Net-AI/terms/
 Privacidad: https://plefwr-commits.github.io/Net-AI/privacy/
 
-## Screenshot captions
+## Store pictures
 
-Six screenshots, in this order. The first two do most of the work: most people never
-swipe past them.
+They are made and ready to upload, in `store/pictures/en` and `store/pictures/es`:
+
+| Folder | Where it goes | Size |
+| --- | --- | --- |
+| `iphone-large` | App Store, large iPhone | 1320 x 2868 |
+| `iphone-medium` | App Store, medium iPhone | 1206 x 2622 |
+| `google-play` | Google Play, phone screenshots | 1080 x 1920 |
+| `google-play/feature-graphic.jpg` | Google Play, feature graphic | 1024 x 500 |
+
+Upload them in this order. The first two do most of the work: most people never swipe
+past them.
 
 | # | Screen | English | Español |
 | --- | --- | --- | --- |
 | 1 | Photo scan result | Snap it. Logged. | Una foto. Listo. |
-| 2 | Home, protein ring filling | Protein first, zero judgment | Primero la proteína, sin juicios |
+| 2 | Home, the protein ring | Protein first, zero judgment | Primero la proteína, sin juicios |
 | 3 | Ask Coach | A coach that's on your side | Un coach de tu lado |
 | 4 | GLP-1 companion shield | Made for GLP-1 | Hecha para GLP-1 |
-| 5 | Streak, quests, badges | Fun that keeps you going | Diversión que te impulsa |
-| 6 | Plus price staircase | Plus gets cheaper every month | Plus baja de precio cada mes |
+| 5 | Season, streak, quests | Fun that keeps you going | Diversión que te impulsa |
+| 6 | Plant garden | Every plant you eat blooms | Cada planta que comes florece |
+
+**After the app changes,** run `npm run store:pictures`. It opens the real app as a
+made-up person (Sam) with made-up meals, takes the screens and lays them out again, in
+about a minute. The captions are in `scripts/store/captions.ts`.
+
+**A real meal for picture 1.** It shows the app's own drawing of tacos until there is a
+photo at `store/meal.jpg`: one you took yourself, from above, in daylight. Never use a
+photo from the internet or a generated one.
+
+**No prices, "free", "best" or "#1" on a picture.** Apple and Google can both turn a
+picture down for those, so the Plus price stays in the description.
+
+**Later:** from April 2027 Apple also asks for folding iPhone pictures, for apps built
+with the newest tools. Check the sizes in App Store Connect before you upload.

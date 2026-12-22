@@ -503,7 +503,7 @@ export function HomeScreen() {
   const questsOn = (date: string) =>
     evaluateQuests({
       date,
-      meals: mealsOnDay(merged.meals.values(), date, timeZone),
+      meals: mealsOnDay([...merged.meals.values()], date, timeZone),
       workouts: [...merged.workouts.values()].filter((w) => w.date === date),
       proteinTargetG: state?.targets.proteinG ?? 0,
       timeZone,
@@ -537,7 +537,7 @@ export function HomeScreen() {
       sleepIdeal: sleepNeed(ageOn(profile.birthDate, appTime.date)).ideal,
     });
     const moveMinutes = [...merged.workouts.values()].filter((w) => w.date === appTime.date).reduce((n, w) => n + w.minutes, 0);
-    const proteinG = Math.round(mealsOnDay(merged.meals.values(), appTime.date, timeZone).reduce((n, m) => n + mealProtein(m), 0));
+    const proteinG = Math.round(mealsOnDay([...merged.meals.values()], appTime.date, timeZone).reduce((n, m) => n + mealProtein(m), 0));
     return { mission, moveMinutes, proteinG, items: missionProgress({ mission, stepsDone: todayCheckin.stepsDone, moveMinutesToday: moveMinutes, proteinToday: proteinG, stepsToday }) };
   })();
   const askSleep = !todayCheckin && appTime.minutes < 20 * 60 && checkinsLoaded;
@@ -571,8 +571,8 @@ export function HomeScreen() {
     ? evaluateWeekChallenge({
         today: appTime.date,
         days: merged.days,
-        meals: merged.meals.values(),
-        workouts: merged.workouts.values(),
+        meals: [...merged.meals.values()],
+        workouts: [...merged.workouts.values()],
         proteinTargetG: state.targets.proteinG,
         timeZone,
       })
@@ -590,7 +590,7 @@ export function HomeScreen() {
   const garden =
     state && profile
       ? gardenNow({
-          meals: merged.meals.values(),
+          meals: [...merged.meals.values()],
           timeZone,
           today: appTime.date,
           maintainCalories: state.targets.maintainCalories,
@@ -606,8 +606,8 @@ export function HomeScreen() {
         ? feelNow({
             checks: feelData.checks,
             runs: feelData.runs,
-            meals: merged.meals.values(),
-            workouts: merged.workouts.values(),
+            meals: [...merged.meals.values()],
+            workouts: [...merged.workouts.values()],
             checkins,
             timeZone,
             today: appTime.date,
@@ -627,8 +627,8 @@ export function HomeScreen() {
   // Stage 46: the GLP-1 companion's shield (only when it's on and set up; kept on the phone).
   const glp1 = useGlp1Now({
     profile: profile ?? { weightKg: 0, pregnantOrBreastfeeding: false, unitPreference: 'metric' },
-    meals: merged.meals.values(),
-    workouts: merged.workouts.values(),
+    meals: [...merged.meals.values()],
+    workouts: [...merged.workouts.values()],
     timeZone,
     today: appTime.date,
     proteinTargetG,
@@ -640,8 +640,8 @@ export function HomeScreen() {
   const glp1On = glp1.glp1.on && glp1.glp1.form !== null;
   const recovery = useRecoveryNow({
     profile,
-    meals: merged.meals.values(),
-    workouts: merged.workouts.values(),
+    meals: [...merged.meals.values()],
+    workouts: [...merged.workouts.values()],
     days: merged.days,
     timeZone,
     today: appTime.date,
@@ -657,7 +657,7 @@ export function HomeScreen() {
   const dayOf = (date: string) => habit.days.find((d) => d.date === date);
   const nudge =
     state.nudge ?? (shownNudge && isUnderfueled(dayOf(shownNudge.day), floor) ? shownNudge : null);
-  const todayMeals = mealsOnDay(merged.meals.values(), appTime.date, timeZone);
+  const todayMeals = mealsOnDay([...merged.meals.values()], appTime.date, timeZone);
   const burnShare = profile.burnShare ?? DEFAULT_BURN_SHARE;
   const todayWorkouts = [...merged.workouts.values()]
     .filter((w) => w.date === appTime.date)
@@ -1421,7 +1421,8 @@ const styles = StyleSheet.create({
   nudgeRow: { flexDirection: 'row', gap: spacing.lg },
   hero: { alignItems: 'center', gap: spacing.md },
   legend: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', columnGap: spacing.lg, rowGap: spacing.xs, alignItems: 'center' },
-  legendFlip: { flexDirection: 'row-reverse' },
+  /** Protein first, also when a narrow phone needs two lines. */
+  legendFlip: { flexDirection: 'row-reverse', flexWrap: 'wrap-reverse' },
   legendItem: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   dot: { width: size.pageDot, height: size.pageDot, borderRadius: radius.pill },
   meals: { gap: spacing.md },

@@ -116,7 +116,7 @@ export function GardenScreen() {
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
   const now = gardenNow({
-    meals: merged.meals.values(),
+    meals: [...merged.meals.values()],
     timeZone,
     today,
     maintainCalories: state.targets.maintainCalories,

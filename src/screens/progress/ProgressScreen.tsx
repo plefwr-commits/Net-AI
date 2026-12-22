@@ -316,7 +316,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
         <Section title={copy.moves.title}>
           <MovesCard
             moves={buildMoves(merged.workoutDays, today)}
-            favorites={favoriteWorkouts(merged.workouts.values())}
+            favorites={favoriteWorkouts([...merged.workouts.values()])}
             today={today}
             onRepeat={(f) => logWorkout({ activity: f.activity, intensity: f.intensity, minutes: f.minutes, weightKg: profile.weightKg })}
             distanceBests={distanceBests(merged.distanceWorkouts)}

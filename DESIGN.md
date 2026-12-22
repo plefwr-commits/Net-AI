@@ -38,6 +38,8 @@ why behind them.
    list.
 7. **Spacing is a grid.** 4, 8, 12, 16, 20, 24, 32. Screen gutter 20. Card
    padding 20. Sections 24 apart; rows in a group 8 apart.
+   Where a page scrolls under something still, it melts into the marble
+   (`SoftEdges` with `useBeyond`), and only while there is more beyond that edge.
 8. **Real things over made-up things.** A meal shows the photo the person
    took, not a generated picture. With no photo, a food gets one of the app's
    own gold-leaf drawings (`FoodArt`), which is plainly a drawing and never

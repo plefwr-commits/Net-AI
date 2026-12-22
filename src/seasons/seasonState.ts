@@ -25,7 +25,7 @@ export interface SeasonNow {
 const inputOf = (merged: MergedHome, state: HomeState, timeZone: string) => ({
   days: merged.days,
   workoutDays: merged.workoutDays,
-  meals: merged.meals.values(),
+  meals: [...merged.meals.values()],
   timeZone,
   proteinTargetG: state.targets.proteinG,
 });

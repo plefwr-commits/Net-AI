@@ -118,7 +118,7 @@ async function logUsual(inv: Invocation, nowMs: number): Promise<Outcome> {
   // Siri and the app icon open the app for this: land on Today, where the ring fills.
   const land = from === 'watch' ? {} : { go: OPEN_ROUTES.home };
   if (mealId && app.merged.meals.has(mealId)) return { kind: 'done', ...land };
-  const usual = findUsuals(app.merged.meals.values(), nowMs, app.timeZone, USUAL_SEARCH).find((u) => u.key === key);
+  const usual = findUsuals([...app.merged.meals.values()], nowMs, app.timeZone, USUAL_SEARCH).find((u) => u.key === key);
   if (!usual) return { kind: 'drop' };
   const atMs = askedAt(inv, nowMs);
   const meal = logUsualMeal(usual, mealId, atMs, nowMs, app.timeZone);

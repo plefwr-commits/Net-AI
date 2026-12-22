@@ -74,10 +74,10 @@ const PROTEIN_NAMES = {
 
 /** Stage 21: how each food style is named. */
 const STYLE_NAMES = {
-  mexican: 'Mexican',
-  asian: 'Asian',
-  italian: 'Italian',
-  mediterranean: 'Mediterranean',
+  mexican: 'Mexican food',
+  asian: 'Asian food',
+  italian: 'Italian food',
+  mediterranean: 'Mediterranean food',
   american: 'American classics',
   breakfast: 'breakfast foods',
   bowls: 'bowls',
@@ -534,6 +534,8 @@ const en = {
     noMatches: 'No matches yet. Try fewer words.',
     portionLabel: 'Portion',
     howMuch: 'How much',
+    resultProtein: 'protein',
+    resultCalories: 'calories',
     logIt: 'Log it',
     perPortion: (kcal: number, protein: number, portion: string) =>
       `${formatNumber(kcal)} cal, ${formatGrams(protein)} protein per ${portion}`,

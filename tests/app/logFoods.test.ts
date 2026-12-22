@@ -5,8 +5,9 @@ import { fitWithin } from '@/log/resize.ts';
 
 describe('photo resize before upload', () => {
   it('limits the longest side to 1024 px, keeping the shape', () => {
-    expect(fitWithin(4032, 3024)).toEqual({ width: 1024, height: null });
-    expect(fitWithin(3024, 4032)).toEqual({ width: null, height: 1024 });
+    // Strictly one side: the web version of the photo library fails on a null one.
+    expect(fitWithin(4032, 3024)).toStrictEqual({ width: 1024 });
+    expect(fitWithin(3024, 4032)).toStrictEqual({ height: 1024 });
     expect(fitWithin(800, 600)).toBeNull();
     expect(fitWithin(1024, 1024)).toBeNull();
   });
