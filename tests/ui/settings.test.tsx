@@ -239,7 +239,7 @@ describe('Settings', () => {
   it('keeps the looks you unlock by leveling up locked until then', async () => {
     await render(<SettingsScreen />);
     const aurora = screen.getByTestId('theme-aurora');
-    expect(aurora.props.accessibilityLabel).toBe('Aurora, unlocks at Level 4');
+    expect(aurora.props.accessibilityLabel).toBe('Sunrise, unlocks at Level 4');
     expect(aurora.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
     expect(text()).toContain('Lv 7');
     await fireEvent.press(aurora);

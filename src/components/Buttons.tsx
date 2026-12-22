@@ -1,4 +1,4 @@
-// ONE primary button per screen: a solid lime pill that springs under the
+// ONE primary button per screen: a solid gold pill that springs under the
 // finger. Every other action is a SecondaryButton (a quiet raised pill) or a
 // TextLink.
 

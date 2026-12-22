@@ -1,4 +1,4 @@
-// Stage 46: the GLP-1 companion. A blue-to-mint hero; how the medicine is
+// Stage 46: the GLP-1 companion. A pearl hero; how the medicine is
 // taken (a weekly shot on a set day, or a daily pill); today's big quartered
 // shield with why each part matters; the last seven days of shields; the tummy
 // check with food tips; "small plate, big protein" dishes for right now, cooked
@@ -366,7 +366,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.onPrimary,
+    backgroundColor: color.surface,
   },
   days: { flexDirection: 'row', gap: spacing.xxs },
   day: {

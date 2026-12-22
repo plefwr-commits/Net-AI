@@ -3,7 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 // Expo loads this file on its own and can't import src/theme/tokens.ts, so the
 // background is repeated here; tests/guards/tokens.test.ts keeps it equal to
 // color.background.
-const BACKGROUND = '#0A100D';
+const BACKGROUND = '#FBFAF6';
 
 // Shown when the phone asks to use the microphone (Talk to log, Stage 34).
 const MICROPHONE = 'Net AI uses the microphone so you can say what you ate.';
@@ -26,7 +26,7 @@ const config: ExpoConfig = {
   scheme: 'netai',
   version: '1.0.0',
   orientation: 'portrait',
-  userInterfaceStyle: 'dark',
+  userInterfaceStyle: 'light',
   // Memoizes components and values automatically (SDK 54+ sets up Babel for it).
   // The lint rules already keep the code compiler-safe. EXPO_WEB_BASE_URL is set
   // only by `npm run web:pages`, for the web preview on GitHub Pages (a subpath).

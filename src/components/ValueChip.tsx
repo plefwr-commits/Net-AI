@@ -1,5 +1,5 @@
 // Stage 49: what 20 g of protein costs, as a chip. A smart buy glows gold
-// with a spark, good value is lime, and the rest is a plain price (never
+// with a spark, good value is a quieter gold, and the rest is a plain price (never
 // a warning: a pricier food is still a fine food). A smart buy can also get a
 // gold stamp.
 
@@ -13,9 +13,9 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
-const LOOK: Record<ValueTier, { fill: string; tint: string; tone: 'gold' | 'energy' | 'muted' }> = {
+const LOOK: Record<ValueTier, { fill: string; tint: string; tone: 'gold' | 'accent' | 'muted' }> = {
   great: { fill: color.valueGreatSoft, tint: color.valueGreat, tone: 'gold' },
-  good: { fill: color.valueGoodSoft, tint: color.valueGood, tone: 'energy' },
+  good: { fill: color.valueGoodSoft, tint: color.valueGood, tone: 'accent' },
   fair: { fill: color.valueFairSoft, tint: color.valueFair, tone: 'muted' },
 };
 

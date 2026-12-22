@@ -19,14 +19,14 @@ struct WaterPage: View {
         ForEach(0..<shown, id: \.self) { index in
           Image(systemName: index < face.water ? "drop.fill" : "drop")
             .font(.title3)
-            .foregroundStyle(index < face.water ? NetColor.aqua : NetColor.aqua.opacity(0.35))
+            .foregroundStyle(index < face.water ? NetColor.pearl : NetColor.pearl.opacity(0.35))
             .scaleEffect(index == face.water - 1 && !reduceMotion ? 1.15 : 1)
             .animation(reduceMotion ? nil : .spring(response: 0.4, dampingFraction: 0.5), value: face.water)
         }
       }
       Text(face.waterWords)
         .font(.footnote.weight(.semibold))
-        .foregroundStyle(NetColor.snow)
+        .foregroundStyle(NetColor.ivory)
         .contentTransition(.numericText())
       Button(action: onAdd) {
         Label(words.addGlass, systemImage: "drop.fill")
@@ -34,7 +34,7 @@ struct WaterPage: View {
           .frame(maxWidth: .infinity)
       }
       .buttonStyle(.borderedProminent)
-      .tint(NetColor.aqua)
+      .tint(NetColor.pearl)
       .foregroundStyle(NetColor.ink)
     }
     .navigationTitle(words.waterTitle)

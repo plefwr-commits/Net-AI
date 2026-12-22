@@ -286,7 +286,7 @@ export const esPart6: Part6 = {
       protein_only: 'Sin números de calorías en Inicio. Los anillos se siguen llenando cuando comes.',
     },
     lookThemeLabel: 'Colores',
-    lookThemes: { lime: 'Lima', glacier: 'Glaciar', ocean: 'Océano', citrus: 'Cítrico', aurora: 'Aurora', electric: 'Eléctrico' },
+    lookThemes: { lime: 'Piedra', glacier: 'Perla', ocean: 'Bronce', citrus: 'Miel', aurora: 'Amanecer', electric: 'Antiguo' },
     lookLocked: (level: number) => `Nv ${level}`,
     lookLockedLabel: (name: string, level: number) => `${name}, se desbloquea en el Nivel ${level}`,
     burnShareLabel: 'Los entrenamientos se suman a tu máximo',

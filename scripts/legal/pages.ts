@@ -27,42 +27,42 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 
 function styles(hero: readonly [string, string]): string {
   const p = palette;
   return `
-:root { color-scheme: dark; }
+:root { color-scheme: light; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: ${p.ink900}; color: ${p.snow}; font: 16px/1.55 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-body::before { content: ''; position: fixed; inset: 0 0 auto; height: 340px; background: radial-gradient(60% 100% at 50% 0%, ${hero[0]}33, transparent); pointer-events: none; }
+body { margin: 0; background: ${p.marble}; color: ${p.ink}; font: 16px/1.55 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+body::before { content: ''; position: fixed; inset: 0 0 auto; height: 340px; background: radial-gradient(60% 100% at 50% 0%, ${hero[1]}66, transparent); pointer-events: none; }
 .bar { position: fixed; top: 0; left: 0; height: 4px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, ${hero[0]}, ${hero[1]}); z-index: 2; }
 @supports (animation-timeline: scroll()) { .bar { animation: read linear both; animation-timeline: scroll(root); } @keyframes read { to { transform: scaleX(1); } } }
 main { position: relative; max-width: 680px; margin: 0 auto; padding: 28px 16px 56px; display: grid; gap: 28px; }
-.hero { display: flex; gap: 18px; align-items: center; padding: 24px; border-radius: 28px; background: linear-gradient(135deg, ${hero[0]}, ${hero[1]}); color: ${p.ink950}; }
-.disc { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: ${p.ink950}42; }
-.disc svg { width: 30px; height: 30px; color: ${p.ink950}; }
+.hero { display: flex; gap: 18px; align-items: center; padding: 24px; border-radius: 28px; background: linear-gradient(135deg, ${hero[0]}, ${hero[1]}); color: ${p.ink}; }
+.disc { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: ${p.white}80; }
+.disc svg { width: 30px; height: 30px; color: ${p.ink}; }
 .kicker, .label { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
 h1 { margin: 2px 0; font-size: clamp(26px, 6vw, 34px); line-height: 1.15; font-weight: 800; }
 .updated { margin: 0; font-size: 13px; font-weight: 600; }
 .intro { margin: 0; font-size: 18px; }
-.label { color: ${p.snow}80; margin-bottom: 10px; }
+.label { color: ${p.ink}a3; margin-bottom: 10px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
-.tile { padding: 16px; border-radius: 20px; background: ${p.ink800}; border: 1px solid ${p.mint}38; }
+.tile { padding: 16px; border-radius: 20px; background: ${p.white}; border: 1px solid ${p.ink}14; }
 .tile h3 { margin: 10px 0 4px; font-size: 16px; font-weight: 800; }
-.tile p { margin: 0; font-size: 14px; color: ${p.snow}b3; }
-.dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: ${p.ink950}; }
+.tile p { margin: 0; font-size: 14px; color: ${p.ink}bd; }
+.dot { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; color: ${p.ink}; }
 .dot svg { width: 18px; height: 18px; }
-details { border-radius: 20px; background: ${p.ink800}; border: 1px solid ${p.mint}38; margin-bottom: 10px; overflow: hidden; }
-details[open] { border-color: ${p.mint}; }
+details { border-radius: 20px; background: ${p.white}; border: 1px solid ${p.ink}14; margin-bottom: 10px; overflow: hidden; }
+details[open] { border-color: ${p.gold}; }
 summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 16px; min-height: 48px; }
 summary::-webkit-details-marker { display: none; }
 summary .t { flex: 1; }
 summary strong { display: block; font-weight: 800; }
-summary small { color: ${p.snow}80; font-weight: 600; font-size: 13px; }
-summary .chev { width: 10px; height: 10px; border-right: 2px solid ${p.snow}80; border-bottom: 2px solid ${p.snow}80; transform: rotate(45deg); transition: transform .2s; }
+summary small { color: ${p.ink}a3; font-weight: 600; font-size: 13px; }
+summary .chev { width: 10px; height: 10px; border-right: 2px solid ${p.ink}80; border-bottom: 2px solid ${p.ink}80; transform: rotate(45deg); transition: transform .2s; }
 details[open] summary .chev { transform: rotate(225deg); }
 @media (prefers-reduced-motion: reduce) { summary .chev { transition: none; } .bar { display: none; } }
 ul { margin: 0; padding: 0 16px 16px 40px; display: grid; gap: 8px; font-size: 15px; }
-li::marker { color: ${p.mint}; }
-.contact { padding: 16px; border-radius: 16px; border: 1px solid ${p.mint}38; font-weight: 600; font-size: 15px; }
-a { color: ${p.mint}; font-weight: 700; }
+li::marker { color: ${p.goldDeep}; }
+.contact { padding: 16px; border-radius: 16px; border: 1px solid ${p.ink}14; font-weight: 600; font-size: 15px; }
+a { color: ${p.goldDeep}; font-weight: 700; }
 .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
 `;
 }
@@ -101,7 +101,7 @@ export function renderLegalPage(kind: LegalKind, options: PageOptions): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Net AI ${e(doc.kicker)}</title>
 <meta name="description" content="${e(doc.intro)}">
-<meta name="theme-color" content="${palette.ink900}">
+<meta name="theme-color" content="${palette.marble}">
 <link rel="icon" href="${options.base}/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

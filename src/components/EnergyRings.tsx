@@ -1,5 +1,5 @@
 // Home's centerpiece: two rings that close as the day fills. Energy (calories)
-// on the outside in the chosen theme (lime to mint by default), protein inside in orange to gold. A white
+// on the outside in the chosen theme (stone by default), protein inside in amber to gold. A white
 // dot rides the end of each ring (no glow). Over the max the energy ring is simply full,
 // in the same colors: there is no warning tone. With Reduce Motion the rings
 // jump to their final state.
@@ -81,7 +81,7 @@ export interface EnergyRingsProps {
   /** Fill from empty on first show (the Setup reveal). */
   fromEmpty?: boolean;
   delayMs?: number;
-  /** The energy ring's colors (a Stage 5 theme); lime to mint by default. */
+  /** The energy ring's colors (a Stage 5 theme); stone by default. */
   theme?: ThemeColors;
   /** Which ring is on the outside (Stage 29). */
   lead?: 'energy' | 'protein';
@@ -132,6 +132,6 @@ const styles = StyleSheet.create({
     width: size.ringTip,
     height: size.ringTip,
     borderRadius: size.ringTip,
-    backgroundColor: color.text,
+    backgroundColor: color.bright,
   },
 });

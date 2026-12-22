@@ -1,4 +1,4 @@
-// Stage 57: the golden invite ticket. Gold to orange, a PLUS pill, "1 month
+// Stage 57: the golden invite ticket. Gold to amber, a PLUS pill, "1 month
 // free" and the code in six tiles on top; a row of holes with a bite out of
 // each side where it tears; the stub underneath. A band of light crosses it
 // every few seconds. The ticket-opening screen rocks it when a code doesn't
@@ -15,7 +15,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, gradient, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, letterSpacing, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 const iv = copy.invites;
 const HOLES = 14;
@@ -186,12 +186,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    backgroundColor: color.onPrimary,
+    backgroundColor: color.surface,
     borderRadius: radius.pill,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },
-  pillText: { color: color.ticket, letterSpacing: letterSpacing.label },
+  pillText: { color: readable(color.ticket), letterSpacing: letterSpacing.label },
   caps: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   tiles: { flexDirection: 'row', gap: spacing.xs, marginTop: spacing.xs },
   tile: {

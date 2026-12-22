@@ -81,7 +81,7 @@ function ValueBar({ fraction, tier, delayMs, testID }: { fraction: number; tier:
   );
 }
 
-/** Gold, aqua and orange medals for the top three; a plain number after. */
+/** Gold, pearl and bronze medals for the top three; a plain number after. */
 function Medal({ rank }: { rank: number }) {
   const medal = rank <= MEDAL.length ? MEDAL[rank - 1] : null;
   return (

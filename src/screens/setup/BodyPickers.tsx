@@ -14,7 +14,7 @@ import { RulerPicker } from '@/components/RulerPicker.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { WheelPicker } from '@/components/WheelPicker.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { color, size, spacing } from '@/theme/tokens.ts';
+import { color, readable, size, spacing } from '@/theme/tokens.ts';
 
 import { birthDateOf, INPUT_LIMITS, type SetupDraft, switchUnits } from './setupFlow.ts';
 
@@ -89,7 +89,7 @@ export function HeightField({ draft, onChange }: { draft: SetupDraft; onChange: 
   return (
     <View style={styles.group}>
       <View style={styles.figure}>
-        <Ionicons name="body" size={size.stepIcon * (0.5 + grow * 0.5)} color={value === null ? color.textMuted : color.accent} />
+        <Ionicons name="body" size={size.stepIcon * (0.5 + grow * 0.5)} color={value === null ? color.textMuted : readable(color.accent)} />
       </View>
       <RulerPicker
         testID={imperial ? 'height-in' : 'height-cm'}

@@ -1,12 +1,12 @@
 // The square an icon sits in at the start of a row: one quiet tile for every
 // row in the app, so a list reads as a list and not as a box of stickers.
 // The glyph is the text color; the accent is kept for the one row that's new
-// or waiting, and protein's orange for the rows about protein.
+// or waiting, and protein's amber for the rows about protein.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { StyleSheet, View } from 'react-native';
 
-import { color, radius, size } from '@/theme/tokens.ts';
+import { color, radius, readable, size } from '@/theme/tokens.ts';
 
 import type { IconName } from './Icon.tsx';
 
@@ -18,7 +18,7 @@ const TILE: Record<IconTileTone, string> = { default: color.surfaceRaised, accen
 export function IconTile({ name, tone = 'default' }: { name: IconName; tone?: IconTileTone }) {
   return (
     <View style={[styles.tile, { backgroundColor: TILE[tone] }]}>
-      <Ionicons name={name} size={size.iconRow} color={GLYPH[tone]} />
+      <Ionicons name={name} size={size.iconRow} color={readable(GLYPH[tone])} />
     </View>
   );
 }

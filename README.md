@@ -28,7 +28,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Settings | Done |
 | Sign-in (Apple, Google, email) and guest sign-up | Done |
 | Reminders, and checking milestones and the weekly recap end to end | Done |
-| Redesign: glowing rings, celebrations, one dark lime-and-mint look | Done |
+| Redesign: glowing rings, celebrations, one look (white marble and gold since Dec 22) | Done |
 | Stage 2: Pace Dial, Morning check-in, Coach, Meal reminders | Done |
 | Stage 3: Activity level, Workout burn, Meal ideas deck | Done |
 | Stage 4: App icon and splash, Your usuals, Your progress | Done |
@@ -178,7 +178,7 @@ Both are Supabase secrets, with the API key, and never reach the phone.
 
 ## App icon and splash
 
-The icon is Home's two rings (energy outside, protein inside) on the app's dark green. The
+The icon is Home's two rings (gold outside, deep bronze inside) on white marble. The
 art lives in `assets/source/*.svg`; the PNGs in `assets/` are rendered from it at 1024 px
 (`icon.png` full bleed for iOS, the Android foreground and monochrome layers inside the
 adaptive-icon safe zone, `splash-icon.png` on a transparent background, `favicon.png` at

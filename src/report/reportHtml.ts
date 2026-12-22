@@ -1,5 +1,5 @@
 // Stage 51: the report as one HTML page, printed to a PDF on the phone (or by
-// the browser on the web). A light page with a green band, the tiles, then each
+// the browser on the web). A light page with a gold band, the tiles, then each
 // picked part in the audience's order, and the day-by-day table last. Charts are
 // inline SVG, so nothing is fetched. Everything typed by the person (their name,
 // notes, food names) is escaped.

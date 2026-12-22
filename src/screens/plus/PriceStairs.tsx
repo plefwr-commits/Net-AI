@@ -1,5 +1,5 @@
-// Stage 50: the Plus price staircase. Six steps cooling from orange (month 1)
-// to aqua (month 6 and on), each with its price on top. The steps rise one
+// Stage 50: the Plus price staircase. Six steps growing lighter from bronze (month 1)
+// to pearl (month 6 and on), each with its price on top. The steps rise one
 // after another, a "You" token sits on someone's step, and the step they've
 // claimed or can claim next glows. Tap a step to see its price in a line.
 // With Reduce Motion everything is simply there.

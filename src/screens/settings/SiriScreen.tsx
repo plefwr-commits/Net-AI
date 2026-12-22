@@ -103,12 +103,12 @@ function TodayFace({ summary }: { summary: TodaySummary }) {
   return (
     <View style={styles.face} testID="watch-page-today">
       <View style={styles.faceTop}>
-        <AppText variant="caption" weight="semibold" tone="secondary">
+        <AppText variant="caption" weight="semibold" tone="onDarkSoft">
           {summary.words.title}
         </AppText>
         <View style={styles.flame}>
-          <Icon name="flame" small tint={summary.lit ? color.protein : color.flameUnlit} />
-          <AppText variant="caption" weight="semibold" tone={summary.lit ? 'gold' : 'muted'}>
+          <Icon name="flame" small onDark tint={summary.lit ? color.protein : color.onDarkSoft} />
+          <AppText variant="caption" weight="semibold" tone={summary.lit ? 'onDarkGold' : 'onDarkSoft'}>
             {String(summary.streak)}
           </AppText>
         </View>
@@ -116,15 +116,15 @@ function TodayFace({ summary }: { summary: TodaySummary }) {
       <View style={styles.ringWrap}>
         <View style={[styles.ringGlow, hit && styles.ringGlowHit]} />
         <ProteinRing fill={summary.ring.fill} diameter={size.watchRing} stroke={size.watchRingStroke} fromEmpty testID="watch-ring">
-          <AppText variant="bodyLarge" weight="semibold" tone={hit ? 'gold' : 'default'} align="center" testID="watch-big">
+          <AppText variant="bodyLarge" weight="semibold" tone={hit ? 'onDarkGold' : 'onDark'} align="center" testID="watch-big">
             {summary.ring.big}
           </AppText>
-          <AppText variant="caption" tone="secondary" align="center" numberOfLines={1}>
+          <AppText variant="caption" tone="onDarkSoft" align="center" numberOfLines={1}>
             {summary.ring.of}
           </AppText>
         </ProteinRing>
       </View>
-      <AppText variant="caption" weight="semibold" tone={hit ? 'gold' : 'default'} align="center" numberOfLines={2} testID="watch-line">
+      <AppText variant="caption" weight="semibold" tone={hit ? 'onDarkGold' : 'onDark'} align="center" numberOfLines={2} testID="watch-line">
         {summary.line}
       </AppText>
     </View>
@@ -135,11 +135,11 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
   const usuals = summary.usuals.slice(0, 3);
   return (
     <View style={styles.face} testID="watch-page-usuals">
-      <AppText variant="caption" weight="semibold" tone="protein">
+      <AppText variant="caption" weight="semibold" tone="onDarkGold">
         {summary.words.usualsTitle}
       </AppText>
       {usuals.length === 0 ? (
-        <AppText variant="caption" tone="secondary" align="center">
+        <AppText variant="caption" tone="onDarkSoft" align="center">
           {summary.words.noUsuals}
         </AppText>
       ) : (
@@ -149,10 +149,10 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
               <Icon name="add" small tint={color.onPrimary} />
             </LinearGradient>
             <View style={styles.flex}>
-              <AppText variant="caption" weight="semibold" numberOfLines={1}>
+              <AppText variant="caption" weight="semibold" tone="onDark" numberOfLines={1}>
                 {usual.title}
               </AppText>
-              <AppText variant="caption" tone="secondary" numberOfLines={1}>
+              <AppText variant="caption" tone="onDarkSoft" numberOfLines={1}>
                 {usual.subtitle}
               </AppText>
             </View>
@@ -166,14 +166,14 @@ function UsualsFace({ summary }: { summary: TodaySummary }) {
 function WaterFace({ summary }: { summary: TodaySummary }) {
   return (
     <View style={styles.face} testID="watch-page-water">
-      <AppText variant="caption" weight="semibold" tone="swap">
+      <AppText variant="caption" weight="semibold" tone="onDarkGold">
         {summary.words.waterTitle}
       </AppText>
-      <Icon name="water" big tint={color.swap} />
-      <AppText variant="small" weight="semibold" align="center">
+      <Icon name="water" big onDark tint={color.freeze} />
+      <AppText variant="small" weight="semibold" tone="onDark" align="center">
         {summary.water.words}
       </AppText>
-      <LinearGradient colors={gradient.swap} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.glassPill}>
+      <LinearGradient colors={gradient.glp1} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.glassPill}>
         <AppText variant="caption" weight="semibold" tone="onPrimary">
           {summary.words.addGlass}
         </AppText>
@@ -200,8 +200,8 @@ function WatchPreview({ summary }: { summary: TodaySummary | null }) {
               </FadeIn>
             ) : (
               <View style={styles.face}>
-                <Icon name="watch" big tint={color.accent} />
-                <AppText variant="caption" tone="secondary" align="center" testID="watch-not-yet">
+                <Icon name="watch" big onDark tint={color.gold} />
+                <AppText variant="caption" tone="onDarkSoft" align="center" testID="watch-not-yet">
                   {s.notYet}
                 </AppText>
               </View>
@@ -543,7 +543,7 @@ const styles = StyleSheet.create({
   watchScreen: {
     flex: 1,
     borderRadius: size.watchScreenRadius,
-    backgroundColor: color.backgroundDeep,
+    backgroundColor: color.dark,
     overflow: 'hidden',
     padding: spacing.md,
   },

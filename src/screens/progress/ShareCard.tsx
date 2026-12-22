@@ -1,5 +1,5 @@
 // The card people share: the level, the streak, this week's day orbs, protein
-// days and badges, on the app's dark green with its glow. Only what is worth
+// days and badges, on the app's white marble. Only what is worth
 // showing off; never calories or weight.
 
 import { LinearGradient } from 'expo-linear-gradient';

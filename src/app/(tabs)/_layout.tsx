@@ -1,5 +1,5 @@
 // The tab bar: Today, Progress, the "+" that opens the quick-log menu, Health
-// and You. The "+" is a solid lime circle sitting in the bar; it opens a menu,
+// and You. The "+" is a solid gold circle sitting in the bar; it opens a menu,
 // not a screen.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -11,11 +11,11 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
 import { quickAddStore, useQuickAddOpen } from '@/navigation/quickAdd.ts';
-import { color, fontFamily, fontSize, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 function icon(outline: IconName, filled: IconName) {
   return function TabIcon({ focused }: { focused: boolean }) {
-    return <Ionicons name={focused ? filled : outline} size={size.iconMd} color={focused ? color.accent : color.textMuted} />;
+    return <Ionicons name={focused ? filled : outline} size={size.iconMd} color={focused ? readable(color.accent) : color.textQuiet} />;
   };
 }
 
@@ -47,8 +47,8 @@ export default function TabsLayout() {
       <Tabs
         screenOptions={{
           headerShown: false,
-          tabBarActiveTintColor: color.accent,
-          tabBarInactiveTintColor: color.textMuted,
+          tabBarActiveTintColor: readable(color.accent),
+          tabBarInactiveTintColor: color.textQuiet,
           tabBarStyle: styles.bar,
           tabBarLabelStyle: styles.label,
           sceneStyle: styles.root,

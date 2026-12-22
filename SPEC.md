@@ -162,6 +162,14 @@ US English in all app copy (fiber, color).
 
 ## Design
 
+**Changed (Dec 22, at the user's request): white marble and gold.** The app is
+light now: marble pages, white cards, near-black text with gold in it, and gold
+for the one main button. Protein is amber to gold, calories a quiet stone, swaps
+and fiber bronze. This replaces the ink-green night described below; everything
+else there (rings, rewards, one primary button) still holds. The Apple Watch and
+the Dynamic Island stay dark, because the system draws them that way. See
+DESIGN.md.
+
 **Changed (Nov 30, at the user's request for a bolder, more rewarding look).**
 
 - A deep ink-green night with things that glow. Energy (calories) is a lime to

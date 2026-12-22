@@ -48,7 +48,7 @@ describe('design rules', () => {
     }
   });
 
-  it('gives the navigators our colors, so no light border or white flash shows', () => {
+  it('gives the navigators our colors, so no default border or flash shows', () => {
     const root = read('src/app/_layout.tsx');
     expect(root).toMatch(/<ThemeProvider value=\{NAVIGATION_THEME\}>/);
     expect(root).toMatch(/border: color\.border/);
@@ -66,14 +66,15 @@ describe('design rules', () => {
     for (const s of sources) expect({ file: s.file, extrabold: /extrabold|ExtraBold/.test(s.text) }).toEqual({ file: s.file, extrabold: false });
   });
 
-  it('edges cards with a quiet neutral hairline, not a colored one', () => {
+  it('edges cards with one quiet hairline of old gold, never a feature color', () => {
     expect(color.border.startsWith('rgba(')).toBe(true);
-    expect(color.border).toContain(String(Number.parseInt(palette.snow.slice(1, 3), 16)));
+    expect(color.border).toContain(String(Number.parseInt(palette.umber.slice(1, 3), 16)));
     expect(read('src/components/Card.tsx')).not.toMatch(/accent/);
   });
 
-  it('keeps lime for the one main button: a chosen chip is white', () => {
+  it('keeps full gold for the one main button: a chosen chip is champagne', () => {
     expect(color.accent).toBe(color.primary);
-    expect(color.chosen).toBe(palette.snow);
+    expect(color.chosen).toBe(palette.champagne);
+    expect(color.chosen).not.toBe(color.primary);
   });
 });

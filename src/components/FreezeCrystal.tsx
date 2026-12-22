@@ -1,7 +1,7 @@
-// Stage 56: a streak freeze is an ice crystal. A held one is solid ice (pale on
-// top, aqua below) with a shine on its top facet; the next one fills with ice
+// Stage 56: a streak freeze is a pearl crystal. A held one is solid (pearl on
+// top, stone below) with a shine on its top facet; the next one fills
 // from the bottom, a day at a time; one not earned yet is glass. A new crystal
-// pops in with a spring. With Reduce Motion nothing pops and the ice just sits
+// pops in with a spring. With Reduce Motion nothing pops and the fill just sits
 // at its level.
 
 import { useEffect, useRef, useState } from 'react';

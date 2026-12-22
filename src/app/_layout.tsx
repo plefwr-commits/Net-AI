@@ -9,7 +9,7 @@ import {
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
-import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
+import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
@@ -22,15 +22,16 @@ import { startReminders } from '@/reminders/index.ts';
 import { SiriBridge } from '@/siri/SiriBridge.tsx';
 import { startSiriSync } from '@/siri/siriSync.ts';
 import { color } from '@/theme/tokens.ts';
+import { paintWebPage } from '@/theme/webPage.ts';
 import { startCookAlongSync } from '@/widget/syncCookAlong';
 import { startWidgetSync } from '@/widget/syncWidget';
 
 // The navigators' own colors (behind a screen as it slides, the tab bar's edge).
-// Without this they're the library's light ones: a white flash, a bright line.
+// Without this they're the library's plain ones: a white flash, a grey line.
 const NAVIGATION_THEME = {
-  ...DarkTheme,
+  ...DefaultTheme,
   colors: {
-    ...DarkTheme.colors,
+    ...DefaultTheme.colors,
     primary: color.accent,
     background: color.background,
     card: color.background,
@@ -39,6 +40,8 @@ const NAVIGATION_THEME = {
     notification: color.accent,
   },
 };
+
+paintWebPage();
 
 export default function RootLayout() {
   // The app's one typeface, bundled with the app (nothing is downloaded).
@@ -73,7 +76,7 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView key={language.language} style={styles.root}>
       <SafeAreaProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <ThemeProvider value={NAVIGATION_THEME}>
           <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
             {/* Places you go to add something come up from the bottom. */}

@@ -1,7 +1,7 @@
 // The liquid orb (Stage 5): Home's other look. A glass orb fills with
 // liquid toward the max (or target), in the chosen theme's colors, with a
 // rolling wave on top and bubbles rising through it. A thin protein halo
-// (orange to gold) closes around it as protein comes in. Over the max it is
+// (amber to gold) closes around it as protein comes in. Over the max it is
 // simply full, in the same colors: there is no warning tone. With Reduce
 // Motion the liquid is still and the halo and level jump to their final state.
 
@@ -154,7 +154,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
           <Bubble left={inner * 0.55} delayMs={duration.bubbleRise / 3} inner={inner} run={moving && level > 0.15} />
           <Bubble left={inner * 0.72} delayMs={(duration.bubbleRise * 2) / 3} inner={inner} run={moving && level > 0.15} />
         </Animated.View>
-        {/* Darkens the liquid behind the number so it always reads. */}
+        {/* Lightens the liquid behind the number so it always reads. */}
         <View style={[StyleSheet.absoluteFill, styles.tint]} />
         <LinearGradient colors={gradient.shine} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.shine]} />
       </View>
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
     height: size.bubble,
     borderRadius: radius.pill,
     borderWidth: size.borderWidth,
-    borderColor: color.text,
+    borderColor: color.bright,
   },
   tint: { backgroundColor: color.backgroundDeep, opacity: opacity.track * 3 },
   shine: { opacity: opacity.soft },

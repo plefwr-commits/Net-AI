@@ -13,7 +13,7 @@ module.exports = {
   deploymentTarget: '10.0',
   icon: '../../assets/icon.png',
   colors: {
-    $accent: '#FF9E3D',
+    $accent: '#E3BE5A',
   },
   frameworks: ['SwiftUI', 'WatchConnectivity', 'WidgetKit'],
   // Shared with the watch face complication (targets/watch-widget).

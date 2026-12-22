@@ -1,4 +1,4 @@
-// A small orb that fills from the bottom with protein's orange: one per day on
+// A small orb that fills from the bottom with protein's amber: one per day on
 // Home, and big in the day sheet. Full days get a star; today wears a bright
 // outline; days still to come are hollow. The fill rises on first show
 // (instant with Reduce Motion). Flat: no shine, no glow.

@@ -1,6 +1,6 @@
 // The way into Talk to log: a wide card with a small mic that breathes. Used on
 // Log food and at the top of the "+" menu, and (with its own icon, in
-// protein's orange) for Eating out's "Snap the menu" (Stage 36).
+// protein's amber) for Eating out's "Snap the menu" (Stage 36).
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
@@ -25,7 +25,7 @@ export function SayHero({
   onPress: () => void;
   testID: string;
   icon?: IconName;
-  /** The circle's color: the accent, or protein's orange for food out. */
+  /** The circle's color: the accent, or protein's amber for food out. */
   tone?: 'accent' | 'protein';
 }) {
   const reduceMotion = useReduceMotion();

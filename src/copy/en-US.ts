@@ -1883,7 +1883,7 @@ const en = {
       protein_only: 'No calorie numbers on Home. The rings still fill as you eat.',
     } as Record<CalorieView, string>,
     lookThemeLabel: 'Colors',
-    lookThemes: { lime: 'Lime', glacier: 'Glacier', ocean: 'Ocean', citrus: 'Citrus', aurora: 'Aurora', electric: 'Electric' } as Record<ThemeName, string>,
+    lookThemes: { lime: 'Stone', glacier: 'Pearl', ocean: 'Bronze', citrus: 'Honey', aurora: 'Sunrise', electric: 'Antique' } as Record<ThemeName, string>,
     lookLocked: (level: number) => `Lv ${level}`,
     lookLockedLabel: (name: string, level: number) => `${name}, unlocks at Level ${level}`,
     burnShareLabel: 'Workouts add to your max',

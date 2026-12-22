@@ -573,7 +573,7 @@ export function GrabScreen() {
               keyboardType="url"
               returnKeyType="go"
               onSubmitEditing={send}
-              style={[styles.input, styles.flex]}
+              style={[styles.input, styles.rowInput]}
             />
             <PasteButton onText={pasted} />
           </View>
@@ -612,6 +612,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { gap: spacing.xs },
   section: { gap: spacing.sm },
+  rowInput: { flex: 1, minWidth: 0 },
   typeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pasteRow: { flexDirection: 'row', justifyContent: 'flex-end' },
   input: {

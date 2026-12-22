@@ -20,7 +20,7 @@ import { PHASE_COLOR, PhaseRing } from '@/components/PhaseRing.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { CycleData } from '@/cycle/cycle.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, opacity, spacing } from '@/theme/tokens.ts';
+import { color, opacity, readable, spacing } from '@/theme/tokens.ts';
 
 import { FocusChips, nextLine, StartButton, SymptomCheck } from './CycleParts.tsx';
 
@@ -77,7 +77,7 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
           <AppText variant="caption" weight="semibold" tone="secondary">
             {t.title.toUpperCase()}
           </AppText>
-          <AppText variant="title" weight="bold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-phase">
+          <AppText variant="title" weight="bold" style={{ color: readable(PHASE_COLOR[now.phase]) }} testID="cycle-phase">
             {t.phases[now.phase]}
           </AppText>
           <AppText variant="small" weight="semibold" testID="cycle-next">

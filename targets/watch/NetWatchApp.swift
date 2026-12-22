@@ -58,11 +58,11 @@ struct WelcomeView: View {
         .frame(width: 70, height: 70)
       Text("Net AI")
         .font(.headline)
-        .foregroundStyle(NetColor.snow)
+        .foregroundStyle(NetColor.ivory)
       Text("Open Net AI on your iPhone to start your ring.")
         .font(.footnote)
         .multilineTextAlignment(.center)
-        .foregroundStyle(NetColor.snow.opacity(0.75))
+        .foregroundStyle(NetColor.ivory.opacity(0.75))
     }
     .padding()
     .containerBackground(NetColor.ink.gradient, for: .navigation)

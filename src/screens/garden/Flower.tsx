@@ -1,7 +1,7 @@
 // Stage 43: one plant's flower. Each plant group has its own petal count and
-// color, so a garden with real variety looks like it: veg six lime petals,
-// fruit five orange, beans four gold, grains eight citrus, nuts and seeds five
-// aqua, herbs and spices seven blue. Drawn with SVG so it stays crisp at any size.
+// color, so a garden with real variety looks like it: veg six gold petals,
+// fruit five amber, beans four umber, grains eight champagne, nuts and seeds five
+// stone, herbs and spices seven bronze. Drawn with SVG so it stays crisp at any size.
 
 import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 

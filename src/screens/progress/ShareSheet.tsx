@@ -58,7 +58,7 @@ export function ShareSheet({ card, onClose }: { card: Omit<ShareCardProps, 'card
 const styles = StyleSheet.create({
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: color.scrim,
+    backgroundColor: color.dim,
     justifyContent: 'flex-end',
   },
   sheet: {

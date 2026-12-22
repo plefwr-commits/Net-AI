@@ -63,5 +63,5 @@ export function BarcodePanel({ onPick }: { onPick: (item: ConfirmItem) => void }
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
-  scanner: { height: size.scannerHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.backgroundDeep },
+  scanner: { height: size.scannerHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.dark },
 });

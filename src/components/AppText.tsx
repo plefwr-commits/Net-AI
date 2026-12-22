@@ -1,25 +1,29 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, Text, type TextProps } from 'react-native';
 
-import { color, fontFamily, fontSize, letterSpacing, lineHeight } from '@/theme/tokens.ts';
+import { color, fontFamily, fontSize, letterSpacing, lineHeight, readable } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
-export type TextTone = 'default' | 'secondary' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze';
+export type TextTone = 'default' | 'secondary' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze' | 'onDark' | 'onDarkSoft' | 'onDarkGold';
 
 const toneColor: Record<TextTone, string> = {
   default: color.text,
   /** Descriptions under a title. */
   secondary: color.textSecondary,
-  /** Disabled and placeholder text, and small labels. */
-  muted: color.textMuted,
-  accent: color.accent,
+  /** Small labels and captions. */
+  muted: color.textQuiet,
+  accent: readable(color.accent),
   onPrimary: color.onPrimary,
-  protein: color.protein,
-  swap: color.swap,
-  energy: color.energy,
-  gold: color.gold,
-  fiber: color.fiber,
-  freeze: color.freeze,
+  protein: readable(color.protein),
+  swap: readable(color.swap),
+  energy: readable(color.energy),
+  gold: readable(color.gold),
+  fiber: readable(color.fiber),
+  freeze: readable(color.freeze),
+  /** On the watch's dark screen. */
+  onDark: color.onDark,
+  onDarkSoft: color.onDarkSoft,
+  onDarkGold: color.gold,
 };
 
 /** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */

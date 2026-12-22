@@ -15,7 +15,7 @@ import { copy, questProgress, questTitle } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-// Protein quests keep protein's orange; every other quest is the accent.
+// Protein quests keep protein's amber; every other quest is the accent.
 const KIND: Record<QuestKey, { icon: IconName; tint: string }> = {
   log_early: { icon: 'sunny-outline', tint: color.accent },
   two_meals: { icon: 'restaurant-outline', tint: color.accent },

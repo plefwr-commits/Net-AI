@@ -22,20 +22,20 @@ struct TodayPage: View {
         VStack(spacing: 0) {
           Text(face.big)
             .font(.system(size: 30, weight: .heavy, design: .rounded))
-            .foregroundStyle(face.hit ? NetColor.gold : NetColor.snow)
+            .foregroundStyle(face.hit ? NetColor.gold : NetColor.ivory)
             .contentTransition(.numericText())
             .minimumScaleFactor(0.5)
             .lineLimit(1)
           Text(face.of)
             .font(.footnote)
-            .foregroundStyle(NetColor.snow.opacity(0.6))
+            .foregroundStyle(NetColor.ivory.opacity(0.6))
             .lineLimit(1)
         }
         .padding(.horizontal, 16)
         if let bubble {
           Text(bubble)
             .font(.system(.headline, design: .rounded).weight(.heavy))
-            .foregroundStyle(face.numbersOff ? NetColor.mint : NetColor.gold)
+            .foregroundStyle(face.numbersOff ? NetColor.champagne : NetColor.gold)
             .offset(y: -56)
             .transition(.asymmetric(insertion: .move(edge: .bottom).combined(with: .opacity), removal: .opacity))
         }
@@ -52,16 +52,16 @@ struct TodayPage: View {
 
       HStack(spacing: 4) {
         Image(systemName: "flame.fill")
-          .foregroundStyle(face.lit ? NetColor.orange : NetColor.snow.opacity(0.35))
+          .foregroundStyle(face.lit ? NetColor.amber : NetColor.ivory.opacity(0.35))
         Text(face.streakWords)
           .font(.footnote.weight(.semibold))
-          .foregroundStyle(NetColor.snow)
+          .foregroundStyle(NetColor.ivory)
       }
       Text(status ?? face.line)
         .font(.footnote)
         .multilineTextAlignment(.center)
         .lineLimit(2)
-        .foregroundStyle(NetColor.snow.opacity(0.8))
+        .foregroundStyle(NetColor.ivory.opacity(0.8))
     }
     .navigationTitle(words.title)
     .onChange(of: store.lastTap?.id) { _, _ in

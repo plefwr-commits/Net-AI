@@ -1,4 +1,4 @@
-// The streak flame: an orange-to-gold flame that flickers while the streak is
+// The streak flame: an amber-to-gold flame that flickers while the streak is
 // alive, and sits dim when it isn't. It heats up with the streak (Stage 6): from
 // 7 days it burns bigger with a glow, and from 30 days it goes blue-hot.
 // "Freeze used" shows the day after a freeze, with no guilt. Still with Reduce
@@ -72,7 +72,7 @@ export function FlameIcon({ lit, big = false, tier = 'flame' }: { lit: boolean; 
           </LinearGradient>
         </Defs>
         <Path d={FLAME} fill={lit ? `url(#${flameId})` : color.flameUnlit} />
-        {lit ? <Path d={CORE} fill={color.text} /> : null}
+        {lit ? <Path d={CORE} fill={color.bright} /> : null}
       </Svg>
     </Animated.View>
   );

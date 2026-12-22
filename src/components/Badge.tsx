@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     height: size.badgeIcon * 1.5,
     borderRadius: radius.pill,
     borderWidth: size.borderWidth * 2,
-    borderColor: color.onPrimary,
+    borderColor: color.bright,
     alignItems: 'center',
     justifyContent: 'center',
   },

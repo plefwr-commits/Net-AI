@@ -13,11 +13,11 @@ struct UsualsPage: View {
       VStack(alignment: .leading, spacing: 6) {
         Text(words.usualsTitle)
           .font(.headline)
-          .foregroundStyle(NetColor.snow)
+          .foregroundStyle(NetColor.ivory)
         if usuals.isEmpty {
           Text(words.noUsuals)
             .font(.footnote)
-            .foregroundStyle(NetColor.snow.opacity(0.7))
+            .foregroundStyle(NetColor.ivory.opacity(0.7))
         }
         ForEach(usuals) { usual in
           Button {
@@ -26,15 +26,15 @@ struct UsualsPage: View {
             HStack(spacing: 8) {
               Image(systemName: "plus.circle.fill")
                 .font(.title3)
-                .foregroundStyle(calm ? NetColor.mint : NetColor.orange)
+                .foregroundStyle(calm ? NetColor.champagne : NetColor.amber)
               VStack(alignment: .leading, spacing: 1) {
                 Text(usual.title)
                   .font(.body.weight(.semibold))
-                  .foregroundStyle(NetColor.snow)
+                  .foregroundStyle(NetColor.ivory)
                   .lineLimit(2)
                 Text(usual.subtitle)
                   .font(.footnote)
-                  .foregroundStyle(calm ? NetColor.mint : NetColor.gold)
+                  .foregroundStyle(calm ? NetColor.champagne : NetColor.gold)
                   .lineLimit(1)
               }
               Spacer(minLength: 0)
@@ -42,7 +42,7 @@ struct UsualsPage: View {
             .padding(.vertical, 4)
           }
           .buttonStyle(.bordered)
-          .tint(calm ? NetColor.mint : NetColor.orange)
+          .tint(calm ? NetColor.champagne : NetColor.amber)
         }
       }
     }

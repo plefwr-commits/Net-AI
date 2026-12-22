@@ -52,7 +52,7 @@ const BADGE_ICON: Record<MilestoneKey, IconName> = {
   streak_30: 'medal',
 };
 
-/** Protein and streak badges wear the protein colors; swaps wear aqua; the rest, energy. */
+/** Protein and streak badges wear the protein colors; swaps wear bronze; the rest, energy. */
 function badgeColors(key: MilestoneKey): readonly [string, string] {
   if (key === 'first_protein_hit' || key === 'protein_3_in_week' || key === 'streak_7' || key === 'streak_30') return gradient.protein;
   if (key === 'first_swap' || key === 'swaps_10') return gradient.swap;

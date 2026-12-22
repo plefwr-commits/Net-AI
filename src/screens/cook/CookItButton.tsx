@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     width: size.iconLg,
     height: size.iconLg,
     borderRadius: radius.pill,
-    backgroundColor: color.onPrimary,
+    backgroundColor: color.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },

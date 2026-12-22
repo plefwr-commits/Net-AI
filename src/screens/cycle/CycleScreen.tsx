@@ -1,4 +1,4 @@
-// Stage 47: cycle-aware mode. An orange-to-gold hero; today's big phase ring
+// Stage 47: cycle-aware mode. A gold-to-champagne hero; today's big phase ring
 // with what the phase is like, what to eat and how to move; a six-week calendar
 // to tap the days a period started; the cycle and period lengths (the cycle one
 // learned from the dates once there are two); the next two weeks of phases;
@@ -45,7 +45,7 @@ import { useTaste } from '@/learn/taste.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, gradient, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 import { FocusChips, nextLine, StartButton, SymptomCheck } from './CycleParts.tsx';
 
@@ -254,7 +254,7 @@ export function CycleScreen() {
                   <AppText variant="caption" weight="semibold" tone="secondary">
                     {t.dayLabel(now.day).toUpperCase()}
                   </AppText>
-                  <AppText variant="headline" weight="bold" style={{ color: PHASE_COLOR[now.phase] }} testID="cycle-big-phase">
+                  <AppText variant="headline" weight="bold" style={{ color: readable(PHASE_COLOR[now.phase]) }} testID="cycle-big-phase">
                     {t.phases[now.phase]}
                   </AppText>
                 </PhaseRing>
@@ -581,7 +581,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.onPrimary,
+    backgroundColor: color.surface,
   },
   ringWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   tile: { gap: spacing.xxs, padding: spacing.md, borderRadius: radius.lg },

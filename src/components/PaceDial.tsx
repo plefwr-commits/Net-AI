@@ -1,5 +1,5 @@
 // The Pace Dial: drag (or tap) between Relaxed, Steady and Fast. A light tick
-// on each new position. Steady has a soft mint glow and "Recommended"; Fast
+// on each new position. Steady has a soft stone fill and "Recommended"; Fast
 // never glows and gets nothing extra. With Reduce Motion the thumb jumps.
 
 import { useEffect, useState } from 'react';

@@ -1,5 +1,5 @@
 // Stage 48: a recovery day's recharge battery. Three cells, left to right:
-// a protein-packed meal (orange), fiber with a meal (aqua) and half the day's
+// a protein-packed meal (amber), fiber with a meal (bronze) and half the day's
 // water (blue). Each cell fills like a charge bar when its part is done, one
 // after another on first show. When all three are in, the rim and cap turn
 // gold, a bolt lands on the cap, the battery pops and a gold glow breathes

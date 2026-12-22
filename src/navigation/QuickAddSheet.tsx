@@ -112,7 +112,7 @@ export function QuickAddSheet() {
 }
 
 const styles = StyleSheet.create({
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.scrim, justifyContent: 'flex-end' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.dim, justifyContent: 'flex-end' },
   sheet: {
     width: '100%',
     maxWidth: size.sheetMaxWidth,

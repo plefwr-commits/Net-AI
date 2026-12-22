@@ -1,12 +1,13 @@
-// The app's icons (Ionicons), sized from tokens.
+// The app's icons (Ionicons), sized from tokens. A gold tint is drawn in its
+// deep twin, so an icon always reads on white.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 
-import { color, size } from '@/theme/tokens.ts';
+import { color, readable, size } from '@/theme/tokens.ts';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export function Icon({ name, tint = color.text, big = false, small = false }: { name: IconName; tint?: string; big?: boolean; small?: boolean }) {
-  return <Ionicons name={name} size={big ? size.iconLg : small ? size.iconSm : size.iconMd} color={tint} />;
+export function Icon({ name, tint = color.text, big = false, small = false, onDark = false }: { name: IconName; tint?: string; big?: boolean; small?: boolean; onDark?: boolean }) {
+  return <Ionicons name={name} size={big ? size.iconLg : small ? size.iconSm : size.iconMd} color={onDark ? tint : readable(tint)} />;
 }

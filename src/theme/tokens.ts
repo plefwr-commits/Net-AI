@@ -1,37 +1,44 @@
 // THE design tokens. Every color, gradient, font, size, spacing value and
 // duration in the app lives here; components read tokens and never raw values.
 //
-// The look (DESIGN.md): a quiet, near-black forest night. Surfaces are flat and
-// lifted by tone, not by glow; edges are hairlines; one lime accent marks the
-// one thing to do; protein is the warm orange win. Color lives in the data
-// (rings, bars, the garden) and in moments, not in the chrome around it.
+// The look (DESIGN.md): white marble and gold. Surfaces are warm whites, edges
+// are hairlines, text is a near-black with gold in it. Gold is the one thing to
+// do and the protein win; calories stay a quiet stone. Everything else is a
+// shade of the same family: champagne, amber, bronze, pearl.
 // Rules this file enforces (see tests/guards/tokens.test.ts):
-// - Every neutral is tinted green: no grey anywhere, and no purple.
-// - No red or warning colors at all. Over the max, the energy ring stays the
-//   same color: it is simply full.
+// - Every color is a warm white, a gold, a bronze or a stone. No cold grey, no
+//   purple, no red or warning colors at all.
+// - A color used as a fill is light enough for dark text on it. The same color
+//   as text or an icon on white uses its deeper twin (see readable).
+// - Over the max, the energy ring stays the same color: it is simply full.
 // - Disabled states and placeholder text are the text color at 50% opacity.
 // - Text is 13px minimum.
 
 /** Base palette. Only this file may contain hex values. */
 export const palette = {
-  ink950: '#060A08',
-  ink900: '#0A100D',
-  ink850: '#0D1511',
-  ink800: '#111B16',
-  ink700: '#17241D',
-  ink600: '#1F3027',
-  snow: '#EDF3EA',
-  lime: '#C6F432',
-  limePressed: '#ADD91F',
-  mint: '#2EF0A0',
-  aqua: '#38D6F5',
-  /** Theme colors (Stage 5): the Ocean and Citrus looks. */
-  blue: '#4F8BFF',
-  citrus: '#EDF54A',
-  orange: '#FF9E3D',
-  gold: '#FFD447',
-  /** Stage 56: the pale ice of a streak freeze. */
-  ice: '#9FEBFF',
+  // Marble.
+  white: '#FFFEFC',
+  marble: '#FBFAF6',
+  marbleDeep: '#F5F0E4',
+  sand: '#EBE0C9',
+  ink: '#261D10',
+  // Gold.
+  gold: '#D2A941',
+  goldPressed: '#BC9434',
+  goldBright: '#E3BE5A',
+  champagne: '#F0E1B6',
+  amber: '#CF8F26',
+  bronze: '#B9873C',
+  umber: '#8A6936',
+  // Stone.
+  stone: '#BBA37A',
+  stoneLight: '#D8C8A6',
+  pearl: '#E7DDC8',
+  // The deep twins: these colors as text and icons on white.
+  goldDeep: '#7A5A14',
+  amberDeep: '#855808',
+  bronzeDeep: '#6A491C',
+  stoneDeep: '#63563B',
 } as const;
 
 export const opacity = {
@@ -40,17 +47,21 @@ export const opacity = {
   /** Hairline borders and outlines. */
   hairline: 0.22,
   /** The quiet edge of a card or a divider between rows. */
-  line: 0.08,
+  line: 0.18,
+  /** An edge that needs to be seen. */
+  edge: 0.42,
   /** Secondary text: descriptions under a title. */
-  secondary: 0.64,
+  secondary: 0.74,
+  /** Small labels: the quietest text that still reads easily on every surface. */
+  quiet: 0.64,
   /** Ring tracks. */
-  track: 0.12,
+  track: 0.16,
   /** Ripples, glows and soft highlights. */
   soft: 0.26,
   /** Glass surfaces over the background glow. */
   glass: 0.72,
-  /** Backdrop behind full-screen moments. */
-  scrim: 0.97,
+  /** The page behind a sheet that slides up. */
+  dim: 0.45,
   pressed: 0.85,
   /** The orb's fill, soft enough for text to read on top. */
   orbFill: 0.42,
@@ -68,262 +79,292 @@ export function withOpacity(hex: string, alpha: number): string {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-export const color = {
-  background: palette.ink900,
-  backgroundDeep: palette.ink950,
-  surface: palette.ink800,
-  surfaceRaised: palette.ink700,
-  surfaceHigh: palette.ink600,
-  glass: withOpacity(palette.ink800, opacity.glass),
+/** A fill color's deep twin, for the same color as text or an icon on white. */
+const DEEP: Readonly<Record<string, string>> = {
+  [palette.gold]: palette.goldDeep,
+  [palette.goldPressed]: palette.goldDeep,
+  [palette.goldBright]: palette.goldDeep,
+  [palette.champagne]: palette.goldDeep,
+  [palette.amber]: palette.amberDeep,
+  [palette.bronze]: palette.bronzeDeep,
+  [palette.umber]: palette.bronzeDeep,
+  [palette.stone]: palette.stoneDeep,
+  [palette.stoneLight]: palette.stoneDeep,
+  [palette.pearl]: palette.stoneDeep,
+};
 
-  text: palette.snow,
+/** Gold is too light to read on white, so text and icons take the deeper gold. */
+export function readable(tint: string): string {
+  return DEEP[tint] ?? tint;
+}
+
+export const color = {
+  background: palette.marble,
+  backgroundDeep: palette.marbleDeep,
+  surface: palette.white,
+  surfaceRaised: palette.marbleDeep,
+  surfaceHigh: palette.sand,
+  glass: withOpacity(palette.white, opacity.glass),
+
+  text: palette.ink,
   /** Descriptions under a title. */
-  textSecondary: withOpacity(palette.snow, opacity.secondary),
+  textSecondary: withOpacity(palette.ink, opacity.secondary),
+  /** Small labels and captions. */
+  textQuiet: withOpacity(palette.ink, opacity.quiet),
   /** Text at 50%: disabled states and placeholder text. */
-  textMuted: withOpacity(palette.snow, opacity.muted),
+  textMuted: withOpacity(palette.ink, opacity.muted),
 
   /** The one accent: links, the selected state, the tab you're on. */
-  accent: palette.lime,
-  accentDeep: palette.mint,
-  accentSoft: withOpacity(palette.lime, opacity.soft),
-  accentFaint: withOpacity(palette.lime, opacity.track),
+  accent: palette.gold,
+  accentDeep: palette.goldBright,
+  accentSoft: withOpacity(palette.gold, opacity.soft),
+  accentFaint: withOpacity(palette.gold, opacity.track),
   /** The empty part of a neutral ring or bar. */
-  track: withOpacity(palette.snow, opacity.track),
-  /** A chip or small button that's on: filled white, so lime stays the one main button. */
-  chosen: palette.snow,
-  /** The quiet edge of a card, and the divider between rows. */
-  border: withOpacity(palette.snow, opacity.line),
+  track: withOpacity(palette.umber, opacity.track),
+  /** A chip or small button that's on: champagne, so full gold stays the one main button. */
+  chosen: palette.champagne,
+  /** The white knob, dot or spark drawn on a gold or stone fill. */
+  bright: palette.white,
+  /** The camera while it starts, and the watch's own screen: the two dark panes. */
+  dark: palette.ink,
+  onDark: palette.white,
+  onDarkSoft: withOpacity(palette.white, opacity.secondary),
+  /** The quiet edge of a card, and the divider between rows: a hairline of old gold. */
+  border: withOpacity(palette.umber, opacity.line),
   /** An edge that needs to be seen: an input, a selected option. */
-  borderStrong: withOpacity(palette.snow, opacity.hairline),
+  borderStrong: withOpacity(palette.umber, opacity.edge),
 
-  /** The one primary button per screen (drawn as the energy gradient on this base). */
-  primary: palette.lime,
-  primaryPressed: palette.limePressed,
-  onPrimary: palette.ink950,
-  primaryDisabled: withOpacity(palette.lime, opacity.hairline),
+  /** The one primary button per screen: solid gold with dark text. */
+  primary: palette.gold,
+  primaryPressed: palette.goldPressed,
+  onPrimary: palette.ink,
+  primaryDisabled: withOpacity(palette.gold, opacity.hairline),
 
   /** Energy (calories): the same color at every fill level, including full. */
-  orbFill: palette.mint,
-  orbFillSoft: withOpacity(palette.mint, opacity.orbFill),
-  orbEdge: palette.lime,
-  orbFillDeep: palette.lime,
-  orbTrack: withOpacity(palette.mint, opacity.track),
-  energy: palette.lime,
-  energyEnd: palette.mint,
+  orbFill: palette.stoneLight,
+  orbFillSoft: withOpacity(palette.stoneLight, opacity.orbFill),
+  orbEdge: palette.stone,
+  orbFillDeep: palette.stone,
+  orbTrack: withOpacity(palette.stone, opacity.track),
+  energy: palette.stone,
+  energyEnd: palette.stoneLight,
   /** Protein: the win. */
-  ringFill: palette.orange,
-  ringFillEnd: palette.gold,
-  ringTrack: withOpacity(palette.orange, opacity.track),
-  protein: palette.orange,
-  proteinSoft: withOpacity(palette.orange, opacity.soft),
+  ringFill: palette.amber,
+  ringFillEnd: palette.goldBright,
+  ringTrack: withOpacity(palette.amber, opacity.track),
+  protein: palette.amber,
+  proteinSoft: withOpacity(palette.amber, opacity.soft),
   /** Swaps. */
-  swap: palette.aqua,
-  swapSoft: withOpacity(palette.aqua, opacity.soft),
-  /** Workouts add room, so they glow in the energy colors. */
-  workout: palette.lime,
-  workoutSoft: withOpacity(palette.lime, opacity.soft),
-  flameLit: palette.orange,
-  flameTip: palette.gold,
-  flameUnlit: withOpacity(palette.snow, opacity.muted),
-  gold: palette.gold,
+  swap: palette.bronze,
+  swapSoft: withOpacity(palette.bronze, opacity.soft),
+  /** Workouts add room, so they shine gold. */
+  workout: palette.gold,
+  workoutSoft: withOpacity(palette.gold, opacity.soft),
+  flameLit: palette.amber,
+  flameTip: palette.goldBright,
+  flameUnlit: withOpacity(palette.umber, opacity.edge),
+  gold: palette.goldBright,
   /** A mastered craving's tile (Stage 13). */
-  goldSoft: withOpacity(palette.gold, opacity.track),
-  /** Week Wrapped (Stage 27): a dark wash on the bright story colors. */
-  onPrimarySoft: withOpacity(palette.ink950, opacity.soft),
+  goldSoft: withOpacity(palette.goldBright, opacity.track),
+  /** Week Wrapped (Stage 27): a white wash on the gold story colors. */
+  onPrimarySoft: withOpacity(palette.white, opacity.muted),
 
   /** Stage 43: fiber, the second star, and the garden's six plant groups. */
-  fiber: palette.aqua,
-  fiberSoft: withOpacity(palette.aqua, opacity.soft),
-  fiberTrack: withOpacity(palette.aqua, opacity.track),
-  plantVeg: palette.lime,
-  plantFruit: palette.orange,
-  plantBeans: palette.gold,
-  plantGrains: palette.citrus,
-  plantNuts: palette.aqua,
-  plantHerbs: palette.blue,
-  soil: withOpacity(palette.mint, opacity.track),
-  soilEdge: withOpacity(palette.mint, opacity.hairline),
-  stem: palette.mint,
+  fiber: palette.bronze,
+  fiberSoft: withOpacity(palette.bronze, opacity.soft),
+  fiberTrack: withOpacity(palette.bronze, opacity.track),
+  plantVeg: palette.gold,
+  plantFruit: palette.amber,
+  plantBeans: palette.umber,
+  plantGrains: palette.champagne,
+  plantNuts: palette.stone,
+  plantHerbs: palette.bronze,
+  soil: withOpacity(palette.stone, opacity.track),
+  soilEdge: withOpacity(palette.stone, opacity.hairline),
+  stem: palette.umber,
 
   /** Stage 44, Food and feel: each feeling its own color, and the lab's glass. */
-  feelEnergy: palette.gold,
-  feelMood: palette.aqua,
-  feelGut: palette.lime,
-  feelEnergySoft: withOpacity(palette.gold, opacity.soft),
-  feelMoodSoft: withOpacity(palette.aqua, opacity.soft),
-  feelGutSoft: withOpacity(palette.lime, opacity.soft),
-  labGlass: withOpacity(palette.mint, opacity.track),
-  labGlassEdge: withOpacity(palette.mint, opacity.hairline),
+  feelEnergy: palette.goldBright,
+  feelMood: palette.stone,
+  feelGut: palette.gold,
+  feelEnergySoft: withOpacity(palette.goldBright, opacity.soft),
+  feelMoodSoft: withOpacity(palette.stone, opacity.soft),
+  feelGutSoft: withOpacity(palette.gold, opacity.soft),
+  labGlass: withOpacity(palette.stone, opacity.track),
+  labGlassEdge: withOpacity(palette.stone, opacity.hairline),
 
   /** Stage 46, the GLP-1 shield: a color for each quarter, its empty track, the rim, and the rim when the shield is up. */
-  shieldProtein: palette.orange,
-  shieldWater: palette.blue,
-  shieldWaterSoft: withOpacity(palette.blue, opacity.soft),
-  shieldFiber: palette.lime,
-  shieldMeals: palette.gold,
-  shieldProteinTrack: withOpacity(palette.orange, opacity.track),
-  shieldWaterTrack: withOpacity(palette.blue, opacity.track),
-  shieldFiberTrack: withOpacity(palette.lime, opacity.track),
-  shieldMealsTrack: withOpacity(palette.gold, opacity.track),
-  shieldRim: withOpacity(palette.mint, opacity.soft),
-  shieldUp: palette.gold,
-  shieldGlow: withOpacity(palette.gold, opacity.soft),
+  shieldProtein: palette.amber,
+  shieldWater: palette.stone,
+  shieldWaterSoft: withOpacity(palette.stone, opacity.soft),
+  shieldFiber: palette.bronze,
+  shieldMeals: palette.goldBright,
+  shieldProteinTrack: withOpacity(palette.amber, opacity.track),
+  shieldWaterTrack: withOpacity(palette.stone, opacity.track),
+  shieldFiberTrack: withOpacity(palette.bronze, opacity.track),
+  shieldMealsTrack: withOpacity(palette.goldBright, opacity.track),
+  shieldRim: withOpacity(palette.stone, opacity.soft),
+  shieldUp: palette.goldBright,
+  shieldGlow: withOpacity(palette.goldBright, opacity.soft),
 
   /** Stage 47, cycle-aware mode: a color for each phase, its soft fill, and the ring's track. */
-  cyclePeriod: palette.orange,
-  cycleFollicular: palette.lime,
-  cycleOvulation: palette.gold,
-  cycleLuteal: palette.blue,
-  cyclePeriodSoft: withOpacity(palette.orange, opacity.soft),
-  cycleFollicularSoft: withOpacity(palette.lime, opacity.soft),
-  cycleOvulationSoft: withOpacity(palette.gold, opacity.soft),
-  cycleLutealSoft: withOpacity(palette.blue, opacity.soft),
-  cycleTrack: withOpacity(palette.snow, opacity.track),
+  cyclePeriod: palette.amber,
+  cycleFollicular: palette.gold,
+  cycleOvulation: palette.goldBright,
+  cycleLuteal: palette.stone,
+  cyclePeriodSoft: withOpacity(palette.amber, opacity.soft),
+  cycleFollicularSoft: withOpacity(palette.gold, opacity.soft),
+  cycleOvulationSoft: withOpacity(palette.goldBright, opacity.soft),
+  cycleLutealSoft: withOpacity(palette.stone, opacity.soft),
+  cycleTrack: withOpacity(palette.umber, opacity.track),
 
   /** Stage 48, recovery days: the recharge battery's three cells, its empty track, and its gold rim when full. */
-  recharge: palette.blue,
-  rechargeSoft: withOpacity(palette.blue, opacity.soft),
-  rechargeProtein: palette.orange,
-  rechargeFiber: palette.aqua,
-  rechargeWater: palette.blue,
-  rechargeTrack: withOpacity(palette.snow, opacity.track),
-  rechargeRim: withOpacity(palette.snow, opacity.hairline),
-  rechargeFull: palette.gold,
-  rechargeGlow: withOpacity(palette.gold, opacity.soft),
+  recharge: palette.stone,
+  rechargeSoft: withOpacity(palette.stone, opacity.soft),
+  rechargeProtein: palette.amber,
+  rechargeFiber: palette.bronze,
+  rechargeWater: palette.stone,
+  rechargeTrack: withOpacity(palette.umber, opacity.track),
+  rechargeRim: withOpacity(palette.umber, opacity.hairline),
+  rechargeFull: palette.goldBright,
+  rechargeGlow: withOpacity(palette.goldBright, opacity.soft),
   /** Stage 48, the muscle streak: a muscle day, a day with half of one, and a locked week. */
-  muscle: palette.orange,
-  muscleSoft: withOpacity(palette.orange, opacity.soft),
-  muscleTrack: withOpacity(palette.orange, opacity.track),
-  muscleLocked: palette.gold,
+  muscle: palette.amber,
+  muscleSoft: withOpacity(palette.amber, opacity.soft),
+  muscleTrack: withOpacity(palette.amber, opacity.track),
+  muscleLocked: palette.goldBright,
   /** Stage 49, protein per dollar: a smart buy, good value, the rest, and the shelf's medals. */
-  valueGreat: palette.gold,
-  valueGreatSoft: withOpacity(palette.gold, opacity.soft),
-  valueGood: palette.lime,
-  valueGoodSoft: withOpacity(palette.lime, opacity.soft),
-  valueFair: withOpacity(palette.snow, opacity.muted),
-  valueFairSoft: withOpacity(palette.snow, opacity.track),
-  valueBarTrack: withOpacity(palette.snow, opacity.track),
-  medalFirst: palette.gold,
-  medalSecond: palette.aqua,
-  medalThird: palette.orange,
+  valueGreat: palette.goldBright,
+  valueGreatSoft: withOpacity(palette.goldBright, opacity.soft),
+  valueGood: palette.gold,
+  valueGoodSoft: withOpacity(palette.gold, opacity.soft),
+  valueFair: withOpacity(palette.ink, opacity.muted),
+  valueFairSoft: withOpacity(palette.umber, opacity.track),
+  valueBarTrack: withOpacity(palette.umber, opacity.track),
+  medalFirst: palette.goldBright,
+  medalSecond: palette.pearl,
+  medalThird: palette.bronze,
   /** Stage 50, Net AI Plus: its badge and glow, a claimed price, and the staircase's track. */
-  plus: palette.aqua,
-  plusSoft: withOpacity(palette.aqua, opacity.soft),
-  plusFaint: withOpacity(palette.aqua, opacity.track),
-  plusClaimed: palette.lime,
-  plusStairTrack: withOpacity(palette.snow, opacity.track),
-  // Stage 54: the first week. Open days glow lime, today glows gold, locked days wait in glass.
-  unlock: palette.gold,
-  unlockSoft: withOpacity(palette.gold, opacity.soft),
-  unlockFaint: withOpacity(palette.gold, opacity.track),
-  unlockRay: withOpacity(palette.gold, opacity.ambient),
-  weekNodeLocked: withOpacity(palette.snow, opacity.track),
-  weekNodeLockedIcon: withOpacity(palette.snow, opacity.muted),
-  weekLine: withOpacity(palette.snow, opacity.track),
-  weekLineDone: palette.lime,
-  // Stage 55: welcome back. The comeback run glows flame orange; the welcome's sparks and ring are gold.
-  comeback: palette.orange,
-  comebackSoft: withOpacity(palette.orange, opacity.soft),
-  comebackFaint: withOpacity(palette.orange, opacity.track),
-  comebackSpark: palette.gold,
-  comebackRing: withOpacity(palette.gold, opacity.soft),
-  // Stage 56: streak freezes are ice crystals: pale ice on top, aqua below, glass when not held yet.
-  freeze: palette.ice,
-  freezeDeep: palette.aqua,
-  freezeSoft: withOpacity(palette.ice, opacity.soft),
-  freezeFaint: withOpacity(palette.ice, opacity.track),
-  freezeEmpty: withOpacity(palette.ice, opacity.hairline),
-  freezeShine: withOpacity(palette.snow, opacity.glass),
+  plus: palette.goldBright,
+  plusSoft: withOpacity(palette.goldBright, opacity.soft),
+  plusFaint: withOpacity(palette.goldBright, opacity.track),
+  plusClaimed: palette.amber,
+  plusStairTrack: withOpacity(palette.umber, opacity.track),
+  // Stage 54: the first week. Open days are gold, today is the brighter gold, locked days wait in pale stone.
+  unlock: palette.goldBright,
+  unlockSoft: withOpacity(palette.goldBright, opacity.soft),
+  unlockFaint: withOpacity(palette.goldBright, opacity.track),
+  unlockRay: withOpacity(palette.goldBright, opacity.ambient),
+  weekNodeLocked: withOpacity(palette.umber, opacity.track),
+  weekNodeLockedIcon: withOpacity(palette.ink, opacity.muted),
+  weekLine: withOpacity(palette.umber, opacity.track),
+  weekLineDone: palette.gold,
+  // Stage 55: welcome back. The comeback run burns amber; the welcome's sparks and ring are gold.
+  comeback: palette.amber,
+  comebackSoft: withOpacity(palette.amber, opacity.soft),
+  comebackFaint: withOpacity(palette.amber, opacity.track),
+  comebackSpark: palette.goldBright,
+  comebackRing: withOpacity(palette.goldBright, opacity.soft),
+  // Stage 56: streak freezes are pearl crystals: pearl on top, stone below, an outline when not held yet.
+  freeze: palette.pearl,
+  freezeDeep: palette.stone,
+  freezeSoft: withOpacity(palette.pearl, opacity.muted),
+  freezeFaint: withOpacity(palette.pearl, opacity.soft),
+  freezeEmpty: withOpacity(palette.stone, opacity.muted),
+  freezeShine: withOpacity(palette.white, opacity.glass),
   // Stage 57: the golden invite ticket. Dark ink on gold, its code in soft tiles, a row of holes where it tears.
-  ticket: palette.gold,
-  ticketSoft: withOpacity(palette.gold, opacity.soft),
-  ticketFaint: withOpacity(palette.gold, opacity.track),
-  ticketTile: withOpacity(palette.ink950, opacity.track),
-  ticketHole: withOpacity(palette.ink950, opacity.soft),
-  ticketRay: withOpacity(palette.gold, opacity.ambient),
-  ticketEmpty: withOpacity(palette.gold, opacity.hairline),
+  ticket: palette.goldBright,
+  ticketSoft: withOpacity(palette.goldBright, opacity.soft),
+  ticketFaint: withOpacity(palette.goldBright, opacity.track),
+  ticketTile: withOpacity(palette.white, opacity.muted),
+  ticketHole: withOpacity(palette.ink, opacity.soft),
+  ticketRay: withOpacity(palette.goldBright, opacity.ambient),
+  ticketEmpty: withOpacity(palette.goldBright, opacity.hairline),
   // Stage 51: the report is a light page, so it prints well and reads on any screen. The in-app preview is the same paper.
-  printPaper: '#FBFEFC',
-  printTint: '#EAF6EF',
-  printInk: '#10241C',
-  printInkSoft: '#3E6656',
-  printLine: '#CFE6DA',
-  printAccent: '#13A874',
-  printProtein: '#E0780F',
-  printFiber: '#0E95B5',
-  printPlant: '#3F9A17',
-  printSleep: '#3A6BD8',
-  printEnergy: '#C08E00',
-  printMood: '#0F9C86',
-  printGut: '#5F9A0E',
-  reportShadow: withOpacity(palette.ink950, opacity.scrim),
+  printPaper: '#FFFEFC',
+  printTint: '#F6F0E1',
+  printInk: '#261D10',
+  printInkSoft: '#63563B',
+  printLine: '#E6DCC4',
+  printAccent: '#7A5A14',
+  printProtein: '#8F6010',
+  printFiber: '#76562F',
+  printPlant: '#80631F',
+  printSleep: '#6A491C',
+  printEnergy: '#86590F',
+  printMood: '#6E603C',
+  printGut: '#8A6124',
+  reportShadow: palette.ink,
 
-  ambientEnergy: withOpacity(palette.mint, opacity.ambient),
-  ambientProtein: withOpacity(palette.orange, opacity.ambient),
-  scrim: withOpacity(palette.ink950, opacity.scrim),
-  shadow: palette.ink950,
+  ambientEnergy: withOpacity(palette.champagne, opacity.glass),
+  ambientProtein: withOpacity(palette.amber, opacity.soft),
+  /** Behind a full-screen moment: solid marble, so nothing ghosts through the words. */
+  scrim: palette.marble,
+  /** The page behind a sheet that slides up. */
+  dim: withOpacity(palette.ink, opacity.dim),
+  shadow: palette.ink,
 } as const;
 
-/** Two-stop gradients, start to end. */
+/** Two-stop gradients, start to end. Every one is light enough for dark text on it. */
 export const gradient = {
-  energy: [palette.lime, palette.mint],
-  protein: [palette.orange, palette.gold],
-  swap: [palette.aqua, palette.mint],
-  flame: [palette.orange, palette.gold],
-  /** Badge tiers 1 to 3 (Stage 6): orange, aqua, gold. */
-  badgeTiers: [palette.orange, palette.aqua, palette.gold],
-  /** A 30-day streak burns blue-hot (Stage 6 flame tiers). */
-  flameHot: [palette.blue, palette.aqua],
-  primary: [palette.lime, palette.mint],
+  energy: [palette.stone, palette.stoneLight],
+  protein: [palette.amber, palette.goldBright],
+  swap: [palette.bronze, palette.champagne],
+  flame: [palette.amber, palette.goldBright],
+  /** Badge tiers 1 to 3 (Stage 6): bronze, pearl, gold. */
+  badgeTiers: [palette.bronze, palette.pearl, palette.goldBright],
+  /** A 30-day streak burns white-hot (Stage 6 flame tiers). */
+  flameHot: [palette.gold, palette.champagne],
+  primary: [palette.gold, palette.goldBright],
   /** A plain card's surface: flat, so it reads as one calm plane. */
-  card: [palette.ink800, palette.ink800],
+  card: [palette.white, palette.white],
   /** The band of light that sweeps across a badge. */
-  shine: [withOpacity(palette.snow, opacity.none), withOpacity(palette.snow, opacity.muted), withOpacity(palette.snow, opacity.none)],
+  shine: [withOpacity(palette.white, opacity.none), withOpacity(palette.white, opacity.glass), withOpacity(palette.white, opacity.none)],
   /** Stage 33: the coach's moves, each its own color. */
-  movePlan: [palette.lime, palette.mint],
-  moveFridge: [palette.orange, palette.gold],
-  moveSurprise: [palette.gold, palette.lime],
-  moveQuiz: [palette.blue, palette.aqua],
-  moveNoticed: [palette.aqua, palette.mint],
-  movePlate: [palette.mint, palette.lime],
+  movePlan: [palette.gold, palette.champagne],
+  moveFridge: [palette.amber, palette.goldBright],
+  moveSurprise: [palette.goldBright, palette.champagne],
+  moveQuiz: [palette.stone, palette.pearl],
+  moveNoticed: [palette.bronze, palette.champagne],
+  movePlate: [palette.stoneLight, palette.champagne],
   /** Stage 43: fiber's bar, and the garden's hero. */
-  fiber: [palette.blue, palette.aqua],
-  garden: [palette.citrus, palette.mint],
+  fiber: [palette.bronze, palette.gold],
+  garden: [palette.goldBright, palette.champagne],
   /** Stage 44: the lab's hero, a tube filling, and a result reveal. */
-  lab: [palette.aqua, palette.lime],
-  labTube: [palette.lime, palette.mint],
-  labResult: [palette.gold, palette.lime],
+  lab: [palette.stoneLight, palette.champagne],
+  labTube: [palette.gold, palette.goldBright],
+  labResult: [palette.goldBright, palette.champagne],
   /** Stage 46: the GLP-1 companion's hero and its shield-up badge. */
-  glp1: [palette.blue, palette.mint],
-  shieldUp: [palette.gold, palette.orange],
+  glp1: [palette.stoneLight, palette.pearl],
+  shieldUp: [palette.goldBright, palette.amber],
   /** Stage 47: cycle-aware mode's hero. */
-  cycle: [palette.orange, palette.gold],
+  cycle: [palette.goldBright, palette.champagne],
   /** Stage 48: a recovery day's hero, the battery once recharged, and the muscle streak's badge. */
-  recovery: [palette.blue, palette.aqua],
-  recharged: [palette.gold, palette.orange],
-  muscle: [palette.orange, palette.gold],
+  recovery: [palette.stone, palette.pearl],
+  recharged: [palette.goldBright, palette.amber],
+  muscle: [palette.amber, palette.goldBright],
   /** Stage 49: the protein shelf's hero, and a smart buy's stamp. */
-  value: [palette.gold, palette.lime],
-  smartBuy: [palette.gold, palette.orange],
-  /** Stage 50: the Plus hero and badge, a price drop to claim, and the staircase cooling from month 1 to the floor. */
-  plus: [palette.blue, palette.aqua],
-  plusBadge: [palette.aqua, palette.mint],
-  plusDrop: [palette.gold, palette.lime],
-  plusStairs: [palette.orange, palette.gold, palette.citrus, palette.lime, palette.mint, palette.aqua],
+  value: [palette.goldBright, palette.champagne],
+  smartBuy: [palette.goldBright, palette.amber],
+  /** Stage 50: the Plus hero and badge, a price drop to claim, and the staircase growing lighter from month 1 to the floor. */
+  plus: [palette.gold, palette.champagne],
+  plusBadge: [palette.goldBright, palette.champagne],
+  plusDrop: [palette.goldBright, palette.amber],
+  plusStairs: [palette.bronze, palette.amber, palette.gold, palette.goldBright, palette.champagne, palette.pearl],
   /** Stage 54: an opened day on the first-week track, the vault as it opens, and the week-done trophy. */
-  weekNode: [palette.lime, palette.mint],
-  unlockVault: [palette.gold, palette.lime],
-  firstWeekDone: [palette.orange, palette.gold],
+  weekNode: [palette.gold, palette.goldBright],
+  unlockVault: [palette.goldBright, palette.champagne],
+  firstWeekDone: [palette.amber, palette.goldBright],
   /** Stage 51: the band across the top of the report, and its stamp. */
-  printBand: ['#13A874', '#7CC21B'],
-  reportStamp: [palette.lime, palette.mint],
+  printBand: [palette.gold, palette.goldBright],
+  reportStamp: [palette.gold, palette.champagne],
   /** Stage 57: the golden invite ticket and its tear-off stub. */
-  inviteTicket: [palette.gold, palette.orange],
-  inviteStub: [palette.orange, palette.gold],
+  inviteTicket: [palette.goldBright, palette.amber],
+  inviteStub: [palette.amber, palette.goldBright],
 } as const;
 
-/** Confetti and spark colors: the energy, protein and swap families only. */
-export const celebration = [palette.lime, palette.mint, palette.aqua, palette.orange, palette.gold, palette.snow] as const;
+/** Confetti and spark colors: every gold in the family, and pearl. */
+export const celebration = [palette.gold, palette.goldBright, palette.champagne, palette.amber, palette.bronze, palette.pearl] as const;
 
 /**
  * Plus Jakarta Sans, one family per weight (loaded in the root layout). Three
@@ -1073,17 +1114,17 @@ export const haptic = {
 
 /**
  * Home's color themes (Stage 5): the energy ring or orb's gradient and its
- * glowing tip. Protein stays orange to gold in every theme, so it always reads
+ * bright tip. Protein stays amber to gold in every theme, so it always reads
  * as protein.
  */
 export const themes = {
-  lime: { energy: [palette.lime, palette.mint], tip: palette.mint },
-  glacier: { energy: [palette.mint, palette.aqua], tip: palette.aqua },
-  ocean: { energy: [palette.aqua, palette.blue], tip: palette.aqua },
-  citrus: { energy: [palette.citrus, palette.lime], tip: palette.lime },
+  lime: { energy: [palette.stone, palette.stoneLight], tip: palette.stoneLight },
+  glacier: { energy: [palette.stoneLight, palette.pearl], tip: palette.pearl },
+  ocean: { energy: [palette.bronze, palette.stone], tip: palette.bronze },
+  citrus: { energy: [palette.goldBright, palette.champagne], tip: palette.goldBright },
   /** Unlocked by level (Stage 6). */
-  aurora: { energy: [palette.lime, palette.aqua], tip: palette.aqua },
-  electric: { energy: [palette.blue, palette.mint], tip: palette.mint },
+  aurora: { energy: [palette.amber, palette.champagne], tip: palette.champagne },
+  electric: { energy: [palette.umber, palette.gold], tip: palette.gold },
 } as const;
 export type ThemeName = keyof typeof themes;
 export type ThemeColors = (typeof themes)[ThemeName];

@@ -10,7 +10,7 @@ import { toLocal } from '@core/days.ts';
 
 import type { CookAlongState } from '@/cook/cookAlong.ts';
 import { copy, formatClock } from '@/copy/en-US.ts';
-import { color, fontSize, palette, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, fontSize, opacity, palette, radius, readable, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 /** The Live Activity's and the notification's name (they only need to match the app's own calls). */
 export const COOK_ALONG_NAME = 'NetCook';
@@ -29,17 +29,26 @@ const STEP_MAX = 140;
 export type CookPhase = 'cook' | 'running' | 'paused' | 'timeUp' | 'plated';
 
 export const cookLook = {
-  background: palette.ink900,
+  background: palette.marble,
+  /** Words on the marble Lock Screen card: ink, and the deep golds. */
   text: color.text,
-  muted: color.textMuted,
-  protein: color.protein,
-  gold: color.gold,
+  muted: color.textQuiet,
+  protein: readable(color.protein),
+  gold: readable(color.gold),
+  /** The Dynamic Island is always black, so its words are white and bright gold. */
+  islandText: color.bright,
+  islandMuted: withOpacity(palette.white, opacity.glass),
+  islandProtein: color.protein,
+  islandGold: color.gold,
+  /** The round icon: a gold fill with a dark symbol, on either. */
+  iconFill: color.protein,
+  iconFillHot: color.gold,
   onIcon: color.onPrimary,
-  /** The step bar, orange to gold, on its track. */
-  bar: [palette.orange, palette.gold],
+  /** The step bar, amber to gold, on its track. */
+  bar: [palette.amber, palette.goldBright],
   track: color.ringTrack,
   /** Android's accent (it takes #RRGGBB only). */
-  accentHex: palette.orange,
+  accentHex: palette.amberDeep,
   icon: size.cookIcon,
   timerCompact: size.cookTimerCompact,
   timerWide: size.cookTimerWide,

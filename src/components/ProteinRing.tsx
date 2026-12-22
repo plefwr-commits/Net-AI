@@ -1,4 +1,4 @@
-// The protein ring on its own (the protein win): orange to gold, glowing.
+// The protein ring on its own (the protein win): amber to gold.
 
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';

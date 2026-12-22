@@ -5,7 +5,7 @@
 // (todayInitial.ts), where @ paths don't resolve.
 
 import { widgetCopy } from '../copy/widgetCopy.ts';
-import { color, fontSize, opacity, palette, radius, size, spacing, withOpacity } from '../theme/tokens.ts';
+import { color, fontSize, opacity, palette, radius, readable, size, spacing, withOpacity } from '../theme/tokens.ts';
 
 export const WIDGET_NAME = 'NetToday';
 
@@ -34,23 +34,24 @@ export interface WidgetFace {
 }
 
 export const widgetLook = {
-  /** Diagonal background, top-left to bottom-right; a warmer lift once the target is hit. */
-  background: [palette.ink700, palette.ink900],
-  backgroundHit: [palette.ink600, palette.ink900],
-  ring: [palette.orange, palette.gold],
+  /** Diagonal background, top-left to bottom-right: marble, and champagne once the target is hit. */
+  background: [palette.white, palette.marbleDeep],
+  backgroundHit: [palette.champagne, palette.marble],
+  ring: [palette.amber, palette.goldBright],
   track: color.ringTrack,
   glow: color.proteinSoft,
-  glowHit: withOpacity(palette.gold, opacity.soft),
+  glowHit: withOpacity(palette.goldBright, opacity.soft),
   text: color.text,
-  muted: color.textMuted,
-  gold: color.gold,
-  protein: color.protein,
+  muted: color.textQuiet,
+  /** The deep golds: these are words and icons on marble. */
+  gold: readable(color.gold),
+  protein: readable(color.protein),
   flameOff: color.flameUnlit,
   log: color.primary,
   onLog: color.onPrimary,
   chip: color.surfaceHigh,
   /** Lock screen widgets draw on the wallpaper. */
-  clear: withOpacity(palette.ink900, opacity.none),
+  clear: withOpacity(palette.marble, opacity.none),
   ringSmall: size.widgetRingSmall,
   ringMedium: size.widgetRingMedium,
   ringAndroid: size.widgetRingAndroid,

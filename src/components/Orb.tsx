@@ -1,5 +1,5 @@
 // The orb fills from the bottom toward the max (or target). Over the max it is
-// simply full, and still mint: there is no other tone. Each log can play a
+// simply full, and still stone: there is no other tone. Each log can play a
 // ripple. With Reduce Motion on, it jumps to its final state.
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';

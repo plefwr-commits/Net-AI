@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { celebration, color, fontSize, gradient, opacity, palette, withOpacity } from '@/theme/tokens.ts';
+import { celebration, color, fontSize, gradient, opacity, palette, readable, themes, withOpacity } from '@/theme/tokens.ts';
 
 function parse(value: string): { r: number; g: number; b: number } {
   if (value.startsWith('#')) {
@@ -28,30 +28,76 @@ function hsl({ r, g, b }: { r: number; g: number; b: number }) {
   return { h: (h * 60 + 360) % 360, s, l };
 }
 
-const allColors = [...Object.values(palette), ...Object.values(color), ...Object.values(gradient).flat(), ...celebration];
+const allColors = [
+  ...Object.values(palette),
+  ...Object.values(color),
+  ...Object.values(gradient).flat(),
+  ...celebration,
+  ...Object.values(themes).flatMap((t) => [...t.energy, t.tip]),
+];
+
+/** A see-through color laid on a solid one. */
+function over(top: string, bottom: string): { r: number; g: number; b: number } {
+  const alpha = Number(/rgba\(.*,\s*([\d.]+)\)/.exec(top)?.[1] ?? 1);
+  const [f, k] = [parse(top), parse(bottom)];
+  return { r: f.r * alpha + k.r * (1 - alpha), g: f.g * alpha + k.g * (1 - alpha), b: f.b * alpha + k.b * (1 - alpha) };
+}
+
+/** WCAG contrast, 1 to 21. */
+function contrast(text: string, surface: string): number {
+  const light = ({ r, g, b }: { r: number; g: number; b: number }) => {
+    const [x, y, z] = [r, g, b].map((v) => (v / 255 <= 0.03928 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * x + 0.7152 * y + 0.0722 * z;
+  };
+  const [one, two] = [light(over(text, surface)), light(parse(surface))];
+  return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
+}
+
+const SURFACES = [color.background, color.surface, color.surfaceRaised];
 
 describe('design tokens', () => {
-  it('has no grey anywhere', () => {
-    for (const value of allColors) expect({ value, saturation: hsl(parse(value)).s >= 0.2 }).toEqual({ value, saturation: true });
-  });
-
-  it('has no purple and no red or warning colors', () => {
+  it('is all white and gold: every color is a warm white, a gold, a bronze or a stone', () => {
     for (const value of allColors) {
       const { h, s } = hsl(parse(value));
-      expect({ value, purple: h >= 255 && h <= 335 }).toEqual({ value, purple: false });
-      expect({ value, red: s > 0.3 && (h >= 340 || h < 25) }).toEqual({ value, red: false });
+      expect({ value, warm: h >= 25 && h <= 60 }).toEqual({ value, warm: true });
+      // No plain grey: even the neutrals have gold in them.
+      expect({ value, tinted: s >= 0.18 }).toEqual({ value, tinted: true });
     }
     const names = [...Object.keys(palette), ...Object.keys(color)].join(' ');
     expect(names).not.toMatch(/red|error|danger|warn|grey|gray|purple/i);
   });
 
-  it('is a dark green-tinted night with light text', () => {
-    expect(color.background).toBe(palette.ink900);
-    expect(color.text).toBe(palette.snow);
-    expect(hsl(parse(color.background)).l).toBeLessThan(0.1);
-    expect(hsl(parse(color.background)).h).toBeGreaterThan(120);
-    expect(hsl(parse(color.background)).h).toBeLessThan(170);
-    expect(hsl(parse(color.text)).l).toBeGreaterThan(0.9);
+  it('is a light marble page with near-black text', () => {
+    expect(color.background).toBe(palette.marble);
+    expect(color.text).toBe(palette.ink);
+    expect(hsl(parse(color.background)).l).toBeGreaterThan(0.92);
+    expect(hsl(parse(color.surface)).l).toBeGreaterThan(hsl(parse(color.background)).l);
+    expect(hsl(parse(color.text)).l).toBeLessThan(0.12);
+  });
+
+  it('keeps every text color easy to read on every surface', () => {
+    const texts = { text: color.text, textSecondary: color.textSecondary, textQuiet: color.textQuiet };
+    const tones = [color.accent, color.protein, color.swap, color.energy, color.gold, color.fiber, color.freeze];
+    for (const surface of SURFACES) {
+      for (const [name, value] of Object.entries(texts)) expect({ name, surface, ok: contrast(value, surface) >= 4.5 }).toEqual({ name, surface, ok: true });
+      for (const value of tones) expect({ value, surface, ok: contrast(readable(value), surface) >= 4.5 }).toEqual({ value, surface, ok: true });
+      // Placeholders and quiet icons.
+      expect(contrast(color.textMuted, surface)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('keeps every fill light enough for the dark text on it', () => {
+    const fills = [color.primary, color.primaryPressed, color.chosen, ...Object.values(gradient).flat()].filter((c) => c.startsWith('#'));
+    for (const value of fills) expect({ value, ok: contrast(color.onPrimary, value) >= 4.5 }).toEqual({ value, ok: true });
+  });
+
+  it("reads on the watch's dark screen too", () => {
+    for (const value of [color.onDark, color.gold]) expect(contrast(value, color.dark)).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('keeps the report easy to read on its paper', () => {
+    const inks = [color.printInk, color.printInkSoft, color.printAccent, color.printProtein, color.printFiber, color.printPlant, color.printSleep, color.printEnergy, color.printMood, color.printGut];
+    for (const value of inks) expect({ value, ok: contrast(value, color.printPaper) >= 4.5 && contrast(value, color.printTint) >= 4.5 }).toEqual({ value, ok: true });
   });
 
   it('gives energy, protein and swaps their own gradients', () => {
@@ -62,7 +108,7 @@ describe('design tokens', () => {
 
   it('makes disabled and placeholder text the text color at 50%', () => {
     expect(opacity.muted).toBe(0.5);
-    expect(color.textMuted).toBe(withOpacity(palette.snow, 0.5));
+    expect(color.textMuted).toBe(withOpacity(palette.ink, 0.5));
   });
 
   it('keeps energy one color at every level: there is no over-max color', () => {

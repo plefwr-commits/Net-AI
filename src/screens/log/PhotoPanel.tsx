@@ -110,7 +110,7 @@ export function PhotoPanel({ onPick, isGuest }: { onPick: (item: ConfirmItem) =>
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.md },
-  camera: { height: size.cameraHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.backgroundDeep },
+  camera: { height: size.cameraHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.dark },
   guess: { backgroundColor: color.surface, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xxs },
   limit: { gap: spacing.xs, alignItems: 'flex-start' },
 });

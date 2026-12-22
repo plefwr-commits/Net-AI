@@ -20,7 +20,7 @@ export interface FoodImageProps {
   name: string;
   emoji?: string | null;
   height?: number;
-  /** The art's colors when there's no picture: protein (orange to gold) or swap (aqua to mint). */
+  /** The art's colors when there's no picture: protein (amber to gold) or swap (bronze to champagne). */
   tone?: 'protein' | 'swap';
   testID?: string;
 }

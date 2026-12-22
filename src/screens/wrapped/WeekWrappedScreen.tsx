@@ -708,5 +708,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   homeHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  newPill: { borderRadius: radius.pill, backgroundColor: color.onPrimary, paddingHorizontal: spacing.sm },
+  newPill: { borderRadius: radius.pill, backgroundColor: color.surface, paddingHorizontal: spacing.sm },
 });
