@@ -9,7 +9,7 @@ import {
   PlusJakartaSans_700Bold,
 } from '@expo-google-fonts/plus-jakarta-sans';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { DarkTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
@@ -24,6 +24,21 @@ import { startSiriSync } from '@/siri/siriSync.ts';
 import { color } from '@/theme/tokens.ts';
 import { startCookAlongSync } from '@/widget/syncCookAlong';
 import { startWidgetSync } from '@/widget/syncWidget';
+
+// The navigators' own colors (behind a screen as it slides, the tab bar's edge).
+// Without this they're the library's light ones: a white flash, a bright line.
+const NAVIGATION_THEME = {
+  ...DarkTheme,
+  colors: {
+    ...DarkTheme.colors,
+    primary: color.accent,
+    background: color.background,
+    card: color.background,
+    text: color.text,
+    border: color.border,
+    notification: color.accent,
+  },
+};
 
 export default function RootLayout() {
   // The app's one typeface, bundled with the app (nothing is downloaded).
@@ -59,41 +74,43 @@ export default function RootLayout() {
     <GestureHandlerRootView key={language.language} style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="light" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
-          {/* Places you go to add something come up from the bottom. */}
-          <Stack.Screen name="log" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="cook" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="wrapped" options={{ animation: 'fade' }} />
-          <Stack.Screen name="season" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="crew" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="cart-run" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="coach" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="coach-memory" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="privacy" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="terms" options={{ animation: 'slide_from_right' }} />
-          <Stack.Screen name="garden" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="lab" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="support" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="glp1" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="cycle" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="grab" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="stop" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="out" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="protein-value" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="plus" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="freezes" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="invite/index" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="invite/[code]" options={{ animation: 'slide_from_bottom' }} />
-          <Stack.Screen name="redeem" options={{ animation: 'slide_from_bottom' }} />
-          {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
-          <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
-          <Stack.Screen name="index" options={{ animation: 'none' }} />
-        </Stack>
+        <ThemeProvider value={NAVIGATION_THEME}>
+          <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
+            {/* Places you go to add something come up from the bottom. */}
+            <Stack.Screen name="log" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="cook" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="wrapped" options={{ animation: 'fade' }} />
+            <Stack.Screen name="season" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="crew" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="cart-run" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="coach" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="coach-memory" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="privacy" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="terms" options={{ animation: 'slide_from_right' }} />
+            <Stack.Screen name="garden" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="lab" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="support" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="glp1" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="cycle" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="grab" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="stop" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="out" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="protein-value" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="plus" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="freezes" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="invite/index" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="invite/[code]" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="redeem" options={{ animation: 'slide_from_bottom' }} />
+            {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
+            <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+            <Stack.Screen name="index" options={{ animation: 'none' }} />
+          </Stack>
+        </ThemeProvider>
         {/* Stage 52: requests from Siri, the Apple Watch and the app icon. */}
         <SiriBridge />
       </SafeAreaProvider>

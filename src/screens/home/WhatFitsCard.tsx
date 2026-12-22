@@ -46,8 +46,8 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
       {state.kind === 'result' ? (
         <>
           <View style={styles.lead}>
-            <Icon name="sparkles" tint={color.gold} />
-            <AppText variant="small" weight="semibold" tone="gold" style={styles.eyebrow}>
+            <Icon name="sparkles-outline" tint={color.accent} small />
+            <AppText variant="small" weight="semibold" tone="accent" style={styles.eyebrow}>
               {copy.whatFits.button}
             </AppText>
           </View>

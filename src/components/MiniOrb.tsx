@@ -1,14 +1,13 @@
-// A small glass orb that fills with liquid from the bottom: one per day on
-// Home, and big in the day sheet. Full days glow gold with a star; today wears
-// a bright outline; days still to come are hollow. The fill rises on first
-// show (instant with Reduce Motion).
+// A small orb that fills from the bottom with protein's orange: one per day on
+// Home, and big in the day sheet. Full days get a star; today wears a bright
+// outline; days still to come are hollow. The fill rises on first show
+// (instant with Reduce Motion). Flat: no shine, no glow.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, gradient, opacity, radius, size } from '@/theme/tokens.ts';
+import { color, duration, size } from '@/theme/tokens.ts';
 
 import { Icon } from './Icon.tsx';
 
@@ -42,36 +41,26 @@ export function MiniOrb({ fill, diameter = size.miniOrb, hit = false, isToday = 
   const box = { width: diameter, height: diameter, borderRadius: diameter / 2 };
 
   return (
-    <View style={[box, hit ? styles.glow : null]}>
-      <View
-        style={[
-          styles.orb,
-          box,
-          {
-            borderColor: isToday ? color.text : hit ? color.gold : color.border,
-            borderStyle: future ? 'dashed' : 'solid',
-            backgroundColor: future ? 'transparent' : color.ringTrack,
-          },
-        ]}
-      >
-        {!future ? (
-          <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ translateY }] }]}>
-            <LinearGradient colors={hit ? gradient.flame : gradient.protein} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={StyleSheet.absoluteFill} />
-            <View style={styles.surface} />
-          </Animated.View>
-        ) : null}
-        <LinearGradient colors={gradient.shine} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.shine]} />
-        {hit && !children ? <Icon name="star" tint={color.onPrimary} /> : null}
-        {children ? <View style={styles.center}>{children}</View> : null}
-      </View>
+    <View
+      style={[
+        styles.orb,
+        box,
+        {
+          borderColor: isToday ? color.text : future ? color.borderStrong : 'transparent',
+          borderStyle: future ? 'dashed' : 'solid',
+          backgroundColor: future ? 'transparent' : color.track,
+        },
+      ]}
+    >
+      {!future ? <Animated.View style={[StyleSheet.absoluteFill, styles.fill, { transform: [{ translateY }] }]} /> : null}
+      {hit && !children ? <Icon name="star" tint={color.onPrimary} small /> : null}
+      {children ? <View style={styles.center}>{children}</View> : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   orb: { overflow: 'hidden', borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
-  surface: { height: size.borderWidth, backgroundColor: color.gold, opacity: opacity.muted },
-  shine: { opacity: opacity.soft, borderRadius: radius.pill },
-  glow: { shadowColor: color.gold, shadowOpacity: opacity.muted, shadowRadius: size.glowBlur / 2, shadowOffset: { width: 0, height: 0 } },
+  fill: { backgroundColor: color.protein },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
 });

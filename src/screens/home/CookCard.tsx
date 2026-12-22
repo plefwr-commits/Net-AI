@@ -3,7 +3,6 @@
 // different first pick each day), the chips switch meals, and Let's cook opens
 // the recipe to cook step by step. More ideas opens the AI deck on the Ideas tab.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Animated, Pressable, StyleSheet, View } from 'react-native';
@@ -22,7 +21,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { usePrices } from '@/value/prices.ts';
 
 /** The meal picked on the card (null: the meal of the moment) and how many shuffles in. */
@@ -80,8 +79,7 @@ export function CookCard({
   return (
     <View style={styles.wrap} testID="cook-card">
       <View style={styles.head}>
-        <Icon name="flame" tint={color.protein} />
-        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
+        <AppText weight="semibold" style={styles.flex}>
           {copy.cook.title}
         </AppText>
         <Pressable
@@ -92,8 +90,8 @@ export function CookCard({
           onPress={() => change({ meal: state.meal, offset: state.offset + 1 })}
           style={({ pressed }) => [styles.shuffle, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
-          <Icon name="shuffle" tint={color.protein} />
-          <AppText variant="small" weight="semibold" tone="protein">
+          <Icon name="shuffle" tint={color.textSecondary} small />
+          <AppText variant="small" weight="semibold" tone="secondary">
             {copy.cook.shuffle}
           </AppText>
         </Pressable>
@@ -110,7 +108,7 @@ export function CookCard({
             onPress={() => (k === meal ? null : change({ meal: k, offset: 0 }))}
             style={[styles.mealChip, k === meal && styles.mealChipOn]}
           >
-            <AppText variant="caption" weight={k === meal ? 'bold' : 'semibold'} tone={k === meal ? 'default' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={k === meal ? 'default' : 'secondary'}>
               {copy.ideas.meals[k]}
             </AppText>
           </Pressable>
@@ -119,8 +117,7 @@ export function CookCard({
 
       {recipe ? (
         <Animated.View style={{ transform: [{ perspective: size.flipPerspective }, { rotateY: turn }] }}>
-          <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={styles.card}>
-            <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+          <Pressable testID="cook-open" accessibilityRole="button" accessibilityHint={copy.cook.openHint} onPress={() => onOpen(recipe)} style={({ pressed }) => [styles.card, pressed ? styles.cardPressed : null]}>
             <FoodImage name={recipe.name} height={size.foodImageCard} testID="cook-picture" />
             <View style={styles.flex}>
               <AppText variant="title" weight="bold" testID="cook-name">
@@ -150,11 +147,11 @@ export function CookCard({
                 {value ? <ValueChip per20g={value.per20g} tier={value.tier} short testID="cook-value" /> : null}
               </View>
               {reason ? (
-                <AppText variant="caption" weight="semibold" tone="protein" testID="cook-reason">
+                <AppText variant="caption" tone="secondary" testID="cook-reason">
                   {copy.cook.reason(reason)}
                 </AppText>
               ) : tailored ? (
-                <AppText variant="caption" weight="semibold" tone="protein" testID="cook-reason">
+                <AppText variant="caption" tone="secondary" testID="cook-reason">
                   {copy.cook.fitsYou(prefs.diet)}
                 </AppText>
               ) : null}
@@ -172,7 +169,7 @@ export function CookCard({
 
       <View style={styles.foot}>
         {cookedLately > 0 ? (
-          <AppText variant="caption" weight="semibold" tone="protein" style={styles.flex} testID="cook-count">
+          <AppText variant="caption" tone="secondary" style={styles.flex} testID="cook-count">
             {copy.cook.cooked(cookedLately)}
           </AppText>
         ) : (
@@ -194,30 +191,31 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xs,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.protein,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    backgroundColor: color.surfaceRaised,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
   },
   meals: { flexDirection: 'row', gap: spacing.xs },
   mealChip: {
     flex: 1,
     alignItems: 'center',
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
+    borderWidth: size.hairline,
     borderColor: color.border,
-    paddingVertical: spacing.xs,
+    paddingVertical: spacing.xs + spacing.xxs,
     backgroundColor: color.surface,
   },
-  mealChipOn: { borderColor: color.protein, backgroundColor: color.proteinSoft },
+  mealChipOn: { borderColor: color.borderStrong, backgroundColor: color.surfaceHigh },
   card: {
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
+    borderRadius: radius.lg,
+    borderWidth: size.hairline,
     borderColor: color.border,
+    backgroundColor: color.surface,
     overflow: 'hidden',
   },
+  cardPressed: { backgroundColor: color.surfaceRaised },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginVertical: spacing.xs },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, backgroundColor: color.surfaceRaised },
   proteinChip: { backgroundColor: color.proteinSoft },

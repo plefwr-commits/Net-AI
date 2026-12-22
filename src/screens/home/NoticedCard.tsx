@@ -1,15 +1,16 @@
 // Home's "I noticed something" card (Stage 21): when the app learns something
 // new about you, it says so, once, with a tap through to everything it learned.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
 import type { Insight } from '@/screens/learned/LearnedScreen.tsx';
-import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function NoticedCard({ insight }: { insight: Insight }) {
   return (
@@ -17,14 +18,15 @@ export function NoticedCard({ insight }: { insight: Insight }) {
       testID="noticed-card"
       accessibilityRole="button"
       accessibilityHint={copy.learned.noticedSee}
-      onPress={() => router.push('/learned')}
-      style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
+      onPress={() => {
+        playHaptic('select');
+        router.push('/learned');
+      }}
+      style={({ pressed }) => [styles.card, pressed ? styles.pressed : null]}
     >
-      <LinearGradient colors={gradient.swap} style={styles.icon}>
-        <Icon name="bulb" tint={color.onPrimary} />
-      </LinearGradient>
-      <View style={styles.flex}>
-        <AppText variant="small" weight="semibold" tone="swap">
+      <IconTile name="bulb-outline" tone="accent" />
+      <View style={styles.text}>
+        <AppText variant="caption" weight="semibold" tone="accent">
           {copy.learned.noticedTitle}
         </AppText>
         <AppText weight="semibold" testID="noticed-text">
@@ -34,7 +36,7 @@ export function NoticedCard({ insight }: { insight: Insight }) {
           {copy.learned.noticedSee}
         </AppText>
       </View>
-      <Icon name="chevron-forward" tint={color.swap} />
+      <Icon name="chevron-forward" tint={color.textMuted} small />
     </Pressable>
   );
 }
@@ -43,13 +45,14 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
-    borderColor: color.swap,
-    backgroundColor: color.swapSoft,
-    padding: spacing.md,
+    gap: spacing.md + spacing.xxs,
+    borderRadius: radius.lg,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
   },
-  icon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  flex: { flex: 1 },
+  pressed: { backgroundColor: color.surfaceRaised },
+  text: { flex: 1, gap: spacing.xxs },
 });

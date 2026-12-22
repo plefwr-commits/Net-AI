@@ -13,7 +13,8 @@ import type { MealSource } from '@core/types.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
-import { Icon, type IconName } from '@/components/Icon.tsx';
+import type { IconName } from '@/components/Icon.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { createSwipe } from '@/components/swipe.ts';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import type { MealSaveStatus } from '@/offline/outbox.ts';
@@ -75,9 +76,7 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
           if (event.nativeEvent.actionName === 'delete') onDelete();
         }}
       >
-        <View style={[styles.source, { backgroundColor: SOURCE[meal.source].soft }]}>
-          <Icon name={SOURCE[meal.source].icon} tint={SOURCE[meal.source].tint} />
-        </View>
+        <IconTile name={SOURCE_ICON[meal.source]} />
         <View style={styles.text}>
           <AppText variant="body" weight="semibold" numberOfLines={1}>
             {meal.foodName}
@@ -89,20 +88,18 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
         {numbersOff ? (
           felt ? (
             <View style={styles.feltChip} testID={`meal-felt-${meal.id}`}>
-              <AppText variant="caption" weight="semibold" tone="accent">
+              <AppText variant="caption" weight="semibold">
                 {felt}
               </AppText>
             </View>
           ) : null
         ) : (
           <View style={styles.numbers}>
-            <View style={styles.proteinChip}>
-              <AppText variant="small" weight="semibold" tone="protein">
-                {formatGrams(mealProtein(meal))}
-              </AppText>
-            </View>
+            <AppText weight="semibold" tone="protein">
+              {formatGrams(mealProtein(meal))}
+            </AppText>
             {showCalories ? (
-              <AppText variant="caption" weight="semibold" tone="secondary">
+              <AppText variant="caption" tone="secondary">
                 {copy.home.mealCalories(mealCalories(meal))}
               </AppText>
             ) : null}
@@ -126,20 +123,20 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
   );
 }
 
-/** Where a meal came from: its icon and color. */
-const SOURCE: Record<MealSource, { icon: IconName; tint: string; soft: string }> = {
-  photo: { icon: 'camera', tint: color.energyEnd, soft: color.accentSoft },
-  search: { icon: 'search', tint: color.energyEnd, soft: color.accentSoft },
-  barcode: { icon: 'barcode-outline', tint: color.energyEnd, soft: color.accentSoft },
-  swap: { icon: 'swap-horizontal', tint: color.swap, soft: color.swapSoft },
-  what_fits: { icon: 'sparkles', tint: color.gold, soft: color.proteinSoft },
-  idea: { icon: 'bulb-outline', tint: color.gold, soft: color.proteinSoft },
-  recent: { icon: 'repeat', tint: color.energyEnd, soft: color.accentSoft },
-  manual: { icon: 'create-outline', tint: color.energyEnd, soft: color.accentSoft },
+/** Where a meal came from. */
+const SOURCE_ICON: Record<MealSource, IconName> = {
+  photo: 'camera-outline',
+  search: 'search-outline',
+  barcode: 'barcode-outline',
+  swap: 'swap-horizontal-outline',
+  what_fits: 'sparkles-outline',
+  idea: 'bulb-outline',
+  recent: 'repeat-outline',
+  manual: 'create-outline',
 };
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised, borderWidth: size.borderWidth, borderColor: color.border },
+  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised, borderWidth: size.hairline, borderColor: color.border },
   actions: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end' },
   action: { width: size.mealActionWidth, alignItems: 'center', justifyContent: 'center' },
   edit: { backgroundColor: color.surfaceRaised },
@@ -147,15 +144,14 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingHorizontal: spacing.md,
+    gap: spacing.md + spacing.xxs,
+    minHeight: size.rowMin,
+    paddingHorizontal: spacing.lg,
     paddingVertical: spacing.md,
     backgroundColor: color.surface,
   },
-  source: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xxs },
   numbers: { alignItems: 'flex-end', gap: spacing.xxs },
-  proteinChip: { borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-  feltChip: { borderRadius: radius.pill, backgroundColor: color.accentSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  feltChip: { borderRadius: radius.pill, backgroundColor: color.surfaceHigh, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   failed: { alignItems: 'flex-end' },
 });

@@ -7,7 +7,7 @@ import { Animated, Pressable, StyleSheet, View } from 'react-native';
 import type { WorkoutRecord } from '@core/workouts.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { Icon } from '@/components/Icon.tsx';
+import { IconTile } from '@/components/IconTile.tsx';
 import { createSwipe } from '@/components/swipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
@@ -53,9 +53,7 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
           if (event.nativeEvent.actionName === 'delete') onDelete();
         }}
       >
-        <View style={styles.icon}>
-          <Icon name={ACTIVITY_ICON[workout.activity]} tint={color.workout} />
-        </View>
+        <IconTile name={ACTIVITY_ICON[workout.activity]} />
         <View style={styles.text}>
           <AppText variant="body" weight="semibold" numberOfLines={1}>
             {name}
@@ -65,11 +63,9 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
           </AppText>
         </View>
         {added > 0 && showCalories ? (
-          <View style={styles.chip}>
-            <AppText variant="small" weight="semibold" tone="energy">
-              {copy.workouts.added(added)}
-            </AppText>
-          </View>
+          <AppText variant="small" weight="semibold" tone="energy">
+            {copy.workouts.added(added)}
+          </AppText>
         ) : null}
       </Animated.View>
     </View>
@@ -77,11 +73,9 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceHigh, borderWidth: size.borderWidth, borderColor: color.border },
+  wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceHigh, borderWidth: size.hairline, borderColor: color.border },
   actions: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end' },
   action: { width: size.mealActionWidth, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceHigh },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, backgroundColor: color.surface },
-  icon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: color.workoutSoft },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + spacing.xxs, minHeight: size.rowMin, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: color.surface },
   text: { flex: 1, gap: spacing.xxs },
-  chip: { borderRadius: radius.pill, backgroundColor: color.workoutSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
 });

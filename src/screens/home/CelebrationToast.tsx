@@ -45,15 +45,15 @@ export function CelebrationToast({ title, body, icon, tint = color.gold, sound =
     <View style={styles.wrap} pointerEvents="box-none">
       <Confetti play={!reduceMotion} />
       <Animated.View style={{ transform: [{ translateY }], opacity: drop }}>
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLiveRegion="polite" onPress={onDone} style={[styles.card, { borderColor: tint, shadowColor: tint }]}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLiveRegion="polite" onPress={onDone} style={styles.card}>
           <View style={[styles.medal, { backgroundColor: tint }]}>
             <Icon name={icon} tint={color.onPrimary} />
           </View>
           <View style={styles.text}>
-            <AppText variant="title" weight="bold" tone="gold">
+            <AppText variant="title" weight="bold">
               {title}
             </AppText>
-            <AppText variant="small" weight="semibold">
+            <AppText variant="small" tone="secondary">
               {body}
             </AppText>
           </View>
@@ -70,14 +70,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.md,
     padding: spacing.lg,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
-    borderColor: color.gold,
-    backgroundColor: color.surfaceRaised,
-    shadowColor: color.gold,
+    borderRadius: radius.lg,
+    borderWidth: size.hairline,
+    borderColor: color.borderStrong,
+    backgroundColor: color.surfaceHigh,
+    // A floating card casts a soft dark shadow, never a colored glow.
+    shadowColor: color.shadow,
     shadowOpacity: opacity.muted,
-    shadowRadius: size.glowBlur,
-    shadowOffset: { width: 0, height: 0 },
+    shadowRadius: size.glowBlur / 2,
+    shadowOffset: { width: 0, height: spacing.sm },
   },
   medal: { width: size.levelBadge, height: size.levelBadge, borderRadius: radius.pill, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center' },
   text: { gap: spacing.xxs, flexShrink: 1 },

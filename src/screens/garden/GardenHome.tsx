@@ -3,7 +3,6 @@
 // the feed, a card shows the week's garden in small (30 plots, planted ones in
 // bloom) with one easy plant to try next.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -15,7 +14,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Flower } from './Flower.tsx';
 
@@ -55,7 +54,7 @@ export function GardenStrip({ fiberToday, fiberTarget, plants, numbersOff = fals
             />
           </View>
           <View style={styles.track}>
-            <LinearGradient colors={gradient.fiber} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={[styles.bar, { width: `${Math.round(fill * 100)}%` }]} />
+            <View style={[styles.bar, { width: `${Math.round(fill * 100)}%` }]} />
           </View>
         </Pressable>
       )}
@@ -125,20 +124,20 @@ const styles = StyleSheet.create({
   pill: {
     flex: 1,
     borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.fiberSoft,
-    backgroundColor: color.glass,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     gap: spacing.xs,
     minHeight: size.touchMin,
   },
-  pillHit: { borderColor: color.fiber },
+  pillHit: { backgroundColor: color.surfaceRaised, borderColor: color.borderStrong },
   plantsPill: { flex: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: color.border },
-  pressed: { transform: [{ scale: size.pressScale }] },
+  pressed: { backgroundColor: color.surfaceRaised, transform: [{ scale: size.pressScale }] },
   pillTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
   track: { height: size.fiberBar, borderRadius: radius.pill, backgroundColor: color.fiberTrack, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: radius.pill },
+  bar: { height: '100%', borderRadius: radius.pill, backgroundColor: color.fiber },
   cardHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: spacing.sm },
   mini: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   miniPlot: { width: size.gardenMiniPlot, height: size.gardenMiniPlot, alignItems: 'center', justifyContent: 'center' },

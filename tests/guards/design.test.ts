@@ -29,6 +29,32 @@ describe('design rules', () => {
     expect(gradient.card[0]).toBe(gradient.card[1]);
   });
 
+  it("draws Home's cards and rings flat too", () => {
+    const home = [
+      ...sources.filter((s) => s.file.startsWith('src/screens/home/')).map((s) => s.file),
+      'src/screens/firstWeek/FirstWeekCard.tsx',
+      'src/screens/comeback/ComebackCard.tsx',
+      'src/screens/garden/GardenHome.tsx',
+      'src/navigation/QuickAddSheet.tsx',
+      'src/components/MiniOrb.tsx',
+      'src/components/EnergyRings.tsx',
+    ];
+    for (const rel of home) {
+      const text = read(rel);
+      expect({ rel, gradient: /expo-linear-gradient/.test(text) }).toEqual({ rel, gradient: false });
+      // A floating toast may cast a dark shadow; nothing glows in a color.
+      const glows = [...text.matchAll(/shadowColor: ([\w.]+)/g)].map((m) => m[1]).filter((c) => c !== 'color.shadow');
+      expect({ rel, glows }).toEqual({ rel, glows: [] });
+    }
+  });
+
+  it('gives the navigators our colors, so no light border or white flash shows', () => {
+    const root = read('src/app/_layout.tsx');
+    expect(root).toMatch(/<ThemeProvider value=\{NAVIGATION_THEME\}>/);
+    expect(root).toMatch(/border: color\.border/);
+    expect(root).toMatch(/background: color\.background/);
+  });
+
   it('keeps the glow for full-screen moments only', () => {
     expect(read('src/components/Screen.tsx')).not.toMatch(/Ambient|glow/);
     const users = sources.filter((s) => /<Ambient\b/.test(s.text)).map((s) => s.file);

@@ -87,6 +87,8 @@ export const color = {
   accentDeep: palette.mint,
   accentSoft: withOpacity(palette.lime, opacity.soft),
   accentFaint: withOpacity(palette.lime, opacity.track),
+  /** The empty part of a neutral ring or bar. */
+  track: withOpacity(palette.snow, opacity.track),
   /** A chip or small button that's on: filled white, so lime stays the one main button. */
   chosen: palette.snow,
   /** The quiet edge of a card, and the divider between rows. */
@@ -401,6 +403,8 @@ export const radius = {
 export const size = {
   /** Home's rings: energy outside, protein inside. */
   rings: 268,
+  /** On a short screen the rings shrink to this, so the main button stays in view. */
+  ringsMin: 220,
   ringsStroke: 20,
   ringsGap: 10,
   ringTip: 10,

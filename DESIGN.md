@@ -36,6 +36,13 @@ why behind them.
    and streaks still celebrate with motion, sound and color (and respect
    Reduce Motion). Because everything around them is quiet, they land.
 
+## Home
+
+Top to bottom: the greeting, the week, the rings, the one main button, a line
+from the coach, today's meals, then what the app suggests. What you ate comes
+before what the app wants to show you. The rings shrink on a short screen
+(`heroDiameter`), so the main button is in view the moment the app opens.
+
 ## Components
 
 | Use | Component |

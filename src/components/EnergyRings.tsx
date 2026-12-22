@@ -1,6 +1,6 @@
 // Home's centerpiece: two rings that close as the day fills. Energy (calories)
-// on the outside in the chosen theme (lime to mint by default), protein inside in orange to gold. A bright
-// tip rides the end of each ring. Over the max the energy ring is simply full,
+// on the outside in the chosen theme (lime to mint by default), protein inside in orange to gold. A white
+// dot rides the end of each ring (no glow). Over the max the energy ring is simply full,
 // in the same colors: there is no warning tone. With Reduce Motion the rings
 // jump to their final state.
 // Stage 29: protein can lead, on the outside (the bigger ring), with energy inside.
@@ -62,12 +62,12 @@ function Arc({ progress, radius, stroke, center, gradientId, track }: { progress
 }
 
 /** The bright tip turns with the ring's end; rotating keeps it on the arc. */
-function Tip({ spin, radius, center, tint }: { spin: Animated.Value; radius: number; center: number; tint: string }) {
+function Tip({ spin, radius, center }: { spin: Animated.Value; radius: number; center: number }) {
   const rotate = spin.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
   const fade = spin.interpolate({ inputRange: [0, 0.02, 1], outputRange: [opacity.none, opacity.full, opacity.full] });
   return (
     <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: fade, transform: [{ rotate }] }]}>
-      <View style={[styles.tip, { top: center - radius - size.ringTip / 2, left: center - size.ringTip / 2, shadowColor: tint }]} />
+      <View style={[styles.tip, { top: center - radius - size.ringTip / 2, left: center - size.ringTip / 2 }]} />
     </Animated.View>
   );
 }
@@ -90,10 +90,12 @@ export interface EnergyRingsProps {
 }
 
 export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty = false, delayMs = 0, theme = themes.lime, lead = 'energy', children, testID }: EnergyRingsProps) {
-  const stroke = size.ringsStroke;
+  // Smaller rings are thinner too, so the numbers inside keep their room.
+  const scale = diameter / size.rings;
+  const stroke = Math.round(size.ringsStroke * scale);
   const center = diameter / 2;
   const outer = (diameter - stroke) / 2;
-  const inner = outer - stroke - size.ringsGap;
+  const inner = outer - stroke - Math.round(size.ringsGap * scale);
   const energyR = lead === 'protein' ? inner : outer;
   const proteinR = lead === 'protein' ? outer : inner;
   const energyId = useSvgId('energyGrad');
@@ -116,8 +118,8 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
         <Arc progress={energySweep.progress} radius={energyR} stroke={stroke} center={center} gradientId={energyId} track={color.orbTrack} />
         <Arc progress={proteinSweep.progress} radius={proteinR} stroke={stroke} center={center} gradientId={proteinId} track={color.ringTrack} />
       </Svg>
-      <Tip spin={energySweep.spin} radius={energyR} center={center} tint={theme.tip} />
-      <Tip spin={proteinSweep.spin} radius={proteinR} center={center} tint={color.gold} />
+      <Tip spin={energySweep.spin} radius={energyR} center={center} />
+      <Tip spin={proteinSweep.spin} radius={proteinR} center={center} />
       <View style={styles.center}>{children}</View>
     </View>
   );
@@ -131,8 +133,5 @@ const styles = StyleSheet.create({
     height: size.ringTip,
     borderRadius: size.ringTip,
     backgroundColor: color.text,
-    shadowOpacity: opacity.full,
-    shadowRadius: size.ringTip,
-    shadowOffset: { width: 0, height: 0 },
   },
 });

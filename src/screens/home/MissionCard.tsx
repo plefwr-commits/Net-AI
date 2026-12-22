@@ -5,7 +5,6 @@
 // Health Connect, the steps count up live and finish themselves at the target. All three: "Mission complete!" with
 // confetti. Before the check-in: "How did you sleep?" with the five moods.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -24,10 +23,9 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
 import { LiveBadge } from '@/screens/health/HealthSync.tsx';
-import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-const DAY_ICONS = { full: 'flash', light: 'leaf', rest: 'bed' } as const;
-const DAY_COLORS = { full: gradient.energy, light: gradient.swap, rest: gradient.protein } as const;
+const DAY_ICONS = { full: 'flash-outline', light: 'leaf-outline', rest: 'bed-outline' } as const;
 
 export function MissionCard({
   date,
@@ -69,7 +67,7 @@ export function MissionCard({
   const rows: { key: MissionItem['key']; icon: IconName; title: string; detail: string }[] = [
     {
       key: 'steps',
-      icon: 'walk',
+      icon: 'walk-outline',
       title: copy.goodMorning.steps(mission.steps),
       detail:
         stepsToday !== null
@@ -84,29 +82,29 @@ export function MissionCard({
     },
     {
       key: 'move',
-      icon: mission.moveKind === 'stretch' ? 'body' : 'flash',
+      icon: mission.moveKind === 'stretch' ? 'body-outline' : 'flash-outline',
       title: copy.goodMorning.move(mission.moveMinutes, mission.moveKind),
       detail: copy.goodMorning.moveProgress(Math.min(moveMinutes, mission.moveMinutes), mission.moveMinutes),
     },
-    { key: 'protein', icon: 'barbell', title: copy.goodMorning.protein(mission.proteinG), detail: copy.goodMorning.proteinProgress(Math.min(proteinG, mission.proteinG), mission.proteinG) },
+    { key: 'protein', icon: 'barbell-outline', title: copy.goodMorning.protein(mission.proteinG), detail: copy.goodMorning.proteinProgress(Math.min(proteinG, mission.proteinG), mission.proteinG) },
   ];
 
   return (
     <View style={[styles.card, complete && styles.cardDone]} testID="mission-card">
       {complete ? <Confetti /> : null}
       <View style={styles.head}>
-        <LinearGradient colors={DAY_COLORS[mission.dayType]} style={styles.badge}>
-          <Icon name={DAY_ICONS[mission.dayType]} tint={color.onPrimary} small />
-        </LinearGradient>
+        <View style={styles.badge}>
+          <Icon name={DAY_ICONS[mission.dayType]} tint={complete ? color.accent : color.textSecondary} small />
+        </View>
         <AppText weight="semibold" style={styles.flex} testID="mission-title">
           {complete ? copy.goodMorning.missionComplete : copy.goodMorning.missionTitle(copy.goodMorning.days[mission.dayType].name)}
         </AppText>
-        <AppText variant="small" weight="semibold" tone={complete ? 'gold' : 'muted'}>
+        <AppText variant="small" weight="semibold" tone={complete ? 'accent' : 'secondary'}>
           {copy.goodMorning.stepOf(items.filter((i) => i.done).length, items.length)}
         </AppText>
       </View>
       {complete ? (
-        <AppText tone="gold" weight="semibold">
+        <AppText variant="small" tone="accent">
           {copy.goodMorning.missionCompleteLine}
         </AppText>
       ) : null}
@@ -115,7 +113,7 @@ export function MissionCard({
         const content = (
           <>
             <View style={[styles.check, it.done && styles.checkOn]}>
-              <Icon name={it.done ? 'checkmark' : row.icon} tint={it.done ? color.onPrimary : color.textMuted} small />
+              <Icon name={it.done ? 'checkmark' : row.icon} tint={it.done ? color.onPrimary : color.textSecondary} small />
             </View>
             <View style={styles.flex}>
               {row.key === 'steps' && stepsToday !== null ? (
@@ -131,7 +129,7 @@ export function MissionCard({
               <View style={styles.bar}>
                 <View style={[styles.barFill, { width: `${Math.round(it.progress * 100)}%` }, it.done && styles.barDone]} />
               </View>
-              <AppText variant="caption" tone={it.done ? 'gold' : 'muted'} weight="semibold">
+              <AppText variant="caption" tone={it.done ? 'accent' : 'muted'}>
                 {row.detail}
               </AppText>
             </View>
@@ -159,8 +157,8 @@ export function MissionCard({
         );
       })}
       <View style={styles.bedtime}>
-        <Icon name="moon" tint={color.gold} small />
-        <AppText variant="small" weight="semibold" tone="gold">
+        <Icon name="moon-outline" tint={color.textSecondary} small />
+        <AppText variant="small" tone="secondary">
           {copy.goodMorning.bedtime(mission.bedtimeMinutes)}
         </AppText>
       </View>
@@ -190,29 +188,29 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
-    borderColor: color.accent,
+    borderRadius: radius.lg,
+    borderWidth: size.hairline,
+    borderColor: color.border,
     backgroundColor: color.surface,
-    padding: spacing.md,
+    padding: spacing.lg + spacing.xs,
+    overflow: 'hidden',
   },
-  cardDone: { borderColor: color.gold, backgroundColor: color.goldSoft },
+  cardDone: { borderColor: color.borderStrong, backgroundColor: color.surfaceRaised },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  badge: { width: size.chefCheck, height: size.chefCheck, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  badge: { width: size.chefCheck, height: size.chefCheck, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.touchMin },
   check: {
     width: size.chefCheck,
     height: size.chefCheck,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
+    backgroundColor: color.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkOn: { backgroundColor: color.gold, borderColor: color.gold },
-  bar: { height: size.chefBar / 2, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden', marginVertical: spacing.xxs },
-  barFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.accent },
-  barDone: { backgroundColor: color.gold },
+  checkOn: { backgroundColor: color.accent },
+  bar: { height: size.chefBar / 2, borderRadius: radius.pill, backgroundColor: color.track, overflow: 'hidden', marginVertical: spacing.xxs },
+  barFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.accentDeep },
+  barDone: { backgroundColor: color.accent },
   bedtime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
 });

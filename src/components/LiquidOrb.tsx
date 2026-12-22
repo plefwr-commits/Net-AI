@@ -1,4 +1,4 @@
-// The liquid orb (Stage 5): Home's other look. A glass orb fills with glowing
+// The liquid orb (Stage 5): Home's other look. A glass orb fills with
 // liquid toward the max (or target), in the chosen theme's colors, with a
 // rolling wave on top and bubbles rising through it. A thin protein halo
 // (orange to gold) closes around it as protein comes in. Over the max it is
@@ -131,7 +131,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
         />
       </Svg>
 
-      <View style={[styles.glass, { width: inner, height: inner, borderRadius: inner / 2, top: stroke + size.haloGap, left: stroke + size.haloGap, shadowColor: theme.tip }]}>
+      <View style={[styles.glass, { width: inner, height: inner, borderRadius: inner / 2, top: stroke + size.haloGap, left: stroke + size.haloGap }]}>
         <Animated.View style={[styles.liquid, { height: inner + amplitude, transform: [{ translateY }] }]}>
           {/* The back wave, darker and slower, gives the liquid depth. */}
           <Animated.View style={[styles.wave, { width: waveWidth, opacity: opacity.muted, transform: [{ translateX: slideBack }] }]}>
@@ -170,9 +170,6 @@ const styles = StyleSheet.create({
     backgroundColor: color.orbTrack,
     borderWidth: size.borderWidth,
     borderColor: color.border,
-    shadowOpacity: opacity.soft,
-    shadowRadius: size.glowBlur,
-    shadowOffset: { width: 0, height: 0 },
   },
   liquid: { position: 'absolute', left: 0, right: 0, bottom: 0 },
   wave: { position: 'absolute', left: 0, top: 0 },

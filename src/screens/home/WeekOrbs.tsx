@@ -46,11 +46,11 @@ export function WeekOrbs({
             style={({ pressed }) => [styles.day, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <MiniOrb fill={orb.fill} hit={orb.hit} isToday={orb.isToday} future={orb.future} delayMs={i * duration.dayOrbStagger} />
-            <AppText variant="caption" weight={orb.isToday ? 'bold' : 'semibold'} tone={orb.isToday ? 'default' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={orb.isToday ? 'default' : 'muted'}>
               {weekday.slice(0, 1)}
             </AppText>
             <View
-              style={[styles.dot, { backgroundColor: questDays.has(orb.date) ? color.gold : 'transparent' }]}
+              style={[styles.dot, { backgroundColor: questDays.has(orb.date) ? color.accent : 'transparent' }]}
               testID={questDays.has(orb.date) ? `quest-dot-${orb.date}` : undefined}
               accessibilityLabel={questDays.has(orb.date) ? copy.quests.weekDot : undefined}
             />

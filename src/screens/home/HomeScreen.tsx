@@ -8,7 +8,7 @@
 
 import { Redirect, router, useIsFocused } from 'expo-router';
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { addDays, dayNumber as dayIndex, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
 import { easyAddsFor, plantsAvoided } from '@core/plants.ts';
@@ -76,6 +76,7 @@ import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
 import { loadCachedHome, refreshHome, shownNudgeStore, useHomeData } from '@/home/homeData.ts';
+import { heroDiameter } from '@/home/heroSize.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -176,6 +177,7 @@ const QUESTS_CONFETTI_MS = 4000;
 
 export function HomeScreen() {
   const profile = useProfile();
+  const hero = heroDiameter(useWindowDimensions().height);
   const nudgeDismissed = useNudgeDismissed();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -923,48 +925,17 @@ export function HomeScreen() {
             .then(() => refreshHome())
             .finally(() => setRefreshing(false));
         }}
-        footer={
-          <>
-            <WhatFitsCard
-              state={whatFits}
-              onRetry={onWhatFits}
-              onClose={() => setWhatFits({ kind: 'idle' })}
-              showCalories={showCalories}
-              onLog={(s) => {
-                logMeal({
-                  foodName: s.name,
-                  portion: s.portion,
-                  servings: 1,
-                  caloriesPerServing: s.calories,
-                  proteinGPerServing: s.protein_g,
-                  isEstimate: true,
-                  source: 'what_fits',
-                  ingredients: s.ingredients,
-                });
-                setWhatFits({ kind: 'idle' });
-              }}
-            />
-            <PrimaryButton
-              testID="what-fits-button"
-              label={copy.whatFits.button}
-              busy={whatFits.kind === 'loading'}
-              busyLabel={copy.whatFits.finding}
-              onPress={onWhatFits}
-              leading={<Icon name="sparkles" tint={color.onPrimary} />}
-            />
-          </>
-        }
       >
         <View style={styles.header}>
           <View style={styles.flex}>
             <AppText variant="small" weight="semibold" tone="secondary">
               {dateLine}
             </AppText>
-            <AppText variant="headline" weight="bold" accessibilityRole="header" testID="home-title">
+            <AppText variant="title" weight="bold" accessibilityRole="header" testID="home-title">
               {profile.displayName ? copy.home.greeting(partOfDay(appTime.minutes), profile.displayName) : copy.home.today}
             </AppText>
             {profile.focus ? (
-              <AppText variant="small" weight="semibold" tone="accent" testID="focus-line">
+              <AppText variant="small" tone="secondary" testID="focus-line">
                 {copy.home.focusLine[profile.focus]}
               </AppText>
             ) : null}
@@ -1012,11 +983,11 @@ export function HomeScreen() {
           >
             <Pulse beat={ripple}>
               {profile.homeStyle === 'orb' ? (
-                <LiquidOrb testID="home-orb" energy={orbEnergy} protein={orbProtein} theme={look} paused={!focused}>
+                <LiquidOrb testID="home-orb" diameter={hero} energy={orbEnergy} protein={orbProtein} theme={look} paused={!focused}>
                   {heroCenter}
                 </LiquidOrb>
               ) : (
-                <EnergyRings testID="home-rings" energy={orbEnergy} protein={orbProtein} theme={look} lead={proteinLead ? 'protein' : 'energy'}>
+                <EnergyRings testID="home-rings" diameter={hero} energy={orbEnergy} protein={orbProtein} theme={look} lead={proteinLead ? 'protein' : 'energy'}>
                   {heroCenter}
                 </EnergyRings>
               )}
@@ -1082,22 +1053,41 @@ export function HomeScreen() {
           {garden && cookOpen ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
         </View>
 
+        <View style={styles.next}>
+          <WhatFitsCard
+            state={whatFits}
+            onRetry={onWhatFits}
+            onClose={() => setWhatFits({ kind: 'idle' })}
+            showCalories={showCalories}
+            onLog={(s) => {
+              logMeal({
+                foodName: s.name,
+                portion: s.portion,
+                servings: 1,
+                caloriesPerServing: s.calories,
+                proteinGPerServing: s.protein_g,
+                isEstimate: true,
+                source: 'what_fits',
+                ingredients: s.ingredients,
+              });
+              setWhatFits({ kind: 'idle' });
+            }}
+          />
+          <PrimaryButton
+            testID="what-fits-button"
+            label={copy.whatFits.button}
+            busy={whatFits.kind === 'loading'}
+            busyLabel={copy.whatFits.finding}
+            onPress={onWhatFits}
+            leading={<Icon name="sparkles" tint={color.onPrimary} />}
+          />
+        </View>
+
         {coach ? <CoachLine pick={coach.pick} /> : null}
 
         {careCard ? <CareCard care={careCard} today={appTime.date} numbersOff={numbersOff} /> : null}
 
-        <NowFeed part={dayPart(appTime.minutes)} now={feed.now} more={feed.more} />
-
-        {showPaceCard && !numbersOff ? (
-          <PaceCard
-            onDismiss={() => {
-              track('pace_card_dismissed');
-              void savePreferences({ paceCardDismissed: true });
-            }}
-          />
-        ) : null}
-        {nudge && !careCard ? <NudgeCard nudge={nudge} /> : null}
-
+        {/* What you ate comes before what the app suggests. */}
         <View style={styles.meals}>
           <AppText variant="bodyLarge" weight="semibold">
             {copy.home.mealsTitle}
@@ -1119,6 +1109,18 @@ export function HomeScreen() {
           )}
         </View>
 
+        <NowFeed part={dayPart(appTime.minutes)} now={feed.now} more={feed.more} />
+
+        {showPaceCard && !numbersOff ? (
+          <PaceCard
+            onDismiss={() => {
+              track('pace_card_dismissed');
+              void savePreferences({ paceCardDismissed: true });
+            }}
+          />
+        ) : null}
+        {nudge && !careCard ? <NudgeCard nudge={nudge} /> : null}
+
         <View style={styles.meals}>
           <View style={styles.sectionHeader}>
             <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
@@ -1130,10 +1132,10 @@ export function HomeScreen() {
               accessibilityLabel={copy.workouts.addLabel}
               hitSlop={size.hitSlop}
               onPress={() => router.push('/workout')}
-              style={styles.addChip}
+              style={({ pressed }) => [styles.addChip, pressed ? styles.addChipPressed : null]}
             >
-              <Icon name="add" tint={color.workout} />
-              <AppText variant="small" weight="semibold" tone="energy">
+              <Icon name="add" tint={color.text} small />
+              <AppText variant="small" weight="semibold">
                 {copy.workouts.add}
               </AppText>
             </Pressable>
@@ -1357,9 +1359,9 @@ function CalmCenter({ meals, plants }: { meals: number; plants: number }) {
 function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number; hit: boolean }) {
   return (
     <>
-      {hit ? <Icon name="trophy" tint={color.gold} /> : null}
+      {hit ? <Icon name="trophy" tint={color.protein} /> : null}
       <RollingNumber testID="protein-number" value={Math.round(grams)} format={(n) => `${formatNumber(n)}g`} variant="display" weight="bold" tone="protein" align="center" />
-      <AppText variant="small" weight={hit ? 'bold' : 'semibold'} tone={hit ? 'gold' : 'muted'} align="center" testID="protein-center-label">
+      <AppText variant="small" weight="semibold" tone={hit ? 'protein' : 'secondary'} align="center" testID="protein-center-label">
         {hit ? copy.protein.centerHit : copy.protein.centerOf(targetG)}
       </AppText>
     </>
@@ -1411,6 +1413,7 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
 }
 
 const styles = StyleSheet.create({
+  next: { gap: spacing.md },
   feedGroup: { gap: spacing.md },
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -1428,18 +1431,17 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.xxs,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.workoutSoft,
-    backgroundColor: color.glass,
+    backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.md,
     minHeight: size.touchMin,
   },
+  addChipPressed: { backgroundColor: color.surfaceHigh },
   bonus: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
     borderRadius: radius.pill,
-    backgroundColor: color.workoutSoft,
+    backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },

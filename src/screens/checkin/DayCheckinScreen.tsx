@@ -66,6 +66,8 @@ type Step = 'sleep' | 'hours' | 'charge' | 'day' | 'set';
 const STEPS: Step[] = ['sleep', 'hours', 'charge', 'day'];
 
 export const MOOD_ICONS: Record<SleepQuality, IconName> = { 1: 'thunderstorm', 2: 'cloudy', 3: 'partly-sunny', 4: 'sunny', 5: 'sparkles' };
+/** The same moods, drawn as outlines until one is picked. */
+const MOOD_OUTLINES: Record<SleepQuality, IconName> = { 1: 'thunderstorm-outline', 2: 'cloudy-outline', 3: 'partly-sunny-outline', 4: 'sunny-outline', 5: 'sparkles-outline' };
 export const MOOD_TINTS: Record<SleepQuality, string> = { 1: color.swap, 2: color.swap, 3: color.accent, 4: color.energy, 5: color.gold };
 const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = { 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.energy, 5: gradient.flame };
 /** How long a picked mood shows its reaction before the next step. */
@@ -288,10 +290,10 @@ export function MoodRow({ quality, onPick }: { quality: SleepQuality | null; onP
           onPress={() => onPick(q)}
           style={({ pressed }) => [styles.mood, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
-          <View style={[styles.moodIcon, { borderColor: MOOD_TINTS[q] }, quality === q && { backgroundColor: MOOD_TINTS[q] }]}>
-            <Icon name={MOOD_ICONS[q]} tint={quality === q ? color.onPrimary : MOOD_TINTS[q]} />
+          <View style={[styles.moodIcon, quality === q ? styles.moodIconOn : null]}>
+            <Icon name={quality === q ? MOOD_ICONS[q] : MOOD_OUTLINES[q]} tint={quality === q ? MOOD_TINTS[q] : color.textSecondary} />
           </View>
-          <AppText variant="caption" weight="semibold" align="center">
+          <AppText variant="caption" weight="semibold" tone={quality === q ? 'default' : 'secondary'} align="center">
             {copy.goodMorning.moodNames[q - 1]}
           </AppText>
         </Pressable>
@@ -693,10 +695,11 @@ const styles = StyleSheet.create({
     width: size.checkinMood,
     height: size.checkinMood,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
+    backgroundColor: color.surfaceRaised,
     alignItems: 'center',
     justifyContent: 'center',
   },
+  moodIconOn: { backgroundColor: color.surfaceHigh },
   hoursRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.lg },
   stepper: {
     width: size.touchMin,

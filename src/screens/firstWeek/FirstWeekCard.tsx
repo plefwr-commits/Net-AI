@@ -1,10 +1,9 @@
 // Stage 54: "Your first week" on Home. A seven-day track: the days already
-// open glow lime with what they opened, today glows gold and breathes, and the
+// open are filled with what they opened, today is ringed and breathes, and the
 // days still to come wait behind a lock. Under it, what opens next, with a
 // "Can't wait? Open it now" for one early open a day, and a way to open
 // everything at once. With Reduce Motion the track is simply there.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
@@ -18,7 +17,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { color, duration, gradient, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** Each unlock's icon, on the track and in the celebration. */
 export const UNLOCK_ICON: Record<UnlockKey, IconName> = {
@@ -85,11 +84,11 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
   return (
     <Card testID="first-week-card">
       <View style={styles.head}>
-        <AppText variant="caption" weight="semibold" tone="gold" style={[styles.flex, styles.eyebrow]}>
+        <AppText variant="caption" weight="semibold" tone="secondary" style={styles.flex}>
           {fw.eyebrow}
         </AppText>
         <View style={styles.dayPill}>
-          <AppText variant="caption" weight="semibold" tone="gold" testID="first-week-day">
+          <AppText variant="caption" weight="semibold" tone="secondary" testID="first-week-day">
             {fw.dayOf(Math.min(day, FIRST_WEEK_DAYS))}
           </AppText>
         </View>
@@ -118,7 +117,7 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
       {next ? (
         <View style={styles.next} testID="first-week-next">
           <View style={styles.lockDot}>
-            <Icon name="lock-closed" tint={color.unlock} small />
+            <Icon name="lock-closed-outline" tint={color.textSecondary} small />
           </View>
           <View style={styles.flex}>
             <AppText variant="small" weight="semibold">
@@ -203,17 +202,12 @@ function Node({ day, index }: { day: Day; index: number }) {
         style={[
           styles.node,
           { width: nodeSize, height: nodeSize, opacity: pop, transform: [{ scale }] },
-          today ? styles.nodeToday : day.state === 'locked' ? styles.nodeLocked : null,
+          today ? styles.nodeToday : day.state === 'locked' ? styles.nodeLocked : styles.nodeOpen,
         ]}
       >
-        {day.state === 'locked' ? null : (
-          <View style={styles.fill}>
-            <LinearGradient colors={today ? gradient.unlockVault : gradient.weekNode} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-          </View>
-        )}
-        <Icon name={day.state === 'locked' ? 'lock-closed' : day.icon} tint={day.state === 'locked' ? color.weekNodeLockedIcon : color.onPrimary} small />
+        <Icon name={day.state === 'locked' ? 'lock-closed-outline' : day.icon} tint={day.state === 'locked' ? color.textMuted : color.onPrimary} small />
       </Animated.View>
-      <AppText variant="caption" weight={today ? 'bold' : 'semibold'} tone={today ? 'gold' : 'muted'} align="center">
+      <AppText variant="caption" weight="semibold" tone={today ? 'default' : 'muted'} align="center">
         {String(day.day)}
       </AppText>
     </View>
@@ -223,19 +217,16 @@ function Node({ day, index }: { day: Day; index: number }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   dayPill: {
     borderRadius: radius.pill,
-    backgroundColor: color.unlockFaint,
-    borderWidth: size.borderWidth,
-    borderColor: color.unlockSoft,
+    backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },
   titleBlock: { gap: spacing.xxs },
   track: { flexDirection: 'row', alignItems: 'flex-start', paddingVertical: spacing.sm },
-  line: { flex: 1, height: size.weekLine, borderRadius: radius.pill, backgroundColor: color.weekLine, marginTop: (size.weekNodeToday - size.weekLine) / 2 },
-  lineDone: { backgroundColor: color.weekLineDone },
+  line: { flex: 1, height: size.weekLine, borderRadius: radius.pill, backgroundColor: color.track, marginTop: (size.weekNodeToday - size.weekLine) / 2 },
+  lineDone: { backgroundColor: color.accentDeep },
   nodeCol: { alignItems: 'center', gap: spacing.xxs, minWidth: size.weekNodeToday },
   node: {
     borderRadius: radius.pill,
@@ -243,23 +234,15 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginTop: (size.weekNodeToday - size.weekNode) / 2,
   },
-  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, overflow: 'hidden' },
-  nodeToday: {
-    marginTop: 0,
-    borderWidth: size.unlockRim / 2,
-    borderColor: color.unlock,
-    shadowColor: color.unlock,
-    shadowOpacity: opacity.full,
-    shadowRadius: size.glowBlur / 2,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  nodeLocked: { backgroundColor: color.weekNodeLocked, borderWidth: size.borderWidth, borderColor: color.weekLine },
+  nodeOpen: { backgroundColor: color.accentDeep },
+  nodeToday: { marginTop: 0, backgroundColor: color.accent, borderWidth: size.unlockRim / 2, borderColor: color.text },
+  nodeLocked: { backgroundColor: color.surfaceRaised },
   next: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     borderRadius: radius.md,
-    backgroundColor: color.unlockFaint,
+    backgroundColor: color.surfaceRaised,
     padding: spacing.md,
   },
   lockDot: {
@@ -268,6 +251,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.unlockSoft,
+    backgroundColor: color.surfaceHigh,
   },
 });

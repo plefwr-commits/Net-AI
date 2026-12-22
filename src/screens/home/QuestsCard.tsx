@@ -1,8 +1,7 @@
 // Today's quests on Home: three rows, each with a check that pops when it
-// ticks off and a bar that fills as it gets closer. Finishing all three turns
-// the card gold and throws confetti (not with Reduce Motion).
+// ticks off and a bar that fills as it gets closer. Finishing all three lifts
+// the card and throws confetti (not with Reduce Motion).
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
@@ -16,16 +15,17 @@ import { copy, questProgress, questTitle } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+// Protein quests keep protein's orange; every other quest is the accent.
 const KIND: Record<QuestKey, { icon: IconName; tint: string }> = {
-  log_early: { icon: 'sunny', tint: color.accent },
-  two_meals: { icon: 'restaurant', tint: color.accent },
-  three_meals: { icon: 'restaurant', tint: color.accent },
-  protein_target: { icon: 'barbell', tint: color.protein },
-  protein_half_by_2: { icon: 'time', tint: color.protein },
-  protein_30_meal: { icon: 'flash', tint: color.protein },
-  swap: { icon: 'swap-horizontal', tint: color.swap },
-  workout: { icon: 'fitness', tint: color.workout },
-  idea: { icon: 'bulb', tint: color.gold },
+  log_early: { icon: 'sunny-outline', tint: color.accent },
+  two_meals: { icon: 'restaurant-outline', tint: color.accent },
+  three_meals: { icon: 'restaurant-outline', tint: color.accent },
+  protein_target: { icon: 'barbell-outline', tint: color.protein },
+  protein_half_by_2: { icon: 'time-outline', tint: color.protein },
+  protein_30_meal: { icon: 'flash-outline', tint: color.protein },
+  swap: { icon: 'swap-horizontal-outline', tint: color.accent },
+  workout: { icon: 'fitness-outline', tint: color.accent },
+  idea: { icon: 'bulb-outline', tint: color.accent },
 };
 
 function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
@@ -58,10 +58,10 @@ function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
       <Animated.View
         style={[
           styles.check,
-          { backgroundColor: quest.done ? kind.tint : color.surfaceRaised, borderColor: quest.done ? kind.tint : color.border, transform: [{ scale: pop }] },
+          { backgroundColor: quest.done ? kind.tint : color.surfaceRaised, transform: [{ scale: pop }] },
         ]}
       >
-        <Icon name={quest.done ? 'checkmark' : kind.icon} tint={quest.done ? color.onPrimary : kind.tint} />
+        <Icon name={quest.done ? 'checkmark' : kind.icon} tint={quest.done ? color.onPrimary : color.textSecondary} small />
       </Animated.View>
       <View style={styles.text}>
         <View style={styles.titleRow}>
@@ -69,7 +69,7 @@ function QuestRow({ quest, popped }: { quest: Quest; popped: boolean }) {
             {title}
           </AppText>
           {progress ? (
-            <AppText variant="caption" weight="semibold" tone={quest.done ? 'gold' : 'muted'}>
+            <AppText variant="caption" weight="semibold" tone={quest.done ? 'accent' : 'muted'}>
               {progress}
             </AppText>
           ) : null}
@@ -87,21 +87,19 @@ export function QuestsCard({ quests, poppedKey, celebrate }: { quests: readonly 
   const doneCount = quests.filter((q) => q.done).length;
   const all = doneCount === quests.length && quests.length > 0;
   return (
-    <Card style={[styles.card, all ? styles.allDone : null]} testID="quests">
-      {all ? <LinearGradient colors={[color.proteinSoft, color.surface]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} /> : null}
+    <Card style={styles.card} raised={all} testID="quests">
       <View style={styles.header}>
-        <Icon name={all ? 'trophy' : 'flag'} tint={color.gold} />
-        <AppText variant="bodyLarge" weight="semibold" style={styles.flex}>
+        <AppText weight="semibold" style={styles.flex}>
           {copy.quests.title}
         </AppText>
-        <AppText variant="small" weight="semibold" tone="gold" testID="quests-count">
+        <AppText variant="small" weight="semibold" tone={all ? 'accent' : 'secondary'} testID="quests-count">
           {copy.quests.count(doneCount, quests.length)}
         </AppText>
       </View>
       {quests.map((q) => (
         <QuestRow key={q.key} quest={q} popped={poppedKey === q.key} />
       ))}
-      <AppText variant="caption" weight="semibold" tone={all ? 'gold' : 'muted'} testID="quests-line">
+      <AppText variant="caption" tone={all ? 'accent' : 'muted'} testID="quests-line">
         {all ? copy.quests.allDone : copy.quests.fresh}
       </AppText>
       {celebrate && !reduceMotion ? (
@@ -115,14 +113,13 @@ export function QuestsCard({ quests, poppedKey, celebrate }: { quests: readonly 
 
 const styles = StyleSheet.create({
   card: { gap: spacing.md },
-  allDone: { borderColor: color.gold, shadowColor: color.gold, shadowOpacity: opacity.soft, shadowRadius: size.glowBlur, shadowOffset: { width: 0, height: 0 } },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  check: { width: size.sourceDot - spacing.xs, height: size.sourceDot - spacing.xs, borderRadius: radius.pill, borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
+  check: { width: size.iconTile - spacing.sm, height: size.iconTile - spacing.sm, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   text: { flex: 1, gap: spacing.xs },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   doneText: { opacity: opacity.muted },
-  track: { height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
+  track: { height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.track, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },
 });

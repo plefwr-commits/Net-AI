@@ -1,10 +1,9 @@
 // Stage 55: the comeback run on Home. Three days to fill with a meal inside a
-// week: filled days burn as little flames, the next one glows gold and
-// breathes until today has a meal, and the last waits in glass. It leads the
+// week: filled days burn as little flames, the next one is ringed and
+// breathes until today has a meal, and the last waits, quiet. It leads the
 // Now feed while someone is away or on a run, and shows the finish for the rest
 // of that day. With Reduce Motion the track is simply there.
 
-import { LinearGradient } from 'expo-linear-gradient';
 import { Fragment, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
@@ -19,7 +18,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
-import { color, duration, gradient, letterSpacing, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 const cb = copy.comeback;
 
@@ -51,11 +50,11 @@ export function ComebackCard({ view, today, name, onLog }: { view: Exclude<Comeb
   return (
     <Card testID="comeback-card">
       <View style={styles.head}>
-        <AppText variant="caption" weight="semibold" tone="gold" style={[styles.flex, styles.eyebrow]}>
+        <AppText variant="caption" weight="semibold" tone="secondary" style={styles.flex}>
           {cb.eyebrow}
         </AppText>
-        <View style={[styles.pill, done ? styles.pillDone : null]}>
-          <AppText variant="caption" weight="semibold" tone="gold" testID="comeback-xp">
+        <View style={styles.pill}>
+          <AppText variant="caption" weight="semibold" tone={done ? 'accent' : 'secondary'} testID="comeback-xp">
             {copy.levels.xpGain(COMEBACK_XP)}
           </AppText>
         </View>
@@ -124,16 +123,11 @@ function Node({ day, state, index }: { day: number; state: NodeState; index: num
 
   return (
     <View style={styles.nodeCol} accessible accessibilityLabel={state === 'done' ? cb.nodeDone(day) : cb.nodeToDo(day)} testID={`comeback-node-${day}-${state}`}>
-      <Animated.View style={[styles.node, { opacity: pop, transform: [{ scale }] }, next ? styles.nodeNext : state === 'waiting' ? styles.nodeWaiting : null]}>
-        {state === 'done' ? (
-          <View style={styles.fill}>
-            <LinearGradient colors={gradient.flame} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={StyleSheet.absoluteFill} />
-          </View>
-        ) : null}
+      <Animated.View style={[styles.node, { opacity: pop, transform: [{ scale }] }, next ? styles.nodeNext : state === 'waiting' ? styles.nodeWaiting : styles.nodeDone]}>
         {state === 'done' ? (
           <Icon name="flame" tint={color.onPrimary} small />
         ) : (
-          <AppText variant="small" weight="semibold" tone={next ? 'gold' : 'muted'}>
+          <AppText variant="small" weight="semibold" tone={next ? 'default' : 'muted'}>
             {String(day)}
           </AppText>
         )}
@@ -145,31 +139,19 @@ function Node({ day, state, index }: { day: number; state: NodeState; index: num
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  eyebrow: { textTransform: 'uppercase', letterSpacing: letterSpacing.label },
   pill: {
     borderRadius: radius.pill,
-    backgroundColor: color.comebackFaint,
-    borderWidth: size.borderWidth,
-    borderColor: color.comebackSoft,
+    backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },
-  pillDone: { borderColor: color.gold },
   titleBlock: { gap: spacing.xxs },
   track: { flexDirection: 'row', alignItems: 'center', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  line: { flex: 1, height: size.comebackLine, borderRadius: radius.pill, backgroundColor: color.weekLine },
+  line: { flex: 1, height: size.comebackLine, borderRadius: radius.pill, backgroundColor: color.track },
   lineDone: { backgroundColor: color.comeback },
   nodeCol: { alignItems: 'center' },
   node: { width: size.comebackNode, height: size.comebackNode, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  fill: { ...StyleSheet.absoluteFill, borderRadius: radius.pill, overflow: 'hidden' },
-  nodeNext: {
-    borderWidth: size.unlockRim / 2,
-    borderColor: color.unlock,
-    backgroundColor: color.unlockFaint,
-    shadowColor: color.unlock,
-    shadowOpacity: opacity.full,
-    shadowRadius: size.glowBlur / 2,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  nodeWaiting: { backgroundColor: color.weekNodeLocked, borderWidth: size.borderWidth, borderColor: color.weekLine },
+  nodeDone: { backgroundColor: color.comeback },
+  nodeNext: { borderWidth: size.unlockRim / 2, borderColor: color.text, backgroundColor: color.surfaceRaised },
+  nodeWaiting: { backgroundColor: color.surfaceRaised },
 });

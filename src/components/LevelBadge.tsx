@@ -1,5 +1,5 @@
-// The level on Home: the level number inside a gold ring of XP toward the next
-// level. The ring sweeps to its new length when XP comes in.
+// The level on Home: the level number inside a thin gold ring of XP toward the
+// next level. The ring sweeps to its new length when XP comes in.
 
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
@@ -42,7 +42,7 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
       style={({ pressed }) => [styles.wrap, { width: d, height: d, opacity: pressed ? opacity.pressed : opacity.full }]}
     >
       <Svg width={d} height={d} style={StyleSheet.absoluteFill}>
-        <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
+        <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.track} strokeWidth={stroke} fill="none" />
         <AnimatedCircle
           cx={d / 2}
           cy={d / 2}
@@ -57,7 +57,7 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
         />
       </Svg>
       <View style={styles.inner}>
-        <AppText variant="bodyLarge" weight="semibold" tone="gold">
+        <AppText variant="bodyLarge" weight="semibold">
           {String(progress.level)}
         </AppText>
       </View>
