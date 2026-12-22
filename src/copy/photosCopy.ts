@@ -19,11 +19,11 @@ export const photosCopy = {
   removeAll: 'Delete all my photos',
   removeAllConfirm: (n: number) => `Tap again to delete ${photos(n)}`,
 
-  // ---------- Fresh light: brighter, cleaner, closer
-  freshLight: 'Fresh light',
-  freshToggle: 'Fresh light on my photos',
-  freshDetail: 'Bright light, a clean plate and no stray crumbs. Done on this phone, and your food stays exactly as you made it.',
-  relight: 'Give it fresh light',
+  // ---------- Restaurant finish: the person's own food on fine ceramic, in soft light
+  freshLight: 'Restaurant finish',
+  freshToggle: 'Restaurant finish on my photos',
+  freshDetail: 'Your own food on a fine white plate, in soft light. Only stray crumbs go, and nothing is added. When it is hard to tell where the food ends, your own plate stays, just cleaner. All on this phone.',
+  relight: 'Give it the restaurant finish',
   relightLeave: 'Leave it as it was',
   relightFailed: 'This one stays as it is.',
 

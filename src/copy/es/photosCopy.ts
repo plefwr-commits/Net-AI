@@ -20,10 +20,10 @@ export const photosCopyEs: Widen<typeof photosCopy> = {
   removeAll: 'Borrar todas mis fotos',
   removeAllConfirm: (n: number) => `Toca otra vez para borrar ${photos(n)}`,
 
-  freshLight: 'Luz natural',
-  freshToggle: 'Luz natural en mis fotos',
-  freshDetail: 'Buena luz, un plato limpio y sin migas sueltas. Se hace en este teléfono, y tu comida queda tal como la preparaste.',
-  relight: 'Darle luz natural',
+  freshLight: 'Acabado de restaurante',
+  freshToggle: 'Acabado de restaurante en mis fotos',
+  freshDetail: 'Tu propia comida en un plato blanco y elegante, con luz suave. Solo se quitan las migas sueltas y no se agrega nada. Si no está claro dónde termina la comida, se queda tu plato, solo que más limpio. Todo en este teléfono.',
+  relight: 'Darle el acabado de restaurante',
   relightLeave: 'Dejarla como estaba',
   relightFailed: 'Esta se queda como está.',
 

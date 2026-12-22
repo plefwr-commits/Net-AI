@@ -1,4 +1,4 @@
-// Fresh light's wrapper: the size it works at, and giving up quietly.
+// The restaurant finish's wrapper: the size it works at, and giving up quietly.
 
 import { developPhoto } from '@/photos/developPhoto';
 

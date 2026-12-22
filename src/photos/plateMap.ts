@@ -4,6 +4,7 @@
 // the food) is never marked, so the meal stays exactly the meal it was.
 // Pure numbers, like foodLook.ts; foodStudio.ts does the wiping.
 
+import { near, patches } from './cells.ts';
 import { betweenPlate, type PhotoBox, spreadFrom } from './foodLook.ts';
 
 /** The copy that gets read, in pixels each way. */
@@ -23,6 +24,21 @@ export interface PlateMap {
   crumbs: number;
   /** False when there's no clear plate, so the table is left alone. */
   edge: boolean;
+  /** What each cell is, for setting the meal on another plate; null when there's no clear plate. */
+  cells: PlateCells | null;
+}
+
+export interface PlateCells {
+  /** 1 where it's bare plate. */
+  open: Uint8Array;
+  /** 1 where it's a crumb, a drip or a stain to wipe. */
+  mess: Uint8Array;
+  /** Above 0 where there's color that goes on from the plate. */
+  meal: readonly number[];
+  colors: Float32Array;
+  lights: Float32Array;
+  /** How many cells inside the plate's outline; below 0 is table. */
+  inside: Float32Array;
 }
 
 /** A crumb is smaller than this share of the picture: a grain of rice, never a pea. */
@@ -55,68 +71,7 @@ const TRIM_ROOM = 0.05;
 /** How far inside the plate a crumb has to be, so the shine on the rim isn't one. */
 const PAST_RIM = 5;
 
-/** Every cell within `reach` of a marked one, measured in two sweeps. */
-function near(marked: Uint8Array, columns: number, rows: number, reach: number): Uint8Array {
-  const count = columns * rows;
-  // Straight steps cost 3 and slanted ones 4, close to a true circle.
-  const far = new Uint16Array(count);
-  for (let i = 0; i < count; i += 1) {
-    if (marked[i] === 1) continue;
-    const x = i % columns;
-    let least = 999;
-    if (x > 0) least = far[i - 1] + 3;
-    if (i >= columns) {
-      least = Math.min(least, far[i - columns] + 3);
-      if (x > 0) least = Math.min(least, far[i - columns - 1] + 4);
-      if (x < columns - 1) least = Math.min(least, far[i - columns + 1] + 4);
-    }
-    far[i] = least;
-  }
-  const out = new Uint8Array(count);
-  for (let i = count - 1; i >= 0; i -= 1) {
-    if (far[i] > 0) {
-      const x = i % columns;
-      let least = far[i];
-      if (x < columns - 1) least = Math.min(least, far[i + 1] + 3);
-      if (i < count - columns) {
-        least = Math.min(least, far[i + columns] + 3);
-        if (x < columns - 1) least = Math.min(least, far[i + columns + 1] + 4);
-        if (x > 0) least = Math.min(least, far[i + columns - 1] + 4);
-      }
-      far[i] = least;
-    }
-    if (far[i] <= reach * 3) out[i] = 1;
-  }
-  return out;
-}
-
 const opposite = (mask: Uint8Array) => mask.map((v) => 1 - v);
-
-/** Every connected patch of marked cells. */
-function patches(marked: Uint8Array, columns: number, rows: number): number[][] {
-  const wanted = marked.slice();
-  const all: number[][] = [];
-  for (let start = 0; start < wanted.length; start += 1) {
-    if (wanted[start] !== 1) continue;
-    wanted[start] = 0;
-    const cells = [start];
-    for (let n = 0; n < cells.length; n += 1) {
-      const i = cells[n];
-      const x = i % columns;
-      const y = (i - x) / columns;
-      for (let j = Math.max(0, y - 1); j <= Math.min(rows - 1, y + 1); j += 1) {
-        for (let k = Math.max(0, x - 1); k <= Math.min(columns - 1, x + 1); k += 1) {
-          const next = j * columns + k;
-          if (wanted[next] !== 1) continue;
-          wanted[next] = 0;
-          cells.push(next);
-        }
-      }
-    }
-    all.push(cells);
-  }
-  return all;
-}
 
 type Corner = readonly [number, number];
 
@@ -327,7 +282,7 @@ export function readPlate(pixels: Uint8Array, columns: number, rows: number, gai
     size += cells.length;
     for (const i of cells) wide[i] = 1;
   }
-  if (size < count * 0.05) return { wiped, places, trim: WHOLE, crumbs: 0, edge: false };
+  if (size < count * 0.05) return { wiped, places, trim: WHOLE, crumbs: 0, edge: false, cells: null };
   // From there it reaches a little way into the narrow gaps between foods.
   const open = wide.slice();
   let front: number[] = [];
@@ -360,6 +315,7 @@ export function readPlate(pixels: Uint8Array, columns: number, rows: number, gai
   const meal = spreadFrom(strong, betweenPlate(isPlate, columns, rows), columns);
   const all = open.map((v, i) => (v === 1 || meal[i] > 0 ? 1 : 0));
   const inside = depthIn(outline(all, columns, rows), columns, rows);
+  const depth = inside.slice();
   const others = patches(opposite(open), columns, rows);
   const large = others.filter((cells) => cells.length > count * STAIN);
   // Well inside the plate it can only be food. Near the rim it's food when it has color, or when it goes on from there.
@@ -570,5 +526,5 @@ export function readPlate(pixels: Uint8Array, columns: number, rows: number, gai
     }
   }
   soften(places, columns, rows, 2);
-  return { wiped, places, trim, crumbs: wipe.length, edge: true };
+  return { wiped, places, trim, crumbs: wipe.length, edge: true, cells: { open, mess: cover, meal, colors, lights, inside: depth } };
 }

@@ -50,11 +50,11 @@ the moment it is taken, while the scan reads the untouched photo:
   A very dark, grainy photo is smoothed instead of sharpened.
 - `src/photos/developPhoto.native.ts` (expo-gl) and `developPhoto.ts` (the browser)
   load and save the picture; `freshen.ts` gives up after 5 seconds and keeps the photo.
-- The "Fresh light" chip on a new photo shows it as the camera took it, and the choice
-  sticks. The same switch is on Your plates. An older photo gets "Give it fresh light",
-  which shows the result first and swaps it only on "Keep it".
+- The chip on a new photo ("Restaurant finish" since Part 3d) shows it as the camera took
+  it, and the choice sticks. The same switch is on Your plates. An older photo gets "Give
+  it the restaurant finish", which shows the result first and swaps it only on "Keep it".
 
-Only one look is kept. Nothing is drawn in or generated.
+Only one look is kept. Nothing is generated.
 
 ## A clean plate (Part 3c)
 
@@ -83,8 +83,44 @@ When it isn't sure, it leaves things alone. Checked by eye on 60 plates from Nut
 everyday photos from Open Images. It adds about a quarter of a second to the relighting
 (measured on a computer with its fast compiler off, to be closer to a phone).
 
-What it can't do is move food around the plate: that would mean redrawing the meal, and
-then it wouldn't be the person's meal anymore.
+## Restaurant plates (Part 3d)
+
+The meal is lifted off its plate and set on fine ceramic: matte white, a wide calm rim, a
+hairline of brushed gold, on pale marble in soft window light. The food is the photo, pixel
+for pixel. The plate and the table are drawn.
+
+- `src/photos/roundPlate.ts` finds the rim of a round plate, and from its shape how the
+  phone was held. The new plate is drawn from the same angle.
+- `src/photos/cutOut.ts` sorts the photo into food, the shadow it throws, the old plate and
+  the table. `cells.ts` has the grid tools it shares with `plateMap.ts`.
+- `src/photos/replate.ts` puts the meal in the middle with even room around it. It's never
+  bigger on the new plate than it was on its own, so a snack doesn't turn into a feast. The
+  old plate is measured over the whole photo for that, not only the part that's kept.
+- `src/photos/ceramic.ts` draws the plate, the table and the light, with the food's real
+  shadows. The finest detail around the food comes along too, so an egg white or a grain
+  of rice keeps its edge.
+
+**Pale food** is the hard part. Egg white, cheese, rice and cauliflower are close to the color
+of the plate, and a shadow is too. They're warmer than any shadow and have texture, so that's
+what it goes by. When a warm, light patch next to the meal is still left over, or when
+something smooth and white has an outline of its own (mozzarella, tofu), the photo keeps its
+own plate: no food may ever go missing.
+
+When food touches the side of the part that was read, it looks once more, a bit wider.
+
+**Nothing is added.** No garnish, no drizzle, no herbs: that would be food nobody ate, on a
+picture that sits next to its calories. Nothing within the meal is moved, turned or resized
+either. The numbers always come from the photo as the camera took it.
+
+**When it isn't certain, nothing moves.** Then the person's own plate stays, with the clean
+finish of Part 3c. That happens with white food on a white plate, colored or patterned
+plates, wooden boards, deep bowls seen from the side, a single bite on a big plate, and food
+that runs out of the photo on two sides. Checked by eye on the same 104 photos, each next to
+its original: 31 got the new plate, 28 of the 60 plates on a plain background and 3 of the 44
+everyday photos, many of which weren't a meal on a plate.
+
+It adds about three quarters of a second (measured like in Part 3c, with the fast compiler
+off).
 
 ## What was removed
 

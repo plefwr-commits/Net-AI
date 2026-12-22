@@ -23,7 +23,7 @@ const key = (userId: string) => `${KEY}/${userId}`;
 export interface SnappedPhoto {
   /** As the camera took it. */
   uri: string;
-  /** The same picture in fresh light (freshen.ts), when that worked. */
+  /** The same picture with the restaurant finish (freshen.ts), when that worked. */
   fresh?: string;
 }
 
@@ -37,7 +37,7 @@ interface PhotosState {
   userId: string | null;
   /** "Keep my meal photos": off means a photo is read and dropped. */
   keep: boolean;
-  /** "Fresh light on my photos": off means they're kept as the camera took them. */
+  /** "Restaurant finish on my photos": off means they're kept as the camera took them. */
   fresh: boolean;
   photos: readonly MealPhoto[];
   /** Addresses looked up so far; null when the picture's file is gone. */
@@ -121,7 +121,7 @@ export function dropPhoto(snapped: SnappedPhoto): void {
 }
 
 /**
- * Swaps a kept photo for its picture in fresh light. It gets a new name, so no
+ * Swaps a kept photo for its restaurant finish. It gets a new name, so no
  * screen shows the old one from memory. Gives back that name, or null when the
  * phone couldn't store it and the photo stayed as it was.
  */
@@ -225,7 +225,7 @@ export function useMealPhotos(): { ready: boolean; keep: boolean; fresh: boolean
   return useMemo(() => ({ ready: userId !== null, keep, fresh, photos: photos.filter((p) => uris[p.id] !== null) }), [userId, keep, fresh, photos, uris]);
 }
 
-/** Whether photos are shown and kept in fresh light. */
+/** Whether photos are shown and kept with the restaurant finish. */
 export function useFreshLight(): boolean {
   return usePhotos().fresh;
 }

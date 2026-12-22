@@ -1,6 +1,7 @@
-// Fresh light for a meal photo: brighter, a clean white plate, richer food, and
-// a tighter crop. It runs on the phone with no AI and no network, and nothing
-// is added to the plate. The scan always reads the photo as it was taken, so a
+// The restaurant finish for a meal photo: the person's own food on fine white
+// ceramic, in soft light. When it isn't certain what's food, their own plate
+// stays, only brighter and cleaner. It runs on the phone with no AI and no
+// network, and no food is ever added or taken away. The scan always reads the photo as it was taken, so a
 // prettier picture can never change a number. When anything goes wrong, the
 // photo simply stays as it was.
 
@@ -30,7 +31,7 @@ async function freshened(uri: string, width: number, height: number): Promise<st
   }
 }
 
-/** A new picture in fresh light, in temporary storage; null to keep the photo as it is. */
+/** The finished picture, in temporary storage; null to keep the photo as it is. */
 export function freshenPhoto(uri: string, width: number, height: number): Promise<string | null> {
   return new Promise((resolve) => {
     let late = false;

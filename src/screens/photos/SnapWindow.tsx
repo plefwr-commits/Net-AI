@@ -1,5 +1,5 @@
 // The camera window every photo starts from: the live camera, then the picture
-// held still the moment it's taken, then lit up in fresh light. While a meal is
+// held still the moment it's taken, then given the restaurant finish. While a meal is
 // being read, a band of light runs down the photo (still, with Reduce Motion).
 
 import { CameraView } from 'expo-camera';
@@ -22,7 +22,7 @@ export function SnapWindow({
   camera: RefObject<CameraView | null>;
   /** The picture just taken; null while the camera is live. */
   still: string | null;
-  /** The same picture in fresh light, once it's ready. */
+  /** The same picture with the restaurant finish, once it's ready. */
   fresh?: string | null;
   reading?: boolean;
   onReady: () => void;

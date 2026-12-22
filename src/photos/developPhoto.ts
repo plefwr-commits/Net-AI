@@ -1,9 +1,9 @@
-// Fresh light on the web link: the browser's own graphics (WebGL) draw the
+// The restaurant finish on the web link: the browser's own graphics (WebGL) draw the
 // photo again. Phones use developPhoto.native.ts.
 
 import { developFood } from './foodStudio.ts';
 
-/** Relights a small picture and gives back a new one's address in temporary storage. Throws when it can't. */
+/** Finishes a small picture and gives back a new one's address in temporary storage. Throws when it can't. */
 export async function developPhoto(uri: string, width: number, height: number): Promise<string> {
   const picture = document.createElement('img');
   picture.src = uri;

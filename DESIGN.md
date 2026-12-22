@@ -43,12 +43,14 @@ why behind them.
    own gold-leaf drawings (`FoodArt`), which is plainly a drawing and never
    passes for the dish. No emoji anywhere. A photo gets the full width, a hairline rim and
    nothing on top of it but what belongs there (where it stays, a price, a
-   heart); it is never used as a backdrop for text. It is shown in fresh light:
-   relit so the plate is white and the food looks as good as it tasted, cropped
-   closer, with loose crumbs, drips and the mess on the table wiped away. The
-   meal itself never changes: nothing is added, moved, swapped or drawn, and
-   anything bigger than a crumb stays. It happens on the phone, and one tap
-   shows the photo as the camera took it.
+   heart); it is never used as a backdrop for text. It gets the restaurant
+   finish: the person's own food, pixel for pixel, on fine white ceramic with a
+   hairline of gold, in soft window light on pale marble. The plate and the
+   table are drawn; the food never is. Nothing is added (no garnish: it would be
+   food nobody ate), moved, swapped or resized, and anything bigger than a crumb
+   stays. When it isn't certain what's food, the person keeps their own plate,
+   only brighter and cleaner. It happens on the phone, and one tap shows the
+   photo as the camera took it.
 9. **Moments are where it gets loud.** Logging, protein wins, levels, badges
    and streaks still celebrate with motion, sound and color (and respect
    Reduce Motion). Because everything around them is quiet, they land.

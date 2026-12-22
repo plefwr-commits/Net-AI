@@ -1,17 +1,28 @@
 // The studio light for meal photos: draws a photo again, brighter and cleaner,
 // on the phone's own graphics chip. A white plate comes out white, the food
 // keeps its own colors but richer and crisper, and the table around it goes
-// soft and light. The same steps on a phone (expo-gl) and on the web link.
+// soft and light. When it's certain what's food, the meal is then set on fine
+// ceramic: the food stays the photo, the plate is drawn. The same steps on a
+// phone (expo-gl) and on the web link.
 
-import { type FoodLook, LOOK_SIZE, readLook } from './foodLook.ts';
+import { PLATED } from './ceramic.ts';
+import { readPlating } from './cutOut.ts';
+import { type FoodLook, LOOK_SIZE, type PhotoBox, readLook } from './foodLook.ts';
 import { EDGE_REACH, MAP_SIZE, readPlate } from './plateMap.ts';
+import { fallen, setMeal, shapes } from './replate.ts';
 
 /** The longest side of a finished photo, in pixels. */
 const FINISHED = 1080;
 /** A small photo is drawn a little bigger, so it's smooth on a sharp screen. */
 const MOST_BIGGER = 2;
+/** The longest side of anything drawn on the way there: every phone can hold this. */
+const LARGEST = 2400;
 /** The small blurred copy the finish compares with. */
 const SOFT_SIZE = 96;
+/** Closer to the photo's side than this share counts as at its side. */
+const SIDE = 0.012;
+/** How much more of the photo a second, wider look takes in on a side, in shares of the first. */
+const WIDER = 0.2;
 
 const VERTEX = `
 attribute vec2 spot;
@@ -261,10 +272,31 @@ function draw(gl: Gl, made: WebGLProgram, width: number, height: number, numbers
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
 
+/** Hands the pictures a program reads to it. The last one goes in the first place, which stays the active one. */
+function read(gl: Gl, made: WebGLProgram, pictures: Record<string, WebGLTexture>): void {
+  Object.entries(pictures).forEach(([name, picture], n, all) => {
+    const place = (n + 1) % all.length;
+    gl.uniform1i(gl.getUniformLocation(made, name), place);
+    gl.activeTexture(gl.TEXTURE0 + place);
+    gl.bindTexture(gl.TEXTURE_2D, picture);
+  });
+}
+
 export interface Finished {
   width: number;
   height: number;
   look: FoodLook;
+  /** The meal was set on fine ceramic; false when it kept its own plate. */
+  plated: boolean;
+}
+
+/** The same part of the photo with more room on the sides that need it. */
+function widened({ x, y, width, height }: PhotoBox, [left, right, top, bottom]: readonly boolean[]): PhotoBox {
+  const x0 = Math.max(0, x - (left ? width * WIDER : 0));
+  const x1 = Math.min(1, x + width * (right ? 1 + WIDER : 1));
+  const y0 = Math.max(0, y - (top ? height * WIDER : 0));
+  const y1 = Math.min(1, y + height * (bottom ? 1 + WIDER : 1));
+  return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
 }
 
 /**
@@ -297,13 +329,30 @@ export function developFood(gl: Gl, photo: { width: number; height: number; load
   gl.readPixels(0, 0, LOOK_SIZE, LOOK_SIZE, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
   if (!pixels.some((v, i) => i % 4 !== 3 && v > 12)) throw new Error('No picture');
   const look = readLook(pixels, LOOK_SIZE, LOOK_SIZE, photo.width / photo.height);
-  const crop = [look.crop.x, look.crop.y, look.crop.width, look.crop.height];
+  const gains = look.gains.map((v) => v * look.light);
 
-  // 2. A closer look at the part that's kept: crumbs, stains, and where the plate ends.
-  small(MAP_SIZE, crop);
-  const cells = new Uint8Array(MAP_SIZE * MAP_SIZE * 4);
-  gl.readPixels(0, 0, MAP_SIZE, MAP_SIZE, gl.RGBA, gl.UNSIGNED_BYTE, cells);
-  const plate = readPlate(cells, MAP_SIZE, MAP_SIZE, look.gains.map((v) => v * look.light));
+  // 2. A closer look at the part that's kept: crumbs, stains, where the plate ends, and what's food.
+  const closer = (box: PhotoBox) => {
+    const crop = [box.x, box.y, box.width, box.height];
+    small(MAP_SIZE, crop);
+    const cells = new Uint8Array(MAP_SIZE * MAP_SIZE * 4);
+    gl.readPixels(0, 0, MAP_SIZE, MAP_SIZE, gl.RGBA, gl.UNSIGNED_BYTE, cells);
+    const plate = readPlate(cells, MAP_SIZE, MAP_SIZE, gains);
+    const [wide, tall] = [box.width * photo.width, box.height * photo.height];
+    // For left, right, top and bottom: the photo goes on past this part.
+    const goesOn = [box.x > SIDE, box.x + box.width < 1 - SIDE, box.y > SIDE, box.y + box.height < 1 - SIDE];
+    const plating = plate.cells && readPlating(cells, gains, plate.cells, MAP_SIZE, MAP_SIZE, goesOn, tall / wide);
+    return { box, crop, plate, plating, wide, tall, goesOn };
+  };
+  let seen = closer(look.crop);
+  const short = seen.goesOn.map((v, n) => v && seen.plating !== null && seen.plating.off[n]);
+  if (short.some(Boolean)) {
+    // Food right up to the side, and more photo past it: looked at again with more room, to see all of it.
+    // With more room comes more table, so then the rim has to be certain and the whole meal in view.
+    const wider = closer(widened(look.crop, short));
+    if (wider.plating?.fits && wider.plating.round && !wider.plating.off.some(Boolean)) seen = wider;
+  }
+  const { crop, plate, plating, wide, tall } = seen;
   const upload = (data: Uint8Array) => {
     const made = texture(gl);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MAP_SIZE, MAP_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
@@ -313,32 +362,53 @@ export function developFood(gl: Gl, photo: { width: number; height: number; load
   const places = upload(plate.places);
   const soft = small(SOFT_SIZE, crop);
 
-  // 3. The finished photo.
-  const wide = look.crop.width * plate.trim.width * photo.width;
-  const tall = look.crop.height * plate.trim.height * photo.height;
-  const scale = Math.min(MOST_BIGGER, FINISHED / Math.max(wide, tall));
-  const width = Math.max(1, Math.round(wide * scale));
-  const height = Math.max(1, Math.round(tall * scale));
-  gl.bindFramebuffer(gl.FRAMEBUFFER, target(width, height));
+  // 3. The finished photo, with its own plate.
   const finish = program(gl, FINISH);
-  gl.useProgram(finish);
-  Object.entries({ soft: soft.texture, wiped, places, photo: source }).forEach(([name, made], n, all) => {
-    // The photo comes last and goes in the first place, which stays the active one.
-    const place = (n + 1) % all.length;
-    gl.uniform1i(gl.getUniformLocation(finish, name), place);
-    gl.activeTexture(gl.TEXTURE0 + place);
-    gl.bindTexture(gl.TEXTURE_2D, made);
-  });
-  draw(gl, finish, width, height, {
-    upright: [1],
-    crop,
-    trim: [plate.trim.x, plate.trim.y, plate.trim.width, plate.trim.height],
-    texel: [1 / photo.width, 1 / photo.height],
-    softTexel: [1 / SOFT_SIZE, 1 / SOFT_SIZE],
-    gains: look.gains,
-    light: [look.light],
-    focus: [look.focus.x, look.focus.y, look.focus.rx, look.focus.ry],
-    edge: [plate.edge ? EDGE_REACH : 0],
-  });
-  return { width, height, look };
+  const finished = (into: WebGLFramebuffer | null, width: number, height: number, trim: readonly number[], upright: number) => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, into);
+    gl.useProgram(finish);
+    read(gl, finish, { soft: soft.texture, wiped, places, photo: source });
+    draw(gl, finish, width, height, {
+      upright: [upright],
+      crop,
+      trim,
+      texel: [1 / photo.width, 1 / photo.height],
+      softTexel: [1 / SOFT_SIZE, 1 / SOFT_SIZE],
+      gains: look.gains,
+      light: [look.light],
+      focus: [look.focus.x, look.focus.y, look.focus.rx, look.focus.ry],
+      edge: [plate.edge ? EDGE_REACH : 0],
+    });
+  };
+
+  // 4. When it's certain what's food, the meal goes on fine ceramic.
+  let setting: ReturnType<typeof setMeal> = null;
+  if (plating?.fits) {
+    // The part that was read can be smaller than the old plate; the tiny copy shows all of it.
+    const whole = readPlate(pixels, LOOK_SIZE, LOOK_SIZE, gains).cells;
+    const share = whole ? whole.inside.reduce((sum, v) => sum + (v > 0 ? 1 : 0), 0) / LOOK_SIZE ** 2 : 0;
+    const half = (Math.sqrt((share * photo.width * photo.height) / (Math.PI * plating.lean)) / wide) * MAP_SIZE;
+    setting = setMeal({ ...plating, plate: Math.max(plating.plate, half) }, MAP_SIZE, MAP_SIZE, tall / wide);
+  }
+  if (plating && setting) {
+    const { middle, reach, view, bowl } = setting;
+    // Drawn as large as it will be seen, so the food stays sharp.
+    const scale = Math.min((FINISHED * 0.5) / view[2] / (reach[0] * wide), LARGEST / Math.max(wide, tall));
+    const [width, height] = [Math.round(wide * scale), Math.round(tall * scale)];
+    const meal = sheet(gl, width, height);
+    finished(meal.framebuffer, width, height, [0, 0, 1, 1], 0);
+    const pictures = { shape: upload(shapes(plating, MAP_SIZE, MAP_SIZE)), fallen: upload(fallen(plating, MAP_SIZE, MAP_SIZE)), meal: meal.texture };
+    gl.bindFramebuffer(gl.FRAMEBUFFER, target(FINISHED, FINISHED));
+    const plated = program(gl, PLATED);
+    gl.useProgram(plated);
+    read(gl, plated, pictures);
+    draw(gl, plated, FINISHED, FINISHED, { upright: [1], middle, reach, view, lean: [plating.lean], cell: [1 / MAP_SIZE, 1 / MAP_SIZE], bowl: [bowl ? 1 : 0], size: [FINISHED] });
+    return { width: FINISHED, height: FINISHED, look, plated: true };
+  }
+
+  const scale = Math.min(MOST_BIGGER, FINISHED / Math.max(wide * plate.trim.width, tall * plate.trim.height));
+  const width = Math.max(1, Math.round(wide * plate.trim.width * scale));
+  const height = Math.max(1, Math.round(tall * plate.trim.height * scale));
+  finished(target(width, height), width, height, [plate.trim.x, plate.trim.y, plate.trim.width, plate.trim.height], 1);
+  return { width, height, look, plated: false };
 }

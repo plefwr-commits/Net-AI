@@ -14,7 +14,7 @@ export interface MealPhoto {
   name: string;
   /** When the meal was eaten. */
   at: string;
-  /** Kept in fresh light (freshen.ts), not as the camera took it. */
+  /** Kept with the restaurant finish (freshen.ts), not as the camera took it. */
   fresh?: true;
 }
 

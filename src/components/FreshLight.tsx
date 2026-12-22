@@ -1,5 +1,5 @@
-// Fresh light on a photo that was just taken: the chip that turns it on and
-// off, and the relit picture fading in over the one from the camera.
+// The restaurant finish on a photo that was just taken: the chip that turns it
+// on and off, and the finished picture fading in over the one from the camera.
 
 import { Image, Pressable, StyleSheet } from 'react-native';
 
@@ -28,7 +28,7 @@ export function FreshLightChip({ on, testID }: { on: boolean; testID?: string })
       }}
       style={({ pressed }) => [styles.chip, on ? styles.on : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
     >
-      <Icon name={on ? 'sunny' : 'sunny-outline'} tint={on ? color.primary : color.textMuted} small />
+      <Icon name={on ? 'restaurant' : 'restaurant-outline'} tint={on ? color.primary : color.textMuted} small />
       <AppText variant="caption" weight="semibold" tone={on ? 'default' : 'secondary'}>
         {copy.photos.freshLight}
       </AppText>
@@ -36,7 +36,7 @@ export function FreshLightChip({ on, testID }: { on: boolean; testID?: string })
   );
 }
 
-/** The relit picture, fading in over the photo under it. */
+/** The finished picture, fading in over the photo under it. */
 export function FreshPicture({ uri, testID }: { uri: string; testID?: string }) {
   return (
     <FadeIn key={uri} style={StyleSheet.absoluteFill}>

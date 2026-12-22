@@ -1,9 +1,9 @@
-// Fresh light on a phone: its graphics chip draws the photo again, off screen
+// The restaurant finish on a phone: its graphics chip draws the photo again, off screen
 // (expo-gl), and the result goes to temporary storage. Nothing leaves the phone.
 
 import { developFood, sheet } from './foodStudio.ts';
 
-/** Relights a small picture and gives back a new one's address in temporary storage. Throws when it can't. */
+/** Finishes a small picture and gives back a new one's address in temporary storage. Throws when it can't. */
 export async function developPhoto(uri: string, width: number, height: number): Promise<string> {
   // Only a file on the phone can be opened here.
   if (!uri.startsWith('file://')) throw new Error('Not a file');

@@ -42,7 +42,7 @@ export interface PhotoPanelProps {
   /** The small picture that goes with the meal; null when they start over. */
   photo: SnappedPhoto | null;
   onPhoto: (photo: SnappedPhoto | null) => void;
-  /** That picture in fresh light, a moment later. */
+  /** That picture with the restaurant finish, a moment later. */
   onFresh: (uri: string, fresh: string | null) => void;
   isGuest: boolean;
 }

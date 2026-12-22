@@ -1,5 +1,5 @@
 // One photo, hung like a print: a white mat, a gold hairline, the dish and the
-// day underneath. A photo kept as the camera took it can get fresh light: it's
+// day underneath. A photo kept as the camera took it can get the restaurant finish: it's
 // shown first, and only swapped on "Keep it". Deleting takes a second tap; the
 // meal itself stays.
 
