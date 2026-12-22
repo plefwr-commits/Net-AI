@@ -212,7 +212,9 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
           </Animated.View>
         </View>
       }
-      footer={<TextLink label={l.back} onPress={goBack} testID="legal-back" />}
+      back={goBack}
+      leaveID="legal-back"
+      pageName={doc.title}
     >
       <PlateView colors={hero.colors} style={styles.hero}>
         <Breathing>

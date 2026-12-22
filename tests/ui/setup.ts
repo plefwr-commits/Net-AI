@@ -26,6 +26,7 @@ jest.mock('expo-router', () => {
     Slot: () => null,
     Stack: Object.assign(() => null, { Screen: () => null }),
     useIsFocused: () => true,
+    useFocusEffect: (effect: () => void | (() => void)) => require('react').useEffect(effect, [effect]),
   };
 });
 
@@ -53,6 +54,9 @@ jest.mock('expo-crypto', () => ({
     return `00000000-0000-4000-8000-${String(mockUuidCounter).padStart(12, '0')}`;
   },
 }));
+
+// The phone's photo picker, closed without choosing unless a test says otherwise.
+jest.mock('expo-image-picker', () => ({ launchImageLibraryAsync: jest.fn(async () => ({ canceled: true, assets: null })) }));
 
 jest.mock('expo-audio', () => ({
   createAudioPlayer: jest.fn(() => ({ play: jest.fn(), seekTo: jest.fn(async () => {}), release: jest.fn(), remove: jest.fn() })),

@@ -83,7 +83,7 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
         <MealThumb meal={meal} testID={`meal-photo-${meal.id}`} />
         <Pressable testID={`meal-open-${meal.id}`} accessibilityRole="button" onPress={act(onEdit)} style={({ pressed }) => [styles.open, { opacity: pressed ? opacity.pressed : opacity.full }]}>
           <View style={styles.text}>
-            <AppText variant="body" weight="semibold" numberOfLines={1}>
+            <AppText variant="body" weight="semibold" numberOfLines={2}>
               {meal.foodName}
             </AppText>
             <AppText variant="small" tone="secondary" numberOfLines={1}>

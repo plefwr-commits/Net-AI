@@ -899,6 +899,8 @@ export function HomeScreen() {
   };
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
   const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
+  // Known for sure only once this account's history has been read (or setup was just finished here).
+  const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
   const welcomeShowing = welcomeWaiting && !moment && !shownDay && unlockGate === open.openId;
   const savedShowing = savedWaiting && !moment && !shownDay && unlockGate === open.openId;
@@ -942,7 +944,7 @@ export function HomeScreen() {
           </View>
           <View style={styles.headerButtons}>
             {firstWeek.open.has('coach') ? <CoachButton notes={notesDue(coachMemory, appTime.date, appTime.minutes, merged.days) !== null} /> : null}
-            <LevelBadge progress={levelFor(xp)} onPress={() => router.push('/progress')} />
+            <LevelBadge progress={levelFor(xp)} onPress={() => router.push({ pathname: '/progress', params: { view: 'wins', at: String(Date.now()) } })} />
           </View>
         </View>
 
@@ -1073,14 +1075,22 @@ export function HomeScreen() {
               setWhatFits({ kind: 'idle' });
             }}
           />
-          <PrimaryButton
-            testID="what-fits-button"
-            label={copy.whatFits.button}
-            busy={whatFits.kind === 'loading'}
-            busyLabel={copy.whatFits.finding}
-            onPress={onWhatFits}
-            leading={<Icon name="sparkles" tint={color.onPrimary} />}
-          />
+          {/* The very first time, the one thing to do is log a meal. What fits next waits right under it. */}
+          {neverLogged && whatFits.kind === 'idle' ? (
+            <>
+              <PrimaryButton testID="first-meal" label={copy.home.firstMeal} onPress={() => router.push('/log')} leading={<Icon name="camera" tint={color.onPrimary} />} />
+              <TextLink testID="what-fits-button" label={copy.home.firstMealIdeas} onPress={onWhatFits} />
+            </>
+          ) : (
+            <PrimaryButton
+              testID="what-fits-button"
+              label={copy.whatFits.button}
+              busy={whatFits.kind === 'loading'}
+              busyLabel={copy.whatFits.finding}
+              onPress={onWhatFits}
+              leading={<Icon name="sparkles" tint={color.onPrimary} />}
+            />
+          )}
         </View>
 
         {coach ? <CoachLine pick={coach.pick} /> : null}
@@ -1093,7 +1103,7 @@ export function HomeScreen() {
             {copy.home.mealsTitle}
           </AppText>
           {todayMeals.length === 0 ? (
-            <AppText tone="secondary">{copy.home.noMealsYet}</AppText>
+            <AppText tone="secondary">{neverLogged ? copy.home.firstMealLine : copy.home.noMealsYet}</AppText>
           ) : (
             todayMeals.map((meal) => (
               <MealRow

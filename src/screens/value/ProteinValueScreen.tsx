@@ -213,15 +213,14 @@ export function ProteinValueScreen() {
 
   return (
     <Screen
+      back={goBack}
+      pageName={v.title}
       footer={
-        <>
-          {shelf.length === 0 ? null : missing.length > 0 ? (
-            <PrimaryButton testID="value-add-top" label={v.addTop(top.length)} onPress={() => void addTop()} leading={<Icon name="cart" tint={color.onPrimary} />} />
-          ) : (
-            <PrimaryButton testID="value-open-list" label={v.openList} onPress={() => router.push('/shopping')} leading={<Icon name="list" tint={color.onPrimary} />} />
-          )}
-          <TextLink label={v.back} onPress={goBack} />
-        </>
+        shelf.length === 0 ? undefined : missing.length > 0 ? (
+          <PrimaryButton testID="value-add-top" label={v.addTop(top.length)} onPress={() => void addTop()} leading={<Icon name="cart" tint={color.onPrimary} />} />
+        ) : (
+          <PrimaryButton testID="value-open-list" label={v.openList} onPress={() => router.push('/shopping')} leading={<Icon name="list" tint={color.onPrimary} />} />
+        )
       }
     >
       <FadeIn>

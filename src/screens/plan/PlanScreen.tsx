@@ -85,6 +85,7 @@ export function PlanScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
         <>
           {emptyDays > 0 ? (
@@ -92,7 +93,6 @@ export function PlanScreen() {
           ) : (
             <PrimaryButton testID="plan-shop" label={copy.weekPlan.shop} onPress={() => void shop()} leading={<Icon name="cart" tint={color.onPrimary} />} />
           )}
-          <TextLink label={copy.weekPlan.back} onPress={goBack} />
         </>
       }
     >

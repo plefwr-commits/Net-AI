@@ -69,7 +69,9 @@ function deps(over: Partial<PlanDeps> = {}) {
 
 describe('the Plan editor', () => {
   it('fills the form from the saved profile, in either unit', () => {
-    expect(draftFromProfile(current)).toMatchObject({ goal: 'lose', weight: '154', heightFt: '5', heightIn: '5', birthYear: '1996', birthMonth: '06', birthDay: '15' });
+    expect(draftFromProfile(current)).toMatchObject({ goal: 'lose', weight: '154', heightFt: '5', heightIn: '5', birthYear: '1996', birthMonth: '6', birthDay: '15' });
+    // The wheels know June as 6 and the 5th as 5. A zero in front once opened Plan on January.
+    expect(draftFromProfile({ ...current, birthDate: '1996-03-05' })).toMatchObject({ birthMonth: '3', birthDay: '5' });
     expect(draftFromProfile(current, 'metric')).toMatchObject({ unit: 'metric', weight: '69.9', heightCm: '165' });
   });
 

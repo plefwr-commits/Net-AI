@@ -1,11 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { launchImageLibraryAsync } from 'expo-image-picker';
 import { router } from 'expo-router';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
-import { lookupBarcode, scanPhoto, searchFoods } from '@/log/api.ts';
+import { lookupBarcode, preparePhoto, scanPhoto, searchFoods } from '@/log/api.ts';
 import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
@@ -18,6 +19,8 @@ import { allText, countPrimaryButtons } from './helpers.ts';
 import { photoFolder } from './photoFilesMock.ts';
 
 const mockCamera: { props: Record<string, unknown> | null } = { props: null };
+
+const mockPermission = { now: { granted: true, canAskAgain: true }, ask: jest.fn() };
 
 jest.mock('expo-camera', () => {
   const React = require('react');
@@ -33,7 +36,7 @@ jest.mock('expo-camera', () => {
     mockCamera.props = props;
     return React.createElement(View, { testID: 'camera' });
   });
-  return { CameraView, useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] };
+  return { CameraView, useCameraPermissions: () => [mockPermission.now, mockPermission.ask] };
 });
 jest.mock('@/log/api.ts', () => ({
   searchFoods: jest.fn(),
@@ -69,6 +72,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockParams = {};
   mockCamera.props = null;
+  mockPermission.now = { granted: true, canAskAgain: true };
   sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
   outbox = testOutbox(new SwitchableServer());
   setOutboxForTests('user-1', outbox);
@@ -121,7 +125,7 @@ describe('Log food: search', () => {
 });
 
 describe('Log food: Just say it (Stage 34)', () => {
-  it('opens Talk to log from the top of Log food', async () => {
+  it('opens Talk to log from Log food', async () => {
     await render(<LogFoodScreen />);
     expect(text()).toContain('Just say it');
     expect(text()).toContain('Say everything you ate in one go.');
@@ -167,6 +171,33 @@ describe('Log food: your photo goes with the meal (Premium Part 3)', () => {
     expect(kept()).toEqual([]);
     await fireEvent.press(screen.getByTestId('log-it'));
     expect(kept()).toEqual([expect.objectContaining({ mealId: loggedMeals()[0].id, name: 'Chicken burrito bowl' })]);
+  });
+
+  it('reads a photo you already took the same way, and does nothing when the picker is closed', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue(sure);
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap-library'));
+    await wait(0);
+    expect(scanPhoto).not.toHaveBeenCalled();
+    expect(screen.getByTestId('camera')).toBeTruthy();
+    (launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///copy.heic', width: 3024, height: 4032 }] });
+    await fireEvent.press(screen.getByTestId('snap-library'));
+    await wait(0);
+    expect(launchImageLibraryAsync).toHaveBeenLastCalledWith({ mediaTypes: ['images'], quality: 1 });
+    expect(preparePhoto).toHaveBeenCalledWith('file:///copy.heic', 3024, 4032);
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(kept()).toEqual([expect.objectContaining({ mealId: loggedMeals()[0].id })]);
+  });
+
+  it('opens on the camera: the shutter is the one gold button, and the flash turns on and off', async () => {
+    await render(<LogFoodScreen />);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(screen.getByTestId('snap').props.accessibilityLabel).toBe('Snap');
+    const order = JSON.stringify(screen.toJSON());
+    expect(order.indexOf('"camera"')).toBeLessThan(order.indexOf('"log-say"'));
+    expect(mockCamera.props?.flash).toBe('off');
+    await fireEvent.press(screen.getByTestId('snap-flash'));
+    expect(mockCamera.props?.flash).toBe('on');
   });
 
   it('lights the photo up on the phone, while the scan reads it as it was taken', async () => {
@@ -353,6 +384,28 @@ describe('Log food: photo', () => {
   });
 });
 
+describe('Log food: before the camera is allowed', () => {
+  it('asks on one clear card, and a photo already on the phone works without it', async () => {
+    mockPermission.now = { granted: false, canAskAgain: true };
+    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'ok', confident: true, guesses: [{ food_name: 'Ramen', portion: '1 bowl', calories: 550, protein_g: 28 }] });
+    await render(<LogFoodScreen />);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('camera-allow'));
+    expect(mockPermission.ask).toHaveBeenCalled();
+    (launchImageLibraryAsync as jest.Mock).mockResolvedValueOnce({ canceled: false, assets: [{ uri: 'file:///copy.jpg', width: 10, height: 10 }] });
+    await fireEvent.press(screen.getByTestId('camera-gate-library'));
+    await wait(0);
+    expect(screen.getByTestId('confirm-meal')).toBeTruthy();
+  });
+
+  it('with access off, the way back is the phone settings', async () => {
+    mockPermission.now = { granted: false, canAskAgain: false };
+    await render(<LogFoodScreen />);
+    expect(screen.queryByTestId('camera-allow')).toBeNull();
+    expect(screen.getByTestId('camera-settings')).toBeTruthy();
+  });
+});
+
 describe('Log food: barcode', () => {
   it('looks up a scanned product and confirms it', async () => {
     (lookupBarcode as jest.Mock).mockResolvedValue({
@@ -447,7 +500,7 @@ describe('Log food: type it in (Stage 9)', () => {
     await fireEvent.changeText(screen.getByTestId('type-protein'), '30');
     await fireEvent.press(screen.getByTestId('type-next'));
     expect(text()).toContain('Quick add');
-    await fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByTestId('screen-leave'));
     expect(screen.getByTestId('type-protein').props.value).toBe('30');
   });
 

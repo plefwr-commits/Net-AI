@@ -241,7 +241,7 @@ export function GrabScreen() {
   // ---------- Reading ----------
   if (phase.kind === 'reading') {
     return (
-      <Screen key="reading" center>
+      <Screen key="reading" center close={goBack}>
         <GrabbingOrb done={phase.done} />
       </Screen>
     );
@@ -281,12 +281,9 @@ export function GrabScreen() {
     return (
       <Screen
         key="problem"
-        footer={
-          <>
-            {action}
-            <TextLink label={copy.grab.back} onPress={goBack} testID="grab-back" />
-          </>
-        }
+        close={goBack}
+        leaveID="grab-back"
+        footer={action}
       >
         <FadeIn style={styles.head}>
           <Icon name={problem === 'unreadable' ? 'lock-closed' : problem === 'not_food' ? 'restaurant' : 'cloud-offline'} tint={color.swap} big />
@@ -345,7 +342,7 @@ export function GrabScreen() {
       </View>
     );
     return (
-      <Screen key="recipe" footer={footer}>
+      <Screen key="recipe" close={goBack} leaveID="grab-back" footer={footer}>
         <FadeIn style={styles.head}>
           <AppText variant="caption" weight="semibold" tone="protein">
             {copy.grab.resultKicker}
@@ -506,12 +503,9 @@ export function GrabScreen() {
   return (
     <Screen
       key={textMode ? 'text' : 'paste'}
-      footer={
-        <>
-          <PrimaryButton testID="grab-go" label={copy.grab.go} disabled={!ready} leading={<Icon name="sparkles" tint={color.onPrimary} />} onPress={send} />
-          <TextLink label={copy.grab.back} onPress={goBack} testID="grab-back" />
-        </>
-      }
+      close={goBack}
+      leaveID="grab-back"
+      footer={<PrimaryButton testID="grab-go" label={copy.grab.go} disabled={!ready} leading={<Icon name="sparkles" tint={color.onPrimary} />} onPress={send} />}
     >
       <ScreenHeader title={textMode ? copy.grab.textTitle : copy.grab.title} kicker={copy.grab.kicker} line={textMode ? copy.grab.textHint : copy.grab.subtitle} />
       {phase.notice ? (

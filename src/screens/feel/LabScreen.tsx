@@ -318,7 +318,9 @@ export function LabScreen() {
 
   return (
     <Screen
-      footer={<TextLink testID="lab-back" label={copy.feel.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
+      back={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      leaveID="lab-back"
+      pageName={copy.feel.title}
     >
       <PlateView colors={gradient.lab} style={styles.hero}>
         <View style={styles.heroTop}>

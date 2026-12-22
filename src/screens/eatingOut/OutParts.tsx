@@ -2,9 +2,8 @@
 // (tiles pop in one after another), the plate that spins while a place or menu
 // is read, a spot from "Your spots" with Order again, and the menu camera.
 
-import { CameraView } from 'expo-camera';
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { CUISINE_KITCHENS, type CuisineKey, cuisinesInOrder } from '@core/eatingOut.ts';
@@ -12,7 +11,6 @@ import type { Kitchen } from '@core/kitchens.ts';
 
 import { CUISINE_ART } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { TileLabel } from '@/components/TileLabel.tsx';
@@ -22,7 +20,9 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+import type { Picture } from '@/photos/pickPhoto.ts';
 import { CameraGate } from '@/screens/log/CameraGate.tsx';
+import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
 
 /** The sparks around the reading plate: every gold in turn. */
 const SPARKS = [color.protein, color.energy, color.swap, color.gold] as const;
@@ -122,7 +122,7 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
   return (
     <Pressable testID={`out-spot-${index}`} accessibilityRole="button" accessibilityLabel={spot.place} onPress={onOpen} style={({ pressed }) => [styles.spot, { opacity: pressed ? opacity.pressed : opacity.full }]}>
       <View style={styles.spotTop}>
-        <AppText weight="semibold" numberOfLines={1} style={styles.flex}>
+        <AppText weight="semibold" numberOfLines={2} style={styles.flex}>
           {spot.place}
         </AppText>
         <AppText variant="small" weight="semibold" tone="protein">
@@ -150,35 +150,12 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
 }
 
 /** The menu camera: fit the menu in the frame, then read it. */
-export function MenuCamera({ onShot, onBack }: { onShot: (picture: { uri: string; width: number; height: number }) => void; onBack: () => void }) {
-  const camera = useRef<CameraView>(null);
-  const [ready, setReady] = useState(false);
-  const [busy, setBusy] = useState(false);
-  async function shoot() {
-    if (!camera.current || busy) return;
-    setBusy(true);
-    playHaptic('select');
-    try {
-      const picture = await camera.current.takePictureAsync({ quality: 0.8 });
-      onShot({ uri: picture.uri, width: picture.width, height: picture.height });
-    } catch {
-      setBusy(false);
-    }
-  }
+export function MenuCamera({ onShot }: { onShot: (picture: Picture) => void }) {
   return (
-    <View style={styles.cameraWrap} testID="out-camera">
-      <CameraGate>
-        <View style={styles.cameraFrame}>
-          <CameraView ref={camera} style={styles.camera} facing="back" onCameraReady={() => setReady(true)} />
-          <View style={styles.cameraHint} pointerEvents="none">
-            <AppText variant="small" weight="semibold" align="center">
-              {copy.eatingOut.cameraHint}
-            </AppText>
-          </View>
-        </View>
-        <PrimaryButton testID="out-shoot" label={copy.eatingOut.shoot} onPress={() => void shoot()} disabled={!ready} busy={busy} leading={<Icon name="camera" tint={color.onPrimary} />} />
+    <View testID="out-camera">
+      <CameraGate onPicture={onShot}>
+        <SnapWindow testID="out-shoot" label={copy.eatingOut.shoot} hint={copy.eatingOut.cameraHint} onPicture={onShot} onFail={() => {}} />
       </CameraGate>
-      <TextLink label={copy.eatingOut.back} onPress={onBack} testID="out-camera-back" />
     </View>
   );
 }
@@ -226,8 +203,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.protein,
   },
-  cameraWrap: { gap: spacing.md },
-  cameraFrame: { height: size.outCamera, borderRadius: radius.xl, overflow: 'hidden', borderWidth: size.borderWidth, borderColor: color.protein, marginBottom: spacing.md },
-  camera: { flex: 1 },
-  cameraHint: { position: 'absolute', left: 0, right: 0, bottom: spacing.md, alignItems: 'center' },
 });

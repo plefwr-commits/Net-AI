@@ -11,6 +11,7 @@ import { toAppDay } from '@core/days.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { EmptyState } from '@/components/EmptyState.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PhotoCell, PhotoRow } from '@/components/PhotoCell.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -21,7 +22,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { removeAllPhotos, setFreshLight, setKeepPhotos, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { type MealPhoto, PHOTOS_KEPT, photosByMonth } from '@/photos/photoIndex.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, spacing } from '@/theme/tokens.ts';
 
 type WallRow = { kind: 'month'; key: string; title: string } | { kind: 'row'; key: string; photos: MealPhoto[]; big: boolean };
 
@@ -43,6 +44,8 @@ function goBack() {
   else router.replace('/progress');
 }
 
+const WALL = ['yogurt', 'taco', 'salad'] as const;
+
 export function PhotosScreen() {
   const { ready, keep, fresh, photos } = useMealPhotos();
   const timeZone = useTimeZone();
@@ -52,12 +55,9 @@ export function PhotosScreen() {
   return (
     <Screen
       scroll={false}
-      footer={
-        <>
-          <PrimaryButton testID="photos-snap" label={copy.photos.snapMeal} onPress={() => router.push('/log')} leading={<Icon name="camera" tint={color.onPrimary} />} />
-          <TextLink testID="photos-back" label={copy.photos.back} onPress={goBack} />
-        </>
-      }
+      back={goBack}
+      leaveID="photos-back"
+      footer={<PrimaryButton testID="photos-snap" label={copy.photos.snapMeal} onPress={() => router.push('/log')} leading={<Icon name="camera" tint={color.onPrimary} />} />}
     >
       <SoftEdges beyond={beyond}>
         <FlatList
@@ -73,17 +73,7 @@ export function PhotosScreen() {
           }
           ListEmptyComponent={
             ready ? (
-              <View style={styles.empty} testID="photos-empty">
-                <View style={styles.emptyFrame}>
-                  <Icon name="camera-outline" big />
-                </View>
-                <AppText variant="bodyLarge" weight="semibold" align="center">
-                  {copy.photos.emptyTitle}
-                </AppText>
-                <AppText tone="secondary" align="center">
-                  {copy.photos.emptyBody}
-                </AppText>
-              </View>
+              <EmptyState art={WALL} testID="photos-empty" title={copy.photos.emptyTitle} line={copy.photos.emptyBody} />
             ) : undefined
           }
           ListFooterComponent={
@@ -153,17 +143,5 @@ const styles = StyleSheet.create({
   gapBelow: { paddingBottom: spacing.sm },
   two: { flex: 2 },
   stack: { flex: 1, gap: spacing.sm },
-  empty: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxl },
-  emptyFrame: {
-    width: size.badge,
-    height: size.badge,
-    marginBottom: spacing.sm,
-    borderRadius: radius.lg,
-    borderWidth: size.hairline,
-    borderColor: color.borderGold,
-    backgroundColor: color.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   foot: { gap: spacing.lg, paddingTop: spacing.xl },
 });

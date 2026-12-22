@@ -8,7 +8,7 @@ import { color } from '@/theme/tokens.ts';
 export default function Index() {
   const boot = useStore(bootStore);
   if (!boot.ready) return <View style={styles.blank} />;
-  return <Redirect href={boot.hasProfile ? '/home' : '/setup/goal'} />;
+  return <Redirect href={boot.hasProfile ? '/home' : '/welcome'} />;
 }
 
 const styles = StyleSheet.create({

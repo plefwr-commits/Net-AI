@@ -12,7 +12,7 @@ import type { Goal } from '@core/types.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { LiquidOrb } from '@/components/LiquidOrb.tsx';
@@ -101,6 +101,7 @@ export function PlanScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
         <>
           {result?.status === 'blocked_age' ? (
@@ -114,7 +115,6 @@ export function PlanScreen() {
             </AppText>
           ) : null}
           <PrimaryButton testID="save-plan" label={copy.plan.save} busy={busy} busyLabel={copy.plan.saving} disabled={!canSave} onPress={() => void onSave()} />
-          <TextLink label={copy.settings.back} onPress={goBack} />
         </>
       }
     >

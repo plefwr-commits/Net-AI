@@ -54,7 +54,7 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
       >
         <ActivityTile activity={workout.activity} />
         <View style={styles.text}>
-          <AppText variant="body" weight="semibold" numberOfLines={1}>
+          <AppText variant="body" weight="semibold" numberOfLines={2}>
             {name}
           </AppText>
           <AppText variant="small" tone="secondary" numberOfLines={1}>

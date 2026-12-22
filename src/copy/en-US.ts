@@ -193,8 +193,16 @@ const en = {
     /** Stage 50: the free plan's 5 a day, once Plus is live. */
     freeLimit: "That's today's 5 free AI uses. Search and barcode still work, and they're back tomorrow.",
   },
+  /** The first screen of all: what the app does, shown before anything is asked. */
+  welcome: {
+    name: 'Net AI',
+    title: 'Snap your plate.\nFill the ring.',
+    line: 'Net AI reads the protein and calories from a photo, then shows you what fits next.',
+    start: 'Get started',
+    protein: 'protein today',
+    demo: (grams: number) => `An example day. Three meals fill the ring to ${formatGrams(grams)} of protein.`,
+  },
   setup: {
-    stepCount: (step: number) => `Step ${step} of 3`,
     goalTitle: "What's the plan?",
     goalSubtitle: 'This sets your daily numbers. You can change it any time.',
     goals: {
@@ -356,6 +364,10 @@ const en = {
     /** "Jan 9, 2027". */
     longDate: (month: number, day: number, year: number) => `${SHORT_MONTHS[month - 1] ?? ''} ${day}, ${year}`,
   },
+  nav: {
+    back: 'Back',
+    close: 'Close',
+  },
   tabs: {
     today: 'Today',
     progress: 'Progress',
@@ -462,7 +474,16 @@ const en = {
   },
   progress: {
     title: 'Your progress',
-    subtitle: 'The last 7 days, and the 4 weeks before today.',
+    subtitle: 'Everything you showed up for.',
+    views: { week: 'Week', wins: 'Wins', moves: 'Moves' } as Record<'week' | 'wins' | 'moves', string>,
+    startTitle: 'Your story starts with one meal',
+    startLine: 'Log it and today lights up. Here is what grows from there.',
+    startThings: {
+      protein: { title: 'Your protein, day by day', line: 'Seven bars that fill as you eat.' },
+      streak: { title: 'A streak that forgives', line: 'Streak freezes hold it on the days life gets busy.' },
+      wins: { title: 'Levels and badges', line: 'Every meal, plant and workout earns XP.' },
+    },
+    startButton: 'Log your first meal',
     daysLogged: 'Days logged',
     daysLoggedValue: (n: number, of: number) => `${n} of ${of}`,
     proteinDays: 'Protein days',
@@ -585,6 +606,9 @@ const en = {
     swapIt: 'Craving Flip',
     mealsTitle: "Today's meals",
     noMealsYet: 'Nothing logged yet today.',
+    firstMeal: 'Snap your first meal',
+    firstMealIdeas: 'Not sure what to eat? See what fits',
+    firstMealLine: 'Your meals land here, with the photos you take.',
     proteinLabel: 'Protein',
     edit: 'Edit',
     delete: 'Delete',
@@ -633,14 +657,14 @@ const en = {
   health: {
     tab: 'Health',
     title: (name: string | null) => (name ? `${name}'s health` : 'Your health'),
-    subtitle: 'Measured from your body and your logs. Tap any card to see how it works.',
+    subtitle: 'Measured from your body and your logs. Tap any of them to see more.',
     pregnantNote: 'Pregnancy and breastfeeding change these numbers. Check them with your doctor.',
     status: { great: 'Strong', good: 'On the way', building: 'Building', none: 'Log to see it', info: '' } as Record<HealthStatus, string>,
     how: 'How it works',
     hide: 'Got it',
     titles: {
       energy: 'Energy your body uses',
-      protein: 'Protein per kg',
+      protein: 'Protein for your weight',
       active: 'Active minutes',
       perMeal: 'Protein per meal',
       rhythm: 'Eating rhythm',
@@ -651,14 +675,14 @@ const en = {
     energyLine: (kcal: number) => `About ${formatNumber(kcal)} cal on a normal day, with your daily life. Workouts add to that.`,
     energyHow:
       "Worked out with the Mifflin-St Jeor equation from your age, height, weight and sex, then how active a normal day is. Your plan starts from the same number. It's an estimate: every body is a little different.",
-    proteinValue: (perKg: number | null) => (perKg === null ? '-' : `${perKg} g/kg`),
-    proteinLine: (perKg: number | null, target: number) =>
-      perKg === null
-        ? `Your plan aims for ${target} g per kg of body weight. Log a few days to see yours.`
-        : `On days you log, you average ${perKg} g per kg. Your plan aims for ${target}.`,
-    proteinOlder: 'After 65, at least 1.2 g per kg helps keep muscle strong.',
-    proteinHow:
-      'Your average protein on the days you logged in the last week, divided by your weight. Plans for losing or gaining aim for 1.6 g per kg to protect muscle; maintaining aims for 1.2.',
+    proteinValue: (per: number | null, unit: string) => (per === null ? '' : `${per} g/${unit}`),
+    proteinLine: (per: number | null, target: number, unit: string) =>
+      per === null
+        ? `Your plan aims for ${target} g per ${unit} of body weight. Log a few days to see yours.`
+        : `On days you log, you average ${per} g per ${unit}. Your plan aims for ${target}.`,
+    proteinOlder: (floor: number, unit: string) => `After 65, at least ${floor} g per ${unit} helps keep muscle strong.`,
+    proteinHow: (build: number, hold: number, unit: string) =>
+      `Your average protein on the days you logged in the last week, divided by your weight. Plans for losing or gaining aim for ${build} g per ${unit} to protect muscle; maintaining aims for ${hold}.`,
     activeValue: (minutes: number, goal: number) => `${minutes} of ${goal} min`,
     activeLine: (minutes: number, goal: number) =>
       minutes >= goal
@@ -668,13 +692,13 @@ const en = {
           : `${goal - minutes} more minutes this week reaches what health experts suggest.`,
     activeHow:
       'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from your Power Ups since Monday.',
-    perMealValue: (hits: number, meals: number) => (meals === 0 ? '-' : `${hits} of ${meals}`),
+    perMealValue: (hits: number, meals: number) => (meals === 0 ? '' : `${hits} of ${meals}`),
     perMealLine: (hits: number, meals: number, average: number | null) =>
       meals < 3
         ? 'Log a few meals to see how your protein is spread.'
         : `${hits} of your last ${meals} meals had 25g+ protein. Your average is ${average ?? 0}g a meal.`,
     perMealHow: 'Muscles build best from about 25 to 30g of protein at a time, spread across the day. Worked out from your meals in the last two weeks.',
-    rhythmValue: (hours: number | null) => (hours === null ? '-' : `${hours} h window`),
+    rhythmValue: (hours: number | null) => (hours === null ? '' : `${hours} h window`),
     rhythmLine: (first: string | null, last: string | null) =>
       first && last ? `You usually eat from ${first} to ${last}.` : 'Log two meals a day for a few days to see your rhythm.',
     rhythmHow:
@@ -691,6 +715,8 @@ const en = {
         : 'A starting point from your weight. More on hot days and workout days.',
     waterHow: 'About 35 ml per kg of body weight, plus about 500 ml per hour of exercise. Food and other drinks count too.',
     scoreTitle: 'Health score',
+    scoreStart: 'It starts with your first meal',
+    scoreStartLine: 'Show up, get your protein, move. How much you eat never counts.',
     scoreLabels: { building: 'Building', onTheWay: 'On the way', strong: 'Strong', thriving: 'Thriving' } as Record<ScoreLabel, string>,
     parts: { showingUp: 'Showing up', protein: 'Protein', moving: 'Moving', spread: 'Protein spread' } as Record<ScorePart, string>,
     wins: {
@@ -1179,8 +1205,8 @@ const en = {
   learned: {
     title: "What I've learned",
     subtitle: 'From what you log, cook and do. It makes every suggestion more you.',
-    knowYou: 'How well I know you',
-    knowYouPercent: (pct: number) => `${formatNumber(pct)}%`,
+    /** How well it knows you, in words: a percent would claim more than counting meals can. */
+    knowYou: (pct: number) => (pct >= 100 ? 'I know your taste well' : pct >= 50 ? 'I know your favorites' : pct >= 10 ? 'Getting to know you' : 'We just met'),
     knowYouHint: (meals: number) => (meals === 1 ? 'Learned from 1 meal. Every log teaches me more.' : `Learned from ${formatNumber(meals)} meals. Every log teaches me more.`),
     notYet: (more: number) => (more === 1 ? 'Log 1 more meal and I start learning what you love.' : `Log ${formatNumber(more)} more meals and I start learning what you love.`),
     newBadge: 'New',
@@ -1211,7 +1237,6 @@ const en = {
     useSwitchDetail: 'Suggestions lean toward what you love. Nothing new leaves your phone but a few food and workout types.',
     off: "Learning is off. Turn it on and I'll tailor your suggestions again.",
     open: "What I've learned",
-    openDetail: (pct: number) => `I know you ${formatNumber(pct)}%`,
     noticedTitle: 'I noticed something',
     noticedSee: 'See what I learned',
     back: 'Back',
@@ -1855,7 +1880,13 @@ const en = {
   settings: {
     title: 'Settings',
     back: 'Back',
-    planSection: 'Plan',
+    thingsSection: 'Your things',
+    lookRow: 'Look and numbers',
+    lookLine: (lead: string, style: string, theme: string) => `${lead}, ${style}, ${theme}`,
+    remindersRow: 'Reminders and sounds',
+    remindersLine: (reminders: boolean, sounds: boolean) => `Reminders ${reminders ? 'on' : 'off'}, sounds ${sounds ? 'on' : 'off'}`,
+    generalRow: 'Language and units',
+    generalLine: (language: string, units: string) => `${language}, ${units}`,
     maxLine: (kcal: number) => `Max: ${formatNumber(kcal)} cal a day`,
     targetLine: (kcal: number) => `Target: ${formatNumber(kcal)} cal a day`,
     proteinLine: (grams: number) => `Protein: ${formatGrams(grams)} a day`,
@@ -1869,7 +1900,6 @@ const en = {
     languageDetail: 'Automatic follows your phone.',
     languageSwitched: 'Net AI speaks English now.',
     languages: { auto: 'Automatic', en: 'English', es: 'Español' },
-    lookSection: 'Your look',
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
     lookLeadLabel: 'Home leads with',
@@ -1951,7 +1981,7 @@ const en = {
   },
   coach: {
     eyebrow: 'Coach',
-    protein_days: (n: number, d: number) => `You hit protein ${formatNumber(n)} of the last ${formatNumber(d)} days.`,
+    protein_days: (n: number, d: number) => `You hit protein on ${formatNumber(n)} of ${formatNumber(d)} days.`,
     best_protein_meal: (meal: string, grams: number) => `Your strongest protein meal this week: ${meal}, ${formatGrams(grams)}.`,
     lunch_rhythm: (time: string) => `You usually log lunch around ${time}. Nice rhythm.`,
     swaps: (n: number) => `${n === 1 ? '1 craving' : `${formatNumber(n)} cravings`} flipped so far. Every one counted.`,
@@ -1960,7 +1990,7 @@ const en = {
     total_meals: (n: number) => `You've logged ${formatNumber(n)} meals in total.`,
     top_protein_food: (food: string) => `Most of your protein comes from ${food}. Solid pick.`,
     sources: {
-      protein_days: (d: number) => `From your last ${formatNumber(d)} days.`,
+      protein_days: (d: number) => `From the ${formatNumber(d)} days before today.`,
       best_protein_meal: "From this week's meals.",
       lunch_rhythm: 'From your last 7 days.',
       swaps: 'From all your flips.',

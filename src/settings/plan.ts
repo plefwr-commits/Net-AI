@@ -24,8 +24,9 @@ export function draftFromProfile(profile: Profile, unit = profile.unitPreference
     goal: profile.goal,
     sex: profile.sex,
     unit,
-    birthMonth: month,
-    birthDay: day,
+    // The wheels know June as 6, not 06.
+    birthMonth: String(Number(month)),
+    birthDay: String(Number(day)),
     birthYear: year,
     pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
     activity: profile.activityLevel,

@@ -33,7 +33,7 @@ import type { Aisle, ShoppingItem } from '@core/shopping.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
@@ -154,15 +154,13 @@ export function CartRunScreen() {
 
   return (
     <Screen
+      close={goBack}
       footer={
-        <>
-          {cards.length > 0 ? (
-            <PrimaryButton testID="cart-start" label={copy.grocery.start} onPress={start} leading={<Icon name="rocket" tint={color.onPrimary} />} />
-          ) : (
-            <PrimaryButton testID="cart-back-list" label={copy.grocery.backToList} onPress={goBack} />
-          )}
-          {cards.length > 0 ? <TextLink label={copy.grocery.backToList} onPress={goBack} /> : null}
-        </>
+        cards.length > 0 ? (
+          <PrimaryButton testID="cart-start" label={copy.grocery.start} onPress={start} leading={<Icon name="rocket" tint={color.onPrimary} />} />
+        ) : (
+          <PrimaryButton testID="cart-back-list" label={copy.grocery.backToList} onPress={goBack} />
+        )
       }
     >
       <FadeIn>
@@ -246,7 +244,7 @@ export function CartRunScreen() {
 
 function Pick({ current, onPick }: { current: GroceryStore | null; onPick: (store: GroceryStore) => void }) {
   return (
-    <Screen footer={<TextLink label={copy.grocery.backToList} onPress={goBack} />}>
+    <Screen close={goBack}>
       <ScreenHeader title={copy.grocery.pickTitle} kicker={copy.grocery.kicker} line={copy.grocery.pickHint} />
       <View style={styles.grid} testID="cart-stores">
         {GROCERY_STORES.map((store, i) => {
@@ -353,6 +351,7 @@ function Running({ run, setRun, onDone, prices }: { run: Run; setRun: (run: Run 
 
   return (
     <Screen
+      close={goBack}
       footer={
         <>
           <PrimaryButton
@@ -488,22 +487,20 @@ function Done({ result }: { result: Result }) {
   const none = result.got === 0;
   return (
     <Screen
+      close={goBack}
       footer={
         none ? (
           <PrimaryButton testID="cart-back-list" label={copy.grocery.backToList} onPress={goBack} />
         ) : (
-          <>
-            <PrimaryButton
-              testID="cart-checkout"
-              label={copy.grocery.checkout(storeName)}
-              leading={<Icon name="bag-check" tint={color.onPrimary} />}
-              onPress={() => {
-                playHaptic('select');
-                open(storeCheckoutUrl(result.store));
-              }}
-            />
-            <TextLink label={copy.grocery.backToList} onPress={goBack} />
-          </>
+          <PrimaryButton
+            testID="cart-checkout"
+            label={copy.grocery.checkout(storeName)}
+            leading={<Icon name="bag-check" tint={color.onPrimary} />}
+            onPress={() => {
+              playHaptic('select');
+              open(storeCheckoutUrl(result.store));
+            }}
+          />
         )
       }
     >

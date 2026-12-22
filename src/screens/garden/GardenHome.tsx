@@ -131,7 +131,7 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
     minHeight: size.touchMin,
   },
-  fiberPill: { flex: 1 },
+  fiberPill: { flex: 1, justifyContent: 'center', gap: spacing.sm },
   pillHit: { backgroundColor: color.surfaceRaised, borderColor: color.borderStrong },
   plantsPill: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderColor: color.border },
   pressed: { backgroundColor: color.surfaceRaised, transform: [{ scale: size.pressScale }] },

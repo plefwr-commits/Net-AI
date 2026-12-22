@@ -61,6 +61,8 @@ import { useProfile } from '@/profile/profile.ts';
 import { SleepFromHealth } from '@/screens/health/HealthSync.tsx';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+import { NightSky } from './NightSky.tsx';
+
 const MINUTE_MS = 60_000;
 const MOON_COUNT = 12;
 type Step = 'sleep' | 'hours' | 'charge' | 'day' | 'set';
@@ -129,23 +131,12 @@ export function DayCheckinScreen() {
   }
 
   const footer =
-    step === 'sleep' ? (
-      <TextLink testID="gm-not-now" label={copy.goodMorning.notNow} onPress={leave} />
-    ) : step === 'hours' ? (
-      <>
-        <PrimaryButton testID="gm-next" label={copy.goodMorning.next} onPress={() => setStep('charge')} leading={<Icon name="arrow-forward" tint={color.onPrimary} />} />
-        <TextLink label={copy.goodMorning.back} onPress={() => setStep('sleep')} />
-      </>
+    step === 'sleep' ? undefined : step === 'hours' ? (
+      <PrimaryButton testID="gm-next" label={copy.goodMorning.next} onPress={() => setStep('charge')} leading={<Icon name="arrow-forward" tint={color.onPrimary} />} />
     ) : step === 'charge' ? (
-      <>
-        <PrimaryButton testID="gm-next" label={copy.goodMorning.pickTitle} onPress={() => setStep('day')} leading={<Icon name="arrow-forward" tint={color.onPrimary} />} />
-        <TextLink label={copy.goodMorning.back} onPress={() => setStep('hours')} />
-      </>
+      <PrimaryButton testID="gm-next" label={copy.goodMorning.pickTitle} onPress={() => setStep('day')} leading={<Icon name="arrow-forward" tint={color.onPrimary} />} />
     ) : step === 'day' ? (
-      <>
-        <PrimaryButton testID="gm-lock" label={copy.goodMorning.lockIn} onPress={() => void lockIn(dayType ?? recommended)} leading={<Icon name="lock-closed" tint={color.onPrimary} />} />
-        <TextLink label={copy.goodMorning.back} onPress={() => setStep('charge')} />
-      </>
+      <PrimaryButton testID="gm-lock" label={copy.goodMorning.lockIn} onPress={() => void lockIn(dayType ?? recommended)} leading={<Icon name="lock-closed" tint={color.onPrimary} />} />
     ) : (
       <>
         <PrimaryButton testID="gm-go" label={copy.goodMorning.letsGo} onPress={leave} leading={<Icon name="rocket" tint={color.onPrimary} />} />
@@ -154,14 +145,22 @@ export function DayCheckinScreen() {
     );
 
   return (
-    <Screen footer={footer}>
-      {step !== 'set' ? (
-        <View style={styles.dots} accessibilityLabel={copy.goodMorning.stepOf(index + 1, STEPS.length)} testID="gm-progress">
-          {STEPS.map((s, i) => (
-            <View key={s} style={[styles.dot, i <= index && styles.dotOn]} />
-          ))}
-        </View>
-      ) : null}
+    <Screen
+      // Out on the first question and the last page, one step back in between.
+      close={step === 'sleep' || step === 'set' ? leave : undefined}
+      back={index > 0 ? () => setStep(STEPS[index - 1]) : undefined}
+      leaveID={step === 'sleep' ? 'gm-not-now' : 'gm-back'}
+      bar={
+        step === 'set' ? null : (
+          <View style={styles.dots} accessibilityLabel={copy.goodMorning.stepOf(index + 1, STEPS.length)} testID="gm-progress">
+            {STEPS.map((s, i) => (
+              <View key={s} style={[styles.dot, i <= index && styles.dotOn]} />
+            ))}
+          </View>
+        )
+      }
+      footer={footer}
+    >
 
       {step === 'sleep' ? (
         <SleepStep
@@ -220,7 +219,7 @@ export function DayCheckinScreen() {
 
 function SleepStep({ name, quality, onPick }: { name: string | null; quality: SleepQuality | null; onPick: (q: SleepQuality) => void }) {
   return (
-    <View style={styles.block}>
+    <View style={[styles.block, styles.fillPage]}>
       <ScreenHeader title={copy.goodMorning.sleepQ} kicker={copy.goodMorning.hello(name)} />
       <Sky quality={quality} />
       <MoodRow quality={quality} onPick={onPick} />
@@ -252,16 +251,14 @@ function Sky({ quality }: { quality: SleepQuality | null }) {
     return () => anim.stop();
   }, [quality, pop, reduceMotion]);
   return (
-    <LinearGradient colors={quality ? MOOD_SKIES[quality] : gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.sky} testID="gm-sky">
+    <LinearGradient colors={quality ? MOOD_SKIES[quality] : gradient.dawn} start={{ x: 0, y: 0 }} end={{ x: 0.4, y: 1 }} style={styles.sky} testID="gm-sky">
       {quality && quality >= 4 ? <Confetti /> : null}
       <Animated.View
         style={{ transform: [{ translateY: float.interpolate({ inputRange: [0, 1], outputRange: [0, -spacing.sm] }) }, { scale: pop }] }}
       >
-        <View style={styles.skyIcon}>
-          <Icon name={quality ? MOOD_ICONS[quality] : 'moon'} tint={quality ? color.onPrimary : color.gold} big />
-        </View>
+        <View style={styles.skyIcon}>{quality ? <Icon name={MOOD_ICONS[quality]} tint={color.onPrimary} hero /> : <NightSky />}</View>
       </Animated.View>
-      <AppText variant="bodyLarge" weight="semibold" tone={quality ? 'onPrimary' : 'muted'} align="center" testID="gm-mood-line">
+      <AppText variant="bodyLarge" weight="semibold" tone={quality ? 'onPrimary' : 'default'} align="center" testID="gm-mood-line">
         {quality ? copy.goodMorning.moodLines[quality - 1] : copy.goodMorning.tapToPick}
       </AppText>
     </LinearGradient>
@@ -663,8 +660,10 @@ function SetStep({ mission, checkins }: { mission: Mission; checkins: number }) 
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
-  sky: { alignItems: 'center', gap: spacing.sm, borderRadius: radius.xl, padding: spacing.lg, overflow: 'hidden' },
-  skyIcon: { width: size.checkinBatteryHeight, height: size.checkinBatteryHeight, alignItems: 'center', justifyContent: 'center' },
+  // The sky takes the page, so the moods land by the thumb.
+  fillPage: { flexGrow: 1 },
+  sky: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, borderRadius: radius.xl, padding: spacing.lg, overflow: 'hidden' },
+  skyIcon: { width: size.nightSky, height: size.nightSky, alignItems: 'center', justifyContent: 'center' },
   feeling: { alignSelf: 'flex-start', backgroundColor: color.surfaceRaised },
   ringWrap: { alignItems: 'center', justifyContent: 'center' },
   ringCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },

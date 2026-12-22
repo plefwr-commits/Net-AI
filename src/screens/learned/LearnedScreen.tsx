@@ -12,11 +12,10 @@ import Svg, { Circle } from 'react-native-svg';
 import { LEARN_MIN_MEALS, type Taste } from '@core/taste.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
-import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
@@ -96,17 +95,13 @@ export function LearnedScreen() {
 
   return (
     <Screen
-      footer={
-        <>
-          <PrimaryButton testID="learned-ideas" label={copy.cook.moreIdeas} onPress={() => router.push('/ideas')} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
-          <TextLink label={copy.learned.back} onPress={goBack} />
-        </>
-      }
+      back={goBack}
+      footer={<PrimaryButton testID="learned-ideas" label={copy.cook.moreIdeas} onPress={() => router.push('/ideas')} leading={<Icon name="sparkles" tint={color.onPrimary} />} />}
     >
       <ScreenHeader title={copy.learned.title} line={copy.learned.subtitle} />
 
       <Card>
-        <View style={styles.meter} testID="learned-meter" accessible accessibilityLabel={`${copy.learned.knowYou}: ${copy.learned.knowYouPercent(pct)}`}>
+        <View style={styles.meter} testID="learned-meter" accessible accessibilityLabel={copy.learned.knowYou(pct)}>
         <View>
           <Svg width={d} height={d}>
             <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
@@ -124,11 +119,13 @@ export function LearnedScreen() {
             />
           </Svg>
           <View style={styles.meterCenter} pointerEvents="none">
-            <RollingNumber variant="title" weight="bold" value={pct} format={(n) => copy.learned.knowYouPercent(n)} testID="learned-percent" />
+            <Icon name="heart" tint={color.gold} big />
           </View>
         </View>
         <View style={styles.flex}>
-          <AppText weight="semibold">{copy.learned.knowYou}</AppText>
+          <AppText variant="bodyLarge" weight="semibold">
+            {copy.learned.knowYou(pct)}
+          </AppText>
           <AppText variant="small" tone="secondary">
             {taste.meals < LEARN_MIN_MEALS ? copy.learned.notYet(LEARN_MIN_MEALS - taste.meals) : copy.learned.knowYouHint(taste.meals)}
           </AppText>

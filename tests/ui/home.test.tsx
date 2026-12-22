@@ -647,10 +647,19 @@ describe('Home: workouts (Stage 3)', () => {
     expect(played()).toBeGreaterThan(0);
   });
 
+  it('the very first time, the one button is the first meal, with what fits right under it', async () => {
+    await renderHome(snapshotJson({ ...seen, milestones: [] }));
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(text()).toContain('Your meals land here, with the photos you take.');
+    await fireEvent.press(screen.getByTestId('first-meal'));
+    expect(router.push).toHaveBeenCalledWith('/log');
+    expect(screen.getByTestId('what-fits-button')).toHaveTextContent('Not sure what to eat? See what fits');
+  });
+
   it('opens Your progress from the level badge', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('level-badge'));
-    expect(router.push).toHaveBeenCalledWith('/progress');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/progress', params: { view: 'wins', at: expect.any(String) } });
   });
 
   it("shows today's quests ticking off, and celebrates all three once", async () => {

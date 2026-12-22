@@ -82,8 +82,8 @@ export function RevealStep() {
         </>
       }
     >
-      <AppText variant="caption" tone="secondary">
-        {copy.setup.stepCount(3)}
+      <AppText variant="small" weight="semibold" tone="accent" align="center">
+        {copy.setup.built(100)}
       </AppText>
       <View style={styles.orb}>
         <Confetti delayMs={duration.revealDelay + duration.ringSweep} />

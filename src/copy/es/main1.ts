@@ -9,7 +9,7 @@ import type { Widen } from '../types.ts';
 type Part1 = Pick<
   Widen<Copy>,
   | 'calories' | 'protein' | 'streak' | 'swaps' | 'nudge' | 'milestones' | 'months' | 'weekdays' | 'monthsLong'
-  | 'recap' | 'moments' | 'reminders' | 'streakSaver' | 'ai' | 'setup' | 'days' | 'quests' | 'time' | 'tabs'
+  | 'recap' | 'moments' | 'reminders' | 'streakSaver' | 'ai' | 'welcome' | 'setup' | 'days' | 'quests' | 'time' | 'nav' | 'tabs'
   | 'quickAdd' | 'share' | 'badges' | 'weekChallenge' | 'levels' | 'progress'
 >;
 
@@ -117,8 +117,15 @@ export const esPart1: Part1 = {
     dailyLimit: 'Llegaste al límite de IA de hoy. La búsqueda y el código de barras siguen funcionando.',
     freeLimit: 'Esos son los 5 usos gratis de IA de hoy. La búsqueda y el código de barras siguen funcionando, y vuelven mañana.',
   },
+  welcome: {
+    name: 'Net AI',
+    title: 'Foto a tu plato.\nLlena el anillo.',
+    line: 'Net AI lee la proteína y las calorías de una foto y te muestra qué comer después.',
+    start: 'Empezar',
+    protein: 'de proteína hoy',
+    demo: (grams: number) => `Un día de ejemplo. Tres comidas llenan el anillo hasta ${formatGrams(grams)} de proteína.`,
+  },
   setup: {
-    stepCount: (step: number) => `Paso ${step} de 3`,
     goalTitle: '¿Qué quieres lograr?',
     goalSubtitle: 'Esto fija tus números diarios. Puedes cambiarlo cuando quieras.',
     goals: {
@@ -271,6 +278,10 @@ export const esPart1: Part1 = {
     shortDate: (month: number, day: number) => `${day} ${SHORT_MONTHS[month - 1] ?? ''}`,
     longDate: (month: number, day: number, year: number) => `${day} ${SHORT_MONTHS[month - 1] ?? ''} ${year}`,
   },
+  nav: {
+    back: 'Atrás',
+    close: 'Cerrar',
+  },
   tabs: {
     today: 'Hoy',
     progress: 'Progreso',
@@ -377,7 +388,16 @@ export const esPart1: Part1 = {
   },
   progress: {
     title: 'Tu progreso',
-    subtitle: 'Los últimos 7 días, y las 4 semanas antes de hoy.',
+    subtitle: 'Todo por lo que estuviste presente.',
+    views: { week: 'Semana', wins: 'Logros', moves: 'Movimiento' },
+    startTitle: 'Tu historia empieza con una comida',
+    startLine: 'Regístrala y hoy se ilumina. Esto es lo que crece desde ahí.',
+    startThings: {
+      protein: { title: 'Tu proteína, día a día', line: 'Siete barras que se llenan mientras comes.' },
+      streak: { title: 'Una racha que perdona', line: 'Los protectores de racha la cuidan en los días ocupados.' },
+      wins: { title: 'Niveles e insignias', line: 'Cada comida, planta y entrenamiento suma XP.' },
+    },
+    startButton: 'Registra tu primera comida',
     daysLogged: 'Días registrados',
     daysLoggedValue: (n: number, of: number) => `${n} de ${of}`,
     proteinDays: 'Días de proteína',

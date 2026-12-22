@@ -175,16 +175,15 @@ export function ChefMode({
     const all = have.size === recipe.ingredients.length;
     return (
       <Screen
+        close={leave}
+        leaveID="chef-close"
         footer={
-          <>
-            <PrimaryButton
-              testID="chef-start"
-              label={copy.chef.start}
-              onPress={() => setStage('cook')}
-              leading={<Icon name="flame" tint={color.onPrimary} />}
-            />
-            <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
-          </>
+          <PrimaryButton
+            testID="chef-start"
+            label={copy.chef.start}
+            onPress={() => setStage('cook')}
+            leading={<Icon name="flame" tint={color.onPrimary} />}
+          />
         }
       >
         <Hero recipe={recipe} dishes={dishes} saved={saved} onSave={toggleSaved} />
@@ -233,6 +232,8 @@ export function ChefMode({
       step === 0 ? null : total >= 4 && step === Math.floor(total / 2) ? copy.chef.halfway : copy.chef.cheers[(step - 1) % copy.chef.cheers.length];
     return (
       <Screen
+        close={leave}
+        leaveID="chef-close"
         footer={
           <>
             <PrimaryButton
@@ -243,9 +244,7 @@ export function ChefMode({
             />
             {step > 0 || recipe.ingredients.length > 0 ? (
               <TextLink testID="chef-back" label={step > 0 ? copy.chef.backStep : copy.chef.backToIngredients} onPress={back} />
-            ) : (
-              <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
-            )}
+            ) : null}
           </>
         }
       >
@@ -288,24 +287,23 @@ export function ChefMode({
   const rank = plated ? chefRank(plated.dish) : null;
   return (
     <Screen
+      close={leave}
+      leaveID="chef-close"
       footer={
-        <>
-          <PrimaryButton
-            testID="chef-log"
-            label={madeLabel}
-            onPress={() => {
-              playHaptic('log');
-              // Log it the way the screen that opened Chef mode does, then hand back to it (or Home).
-              onMade();
-              if (homeAfter) {
-                chefSessionStore.set(null);
-                router.dismissTo('/home');
-              } else leave();
-            }}
-            leading={<Icon name="restaurant" tint={color.onPrimary} />}
-          />
-          <TextLink testID="chef-close" label={copy.chef.close} onPress={leave} />
-        </>
+        <PrimaryButton
+          testID="chef-log"
+          label={madeLabel}
+          onPress={() => {
+            playHaptic('log');
+            // Log it the way the screen that opened Chef mode does, then hand back to it (or Home).
+            onMade();
+            if (homeAfter) {
+              chefSessionStore.set(null);
+              router.dismissTo('/home');
+            } else leave();
+          }}
+          leading={<Icon name="restaurant" tint={color.onPrimary} />}
+        />
       }
     >
       <View style={styles.plated} testID="chef-plated">

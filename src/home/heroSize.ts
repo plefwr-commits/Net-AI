@@ -6,6 +6,12 @@ import { size } from '@/theme/tokens.ts';
 
 /** The rings' share of the screen's height, up to their full size. */
 const SHARE = 0.35;
+const CAMERA_SHARE = 0.5;
+
+/** Every camera window: big enough to frame a plate, with what's under it still in view. */
+export function cameraHeight(windowHeight: number): number {
+  return Math.round(Math.min(size.cameraHeight, Math.max(size.cameraMin, windowHeight * CAMERA_SHARE)));
+}
 
 export function heroDiameter(windowHeight: number): number {
   return Math.round(Math.min(size.rings, Math.max(size.ringsMin, windowHeight * SHARE)));

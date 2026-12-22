@@ -63,13 +63,14 @@ describe('Health hub', () => {
     expect(screen.getByTestId('health-title').props.children).toBe("Sam's health");
     // Strength puts protein first.
     const cards = screen.getAllByTestId(/^health-(energy|protein|active|perMeal|rhythm|weight|water)$/).map((c) => c.props.testID);
-    expect(cards[0]).toBe('health-protein');
+    expect(cards.slice(0, 2)).toEqual(['health-water', 'health-protein']); // the one to do, then theirs
     expect(cards).toHaveLength(7);
-    // 70 g a day on 3 days at 70 kg = 1.0 g/kg against 1.6 for Lose.
-    expect(screen.getByTestId('health-protein-value').props.children).toBe('1 g/kg');
+    // 70 g a day on 3 days at 70 kg = 1.0 g/kg (0.45 g per lb) against 1.6 for Lose, in their own units.
+    expect(screen.getByTestId('health-protein-value').props.children).toBe('0.45 g/lb');
     expect(screen.getByTestId('health-protein-status').props.children).toBe('On the way');
     expect(screen.getByTestId('health-active-value').props.children).toBe('100 of 150 min'); // 40 + 30 hard x2
     expect(screen.getByTestId('health-perMeal-value').props.children).toBe('6 of 6');
+    await fireEvent.press(screen.getByTestId('health-rhythm'));
     expect(screen.getByTestId('health-rhythm-line').props.children).toBe('You usually eat from 8am to 7pm.');
     expect(screen.getByTestId('health-energy-value').props.children).toBe('1,420 cal at rest');
     expect(screen.getByTestId('health-water-value').props.children).toBe('About 10 cups');
@@ -92,6 +93,23 @@ describe('Health hub', () => {
     expect(screen.queryByTestId('health-weight')).toBeNull();
     expect(screen.getByTestId('health-pregnant').props.children).toBe('Pregnancy and breastfeeding change these numbers. Check them with your doctor.');
     expect(screen.getByTestId('health-title').props.children).toBe('Your health');
+  });
+
+  it('says it in kilos to someone who uses kilos', async () => {
+    await open({ ...profile, unitPreference: 'metric' });
+    expect(screen.getByTestId('health-protein-value').props.children).toBe('1 g/kg');
+    await fireEvent.press(screen.getByTestId('health-protein'));
+    expect(screen.getByTestId('health-protein-line').props.children).toBe('On days you log, you average 1 g per kg. Your plan aims for 1.6.');
+  });
+
+  it('shows a new person where the score starts, with no zero and no dashes', async () => {
+    homeDataStore.set({ server: emptyServerSnapshot('2026-12-02T17:00:00.000Z'), status: 'ready', loads: 1 });
+    await open(profile);
+    expect(screen.getByTestId('health-score-start')).toBeTruthy();
+    expect(screen.queryByTestId('health-score')).toBeNull();
+    expect(screen.getByTestId('health-protein-status').props.children).toBe('Log to see it');
+    expect(screen.queryByTestId('health-protein-value')).toBeNull();
+    expect(allText(screen.toJSON())).not.toContain('-');
   });
 
   it('opens on a health score with their quickest win', async () => {

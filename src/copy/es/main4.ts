@@ -102,8 +102,7 @@ export const esPart4: Part4 = {
   learned: {
     title: 'Lo que aprendí',
     subtitle: 'De lo que registras, cocinas y haces. Hace que cada sugerencia sea más tuya.',
-    knowYou: 'Qué tan bien te conozco',
-    knowYouPercent: (pct: number) => `${formatNumber(pct)}%`,
+    knowYou: (pct: number) => (pct >= 100 ? 'Conozco bien tus gustos' : pct >= 50 ? 'Conozco tus favoritos' : pct >= 10 ? 'Te estoy conociendo' : 'Acabamos de conocernos'),
     knowYouHint: (meals: number) =>
       meals === 1 ? 'Aprendido de 1 comida. Cada registro me enseña más.' : `Aprendido de ${formatNumber(meals)} comidas. Cada registro me enseña más.`,
     notYet: (more: number) =>
@@ -140,7 +139,6 @@ export const esPart4: Part4 = {
     useSwitchDetail: 'Las sugerencias se inclinan hacia lo que te encanta. Nada nuevo sale de tu teléfono más que algunos tipos de comida y entrenamiento.',
     off: 'El aprendizaje está apagado. Actívalo y vuelvo a ajustar tus sugerencias.',
     open: 'Lo que aprendí',
-    openDetail: (pct: number) => `Te conozco un ${formatNumber(pct)}%`,
     noticedTitle: 'Noté algo',
     noticedSee: 'Ver lo que aprendí',
     back: 'Atrás',

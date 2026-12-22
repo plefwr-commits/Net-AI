@@ -61,7 +61,7 @@ export function SignInScreen() {
 
   if (flow.status === 'email_sent') {
     return (
-      <Screen footer={<TextLink label={copy.signIn.back} onPress={leave} />}>
+      <Screen back={leave}>
         <ScreenHeader title={copy.signIn.checkEmailTitle} />
         <AppText tone="secondary" testID="check-email">
           {copy.signIn.checkEmailBody(flow.email)}
@@ -76,18 +76,19 @@ export function SignInScreen() {
 
   return (
     <Screen
+      // Not in the middle of signing in.
+      back={() => {
+        if (!working) leave();
+      }}
       footer={
-        <>
-          <PrimaryButton
-            testID="send-link"
-            label={copy.signIn.sendLink}
-            busy={working && flow.method === 'email'}
-            busyLabel={copy.signIn.sending}
-            disabled={!emailOk || working}
-            onPress={() => void runAuth('email', () => continueWithEmail(deps(), email))}
-          />
-          <TextLink label={copy.signIn.back} disabled={working} onPress={leave} />
-        </>
+        <PrimaryButton
+          testID="send-link"
+          label={copy.signIn.sendLink}
+          busy={working && flow.method === 'email'}
+          busyLabel={copy.signIn.sending}
+          disabled={!emailOk || working}
+          onPress={() => void runAuth('email', () => continueWithEmail(deps(), email))}
+        />
       }
     >
       <ScreenHeader title={signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle} line={signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle} />

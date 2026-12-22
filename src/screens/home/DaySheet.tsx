@@ -119,7 +119,7 @@ export function DaySheet({
                 >
                   <MealThumb meal={m} tappable={false} testID={`day-meal-photo-${m.id}`} />
                   <View style={styles.flex}>
-                    <AppText variant="small" weight="semibold" numberOfLines={1}>
+                    <AppText variant="small" weight="semibold" numberOfLines={2}>
                       {m.foodName}
                     </AppText>
                     {m.id === addedMealId ? (

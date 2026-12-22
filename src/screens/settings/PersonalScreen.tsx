@@ -10,7 +10,7 @@ import { type Avoid, cleanName, type Diet, type Focus, type Practice } from '@co
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
@@ -63,6 +63,7 @@ export function PersonalScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
         <>
           {failed ? (
@@ -71,7 +72,6 @@ export function PersonalScreen() {
             </AppText>
           ) : null}
           <PrimaryButton testID="save-personal" label={copy.personal.save} busy={busy} busyLabel={copy.personal.saving} disabled={!changed} onPress={save} />
-          <TextLink label={copy.settings.back} onPress={goBack} />
         </>
       }
     >

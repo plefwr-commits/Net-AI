@@ -111,7 +111,7 @@ export function CrewScreen() {
   if (crew.snapshot) return <CrewView snapshot={crew.snapshot} today={today} refreshing={refreshing} onRefresh={onRefresh} />;
   if (crew.status === 'idle' || (crew.status === 'loading' && crew.inCrew)) {
     return (
-      <Screen center footer={<TextLink label={copy.crews.back} onPress={leave} />}>
+      <Screen center back={leave}>
         <AppText tone="secondary" align="center" testID="crew-loading">
           {copy.crews.loading}
         </AppText>
@@ -120,7 +120,7 @@ export function CrewScreen() {
   }
   if (crew.status === 'error' && crew.inCrew) {
     return (
-      <Screen center onRefresh={onRefresh} refreshing={refreshing} footer={<TextLink label={copy.crews.back} onPress={leave} />}>
+      <Screen center onRefresh={onRefresh} refreshing={refreshing} back={leave}>
         <AppText tone="secondary" align="center" testID="crew-error">
           {copy.crews.loadFailed}
         </AppText>
@@ -181,18 +181,16 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
 
   return (
     <Screen
+      back={leave}
       footer={
-        <>
-          <PrimaryButton
-            testID="crew-go"
-            label={mode === 'start' ? copy.crews.startButton : copy.crews.joinButton}
-            busy={busy}
-            busyLabel={copy.crews.busy}
-            disabled={!ready}
-            onPress={() => void go()}
-          />
-          <TextLink label={copy.crews.back} onPress={leave} />
-        </>
+        <PrimaryButton
+          testID="crew-go"
+          label={mode === 'start' ? copy.crews.startButton : copy.crews.joinButton}
+          busy={busy}
+          busyLabel={copy.crews.busy}
+          disabled={!ready}
+          onPress={() => void go()}
+        />
       }
     >
       <FadeIn>
@@ -271,12 +269,10 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
     <Screen
       onRefresh={onRefresh}
       refreshing={refreshing}
-      footer={
-        <>
-          {room ? <PrimaryButton testID="crew-invite" label={copy.crews.inviteButton} leading={<Icon name="person-add" tint={color.onPrimary} />} onPress={invite} /> : null}
-          <TextLink label={copy.crews.back} onPress={leave} testID="crew-back" />
-        </>
-      }
+      back={leave}
+      leaveID="crew-back"
+      pageName={snapshot.crew.name}
+      footer={room ? <PrimaryButton testID="crew-invite" label={copy.crews.inviteButton} leading={<Icon name="person-add" tint={color.onPrimary} />} onPress={invite} /> : undefined}
     >
       <FadeIn>
         <PlateView colors={gradient.swap} style={styles.hero} testID="crew-hero">

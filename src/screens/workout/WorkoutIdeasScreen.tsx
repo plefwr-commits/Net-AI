@@ -22,7 +22,7 @@ import { track } from '@/analytics/index.ts';
 import { useSession } from '@/auth/session.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
@@ -87,18 +87,16 @@ export function WorkoutIdeasScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
-        <>
-          <PrimaryButton
-            testID="workout-ideas-make"
-            label={copy.workoutIdeas.make}
-            busy={made.kind === 'busy'}
-            busyLabel={copy.workoutIdeas.making}
-            onPress={() => void make()}
-            leading={<Icon name="sparkles" tint={color.onPrimary} />}
-          />
-          <TextLink label={copy.workoutIdeas.back} onPress={goBack} />
-        </>
+        <PrimaryButton
+          testID="workout-ideas-make"
+          label={copy.workoutIdeas.make}
+          busy={made.kind === 'busy'}
+          busyLabel={copy.workoutIdeas.making}
+          onPress={() => void make()}
+          leading={<Icon name="sparkles" tint={color.onPrimary} />}
+        />
       }
     >
       <ScreenHeader title={copy.workoutIdeas.title} line={copy.workoutIdeas.subtitle} />

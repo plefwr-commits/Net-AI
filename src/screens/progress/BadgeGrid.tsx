@@ -33,9 +33,9 @@ export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {
         return (
           <View key={b.key} style={styles.cell} accessible accessibilityLabel={copy.badges.label(name, tierName, detail)} testID={`badge-${b.key}`}>
             <View style={[styles.medal, { backgroundColor: tint, borderColor: b.tier > 0 ? tint : color.border }]}>
-              <Icon name={b.tier > 0 ? ICON[b.key] : 'lock-closed'} tint={b.tier > 0 ? color.onPrimary : color.textMuted} />
+              <Icon name={ICON[b.key]} tint={b.tier > 0 ? color.onPrimary : color.textMuted} />
             </View>
-            <AppText variant="caption" weight="semibold" align="center" numberOfLines={1}>
+            <AppText variant="caption" weight="semibold" align="center" numberOfLines={2} style={styles.name}>
               {name}
             </AppText>
             <AppText variant="caption" weight="semibold" tone={b.tier > 0 ? 'gold' : 'muted'} align="center">
@@ -57,6 +57,8 @@ export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.lg },
   cell: { width: '31%', alignItems: 'center', gap: spacing.xxs },
+  // A name on two lines keeps its neighbors' tiers level with its own.
+  name: { flexGrow: 1 },
   medal: { width: size.levelBadge, height: size.levelBadge, borderRadius: radius.pill, borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
   track: { alignSelf: 'stretch', height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },

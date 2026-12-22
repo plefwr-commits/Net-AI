@@ -13,7 +13,7 @@ import { resetLanguageForTests, useLanguage } from '@/copy/language.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { coachNudgesStore, nextNudgeStore } from '@/reminders/coachNudgePrefs.ts';
 import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
-import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
+import { PreferencesScreen } from '@/screens/settings/PreferencesScreen.tsx';
 
 import { profile } from './fixtures.ts';
 import { allText } from './helpers.ts';
@@ -43,7 +43,7 @@ async function flush() {
 /** Like the root layout: a new language draws the screen again. */
 function App() {
   const language = useLanguage();
-  return <SettingsScreen key={language.language} inTab />;
+  return <PreferencesScreen key={language.language} />;
 }
 
 beforeEach(async () => {

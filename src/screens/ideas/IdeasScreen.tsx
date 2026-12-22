@@ -20,7 +20,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
-import { FoodArt } from '@/components/FoodArt.tsx';
+import { EmptyState } from '@/components/EmptyState.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { todayState } from '@/home/today.ts';
@@ -107,12 +107,12 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     return (
       <Screen
         tab={inTab}
+        close={inTab ? undefined : goHome}
         scroll={false}
         footer={
           <>
             <PrimaryButton testID="idea-log" label={copy.ideas.logIt} onPress={() => flyAway('log')} leading={<Icon name="checkmark" tint={color.onPrimary} />} />
             <SecondaryButton testID="idea-skip" label={copy.ideas.skip} onPress={() => flyAway('skip')} leading={<Icon name="play-skip-forward" tint={color.accent} />} />
-            {inTab ? null : <TextLink label={copy.ideas.back} onPress={goHome} />}
           </>
         }
       >
@@ -180,20 +180,18 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   return (
     <Screen
       tab={inTab}
+      close={inTab ? undefined : goHome}
       footer={
-        <>
-          {state.kind === 'limit' ? null : (
-            <PrimaryButton
-              testID="deal-ideas"
-              label={done ? copy.ideas.dealAgain : state.kind === 'fallback' ? copy.ideas.tryAgain : copy.ideas.deal}
-              busy={state.kind === 'loading'}
-              busyLabel={copy.ideas.dealing}
-              onPress={() => onDeal(meal)}
-              leading={<Icon name="albums" tint={color.onPrimary} />}
-            />
-          )}
-          {inTab ? null : <TextLink label={copy.ideas.back} onPress={goHome} />}
-        </>
+        state.kind === 'limit' ? undefined : (
+          <PrimaryButton
+            testID="deal-ideas"
+            label={done ? copy.ideas.dealAgain : state.kind === 'fallback' ? copy.ideas.tryAgain : copy.ideas.deal}
+            busy={state.kind === 'loading'}
+            busyLabel={copy.ideas.dealing}
+            onPress={() => onDeal(meal)}
+            leading={<Icon name="albums" tint={color.onPrimary} />}
+          />
+        )
       }
     >
       <ScreenHeader title={done ? copy.ideas.done : copy.ideas.title} line={done ? copy.ideas.doneDetail : copy.ideas.subtitle} />
@@ -218,13 +216,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         </View>
       ) : null}
       <ShelfLink testID="ideas-value-shelf" />
-      <View style={styles.fan} importantForAccessibility="no-hide-descendants" pointerEvents="none">
-        {[0, 1, 2].map((i) => (
-          <View key={i} style={[styles.fanCard, { transform: [{ rotate: `${(i - 1) * size.ideaTiltDeg}deg` }] }]}>
-            <FoodArt name={FAN[i]} width={size.foodArtBig} />
-          </View>
-        ))}
-      </View>
+      <EmptyState art={FAN} />
     </Screen>
   );
 }
@@ -247,15 +239,4 @@ const styles = StyleSheet.create({
   stampSkip: { right: spacing.lg, borderColor: color.textMuted, transform: [{ rotate: `${size.ideaTiltDeg}deg` }] },
   stampText: { textTransform: 'uppercase' },
   flex: { flex: 1 },
-  fan: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xl },
-  fanCard: {
-    width: size.sourceDot * 2,
-    height: size.sourceDot * 3,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surfaceRaised,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
 });

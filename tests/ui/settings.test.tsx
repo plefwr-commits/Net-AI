@@ -15,11 +15,12 @@ import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, setCo
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
-import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
-import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { LookScreen } from '@/screens/settings/LookScreen.tsx';
 import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
 import { PlanScreen } from '@/screens/settings/PlanScreen.tsx';
+import { PreferencesScreen } from '@/screens/settings/PreferencesScreen.tsx';
+import { RemindersScreen } from '@/screens/settings/RemindersScreen.tsx';
 import { SettingsScreen } from '@/screens/settings/SettingsScreen.tsx';
 
 import { profile } from './fixtures.ts';
@@ -97,19 +98,32 @@ describe('Settings', () => {
     expect(text()).toContain('2,290 | cal target a day');
   });
 
-  it('saves units and the reminder switch at once', async () => {
+  it('opens each page of preferences from a row that says how it is set now', async () => {
     await render(<SettingsScreen />);
+    expect(screen.getByTestId('open-look')).toHaveTextContent('Energy, Rings, Stone', { exact: false });
+    expect(screen.getByTestId('open-reminders')).toHaveTextContent('Reminders on, sounds on', { exact: false });
+    expect(screen.getByTestId('open-preferences')).toHaveTextContent('Automatic, lb and ft', { exact: false });
+    for (const [row, route] of [['open-look', '/settings/look'], ['open-reminders', '/settings/reminders'], ['open-preferences', '/settings/preferences']]) {
+      await fireEvent.press(screen.getByTestId(row));
+      expect(router.push).toHaveBeenLastCalledWith(route);
+    }
+  });
+
+  it('saves units and the reminder switch at once', async () => {
+    const units = await render(<PreferencesScreen />);
     await fireEvent.press(screen.getByText('kg and cm'));
     await flush();
     expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ unitPreference: 'metric' }));
     expect(profileStore.get()?.unitPreference).toBe('metric');
+    await units.unmount();
+    await render(<RemindersScreen />);
     await fireEvent.press(screen.getByTestId('reminder-toggle'));
     await flush();
     expect(save).toHaveBeenLastCalledWith('user-1', expect.objectContaining({ reminderEnabled: false, unitPreference: 'metric' }));
   });
 
   it('turns reminders off and back on, asking the phone when needed', async () => {
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     await fireEvent.press(screen.getByTestId('reminder-toggle'));
     await flush();
     expect(resyncReminders).toHaveBeenCalled(); // switched off: cancels them
@@ -120,7 +134,7 @@ describe('Settings', () => {
   });
 
   it('picks Home\'s look: rings or the orb, in a color theme, saved at once with a live preview', async () => {
-    await render(<SettingsScreen />);
+    await render(<LookScreen />);
     expect(screen.getByTestId('look-preview-rings-lime', { includeHiddenElements: true })).toBeTruthy();
     await fireEvent.press(screen.getByTestId('home-style-orb'));
     await flush();
@@ -135,7 +149,7 @@ describe('Settings', () => {
   });
 
   it('picks what leads on Home: protein, energy or protein only (Stage 29)', async () => {
-    await render(<SettingsScreen />);
+    await render(<LookScreen />);
     expect(screen.getByTestId('calorie-view-classic').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     await fireEvent.press(screen.getByTestId('calorie-view-protein_only'));
     await flush();
@@ -145,7 +159,7 @@ describe('Settings', () => {
   });
 
   it('turns sounds off and on, kept on this phone', async () => {
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     expect(screen.getByTestId('sounds-toggle').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
     await fireEvent.press(screen.getByTestId('sounds-toggle'));
     await flush();
@@ -157,9 +171,9 @@ describe('Settings', () => {
     expect(soundsOnStore.get()).toBe(true);
   });
 
-  it('Stage 45: turns numbers off on this phone, and links to support', async () => {
+  it('Stage 45: turns numbers off on this phone', async () => {
     await clearCalm('user-1', { erase: true });
-    await render(<SettingsScreen />);
+    await render(<LookScreen />);
     await flush();
     const toggle = screen.getByTestId('numbers-off-toggle');
     expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
@@ -175,69 +189,11 @@ describe('Settings', () => {
     await flush();
     expect(calmStore.get().numbersOff).toBe(false);
     expect(screen.getByTestId('numbers-off-note').props.children).toBe('Numbers are back.');
-    await fireEvent.press(screen.getByTestId('settings-support'));
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'settings' } });
     await clearCalm('user-1', { erase: true });
   });
 
-  it('turns the GLP-1 companion on (opening it) and off, kept on the phone with no event (Stage 46)', async () => {
-    await clearGlp1('user-1', { erase: true });
-    await render(<SettingsScreen />);
-    await flush();
-    const toggle = screen.getByTestId('glp1-toggle');
-    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
-    expect(text()).toContain('For anyone taking a GLP-1 medicine');
-    expect(text()).toContain('Net AI never gives dose or medicine advice.');
-    expect(screen.queryByTestId('settings-glp1-open')).toBeNull();
-    await fireEvent.press(toggle);
-    await flush();
-    expect(glp1Store.get().on).toBe(true);
-    expect(router.push).toHaveBeenCalledWith('/glp1');
-    expect(JSON.parse((await AsyncStorage.getItem('net-ai/glp1/v1/user-1')) ?? '{}').on).toBe(true);
-    await fireEvent.press(screen.getByTestId('settings-glp1-open'));
-    expect(router.push).toHaveBeenLastCalledWith('/glp1');
-    await fireEvent.press(screen.getByTestId('glp1-toggle'));
-    await flush();
-    expect(glp1Store.get().on).toBe(false);
-    expect(save).not.toHaveBeenCalled();
-    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/glp/i);
-    await clearGlp1('user-1', { erase: true });
-  });
-
-  it('turns cycle-aware mode on (opening it) and off, kept on the phone with no event (Stage 47)', async () => {
-    await clearCycle('user-1', { erase: true });
-    await render(<SettingsScreen />);
-    await flush();
-    const toggle = screen.getByTestId('cycle-toggle');
-    expect(toggle.props.accessibilityState).toEqual(expect.objectContaining({ checked: false }));
-    expect(text()).toContain('Food and training tips that follow your cycle');
-    expect(text()).toContain('Your dates stay on this phone and are never sent.');
-    expect(screen.queryByTestId('settings-cycle-open')).toBeNull();
-    await fireEvent.press(toggle);
-    await flush();
-    expect(cycleStore.get().on).toBe(true);
-    expect(router.push).toHaveBeenCalledWith('/cycle');
-    expect(JSON.parse((await AsyncStorage.getItem('net-ai/cycle/v1/user-1')) ?? '{}').on).toBe(true);
-    await fireEvent.press(screen.getByTestId('settings-cycle-open'));
-    expect(router.push).toHaveBeenLastCalledWith('/cycle');
-    await fireEvent.press(screen.getByTestId('cycle-toggle'));
-    await flush();
-    expect(cycleStore.get().on).toBe(false);
-    expect(save).not.toHaveBeenCalled();
-    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/cycle|period/i);
-    await clearCycle('user-1', { erase: true });
-  });
-
-  it('pauses cycle-aware mode while pregnant or breastfeeding (Stage 47)', async () => {
-    await cacheProfile({ ...profile, goal: 'maintain', pregnantOrBreastfeeding: true });
-    await render(<SettingsScreen />);
-    await flush();
-    expect(screen.queryByTestId('cycle-toggle')).toBeNull();
-    expect(text()).toContain('Cycle-aware mode is paused while you are pregnant or breastfeeding.');
-  });
-
   it('keeps the looks you unlock by leveling up locked until then', async () => {
-    await render(<SettingsScreen />);
+    await render(<LookScreen />);
     const aurora = screen.getByTestId('theme-aurora');
     expect(aurora.props.accessibilityLabel).toBe('Sunrise, unlocks at Level 4');
     expect(aurora.props.accessibilityState).toEqual(expect.objectContaining({ disabled: true }));
@@ -248,7 +204,7 @@ describe('Settings', () => {
   });
 
   it('sets how much workouts add to the max (Off, Half, All), saved at once and tracked', async () => {
-    await render(<SettingsScreen />);
+    await render(<PreferencesScreen />);
     expect(screen.getByTestId('burn-share-50').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     await fireEvent.press(screen.getByTestId('burn-share-100'));
     await flush();
@@ -264,7 +220,7 @@ describe('Settings', () => {
   });
 
   it('lists each meal slot with its own switch, kept on the phone by slot name', async () => {
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     expect(screen.queryByTestId('reminder-slots')).toBeNull(); // no slots yet: the 12:30pm default
     await act(async () => {
       reminderSlotsStore.set([
@@ -291,7 +247,7 @@ describe('Settings', () => {
     jest.useFakeTimers({ now: new Date('2026-12-07T18:00:00Z'), doNotFake: ['nextTick', 'setImmediate', 'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'queueMicrotask'] });
     try {
       (setCoachNudges as jest.Mock).mockImplementation((on: boolean) => setCoachNudgesOn('user-1', on));
-      await render(<SettingsScreen />);
+      await render(<RemindersScreen />);
       await flush();
       expect(screen.getByTestId('coach-nudges-toggle').props.accessibilityState).toEqual({ checked: true });
       expect(screen.queryByTestId('next-nudge')).toBeNull();
@@ -320,7 +276,7 @@ describe('Settings', () => {
 
   it('has a Welcome-back notes switch under reminders, kept on this phone (Stage 55)', async () => {
     (setComebackNotes as jest.Mock).mockImplementation((on: boolean) => setComebackNotesOn('user-1', on));
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     await flush();
     const toggle = () => screen.getByTestId('comeback-notes-toggle');
     expect(toggle().props.accessibilityState).toEqual({ checked: true });
@@ -341,7 +297,7 @@ describe('Settings', () => {
 
   it("says when the phone blocks notifications, with a way to its settings", async () => {
     (expoNotifier.permission as jest.Mock).mockResolvedValueOnce('denied');
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     await flush();
     expect(screen.getByTestId('reminders-blocked')).toBeTruthy();
     await fireEvent.press(screen.getByTestId('open-phone-settings'));
@@ -350,15 +306,17 @@ describe('Settings', () => {
 
   it('puts the old value back if a save fails', async () => {
     save.mockRejectedValueOnce(new Error('offline'));
-    await render(<SettingsScreen />);
+    await render(<RemindersScreen />);
     await fireEvent.press(screen.getByTestId('reminder-toggle'));
     await flush();
     expect(profileStore.get()?.reminderEnabled).toBe(true);
     expect(screen.getByTestId('save-failed')).toBeTruthy();
   });
 
-  it('opens the privacy policy and terms screens', async () => {
+  it('opens support, the privacy policy and terms screens', async () => {
     await render(<SettingsScreen />);
+    await fireEvent.press(screen.getByTestId('settings-support'));
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'settings' } });
     await fireEvent.press(screen.getByTestId('privacy'));
     expect(router.push).toHaveBeenCalledWith('/privacy');
     await fireEvent.press(screen.getByTestId('terms'));
@@ -383,7 +341,7 @@ describe('Settings', () => {
     expect(supabase.auth.signOut).toHaveBeenCalled();
     expect(profileStore.get()).toBeNull();
     expect(bootStore.get()).toEqual({ ready: true, hasProfile: false });
-    expect(router.replace).toHaveBeenCalledWith('/setup/goal');
+    expect(router.replace).toHaveBeenCalledWith('/welcome');
   });
 });
 
@@ -401,7 +359,7 @@ describe('Delete account', () => {
     expect(supabase.functions.invoke).toHaveBeenCalledWith('delete-account', { body: {} });
     expect(supabase.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(profileStore.get()).toBeNull();
-    expect(router.replace).toHaveBeenCalledWith('/setup/goal');
+    expect(router.replace).toHaveBeenCalledWith('/welcome');
     // Setup starts a fresh stack: back never returns to the deleted account's screens.
     expect(router.dismissAll).toHaveBeenCalled();
     expect((router.dismissAll as jest.Mock).mock.invocationCallOrder[0]).toBeLessThan((router.replace as jest.Mock).mock.invocationCallOrder[0]);

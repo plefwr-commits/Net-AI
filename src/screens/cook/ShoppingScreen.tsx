@@ -14,8 +14,9 @@ import { type ShoppingItem, shoppingByAisle, shoppingText } from '@core/shopping
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
+import { EmptyState } from '@/components/EmptyState.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
@@ -50,6 +51,8 @@ async function tick(item: ShoppingItem) {
   }
 }
 
+const BASKET = ['carrot', 'egg', 'fish'] as const;
+
 export function ShoppingScreen() {
   const items = useShoppingList();
   const [draft, setDraft] = useState('');
@@ -71,28 +74,26 @@ export function ShoppingScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
-        <>
-          {inCart > 0 ? (
-            <PrimaryButton
-              testID="shopping-clear"
-              label={copy.shopping.clearCart(inCart)}
-              onPress={() => {
-                playHaptic('stepDone');
-                void clearShoppingCart();
-              }}
-              leading={<Icon name="cart" tint={color.onPrimary} />}
-            />
-          ) : (
-            <PrimaryButton
-              testID="shopping-cookbook"
-              label={copy.shopping.fromCookbook}
-              onPress={() => router.push('/cookbook')}
-              leading={<Icon name="book" tint={color.onPrimary} />}
-            />
-          )}
-          <TextLink label={copy.shopping.back} onPress={goBack} />
-        </>
+        inCart > 0 ? (
+          <PrimaryButton
+            testID="shopping-clear"
+            label={copy.shopping.clearCart(inCart)}
+            onPress={() => {
+              playHaptic('stepDone');
+              void clearShoppingCart();
+            }}
+            leading={<Icon name="cart" tint={color.onPrimary} />}
+          />
+        ) : (
+          <PrimaryButton
+            testID="shopping-cookbook"
+            label={copy.shopping.fromCookbook}
+            onPress={() => router.push('/cookbook')}
+            leading={<Icon name="book" tint={color.onPrimary} />}
+          />
+        )
       }
     >
       <ScreenHeader
@@ -171,11 +172,7 @@ export function ShoppingScreen() {
         </Pressable>
       </View>
 
-      {items.length === 0 ? (
-        <AppText tone="secondary" testID="shopping-empty">
-          {copy.shopping.empty}
-        </AppText>
-      ) : null}
+      {items.length === 0 ? <EmptyState art={BASKET} testID="shopping-empty" line={copy.shopping.empty} /> : null}
 
       {shoppingByAisle(items).map(({ aisle, items: inAisle }) => (
         <Section key={aisle} title={copy.shopping.aisles[aisle]} testID={`shopping-aisle-${aisle}`}>

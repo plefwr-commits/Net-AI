@@ -79,31 +79,21 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <ThemeProvider value={NAVIGATION_THEME}>
           <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
-            {/* Places you go to add something come up from the bottom. */}
+            {/* Things you do (log, cook, ask, check in) come up from the bottom and close with a cross. Places you go
+                (a row with a chevron) slide in from the side, with a chevron back. */}
             <Stack.Screen name="log" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="checkin" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="workout" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="swap" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="ideas" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="cook" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="wrapped" options={{ animation: 'fade' }} />
-            <Stack.Screen name="season" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="crew" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="cart-run" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="coach" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="coach-memory" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="privacy" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="terms" options={{ animation: 'slide_from_right' }} />
-            <Stack.Screen name="garden" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="lab" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="support" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="glp1" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="report" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="cycle" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="grab" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="stop" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="out" options={{ animation: 'slide_from_bottom' }} />
-            <Stack.Screen name="protein-value" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plus" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="freezes" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="invite/index" options={{ animation: 'slide_from_bottom' }} />
@@ -113,6 +103,7 @@ export default function RootLayout() {
             <Stack.Screen name="photo" options={{ animation: 'fade' }} />
             {/* Arriving at the tabs (Today) is a calm fade, not a push. */}
             <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
+            <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
             <Stack.Screen name="index" options={{ animation: 'none' }} />
           </Stack>
         </ThemeProvider>

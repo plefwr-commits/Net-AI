@@ -94,6 +94,7 @@ export function DayRecapScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
         <>
           <PrimaryButton testID="recap-done" label={copy.dayRecap.done} onPress={goBack} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
@@ -295,7 +296,7 @@ function Chip({ icon, text, tone }: { icon: IconName; text: string; tone?: 'prot
   return (
     <View style={[styles.chip, tone === 'protein' && styles.chipProtein, tone === 'gold' && styles.chipGold, tone === 'swap' && styles.chipSwap]}>
       <Icon name={icon} tint={tint} small />
-      <AppText variant="small" weight="semibold">
+      <AppText variant="small" weight="semibold" style={styles.chipText}>
         {text}
       </AppText>
     </View>
@@ -318,7 +319,9 @@ const styles = StyleSheet.create({
   fillGradient: { flex: 1 },
   points: { minWidth: size.touchMin, textAlign: 'right' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chipText: { flexShrink: 1 },
   chip: {
+    maxWidth: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,

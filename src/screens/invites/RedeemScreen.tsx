@@ -206,6 +206,7 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
 
   return (
     <Screen
+      close={leave}
       footer={
         <>
           {button}

@@ -65,7 +65,7 @@ export function SupportScreen() {
   };
 
   return (
-    <Screen footer={<TextLink testID="support-back" label={copy.calm.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}>
+    <Screen back={() => (router.canGoBack() ? router.back() : router.replace('/'))} leaveID="support-back" pageName={copy.calm.supportTitle}>
       <PlateView colors={gradient.lab} style={styles.hero}>
         <Icon name="heart" tint={color.onPrimary} big />
         <AppText variant="headline" weight="bold" tone="onPrimary" accessibilityRole="header" testID="support-title">

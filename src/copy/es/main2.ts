@@ -112,6 +112,9 @@ export const esPart2: Part2 = {
     swapIt: 'Voltea el antojo',
     mealsTitle: 'Comidas de hoy',
     noMealsYet: 'Todavía no registras nada hoy.',
+    firstMeal: 'Toma foto de tu primera comida',
+    firstMealIdeas: '¿No sabes qué comer? Mira ideas para ti',
+    firstMealLine: 'Tus comidas llegan aquí, con las fotos que tomas.',
     proteinLabel: 'Proteína',
     edit: 'Editar',
     delete: 'Borrar',
@@ -159,14 +162,14 @@ export const esPart2: Part2 = {
   health: {
     tab: 'Salud',
     title: (name: string | null) => (name ? `La salud de ${name}` : 'Tu salud'),
-    subtitle: 'Medido desde tu cuerpo y tus registros. Toca cualquier tarjeta para ver cómo funciona.',
+    subtitle: 'Medido con tu cuerpo y tus registros. Toca cualquiera para ver más.',
     pregnantNote: 'El embarazo y la lactancia cambian estos números. Revísalos con tu médico.',
     status: { great: 'Fuerte', good: 'En camino', building: 'Construyendo', none: 'Registra para verlo', info: '' },
     how: 'Cómo funciona',
     hide: 'Entendido',
     titles: {
       energy: 'Energía que usa tu cuerpo',
-      protein: 'Proteína por kg',
+      protein: 'Proteína para tu peso',
       active: 'Minutos activos',
       perMeal: 'Proteína por comida',
       rhythm: 'Ritmo de comidas',
@@ -178,14 +181,14 @@ export const esPart2: Part2 = {
       `Unas ${formatNumber(kcal)} cal en un día normal, con tu vida diaria. Los entrenamientos suman a eso.`,
     energyHow:
       'Calculado con la ecuación de Mifflin-St Jeor a partir de tu edad, estatura, peso y sexo, y luego qué tan activo es un día normal. Tu plan empieza desde el mismo número. Es aproximado: cada cuerpo es un poco distinto.',
-    proteinValue: (perKg: number | null) => (perKg === null ? '-' : `${perKg} g/kg`),
-    proteinLine: (perKg: number | null, target: number) =>
-      perKg === null
-        ? `Tu plan apunta a ${target} g por kg de peso. Registra unos días para ver el tuyo.`
-        : `Los días que registras, promedias ${perKg} g por kg. Tu plan apunta a ${target}.`,
-    proteinOlder: 'Después de los 65, al menos 1.2 g por kg ayuda a mantener los músculos fuertes.',
-    proteinHow:
-      'Tu proteína promedio en los días que registraste la última semana, dividida entre tu peso. Los planes para bajar o subir apuntan a 1.6 g por kg para proteger el músculo; mantener apunta a 1.2.',
+    proteinValue: (per: number | null, unit: string) => (per === null ? '' : `${per} g/${unit}`),
+    proteinLine: (per: number | null, target: number, unit: string) =>
+      per === null
+        ? `Tu plan apunta a ${target} g por ${unit} de peso. Registra unos días para ver el tuyo.`
+        : `Los días que registras, promedias ${per} g por ${unit}. Tu plan apunta a ${target}.`,
+    proteinOlder: (floor: number, unit: string) => `Después de los 65, al menos ${floor} g por ${unit} ayuda a mantener los músculos fuertes.`,
+    proteinHow: (build: number, hold: number, unit: string) =>
+      `Tu proteína promedio en los días que registraste la última semana, dividida entre tu peso. Los planes para bajar o subir apuntan a ${build} g por ${unit} para proteger el músculo; mantener apunta a ${hold}.`,
     activeValue: (minutes: number, goal: number) => `${minutes} de ${goal} min`,
     activeLine: (minutes: number, goal: number) =>
       minutes >= goal
@@ -195,14 +198,14 @@ export const esPart2: Part2 = {
           : `${goal - minutes} minutos más esta semana llegan a lo que sugieren los expertos en salud.`,
     activeHow:
       'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con tus Power Ups desde el lunes.',
-    perMealValue: (hits: number, meals: number) => (meals === 0 ? '-' : `${hits} de ${meals}`),
+    perMealValue: (hits: number, meals: number) => (meals === 0 ? '' : `${hits} de ${meals}`),
     perMealLine: (hits: number, meals: number, average: number | null) =>
       meals < 3
         ? 'Registra unas comidas para ver cómo se reparte tu proteína.'
         : `${hits} de tus últimas ${meals} comidas tuvieron 25g+ de proteína. Tu promedio es ${average ?? 0}g por comida.`,
     perMealHow:
       'Los músculos se construyen mejor con unos 25 a 30g de proteína a la vez, repartidos en el día. Calculado con tus comidas de las últimas dos semanas.',
-    rhythmValue: (hours: number | null) => (hours === null ? '-' : `ventana de ${hours} h`),
+    rhythmValue: (hours: number | null) => (hours === null ? '' : `ventana de ${hours} h`),
     rhythmLine: (first: string | null, last: string | null) =>
       first && last ? `Casi siempre comes de las ${first} a las ${last}.` : 'Registra dos comidas al día por unos días para ver tu ritmo.',
     rhythmHow:
@@ -222,6 +225,8 @@ export const esPart2: Part2 = {
         : 'Un punto de partida según tu peso. Más en días de calor y de entrenamiento.',
     waterHow: 'Unos 35 ml por kg de peso, más unos 500 ml por hora de ejercicio. La comida y otras bebidas también cuentan.',
     scoreTitle: 'Puntaje de salud',
+    scoreStart: 'Empieza con tu primera comida',
+    scoreStartLine: 'Hazte presente, come tu proteína, muévete. Cuánto comes nunca cuenta.',
     scoreLabels: { building: 'Construyendo', onTheWay: 'En camino', strong: 'Fuerte', thriving: 'Brillando' },
     parts: { showingUp: 'Constancia', protein: 'Proteína', moving: 'Movimiento', spread: 'Proteína repartida' },
     wins: {

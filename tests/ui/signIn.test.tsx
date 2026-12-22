@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { authFlowStore, resetAuthFlow } from '@/auth/authFlow.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { continueWithEmail, continueWithGoogle } from '@/auth/signIn.ts';
-import { GoalStep } from '@/screens/setup/GoalStep.tsx';
+import { WelcomeScreen } from '@/screens/setup/WelcomeScreen.tsx';
 import { SignInScreen } from '@/screens/signin/SignInScreen.tsx';
 
 import { allText, countPrimaryButtons, isDisabled } from './helpers.ts';
@@ -109,10 +109,10 @@ describe('Sign in', () => {
   });
 });
 
-describe('Setup step 1', () => {
+describe('Welcome', () => {
   it('lets someone with no session sign in instead, and hides that once a user exists', async () => {
     sessionStore.set({ status: 'none', userId: null, isGuest: false });
-    await render(<GoalStep />);
+    await render(<WelcomeScreen />);
     await fireEvent.press(screen.getByTestId('have-account'));
     expect(router.push).toHaveBeenCalledWith('/sign-in');
     await act(async () => sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true }));

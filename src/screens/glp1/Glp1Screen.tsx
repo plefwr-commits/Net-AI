@@ -127,7 +127,7 @@ export function Glp1Screen() {
   }
 
   return (
-    <Screen footer={<TextLink testID="glp1-back" label={t.back} onPress={back} />}>
+    <Screen back={back} leaveID="glp1-back" pageName={t.heroTitle}>
       {justUp ? <Confetti /> : null}
       <PlateView colors={gradient.glp1} style={styles.hero}>
         <View style={styles.heroTop}>

@@ -90,7 +90,7 @@ describe('Setup step 2', () => {
     expect(screen.getByTestId('about-next').props.accessibilityLabel ?? '').not.toContain('Next');
     expect(allText(screen.toJSON())).toContain('Skip for now');
     expect(screen.getByTestId('setup-reaction').props.children).toBe('Type it in, or skip. Either way works.');
-    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 0% built');
+    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 10% built');
     await fireEvent.changeText(screen.getByTestId('name-input'), '  Sam ');
     expect(screen.getByTestId('setup-reaction').props.children).toBe("Hey Sam! Let's build your plan.");
     expect(allText(screen.toJSON())).toContain('Next');
@@ -102,7 +102,7 @@ describe('Setup step 2', () => {
     await next();
     // One progress sign: the bar, which also says which question this is.
     expect(screen.getByTestId('setup-built').props.accessibilityLabel).toBe('Question 3 of 9');
-    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 22% built');
+    expect(screen.getByTestId('setup-built-text').props.children).toBe('Your plan: 30% built');
     expect(screen.getByTestId('step-cheer').props.children).toBe('Got it.');
 
     // Birthday: nothing is picked until a wheel moves, then the age shows.
@@ -173,7 +173,7 @@ describe('Setup step 2', () => {
     await next();
     await spinBirthday(1990, 1, 31, 2026);
     await fireEvent.press(screen.getByTestId('about-next')); // still valid: Jan 31
-    await fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByTestId('screen-leave'));
     await spinWheel('birth-month', 1); // February
     expect(setupDraftStore.get()).toMatchObject({ birthMonth: '2', birthDay: '28' });
   });

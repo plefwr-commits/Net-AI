@@ -1,12 +1,11 @@
-// Photo: snap, resize to 1024 px, ask Claude (one AI action). The picture holds
+// Photo: snap it or choose one you took, resize to 1024 px, ask Claude (one AI action). The picture holds
 // still while it's read, and lights up on the phone meanwhile; Claude always
 // reads it as it was taken. Confident: the confirm step. Unsure or unclear: the top
 // 3 guesses plus a search box, with the photo still there to look at. A guess is
 // never logged without the user's tap, and the photo goes with whatever they pick.
 
-import type { CameraView } from 'expo-camera';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
@@ -14,14 +13,13 @@ import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
-import { Icon } from '@/components/Icon.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto, scanPhoto } from '@/log/api.ts';
 import { type ConfirmItem, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
 import { freshenPhoto } from '@/photos/freshen.ts';
 import { dropPhoto, type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
+import type { Picture } from '@/photos/pickPhoto.ts';
 import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
 import { color, opacity, radius, spacing } from '@/theme/tokens.ts';
 
@@ -32,7 +30,7 @@ import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 type PhotoState =
   | { kind: 'camera' }
-  | { kind: 'reading'; still: string | null }
+  | { kind: 'reading'; still: string }
   | { kind: 'unsure'; guesses: PhotoGuess[] }
   | { kind: 'fallback' }
   | { kind: 'limit'; scope: AiLimitScope };
@@ -48,25 +46,19 @@ export interface PhotoPanelProps {
 }
 
 export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest }: PhotoPanelProps) {
-  const camera = useRef<CameraView>(null);
   const numbersOff = useNumbersOff();
   const freshLight = useFreshLight();
-  const [ready, setReady] = useState(false);
   const [state, setState] = useState<PhotoState>({ kind: 'camera' });
 
-  async function snap() {
-    if (!camera.current) return;
-    setState({ kind: 'reading', still: null });
+  async function read(picture: Picture) {
+    setState({ kind: 'reading', still: picture.uri });
     try {
-      const picture = await camera.current.takePictureAsync({ quality: 0.8 });
-      playHaptic('tick');
-      setState({ kind: 'reading', still: picture.uri });
       const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
       onPhoto({ uri: prepared.uri });
       setState({ kind: 'reading', still: prepared.uri });
       const lighting = freshenPhoto(picture.uri, picture.width, picture.height).then((fresh) => {
         onFresh(prepared.uri, fresh);
-        // The camera's full-size original has done its job.
+        // The full-size picture has done its job (from the library, it's a copy).
         dropPhoto({ uri: picture.uri });
       });
       const [result] = await Promise.all([scanPhoto(prepared.base64), lighting]);
@@ -82,26 +74,22 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest }: PhotoPa
 
   function startOver() {
     onPhoto(null);
-    setReady(false);
     setState({ kind: 'camera' });
   }
 
   if (state.kind === 'camera' || state.kind === 'reading') {
     const reading = state.kind === 'reading';
     return (
-      <CameraGate>
-        <View style={styles.wrap}>
-          <SnapWindow camera={camera} still={state.kind === 'reading' ? state.still : null} fresh={freshLight ? photo?.fresh : null} reading={reading} onReady={() => setReady(true)} />
-          <PrimaryButton
-            testID="snap"
-            label={copy.log.snap}
-            busy={reading}
-            busyLabel={copy.log.reading}
-            disabled={!ready}
-            onPress={() => void snap()}
-            leading={reading ? undefined : <Icon name="camera" tint={ready ? color.onPrimary : color.textMuted} />}
-          />
-        </View>
+      <CameraGate onPicture={(picture) => void read(picture)}>
+        <SnapWindow
+          testID="snap"
+          label={copy.log.snap}
+          still={state.kind === 'reading' ? state.still : null}
+          fresh={freshLight ? photo?.fresh : null}
+          reading={reading ? copy.log.reading : undefined}
+          onPicture={(picture) => void read(picture)}
+          onFail={() => setState({ kind: 'fallback' })}
+        />
       </CameraGate>
     );
   }

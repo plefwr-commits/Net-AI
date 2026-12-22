@@ -333,16 +333,11 @@ export function SayScreen() {
         <TextLink testID="voice-start-over" label={copy.voice.startOver} onPress={startOver} />
       </>
     ) : phase === 'ready' && typing ? (
-      <>
-        <PrimaryButton testID="voice-read" label={copy.voice.readIt} onPress={readTyped} disabled={draft.trim() === ''} />
-        <TextLink label={copy.log.back} onPress={goHome} />
-      </>
-    ) : (
-      <TextLink label={copy.log.back} onPress={goHome} />
-    );
+      <PrimaryButton testID="voice-read" label={copy.voice.readIt} onPress={readTyped} disabled={draft.trim() === ''} />
+    ) : undefined;
 
   return (
-    <Screen footer={footer}>
+    <Screen close={goHome} footer={footer}>
       <View style={styles.header}>
         <ScreenHeader title={phase === 'review' ? copy.voice.found(items.length) : copy.voice.heroTitle} testID="voice-title" />
         {earlierDay ? (
@@ -497,7 +492,7 @@ export function SayScreen() {
 
 const styles = StyleSheet.create({
   header: { gap: spacing.xs },
-  stage: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
+  stage: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
   chip: {
     flexDirection: 'row',

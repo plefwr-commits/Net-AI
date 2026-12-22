@@ -36,6 +36,9 @@ export const photosCopyEs: Widen<typeof photosCopy> = {
   leaveOut: 'No guardar esta foto',
   carried: 'Tu foto va con lo que elijas.',
   another: 'Tomar otra foto',
+  fromLibrary: 'Elegir una foto que ya tomaste',
+  flashOn: 'Encender el flash',
+  flashOff: 'Apagar el flash',
 
   add: 'Agregar una foto',
   change: 'Cambiar la foto',

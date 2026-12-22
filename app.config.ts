@@ -6,6 +6,7 @@ import type { ExpoConfig } from 'expo/config';
 const BACKGROUND = '#E4E2DA';
 
 // Shown when the phone asks to use the microphone (Talk to log, Stage 34).
+const CAMERA = 'Net AI uses the camera to read your meals and barcodes. The photos you keep stay on your phone.';
 const MICROPHONE = 'Net AI uses the microphone so you can say what you ate.';
 
 // Stage 52: Siri shortcuts (Swift in native/, compiled into the app) and the
@@ -86,13 +87,19 @@ const config: ExpoConfig = {
     [
       'expo-camera',
       {
-        cameraPermission: 'Net AI uses the camera to read your meals and barcodes. The photos you keep stay on your phone.',
+        cameraPermission: CAMERA,
         // Stage 34 adds Talk to log, which uses the mic. Every plugin that writes the
         // iPhone microphone message has to agree, because `false` deletes it.
         microphonePermission: MICROPHONE,
         recordAudioAndroid: false,
         barcodeScannerEnabled: true,
       },
+    ],
+    // A photo you already took. The phone's own picker hands over only the one you
+    // tap, so this message is never shown; Apple still wants it in the app.
+    [
+      'expo-image-picker',
+      { photosPermission: 'Net AI only sees the meal photos you pick.', cameraPermission: CAMERA, microphonePermission: MICROPHONE },
     ],
     'expo-web-browser',
     'expo-apple-authentication',

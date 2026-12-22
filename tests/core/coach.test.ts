@@ -63,7 +63,7 @@ describe('coach templates', () => {
   it('protein_days: protein hit on 2+ of up to 7 days before today', () => {
     const meals = [meal('2026-11-29', '12:00', 'A', 120), meal('2026-11-30', '12:00', 'B', 60), meal('2026-12-01', '12:00', 'C', 110)];
     expect(find(qualifyingTemplates(input(meals)), 'protein_days')).toEqual({ key: 'protein_days', n: 2, d: 3 });
-    expect(coachText({ key: 'protein_days', n: 2, d: 3 })).toEqual({ line: 'You hit protein 2 of the last 3 days.', source: 'From your last 3 days.' });
+    expect(coachText({ key: 'protein_days', n: 2, d: 3 })).toEqual({ line: 'You hit protein on 2 of 3 days.', source: 'From the 3 days before today.' });
     const once = [meal('2026-11-29', '12:00', 'A', 120), meal('2026-11-30', '12:00', 'B', 60), meal('2026-12-01', '12:00', 'C', 60)];
     expect(keys(qualifyingTemplates(input(once)))).not.toContain('protein_days');
   });

@@ -16,7 +16,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
 import type { CoachMove, PathStop } from '@core/coachMoves.ts';
@@ -41,7 +41,6 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { SoftEdges, useBeyond } from '@/components/SoftEdge.tsx';
-import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import {
   addPlateBoost,
@@ -400,7 +399,6 @@ function CoachBubble({ message, animate, kit, vibe, children }: { message: Coach
 }
 
 export function CoachScreen() {
-  const { width } = useWindowDimensions();
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();
@@ -575,6 +573,44 @@ export function CoachScreen() {
   return (
     <Screen
       scroll={false}
+      close={goBack}
+      leaveID="coach-back"
+      bar={
+        <View style={styles.header}>
+          <View>
+            <CoachAvatar vibe={coach.vibe} />
+            <View style={styles.online} />
+          </View>
+          <View style={styles.flex}>
+            <AppText variant="bodyLarge" weight="bold" accessibilityRole="header" numberOfLines={1}>
+              {copy.coachChat.title}
+            </AppText>
+            <AppText variant="caption" tone="secondary" numberOfLines={1}>
+              {copy.coachChat.online}
+            </AppText>
+          </View>
+          <Pressable
+            testID="coach-memory-open"
+            accessibilityRole="button"
+            accessibilityLabel={copy.coachMemory.open(memoryCount)}
+            hitSlop={size.hitSlop}
+            onPress={() => {
+              playHaptic('select');
+              router.push('/coach-memory');
+            }}
+            style={({ pressed }) => [styles.memoryButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <Icon name="bookmark-outline" tint={color.text} small />
+            {memoryCount > 0 ? (
+              <View style={styles.memoryBadge}>
+                <AppText variant="caption" weight="semibold" tone="onPrimary" testID="coach-memory-count">
+                  {String(memoryCount)}
+                </AppText>
+              </View>
+            ) : null}
+          </Pressable>
+        </View>
+      }
       footer={
         <>
           {coach.limited ? <PlusLimitLink inline scope={limitScope} from="coach" /> : null}
@@ -623,60 +659,24 @@ export function CoachScreen() {
               </LinearGradient>
             </Pressable>
           </View>
-          <TextLink label={copy.coachChat.back} onPress={goBack} testID="coach-back" />
         </>
       }
     >
-      <View style={styles.header}>
-        <View>
-          <CoachAvatar vibe={coach.vibe} />
-          <View style={styles.online} />
-        </View>
-        <View style={styles.flex}>
-          <ScreenHeader title={copy.coachChat.title} />
-          <AppText variant="small" tone="secondary">
-            {copy.coachChat.online}
-          </AppText>
-        </View>
-        <Pressable
-          testID="coach-memory-open"
-          accessibilityRole="button"
-          accessibilityLabel={copy.coachMemory.open(memoryCount)}
-          hitSlop={size.hitSlop}
-          onPress={() => {
-            playHaptic('select');
-            router.push('/coach-memory');
-          }}
-          style={({ pressed }) => [styles.memoryButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
-        >
-          <Icon name="bookmark" tint={color.gold} small />
-          {memoryCount > 0 ? (
-            <View style={styles.memoryBadge}>
-              <AppText variant="caption" weight="semibold" tone="onPrimary" testID="coach-memory-count">
-                {String(memoryCount)}
-              </AppText>
-            </View>
-          ) : null}
-        </Pressable>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillRow} contentContainerStyle={styles.pills} keyboardShouldPersistTaps="handled" testID="coach-today">
         <Pressable
           testID="coach-vibe"
           accessibilityRole="button"
           accessibilityLabel={copy.coachChat.vibeLabel(copy.coachChat.vibes[coach.vibe])}
           hitSlop={size.hitSlop}
           onPress={nextVibe}
-          style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
+          style={({ pressed }) => [styles.pill, styles.vibe, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
-          <View style={styles.vibe}>
-            <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.accent} small />
-            {width < size.narrowPhone ? null : (
-              <AppText variant="small" weight="semibold">
-                {copy.coachChat.vibes[coach.vibe]}
-              </AppText>
-            )}
-          </View>
+          <Icon name={VIBE_LOOK[coach.vibe].icon} tint={color.accent} small />
+          <AppText variant="small" weight="semibold">
+            {copy.coachChat.vibes[coach.vibe]}
+          </AppText>
+          <Icon name="swap-horizontal" tint={color.textMuted} small />
         </Pressable>
-      </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillRow} contentContainerStyle={styles.pills} keyboardShouldPersistTaps="handled" testID="coach-today">
         <View style={[styles.pill, styles.pillProtein]}>
           <Icon name={ctx.calm?.numbersOff ? 'leaf' : 'barbell'} tint={color.protein} small />
           <AppText variant="small" weight="semibold" tone="protein" testID="coach-protein-pill">
@@ -834,19 +834,10 @@ const styles = StyleSheet.create({
     borderColor: color.background,
     backgroundColor: color.gold,
   },
-  vibe: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: size.touchMin,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    paddingHorizontal: spacing.md,
-  },
+  /** The one pill that does something when tapped, so it is the one with an edge. */
+  vibe: { borderWidth: size.hairline, borderColor: color.borderGold, backgroundColor: color.surface },
   /** One line that slides, so the day's facts never push the chat down. */
-  pillRow: { flexGrow: 0, flexShrink: 0, marginHorizontal: -gutter, marginTop: -spacing.md },
+  pillRow: { flexGrow: 0, flexShrink: 0, marginHorizontal: -gutter },
   pills: { gap: spacing.xs, paddingHorizontal: gutter },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs },
   pillProtein: { backgroundColor: color.proteinSoft },
@@ -855,10 +846,10 @@ const styles = StyleSheet.create({
   pillGlp1: { backgroundColor: color.shieldWaterSoft },
   pillRecovery: { backgroundColor: color.rechargeSoft },
   memoryButton: {
-    width: size.touchMin,
-    height: size.touchMin,
+    width: size.barButton,
+    height: size.barButton,
     borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
+    borderWidth: size.hairline,
     borderColor: color.border,
     backgroundColor: color.surface,
     alignItems: 'center',

@@ -363,6 +363,7 @@ export function PlusScreen() {
 
   return (
     <Screen
+      close={done || onPlus || gifted ? () => leave(from) : decline}
       footer={
         <>
           {button}

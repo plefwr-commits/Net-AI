@@ -57,21 +57,20 @@ export function WorkoutPlayerScreen() {
     const minutes = minutesToLog(idea.minutes, doneAt - startedAt);
     return (
       <Screen
+        close={leave}
+        leaveID="workout-play-close"
         footer={
-          <>
-            <PrimaryButton
-              testID="workout-play-log"
-              label={copy.workoutPlay.logIt}
-              onPress={() => {
-                logWorkout({ activity: idea.activity, intensity: idea.intensity, minutes, weightKg: profile.weightKg, note: idea.name });
-                track('workout_idea_done', { activity: idea.activity, minutes, made: session.madeForYou ? 'ai' : 'built_in' });
-                workoutSessionStore.set(null);
-                router.dismissTo('/home');
-              }}
-              leading={<Icon name="flame" tint={color.onPrimary} />}
-            />
-            <TextLink testID="workout-play-close" label={copy.workoutPlay.close} onPress={leave} />
-          </>
+          <PrimaryButton
+            testID="workout-play-log"
+            label={copy.workoutPlay.logIt}
+            onPress={() => {
+              logWorkout({ activity: idea.activity, intensity: idea.intensity, minutes, weightKg: profile.weightKg, note: idea.name });
+              track('workout_idea_done', { activity: idea.activity, minutes, made: session.madeForYou ? 'ai' : 'built_in' });
+              workoutSessionStore.set(null);
+              router.dismissTo('/home');
+            }}
+            leading={<Icon name="flame" tint={color.onPrimary} />}
+          />
         }
       >
         <View style={styles.done} testID="workout-play-done">
@@ -112,6 +111,8 @@ export function WorkoutPlayerScreen() {
 
   return (
     <Screen
+      close={leave}
+      leaveID="workout-play-close"
       footer={
         <>
           <PrimaryButton
@@ -129,9 +130,7 @@ export function WorkoutPlayerScreen() {
                 setIndex(index - 1);
               }}
             />
-          ) : (
-            <TextLink testID="workout-play-close" label={copy.workoutPlay.close} onPress={leave} />
-          )}
+          ) : null}
         </>
       }
     >

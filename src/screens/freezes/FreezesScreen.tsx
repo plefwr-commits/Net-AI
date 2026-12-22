@@ -14,7 +14,7 @@ import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -69,21 +69,20 @@ export function FreezesScreen() {
 
   return (
     <Screen
+      close={goBack}
+      leaveID="freezes-close"
       footer={
-        <>
-          {streak.loggedToday ? null : (
-            <PrimaryButton
-              testID="freezes-log"
-              label={fz.logButton}
-              leading={<Icon name="add" tint={color.onPrimary} />}
-              onPress={() => {
-                goBack();
-                quickAddStore.set(true);
-              }}
-            />
-          )}
-          <TextLink testID="freezes-close" label={fz.close} onPress={goBack} />
-        </>
+        streak.loggedToday ? undefined : (
+          <PrimaryButton
+            testID="freezes-log"
+            label={fz.logButton}
+            leading={<Icon name="add" tint={color.onPrimary} />}
+            onPress={() => {
+              goBack();
+              quickAddStore.set(true);
+            }}
+          />
+        )
       }
     >
       <FadeIn>

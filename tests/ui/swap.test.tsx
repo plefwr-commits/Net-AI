@@ -482,7 +482,7 @@ describe('Craving Flip: AI flips', () => {
     await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     expect(screen.getByTestId('flip-shuffle')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByTestId('screen-leave'));
     await act(async () => answer(swapOk));
     expect(screen.queryByTestId('swap-card-0')).toBeNull();
     expect(screen.getByTestId('craving-tile-pizza')).toBeTruthy();
@@ -494,7 +494,7 @@ describe('Craving Flip: AI flips', () => {
     await aiCards();
     await fireEvent.press(screen.getByTestId('swap-card-0'));
     expect(text()).toContain('Getting the recipe');
-    await fireEvent.press(screen.getByText('Back'));
+    await fireEvent.press(screen.getByTestId('screen-leave'));
     await act(async () => answer({ status: 'ok', recipe }));
     expect(screen.getByTestId('swap-card-1')).toBeTruthy();
     expect(screen.queryByTestId('log-swap')).toBeNull();

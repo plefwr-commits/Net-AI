@@ -346,10 +346,14 @@ export const gradient = {
   primary: [palette.gold, palette.goldBright],
   /** A plain card's surface: flat, so it reads as one calm plane. */
   card: [palette.white, palette.white],
+  /** First light: the check-in's sky before you've said how you slept. */
+  dawn: [palette.white, palette.champagne],
   /** Where a scrolling page meets something still: the marble, thinning to nothing. */
   pageEdge: [palette.marblePage, withOpacity(palette.marblePage, opacity.none)],
   /** The band of light that sweeps across a badge. */
   shine: [withOpacity(palette.white, opacity.none), withOpacity(palette.white, opacity.glass), withOpacity(palette.white, opacity.none)],
+  /** The shade at the foot of the live camera, so its buttons and hint read over any plate. */
+  cameraFoot: [withOpacity(palette.ink, opacity.none), withOpacity(palette.ink, opacity.dim)],
   /** Stage 33: the coach's moves, each its own color. */
   movePlan: [palette.gold, palette.champagne],
   moveFridge: [palette.amber, palette.goldBright],
@@ -544,12 +548,22 @@ export const size = {
   iconRow: 20,
   iconMd: 24,
   iconLg: 32,
+  /** The one icon a whole card is about. */
+  iconHero: 88,
+  /** The night drawn on the check-in's first question. */
+  nightSky: 220,
   borderWidth: 1.5,
   /** A card's edge and the divider between rows. */
   hairline: 1,
+  /** The bar at the top of a screen, its round button, and how far a page scrolls before the bar takes its name. */
+  topBar: 48,
+  barButton: 40,
+  barNameAfter: 56,
   /** A list row: an icon tile, a title and a line under it. */
   rowMin: 64,
   iconTile: 40,
+  /** A meal's tile on the welcome screen. */
+  welcomeTile: 64,
   /** A food drawing: on a tile, in a list row, and big in the middle of a moment. */
   foodArt: 40,
   foodArtRow: 30,
@@ -574,7 +588,12 @@ export const size = {
   swipeOpenThreshold: 48,
   swipeStartSlop: 10,
   sheetMaxWidth: 560,
-  cameraHeight: 340,
+  cameraHeight: 400,
+  cameraMin: 280,
+  /** The camera's gold shutter, its white rim, and the round buttons beside it. */
+  shutter: 72,
+  shutterRim: 4,
+  shutterSide: 44,
   scannerHeight: 220,
   recipeCardHeight: 260,
   pageDot: 8,
@@ -604,6 +623,9 @@ export const size = {
   ideaSwipeThreshold: 110,
   ideaFlyDistance: 560,
   ideaTiltDeg: 12,
+  /** An empty screen's fanned cards, and their width over their height. */
+  emptyCard: 104,
+  emptyCardShape: 0.72,
   ideaPeekOffset: 14,
   ideaPeekScale: 0.94,
   /** One card in Log food's "Your usuals" row. */
@@ -711,7 +733,7 @@ export const size = {
   cartPeekScale: 0.94,
   cartComboPop: 1.2,
   /** Ask Coach (Stage 32): the coach's avatar, its small one by each answer, the online dot and a typing dot, and how far a typing dot hops. */
-  coachAvatar: 52,
+  coachAvatar: 40,
   coachAvatarSmall: 30,
   coachOnline: 12,
   coachDot: 8,
@@ -1036,15 +1058,22 @@ export const duration = {
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
   ringSweep: 1100,
+  /** The welcome screen: a breath before the first meal lands, then the time between meals. */
+  welcomeFirst: 500,
+  welcomeMeal: 1000,
   confetti: 1800,
   float: 1200,
   flicker: 1300,
   shine: 1500,
   pressIn: 90,
+  /** The page's name fading into the top bar. */
+  barName: 160,
   pop: 420,
   /** About you: a question card sliding in, and how long a ruler ignores its own programmatic scroll. */
   stepIn: 300,
   rulerSettle: 400,
+  /** The longest a wheel or ruler may take to glide to a value by itself. */
+  rulerGlide: 1500,
   /** Craving Flip (Stage 12): the suspense before a built-in flip's cards, one rock of the emoji, and how long "Craving flipped!" stays. */
   flipShuffle: 1100,
   flipWobble: 140,

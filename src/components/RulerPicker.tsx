@@ -49,9 +49,11 @@ export function RulerPicker({
 }: RulerPickerProps) {
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
-  // The value the ruler itself last reported, and until when its own scroll events are ignored.
   const reported = useRef<number | null>(null);
-  const ignoreUntil = useRef(0);
+  // Where the ruler is moving by itself, and until when. The notches it passes
+  // on the way are not the person's choice, so none of them is reported.
+  const aim = useRef(0);
+  const ownUntil = useRef(0);
   // The width it was last placed at: a first layout (or a new width) always places it, without animating.
   const placedAt = useRef(0);
   const shown = value ?? start;
@@ -62,15 +64,20 @@ export function RulerPicker({
     if (width === 0) return;
     const placing = placedAt.current !== width;
     if (!placing && shown === reported.current) return;
-    ignoreUntil.current = Date.now() + duration.rulerSettle;
+    aim.current = (shown - min) * size.rulerTick;
+    ownUntil.current = Date.now() + (placing ? duration.rulerSettle : duration.rulerGlide);
     reported.current = shown;
     placedAt.current = width;
-    scroll.current?.scrollTo({ x: (shown - min) * size.rulerTick, animated: !placing && value !== null });
+    scroll.current?.scrollTo({ x: aim.current, animated: !placing && value !== null });
   }, [shown, width, min, value]);
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (Date.now() < ignoreUntil.current) return;
-    const next = clamp(Math.round(event.nativeEvent.contentOffset.x / size.rulerTick) + min, min, max);
+    const { x } = event.nativeEvent.contentOffset;
+    if (Date.now() < ownUntil.current) {
+      if (Math.abs(x - aim.current) >= 1) return;
+      ownUntil.current = 0;
+    }
+    const next = clamp(Math.round(x / size.rulerTick) + min, min, max);
     if (next === reported.current && value !== null) return;
     reported.current = next;
     if (next !== value) {
@@ -145,6 +152,10 @@ export function RulerPicker({
           decelerationRate="fast"
           scrollEventThrottle={16}
           onScroll={onScroll}
+          // A finger on the ruler always wins over the ruler's own glide.
+          onScrollBeginDrag={() => {
+            ownUntil.current = 0;
+          }}
           contentContainerStyle={[styles.strip, { paddingHorizontal: width / 2 }]}
         >
           {ticks}

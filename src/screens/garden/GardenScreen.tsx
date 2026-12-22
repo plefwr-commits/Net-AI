@@ -134,7 +134,9 @@ export function GardenScreen() {
 
   return (
     <Screen
-      footer={<TextLink testID="garden-back" label={copy.legal.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} />}
+      back={() => (router.canGoBack() ? router.back() : router.replace('/'))}
+      leaveID="garden-back"
+      pageName={copy.garden.title}
     >
       <PlateView colors={gradient.garden} style={styles.hero}>
         <AppText variant="small" weight="semibold" tone="onPrimary">
@@ -246,7 +248,7 @@ export function GardenScreen() {
             </AppText>
             {now.fiberMeals.slice(0, 5).map((m) => (
               <View key={m.id} style={styles.fiberRow}>
-                <AppText style={styles.flex} numberOfLines={1}>
+                <AppText style={styles.flex} numberOfLines={2}>
                   {m.foodName}
                 </AppText>
                 <AppText weight="semibold" tone="fiber">

@@ -199,7 +199,7 @@ export function EatingOutScreen() {
       </View>
     );
     return (
-      <Screen key="results" footer={footer}>
+      <Screen key="results" back={() => setPhase({ kind: 'pick', notice: null })} footer={footer}>
         <FadeIn style={styles.head}>
           <ScreenHeader title={read.place} kicker={copy.eatingOut.resultKicker} testID="out-place" />
           <View style={styles.via} testID="out-via">
@@ -239,24 +239,24 @@ export function EatingOutScreen() {
   // ---------- Reading, camera, the unknown place ----------
   if (phase.kind === 'reading') {
     return (
-      <Screen key="reading" center>
+      <Screen key="reading" center close={goHome}>
         <ReadingPlate menu={phase.menu} />
       </Screen>
     );
   }
   if (phase.kind === 'camera') {
     return (
-      <Screen key="camera">
+      <Screen key="camera" back={() => setPhase({ kind: 'pick', notice: null })} leaveID="out-camera-back">
         <AppText variant="title" weight="bold" accessibilityRole="header">
           {copy.eatingOut.snapTitle}
         </AppText>
-        <MenuCamera onShot={(p) => void menuShot(p)} onBack={() => setPhase({ kind: 'pick', notice: null })} />
+        <MenuCamera onShot={(p) => void menuShot(p)} />
       </Screen>
     );
   }
   if (phase.kind === 'unknown') {
     return (
-      <Screen key="unknown" footer={<TextLink label={copy.eatingOut.startOver} onPress={() => setPhase({ kind: 'pick', notice: null })} testID="out-start-over" />}>
+      <Screen key="unknown" back={() => setPhase({ kind: 'pick', notice: null })} leaveID="out-start-over">
         <View style={styles.head} testID="out-unknown">
           <AppText variant="title" weight="bold" accessibilityRole="header">
             {copy.eatingOut.unknownTitle}
@@ -272,7 +272,7 @@ export function EatingOutScreen() {
 
   // ---------- Where are you eating? ----------
   return (
-    <Screen key="pick" footer={<TextLink label={copy.eatingOut.back} onPress={goHome} testID="out-back" />}>
+    <Screen key="pick" close={goHome} leaveID="out-back">
       <ScreenHeader title={copy.eatingOut.title} kicker={copy.eatingOut.kicker} />
       {phase.notice ? (
         <AppText tone="secondary" testID="out-notice">

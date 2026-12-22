@@ -204,7 +204,7 @@ export function CycleScreen() {
   }
 
   return (
-    <Screen footer={<TextLink testID="cycle-back" label={t.back} onPress={back} />}>
+    <Screen back={back} leaveID="cycle-back" pageName={t.heroTitle}>
       <PlateView colors={gradient.cycle} style={styles.hero}>
         <View style={styles.heroTop}>
           <View style={styles.flex}>

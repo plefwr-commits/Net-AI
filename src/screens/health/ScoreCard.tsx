@@ -13,8 +13,28 @@ import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function ScoreCard({ score }: { score: HealthScore }) {
+export function ScoreCard({ score, started = true }: { score: HealthScore; /** Something has been logged: before that there is no score to show, only where it begins. */ started?: boolean }) {
   const [how, setHow] = useState(false);
+  if (!started) {
+    return (
+      <View style={[styles.card, styles.top]} testID="health-score-start">
+        <ProteinRing fill={0} diameter={size.badge} stroke={size.proteinRingStroke}>
+          <Icon name="heart-outline" tint={color.accent} big />
+        </ProteinRing>
+        <View style={styles.flex}>
+          <AppText variant="small" weight="semibold" tone="secondary">
+            {copy.health.scoreTitle}
+          </AppText>
+          <AppText variant="bodyLarge" weight="semibold">
+            {copy.health.scoreStart}
+          </AppText>
+          <AppText variant="small" tone="secondary">
+            {copy.health.scoreStartLine}
+          </AppText>
+        </View>
+      </View>
+    );
+  }
   return (
     <Pressable
       testID="health-score"
@@ -56,9 +76,12 @@ export function ScoreCard({ score }: { score: HealthScore }) {
           {copy.health.scoreHow}
         </AppText>
       ) : (
-        <AppText variant="caption" weight="semibold" tone="accent">
-          {copy.health.how} ›
-        </AppText>
+        <View style={styles.more}>
+          <AppText variant="small" weight="semibold" tone="accent">
+            {copy.health.how}
+          </AppText>
+          <Icon name="chevron-down" tint={color.accent} small />
+        </View>
       )}
     </Pressable>
   );
@@ -96,6 +119,7 @@ const styles = StyleSheet.create({
   card: { gap: spacing.md, padding: spacing.lg + spacing.xs, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   flex: { flex: 1, gap: spacing.xxs },
+  more: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   part: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   partLabel: { width: size.badge * 0.75 },
   track: { flex: 1, height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },

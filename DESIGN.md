@@ -57,6 +57,31 @@ why behind them.
    and streaks still celebrate with motion, sound and color (and respect
    Reduce Motion). Because everything around them is quiet, they land.
 
+10. **A way out, in the same place.** Every screen that isn't a tab has one
+    round button at the top left (`Screen back` or `close`): a chevron for a
+    place you went into, a cross for something that came up from below. Android's
+    back button does the same. Once the title scrolls away, the bar carries it.
+11. **One screen, one job, short.** A tab is one to two phone heights. More than
+    that becomes views to pick between (Progress: Week, Wins, Moves), rows that
+    open (Health), or pages of their own (Settings).
+12. **Never an empty screen, never a wall of zeros.** Before there is anything
+    to show, a list is an `EmptyState` (three drawn cards and how the first
+    thing gets there). Before the first meal, Progress and the health score say
+    where they start, and Home's one button is that meal.
+
+## Welcome
+
+The first thing anyone sees is what the app does, not a form: three meals land
+and fill the ring, then "Get started". Setup's bar (`BuiltBar`) counts one plan
+being built, from the first question to the last.
+
+## The camera
+
+There is one camera (`SnapWindow`): the live view, a gold shutter in it, photos
+from the library beside it and the light on a phone. Logging, a dish photo and a
+menu all use it, and Log food opens on it. Before the camera is allowed, the
+same window says what it's for.
+
 ## Home
 
 Top to bottom: the greeting, the week, the rings, the one main button, a line
@@ -80,6 +105,7 @@ before what the app wants to show you. The rings shrink on a short screen
 | A screen's name and its one line | `ScreenHeader` (`kicker` above, `side` for one small action) |
 | Anything typed | `TextField` (`round` beside a button, `tall`, `code`) |
 | A food with no photo | `FoodTile` in a row, `DishArt` where a photo would go |
+| A list with nothing in it yet | `EmptyState` |
 | A dish the app suggests | `DishRow` |
 | Start cooking, or a workout | `CookItButton` (white, gold edge, so it never competes with the gold one) |
 | A workout's icon | `ActivityTile` in a row, `ActivityIcon` alone |

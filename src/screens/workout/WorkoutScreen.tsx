@@ -23,7 +23,7 @@ import {
 } from '@core/workouts.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { NumberField } from '@/components/NumberField.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
@@ -154,17 +154,15 @@ export function WorkoutScreen() {
 
   return (
     <Screen
+      close={goBack}
       footer={
-        <>
-          <PrimaryButton
-            testID="log-workout"
-            label={copy.workout.log}
-            disabled={!valid}
-            onPress={onLog}
-            leading={<Icon name="flame" tint={color.onPrimary} />}
-          />
-          <TextLink label={copy.workout.back} onPress={goBack} />
-        </>
+        <PrimaryButton
+          testID="log-workout"
+          label={copy.workout.log}
+          disabled={!valid}
+          onPress={onLog}
+          leading={<Icon name="flame" tint={color.onPrimary} />}
+        />
       }
     >
       <ScreenHeader title={copy.workout.title} line={copy.workout.subtitleShare(share, mode)} />

@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
@@ -63,6 +63,9 @@ describe('Your progress', () => {
     expect(screen.getByTestId('bar-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 60g protein');
     expect(screen.getByTestId('best-day').props.children).toBe('Best protein day: Wednesday, 130g');
     expect(text()).toContain('Target 112g');
+    // One view at a time: levels and badges wait under Wins.
+    expect(screen.queryByTestId('badge-grid')).toBeNull();
+    await fireEvent.press(screen.getByTestId('progress-view-wins'));
     expect(screen.getByTestId('earned-first_protein_hit')).toBeTruthy();
     // 3 days: 20 + 10 each, plus 24 + 12 + 26 for protein = 152 XP, level 2.
     expect(text()).toContain('Level 2: Spark');
@@ -80,11 +83,26 @@ describe('Your progress', () => {
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });
 
-  it('starts empty and kind, with nothing logged yet', async () => {
+  it('starts with what grows here and one way to begin, never zeros or locks', async () => {
     await render(<ProgressScreen />);
-    expect(screen.getByTestId('best-day').props.children).toBe('Log a meal and your protein shows up here.');
-    expect(screen.getByTestId('progress-days').props.accessibilityLabel).toBe('Days logged: 0 of 7');
-    expect(screen.queryByTestId('earned-first_meal')).toBeNull();
+    expect(text()).toContain('Your story starts with one meal');
+    expect(text()).toContain('A streak that forgives');
+    expect(screen.queryByTestId('progress-days')).toBeNull();
+    expect(screen.queryByTestId('badge-grid')).toBeNull();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('progress-first-meal'));
+    expect(router.push).toHaveBeenCalledWith('/log');
+  });
+
+  it('opens on Wins from your level, and a tap picks another view', async () => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentMeals: [on('2026-12-02', 40)] }, status: 'ready', loads: 1 });
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ view: 'wins', at: '1' });
+    await render(<ProgressScreen />);
+    expect(screen.getByTestId('badge-grid')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('progress-view-week'));
+    expect(screen.getByTestId('progress-grid')).toBeTruthy();
+    expect(screen.queryByTestId('badge-grid')).toBeNull();
+    (useLocalSearchParams as jest.Mock).mockReturnValue({});
   });
 });
 
@@ -195,6 +213,7 @@ describe('Share your progress', () => {
       loads: 1,
     });
     await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(screen.getByTestId('moves-minutes').props.children).toBe('75 min');
     expect(screen.getByTestId('moves-vs-last').props.children).toBe('+45 min on last week');
     expect(screen.getByTestId('moves-streak').props.accessibilityLabel).toBe('2-week streak');
@@ -205,6 +224,7 @@ describe('Share your progress', () => {
     expect(text()).toContain('2 Power Ups'); // best week
     // How levels work opens on a tap.
     expect(text()).not.toContain('Each Power Up: +15 (up to 2 a day)');
+    await fireEvent.press(screen.getByTestId('progress-view-wins'));
     await fireEvent.press(screen.getByTestId('xp-how'));
     expect(text()).toContain('Each Power Up: +15 (up to 2 a day)');
     expect(screen.getByTestId('badge-mover').props.accessibilityLabel).toContain('Mover');
@@ -219,6 +239,7 @@ describe('Share your progress', () => {
       loads: 1,
     });
     await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(text()).toContain('Run, 30 min');
     await fireEvent.press(screen.getByTestId('repeat-run-30-moderate'));
     expect(screen.getByTestId('repeat-run-30-moderate-done').props.children).toBe('Logged!');
@@ -245,6 +266,7 @@ describe('Share your progress', () => {
       loads: 1,
     });
     await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(text()).toContain('Pace and distance bests');
     // The 5k this week is the fastest run (5:36 /km, 9:01 /mi), so it's new; the 10k from June is still the farthest.
     expect(text()).toContain('Farthest 6.2 mi · Fastest 9:01 /mi');
@@ -261,12 +283,14 @@ describe('Share your progress', () => {
       loads: 1,
     });
     await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(screen.getByTestId('distance-bests-hint').props.children).toBe('Describe a Power Up with a distance, like "ran 5k in 28 min", to set these.');
   });
 
   it('starts kind with no Power Ups yet', async () => {
-    homeDataStore.set({ server: emptyServerSnapshot('2026-12-02T17:00:00.000Z'), status: 'ready', loads: 1 });
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentMeals: [on('2026-12-02', 40)] }, status: 'ready', loads: 1 });
     await render(<ProgressScreen />);
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(screen.getByTestId('moves-empty').props.children).toBe('Your first Power Up sets your first personal best.');
     expect(screen.getByTestId('moves-streak').props.accessibilityLabel).toBe('Power Up this week to start a streak');
   });

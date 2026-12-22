@@ -12,7 +12,7 @@ import { Animated, Easing, Linking, Platform, Pressable, StyleSheet, View } from
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -401,12 +401,8 @@ export function SiriScreen() {
 
   return (
     <Screen
-      footer={
-        <>
-          {ios ? <PrimaryButton testID="open-shortcuts" label={s.openShortcuts} onPress={openShortcuts} /> : null}
-          <TextLink label={copy.settings.back} onPress={goBack} />
-        </>
-      }
+      back={goBack}
+      footer={ios ? <PrimaryButton testID="open-shortcuts" label={s.openShortcuts} onPress={openShortcuts} /> : undefined}
     >
       <ScreenHeader title={s.title} line={s.body} />
 

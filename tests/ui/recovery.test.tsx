@@ -327,6 +327,7 @@ describe('The muscle streak elsewhere (Stage 48)', () => {
     await cacheProfile(profile);
     await render(<ProgressScreen />);
     await flush();
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(words('muscle-progress-streak')).toBe('1-week streak');
     expect(screen.getAllByTestId(/^muscle-week-\d{4}-\d{2}-\d{2}$/)).toHaveLength(8);
     expect(label('muscle-week-2026-11-23')).toBe('Week of Nov 23: locked in');
@@ -337,6 +338,7 @@ describe('The muscle streak elsewhere (Stage 48)', () => {
     serve([eat(TODAY, 120)], []);
     await render(<ProgressScreen />);
     await flush();
+    await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(screen.queryByTestId('muscle-progress')).toBeNull();
   });
 

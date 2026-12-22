@@ -14,7 +14,7 @@ import { cleanName } from '@core/personal.ts';
 import { track } from '@/analytics/index.ts';
 import { ensureGuest } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
@@ -29,6 +29,7 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 
 import { ActivityField, SexField } from './BodyFields.tsx';
 import { BirthField, HeightField, UnitsField, WeightField } from './BodyPickers.tsx';
+import { BuiltBar, GOAL_SHARE } from './BuiltBar.tsx';
 import { KitchensField } from './KitchensField.tsx';
 import { EatingField, FocusField, NameField } from './PersonalFields.tsx';
 import { setupDraftStore, useSetupDraft } from './draftStore.ts';
@@ -45,33 +46,6 @@ const CARD_ICON: Record<AboutCard, IconName> = {
   eating: 'leaf',
   kitchens: 'earth',
 };
-
-/** "Your plan: 40% built": one gold bar that grows with every answer (Stage 24), and the only progress sign there is. */
-function BuiltBar({ pct, step, count }: { pct: number; step: number; count: number }) {
-  const reduceMotion = useReduceMotion();
-  const [fill] = useState(() => new Animated.Value(pct));
-  useEffect(() => {
-    if (reduceMotion) {
-      fill.setValue(pct);
-      return;
-    }
-    const anim = Animated.spring(fill, { toValue: pct, friction: 7, tension: 60, useNativeDriver: false });
-    anim.start();
-    return () => anim.stop();
-  }, [pct, fill, reduceMotion]);
-  return (
-    <View style={styles.built} testID="setup-built" accessible accessibilityLabel={copy.setup.stepDots(step, count)}>
-      <AppText variant="caption" weight="semibold" tone="accent" testID="setup-built-text">
-        {copy.setup.built(Math.round(pct))}
-      </AppText>
-      <View style={styles.builtTrack}>
-        <Animated.View style={[styles.builtFill, { width: fill.interpolate({ inputRange: [0, 100], outputRange: ['0%', '100%'] }) }]}>
-          <LinearGradient colors={gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.flex} />
-        </Animated.View>
-      </View>
-    </View>
-  );
-}
 
 /** The line under each question that answers back, springing in each time it changes. */
 function Reaction({ text }: { text: string }) {
@@ -187,7 +161,7 @@ export function AboutYouStep() {
               ? copy.setup.reactions[card]
               : null;
   // Built: each card done counts, and the one on screen counts half once answered.
-  const builtPct = Math.min(100, ((at + (filled ? 0.5 : 0)) / cards.length) * 100);
+  const builtPct = Math.min(100, GOAL_SHARE + ((at + (filled ? 0.5 : 0)) / cards.length) * (100 - GOAL_SHARE));
   // The optional cards read "Skip for now" until something is picked.
   const skippable =
     (card === 'name' && cleanName(draft.name) === null) ||
@@ -200,6 +174,19 @@ export function AboutYouStep() {
   return (
     <Screen
       page={card}
+      back={() => (at > 0 ? setIndex(at - 1) : router.back())}
+      bar={
+        <View style={styles.top}>
+          <BuiltBar pct={builtPct} step={at + 1} count={cards.length} />
+          {cheer ? (
+            <Animated.View pointerEvents="none" style={[styles.cheer, reduceMotion ? null : { opacity: fade, transform: [{ translateY: lift }] }]}>
+              <AppText weight="semibold" tone="accent" testID="step-cheer">
+                {cheer.text}
+              </AppText>
+            </Animated.View>
+          ) : null}
+        </View>
+      }
       footer={
         <>
           {failed ? (
@@ -225,21 +212,9 @@ export function AboutYouStep() {
               leading={<Icon name="arrow-forward" tint={color.onPrimary} />}
             />
           )}
-          <TextLink label={copy.setup.back} onPress={() => (at > 0 ? setIndex(at - 1) : router.back())} />
         </>
       }
     >
-      <View style={styles.top}>
-        <BuiltBar pct={builtPct} step={at + 1} count={cards.length} />
-        {cheer ? (
-          <Animated.View pointerEvents="none" style={[styles.cheer, reduceMotion ? null : { opacity: fade, transform: [{ translateY: lift }] }]}>
-            <AppText weight="semibold" tone="accent" testID="step-cheer">
-              {cheer.text}
-            </AppText>
-          </Animated.View>
-        ) : null}
-      </View>
-
       <Animated.View
         key={card}
         testID={`about-card-${card}`}
@@ -308,9 +283,6 @@ function BouncyIcon({ icon, answered }: { icon: IconName; answered: boolean }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   top: { gap: spacing.sm },
-  built: { gap: spacing.xs },
-  builtTrack: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
-  builtFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
   reaction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   cheer: { position: 'absolute', top: 0, right: 0 },
   card: { gap: spacing.lg },

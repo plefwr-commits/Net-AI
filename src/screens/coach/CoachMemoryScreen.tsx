@@ -139,7 +139,7 @@ export function CoachMemoryScreen() {
   }
 
   return (
-    <Screen footer={<TextLink label={m.back} onPress={goBack} testID="memory-back" />}>
+    <Screen back={goBack} leaveID="memory-back">
       <PlateView colors={gradient.protein} style={styles.hero}>
         <View style={styles.heroIcon}>
           <Icon name="bookmark" tint={color.onPrimary} big />

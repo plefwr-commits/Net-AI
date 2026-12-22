@@ -14,6 +14,7 @@ import { foodArtFor } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
+import { EmptyState } from '@/components/EmptyState.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
@@ -61,6 +62,8 @@ function cook(entry: CookbookEntry) {
   });
 }
 
+const DISHES = ['soup', 'pasta', 'curry'] as const;
+
 export function CookbookScreen() {
   const cookbook = useCookbook();
   const toGet = useShoppingList().filter((i) => !i.checked).length;
@@ -71,16 +74,14 @@ export function CookbookScreen() {
 
   return (
     <Screen
+      back={goBack}
       footer={
-        <>
-          <PrimaryButton
-            testID="cookbook-find"
-            label={copy.cookbook.findSomething}
-            onPress={() => router.push('/ideas')}
-            leading={<Icon name="albums" tint={color.onPrimary} />}
-          />
-          <TextLink label={copy.cookbook.back} onPress={goBack} />
-        </>
+        <PrimaryButton
+          testID="cookbook-find"
+          label={copy.cookbook.findSomething}
+          onPress={() => router.push('/ideas')}
+          leading={<Icon name="albums" tint={color.onPrimary} />}
+        />
       }
     >
       <ScreenHeader title={copy.cookbook.title} line={copy.cookbook.subtitle} />
@@ -101,9 +102,7 @@ export function CookbookScreen() {
       ) : null}
       {shown.length === 0 ? (
         loading ? null : (
-          <AppText tone="secondary" testID="cookbook-empty">
-            {filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty}
-          </AppText>
+          <EmptyState art={DISHES} testID="cookbook-empty" line={filter === 'saved' && cookbook.length > 0 ? copy.cookbook.emptySaved : copy.cookbook.empty} />
         )
       ) : (
         <View style={styles.list}>

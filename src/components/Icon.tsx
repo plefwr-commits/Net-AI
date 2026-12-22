@@ -8,6 +8,6 @@ import { color, readable, size } from '@/theme/tokens.ts';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 
-export function Icon({ name, tint = color.text, big = false, small = false, onDark = false }: { name: IconName; tint?: string; big?: boolean; small?: boolean; onDark?: boolean }) {
-  return <Ionicons name={name} size={big ? size.iconLg : small ? size.iconSm : size.iconMd} color={onDark ? tint : readable(tint)} />;
+export function Icon({ name, tint = color.text, big = false, small = false, hero = false, onDark = false }: { name: IconName; tint?: string; big?: boolean; small?: boolean; hero?: boolean; onDark?: boolean }) {
+  return <Ionicons name={name} size={hero ? size.iconHero : big ? size.iconLg : small ? size.iconSm : size.iconMd} color={onDark ? tint : readable(tint)} />;
 }

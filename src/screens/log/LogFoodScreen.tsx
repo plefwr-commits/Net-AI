@@ -1,6 +1,6 @@
 // Log food: four ways in (photo, search, barcode, type it in), then one confirm step.
-// Talk to log (Stage 34) sits on top as its own screen, since it logs several
-// foods at once. ?q= starts a search (from a food Talk to log couldn't find).
+// It opens on the camera. Your usuals sit right under it, then Talk to log
+// (Stage 34, its own screen, since it logs several foods at once) and Eating out. ?q= starts a search (from a food Talk to log couldn't find).
 // A snapped photo stays with the search until something is picked, then goes on
 // the meal it's logged as (only on this phone, see photos/mealPhotos).
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
@@ -130,6 +130,7 @@ export function LogFoodScreen() {
       // Its own key, so it always opens at the top.
       <Screen
         key="confirm"
+        back={() => setItem(null)}
         footer={
           <>
             <PrimaryButton testID="log-it" label={copy.log.logIt} onPress={logIt} />
@@ -141,9 +142,7 @@ export function LogFoodScreen() {
                   setMode('search');
                 }}
               />
-            ) : (
-              <TextLink label={copy.log.back} onPress={() => setItem(null)} />
-            )}
+            ) : null}
           </>
         }
       >
@@ -158,7 +157,7 @@ export function LogFoodScreen() {
   }
 
   return (
-    <Screen key="ways" footer={<TextLink label={copy.log.back} onPress={goHome} />}>
+    <Screen key="ways" close={goHome}>
       <View style={styles.header}>
         <ScreenHeader title={earlierDay ? copy.log.earlierTitle(weekdayOf(earlierDay)) : copy.log.title} testID="log-title" />
         {earlierDay ? <AppText tone="secondary">{copy.log.earlierDetail(dayTitle(earlierDay))}</AppText> : null}
@@ -171,6 +170,18 @@ export function LogFoodScreen() {
           <Segmented testID="earlier-meal" options={MEAL_KINDS.map((k) => ({ value: k, label: copy.ideas.meals[k] }))} value={mealKind} onChange={setMealKind} />
         </View>
       ) : null}
+      <Segmented
+        testID="log-mode"
+        options={MODES.map((m) => ({ value: m, label: copy.log.modes[m], icon: MODE_ICON[m] }))}
+        value={mode}
+        onChange={setMode}
+      />
+      {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
+      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} /> : null}
+      {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
+      {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
+      {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
+      <UsualsRow usuals={usuals} onLog={logUsual} />
       <LinkGroup>
         <SayHero
           testID="log-say"
@@ -188,18 +199,6 @@ export function LogFoodScreen() {
           />
         ) : null}
       </LinkGroup>
-      <UsualsRow usuals={usuals} onLog={logUsual} />
-      <Segmented
-        testID="log-mode"
-        options={MODES.map((m) => ({ value: m, label: copy.log.modes[m], icon: MODE_ICON[m] }))}
-        value={mode}
-        onChange={setMode}
-      />
-      {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
-      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} /> : null}
-      {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
-      {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
-      {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
     </Screen>
   );
 }

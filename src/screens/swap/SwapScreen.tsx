@@ -289,18 +289,11 @@ export function SwapScreen() {
     const option = flip.options[recipe.option];
     return (
       <Screen
-        footer={
-          <>
-            <PrimaryButton testID="log-swap" label={copy.swap.logIt} onPress={() => logFlip(flip, recipe.option)} />
-            <TextLink
-              label={copy.swap.back}
-              onPress={() => {
-                recipeRequest.current += 1;
-                setRecipe(null);
-              }}
-            />
-          </>
-        }
+        back={() => {
+          recipeRequest.current += 1;
+          setRecipe(null);
+        }}
+        footer={<PrimaryButton testID="log-swap" label={copy.swap.logIt} onPress={() => logFlip(flip, recipe.option)} />}
       >
         <PlateView colors={gradient.swap} style={styles.hero}>
           <DishPhoto name={option.name} height={size.photoHero} testID="flip-picture" />
@@ -357,7 +350,7 @@ export function SwapScreen() {
 
   if (state.kind === 'shuffling') {
     return (
-      <Screen footer={<TextLink label={copy.swap.back} onPress={startOver} />}>
+      <Screen back={startOver}>
         <FlipShuffle craving={state.craving} art={state.art} />
       </Screen>
     );
@@ -371,12 +364,9 @@ export function SwapScreen() {
     const tailored = flip.library !== null && (diet !== 'any' || avoid.length > 0);
     return (
       <Screen
-        footer={
-          <>
-            <TextLink testID="log-original" label={copy.swap.logOriginal} onPress={() => logOriginal(flip)} />
-            <TextLink testID="another-craving" label={copy.swap.anotherCraving} onPress={startOver} />
-          </>
-        }
+        back={startOver}
+        leaveID="another-craving"
+        footer={<TextLink testID="log-original" label={copy.swap.logOriginal} onPress={() => logOriginal(flip)} />}
       >
         <View style={styles.versus} testID="your-craving">
           <View style={styles.versusArt}>
@@ -436,12 +426,8 @@ export function SwapScreen() {
   const typed = craving.trim();
   return (
     <Screen
-      footer={
-        <>
-          <PrimaryButton testID="swap-button" label={copy.swap.swapIt} disabled={typed.length < 2} onPress={flipTyped} />
-          <TextLink label={copy.swap.back} onPress={goHome} />
-        </>
-      }
+      close={goHome}
+      footer={<PrimaryButton testID="swap-button" label={copy.swap.swapIt} disabled={typed.length < 2} onPress={flipTyped} />}
     >
       <ScreenHeader title={copy.swap.title} line={copy.swap.tagline} />
       <View style={styles.chips}>

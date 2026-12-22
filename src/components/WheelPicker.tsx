@@ -32,19 +32,30 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const [laidOut, setLaidOut] = useState(false);
   const reported = useRef<string | null>(null);
-  const ignoreUntil = useRef(0);
+  // Where the wheel is moving by itself, and until when. The rows it passes on
+  // the way are not the person's choice, so none of them is reported.
+  const aim = useRef(0);
+  const ownUntil = useRef(0);
   const index = Math.max(0, items.findIndex((i) => i.value === value));
 
+  // The first time, the wheel is already on its row when you see it. After that
+  // it glides to a value set from outside (the day, when a month is shorter).
   useEffect(() => {
     if (!laidOut || items[index]?.value === reported.current) return;
-    ignoreUntil.current = Date.now() + duration.rulerSettle;
+    const placing = reported.current === null;
+    aim.current = index * size.wheelItem;
+    ownUntil.current = Date.now() + (placing ? duration.rulerSettle : duration.rulerGlide);
     reported.current = items[index]?.value ?? null;
-    scroll.current?.scrollTo({ y: index * size.wheelItem, animated: reported.current !== null && picked });
+    scroll.current?.scrollTo({ y: aim.current, animated: !placing && picked });
   }, [index, items, laidOut, picked]);
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
-    if (Date.now() < ignoreUntil.current) return;
-    const i = Math.min(items.length - 1, Math.max(0, Math.round(event.nativeEvent.contentOffset.y / size.wheelItem)));
+    const { y } = event.nativeEvent.contentOffset;
+    if (Date.now() < ownUntil.current) {
+      if (Math.abs(y - aim.current) >= 1) return;
+      ownUntil.current = 0;
+    }
+    const i = Math.min(items.length - 1, Math.max(0, Math.round(y / size.wheelItem)));
     const next = items[i].value;
     if (next === reported.current && picked) return;
     reported.current = next;
@@ -79,6 +90,10 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
         decelerationRate="fast"
         scrollEventThrottle={16}
         onScroll={onScroll}
+        // A finger on the wheel always wins over the wheel's own glide.
+        onScrollBeginDrag={() => {
+          ownUntil.current = 0;
+        }}
         nestedScrollEnabled
         contentContainerStyle={styles.content}
       >

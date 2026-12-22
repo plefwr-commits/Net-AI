@@ -42,7 +42,7 @@ export function PhotoScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { photos } = useMealPhotos();
   const photo = photos.find((p) => p.id === id) ?? null;
-  return photo ? <OnePhoto key={photo.id} photo={photo} /> : <Screen center footer={<SecondaryButton testID="photo-close" label={copy.photos.back} onPress={goBack} />}>{null}</Screen>;
+  return photo ? <OnePhoto key={photo.id} photo={photo} /> : <Screen center close={goBack} leaveID="photo-close">{null}</Screen>;
 }
 
 function OnePhoto({ photo }: { photo: MealPhoto }) {
@@ -110,6 +110,8 @@ function OnePhoto({ photo }: { photo: MealPhoto }) {
   return (
     <Screen
       center
+      close={goBack}
+      leaveID="photo-close"
       footer={
         relight.kind === 'shown' ? (
           <>
@@ -121,7 +123,6 @@ function OnePhoto({ photo }: { photo: MealPhoto }) {
             {!photo.fresh && size && relight.kind !== 'failed' ? (
               <SecondaryButton testID="photo-relight" label={copy.photos.relight} disabled={relight.kind === 'working'} leading={<Icon name="sunny-outline" />} onPress={() => void tryIt()} />
             ) : null}
-            <SecondaryButton testID="photo-close" label={copy.photos.back} onPress={goBack} />
             <TextLink
               tone="muted"
               testID="photo-delete"

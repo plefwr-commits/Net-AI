@@ -43,7 +43,7 @@ describe("What I've learned (Stage 21)", () => {
     seed(3);
     await render(<LearnedScreen />);
     await flush();
-    expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('How well I know you: 5%');
+    expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('We just met');
     expect(text()).toContain('Log 2 more meals and I start learning what you love.');
     expect(screen.queryByTestId('learned-protein')).toBeNull();
   });
@@ -59,7 +59,7 @@ describe("What I've learned (Stage 21)", () => {
     learnStore.set((prev) => ({ ...prev, seen: new Set(known) }));
     await render(<LearnedScreen />);
     await flush();
-    expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('How well I know you: 33%');
+    expect(screen.getByTestId('learned-meter').props.accessibilityLabel).toBe('Getting to know you');
     expect(text()).toContain('You keep coming back to chicken and Greek yogurt.');
     expect(text()).toContain('You love bowls and Mexican food.');
     expect(text()).toContain('Chicken burrito bowl, 10 times');

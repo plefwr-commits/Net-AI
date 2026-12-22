@@ -2,6 +2,7 @@
   "ios": {
     "CFBundleDisplayName": "Net AI",
     "NSCameraUsageDescription": "Net AI usa la cámara para leer tus comidas y códigos de barras.",
+    "NSPhotoLibraryUsageDescription": "Net AI solo ve las fotos de comida que elijas.",
     "NSMicrophoneUsageDescription": "Net AI usa el micrófono para que puedas decir lo que comiste.",
     "NSSpeechRecognitionUsageDescription": "Net AI convierte lo que dices en los alimentos que comiste.",
     "NSHealthShareUsageDescription": "Net AI lee tus pasos y tu sueño para llenar tu check-in de la mañana y contar los pasos de tu misión del día.",

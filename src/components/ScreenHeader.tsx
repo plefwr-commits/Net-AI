@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
+import { usePageName } from './TopBar.tsx';
 
 export interface ScreenHeaderProps {
   title: string;
@@ -25,6 +26,7 @@ export interface ScreenHeaderProps {
 }
 
 export function ScreenHeader({ title, line, kicker, align = 'left', side, children, testID, kickerTestID }: ScreenHeaderProps) {
+  usePageName(title);
   const heading = (
     <AppText variant="headline" weight="bold" align={align} accessibilityRole="header" testID={testID} style={side ? styles.flex : null}>
       {title}

@@ -1,11 +1,11 @@
 // The Health hub (Stage 11): a health score, then advanced measurements, said
 // simply, all worked out from this person's body and logs (no request), with
-// tap-to-fill water glasses. Cards come in the order of
-// what matters most to them; each shows a number, how it's doing and what it
-// means, and a tap opens how it's worked out.
+// tap-to-fill water glasses. The measurements are one short list, in the order of
+// what matters most to them: each shows its number and how it's doing, and a tap
+// opens what it means and how it's worked out.
 
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { daysBetween, toAppDay } from '@core/days.ts';
@@ -13,7 +13,7 @@ import { cycleNow } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
-import { kgToLb } from '@core/units.ts';
+import { KG_PER_LB, kgToLb } from '@core/units.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -75,21 +75,30 @@ interface CardText {
   note?: string;
 }
 
+/** Grams per kilo said per pound, to two places: small numbers, so one place would round the difference away. */
+function perPound(perKg: number): number {
+  return Math.round(perKg * KG_PER_LB * 100) / 100;
+}
+
 function cardText(key: HealthKey, h: Health, profile: Profile): CardText {
   const imperial = profile.unitPreference === 'imperial';
   const t = copy.health;
   switch (key) {
     case 'energy':
       return { value: t.energyValue(h.energy.restKcal), line: t.energyLine(h.energy.dayKcal), how: t.energyHow, status: 'info', progress: null };
-    case 'protein':
+    case 'protein': {
+      const unit = imperial ? copy.setup.unitLb : copy.setup.unitKg;
+      const per = (perKg: number) => (imperial ? perPound(perKg) : perKg);
+      const average = h.protein.averagePerKg === null ? null : per(h.protein.averagePerKg);
       return {
-        value: t.proteinValue(h.protein.averagePerKg),
-        line: t.proteinLine(h.protein.averagePerKg, h.protein.targetPerKg),
-        how: t.proteinHow,
+        value: t.proteinValue(average, unit),
+        line: t.proteinLine(average, per(h.protein.targetPerKg), unit),
+        how: t.proteinHow(per(1.6), per(1.2), unit),
         status: h.protein.status,
         progress: h.protein.averagePerKg === null ? null : Math.min(1, h.protein.averagePerKg / h.protein.targetPerKg),
-        note: h.protein.older ? t.proteinOlder : undefined,
+        note: h.protein.older ? t.proteinOlder(per(1.2), unit) : undefined,
       };
+    }
     case 'active':
       return {
         value: t.activeValue(h.active.minutes, h.active.goal),
@@ -131,35 +140,48 @@ function cardText(key: HealthKey, h: Health, profile: Profile): CardText {
 }
 
 /** Today's water: tap a glass to fill up to it, tap the last full one to empty it. */
+const GLASSES_ACROSS = 7;
+
+/** The glasses in even rows (10 is five and five), so no row trails off. */
+function glassRows(target: number): number[][] {
+  const rows = Math.max(1, Math.ceil(target / GLASSES_ACROSS));
+  const across = Math.ceil(target / rows);
+  return Array.from({ length: rows }, (_, r) => Array.from({ length: across }, (__, c) => r * across + c));
+}
+
 function Glasses({ date, target, imperial }: { date: string; target: number; imperial: boolean }) {
   const glasses = useWater(date);
   return (
     <View style={styles.glassesWrap}>
-      <View style={styles.glasses}>
-        {Array.from({ length: target }, (_, i) => {
-          const full = i < glasses;
-          return (
-            <Pressable
-              key={i}
-              testID={`glass-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={copy.health.glassLabel(i + 1, full, imperial)}
-              hitSlop={size.hitSlop / 3}
-              onPress={() => {
-                const next = full && i === glasses - 1 ? i : i + 1;
-                if (next > glasses) {
-                  playHaptic(next === target ? 'stepDone' : 'tick');
-                  if (next === target) playSound('quest');
-                } else playHaptic('tick');
-                void setGlasses(date, next, target);
-              }}
-              style={[styles.glass, full && styles.glassFull]}
-            >
-              <Icon name={full ? 'water' : 'water-outline'} tint={full ? color.onPrimary : color.swap} />
-            </Pressable>
-          );
-        })}
-      </View>
+      {glassRows(target).map((row) => (
+        <View key={row[0]} style={styles.glasses}>
+          {row.map((i) => {
+            const full = i < glasses;
+            // A last row that's one short keeps its glasses the size of the others.
+            if (i >= target) return <View key={i} style={styles.glassGap} />;
+            return (
+              <Pressable
+                key={i}
+                testID={`glass-${i}`}
+                accessibilityRole="button"
+                accessibilityLabel={copy.health.glassLabel(i + 1, full, imperial)}
+                hitSlop={size.hitSlop / 3}
+                onPress={() => {
+                  const next = full && i === glasses - 1 ? i : i + 1;
+                  if (next > glasses) {
+                    playHaptic(next === target ? 'stepDone' : 'tick');
+                    if (next === target) playSound('quest');
+                  } else playHaptic('tick');
+                  void setGlasses(date, next, target);
+                }}
+                style={[styles.glass, full && styles.glassFull]}
+              >
+                <Icon name={full ? 'water' : 'water-outline'} tint={full ? color.onPrimary : color.swap} />
+              </Pressable>
+            );
+          })}
+        </View>
+      ))}
       <AppText variant="small" weight="semibold" tone={glasses >= target ? 'accent' : 'default'} testID="water-count">
         {glasses >= target ? copy.health.hydrated : copy.health.glasses(glasses, target, imperial)}
       </AppText>
@@ -167,64 +189,102 @@ function Glasses({ date, target, imperial }: { date: string; target: number; imp
   );
 }
 
-function HealthCard({ id, text, open, onToggle, children }: { id: HealthKey; text: CardText; open: boolean; onToggle: () => void; children?: React.ReactNode }) {
+/** One measurement: a row in the list, with its number and how it's doing. A tap opens what it means and how it's worked out. */
+function HealthMeasure({ id, text, open, first, onToggle }: { id: HealthKey; text: CardText; open: boolean; first: boolean; onToggle: () => void }) {
   const look = LOOK[id];
+  const status = copy.health.status[text.status];
   return (
     <Pressable
       testID={`health-${id}`}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       aria-expanded={open}
-      accessibilityLabel={`${copy.health.titles[id]}: ${text.value}. ${text.line}`}
+      accessibilityLabel={`${copy.health.titles[id]}: ${text.value || status}. ${text.line}`}
       onPress={onToggle}
-      style={({ pressed }) => [styles.card, pressed ? styles.cardPressed : null]}
+      style={({ pressed }) => [styles.measure, first ? null : styles.ruled, pressed ? styles.cardPressed : null]}
     >
       <View style={styles.cardTop}>
         <IconTile name={look.icon} />
-        <AppText variant="small" weight="semibold" tone="secondary" style={styles.flex}>
-          {copy.health.titles[id]}
-        </AppText>
-        {copy.health.status[text.status] ? (
+        <View style={styles.measureText}>
+          <AppText variant="small" tone="secondary">
+            {copy.health.titles[id]}
+          </AppText>
+          {text.value ? (
+            <AppText variant="bodyLarge" weight="bold" testID={`health-${id}-value`}>
+              {text.value}
+            </AppText>
+          ) : (
+            <AppText weight="semibold" tone="muted" testID={`health-${id}-status`}>
+              {status}
+            </AppText>
+          )}
+          {text.progress !== null ? (
+            <View style={styles.track}>
+              <View style={[styles.fill, { backgroundColor: look.tint, width: `${text.progress > 0 ? Math.max(4, Math.round(text.progress * 100)) : 0}%` }]} />
+            </View>
+          ) : null}
+        </View>
+        {text.value && status && text.status !== 'none' ? (
           <View style={styles.status}>
             <AppText variant="caption" weight="semibold" tone={STATUS_TONE[text.status]} testID={`health-${id}-status`}>
-              {copy.health.status[text.status]}
+              {status}
             </AppText>
           </View>
         ) : null}
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} tint={color.textMuted} small />
       </View>
-      <AppText variant="title" weight="bold" testID={`health-${id}-value`}>
-        {text.value}
-      </AppText>
-      {text.progress !== null ? (
-        <View style={styles.track}>
-          <View style={[styles.fill, { backgroundColor: look.tint, width: `${Math.max(4, Math.round(text.progress * 100))}%` }]} />
-        </View>
-      ) : null}
-      <AppText tone="secondary" testID={`health-${id}-line`}>
-        {text.line}
-      </AppText>
+      {open ? <Meaning id={id} text={text} /> : null}
+    </Pressable>
+  );
+}
+
+/** What a number means for this person, then how it's worked out. */
+function Meaning({ id, text }: { id: HealthKey; text: CardText }) {
+  return (
+    <>
+      <AppText testID={`health-${id}-line`}>{text.line}</AppText>
       {text.note ? (
         <AppText variant="small" weight="semibold" tone="accent">
           {text.note}
         </AppText>
       ) : null}
+      <View style={styles.how} testID={`health-${id}-how`}>
+        <AppText variant="small" weight="semibold" tone="accent">
+          {copy.health.how}
+        </AppText>
+        <AppText variant="small">{text.how}</AppText>
+      </View>
+    </>
+  );
+}
+
+/** Water is the one you do here, so it keeps its own card with the glasses on it. */
+function WaterCard({ text, open, onToggle, children }: { text: CardText; open: boolean; onToggle: () => void; children: ReactNode }) {
+  return (
+    <View style={styles.card}>
+      <Pressable
+        testID="health-water"
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
+        accessibilityLabel={`${copy.health.titles.water}: ${text.value}. ${text.line}`}
+        onPress={onToggle}
+        style={styles.cardTop}
+      >
+        <IconTile name={LOOK.water.icon} />
+        <View style={styles.measureText}>
+          <AppText variant="small" tone="secondary">
+            {copy.health.titles.water}
+          </AppText>
+          <AppText variant="bodyLarge" weight="bold" testID="health-water-value">
+            {text.value}
+          </AppText>
+        </View>
+        <Icon name={open ? 'chevron-up' : 'chevron-down'} tint={color.textMuted} small />
+      </Pressable>
       {children}
-      {open ? (
-        <View style={styles.how} testID={`health-${id}-how`}>
-          <AppText variant="small" weight="semibold" tone="accent">
-            {copy.health.how}
-          </AppText>
-          <AppText variant="small">{text.how}</AppText>
-        </View>
-      ) : (
-        <View style={styles.more}>
-          <AppText variant="small" weight="semibold" tone="accent">
-            {copy.health.how}
-          </AppText>
-          <Icon name="chevron-down" tint={color.accent} small />
-        </View>
-      )}
-    </Pressable>
+      {open ? <Meaning id="water" text={text} /> : null}
+    </View>
   );
 }
 
@@ -316,6 +376,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const [open, setOpen] = useState<HealthKey | null>(null);
+  const cycle = useCycle();
 
   const day = toAppDay(nowMs, timeZone).date;
   useEffect(() => {
@@ -360,6 +421,20 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   });
   const imperial = profile.unitPreference === 'imperial';
   const glassTarget = glassesFor(health.water.ml, imperial);
+  const toggle = (key: HealthKey) => {
+    playHaptic('select');
+    if (open !== key) track('health_detail_opened', { metric: key });
+    setOpen(open === key ? null : key);
+  };
+  const modeOn = glp1.glp1.on || (cycle.on && !profile.pregnantOrBreastfeeding);
+  const ways = (
+    <LinkGroup>
+      <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
+      {profile.pregnantOrBreastfeeding ? null : <CycleEntry today={today} />}
+      <LabEntry today={today} />
+      <ReportEntry today={today} timeZone={timeZone} />
+    </LinkGroup>
+  );
 
   return (
     <Screen tab={inTab}>
@@ -370,28 +445,20 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
         ) : null}
       </ScreenHeader>
-      <ScoreCard score={score} />
-      <LinkGroup>
-        <LabEntry today={today} />
-        <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
-        {profile.pregnantOrBreastfeeding ? null : <CycleEntry today={today} />}
-        <ReportEntry today={today} timeZone={timeZone} />
-      </LinkGroup>
-      {order.map((key) => (
-        <HealthCard
-          key={key}
-          id={key}
-          text={cardText(key, health, profile)}
-          open={open === key}
-          onToggle={() => {
-            playHaptic('select');
-            if (open !== key) track('health_detail_opened', { metric: key });
-            setOpen(open === key ? null : key);
-          }}
-        >
-          {key === 'water' ? <Glasses date={today} target={glassTarget} imperial={imperial} /> : null}
-        </HealthCard>
-      ))}
+      <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} />
+      {/* A mode that's on (a shield to fill, a phase) comes before the measurements; until then it waits below. */}
+      {modeOn ? ways : null}
+      <WaterCard text={cardText('water', health, profile)} open={open === 'water'} onToggle={() => toggle('water')}>
+        <Glasses date={today} target={glassTarget} imperial={imperial} />
+      </WaterCard>
+      <View style={styles.list}>
+        {order
+          .filter((key) => key !== 'water')
+          .map((key, i) => (
+            <HealthMeasure key={key} id={key} first={i === 0} text={cardText(key, health, profile)} open={open === key} onToggle={() => toggle(key)} />
+          ))}
+      </View>
+      {modeOn ? null : ways}
     </Screen>
   );
 }
@@ -409,15 +476,19 @@ const styles = StyleSheet.create({
   },
   cardPressed: { backgroundColor: color.surfaceRaised },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  more: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   status: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm + spacing.xxs, paddingVertical: spacing.xxs },
   track: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   how: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
+  list: { borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, overflow: 'hidden' },
+  measure: { gap: spacing.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  ruled: { borderTopWidth: size.hairline, borderTopColor: color.border },
+  measureText: { flex: 1, gap: spacing.xxs },
   glassesWrap: { gap: spacing.sm },
-  glasses: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  glasses: { flexDirection: 'row', gap: spacing.sm },
+  glassGap: { flex: 1 },
   glass: {
-    width: size.touchMin - spacing.xs,
+    flex: 1,
     height: size.touchMin - spacing.xs,
     borderRadius: radius.md,
     borderWidth: size.borderWidth,

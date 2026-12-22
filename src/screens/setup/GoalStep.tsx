@@ -6,9 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import type { Goal } from '@core/types.ts';
 
-import { AppText } from '@/components/AppText.tsx';
-import { useSession } from '@/auth/session.ts';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import type { IconName } from '@/components/Icon.tsx';
 import { OptionCard } from '@/components/OptionCard.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -17,6 +15,7 @@ import { copy } from '@/copy/en-US.ts';
 import { FriendCodePill } from '@/screens/invites/FriendCodePill.tsx';
 import { spacing } from '@/theme/tokens.ts';
 
+import { BuiltBar, GOAL_SHARE } from './BuiltBar.tsx';
 import { updateDraft, useSetupDraft } from './draftStore.ts';
 
 const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
@@ -24,29 +23,20 @@ const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pa
 
 export function GoalStep() {
   const draft = useSetupDraft();
-  const session = useSession();
   return (
     <Screen
+      back={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))}
+      bar={<BuiltBar pct={draft.goal === null ? 0 : GOAL_SHARE} />}
       footer={
-        <>
-          <PrimaryButton
-            testID="goal-continue"
-            label={copy.setup.continue}
-            disabled={draft.goal === null}
-            onPress={() => router.push('/setup/about-you')}
-          />
-          {session.status === 'ready' ? null : (
-            <TextLink testID="have-account" label={copy.signIn.haveAccount} onPress={() => router.push('/sign-in')} />
-          )}
-        </>
+        <PrimaryButton
+          testID="goal-continue"
+          label={copy.setup.continue}
+          disabled={draft.goal === null}
+          onPress={() => router.push('/setup/about-you')}
+        />
       }
     >
-      <View style={styles.header}>
-        <AppText variant="caption" tone="secondary">
-          {copy.setup.stepCount(1)}
-        </AppText>
-        <ScreenHeader title={copy.setup.goalTitle} line={copy.setup.goalSubtitle} />
-      </View>
+      <ScreenHeader title={copy.setup.goalTitle} line={copy.setup.goalSubtitle} />
       <View style={styles.options} accessibilityRole="radiogroup">
         {GOALS.map((goal) => (
           <OptionCard
@@ -66,6 +56,5 @@ export function GoalStep() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.sm },
   options: { gap: spacing.md },
 });

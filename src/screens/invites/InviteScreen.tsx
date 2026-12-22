@@ -288,13 +288,12 @@ export function InviteScreen() {
 
   return (
     <Screen
+      close={goBack}
+      leaveID="invite-close"
       footer={
         <>
           {button}
-          <View style={styles.links}>
-            {code && !guest ? <TextLink testID="invite-copy" label={copied ? iv.copied : iv.copyCode} onPress={() => void onCopy()} /> : null}
-            <TextLink testID="invite-close" label={iv.close} onPress={goBack} />
-          </View>
+          {code && !guest ? <TextLink testID="invite-copy" label={copied ? iv.copied : iv.copyCode} onPress={() => void onCopy()} /> : null}
         </>
       }
     >

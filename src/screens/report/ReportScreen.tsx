@@ -254,18 +254,17 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
 
   return (
     <Screen
+      back={back}
+      leaveID="report-back"
       footer={
-        <View style={styles.footer}>
-          <PrimaryButton
-            testID="report-make"
-            label={phase.kind === 'done' ? t.makeAgain : t.make}
-            busy={busy}
-            busyLabel={t.making}
-            onPress={() => void make()}
-            leading={<Icon name="document-text" tint={color.onPrimary} small />}
-          />
-          <TextLink testID="report-back" label={t.back} onPress={back} />
-        </View>
+        <PrimaryButton
+          testID="report-make"
+          label={phase.kind === 'done' ? t.makeAgain : t.make}
+          busy={busy}
+          busyLabel={t.making}
+          onPress={() => void make()}
+          leading={<Icon name="document-text" tint={color.onPrimary} small />}
+        />
       }
     >
       {phase.kind === 'done' && !reduceMotion ? <Confetti /> : null}

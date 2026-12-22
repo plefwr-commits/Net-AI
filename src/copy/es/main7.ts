@@ -56,7 +56,7 @@ export const esPart7: Part7 = {
   },
   coach: {
     eyebrow: 'Coach',
-    protein_days: (hit: number, days: number) => `Lograste tu proteína ${formatNumber(hit)} de los últimos ${formatNumber(days)} días.`,
+    protein_days: (hit: number, days: number) => `Lograste tu proteína en ${formatNumber(hit)} de ${formatNumber(days)} días.`,
     best_protein_meal: (meal: string, grams: number) => `Tu comida con más proteína esta semana: ${meal}, ${formatGrams(grams)}.`,
     lunch_rhythm: (time: string) => `Casi siempre registras el almuerzo cerca de las ${time}. Buen ritmo.`,
     swaps: (count: number) => `${count === 1 ? '1 antojo volteado' : `${formatNumber(count)} antojos volteados`} hasta ahora. Cada uno contó.`,
@@ -65,7 +65,7 @@ export const esPart7: Part7 = {
     total_meals: (count: number) => `Has registrado ${formatNumber(count)} comidas en total.`,
     top_protein_food: (food: string) => `La mayor parte de tu proteína viene de ${food}. Buena elección.`,
     sources: {
-      protein_days: (days: number) => `De tus últimos ${formatNumber(days)} días.`,
+      protein_days: (days: number) => `De los ${formatNumber(days)} días antes de hoy.`,
       best_protein_meal: 'De las comidas de esta semana.',
       lunch_rhythm: 'De tus últimos 7 días.',
       swaps: 'De todos tus antojos volteados.',

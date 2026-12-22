@@ -38,7 +38,7 @@ export function PlusRow() {
   return (
     <LinkRow
       testID="settings-plus"
-      icon="trending-down-outline"
+      icon="diamond-outline"
       iconTone={view.claimable !== null ? 'accent' : 'default'}
       title={p.name}
       badge={view.active || gifted !== null ? <PlusBadge /> : null}

@@ -38,6 +38,9 @@ export const photosCopy = {
   leaveOut: "Don't keep this photo",
   carried: 'Your photo goes with whatever you pick.',
   another: 'Take another photo',
+  fromLibrary: 'Choose a photo you took',
+  flashOn: 'Turn the flash on',
+  flashOff: 'Turn the flash off',
 
   // ---------- A photo for a meal or a dish that has none
   add: 'Add a photo',

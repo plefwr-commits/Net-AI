@@ -147,7 +147,7 @@ function DayRoute({ nodes, landsAtG, targetG }: { nodes: RouteNode[]; landsAtG: 
               <AppText variant="caption" weight="semibold" tone={n.kind === 'here' ? 'energy' : 'muted'}>
                 {n.kind === 'here' ? `${copy.stop.nowTag}  ${copy.coachNudge.slots[n.slot]}` : n.kind === 'done' ? `${copy.coachNudge.slots[n.slot]}  ${copy.stop.logged}` : `${copy.coachChat.path.times[n.slot]}  ${copy.coachNudge.slots[n.slot]}`}
               </AppText>
-              <AppText weight={n.kind === 'here' ? 'bold' : 'semibold'} numberOfLines={1} tone={n.kind === 'done' ? 'muted' : 'default'}>
+              <AppText weight={n.kind === 'here' ? 'bold' : 'semibold'} numberOfLines={2} tone={n.kind === 'done' ? 'muted' : 'default'}>
                 {n.name}
               </AppText>
               {n.planned ? (
@@ -250,7 +250,7 @@ export function StopScreen() {
   if (!stop || !dish) {
     const hit = targetG > 0 && proteinG >= targetG;
     return (
-      <Screen footer={<PrimaryButton testID="stop-home" label={copy.stop.backHome} onPress={goHome} />}>
+      <Screen close={goHome} footer={<PrimaryButton testID="stop-home" label={copy.stop.backHome} onPress={goHome} />}>
         {hit ? <Confetti /> : null}
         <View style={styles.empty} testID={hit ? 'stop-hit' : 'stop-none'}>
           <View style={[styles.emptyIcon, hit && styles.emptyIconHit]}>
@@ -330,7 +330,7 @@ export function StopScreen() {
   );
 
   return (
-    <Screen footer={footer}>
+    <Screen close={goHome} footer={footer}>
       <ScreenHeader kicker={copy.stop.kicker} title={copy.stop.heading[stop.slot]} testID="stop-title" />
 
       <FadeIn key={dish.name} style={styles.hero}>

@@ -19,7 +19,6 @@ import { daysToGo, POINTS_PER_TIER, type SeasonTheme, TIER_COUNT, trophyFor, TRO
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { LinkRow } from '@/components/LinkRow.tsx';
-import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
@@ -110,7 +109,7 @@ function SeasonView({ now, toGo, history }: { now: SeasonNow; toGo: number; hist
   const trophies = history.filter((h) => h.trophy !== null);
 
   return (
-    <Screen footer={<TextLink label={copy.seasons.back} onPress={leave} testID="season-back" />}>
+    <Screen back={leave} leaveID="season-back" pageName={theme.name}>
       <FadeIn>
         <PlateView colors={colors} style={styles.hero} testID="season-hero">
           <View style={styles.heroTop}>
