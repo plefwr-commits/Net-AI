@@ -210,9 +210,17 @@ function HealthMeasure({ id, text, open, first, onToggle }: { id: HealthKey; tex
             {copy.health.titles[id]}
           </AppText>
           {text.value ? (
-            <AppText variant="bodyLarge" weight="bold" testID={`health-${id}-value`}>
-              {text.value}
-            </AppText>
+            // The number and how it's doing share a line above the bar, so neither squeezes the title.
+            <View style={styles.reading}>
+              <AppText variant="bodyLarge" weight="bold" testID={`health-${id}-value`}>
+                {text.value}
+              </AppText>
+              {status && text.status !== 'none' ? (
+                <AppText variant="caption" weight="semibold" tone={STATUS_TONE[text.status]} testID={`health-${id}-status`}>
+                  {status}
+                </AppText>
+              ) : null}
+            </View>
           ) : (
             <AppText weight="semibold" tone="muted" testID={`health-${id}-status`}>
               {status}
@@ -224,13 +232,6 @@ function HealthMeasure({ id, text, open, first, onToggle }: { id: HealthKey; tex
             </View>
           ) : null}
         </View>
-        {text.value && status && text.status !== 'none' ? (
-          <View style={styles.status}>
-            <AppText variant="caption" weight="semibold" tone={STATUS_TONE[text.status]} testID={`health-${id}-status`}>
-              {status}
-            </AppText>
-          </View>
-        ) : null}
         <Icon name={open ? 'chevron-up' : 'chevron-down'} tint={color.textMuted} small />
       </View>
       {open ? <Meaning id={id} text={text} /> : null}
@@ -476,7 +477,7 @@ const styles = StyleSheet.create({
   },
   cardPressed: { backgroundColor: color.surfaceRaised },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  status: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm + spacing.xxs, paddingVertical: spacing.xxs },
+  reading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: spacing.sm },
   track: { height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill },
   how: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },

@@ -1,5 +1,5 @@
 // The health score at the top of the Health hub (Stage 11): a ring that sweeps
-// to the score, four habit bars, and the quickest win for this person. Also a
+// to the score, four habit bars across the card, and the quickest win for this person. Also a
 // compact version for Home, which opens the hub.
 
 import { useState } from 'react';
@@ -56,17 +56,19 @@ export function ScoreCard({ score, started = true }: { score: HealthScore; /** S
           <AppText variant="title" weight="bold" testID="health-score-label">
             {copy.health.scoreLabels[score.label]}
           </AppText>
-          {SCORE_PARTS.map((part) => (
-            <View key={part} style={styles.part} accessible accessibilityLabel={`${copy.health.parts[part]}: ${Math.round(score.parts[part] * 100)}%`}>
-              <AppText variant="caption" tone="secondary" style={styles.partLabel}>
-                {copy.health.parts[part]}
-              </AppText>
-              <View style={styles.track}>
-                <View style={[styles.fill, { width: `${Math.max(3, Math.round(score.parts[part] * 100))}%` }]} />
-              </View>
-            </View>
-          ))}
         </View>
+      </View>
+      <View style={styles.parts}>
+        {SCORE_PARTS.map((part) => (
+          <View key={part} style={styles.part} accessible accessibilityLabel={`${copy.health.parts[part]}: ${Math.round(score.parts[part] * 100)}%`}>
+            <AppText variant="caption" tone="secondary" style={styles.partLabel}>
+              {copy.health.parts[part]}
+            </AppText>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.max(3, Math.round(score.parts[part] * 100))}%` }]} />
+            </View>
+          </View>
+        ))}
       </View>
       <AppText weight="semibold" testID="health-quickest-win">
         {copy.health.quickestWin(copy.health.wins[score.quickestWin])}
@@ -121,7 +123,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1, gap: spacing.xxs },
   more: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   part: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  partLabel: { width: size.badge * 0.75 },
+  parts: { gap: spacing.xs },
+  partLabel: { width: size.badge },
   track: { flex: 1, height: size.pageDot, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   fill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.protein },
   peek: {
