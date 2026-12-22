@@ -453,7 +453,7 @@ export function SwapScreen() {
         ) : null}
       </View>
 
-      <CravingTiles cravings={cravingsInOrder(profile?.kitchens ?? [])} progress={progress} loved={profile?.kitchens ?? []} onPick={(c) => flipBuiltIn(c, '')} />
+      <CravingTiles cravings={cravingsInOrder(profile?.kitchens ?? [])} progress={progress} started={totals.made > 0} loved={profile?.kitchens ?? []} onPick={(c) => flipBuiltIn(c, '')} />
 
       <TextField
         testID="craving-input"

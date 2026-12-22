@@ -732,7 +732,7 @@ const styles = StyleSheet.create({
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
-  tile: { minHeight: size.coachTile, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
+  tile: { flexGrow: 1, minHeight: size.coachTile, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, padding: spacing.md, justifyContent: 'space-between', gap: spacing.sm },
   tileIcon: {
     width: size.coachTileIcon,
     height: size.coachTileIcon,

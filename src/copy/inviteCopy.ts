@@ -4,7 +4,7 @@
 export const inviteCopy = {
   // ---------- The invite screen
   eyebrow: 'Invite friends',
-  title: 'Give a month, get a month',
+  title: 'Give a month,\nget a month',
   subtitle: (going: number) => `Every friend who joins gets a month of Plus free. When they log meals on ${going} days, you get a month too.`,
   ticketKicker: 'Net AI Plus',
   ticketFree: '1 month free',
@@ -50,6 +50,8 @@ export const inviteCopy = {
   haveCode: 'Got a code from a friend?',
   pendingSaved: (code: string) => `Friend's month saved: ${code}. It opens when you finish.`,
   offline: "Can't reach your invites right now.",
+  soon: 'Invites open soon. Your own code will be right here.',
+  soonOk: 'Got it',
   retry: 'Try again',
   close: 'Close',
 

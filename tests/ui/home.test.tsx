@@ -913,7 +913,7 @@ describe('Home: workouts (Stage 3)', () => {
   it('Stage 11: greets them by name with a line for what matters most, and celebrates by name', async () => {
     const sam = { ...profile, displayName: 'Sam', focus: 'strength' as const };
     await renderHome(snapshotJson({ ...seen, profile: sam }), sam);
-    expect(screen.getByTestId('home-title').props.children).toBe('Good afternoon, Sam'); // noon
+    expect(screen.getByTestId('home-title').props.children).toBe('Good\u00A0afternoon, Sam'); // noon
     expect(screen.getByTestId('focus-line').props.children).toBe("Protein builds strength. Let's feed it.");
     expect(screen.queryByTestId('make-it-yours')).toBeNull();
     await act(async () => levelUpStore.set(4));
@@ -980,6 +980,19 @@ describe('Home: workouts (Stage 3)', () => {
     (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await fireEvent.press(screen.getByTestId('what-fits-button'));
     expect(requestWhatFits).toHaveBeenCalledWith({ kcal: 0, proteinG: 0, workoutBonusKcal: 160 });
+  });
+
+  it("answers What fits next with the app's own recipe when the AI can't, and logs it in one tap", async () => {
+    await renderHome(snapshotJson(seen));
+    (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'user_daily' });
+    await fireEvent.press(screen.getByTestId('what-fits-button'));
+    expect(screen.getByTestId('what-fits-protein')).toBeTruthy();
+    expect(screen.getByTestId('what-fits-house-line').props.children).toBe("That's today's AI. These are Net AI's own recipes, picked for your day.");
+    expect(screen.getByTestId('what-fits-cook')).toBeTruthy();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('what-fits-log'));
+    expect(screen.queryByTestId('what-fits-card')).toBeNull();
+    expect(screen.queryByTestId('noMealsYet')).toBeNull();
   });
 });
 

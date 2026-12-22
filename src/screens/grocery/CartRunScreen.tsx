@@ -630,7 +630,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
+  tileWrap: { flexBasis: '40%', flexGrow: 1 },
   tile: {
     alignItems: 'center',
     gap: spacing.xs,

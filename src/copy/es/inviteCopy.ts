@@ -6,7 +6,7 @@ import type { Widen } from '../types.ts';
 export const inviteCopyEs: Widen<typeof inviteCopy> = {
   // ---------- The invite screen
   eyebrow: 'Invita amigos',
-  title: 'Regala un mes, gana un mes',
+  title: 'Regala un mes,\ngana un mes',
   subtitle: (going: number) => `Cada amigo que se une recibe un mes de Plus gratis. Cuando registre comidas en ${going} días, tú también ganas un mes.`,
   ticketKicker: 'Net AI Plus',
   ticketFree: '1 mes gratis',
@@ -52,6 +52,8 @@ export const inviteCopyEs: Widen<typeof inviteCopy> = {
   haveCode: '¿Un amigo te dio un código?',
   pendingSaved: (code: string) => `Mes de tu amigo guardado: ${code}. Se abre cuando termines.`,
   offline: 'No podemos cargar tus invitaciones ahora.',
+  soon: 'Las invitaciones abren pronto. Tu código va a estar aquí mismo.',
+  soonOk: 'Entendido',
   retry: 'Intentar de nuevo',
   close: 'Cerrar',
 

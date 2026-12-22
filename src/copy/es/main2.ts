@@ -6,7 +6,7 @@ import type { Widen } from '../types.ts';
 
 type Part2 = Pick<Widen<Copy>, 'usuals' | 'log' | 'whatFits' | 'ideas' | 'home' | 'flip' | 'power' | 'health' | 'personal'>;
 
-const GREETINGS = { morning: 'Buenos días', afternoon: 'Buenas tardes', evening: 'Buenas noches' } as const;
+const GREETINGS = { morning: 'Buenos\u00A0días', afternoon: 'Buenas\u00A0tardes', evening: 'Buenas\u00A0noches' } as const;
 
 export const esPart2: Part2 = {
   usuals: {
@@ -100,6 +100,9 @@ export const esPart2: Part2 = {
     doneDetail: 'Reparte otra vez para cinco ideas nuevas.',
     dealAgain: 'Repartir 5 más',
     noneRightNow: 'No pudimos repartir ideas ahora.',
+    house: 'De las recetas de Net AI, elegidas para tu día.',
+    houseLimit: 'Ya usaste la IA de hoy. Estas son recetas de Net AI, elegidas para tu día.',
+    houseGuest: 'Estas son recetas de Net AI. Regístrate gratis para recibir también ideas de la IA.',
     tryAgain: 'Intentar de nuevo',
     back: 'Atrás',
     homeTitle: 'Ideas de comida',

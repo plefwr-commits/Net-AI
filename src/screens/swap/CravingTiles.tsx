@@ -25,11 +25,14 @@ const NONE: CravingProgress = { made: 0, total: 0, mastered: false };
 export function CravingTiles({
   cravings,
   progress,
+  started,
   loved = [],
   onPick,
 }: {
   cravings: readonly LibraryCraving[];
   progress: ReadonlyMap<string, CravingProgress>;
+  /** Something is collected: only then do the tiles count, with a dot for each flip. */
+  started: boolean;
   loved?: readonly Kitchen[];
   onPick: (craving: LibraryCraving) => void;
 }) {
@@ -49,6 +52,7 @@ export function CravingTiles({
                 key={craving.key}
                 craving={craving}
                 progress={progress.get(craving.key) ?? NONE}
+                started={started}
                 lovedKitchen={craving.kitchens?.find((k) => loved.includes(k)) ?? null}
                 order={r * PER_ROW + c}
                 onPick={onPick}
@@ -66,12 +70,14 @@ export function CravingTiles({
 function Tile({
   craving,
   progress,
+  started,
   lovedKitchen,
   order,
   onPick,
 }: {
   craving: LibraryCraving;
   progress: CravingProgress;
+  started: boolean;
   lovedKitchen: Kitchen | null;
   order: number;
   onPick: (craving: LibraryCraving) => void;
@@ -114,7 +120,7 @@ function Tile({
         ) : null}
         <FoodArt name={cravingArt(craving.key)} />
         <TileLabel tone={progress.mastered ? 'gold' : 'default'}>{craving.label}</TileLabel>
-        {progress.total > 0 ? (
+        {started && progress.total > 0 ? (
           <View style={styles.dots} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             {Array.from({ length: progress.total }, (_, i) => (
               <View

@@ -1,11 +1,14 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
+import { RECIPES } from '@core/recipes.ts';
+
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { deckStore } from '@/ideas/deck.ts';
+import { resetHouseTurns } from '@/ideas/house.ts';
 import { requestMealIdeas } from '@/ideas/ideasApi.ts';
 import { lastLogStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
@@ -58,6 +61,7 @@ beforeEach(async () => {
   setOutboxForTests('user-1', outbox);
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   deckStore.set({ kind: 'pick' });
+  resetHouseTurns();
   lastLogStore.set(null);
   await cacheProfile(profile);
 });
@@ -164,21 +168,45 @@ describe('Meal ideas deck', () => {
     expect(screen.getByTestId('ideas-at-max')).toBeTruthy();
   });
 
-  it('offers to try again when no deck comes back, and shows the AI limit with a sign-up for guests', async () => {
-    (requestMealIdeas as jest.Mock).mockResolvedValueOnce({ status: 'fallback' });
+  it("deals the app's own recipes when the AI can't answer, says so, and different ones next time", async () => {
+    (requestMealIdeas as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await render(<IdeasScreen />);
     await fireEvent.press(screen.getByTestId('deal-ideas'));
     await flush();
-    expect(screen.getByTestId('ideas-fallback')).toBeTruthy();
-    expect(text()).toContain('Try again');
-
-    sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true });
-    (requestMealIdeas as jest.Mock).mockResolvedValueOnce({ status: 'limit', scope: 'guest_lifetime' });
+    expect(screen.getByTestId('idea-counter').props.children).toBe('1 of 5');
+    expect(screen.getByTestId('ideas-house-line').props.children).toBe("From Net AI's own recipes, picked for your day.");
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(text()).not.toMatch(BANNED);
+    const deckOf = () => {
+      const s = deckStore.get();
+      return s.kind === 'deck' ? s.ideas : [];
+    };
+    const first = deckOf();
+    // Real dishes from the collection, for lunch, inside the day's calories.
+    expect(first.every((d) => RECIPES.some((r) => r.name === d.name && r.meal === 'lunch' && r.calories <= 1615))).toBe(true);
+    await act(async () => deckStore.set({ kind: 'done', meal: 'lunch' }));
     await fireEvent.press(screen.getByTestId('deal-ideas'));
     await flush();
-    expect(screen.getByTestId('ideas-limit').props.children).toBe('Sign up free to keep scanning.');
-    expect(countPrimaryButtons(screen.toJSON())).toBe(0);
+    const names = first.map((d) => d.name);
+    expect(deckOf().filter((d) => names.includes(d.name))).toEqual([]);
+  });
+
+  it('still deals at the AI limit, with a way to more', async () => {
+    sessionStore.set({ status: 'ready', userId: 'guest-1', isGuest: true });
+    (requestMealIdeas as jest.Mock).mockResolvedValueOnce({ status: 'limit', scope: 'guest_lifetime' });
+    await render(<IdeasScreen />);
+    await fireEvent.press(screen.getByTestId('deal-ideas'));
+    await flush();
+    expect(screen.getByTestId('idea-card')).toBeTruthy();
+    expect(screen.getByTestId('ideas-house-line').props.children).toBe("These are Net AI's own recipes. Sign up free for ideas from AI too.");
     await fireEvent.press(screen.getByTestId('ideas-sign-up'));
     expect(router.push).toHaveBeenCalledWith('/sign-in');
+
+    await act(async () => deckStore.set({ kind: 'pick' }));
+    (requestMealIdeas as jest.Mock).mockResolvedValueOnce({ status: 'limit', scope: 'free_daily' });
+    await fireEvent.press(screen.getByTestId('deal-ideas'));
+    await flush();
+    await fireEvent.press(screen.getByTestId('plus-limit-ideas'));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/plus', params: { from: 'limit-ideas' } });
   });
 });

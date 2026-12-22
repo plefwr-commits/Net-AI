@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { currentUserId } from '@/auth/session.ts';
 import { bootStore } from '@/boot/boot.ts';
 import { getSupabase } from '@/lib/supabase.ts';
+import { withMealExtras } from '@/meals/mealExtras.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { getOutbox, outboxReady } from '@/offline/index.ts';
 import { cacheProfile, rowToProfile } from '@/profile/profile.ts';
@@ -94,6 +95,7 @@ async function fetchHome(): Promise<void> {
     const { data, error } = await getSupabase().rpc('home_snapshot', { p_tz: deviceTimeZone() });
     if (error) throw new Error(error.message);
     const parsed = parseSnapshot(data as Record<string, unknown>);
+    parsed.server.recentMeals = await withMealExtras(userId, parsed.server.recentMeals);
     homeDataStore.set((prev) => ({ server: parsed.server, status: 'ready', loads: prev.loads + 1 }));
     outbox?.fetchSucceeded(marker);
     if (parsed.profileRow) await cacheProfile(rowToProfile(parsed.profileRow));

@@ -283,7 +283,12 @@ export function GrabScreen() {
         key="problem"
         close={goBack}
         leaveID="grab-back"
-        footer={action}
+        footer={
+          <>
+            {action}
+            {problem === 'failed' || problem === 'limit' ? <TextLink testID="grab-to-ideas" label={copy.grab.toIdeas} onPress={() => router.replace('/ideas')} /> : null}
+          </>
+        }
       >
         <FadeIn style={styles.head}>
           <Icon name={problem === 'unreadable' ? 'lock-closed' : problem === 'not_food' ? 'restaurant' : 'cloud-offline'} tint={color.swap} big />

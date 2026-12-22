@@ -619,7 +619,11 @@ export const size = {
   activityTile: 88,
   minutesChip: 56,
   /** Meal ideas deck: the card, how far a drag must go to decide, where a decided card flies, its tilt, and the peeking card behind. */
-  ideaCard: 400,
+  ideaCard: 384,
+  /** Tall enough for the picture too. */
+  ideaCardTall: 480,
+  /** Under this, the front keeps to the name, the hook and the numbers. */
+  ideaCardTight: 356,
   ideaSwipeThreshold: 110,
   ideaFlyDistance: 560,
   ideaTiltDeg: 12,

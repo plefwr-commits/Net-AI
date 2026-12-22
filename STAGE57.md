@@ -108,6 +108,9 @@ Migration `20270109000100_stage57_invites.sql`:
 
 Sign out and Delete account clear both.
 
+A server without `invite_snapshot()` (its update hasn't run yet) isn't an error to retry:
+the invite screen says invites open soon, and Settings and Plus stop offering them.
+
 ## Events
 
 `invite_opened` (`from`), `invite_shared` (`how`: share or copy), `invite_redeemed`

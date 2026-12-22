@@ -19,7 +19,10 @@ the run page. Nothing fails because of it.
 ## Turn it on (about two minutes)
 
 1. **Make a Supabase access token.** In the Supabase dashboard, open your account menu,
-   then **Access Tokens**, then **Generate new token**. Name it "GitHub Ship" and copy it.
+   then **Access Tokens**, then **Generate new token**. Name it "GitHub Ship", give it
+   access to the Net AI project only, and set two permissions to read and write:
+   **Database** (to apply updates) and **Edge Functions** (to deploy them). Copy it: it's
+   shown once. When it expires, make a new one and replace the secret.
 2. **Save it in GitHub, not anywhere else.** In the GitHub repository, open **Settings**,
    **Secrets and variables**, **Actions**, then **New repository secret**. Name it
    `SUPABASE_ACCESS_TOKEN` and paste the token. GitHub encrypts it, hides it in logs and

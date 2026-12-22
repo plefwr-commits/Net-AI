@@ -79,7 +79,7 @@ export function PrimaryButton({ label, onPress, disabled = false, busy = false, 
   );
 }
 
-export function SecondaryButton({ label, onPress, disabled = false, testID, leading }: ButtonProps) {
+export function SecondaryButton({ label, onPress, disabled = false, testID, leading, tall = false }: ButtonProps & { /** Beside a primary button, as tall as it is. */ tall?: boolean }) {
   const press = usePressScale();
   return (
     <Animated.View style={{ transform: [{ scale: press.scale }] }}>
@@ -94,6 +94,7 @@ export function SecondaryButton({ label, onPress, disabled = false, testID, lead
         onPressOut={press.pressOut}
         style={({ pressed }) => [
           styles.secondary,
+          tall ? styles.tall : null,
           { backgroundColor: pressed ? color.surfaceRaised : color.surface },
         ]}
       >
@@ -143,6 +144,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     overflow: 'hidden',
   },
+  tall: { minHeight: size.buttonHeight },
   secondary: {
     minHeight: size.touchMin,
     borderRadius: radius.pill,

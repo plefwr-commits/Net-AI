@@ -21,11 +21,15 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { EmptyState } from '@/components/EmptyState.tsx';
+import { loadCoachMemory, memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
+import { coachPrefs } from '@/coach/nextStop.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { todayState } from '@/home/today.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
+import { dealHouse } from '@/ideas/house.ts';
+import { useTaste } from '@/learn/taste.ts';
 import { deal, deckDrag, deckStore, flyAway, justDragged, logTopIdea, noteDrag, resetDeck, settleBack } from '@/ideas/deck.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
@@ -34,6 +38,7 @@ import { usePrices } from '@/value/prices.ts';
 import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
+import { HouseNote } from './HouseNote.tsx';
 import { IdeaCard } from './IdeaCard.tsx';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
@@ -79,11 +84,16 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const timeZone = useTimeZone();
   const state = useStore(deckStore);
   const prices = usePrices();
+  // How tall a card can be here; measured, so the title, the note and the buttons are never covered.
+  const [room, setRoom] = useState<number>(size.ideaCard);
+  const learning = useTaste();
+  const memory = useCoachMemory();
   const [meal, setMeal] = useState<MealKind>(() => mealForNow(timeZone));
   const [flipped, setFlipped] = useState<number | null>(null);
 
   useEffect(() => {
     resetDeck();
+    void loadCoachMemory();
     track('meal_ideas_opened');
   }, []);
 
@@ -93,7 +103,9 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     if (!profile) return;
     const today = todayState(profile, data.server, ops, timeZone);
     setFlipped(null);
-    void deal(kind, { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus });
+    void deal(kind, { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus }, () =>
+      dealHouse(kind, today, coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory))),
+    );
   }
 
   // ---- The deck
@@ -110,29 +122,37 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
         close={inTab ? undefined : goHome}
         scroll={false}
         footer={
-          <>
-            <PrimaryButton testID="idea-log" label={copy.ideas.logIt} onPress={() => flyAway('log')} leading={<Icon name="checkmark" tint={color.onPrimary} />} />
-            <SecondaryButton testID="idea-skip" label={copy.ideas.skip} onPress={() => flyAway('skip')} leading={<Icon name="play-skip-forward" tint={color.accent} />} />
-          </>
+          // Side by side, the way the card swipes: pass to the left, log to the right.
+          <View style={styles.choices}>
+            <View style={styles.flex}>
+              <SecondaryButton tall testID="idea-skip" label={copy.ideas.skip} onPress={() => flyAway('skip')} />
+            </View>
+            <View style={styles.log}>
+              <PrimaryButton testID="idea-log" label={copy.ideas.logIt} onPress={() => flyAway('log')} leading={<Icon name="checkmark" tint={color.onPrimary} />} />
+            </View>
+          </View>
         }
       >
-        <View style={styles.deckHeader}>
-          <AppText variant="headline" weight="bold" accessibilityRole="header" style={styles.flex}>
-            {copy.ideas.title}
-          </AppText>
-          <AppText variant="small" weight="semibold" tone="secondary" testID="idea-counter">
-            {copy.ideas.counter(state.index + 1, state.ideas.length)}
-          </AppText>
+        <View style={styles.heading}>
+          <View style={styles.deckHeader}>
+            <AppText variant="headline" weight="bold" accessibilityRole="header" style={styles.flex}>
+              {copy.ideas.title}
+            </AppText>
+            <AppText variant="small" weight="semibold" tone="secondary" testID="idea-counter">
+              {copy.ideas.counter(state.index + 1, state.ideas.length)}
+            </AppText>
+          </View>
+          {state.house ? <HouseNote house={state.house} from="ideas" /> : null}
+          {state.atMax ? (
+            <AppText variant="small" tone="secondary" testID="ideas-at-max">
+              {copy.ideas.atMax}
+            </AppText>
+          ) : null}
         </View>
-        {state.atMax ? (
-          <AppText variant="small" tone="secondary" testID="ideas-at-max">
-            {copy.ideas.atMax}
-          </AppText>
-        ) : null}
-        <View style={styles.deck}>
+        <View style={styles.deck} onLayout={(e) => setRoom(Math.max(0, e.nativeEvent.layout.height - 2 * size.ideaPeekOffset))}>
           {next ? (
             <View style={styles.peek} pointerEvents="none" importantForAccessibility="no-hide-descendants">
-              <IdeaCard idea={next} mealLabel={mealLabel} flipped={false} value={values[state.index + 1]} best={best === state.index + 1} />
+              <IdeaCard idea={next} mealLabel={mealLabel} room={room} flipped={false} value={values[state.index + 1]} best={best === state.index + 1} />
             </View>
           ) : null}
           <Animated.View
@@ -144,6 +164,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
               testID="idea-card"
               idea={idea}
               mealLabel={mealLabel}
+              room={room}
               value={values[state.index]}
               best={best === state.index}
               flipped={flipped === state.index}
@@ -223,8 +244,11 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
 
 const styles = StyleSheet.create({
   group: { gap: spacing.sm, alignItems: 'stretch' },
+  heading: { gap: spacing.xs },
   deckHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   deck: { flex: 1, justifyContent: 'center' },
+  choices: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  log: { flex: 2 },
   peek: { ...StyleSheet.absoluteFill, justifyContent: 'center', transform: [{ translateY: size.ideaPeekOffset }, { scale: size.ideaPeekScale }], opacity: opacity.muted },
   stamp: {
     position: 'absolute',

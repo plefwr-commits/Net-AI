@@ -14,12 +14,14 @@ import { logMeal } from '@/meals/mealActions.ts';
 import { createStore } from '@/state/store.ts';
 import { duration, size } from '@/theme/tokens.ts';
 
+import type { House } from './house.ts';
 import { requestMealIdeas } from './ideasApi.ts';
 
 export type DeckState =
   | { kind: 'pick' }
   | { kind: 'loading'; meal: MealKind }
-  | { kind: 'deck'; meal: MealKind; ideas: MealIdea[]; index: number; atMax: boolean }
+  /** `house` when the cards are the app's own recipes, not Claude's. */
+  | { kind: 'deck'; meal: MealKind; ideas: MealIdea[]; index: number; atMax: boolean; house: House | null }
   | { kind: 'done'; meal: MealKind }
   | { kind: 'fallback'; meal: MealKind }
   | { kind: 'limit'; scope: AiLimitScope };
@@ -47,14 +49,21 @@ export interface DayNumbers {
   workoutBonusKcal: number;
 }
 
-export async function deal(meal: MealKind, day: DayNumbers): Promise<void> {
+/** Claude's five, or the app's own five when Claude can't answer. Only a way of eating with no recipe at all sees neither. */
+export async function deal(meal: MealKind, day: DayNumbers, own: () => { ideas: MealIdea[]; atMax: boolean }): Promise<void> {
   if (deckStore.get().kind === 'loading') return;
   deckStore.set({ kind: 'loading', meal });
   deckDrag.setValue(0);
   const result = await requestMealIdeas({ meal, ...day });
   if (result.status === 'ok') {
-    deckStore.set({ kind: 'deck', meal, ideas: result.ideas, index: 0, atMax: result.atMax });
+    deckStore.set({ kind: 'deck', meal, ideas: result.ideas, index: 0, atMax: result.atMax, house: null });
     track('meal_ideas_dealt', { meal, count: result.ideas.length });
+    return;
+  }
+  const { ideas, atMax } = own();
+  if (ideas.length > 0) {
+    deckStore.set({ kind: 'deck', meal, ideas, index: 0, atMax, house: { limit: result.status === 'limit' ? result.scope : null } });
+    track('meal_ideas_dealt', { meal, count: ideas.length, own: true });
   } else if (result.status === 'limit') {
     deckStore.set({ kind: 'limit', scope: result.scope });
   } else {

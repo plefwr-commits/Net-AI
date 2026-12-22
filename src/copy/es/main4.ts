@@ -32,7 +32,7 @@ function clockTime(appMinutes: number): string {
   const h = Math.floor(m / 60);
   const min = m % 60;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''}\u00A0${h < 12 ? 'a.\u00A0m.' : 'p.\u00A0m.'}`;
 }
 
 export const esPart4: Part4 = {

@@ -109,9 +109,9 @@ export const coachMemoryCopyEs: Widen<typeof coachMemoryCopy> = {
     },
     front_load: {
       title: 'Cárgala temprano',
-      why: (pct: number) => `El ${pct}% de tu proteína llegó después de las 5 p. m.`,
-      how: 'Llega a la mitad de tu objetivo antes de las 5 p. m. en 3 días. Un almuerzo más grande lo logra.',
-      goal: (n: number) => `${n} días con la mitad antes de las 5 p. m.`,
+      why: (pct: number) => `El ${pct}% de tu proteína llegó después de las 5\u00A0p.\u00A0m.`,
+      how: 'Llega a la mitad de tu objetivo antes de las 5\u00A0p.\u00A0m. en 3 días. Un almuerzo más grande lo logra.',
+      goal: (n: number) => `${n} días con la mitad antes de las 5\u00A0p.\u00A0m.`,
     },
     protein_days: {
       title: 'Lógralo 4 veces',

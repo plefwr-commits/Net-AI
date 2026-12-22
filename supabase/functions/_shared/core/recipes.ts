@@ -922,7 +922,11 @@ function loveScore(r: Recipe, prefs: RecipePrefs): number {
  * it rotates among the top three for that focus, so the first pick fits it.
  */
 export function startIndex(meal: MealKind, today: LocalDate, prefs: RecipePrefs = NO_PREFS): number {
-  const list = recipesFor(meal, prefs);
+  return firstPick(recipesFor(meal, prefs), today, prefs);
+}
+
+/** The same, in a list already picked with recipesFor (and maybe narrowed since). */
+export function firstPick(list: readonly Recipe[], today: LocalDate, prefs: RecipePrefs = NO_PREFS): number {
   const count = list.length;
   if (count === 0) return 0;
   const focused = prefs.focus && prefs.focus !== 'health' && prefs.focus !== 'confidence' ? Math.min(3, count) : count;

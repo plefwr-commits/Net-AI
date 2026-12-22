@@ -15,15 +15,17 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { startGift } from '@/invites/invites.ts';
+import { inviteStore, startGift } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { shortDate } from '@/plus/plus.ts';
+import { useStore } from '@/state/store.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const iv = copy.invites;
 
 export function PlusGiftPanel({ snapshot, nowMs, paid, busy }: { snapshot: InviteSnapshot | null; nowMs: number; paid: boolean; busy: boolean }) {
   const [started, setStarted] = useState(false);
+  const soon = useStore(inviteStore).status === 'soon';
   const until = snapshot ? giftedUntil(snapshot.gifts, nowMs) : null;
   const waiting = snapshot ? waitingGifts(snapshot) : [];
   const first = waiting[0];
@@ -66,6 +68,7 @@ export function PlusGiftPanel({ snapshot, nowMs, paid, busy }: { snapshot: Invit
     );
   }
 
+  if (soon) return null;
   return (
     <Pressable
       testID="plus-invite"

@@ -50,8 +50,8 @@ export function Segmented<T extends string>({ options, value, onChange, testID, 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   wrap: { flexWrap: 'wrap' },
-  // A last one on its own keeps its column instead of stretching across.
-  half: { flexBasis: '40%', maxWidth: '49%' },
+  // A last one on its own fills its row, so no grid ends on a gap.
+  half: { flexBasis: '40%' },
   tight: { paddingHorizontal: spacing.xs },
   segment: {
     flex: 1,

@@ -3,7 +3,6 @@
 
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react-native';
 import { router } from 'expo-router';
-import { Dimensions } from 'react-native';
 
 import { CRAVINGS } from '@core/flips.ts';
 
@@ -21,6 +20,7 @@ import { NotFoundScreen } from '@/screens/notFound/NotFoundScreen.tsx';
 import { GardenScreen } from '@/screens/garden/GardenScreen.tsx';
 import { SwapScreen } from '@/screens/swap/SwapScreen.tsx';
 import { IdeaCard } from '@/screens/ideas/IdeaCard.tsx';
+import { size } from '@/theme/tokens.ts';
 
 import { profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons } from './helpers.ts';
@@ -91,16 +91,17 @@ describe('Food without a photo', () => {
 
   it('gives an idea a picture panel, or the drawing beside its name on a short phone', async () => {
     const idea = { name: 'Turkey burrito', hook: '40g protein', portion: '1 burrito', calories: 520, protein_g: 40, minutes: 10, ingredients: ['1 tortilla'], steps: ['Roll it.'] };
-    const window = Dimensions.get('window');
-    const tall = await render(<IdeaCard idea={idea} mealLabel="Lunch" flipped={false} />);
+    const tall = await render(<IdeaCard idea={idea} mealLabel="Lunch" room={size.ideaCardTall} flipped={false} onCook={jest.fn()} testID="card" />);
     const drawing = () => screen.getByTestId('food-art-wrap', { includeHiddenElements: true });
     expect(drawing().props.style).toEqual(expect.objectContaining({ flex: 1 }));
     await tall.unmount();
-    Dimensions.set({ window: { ...window, width: 360, height: 640 } });
-    const short = await render(<IdeaCard idea={idea} mealLabel="Lunch" flipped={false} />);
+    const short = await render(<IdeaCard idea={idea} mealLabel="Lunch" room={size.ideaCard} flipped={false} onCook={jest.fn()} testID="card" />);
     expect(drawing().props.style).toBeNull();
+    expect(screen.getByTestId('card-cook')).toBeTruthy();
     await short.unmount();
-    Dimensions.set({ window });
+    // Shorter still: cooking it waits on the back, with the recipe.
+    await render(<IdeaCard idea={idea} mealLabel="Lunch" room={320} flipped={false} onCook={jest.fn()} testID="card" />);
+    expect(screen.queryByTestId('card-cook')).toBeNull();
   });
 
   it('draws every craving, with no emoji anywhere on the screen', async () => {

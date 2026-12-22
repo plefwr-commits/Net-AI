@@ -205,6 +205,25 @@ describe('Invite friends (Stage 57)', () => {
   });
 });
 
+describe('a server without invites yet', () => {
+  it('says they open soon, with nothing to retry, and Settings stops offering them', async () => {
+    server({ invite_snapshot: () => ({ error: { message: 'Could not find the function', code: 'PGRST202' } }) });
+    await render(<InviteScreen />);
+    await flush();
+    expect(allText(screen.toJSON()).join(' ')).toContain('Invites open soon.');
+    expect(screen.queryByTestId('invite-retry')).toBeNull();
+    expect(screen.queryByTestId('invite-share')).toBeNull();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await screen.unmount();
+    await render(<InviteRow />);
+    expect(screen.queryByTestId('settings-invite')).toBeNull();
+    await screen.unmount();
+    await render(<PlusGiftPanel snapshot={null} nowMs={NOW} paid={false} busy={false} />);
+    expect(screen.queryByTestId('plus-invite')).toBeNull();
+    await screen.unmount();
+  });
+});
+
 describe("Opening a friend's code (Stage 57)", () => {
   it('fills the ticket as the code is typed, then opens the month', async () => {
     const opened = snap({ code: 'ABC234', invited_at: iso(NOW), gifts: [friendGift(NOW)] });

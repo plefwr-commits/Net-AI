@@ -7,7 +7,7 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
 export const feelCopyEs: Widen<typeof feelCopy> = {
-  cardTitle: '¿Cómo te sientes?',
+  cardTitle: 'Un chequeo rápido',
   slotWords: { morning: 'esta mañana', afternoon: 'esta tarde', evening: 'esta noche' },
   ask: (slotWord: string) => `¿Cómo te sientes ${slotWord}?`,
   dims: { energy: 'Energía', mood: 'Ánimo', gut: 'Estómago' },

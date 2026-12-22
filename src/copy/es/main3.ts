@@ -37,7 +37,7 @@ function clockTime(appMinutes: number): string {
   const h = Math.floor(m / 60);
   const min = m % 60;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''}\u00A0${h < 12 ? 'a.\u00A0m.' : 'p.\u00A0m.'}`;
 }
 
 export const esPart3: Part3 = {
@@ -304,7 +304,7 @@ export const esPart3: Part3 = {
       move: { name: 'Modo Movimiento', bonus: 'Cada Power Up gana +25 (2 al día)', line: 'Cada entrenamiento te sube en el camino.' },
       chef: { name: 'Temporada Chef', bonus: 'Cada receta que cocinas gana +25 (2 al día)', line: 'Cocina guiado y sube de nivel tu cocina.' },
       flip: { name: 'Fiesta de Antojos', bonus: 'Cada antojo volteado gana +25', line: 'Voltea tus antojos, duplica los puntos.' },
-      early: { name: 'Temporada Madrugadora', bonus: 'El desayuno registrado antes de las 9 a. m. gana +25', line: 'Mañanas fuertes, subida rápida.' },
+      early: { name: 'Temporada Madrugadora', bonus: 'El desayuno registrado antes de las 9\u00A0a.\u00A0m. gana +25', line: 'Mañanas fuertes, subida rápida.' },
       streak: { name: 'Cumbre de Rachas', bonus: 'Cada día seguido gana +20', line: 'Aparece día tras día y mira cómo se acumula.' },
     },
     daysToGo: (n: number) => (n === 0 ? '¡Último día!' : n === 1 ? 'Falta 1 día' : `Faltan ${formatNumber(n)} días`),
@@ -314,7 +314,7 @@ export const esPart3: Part3 = {
     points: (n: number) => `${formatNumber(n)} pts`,
     toNext: (n: number, tier: number) => `${formatNumber(n)} pts para el nivel ${formatNumber(tier)}`,
     top: '¡Nivel máximo! Eres Campeón de la Temporada.',
-    ranks: { start: 'Listo para subir', rookie: 'Novato', contender: 'Contendiente', pro: 'Pro', champion: 'Campeón de la Temporada' },
+    ranks: { start: 'Listo para subir', rookie: 'Novato', contender: 'Retador', pro: 'Pro', champion: 'Campeón de la Temporada' },
     stickers: ['Chispa', 'Brote', 'Estrella', 'Trofeo de bronce', 'Cohete', 'Diamante', 'Planeta', 'Trofeo de plata', 'Llama', 'Rayo', 'Listón', 'Trofeo de oro'],
     trophies: { bronze: 'Trofeo de bronce', silver: 'Trofeo de plata', gold: 'Trofeo de oro' },
     bonusTitle: 'El bono de esta temporada',

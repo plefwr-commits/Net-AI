@@ -258,6 +258,7 @@ export function InviteScreen() {
   const code = snapshot?.code ?? null;
   const guest = session.isGuest;
   const failed = invites.status === 'error' && !snapshot;
+  const soon = invites.status === 'soon' && !snapshot;
 
   async function onCopy() {
     if (!code) return;
@@ -270,6 +271,8 @@ export function InviteScreen() {
   let button;
   if (guest) {
     button = <PrimaryButton testID="invite-sign-up" label={iv.guestButton} onPress={() => router.push('/sign-in')} />;
+  } else if (soon) {
+    button = <PrimaryButton testID="invite-soon-ok" label={iv.soonOk} onPress={goBack} />;
   } else if (failed) {
     button = <PrimaryButton testID="invite-retry" label={iv.retry} onPress={() => void loadInvites(true)} />;
   } else {
@@ -298,7 +301,7 @@ export function InviteScreen() {
       }
     >
       <FadeIn>
-        <ScreenHeader align="center" kicker={iv.eyebrow} title={iv.title} line={iv.subtitle(INVITE_GOING_DAYS)} />
+        <ScreenHeader align="center" kicker={iv.eyebrow} title={iv.title} line={soon && !guest ? iv.soon : iv.subtitle(INVITE_GOING_DAYS)} testID="invite-title" />
       </FadeIn>
 
       <FadeIn delayMs={duration.stagger}>

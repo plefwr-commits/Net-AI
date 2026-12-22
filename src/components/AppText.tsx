@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, type TextProps } from 'react-native';
+import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
 
 import { color, fontFamily, fontSize, letterSpacing, lineHeight, readable, readableBig } from '@/theme/tokens.ts';
 
@@ -37,6 +37,13 @@ const bigTone: Partial<Record<TextTone, string>> = {
 const TIGHT = new Set<TextVariant>(['headline', 'display', 'hero']);
 const SNUG = new Set<TextVariant>(['title', 'bodyLarge']);
 
+// No lonely last word: titles share their words evenly between lines, and
+// longer text keeps at least two together. Each platform has its own switch
+// (the web's is a style React Native's types don't know).
+const wrap = (how: 'balance' | 'pretty') => (Platform.OS === 'web' ? ({ textWrap: how } as TextStyle) : null);
+const EVEN = wrap('balance');
+const PRETTY = wrap('pretty');
+
 export interface AppTextProps extends TextProps {
   variant?: TextVariant;
   tone?: TextTone;
@@ -46,11 +53,15 @@ export interface AppTextProps extends TextProps {
 }
 
 export function AppText({ variant = 'body', tone = 'default', weight = 'regular', align, style, children, ...rest }: AppTextProps) {
+  const title = TIGHT.has(variant) || SNUG.has(variant);
   return (
     <Text
+      lineBreakStrategyIOS="push-out"
+      textBreakStrategy={title ? 'balanced' : 'highQuality'}
       {...rest}
       style={[
         styles.base,
+        title ? EVEN : PRETTY,
         {
           fontSize: fontSize[variant],
           lineHeight: lineHeight[variant],

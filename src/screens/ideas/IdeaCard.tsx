@@ -2,7 +2,7 @@
 // protein-first hook, the numbers); a tap turns it over to the recipe.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import type { MealIdea } from '@core/aiSchemas.ts';
 import type { DishValue } from '@core/proteinValue.ts';
@@ -19,12 +19,14 @@ import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
-/** The most of the phone's height a card may take, so its title and buttons always fit around it. */
-const SHORT_SHARE = 0.55;
+/** Beside the drawing, a longer name than this takes three big lines, so it's set smaller. */
+const LONG_NAME = 30;
 
 export interface IdeaCardProps {
   idea: MealIdea;
   mealLabel: string;
+  /** The height the screen has for a card, between the title and the buttons. */
+  room: number;
   flipped: boolean;
   onFlip?: () => void;
   /** Stage 15: opens Chef mode on this idea (the top card only). */
@@ -35,10 +37,11 @@ export interface IdeaCardProps {
   testID?: string;
 }
 
-export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = null, best = false, testID }: IdeaCardProps) {
-  const { height } = useWindowDimensions();
+export function IdeaCard({ idea, mealLabel, room, flipped, onFlip, onCook, value = null, best = false, testID }: IdeaCardProps) {
   // No room for a picture on a short phone: the drawing sits next to the name.
-  const short = height * SHORT_SHARE < size.ideaCard;
+  const short = room < size.ideaCardTall;
+  // Shorter still: the front keeps to the name, the hook and the numbers, and cooking it waits on the back with the recipe.
+  const tight = room < size.ideaCardTight;
   // A dish they've made and snapped before shows their own photo.
   const photo = useDishPhoto(idea.name);
   const price = value ? <ValueChip per20g={value.per20g} tier={value.tier} short testID={testID ? `${testID}-value` : undefined} /> : null;
@@ -49,7 +52,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
       accessibilityHint={flipped ? copy.ideas.tapToFlipBack : copy.ideas.tapForRecipe}
       onPress={onFlip}
       disabled={!onFlip}
-      style={[styles.card, { height: Math.min(size.ideaCard, height * SHORT_SHARE) }]}
+      style={[styles.card, { height: Math.min(short ? size.ideaCard : size.ideaCardTall, room) }]}
     >
       <LinearGradient colors={gradient.card} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
       <View style={styles.top}>
@@ -89,6 +92,9 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
           <AppText variant="bodyLarge" weight="semibold">
             {idea.name}
           </AppText>
+          <AppText variant="small" tone="secondary">
+            {idea.portion}
+          </AppText>
           {onCook ? <CookItButton testID={testID ? `${testID}-cook-back` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
           <AppText variant="small" weight="semibold" tone="secondary">
             {copy.ideas.ingredients}
@@ -109,7 +115,7 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
         </ScrollView>
       ) : (
         <View style={styles.front}>
-          {photo ? (
+          {photo && !tight ? (
             <PhotoFrame uri={photo.uri} label={copy.photos.of(idea.name)} testID={testID ? `${testID}-picture` : undefined}>
               {price ? <View style={styles.sticker}>{price}</View> : null}
             </PhotoFrame>
@@ -117,17 +123,19 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
             <DishArt name={idea.name} />
           )}
           <View style={styles.nameRow}>
-            {short && !photo ? <FoodTile name={foodArtFor(idea.name)} big /> : null}
-            <AppText variant="title" weight="bold" numberOfLines={2} style={styles.flex}>
+            {short && (tight || !photo) ? <FoodTile name={foodArtFor(idea.name)} big /> : null}
+            <AppText variant={tight || (short && idea.name.length > LONG_NAME) ? 'bodyLarge' : 'title'} weight="bold" numberOfLines={3} style={styles.flex}>
               {idea.name}
             </AppText>
           </View>
           <AppText weight="semibold" tone="protein">
             {idea.hook}
           </AppText>
-          <AppText variant="small" tone="secondary">
-            {idea.portion}
-          </AppText>
+          {tight ? null : (
+            <AppText variant="small" tone="secondary">
+              {idea.portion}
+            </AppText>
+          )}
           <View style={styles.chips}>
             <View style={[styles.chip, { backgroundColor: color.proteinSoft }]}>
               <AppText variant="small" weight="semibold" tone="protein">
@@ -139,9 +147,9 @@ export function IdeaCard({ idea, mealLabel, flipped, onFlip, onCook, value = nul
                 {copy.swap.caloriesChip(idea.calories)}
               </AppText>
             </View>
-            {photo ? null : price}
+            {photo || tight ? null : price}
           </View>
-          {onCook ? <CookItButton testID={testID ? `${testID}-cook` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
+          {onCook && !tight ? <CookItButton testID={testID ? `${testID}-cook` : undefined} detail={copy.chef.stepsCount(idea.steps.length)} onPress={onCook} /> : null}
         </View>
       )}
 

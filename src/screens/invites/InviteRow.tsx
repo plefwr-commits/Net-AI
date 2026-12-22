@@ -14,7 +14,8 @@ import { useStore } from '@/state/store.ts';
 const iv = copy.invites;
 
 export function InviteRow() {
-  const snapshot = useStore(inviteStore).snapshot;
+  const { snapshot, status } = useStore(inviteStore);
+  if (status === 'soon') return null;
   const earned = snapshot ? rewardsEarned(snapshot) : 0;
   return (
     <LinkRow

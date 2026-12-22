@@ -447,7 +447,6 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   tile: {
     flexBasis: '30%',
-    maxWidth: '32%',
     flexGrow: 1,
     minHeight: size.activityTile,
     borderRadius: radius.lg,

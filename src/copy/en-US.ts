@@ -594,6 +594,10 @@ const en = {
     doneDetail: 'Deal again for five new ideas.',
     dealAgain: 'Deal 5 more',
     noneRightNow: "Couldn't deal ideas right now.",
+    /** When the dishes are the app's own recipes, not Claude's. */
+    house: "From Net AI's own recipes, picked for your day.",
+    houseLimit: "That's today's AI. These are Net AI's own recipes, picked for your day.",
+    houseGuest: "These are Net AI's own recipes. Sign up free for ideas from AI too.",
     tryAgain: 'Try again',
     back: 'Back',
     homeTitle: 'Meal ideas',
@@ -627,7 +631,7 @@ const en = {
     deltaProtein: (grams: number) => `+${formatGrams(grams)} protein`,
     dateLine: (weekday: string, month: string, day: number) => `${weekday}, ${month} ${day}`,
     greeting: (part: 'morning' | 'afternoon' | 'evening' | 'night', name: string) =>
-      part === 'night' ? `Still up, ${name}?` : `Good ${part}, ${name}`,
+      part === 'night' ? `Still up, ${name}?` : `Good\u00A0${part}, ${name}`,
     focusLine: {
       energy: "Steady meals, steady energy. Let's keep you fueled.",
       strength: "Protein builds strength. Let's feed it.",
@@ -1721,7 +1725,7 @@ const en = {
     bestValue: {
       longest: (n: number) => `${n} min`,
       bestDayMinutes: (n: number) => `${n} min`,
-      bestWeekCount: (n: number) => (n === 1 ? '1 Power Up' : `${n} Power Ups`),
+      bestWeekCount: (n: number) => (n === 1 ? '1 time' : `${n} times`),
     },
     noBest: 'Not set yet',
     newTag: 'New',
@@ -2269,7 +2273,7 @@ export const englishCopy: Copy = en;
 
 /** Every string the app shows, in the language in use (Stage 53: English or Spanish). */
 /** A Spanish clock ("2 p. m.") that ends a sentence keeps one period, not two. */
-export const tidySentence = (text: string) => text.replace(/([ap]\. m\.)\./g, '$1');
+export const tidySentence = (text: string) => text.replace(/([ap]\.\sm\.)\./g, '$1');
 
 export const copy: Copy = liveCopy(en, () => (currentLanguage() === 'es' ? (spanishCopy as unknown as Copy) : en), tidySentence);
 

@@ -46,6 +46,7 @@ import { clearFreezes } from '@/freezes/freezes.ts';
 import { clearInvites } from '@/invites/invites.ts';
 import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
+import { clearMealExtras } from '@/meals/mealExtras.ts';
 import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
@@ -53,6 +54,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCachedHome(userId);
   if (userId) await forgetOutbox(userId, { erase: options.eraseOutbox });
   await clearShoppingList(userId, { erase: options.eraseOutbox });
+  await clearMealExtras(userId, { erase: options.eraseOutbox });
   await clearPlan(userId, { erase: options.eraseOutbox });
   await clearCheckins(userId, { erase: options.eraseOutbox });
   await clearHealth(userId, { erase: options.eraseOutbox });

@@ -74,10 +74,12 @@ import { MuscleCard } from '@/screens/recovery/MuscleCard.tsx';
 import { RecoveryCard } from '@/screens/recovery/RecoveryCard.tsx';
 import { fullnessDue } from '@core/fullness.ts';
 import { currentUserId } from '@/auth/session.ts';
-import { loadCoachMemory, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
+import { loadCoachMemory, memoryPicks, notesDue, useCoachMemory } from '@/coach/coachMemory.ts';
+import { coachPrefs } from '@/coach/nextStop.ts';
 import { homeDataStore, loadCachedHome, refreshHome, shownNudgeStore } from '@/home/homeData.ts';
 import { heroDiameter } from '@/home/heroSize.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
+import { fitFromHouse } from '@/ideas/house.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useDaySheet } from '@/days/useDaySheet.ts';
@@ -664,6 +666,9 @@ export function HomeScreen() {
     .sort((a, b) => a.loggedAt.localeCompare(b.loggedAt));
   const editing = editingId ? merged.meals.get(editingId) ?? null : null;
 
+  // How they eat, with what they told the coach to leave out (the coach picks the same way).
+  const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory));
+
   async function onWhatFits() {
     track('what_fits_opened');
     setWhatFits({ kind: 'loading' });
@@ -672,7 +677,13 @@ export function HomeScreen() {
       proteinG: state!.today.proteinG,
       workoutBonusKcal: state!.workoutBonus,
     });
-    if (response.status === 'ok') setWhatFits({ kind: 'result', suggestion: response.suggestion, atMax: response.atMax });
+    if (response.status === 'ok') {
+      setWhatFits({ kind: 'result', suggestion: response.suggestion, atMax: response.atMax });
+      return;
+    }
+    // Claude couldn't answer: one of the app's own recipes does.
+    const own = fitFromHouse(slotName(appTime.minutes), state!, recipePrefs);
+    if (own.suggestion) setWhatFits({ kind: 'result', suggestion: own.suggestion, atMax: own.atMax, house: { limit: response.status === 'limit' ? response.scope : null } });
     else if (response.status === 'limit') setWhatFits({ kind: 'limit', scope: response.scope });
     else setWhatFits({ kind: 'fallback' });
   }
@@ -734,7 +745,6 @@ export function HomeScreen() {
 
   /** Cook this opens Chef mode; "I made it" logs one serving (Stage 15). */
   const cookThis = cookRecipe;
-  const recipePrefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, kitchens: profile.kitchens, likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
   const muscle = recovery?.muscle && !(recovery.muscle.mode === 'invite' && profile.pregnantOrBreastfeeding) ? recovery.muscle : null;
 
   const plusDrop = homeDropStep(plus, appTime.date);

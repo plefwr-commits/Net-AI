@@ -25,15 +25,21 @@ New features are on hold until real people are using the app and the numbers in
 ## 1. Bring the server up to date (10 minutes, free)
 
 Until this is done, the server is missing the database changes and Edge Functions from
-recent stages, so new features fail on a real phone (invites say "Can't reach your
-invites right now").
+recent stages. The app works around what it can (plants and fiber stay on
+the phone, Eating out and Just say it use their built-in guides), but Recipe from a link,
+invites and Plus can't work until it's done.
 
-1. Supabase dashboard, your account menu, **Access Tokens**, **Generate new token**.
-   Name it `GitHub Ship`.
+1. [Supabase access tokens](https://supabase.com/dashboard/account/tokens),
+   **Generate new token**. Name it `GitHub Ship`, resource access **Project** (your
+   organization, then Net AI), and under **Permissions** set **Database** and **Edge
+   Functions** to read and write. **Review access**, **Create token**, copy it: it's
+   shown once. Its expiry is the last day the server updates itself, so pick a date a
+   few months out and make a new one then.
 2. GitHub repository, **Settings**, **Secrets and variables**, **Actions**, **New
    repository secret**: name `SUPABASE_ACCESS_TOKEN`, value the token. Paste it only
    there, never in a chat.
-3. **Actions** tab, **Ship**, **Run workflow** on `stage-1`. The **Server** job should
+3. **Actions** tab, **Ship**, **Run workflow** on `stage-1` (or just wait for the next
+   push, which does the same). The **Server** job should
    say it brought the database and all the Edge Functions up to date.
 
 Details: [STAGE41.md](STAGE41.md).

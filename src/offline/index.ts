@@ -11,6 +11,7 @@ import type { LocalOp } from '@core/homeSnapshot.ts';
 
 import { currentUserId } from '@/auth/session.ts';
 import { getSupabase } from '@/lib/supabase.ts';
+import { keepMealExtras } from '@/meals/mealExtras.ts';
 
 import { createOutbox, type Outbox } from './outbox.ts';
 import { supabaseOutboxApi } from './supabaseOutboxApi.ts';
@@ -33,7 +34,7 @@ export function getOutbox(): Outbox | null {
   if (!userId) return null;
   if (current?.userId === userId) return current.outbox;
   const outbox = createOutbox({
-    api: supabaseOutboxApi(getSupabase, currentUserId),
+    api: supabaseOutboxApi(getSupabase, currentUserId, keepMealExtras),
     storage: AsyncStorage,
     storageKey: `${OUTBOX_KEY}/${userId}`,
     newId: randomUUID,

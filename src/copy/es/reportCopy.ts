@@ -81,7 +81,7 @@ export const reportCopyEs: Widen<typeof reportCopy> = {
   visitTitle: 'Próxima consulta',
   visitBody: 'Elige el día y recibe un recordatorio la noche anterior.',
   visitNone: 'Sin fecha',
-  visitSet: (day: string) => `Consulta el ${day}. Te llega un recordatorio la noche anterior a las 7 p. m.`,
+  visitSet: (day: string) => `Consulta el ${day}. Te llega un recordatorio la noche anterior a las 7\u00A0p.\u00A0m.`,
   visitToday: 'Tu consulta es hoy. Haz tu reporte y llévalo.',
   visitRemindersOff: 'Los recordatorios de comida están apagados en Ajustes, así que no llegará ningún recordatorio.',
   visitDayLabel: (day: string) => `Consulta el ${day}`,

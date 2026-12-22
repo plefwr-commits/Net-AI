@@ -67,7 +67,7 @@ export const plusCopy = {
   previewTitle: 'Plus is almost here',
   previewLine: "Plus isn't switched on in this version of the app yet. Here's how it will work.",
   previewButton: 'Watch the price drop',
-  webLine: 'Plus is in the iPhone and Android app.',
+  webLine: 'Plus opens in the iPhone and Android app.',
 
   // ---------- Just bought
   welcomeTitle: "You're on Plus!",

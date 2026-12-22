@@ -61,10 +61,10 @@ function KitchenTile({ kitchen, on, onPress }: { kitchen: Kitchen; on: boolean; 
         style={[styles.tile, on && styles.tileOn]}
       >
         <View style={styles.tileText}>
-          <AppText weight={on ? 'bold' : 'bold'} tone={on ? 'default' : 'muted'}>
+          <AppText weight="bold" tone={on ? 'default' : 'muted'}>
             {name}
           </AppText>
-          <AppText variant="small" tone="secondary" numberOfLines={2}>
+          <AppText variant="small" tone="secondary">
             {dishes}
           </AppText>
         </View>
@@ -154,8 +154,10 @@ const styles = StyleSheet.create({
   },
   passportOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  tileWrap: { flexBasis: '40%', maxWidth: '49%', flexGrow: 1 },
+  tileWrap: { flexBasis: '40%', flexGrow: 1 },
+  // Fills its row, so two neighbors always end on the same line.
   tile: {
+    flexGrow: 1,
     minHeight: size.kitchenTileMin,
     borderRadius: radius.lg,
     borderWidth: size.borderWidth,

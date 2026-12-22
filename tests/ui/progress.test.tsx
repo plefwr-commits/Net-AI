@@ -221,7 +221,7 @@ describe('Share your progress', () => {
     // Bests: the 45-minute session this week is new; the 40 from September isn't the best anymore.
     expect(text()).toContain('Personal bests');
     expect(screen.getByTestId('best-longest-new')).toBeTruthy();
-    expect(text()).toContain('2 Power Ups'); // best week
+    expect(text()).toContain('2 times'); // best week
     // How levels work opens on a tap.
     expect(text()).not.toContain('Each Power Up: +15 (up to 2 a day)');
     await fireEvent.press(screen.getByTestId('progress-view-wins'));

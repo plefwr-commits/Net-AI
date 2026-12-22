@@ -37,7 +37,8 @@ const PENDING_MS = 7 * 86_400_000;
 
 export interface InviteState {
   userId: string | null;
-  status: 'idle' | 'loading' | 'ready' | 'error';
+  /** 'soon': the server has no invites yet (its database update hasn't run). */
+  status: 'idle' | 'loading' | 'ready' | 'error' | 'soon';
   snapshot: InviteSnapshot | null;
   busy: 'redeem' | 'start' | null;
 }
@@ -81,6 +82,11 @@ export function loadInvites(force = false): Promise<void> {
     inviteStore.set((s) => (s.userId === userId ? { ...s, status: s.snapshot ? s.status : 'loading' } : { ...EMPTY, userId, status: 'loading' }));
     try {
       const { data, error } = await getSupabase().rpc('invite_snapshot');
+      // PostgREST's "no such function": trying again can't help, so nothing offers to.
+      if (error?.code === 'PGRST202') {
+        if (currentUserId() === userId) inviteStore.set((s) => ({ ...s, userId, status: s.snapshot ? 'ready' : 'soon' }));
+        return;
+      }
       if (error || !took(userId, data)) throw new Error(error?.message ?? 'bad snapshot');
     } catch {
       if (currentUserId() === userId) inviteStore.set((s) => ({ ...s, userId, status: s.snapshot ? 'ready' : 'error' }));

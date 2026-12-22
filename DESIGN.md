@@ -68,6 +68,15 @@ why behind them.
     to show, a list is an `EmptyState` (three drawn cards and how the first
     thing gets there). Before the first meal, Progress and the health score say
     where they start, and Home's one button is that meal.
+13. **No lonely words, no gaps in a grid.** `AppText` keeps the last word of a
+    line company on every platform (titles share their words evenly between
+    lines). Times and greetings hold together with a no-break space. The last
+    card of an odd grid fills its row, and two cards in a row end on the same
+    line.
+14. **Never a dead end.** When something can't load, the screen says so plainly
+    and offers what does work right now. "Try again" is only for things that
+    trying again can fix. What fits next and Meal ideas deal the app's own recipes
+    when AI can't answer, and say so.
 
 ## Welcome
 

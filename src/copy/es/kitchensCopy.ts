@@ -8,7 +8,7 @@ export const kitchensCopyEs: Widen<typeof kitchensCopy> = {
   hint: 'Toca las que te dan hambre. Sus platillos salen primero, y nada queda fuera.',
   names: {
     mexican: 'Mexicana',
-    latin: 'Latinoamericana',
+    latin: 'Latina',
     caribbean: 'Caribeña',
     italian: 'Italiana',
     mediterranean: 'Griega y mediterránea',

@@ -86,7 +86,9 @@ phone finds the plants in the meal's name.
 - `tests/db/stage43.test.ts`: the new columns come back with Home, impossible values are
   refused, and the events are allowed.
 - `tests/app/outbox.test.ts`: plants and fiber are sent only when present, and a meal
-  saves without them on an older server.
+  saves without them on an older server, which hands them to the phone.
+- `tests/ui/mealExtras.test.tsx`: the plants and fiber an older server had no place for
+  stay on the phone (`src/meals/mealExtras.ts`) and come back with Home.
 - `tests/app/logFoods.test.ts`: photo guesses and barcodes carry fiber and plants, and
   an older server's answer is still fine.
 - `tests/ui/garden.test.tsx`: the garden screen (flowers, groups, detail, fiber, easy

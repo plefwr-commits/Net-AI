@@ -367,7 +367,8 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.glass,
   },
-  plot: { width: size.gardenPlot, height: size.gardenPlot, alignItems: 'center', justifyContent: 'flex-end', borderRadius: radius.sm, borderWidth: size.borderWidth, borderColor: 'transparent' },
+  // Six to a row: thirty plots make five full rows on every phone.
+  plot: { width: '15%', height: size.gardenPlot, alignItems: 'center', justifyContent: 'flex-end', borderRadius: radius.sm, borderWidth: size.borderWidth, borderColor: 'transparent' },
   plotSelected: { backgroundColor: color.surfaceRaised },
   soil: { position: 'absolute', bottom: spacing.xxs, width: size.gardenPetal * 2, height: size.gardenPetal / 2, borderRadius: radius.pill, backgroundColor: color.soil, borderWidth: size.borderWidth, borderColor: color.soilEdge },
   flower: { position: 'absolute', bottom: spacing.xs },

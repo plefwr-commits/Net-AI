@@ -102,7 +102,7 @@ export const esPart6: Part6 = {
     bestValue: {
       longest: (m: number) => `${m} min`,
       bestDayMinutes: (m: number) => `${m} min`,
-      bestWeekCount: (c: number) => (c === 1 ? '1 Power Up' : `${c} Power Ups`),
+      bestWeekCount: (c: number) => (c === 1 ? '1 vez' : `${c} veces`),
     },
     noBest: 'Sin récord todavía',
     newTag: 'Nuevo',

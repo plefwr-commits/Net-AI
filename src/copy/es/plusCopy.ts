@@ -65,7 +65,7 @@ export const plusCopyEs: Widen<typeof plusCopy> = {
   previewTitle: 'Plus ya casi llega',
   previewLine: 'Plus todavía no está activado en esta versión de la app. Así va a funcionar.',
   previewButton: 'Mira cómo baja el precio',
-  webLine: 'Plus está en la app de iPhone y Android.',
+  webLine: 'Plus se abre en la app de iPhone y Android.',
   welcomeTitle: '¡Ya tienes Plus!',
   welcomeTrial: (date: string) => `Tu prueba gratis dura hasta el ${date}. El mes 1 empieza después.`,
   welcomeLine: (price: string) => `El próximo mes puedes reclamar ${price}. Te avisamos cuando se desbloquee.`,

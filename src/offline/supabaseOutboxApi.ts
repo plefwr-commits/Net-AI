@@ -37,7 +37,7 @@ const NEW_MEAL_COLUMNS = ['plants', 'fiber_g_per_serving'] as const;
 /**
  * True when the server said it has no such column (PostgREST's PGRST204): the
  * database hasn't had Stage 43's update yet. The meal then saves without its
- * plants and fiber, which the phone can still find in its name.
+ * plants and fiber, which the phone keeps instead (meals/mealExtras.ts).
  */
 export function isMissingColumn(result: WriteResult): boolean {
   return result.error?.code === 'PGRST204' || /could not find the '[a-z_]+' column/i.test(result.error?.message ?? '');
@@ -93,7 +93,12 @@ export function isRetryable(result: WriteResult): boolean {
   return !(code.startsWith('22') || code.startsWith('23') || code === '42501' || status === 400 || status === 409);
 }
 
-export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => string | null): OutboxApi {
+export function supabaseOutboxApi(
+  client: () => SupabaseClient,
+  userId: () => string | null,
+  /** A meal the server saved without its plants and fiber: the phone keeps them. */
+  onStripped?: (userId: string, meal: MealRecord) => Promise<void>,
+): OutboxApi {
   return {
     async apply(op: OutboxOp) {
       const uid = userId();
@@ -106,6 +111,7 @@ export function supabaseOutboxApi(client: () => SupabaseClient, userId: () => st
           result = await db.from('meals').upsert(row, { onConflict: 'id', ignoreDuplicates: true });
           if (result.error && isMissingColumn(result) && Object.keys(withoutNewColumns(row)).length < Object.keys(row).length) {
             result = await db.from('meals').upsert(withoutNewColumns(row), { onConflict: 'id', ignoreDuplicates: true });
+            if (!result.error) await onStripped?.(uid, op.meal);
           }
           break;
         }

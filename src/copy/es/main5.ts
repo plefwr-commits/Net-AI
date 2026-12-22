@@ -175,7 +175,7 @@ export const esPart5: Part5 = {
       done: (g: number) => `Ya llevas ${n(g)}g. ¡Proteína lista por hoy! Lo que sigue es extra.`,
       none: 'No encontré platos para el resto de hoy que vayan con cómo comes. Ideas de comida reparte más.',
       slots: { breakfast: 'Desayuno', lunch: 'Almuerzo', snack: 'Snack', dinner: 'Cena', late: 'Snack nocturno' },
-      times: { breakfast: '8 a. m.', lunch: '12:30 p. m.', snack: '4 p. m.', dinner: '7 p. m.', late: '9 p. m.' },
+      times: { breakfast: '8\u00A0a.\u00A0m.', lunch: '12:30\u00A0p.\u00A0m.', snack: '4\u00A0p.\u00A0m.', dinner: '7\u00A0p.\u00A0m.', late: '9\u00A0p.\u00A0m.' },
       now: 'Ahora',
       plus: (g: number) => `+${n(g)}g`,
       lands: (g: number) => `Llegas a ${n(g)}g`,
@@ -293,10 +293,10 @@ export const esPart5: Part5 = {
         big: (pct: number) => `${n(pct)}%`,
         detail: (pct: number) =>
           pct >= 55
-            ? 'de tu proteína llega después de las 5 p. m. Mover algo más temprano hace más fácil lograrlo.'
+            ? 'de tu proteína llega después de las 5\u00A0p.\u00A0m. Mover algo más temprano hace más fácil lograrlo.'
             : pct <= 35
-              ? 'de tu proteína llega después de las 5 p. m. La cargas temprano como pro.'
-              : 'de tu proteína llega después de las 5 p. m. Bien repartida en el día.',
+              ? 'de tu proteína llega después de las 5\u00A0p.\u00A0m. La cargas temprano como pro.'
+              : 'de tu proteína llega después de las 5\u00A0p.\u00A0m. Bien repartida en el día.',
       },
       workout: {
         title: 'Días de entrenamiento',

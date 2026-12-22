@@ -355,6 +355,9 @@ describe('Recipe from a link (Stage 38)', () => {
     expect(label('grab-problem')).toBe(copy.grab.failedTitle);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(text()).not.toMatch(BANNED);
+    // Never a dead end: the built-in ideas are one tap away.
+    await press('grab-to-ideas');
+    expect(router.replace).toHaveBeenCalledWith('/ideas');
     invoke.mockResolvedValueOnce(ok());
     await press('grab-retry');
     expect(invoke).toHaveBeenLastCalledWith('recipe-link', { body: { tz: 'America/Chicago', lang: 'en', url: TIKTOK } });

@@ -14,14 +14,17 @@ import { Icon } from '@/components/Icon.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
+import type { House } from '@/ideas/house.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
+import { HouseNote } from '@/screens/ideas/HouseNote.tsx';
 import { color, spacing } from '@/theme/tokens.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
 export type WhatFitsState =
   | { kind: 'idle' }
   | { kind: 'loading' }
-  | { kind: 'result'; suggestion: WhatFitsResult; atMax: boolean }
+  /** `house` when it's one of the app's own recipes, not Claude's. */
+  | { kind: 'result'; suggestion: WhatFitsResult; atMax: boolean; house?: House | null }
   | { kind: 'fallback' }
   | { kind: 'limit'; scope: AiLimitScope };
 
@@ -46,7 +49,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
       {state.kind === 'result' ? (
         <>
           <View style={styles.lead}>
-            <Icon name="sparkles-outline" tint={color.accent} small />
+            <Icon name={state.house ? 'restaurant-outline' : 'sparkles-outline'} tint={color.accent} small />
             <AppText variant="small" weight="semibold" tone="accent">
               {copy.whatFits.button}
             </AppText>
@@ -80,6 +83,7 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
               }}
             />
           ) : null}
+          {state.house ? <HouseNote house={state.house} from="what-fits" /> : null}
           <View style={styles.actions}>
             <View style={styles.flex}>
               <SecondaryButton testID="what-fits-log" label={copy.whatFits.logIt} onPress={() => onLog(state.suggestion)} />

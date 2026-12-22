@@ -329,6 +329,22 @@ describe('plants and fiber on an older server (Stage 43)', () => {
     expect(rows[1]).toMatchObject({ food_name: 'Burrito bowl', protein_g_per_serving: 12 });
   });
 
+  it('hands the phone the plants and fiber the server had no place for', async () => {
+    const burrito = withPlants();
+    const kept: [string, string, readonly string[] | null | undefined][] = [];
+    const { client } = fakeClient([{ error: { message: 'x', code: 'PGRST204' }, status: 400 }]);
+    const api = supabaseOutboxApi(() => client, () => 'u1', async (uid, m) => {
+      kept.push([uid, m.id, m.plants]);
+    });
+    await api.apply({ kind: 'meal_insert', meal: burrito, opId: 'op-1', createdAt: 0 });
+    expect(kept).toEqual([['u1', burrito.id, ['black beans', 'corn']]]);
+    const newer = fakeClient([]);
+    await supabaseOutboxApi(() => newer.client, () => 'u1', async () => {
+      kept.push(['u1', 'never', null]);
+    }).apply({ kind: 'meal_insert', meal: withPlants(), opId: 'op-2', createdAt: 0 });
+    expect(kept).toHaveLength(1);
+  });
+
   it('does not retry a plain meal or a different error', async () => {
     const plain = fakeClient([{ error: { message: 'x', code: 'PGRST204' }, status: 400 }]);
     await expect(supabaseOutboxApi(() => plain.client, () => 'u1').apply({ kind: 'meal_insert', meal: meal(), opId: 'op-1', createdAt: 0 })).rejects.toThrow();

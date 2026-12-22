@@ -25,7 +25,7 @@ function clockTime(appMinutes: number): string {
   const h = Math.floor(m / 60);
   const min = m % 60;
   const h12 = h % 12 === 0 ? 12 : h % 12;
-  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+  return `${h12}${min ? `:${String(min).padStart(2, '0')}` : ''}\u00A0${h < 12 ? 'a.\u00A0m.' : 'p.\u00A0m.'}`;
 }
 
 /** 432 -> "7 h 12 min", 420 -> "7 h". */
@@ -257,11 +257,11 @@ export const esPart1: Part1 = {
     row: (title: string, done: boolean) => `${title}${done ? ', lista' : ''}`,
     weekDot: 'Todas las misiones listas',
     titles: {
-      log_early: 'Registra algo antes de las 11 a. m.',
+      log_early: 'Registra algo antes de las 11\u00A0a.\u00A0m.',
       two_meals: 'Registra 2 comidas',
       three_meals: 'Registra 3 comidas',
       protein_target: (need: number) => `Llega a ${need}g de proteína`,
-      protein_half_by_2: (need: number) => `Consigue ${need}g de proteína antes de las 2 p. m.`,
+      protein_half_by_2: (need: number) => `Consigue ${need}g de proteína antes de las 2\u00A0p.\u00A0m.`,
       protein_30_meal: (need: number) => `Come algo con ${need}g de proteína`,
       swap: 'Voltea un antojo',
       workout: 'Registra un entrenamiento',
@@ -338,7 +338,7 @@ export const esPart1: Part1 = {
       peak: (n: number) => `Ten un día de ${n}g de proteína`,
       swapper: (n: number) => (n === 1 ? 'Voltea tu primer antojo' : `Voltea ${n} antojos`),
       streak: (n: number) => `Registra ${n} días seguidos`,
-      early: (n: number) => `Registra antes de las 9 a. m. ${n} días`,
+      early: (n: number) => `Registra antes de las 9\u00A0a.\u00A0m. ${n} días`,
       mover: (n: number) => `Haz Power Up ${n} veces`,
       comeback: (n: number) => (n === 1 ? 'Termina un reto de regreso' : `Termina ${n} retos de regreso`),
     },
@@ -358,7 +358,7 @@ export const esPart1: Part1 = {
       days_logged: (n: number) => `Registra ${n} días`,
       swaps: (n: number) => `Voltea ${n} antojos`,
       quests: (n: number) => `Termina ${n} misiones`,
-      early: (n: number) => `Registra antes de las 9 a. m. ${n} días`,
+      early: (n: number) => `Registra antes de las 9\u00A0a.\u00A0m. ${n} días`,
       workouts: (n: number) => `Registra ${n} entrenamientos`,
     },
     progress: (current: number, need: number) => `${Math.min(current, need)} de ${need}`,
