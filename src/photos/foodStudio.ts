@@ -4,9 +4,12 @@
 // soft and light. The same steps on a phone (expo-gl) and on the web link.
 
 import { type FoodLook, LOOK_SIZE, readLook } from './foodLook.ts';
+import { EDGE_REACH, MAP_SIZE, readPlate } from './plateMap.ts';
 
 /** The longest side of a finished photo, in pixels. */
 const FINISHED = 1080;
+/** A small photo is drawn a little bigger, so it's smooth on a sharp screen. */
+const MOST_BIGGER = 2;
 /** The small blurred copy the finish compares with. */
 const SOFT_SIZE = 96;
 
@@ -43,19 +46,27 @@ precision highp float;
 varying vec2 at;
 uniform sampler2D photo;
 uniform sampler2D soft;
+uniform sampler2D wiped;
+uniform sampler2D places;
 uniform vec4 crop;
+uniform vec4 trim;
 uniform vec2 texel;
 uniform vec2 softTexel;
 uniform vec3 gains;
 uniform float light;
 uniform vec4 focus;
+uniform float edge;
 const vec3 EYE = vec3(0.2126, 0.7152, 0.0722);
 
 vec3 lit(vec3 c) {
   vec3 l = pow(max(c, vec3(0.0)), vec3(2.2)) * gains * light;
-  // Highlights roll off gently instead of burning out.
+  // Highlights roll off gently instead of burning out. Mostly all three colors
+  // together, or an orange yolk would turn mustard.
   vec3 over = max(l - 0.62, 0.0) / 0.38;
-  l = min(l, vec3(0.62)) + 0.38 * (1.0 - exp(-over));
+  vec3 each = min(l, vec3(0.62)) + 0.38 * (1.0 - exp(-over));
+  float most = max(l.r, max(l.g, l.b));
+  float rolled = min(most, 0.62) + 0.38 * (1.0 - exp(-max(most - 0.62, 0.0) / 0.38));
+  l = mix(each, l * rolled / max(most, 0.001), 0.8);
   return pow(l, vec3(1.0 / 2.2));
 }
 
@@ -68,20 +79,68 @@ vec3 softAt(vec2 p) {
   return sum / 16.0;
 }
 
+/** The photo between its own pixels, with smooth curves instead of little squares. */
+vec3 sharpAt(vec2 p) {
+  vec2 spot = p / texel;
+  vec2 mid = floor(spot - 0.5) + 0.5;
+  vec2 f = spot - mid;
+  vec2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f));
+  vec2 w1 = 1.0 + f * f * (-2.5 + 1.5 * f);
+  vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
+  vec2 w3 = f * f * (-0.5 + 0.5 * f);
+  vec2 w12 = w1 + w2;
+  vec2 a = (mid - 1.0) * texel;
+  vec2 b = (mid + w2 / w12) * texel;
+  vec2 c = (mid + 2.0) * texel;
+  vec3 sum = texture2D(photo, vec2(b.x, a.y)).rgb * w12.x * w0.y + texture2D(photo, vec2(a.x, b.y)).rgb * w0.x * w12.y;
+  sum += texture2D(photo, b).rgb * w12.x * w12.y + texture2D(photo, vec2(c.x, b.y)).rgb * w3.x * w12.y + texture2D(photo, vec2(b.x, c.y)).rgb * w12.x * w3.y;
+  return clamp(sum / (w12.x * w0.y + w0.x * w12.y + w12.x * w12.y + w3.x * w12.y + w12.x * w3.y), 0.0, 1.0);
+}
+
+/** Evens out grain and the little blocks a saved photo has, but never blurs across an edge. */
+vec3 calmAt(vec2 p, vec3 here, float reach) {
+  vec3 sum = here;
+  float total = 1.0;
+  for (int i = -2; i <= 2; i++) {
+    for (int j = -2; j <= 2; j++) {
+      vec2 step = vec2(float(i), float(j));
+      vec3 there = texture2D(photo, p + step * texel).rgb;
+      vec3 change = (there - here) * light;
+      float w = exp(-dot(step, step) * 0.45 - dot(change, change) / reach);
+      sum += there * w;
+      total += w;
+    }
+  }
+  return sum / total;
+}
+
 void main() {
-  vec2 p = crop.xy + at * crop.zw;
+  vec2 on = trim.xy + at * trim.zw;
+  vec2 p = crop.xy + on * crop.zw;
   vec2 x = vec2(texel.x, 0.0);
   vec2 y = vec2(0.0, texel.y);
-  vec3 raw = texture2D(photo, p).rgb;
-  vec3 c = lit(raw);
-  vec3 near = lit((texture2D(photo, p + x).rgb + texture2D(photo, p - x).rgb + texture2D(photo, p + y).rgb + texture2D(photo, p - y).rgb) * 0.25);
-  vec3 around = lit(softAt(at));
+  vec4 place = texture2D(places, on);
 
-  // Crisp edges and a little more shape, so food looks juicy, not flat. A
-  // photo from a dark room is grainy, so it's smoothed instead.
+  // Crumbs, drips and stains on the bare plate are wiped away.
+  vec3 tidy = texture2D(wiped, on).rgb;
+  float wipe = smoothstep(0.1, 0.6, place.r);
   float grain = smoothstep(2.2, 3.8, light);
-  c = mix(c, near, grain * 0.7);
-  c += dot(c - near, EYE) * 0.55 * (1.0 - grain) + clamp(dot(c - around, EYE), -0.25, 0.25) * 0.2;
+  // Bare plate: where the map says so, and only what's plain. The map is coarse; the color finds the exact edge of the food.
+  vec3 first = lit(mix(texture2D(photo, p).rgb, tidy, wipe));
+  float firstMost = max(first.r, max(first.g, first.b));
+  float bare = smoothstep(0.1, 0.75, place.b) * (1.0 - smoothstep(0.12, 0.26, (firstMost - min(first.r, min(first.g, first.b))) / max(firstMost, 0.01)));
+  vec3 c = lit(mix(calmAt(p, sharpAt(p), 0.0035 + 0.05 * grain + 0.04 * bare), tidy, wipe));
+  vec3 near = lit(mix((texture2D(photo, p + x).rgb + texture2D(photo, p - x).rgb + texture2D(photo, p + y).rgb + texture2D(photo, p - y).rgb) * 0.25, tidy, wipe));
+  vec3 around = lit(softAt(on));
+
+  // Crisp edges and more shape, so food looks juicy, not flat. A photo from a
+  // dark room is grainy, so it's smoothed instead. The plate stays smooth, and a
+  // photo that was already well lit needs only a light touch.
+  float need = 0.4 + 0.6 * smoothstep(1.1, 1.9, light);
+  c = mix(c, near, max(grain * 0.7, bare * 0.6));
+  float isFood = smoothstep(0.08, 0.26, (max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b))) / max(max(c.r, max(c.g, c.b)), 0.01));
+  c += clamp(dot(c - near, EYE), -0.1, 0.1) * 0.75 * need * (1.0 - grain) * isFood * (1.0 - bare);
+  c += clamp(dot(c - around, EYE), -0.25, 0.25) * 0.24 * need * mix(0.3, 1.0, isFood) * (1.0 - bare);
   c = clamp(c, 0.0, 1.0);
 
   float most = max(c.r, max(c.g, c.b));
@@ -91,16 +150,19 @@ void main() {
 
   // Strong colors (berries, a red plate) need less light, or they turn to neon.
   float strong = smoothstep(0.68, 0.94, colorful);
-  c *= 1.0 - strong * 0.13;
-  c = mix(c, vec3(bright), strong * 0.1);
+  c *= 1.0 - strong * need * 0.09;
+  c = mix(c, vec3(bright), strong * need * 0.08);
 
   // Food: richer color, most for the pale ones, and warm things a touch more.
   float warm = smoothstep(0.0, 0.25, c.r - c.b);
   float rich = smoothstep(0.1, 0.3, colorful) * (1.0 - smoothstep(0.62, 0.95, colorful));
-  c = mix(vec3(bright), c, 1.0 + rich * (0.2 + 0.05 * warm));
+  c = mix(vec3(bright), c, 1.0 + rich * need * (0.13 + 0.03 * warm));
+  // Egg yolk and pineapple are golden, not neon.
+  float yellow = smoothstep(0.5, 0.9, colorful) * smoothstep(0.68, 0.86, c.g / max(c.r, 0.01)) * step(c.g, c.r);
+  c = mix(c, vec3(bright), yellow * 0.2 * (1.0 - smoothstep(0.9, 1.0, colorful)));
   // Greens go fresh, not grey.
   float leafy = smoothstep(0.03, 0.22, (c.g - max(c.r, c.b)) / max(c.g, 0.04));
-  c *= 1.0 + leafy * vec3(0.12, 0.26, -0.02) * (1.0 - smoothstep(0.45, 0.85, bright));
+  c *= 1.0 + leafy * need * vec3(0.12, 0.26, -0.02) * (1.0 - smoothstep(0.45, 0.85, bright));
   // Shadows on the food open up, so nothing on the plate is a black hole.
   float dim = smoothstep(0.12, 0.35, colorful) * (1.0 - smoothstep(0.1, 0.45, bright));
   c = mix(c, pow(max(c, vec3(0.0)), vec3(0.84)), dim);
@@ -109,20 +171,37 @@ void main() {
   // The shaded side of a bowl is smooth, so there a little more color still counts as white.
   float smoothness = 1.0 - smoothstep(0.02, 0.07, abs(dot(near - around, EYE)) + abs(dot(c - near, EYE)));
   float plain = (1.0 - smoothstep(0.1 + 0.05 * smoothness, 0.24 + 0.07 * smoothness, colorful)) * smoothstep(0.3, 0.6, bright);
-  vec3 clean = vec3(1.0, 0.988, 0.965) * pow(clamp(bright, 0.0, 1.0), 0.62);
-  c = mix(c, clean, plain * 0.8);
+  vec3 clean = vec3(1.0, 0.988, 0.965) * pow(clamp(bright, 0.0, 1.0), 0.7);
+  c = mix(c, clean, max(plain * 0.8, bare * 0.94));
 
   // A gentle curve: deep but never black.
   c = clamp(c, 0.0, 1.0);
-  c = mix(c, c * c * (3.0 - 2.0 * c), 0.24);
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.24 * need);
+  // Pale food (rice, cheese, egg white) keeps its shape instead of burning out.
+  float glare = max(dot(c, EYE) - 0.8, 0.0) * (1.0 - bare);
+  c *= 1.0 - glare * 0.42;
   c = 0.018 + c * 0.982;
 
   // Away from the food, the table goes soft and light. Anything with real color
-  // stays sharp: it could be the end of a carrot.
-  float away = smoothstep(1.1, 1.6, length((at - focus.xy) / focus.zw)) * (1.0 - smoothstep(0.28, 0.5, colorful));
+  // stays sharp: it could be the end of a carrot. So does anything dark, which
+  // could be a berry, and everything on the plate when the map knows where that is.
+  float inside = (place.g * 255.0 - 128.0) / 127.0 * edge;
+  float neutral = (1.0 - smoothstep(0.28, 0.5, colorful)) * smoothstep(0.1, 0.24, dot(near, EYE));
+  if (edge > 0.0) neutral *= 1.0 - smoothstep(-1.0, 1.0, inside);
+  float away = smoothstep(1.1, 1.6, length((on - focus.xy) / focus.zw)) * neutral * (1.0 - bare);
   vec3 quiet = mix(vec3(dot(around, EYE)), around, 0.6);
   quiet = mix(quiet, vec3(0.965, 0.948, 0.912), 0.62);
   c = mix(c, quiet, away * 0.92);
+
+  // Past the plate's edge: a clean table, with the plate's soft shadow on it.
+  if (edge > 0.0) {
+    float table = 1.0 - smoothstep(-2.2, -0.4, inside);
+    float shadow = smoothstep(-edge, 0.0, inside);
+    vec3 cloth = vec3(0.94, 0.918, 0.876) * (1.0 - 0.1 * shadow * shadow);
+    // Halfway is a wooden table: pale and out of focus, like in a cookbook.
+    c = mix(c, mix(around, cloth, 0.55), smoothstep(0.0, 0.5, table));
+    c = mix(c, cloth, smoothstep(0.5, 1.0, table));
+  }
   gl_FragColor = vec4(c, 1.0);
 }`;
 
@@ -220,32 +299,46 @@ export function developFood(gl: Gl, photo: { width: number; height: number; load
   const look = readLook(pixels, LOOK_SIZE, LOOK_SIZE, photo.width / photo.height);
   const crop = [look.crop.x, look.crop.y, look.crop.width, look.crop.height];
 
-  // 2. A soft copy of just the part that's kept.
+  // 2. A closer look at the part that's kept: crumbs, stains, and where the plate ends.
+  small(MAP_SIZE, crop);
+  const cells = new Uint8Array(MAP_SIZE * MAP_SIZE * 4);
+  gl.readPixels(0, 0, MAP_SIZE, MAP_SIZE, gl.RGBA, gl.UNSIGNED_BYTE, cells);
+  const plate = readPlate(cells, MAP_SIZE, MAP_SIZE, look.gains.map((v) => v * look.light));
+  const upload = (data: Uint8Array) => {
+    const made = texture(gl);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, MAP_SIZE, MAP_SIZE, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    return made;
+  };
+  const wiped = upload(plate.wiped);
+  const places = upload(plate.places);
   const soft = small(SOFT_SIZE, crop);
 
-  // 3. The finished photo, never bigger than what was there.
-  const wide = look.crop.width * photo.width;
-  const tall = look.crop.height * photo.height;
-  const scale = Math.min(1, FINISHED / Math.max(wide, tall));
+  // 3. The finished photo.
+  const wide = look.crop.width * plate.trim.width * photo.width;
+  const tall = look.crop.height * plate.trim.height * photo.height;
+  const scale = Math.min(MOST_BIGGER, FINISHED / Math.max(wide, tall));
   const width = Math.max(1, Math.round(wide * scale));
   const height = Math.max(1, Math.round(tall * scale));
   gl.bindFramebuffer(gl.FRAMEBUFFER, target(width, height));
   const finish = program(gl, FINISH);
   gl.useProgram(finish);
-  gl.uniform1i(gl.getUniformLocation(finish, 'photo'), 0);
-  gl.uniform1i(gl.getUniformLocation(finish, 'soft'), 1);
-  gl.activeTexture(gl.TEXTURE0 + 1);
-  gl.bindTexture(gl.TEXTURE_2D, soft.texture);
-  gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, source);
+  Object.entries({ soft: soft.texture, wiped, places, photo: source }).forEach(([name, made], n, all) => {
+    // The photo comes last and goes in the first place, which stays the active one.
+    const place = (n + 1) % all.length;
+    gl.uniform1i(gl.getUniformLocation(finish, name), place);
+    gl.activeTexture(gl.TEXTURE0 + place);
+    gl.bindTexture(gl.TEXTURE_2D, made);
+  });
   draw(gl, finish, width, height, {
     upright: [1],
     crop,
+    trim: [plate.trim.x, plate.trim.y, plate.trim.width, plate.trim.height],
     texel: [1 / photo.width, 1 / photo.height],
     softTexel: [1 / SOFT_SIZE, 1 / SOFT_SIZE],
     gains: look.gains,
     light: [look.light],
     focus: [look.focus.x, look.focus.y, look.focus.rx, look.focus.ry],
+    edge: [plate.edge ? EDGE_REACH : 0],
   });
   return { width, height, look };
 }

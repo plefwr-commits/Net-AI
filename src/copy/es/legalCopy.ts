@@ -54,7 +54,7 @@ const privacy: LegalDoc = {
       title: 'Lo que se queda en tu teléfono',
       points: [
         'Los pasos y el sueño de Apple Salud o Health Connect. Net AI solo los lee y nunca los sube.',
-        'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. La luz natural, que las aclara y las recorta, también se hace en tu teléfono, sin IA. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
+        'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. La luz natural, que las aclara, las recorta y quita las migas sueltas, también se hace en tu teléfono, sin IA. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
         'Los chats de Pregúntale al Coach y lo que el Coach recuerda de ti. Apaga Deja que el Coach recuerde cuando quieras, y no guarda ni envía nada nuevo.',
         'Las revisiones de ánimo (energía, ánimo y estómago) y los experimentos del laboratorio de Comida y ánimo. Si le preguntas algo al Coach, también ve tu experimento y tu patrón más claro, nunca las revisiones en sí.',
         'Sin números, las calificaciones de hambre y saciedad, y la revisión amable que nota varios días ligeros seguidos. Si le preguntas algo al Coach, solo sabe que los números están apagados o que debe ir con calma.',

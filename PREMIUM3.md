@@ -54,7 +54,37 @@ the moment it is taken, while the scan reads the untouched photo:
   sticks. The same switch is on Your plates. An older photo gets "Give it fresh light",
   which shows the result first and swaps it only on "Keep it".
 
-Only one look is kept. Nothing is drawn in, removed or generated.
+Only one look is kept. Nothing is drawn in or generated.
+
+## A clean plate (Part 3c)
+
+What a food photographer does with a cloth before the picture, done on the phone
+(`src/photos/plateMap.ts` finds it, `foodStudio.ts` wipes it):
+
+- **Crumbs, drips and stains** on the bare plate are covered with the plate's own color
+  from right around them. A crumb is smaller than a pea. A slightly bigger bit counts only
+  when it's the color of something far bigger on the plate, so a lone blueberry stays.
+- **Lots of bits stay.** Seeds, sprinkles and chopped herbs are the dish.
+- **The table** around the plate goes clean and warm, with the plate's soft shadow on it,
+  and slivers of it are trimmed off the sides. A wooden table goes pale and out of focus,
+  or stays as it is when it fills much of the photo. Food that hangs over the edge is never
+  covered: the table is judged slice by slice around the plate, and a slice where food
+  reaches the edge is left alone, with its neighbors. Small leftovers stay natural too, since
+  a half-cleaned corner looks torn. A dark tray rim is trimmed off where no food is in the
+  way, never painted over.
+- **The crop** holds every bit of food that was in the photo, down to the last leaf. Part 3b
+  could cut off what lay furthest out.
+- **Dark food** near the side of a photo (berries, olives, black grapes) is no longer
+  softened as if it were table. Part 3b could nibble at its edges.
+- **The food** gets crisper (not the plate), pale food keeps its shape, and an orange yolk
+  stays orange. A photo that was already well lit gets a light touch.
+
+When it isn't sure, it leaves things alone. Checked by eye on 60 plates from Nutrition5k and 44
+everyday photos from Open Images. It adds about a quarter of a second to the relighting
+(measured on a computer with its fast compiler off, to be closer to a phone).
+
+What it can't do is move food around the plate: that would mean redrawing the meal, and
+then it wouldn't be the person's meal anymore.
 
 ## What was removed
 

@@ -34,6 +34,20 @@ describe('reading a meal photo', () => {
     expect(crop.x + crop.width).toBeGreaterThan(0.82);
   });
 
+  it.each([
+    { x: 0.5, y: 0.5, r: 0.3 },
+    { x: 0.4, y: 0.55, r: 0.28 },
+    { x: 0.62, y: 0.42, r: 0.25 },
+  ])('never cuts into the meal: $x, $y, $r', (at) => {
+    for (const aspect of [3 / 4, 1, 4 / 3]) {
+      const { crop } = read({ at }, aspect);
+      expect(crop.x).toBeLessThanOrEqual(at.x - at.r + 0.02);
+      expect(crop.x + crop.width).toBeGreaterThanOrEqual(at.x + at.r - 0.02);
+      expect(crop.y).toBeLessThanOrEqual(at.y - at.r + 0.02);
+      expect(crop.y + crop.height).toBeGreaterThanOrEqual(at.y + at.r - 0.02);
+    }
+  });
+
   it.each([3 / 4, 1, 4 / 3, 16 / 9])('stays inside a photo of shape %s, and never cuts away too much', (aspect) => {
     for (const at of [{ x: 0.5, y: 0.5, r: 0.05 }, { x: 0.95, y: 0.05, r: 0.1 }, { x: 0.5, y: 0.5, r: 0.5 }]) {
       const { crop, focus } = read({ at }, aspect);
@@ -45,7 +59,8 @@ describe('reading a meal photo', () => {
       expect(crop.height).toBeGreaterThan(0.5);
       const shape = (crop.width * aspect) / crop.height;
       expect(shape).toBeGreaterThan(0.74);
-      expect(shape).toBeLessThan(4 / 3 + 0.01);
+      // Only a meal that fills a wide photo gets a wider picture.
+      expect(shape).toBeLessThan(Math.max(4 / 3, at.r === 0.5 ? aspect : 0) + 0.01);
       expect(focus.rx).toBeGreaterThan(0.3);
     }
   });

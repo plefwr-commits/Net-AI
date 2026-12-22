@@ -22,7 +22,7 @@ export const photosCopyEs: Widen<typeof photosCopy> = {
 
   freshLight: 'Luz natural',
   freshToggle: 'Luz natural en mis fotos',
-  freshDetail: 'Más claras, más nítidas y más cerca de la comida. Se hace en este teléfono y no se agrega nada a tu plato.',
+  freshDetail: 'Buena luz, un plato limpio y sin migas sueltas. Se hace en este teléfono, y tu comida queda tal como la preparaste.',
   relight: 'Darle luz natural',
   relightLeave: 'Dejarla como estaba',
   relightFailed: 'Esta se queda como está.',

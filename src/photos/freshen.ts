@@ -13,7 +13,7 @@ import { developPhoto } from '@/photos/developPhoto';
 import { photoFiles } from '@/photos/photoFiles';
 
 /** Room to crop in and still be sharp on a big phone. */
-const WORK_EDGE = 1600;
+const WORK_EDGE = 1920;
 /** A slow phone keeps the photo as it is, so logging is never held up. */
 export const FRESHEN_LIMIT_MS = 5000;
 

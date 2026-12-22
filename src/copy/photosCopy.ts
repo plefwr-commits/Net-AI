@@ -22,7 +22,7 @@ export const photosCopy = {
   // ---------- Fresh light: brighter, cleaner, closer
   freshLight: 'Fresh light',
   freshToggle: 'Fresh light on my photos',
-  freshDetail: 'Brighter, clearer and closer to the food. Done on this phone, with nothing added to your plate.',
+  freshDetail: 'Bright light, a clean plate and no stray crumbs. Done on this phone, and your food stays exactly as you made it.',
   relight: 'Give it fresh light',
   relightLeave: 'Leave it as it was',
   relightFailed: 'This one stays as it is.',

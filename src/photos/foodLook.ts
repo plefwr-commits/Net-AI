@@ -36,6 +36,8 @@ const ROOM = 0.13;
 /** Never cut away more than this share of either side. */
 const KEEP = 0.54;
 const WIDEST = 4 / 3;
+/** A sliver of plate past the last bit of food. */
+const SPARE = 0.025;
 
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 const between = (v: number, low: number, high: number) => {
@@ -111,7 +113,7 @@ function findPlate(lin: readonly Rgb[], lights: readonly number[], sorted: reado
 const CLOSE_UP = 0.15;
 
 /** For each pixel: is it between plate, left and right or above and below? (The table past a round plate's corner has plate on two sides, but never opposite ones.) */
-function betweenPlate(white: readonly boolean[], columns: number, rows: number): boolean[] {
+export function betweenPlate(white: readonly boolean[], columns: number, rows: number): boolean[] {
   // Two in a line, so one bright crumb on the table isn't a plate.
   const walk = (start: number, step: number, steps: number, mark: boolean[]) => {
     let seen = 0;
@@ -133,7 +135,7 @@ function betweenPlate(white: readonly boolean[], columns: number, rows: number):
 }
 
 /** Starts at colorful spots with plate on both sides and follows the color outward. The plate's rim stops it before the table. */
-function spreadFrom(plain: readonly number[], onPlate: readonly boolean[], columns: number): number[] {
+export function spreadFrom(plain: readonly number[], onPlate: readonly boolean[], columns: number): number[] {
   const out = new Array<number>(plain.length).fill(0);
   const next: number[] = [];
   const reach = (i: number, least: number) => {
@@ -151,6 +153,38 @@ function spreadFrom(plain: readonly number[], onPlate: readonly boolean[], colum
     reach(i + columns, 0.05);
   }
   return out;
+}
+
+/** The rows and columns that hold food: from the meal outward, as far as its color goes. */
+function foodBox(balanced: readonly Rgb[], lit: readonly number[], meal: readonly boolean[], columns: number): { left: number; right: number; top: number; bottom: number } | null {
+  const rows = balanced.length / columns;
+  const strong = balanced.map((rgb, i) => (colorfulness(rgb) > 0.36 && lit[i] > 0.02 ? 1 : 0));
+  const box = { left: columns, right: 0, top: rows, bottom: 0 };
+  const done = new Array<boolean>(balanced.length).fill(false);
+  for (let i = 0; i < balanced.length; i += 1) {
+    if (!meal[i] || strong[i] === 0 || done[i]) continue;
+    let [size, border] = [0, 0];
+    const own = { left: columns, right: 0, top: rows, bottom: 0 };
+    spreadFrom(strong, strong.map((_, k) => k === i), columns).forEach((v, k) => {
+      if (v === 0) return;
+      done[k] = true;
+      size += 1;
+      const x = k % columns;
+      const y = (k - x) / columns;
+      if (x === 0 || y === 0 || x === columns - 1 || y === rows - 1) border += 1;
+      own.left = Math.min(own.left, x);
+      own.right = Math.max(own.right, x + 1);
+      own.top = Math.min(own.top, y);
+      own.bottom = Math.max(own.bottom, y + 1);
+    });
+    // One or two cells are a crumb. A lot of color along the photo's border is a wooden table.
+    if (size < 3 || border > columns * 0.08) continue;
+    box.left = Math.min(box.left, own.left);
+    box.right = Math.max(box.right, own.right);
+    box.top = Math.min(box.top, own.top);
+    box.bottom = Math.max(box.bottom, own.bottom);
+  }
+  return box.right === 0 ? null : box;
 }
 
 /** `pixels` is red, green, blue, alpha from the top left; `aspect` is the full photo's width over its height. */
@@ -207,20 +241,32 @@ export function readLook(pixels: ArrayLike<number>, columns: number, rows: numbe
       }
     : { left: 0.15, right: 0.85, top: 0.15, bottom: 0.85 };
 
+  // Everything on the plate, right to its last leaf: the crop may never cut
+  // into food that was whole in the photo.
+  const whole = weights === onPlate && inPlate ? foodBox(balanced, lights.map((v) => v * light), inPlate.map((on, i) => on && onPlate[i] > 0.06), columns) : null;
+  const all = {
+    left: Math.max(0, Math.min(box.left, whole ? whole.left / columns - SPARE : 1)) * aspect,
+    right: Math.min(1, Math.max(box.right, whole ? whole.right / columns + SPARE : 0)) * aspect,
+    top: Math.max(0, Math.min(box.top, whole ? whole.top / rows - SPARE : 1)),
+    bottom: Math.min(1, Math.max(box.bottom, whole ? whole.bottom / rows + SPARE : 0)),
+  };
+
   // Real sizes from here: a photo `aspect` wide and 1 tall.
   const middleX = ((box.left + box.right) / 2) * aspect;
   const middleY = (box.top + box.bottom) / 2;
   let width = Math.max((box.right - box.left) * aspect + ROOM * 2, KEEP * aspect);
   let height = Math.max(box.bottom - box.top + ROOM * 2, KEEP);
-  width = Math.min(width, aspect);
-  height = Math.min(height, 1);
+  width = Math.min(Math.max(width, all.right - all.left), aspect);
+  height = Math.min(Math.max(height, all.bottom - all.top), 1);
   // Between a square and a little wide, so it sits well in every card.
   if (width < height) width = Math.min(height, aspect);
   if (width > height * WIDEST) height = Math.min(width / WIDEST, 1);
-  if (width > height * WIDEST) width = height * WIDEST;
-  if (width < height) height = width;
-  const left = clamp(middleX - width / 2, 0, aspect - width);
-  const top = clamp(middleY - height / 2, 0, 1 - height);
+  if (width > height * WIDEST) width = Math.max(height * WIDEST, whole ? all.right - all.left : 0);
+  // A narrow photo of something tall stays tall.
+  if (width < height) height = whole ? Math.max(width, all.bottom - all.top) : width;
+  const place = (middle: number, size: number, from: number, to: number, end: number) => clamp(Math.min(Math.max(middle - size / 2, to - size), Math.max(from, to - size)), 0, end - size);
+  const left = place(middleX, width, all.left, all.right, aspect);
+  const top = place(middleY, height, all.top, all.bottom, 1);
   const crop = { x: left / aspect, y: top, width: width / aspect, height };
   return {
     gains,
