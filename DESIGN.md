@@ -76,7 +76,11 @@ why behind them.
 14. **Never a dead end.** When something can't load, the screen says so plainly
     and offers what does work right now. "Try again" is only for things that
     trying again can fix. What fits next and Meal ideas deal the app's own recipes
-    when AI can't answer, and say so.
+    when AI can't answer, and say so. A photo that never got read stays put and can
+    be read again. A typed craving gets the closest built-in ones. Search shows what
+    was logged before from the phone, and never says "no matches" when it couldn't
+    reach the food list. Every request has a time limit (`src/lib/aiWait.ts`,
+    `src/lib/fetchWithLimit.ts`), so nothing loads for good.
 
 ## Welcome
 

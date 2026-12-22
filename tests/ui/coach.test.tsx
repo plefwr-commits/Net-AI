@@ -291,6 +291,7 @@ describe('Ask Coach (Stage 32)', () => {
     await open();
     await press('coach-suggest-How do I hit my protein?');
     expect(invoke).toHaveBeenCalledWith('coach-chat', {
+      timeout: expect.any(Number),
       body: {
         tz: 'America/Chicago',
         lang: 'en',

@@ -10,6 +10,7 @@ import type { VoiceLogItem } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 import { looserQueries, portionNumbers, type SpokenFood, splitSpokenFoods, spokenPortion } from '@core/voiceMeal.ts';
 
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { searchFoods } from '@/log/api.ts';
@@ -75,7 +76,7 @@ export function fromFoodList(food: FoodSearchResult, spoken: SpokenFood): VoiceI
 
 async function lookUp(spoken: SpokenFood): Promise<VoiceItem | null> {
   for (const query of [spoken.query, ...looserQueries(spoken.query)]) {
-    const results = await searchFoods(query);
+    const results = (await searchFoods(query)) ?? [];
     if (results.length > 0) return fromFoodList(results[0], spoken);
   }
   return null;
@@ -95,7 +96,7 @@ type AiAnswer = { status: 'ok'; items: VoiceLogItem[] } | { status: 'limit'; sco
 
 async function askClaude(text: string): Promise<AiAnswer> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('voice-log', { body: { tz: deviceTimeZone(), lang: currentLanguage(), text } });
+    const { data, error } = await getSupabase().functions.invoke('voice-log', { timeout: AI_WAIT_MS['voice-log'], body: { tz: deviceTimeZone(), lang: currentLanguage(), text } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.items)) return { status: 'ok', items: data.items as VoiceLogItem[] };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };

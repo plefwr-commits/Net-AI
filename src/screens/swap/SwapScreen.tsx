@@ -11,8 +11,8 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
-import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
-import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, cravingsInOrder, type LibraryCraving, matchCraving } from '@core/flips.ts';
+import type { AiLimitScope } from '@core/aiLimits.ts';
+import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, cravingsInOrder, type LibraryCraving, matchCraving, suitableFlips } from '@core/flips.ts';
 import { emptyServerSnapshot, type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
 import { XP } from '@core/levels.ts';
 
@@ -22,6 +22,7 @@ import { cravingArt, foodArtFor } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { DishPhoto } from '@/components/DishPhoto.tsx';
+import { Card } from '@/components/Card.tsx';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
@@ -39,6 +40,7 @@ import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
+import { closestCravings } from '@/swap/closest.ts';
 import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -70,8 +72,9 @@ type SwapState =
   | { kind: 'input' }
   | { kind: 'shuffling'; craving: string; art: FoodArtName; ready: Flip | null }
   | { kind: 'cards'; flip: Flip }
-  | { kind: 'fallback' }
-  | { kind: 'limit'; scope: AiLimitScope }
+  /** The AI couldn't answer: the built-in cravings nearest to what they typed are offered instead. */
+  | { kind: 'fallback'; craving: string }
+  | { kind: 'limit'; craving: string; scope: AiLimitScope }
   | { kind: 'done'; flip: Flip; option: number; collection: FlipCollected | null };
 
 type RecipeState =
@@ -186,8 +189,8 @@ export function SwapScreen() {
           typed: true,
         },
       });
-    } else if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
-    else setState({ kind: 'fallback' });
+    } else if (result.status === 'limit') setState({ kind: 'limit', craving: typed, scope: result.scope });
+    else setState({ kind: 'fallback', craving: typed });
   }
 
   function flipTyped() {
@@ -430,6 +433,38 @@ export function SwapScreen() {
       footer={<PrimaryButton testID="swap-button" label={copy.swap.swapIt} disabled={typed.length < 2} onPress={flipTyped} />}
     >
       <ScreenHeader title={copy.swap.title} line={copy.swap.tagline} />
+      {state.kind === 'fallback' || state.kind === 'limit' ? (
+        // At the top, where the screen opens again after the shuffle.
+        <Card testID="swap-near">
+          {state.kind === 'limit' ? (
+            <>
+              <AppText variant="bodyLarge" weight="semibold" testID="swap-limit">
+                {state.scope === 'guest_lifetime' ? copy.swap.limitGuest : copy.swap.limit}
+              </AppText>
+              {state.scope === 'guest_lifetime' ? (
+                <TextLink inline testID="swap-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
+              ) : null}
+              <PlusLimitLink inline scope={state.scope} from="swap" />
+            </>
+          ) : (
+            <AppText variant="bodyLarge" weight="semibold" testID="swap-fallback">
+              {copy.swap.noneRightNow(state.craving)}
+            </AppText>
+          )}
+          <AppText tone="secondary">{copy.swap.closeTo}</AppText>
+          <CravingTiles
+            near
+            cravings={closestCravings(
+              state.craving,
+              cravingsInOrder(profile?.kitchens ?? []).filter((c) => suitableFlips(c, diet, avoid, practices).length > 0),
+            )}
+            progress={progress}
+            started={totals.made > 0}
+            onPick={(c) => flipBuiltIn(c, '')}
+          />
+          <TextLink inline testID="try-another" label={copy.swap.tryAnother} onPress={startOver} />
+        </Card>
+      ) : null}
       <View style={styles.chips}>
         <View style={[styles.chip, styles.xpChip]}>
           <Icon name="flash" tint={color.gold} />
@@ -465,23 +500,6 @@ export function SwapScreen() {
         onSubmitEditing={flipTyped}
         accessibilityLabel={copy.swap.prompt}
       />
-
-      {state.kind === 'fallback' ? (
-        <View style={styles.row}>
-          <AppText tone="secondary">{copy.swap.noneRightNow}</AppText>
-          <TextLink testID="try-another" label={copy.swap.tryAnother} onPress={startOver} />
-        </View>
-      ) : null}
-
-      {state.kind === 'limit' ? (
-        <View style={styles.row}>
-          <AppText testID="swap-limit">{copy.ai[limitMessageKey(state.scope)]}</AppText>
-          {state.scope === 'guest_lifetime' ? (
-            <TextLink testID="swap-sign-up" label={copy.signIn.signUpLink} onPress={() => router.push('/sign-in')} />
-          ) : null}
-          <PlusLimitLink scope={state.scope} from="swap" />
-        </View>
-      ) : null}
     </Screen>
   );
 }

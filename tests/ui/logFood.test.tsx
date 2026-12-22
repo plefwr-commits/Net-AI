@@ -364,13 +364,59 @@ describe('Log food: photo', () => {
     expect(loggedMeals()).toHaveLength(0);
   });
 
-  it('falls back to a search box when the scan fails', async () => {
-    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'fallback' });
+  it('keeps the photo when the scan never got through, and reads it again in one tap', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValueOnce({ status: 'fallback' }).mockResolvedValueOnce({
+      status: 'ok',
+      confident: true,
+      guesses: [{ food_name: 'Ramen', portion: '1 bowl', calories: 550, protein_g: 28 }],
+    });
     await render(<LogFoodScreen />);
     await fireEvent.press(screen.getByTestId('snap'));
     await wait(0);
-    expect(text()).toContain("Couldn't read that photo. Search for it instead.");
+    expect(text()).toContain('Your photo is still here. Read it again, or search for the food below.');
+    expect(screen.getByTestId('photo-strip')).toBeTruthy();
     expect(screen.getByTestId('search-input')).toBeTruthy();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('scan-again'));
+    await wait(0);
+    // The same picture, not a new one.
+    expect(preparePhoto).toHaveBeenCalledTimes(1);
+    expect(scanPhoto).toHaveBeenNthCalledWith(2, '/9j/resized');
+    expect(text()).toContain('Ramen');
+    expect(screen.getByTestId('confirm-photo')).toBeTruthy();
+  });
+
+  it('says so when there is no meal in the photo, and opens the camera again', async () => {
+    (scanPhoto as jest.Mock).mockResolvedValue({ status: 'ok', confident: false, guesses: [] });
+    await render(<LogFoodScreen />);
+    await fireEvent.press(screen.getByTestId('snap'));
+    await wait(0);
+    expect(text()).toContain("I can't spot a meal in that one");
+    expect(screen.queryByTestId('scan-again')).toBeNull(); // reading it again would see the same
+    await fireEvent.press(screen.getByTestId('scan-another'));
+    expect(screen.getByTestId('camera')).toBeTruthy();
+  });
+
+  it('offers the search when a photo takes long, and drops the answer that comes after', async () => {
+    jest.useFakeTimers();
+    try {
+      let answer: (r: unknown) => void = () => {};
+      (scanPhoto as jest.Mock).mockReturnValue(new Promise((resolve) => (answer = resolve)));
+      await render(<LogFoodScreen />);
+      await fireEvent.press(screen.getByTestId('snap'));
+      await act(async () => jest.advanceTimersByTime(6000));
+      expect(text()).toContain('Reading your meal');
+      expect(screen.queryByTestId('scan-skip')).toBeNull();
+      await act(async () => jest.advanceTimersByTime(2000));
+      expect(text()).toContain('Still reading, hang on');
+      await fireEvent.press(screen.getByTestId('scan-skip'));
+      expect(screen.getByTestId('photo-strip')).toBeTruthy();
+      expect(screen.getByTestId('search-input')).toBeTruthy();
+      await act(async () => answer({ status: 'ok', confident: true, guesses: [{ food_name: 'Ramen', portion: '1 bowl', calories: 550, protein_g: 28 }] }));
+      expect(screen.queryByTestId('confirm-meal')).toBeNull();
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('tells a guest who used their 3 scans to sign up, with search still there', async () => {
@@ -406,7 +452,76 @@ describe('Log food: before the camera is allowed', () => {
   });
 });
 
+describe('Log food: search, with what they logged before', () => {
+  const yogurt = () => meal({ foodName: 'Greek yogurt', portion: '1 cup', servings: 2, caloriesPerServing: 150, proteinGPerServing: 20, isEstimate: false, source: 'search', loggedAt: new Date(Date.now() - 86_400_000).toISOString() });
+  beforeEach(() => {
+    homeDataStore.set({ server: { ...emptyServerSnapshot('2026-11-30T00:00:00.000Z'), recentMeals: [yogurt()] }, status: 'ready', loads: 1 });
+    mockParams = { mode: 'search' };
+  });
+  afterEach(() => homeDataStore.set({ server: null, status: 'idle', loads: 0 }));
+
+  it('shows it first, before the food list answers, and logs it as much as last time', async () => {
+    (searchFoods as jest.Mock).mockReturnValue(new Promise(() => {}));
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'yog');
+    await fireEvent.press(screen.getByTestId('search-past-greek yogurt|1 cup'));
+    expect(screen.getByTestId('confirm-totals').props.accessibilityLabel).toBe('300 cal, 40g protein');
+    await fireEvent.press(screen.getByTestId('log-it'));
+    expect(loggedMeals()).toEqual([expect.objectContaining({ foodName: 'Greek yogurt', portion: '1 cup', servings: 2, source: 'recent', isEstimate: false })]);
+  });
+
+  it('has it too when the screen opens before the numbers do (the widget, Siri)', async () => {
+    const { server } = homeDataStore.get();
+    homeDataStore.set({ server: null, status: 'idle', loads: 0 });
+    await render(<LogFoodScreen />);
+    expect(screen.queryByTestId('usuals')).toBeNull();
+    await act(async () => homeDataStore.set({ server, status: 'ready', loads: 1 }));
+    expect(screen.getByTestId('usuals')).toBeTruthy();
+    (searchFoods as jest.Mock).mockResolvedValue([]);
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'greek');
+    expect(screen.getByTestId('search-past-greek yogurt|1 cup')).toBeTruthy();
+  });
+
+  it('says when it could not reach the food list, and tries again', async () => {
+    (searchFoods as jest.Mock).mockResolvedValueOnce(null).mockResolvedValueOnce([banana]);
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('search-input'), 'banana');
+    await wait(300);
+    expect(screen.getByTestId('search-offline')).toBeTruthy();
+    expect(screen.queryByTestId('search-empty')).toBeNull(); // "no matches" would not be true
+    await fireEvent.press(screen.getByTestId('search-retry'));
+    await wait(300);
+    expect(screen.getByTestId('search-result-173944')).toBeTruthy();
+  });
+
+  it('lets a food the list does not have be typed in, name and all', async () => {
+    (searchFoods as jest.Mock).mockResolvedValue([]);
+    await render(<LogFoodScreen />);
+    await fireEvent.changeText(screen.getByTestId('search-input'), "grandma's pie");
+    await wait(300);
+    expect(screen.getByTestId('search-empty')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('search-type'));
+    expect(screen.getByTestId('type-name').props.value).toBe("grandma's pie");
+  });
+});
+
 describe('Log food: barcode', () => {
+  it('looks the same code up again when there was no signal', async () => {
+    (lookupBarcode as jest.Mock).mockResolvedValueOnce({ status: 'error' }).mockResolvedValueOnce({
+      status: 'found',
+      food: { name: 'Oat bar', portion: '1 bar', caloriesPerServing: 230, proteinGPerServing: 10 },
+    });
+    mockParams = { mode: 'barcode' };
+    await render(<LogFoodScreen />);
+    const scan = () => act(async () => (mockCamera.props?.onBarcodeScanned as (r: { data: string; type: string }) => void)({ data: '012345678905', type: 'upc_a' }));
+    await scan();
+    await scan(); // still in the frame: not asked again on its own
+    expect(lookupBarcode).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByTestId('barcode-retry'));
+    await wait(0);
+    expect(text()).toContain('Oat bar');
+  });
+
   it('looks up a scanned product and confirms it', async () => {
     (lookupBarcode as jest.Mock).mockResolvedValue({
       status: 'found',

@@ -16,7 +16,7 @@ import { isoWeekday, toAppDay } from '@core/days.ts';
 import { canLogEarlierDay, earlierMealInstant } from '@core/earlierDay.ts';
 import { emptyServerSnapshot, mergeLocal } from '@core/homeSnapshot.ts';
 import type { LocalDate } from '@core/types.ts';
-import { findUsuals, type Usual } from '@core/usuals.ts';
+import { findUsuals, MAX_USUALS, type Usual } from '@core/usuals.ts';
 
 import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -29,7 +29,7 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
-import { type ConfirmItem, fromSearchResult } from '@/log/foods.ts';
+import { type ConfirmItem, fromPast, fromSearchResult } from '@/log/foods.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useMealPhotos } from '@/photos/mealPhotos.ts';
@@ -41,7 +41,7 @@ import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
 import { PhotoPanel } from './PhotoPanel.tsx';
 import { PhotoStrip } from './PhotoStrip.tsx';
-import { SearchPanel } from './SearchPanel.tsx';
+import { type SearchExtras, SearchPanel } from './SearchPanel.tsx';
 import { EMPTY_DRAFT, TypePanel } from './TypePanel.tsx';
 import { UsualsRow } from './UsualsRow.tsx';
 
@@ -80,15 +80,37 @@ export function LogFoodScreen() {
   const data = useHomeData();
   const ops = useOutboxOps();
   const earlier = earlierDay ? { day: earlierDay, atMs: earlierMealInstant(earlierDay, mealKind, timeZone) } : undefined;
-  // Ranked once per visit, so the row never reshuffles under a finger.
-  const [usuals] = useState(() =>
-    findUsuals([...mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values()], Date.now(), timeZone),
-  );
+  // Ranked once per visit, so the row never reshuffles under a finger: when the
+  // screen opens, or when the numbers arrive if it's opened on its own (from the
+  // widget, Siri or a link).
+  const [openedAt] = useState(() => Date.now());
+  const rank = () =>
+    findUsuals([...mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, timeZone).meals.values()], openedAt, timeZone, Infinity);
+  const [past, setPast] = useState(rank);
+  const [ranked, setRanked] = useState(data.server !== null);
+  if (!ranked && data.server !== null) {
+    setRanked(true);
+    setPast(rank());
+  }
+  const usuals = past.slice(0, MAX_USUALS);
 
   function pick(next: ConfirmItem) {
     resetChoice();
     setItem(next);
   }
+
+  const search: SearchExtras = {
+    past,
+    // As much as last time, ready to change.
+    onPast: (food) => {
+      setChoice({ portionIndex: 0, servings: food.servings });
+      setItem(fromPast(food));
+    },
+    onType: (name) => {
+      setTyped({ ...EMPTY_DRAFT, name });
+      setMode('type');
+    },
+  };
 
   function logIt() {
     if (!item) return;
@@ -177,9 +199,9 @@ export function LogFoodScreen() {
         onChange={setMode}
       />
       {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
-      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} /> : null}
-      {mode === 'search' ? <SearchPanel onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
-      {mode === 'barcode' ? <BarcodePanel onPick={pick} /> : null}
+      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} search={search} /> : null}
+      {mode === 'search' ? <SearchPanel {...search} onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
+      {mode === 'barcode' ? <BarcodePanel onPick={pick} search={search} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
       <UsualsRow usuals={usuals} onLog={logUsual} />
       <LinkGroup>

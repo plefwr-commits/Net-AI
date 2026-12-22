@@ -9,6 +9,7 @@ import type { AiLimitScope } from '@core/aiLimits.ts';
 import { type BarcodeFood, isBarcode, parseOpenFoodFacts } from '@core/openFoodFacts.ts';
 
 import { config } from '@/config.ts';
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 
@@ -16,11 +17,12 @@ import { foodFromSearchRow, type FoodSearchResult } from './foods.ts';
 import { fitWithin, UPLOAD_JPEG_QUALITY } from './resize.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
 
-export async function searchFoods(query: string): Promise<FoodSearchResult[]> {
+/** The food list's matches, or null when it couldn't be reached (which is not the same as no matches). */
+export async function searchFoods(query: string): Promise<FoodSearchResult[] | null> {
   const q = query.trim();
   if (q.length < 2) return [];
   const { data, error } = await getSupabase().rpc('search_foods', { q, max_results: 20 });
-  if (error || !Array.isArray(data)) return [];
+  if (error || !Array.isArray(data)) return null;
   // Stage 53: in Spanish, the Spanish name when the food list has one.
   const spanish = currentLanguage() === 'es';
   return data.map((row: Record<string, unknown>) => foodFromSearchRow(row, spanish));
@@ -45,6 +47,7 @@ export type ScanResult =
 export async function scanPhoto(imageBase64: string): Promise<ScanResult> {
   try {
     const { data, error } = await getSupabase().functions.invoke('scan-photo', {
+      timeout: AI_WAIT_MS['scan-photo'],
       body: { tz: deviceTimeZone(), lang: currentLanguage(), image_base64: imageBase64 },
     });
     if (error || !data) return { status: 'fallback' };

@@ -7,6 +7,8 @@ import { AppState } from 'react-native';
 
 import { config } from '@/config.ts';
 
+import { fetchWithLimit } from './fetchWithLimit.ts';
+
 let client: SupabaseClient | null = null;
 let appStateHooked = false;
 
@@ -21,6 +23,7 @@ export function getSupabase(): SupabaseClient {
       // Sign-in links and Google come back with a one-time code (PKCE).
       flowType: 'pkce',
     },
+    global: { fetch: fetchWithLimit },
   });
   if (!appStateHooked) {
     appStateHooked = true;

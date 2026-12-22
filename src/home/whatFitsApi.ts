@@ -4,13 +4,11 @@
 import type { WhatFitsResult } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
-
-/** Past this the app's own recipes answer instead. */
-const WAIT_MS = 12_000;
 
 export type WhatFitsResponse =
   | { status: 'ok'; suggestion: WhatFitsResult; atMax: boolean }
@@ -32,7 +30,7 @@ function withRecipe(s: WhatFitsResult): WhatFitsResult {
 export async function requestWhatFits(eaten: { kcal: number; proteinG: number; workoutBonusKcal?: number }): Promise<WhatFitsResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('what-fits', {
-      timeout: WAIT_MS,
+      timeout: AI_WAIT_MS['what-fits'],
       body: { tz: deviceTimeZone(), lang: currentLanguage(), eaten_kcal: eaten.kcal, eaten_protein_g: eaten.proteinG, workout_bonus_kcal: eaten.workoutBonusKcal ?? 0, taste: currentTasteHints() },
     });
     if (error || !data) return { status: 'fallback' };

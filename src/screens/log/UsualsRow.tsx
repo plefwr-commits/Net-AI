@@ -37,7 +37,7 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
             style={({ pressed }) => [styles.card, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <DishPhoto name={u.foodName} height={size.usualPhoto} testID={`usual-${u.key}-photo`} />
-            <AppText variant="small" weight="semibold" numberOfLines={2}>
+            <AppText variant="small" weight="semibold" numberOfLines={3}>
               {u.foodName}
             </AppText>
             <AppText variant="caption" tone="secondary" numberOfLines={1}>

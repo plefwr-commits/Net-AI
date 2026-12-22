@@ -14,6 +14,7 @@ import { type CuisineKey, cuisineFor, type EatingPrefs, guidePicks, lineName, li
 
 import { track } from '@/analytics/index.ts';
 import { copy } from '@/copy/en-US.ts';
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeals } from '@/meals/mealActions.ts';
@@ -41,7 +42,7 @@ type AiAnswer = { status: 'ok'; place: string; picks: EatingOutPick[] } | { stat
 
 async function askClaude(body: { place: string } | { image_base64: string }): Promise<AiAnswer> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('eating-out', { body: { tz: deviceTimeZone(), lang: currentLanguage(), ...body } });
+    const { data, error } = await getSupabase().functions.invoke('eating-out', { timeout: AI_WAIT_MS['eating-out'], body: { tz: deviceTimeZone(), lang: currentLanguage(), ...body } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.picks)) return { status: 'ok', place: typeof data.place === 'string' ? data.place : '', picks: data.picks as EatingOutPick[] };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };

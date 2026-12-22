@@ -35,7 +35,6 @@ export function usualKey(meal: Pick<MealRecord, 'foodName' | 'portion'>): string
   return `${norm(meal.foodName)}|${norm(meal.portion)}`;
 }
 
-/** Minutes between two app-day times, around the clock. */
 function plantBits(meal: MealRecord): Pick<Usual, 'plants' | 'fiberGPerServing'> {
   return {
     ...(meal.plants && meal.plants.length > 0 ? { plants: meal.plants } : {}),
@@ -43,6 +42,7 @@ function plantBits(meal: MealRecord): Pick<Usual, 'plants' | 'fiberGPerServing'>
   };
 }
 
+/** Minutes between two app-day times, around the clock. */
 function clockGap(a: number, b: number): number {
   const d = Math.abs((a % 1440) - (b % 1440));
   return Math.min(d, 1440 - d);
@@ -94,4 +94,26 @@ export function findUsuals(meals: Iterable<MealRecord>, nowMs: number, timeZone:
     .sort((a, b) => b.score - a.score || Date.parse(b.usual.lastLoggedAt) - Date.parse(a.usual.lastLoggedAt))
     .slice(0, limit)
     .map((g) => g.usual);
+}
+
+const words = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .split(/[^a-z0-9]+/)
+    .filter((w) => w !== '');
+
+/**
+ * What they've logged before that matches a search, best first: every word typed
+ * starts a word in the name ("gre yog" finds Greek yogurt). It comes from the
+ * phone, so it's there before the food list answers, and with no signal at all.
+ */
+export function searchPast(past: readonly Usual[], query: string, limit = 3): Usual[] {
+  const typed = words(query);
+  if (typed.length === 0) return [];
+  return past.filter((u) => {
+    const name = words(u.foodName);
+    return typed.every((t) => name.some((w) => w.startsWith(t)));
+  }).slice(0, limit);
 }

@@ -6,6 +6,7 @@ import type { AiLimitScope } from '@core/aiLimits.ts';
 import type { AiWorkoutIdea } from '@core/aiSchemas.ts';
 import type { WorkoutFocus, WorkoutIdea, WorkoutPlace } from '@core/workoutIdeas.ts';
 
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { currentTasteHints } from '@/learn/taste.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
@@ -39,6 +40,7 @@ export function fromAiWorkout(w: AiWorkoutIdea, ask: WorkoutAsk, i: number, at: 
 export async function requestWorkoutIdeas(ask: WorkoutAsk): Promise<WorkoutIdeasResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('workout-ideas', {
+      timeout: AI_WAIT_MS['workout-ideas'],
       body: { tz: deviceTimeZone(), lang: currentLanguage(), minutes: ask.minutes, place: ask.place, focus: ask.focus, note: ask.note, taste: currentTasteHints() },
     });
     if (error || !data) return { status: 'fallback' };

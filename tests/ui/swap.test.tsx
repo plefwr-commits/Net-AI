@@ -442,13 +442,16 @@ describe('Craving Flip: AI flips', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
-  it('offers "Try another craving" when no flips come back', async () => {
+  it('offers the closest built-in cravings when no flips come back, and a clean start', async () => {
     (requestSwap as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await render(<SwapScreen />);
     await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
-    expect(text()).toContain("Couldn't find flips for that one.");
+    expect(screen.getByTestId('swap-fallback').props.children).toBe('Couldn\'t flip "mango sticky rice" just now.');
+    // Near a sweet craving: sweet ones, ready at once.
+    for (const key of ['chocolate', 'cookies', 'ice-cream']) expect(screen.getByTestId(`craving-near-${key}`)).toBeTruthy();
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     await fireEvent.press(screen.getByTestId('try-another'));
     expect(screen.getByTestId('craving-input').props.value).toBe('');
     expect(screen.queryByTestId('try-another')).toBeNull();
@@ -460,7 +463,10 @@ describe('Craving Flip: AI flips', () => {
     await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
-    expect(screen.getByTestId('swap-limit').props.children).toBe("You've hit today's AI limit. Search and barcode still work.");
+    expect(screen.getByTestId('swap-limit').props.children).toBe("That's today's AI.");
+    await fireEvent.press(screen.getByTestId('craving-near-chocolate'));
+    await wait(1200);
+    expect(screen.getByTestId('swap-card-0')).toBeTruthy();
   });
 
   it('offers a guest who used their 3 AI actions a way to sign up, while built-in flips still work', async () => {
@@ -470,7 +476,7 @@ describe('Craving Flip: AI flips', () => {
     await fireEvent.changeText(screen.getByTestId('craving-input'), 'mango sticky rice');
     await fireEvent.press(screen.getByTestId('swap-button'));
     await wait(0);
-    expect(screen.getByTestId('swap-limit').props.children).toBe('Sign up free to keep scanning.');
+    expect(screen.getByTestId('swap-limit').props.children).toBe('Sign up free to flip anything you type.');
     await fireEvent.press(screen.getByTestId('craving-tile-chips'));
     expect(screen.getByTestId('swap-card-0')).toBeTruthy();
   });

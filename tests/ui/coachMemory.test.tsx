@@ -123,7 +123,7 @@ describe('the coach remembers (Stage 39)', () => {
     expect(coachMemoryStore.get().items).toMatchObject([{ kind: 'nope', text: 'No chicken', source: 'built_in' }]);
     expect(track).toHaveBeenCalledWith('coach_memory_saved', { kind: 'nope', source: 'built_in' });
     // Claude hears it too, with the question.
-    expect(invoke).toHaveBeenCalledWith('coach-chat', { body: expect.objectContaining({ memory: [{ kind: 'nope', text: 'No chicken' }] }) });
+    expect(invoke).toHaveBeenCalledWith('coach-chat', { timeout: expect.any(Number), body: expect.objectContaining({ memory: [{ kind: 'nope', text: 'No chicken' }] }) });
     expect(text()).toContain(m.saved);
     expect(screen.getByTestId('coach-memory-count')).toBeTruthy();
     // The dish it offers has no chicken in it.
@@ -181,7 +181,7 @@ describe('the coach remembers (Stage 39)', () => {
     expect(coachMemoryStore.get().items).toHaveLength(1);
     expect(memoryForCoach()).toEqual([]);
     expect(memoryPicks()).toEqual({ leaveOut: [], avoid: [], loves: [] });
-    expect(invoke).toHaveBeenCalledWith('coach-chat', { body: expect.objectContaining({ memory: [] }) });
+    expect(invoke).toHaveBeenCalledWith('coach-chat', { timeout: expect.any(Number), body: expect.objectContaining({ memory: [] }) });
   });
 
   it('brings back a dish that worked in the opener, and a dish made from the coach is remembered', async () => {

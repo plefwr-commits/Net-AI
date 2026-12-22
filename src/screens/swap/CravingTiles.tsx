@@ -20,6 +20,8 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const PER_ROW = 4;
+/** Beside the tiles, a few of them again: near what was typed. */
+const NEAR_PER_ROW = 3;
 const NONE: CravingProgress = { made: 0, total: 0, mastered: false };
 
 export function CravingTiles({
@@ -27,6 +29,7 @@ export function CravingTiles({
   progress,
   started,
   loved = [],
+  near = false,
   onPick,
 }: {
   cravings: readonly LibraryCraving[];
@@ -34,12 +37,15 @@ export function CravingTiles({
   /** Something is collected: only then do the tiles count, with a dot for each flip. */
   started: boolean;
   loved?: readonly Kitchen[];
+  /** The few that come close to a typed craving, in a row of their own. */
+  near?: boolean;
   onPick: (craving: LibraryCraving) => void;
 }) {
+  const perRow = near ? NEAR_PER_ROW : PER_ROW;
   const rows: (LibraryCraving | null)[][] = [];
-  for (let i = 0; i < cravings.length; i += PER_ROW) {
-    const row: (LibraryCraving | null)[] = cravings.slice(i, i + PER_ROW);
-    while (row.length < PER_ROW) row.push(null);
+  for (let i = 0; i < cravings.length; i += perRow) {
+    const row: (LibraryCraving | null)[] = cravings.slice(i, i + perRow);
+    while (row.length < perRow) row.push(null);
     rows.push(row);
   }
   return (
@@ -54,7 +60,8 @@ export function CravingTiles({
                 progress={progress.get(craving.key) ?? NONE}
                 started={started}
                 lovedKitchen={craving.kitchens?.find((k) => loved.includes(k)) ?? null}
-                order={r * PER_ROW + c}
+                order={r * perRow + c}
+                testID={`${near ? 'craving-near' : 'craving-tile'}-${craving.key}`}
                 onPick={onPick}
               />
             ) : (
@@ -73,6 +80,7 @@ function Tile({
   started,
   lovedKitchen,
   order,
+  testID,
   onPick,
 }: {
   craving: LibraryCraving;
@@ -80,6 +88,7 @@ function Tile({
   started: boolean;
   lovedKitchen: Kitchen | null;
   order: number;
+  testID: string;
   onPick: (craving: LibraryCraving) => void;
 }) {
   const reduceMotion = useReduceMotion();
@@ -102,7 +111,7 @@ function Tile({
   return (
     <Animated.View style={[styles.flex, { opacity: pop, transform: [{ scale }] }]}>
       <Pressable
-        testID={`craving-tile-${craving.key}`}
+        testID={testID}
         accessibilityRole="button"
         accessibilityLabel={lovedKitchen ? `${label}. ${copy.cook.reason({ kind: 'kitchen', kitchen: lovedKitchen })}` : label}
         onPress={() => onPick(craving)}

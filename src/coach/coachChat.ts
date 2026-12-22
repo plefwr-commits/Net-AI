@@ -72,6 +72,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId, sessionStore } from '@/auth/session.ts';
 import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
@@ -593,6 +594,7 @@ function aiAllowed(): boolean {
 async function askAi(turns: { role: 'user' | 'coach'; text: string }[], ctx: CoachContext): Promise<AiAnswer> {
   try {
     const { data, error } = await getSupabase().functions.invoke('coach-chat', {
+      timeout: AI_WAIT_MS['coach-chat'],
       body: { tz: deviceTimeZone(), lang: currentLanguage(), context: ctx, messages: turns.slice(-COACH_HISTORY_SENT), memory: memoryForCoach() },
     });
     if (error || !data) return { status: 'fallback' };

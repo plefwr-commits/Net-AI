@@ -175,7 +175,7 @@ describe('Talk to log (Stage 34)', () => {
     expect(allText(screen.getByTestId('voice-heard-foods'))).toEqual(expect.arrayContaining(['two eggs', 'toast', 'a latte']));
     await done();
 
-    expect(invoke).toHaveBeenCalledWith('voice-log', { body: { tz: 'America/Chicago', lang: 'en', text: 'Two eggs, toast and a latte' } });
+    expect(invoke).toHaveBeenCalledWith('voice-log', { timeout: expect.any(Number), body: { tz: 'America/Chicago', lang: 'en', text: 'Two eggs, toast and a latte' } });
     expect(track).toHaveBeenCalledWith('voice_parsed', { items: 3, missed: 0, via: 'ai' });
     expect(text()).toContain('Found 3 foods');
     expect(text()).toContain('+20g');
@@ -214,7 +214,7 @@ describe('Talk to log (Stage 34)', () => {
     expect(mockSpeech.stopped).toBe(1);
     // The engine never said it ended, so it carries on with what it heard.
     await wait(1600);
-    expect(invoke).toHaveBeenCalledWith('voice-log', { body: { tz: 'America/Chicago', lang: 'en', text: 'a protein shake' } });
+    expect(invoke).toHaveBeenCalledWith('voice-log', { timeout: expect.any(Number), body: { tz: 'America/Chicago', lang: 'en', text: 'a protein shake' } });
 
     await press('voice-start-over');
     await press('voice-orb');
@@ -222,7 +222,7 @@ describe('Talk to log (Stage 34)', () => {
     await press('voice-orb');
     expect(mockSpeech.stopped).toBe(2);
     await done();
-    expect(invoke).toHaveBeenLastCalledWith('voice-log', { body: { tz: 'America/Chicago', lang: 'en', text: 'a banana' } });
+    expect(invoke).toHaveBeenLastCalledWith('voice-log', { timeout: expect.any(Number), body: { tz: 'America/Chicago', lang: 'en', text: 'a banana' } });
   }, 20_000); // Waits out the real pause before it stops.
 
   it('Stage 45: with numbers off, reviews the foods with no calories or grams', async () => {
@@ -375,7 +375,7 @@ describe('Talk to log (Stage 34)', () => {
     await fireEvent.changeText(screen.getByTestId('voice-input'), 'two eggs, toast and a latte');
     await press('voice-read');
     expect(track).toHaveBeenCalledWith('voice_started', { mode: 'typed', more: false });
-    expect(invoke).toHaveBeenCalledWith('voice-log', { body: { tz: 'America/Chicago', lang: 'en', text: 'two eggs, toast and a latte' } });
+    expect(invoke).toHaveBeenCalledWith('voice-log', { timeout: expect.any(Number), body: { tz: 'America/Chicago', lang: 'en', text: 'two eggs, toast and a latte' } });
     expect(text()).toContain('Found 3 foods');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
 

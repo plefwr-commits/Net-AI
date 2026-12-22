@@ -1079,6 +1079,8 @@ export const duration = {
   /** The longest a wheel or ruler may take to glide to a value by itself. */
   rulerGlide: 1500,
   /** Craving Flip (Stage 12): the suspense before a built-in flip's cards, one rock of the emoji, and how long "Craving flipped!" stays. */
+  /** A photo still being read after this gets a word about it, and a way to search instead. */
+  scanSlow: 7000,
   flipShuffle: 1100,
   flipWobble: 140,
   flipDoneHold: 3400,

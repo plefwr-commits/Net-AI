@@ -6,6 +6,7 @@ import { contentLanguage } from '@core/contentLanguage.ts';
 import { portionInSpanish } from '@core/es/portions.ts';
 import type { BarcodeFood } from '@core/openFoodFacts.ts';
 import type { MealSource } from '@core/types.ts';
+import type { Usual } from '@core/usuals.ts';
 
 export interface PortionOption {
   label: string;
@@ -17,12 +18,12 @@ export interface PortionOption {
 
 export interface ConfirmItem {
   name: string;
-  source: Extract<MealSource, 'photo' | 'search' | 'barcode' | 'manual'>;
+  source: Extract<MealSource, 'photo' | 'search' | 'barcode' | 'manual' | 'recent'>;
   /** Claude's numbers are estimates; the confirm step says so. */
   isEstimate: boolean;
   portions: PortionOption[];
   /** Plant names Claude saw (Stage 43); the meal maps them to the plant garden. */
-  plants?: string[];
+  plants?: readonly string[];
 }
 
 export interface FoodSearchResult {
@@ -102,6 +103,24 @@ export function fromBarcode(food: BarcodeFood): ConfirmItem {
         ...(food.fiberGPerServing === undefined ? {} : { fiberGPerServing: food.fiberGPerServing }),
       },
     ],
+  };
+}
+
+/** Something logged before, found by searching: the same portion and numbers as last time. */
+export function fromPast(past: Usual): ConfirmItem {
+  return {
+    name: past.foodName,
+    source: 'recent',
+    isEstimate: past.isEstimate,
+    portions: [
+      {
+        label: past.portion,
+        caloriesPerServing: past.caloriesPerServing,
+        proteinGPerServing: past.proteinGPerServing,
+        ...(past.fiberGPerServing === undefined ? {} : { fiberGPerServing: past.fiberGPerServing }),
+      },
+    ],
+    ...(past.plants === undefined ? {} : { plants: past.plants }),
   };
 }
 

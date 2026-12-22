@@ -1,6 +1,6 @@
 import { localTimeToInstant } from '@core/days.ts';
 import type { MealRecord } from '@core/meals.ts';
-import { findUsuals, MAX_USUALS } from '@core/usuals.ts';
+import { findUsuals, MAX_USUALS, searchPast } from '@core/usuals.ts';
 
 const TZ = 'America/Chicago';
 let n = 0;
@@ -59,5 +59,35 @@ describe('your usuals', () => {
     const usuals = findUsuals(meals, at('2026-11-30', 3), TZ);
     expect(usuals).toHaveLength(MAX_USUALS);
     expect(usuals[0].foodName).toBe('Meal 11');
+  });
+});
+
+describe('searching what was logged before', () => {
+  const past = findUsuals(
+    [
+      logAt('2026-11-30', 8),
+      logAt('2026-11-29', 8),
+      logAt('2026-11-29', 12, { foodName: 'Yogurt parfait with granola' }),
+      logAt('2026-11-28', 12, { foodName: 'Plátano con crema' }),
+      logAt('2026-11-28', 19, { foodName: 'Mac & cheese' }),
+    ],
+    at('2026-11-30', 9),
+    TZ,
+    Infinity,
+  );
+  const names = (q: string) => searchPast(past, q).map((u) => u.foodName);
+
+  it('matches the start of every word typed, in any order, with or without accents', () => {
+    expect(names('yog')).toEqual(['Greek yogurt', 'Yogurt parfait with granola']); // the usual first
+    expect(names('gre yog')).toEqual(['Greek yogurt']);
+    expect(names('granola yogurt')).toEqual(['Yogurt parfait with granola']);
+    expect(names('platano')).toEqual(['Plátano con crema']);
+    expect(names('mac cheese')).toEqual(['Mac & cheese']);
+  });
+
+  it('finds nothing for the middle of a word, or for nothing typed', () => {
+    expect(names('ogurt')).toEqual([]);
+    expect(names('  ')).toEqual([]);
+    expect(names('greek salad')).toEqual([]);
   });
 });

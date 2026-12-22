@@ -15,6 +15,7 @@ import { type ChefRecipe, startChef } from '@/cook/chefSession.ts';
 import { setRecipeSaved } from '@/cook/cookbook.ts';
 import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
@@ -36,7 +37,7 @@ export async function grabRecipe(input: { url?: string | null; text?: string | n
   if (input.text) body.text = input.text;
   let result: GrabResult = { status: 'failed' };
   try {
-    const { data, error } = await getSupabase().functions.invoke('recipe-link', { body });
+    const { data, error } = await getSupabase().functions.invoke('recipe-link', { timeout: AI_WAIT_MS['recipe-link'], body });
     if (!error && data && typeof data === 'object') {
       if (data.status === 'ok') {
         const recipe = parseLinkRecipe(data.recipe);

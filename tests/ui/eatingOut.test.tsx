@@ -212,7 +212,7 @@ describe('Eating out (Stage 36)', () => {
     invoke.mockResolvedValue({ data: chipotle, error: null });
     await open();
     await typePlace('  chipotle ');
-    expect(invoke).toHaveBeenCalledWith('eating-out', { body: { tz: expect.any(String), lang: 'en', place: 'chipotle' } });
+    expect(invoke).toHaveBeenCalledWith('eating-out', { timeout: expect.any(Number), body: { tz: expect.any(String), lang: 'en', place: 'chipotle' } });
     expect(label('out-place')).toBe('Chipotle');
     expect(label('out-via')).toContain(copy.eatingOut.via.ai);
     expect(label('out-pick-0-name')).toBe('Barbacoa bowl');
@@ -314,7 +314,7 @@ describe('Eating out (Stage 36)', () => {
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     await press('out-shoot');
     expect(preparePhoto).toHaveBeenCalledWith('file:///menu.jpg', 4032, 3024);
-    expect(invoke).toHaveBeenCalledWith('eating-out', { body: { tz: expect.any(String), lang: 'en', image_base64: '/9j/menu' } });
+    expect(invoke).toHaveBeenCalledWith('eating-out', { timeout: expect.any(Number), body: { tz: expect.any(String), lang: 'en', image_base64: '/9j/menu' } });
     expect(label('out-place')).toBe('Lucky Noodle');
     expect(label('out-via')).toContain(copy.eatingOut.via.menu);
     expect(screen.queryByTestId('out-snap-instead')).toBeNull();
