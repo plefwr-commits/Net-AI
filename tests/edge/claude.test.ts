@@ -70,6 +70,12 @@ describe('invalid Claude JSON: one retry, then the fallback', () => {
       failures: ['api_error', 'refusal'],
     });
     expect((await call([{ text: goodWhatFits.slice(0, 20), stop_reason: 'max_tokens' }, { text: goodWhatFits }]).run()).ok).toBe(true);
+    // The API gave up on the schema: even readable text is thrown away and asked for again.
+    const gaveUp = 'schema_enforcement_failed' as unknown as 'end_turn';
+    expect(await call([{ text: goodWhatFits, stop_reason: gaveUp }, { text: goodWhatFits, stop_reason: gaveUp }]).run()).toMatchObject({
+      ok: false,
+      failures: ['schema', 'schema'],
+    });
   });
 
   it('cleans em dashes and emoji without a retry', async () => {

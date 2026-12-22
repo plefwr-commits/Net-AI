@@ -141,7 +141,21 @@ better than Cal AI.
 **Easiest, on GitHub:** add your Claude API key as a repository secret named
 `ANTHROPIC_API_KEY` (GitHub, **Settings**, **Secrets and variables**, **Actions**, **New
 repository secret**; paste it only there). Then **Actions**, **Scan accuracy**, **Run
-workflow**. In about 5 minutes the report is on the run's page.
+workflow**, choose the `stage-1` branch, **Run workflow**. When it finishes, the report is
+on the run's page.
+
+It sends the same 60 weighed meals through the model the app uses today and two newer
+ones, and stops itself at $4 of Claude credit. For each it shows how far off calories and
+protein are, how long a scan takes, what 1,000 scans cost, and how many answers were too
+long or too slow for the app's current limits. Then it says whether each newer model is
+clearly better, clearly worse, or too close to call.
+
+**When to switch (decided before the first run):** only if a newer model is clearly better
+on calories or protein, not clearly worse on the other, and a typical scan stays under 4
+seconds. "No clear difference" means keep today's model unless the newer one costs the
+same and is faster. To switch, set `CLAUDE_MODEL_VISION` in Supabase; if many answers were
+past the app's limits, raise `photo_scan` in `AI_CALL_LIMITS` first. Some models need
+Anthropic to keep requests for 30 days: check that before switching.
 
 **Or on your own computer**, in the project folder:
 
@@ -156,6 +170,11 @@ ANTHROPIC_API_KEY=... npm run bench:scan -- run
 That scans 60 real meals whose every ingredient was weighed (Google's Nutrition5k, about
 $1 of API use) with the exact prompt, model and checks the app uses, and reports how
 far off calories and protein are, how often it's within 10% and 20%, and how fast it is.
+
+To compare the models on your own computer, use `models` in place of `run`.
+
+**What it can't tell you:** the plates are from one cafeteria, photographed from above.
+Phone photos of home cooking, dark restaurants and Spanish-speaking kitchens are harder.
 
 **Head to head with Cal AI:** send `.bench/scan/photos` to your phone, scan each photo
 in Cal AI from your photo library, and type its numbers into `.bench/scan/compare.csv`.

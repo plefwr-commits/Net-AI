@@ -10,8 +10,8 @@ the ordered list from here to the stores (accounts, keys, builds, TestFlight, Pl
 with what's already done in the code. [STORE.md](STORE.md) has the store listing in English
 and Spanish. Two tools measure whether the app is working:
 
-- `npm run bench:scan`: the photo scan's accuracy and speed on 60 weighed meals
-  (Nutrition5k), and side by side with another app on the same photos.
+- `npm run bench:scan`: the photo scan's accuracy, speed and cost on 60 weighed meals
+  (Nutrition5k), for one model or several, and against another app on the same photos.
 - `supabase/queries/launch_metrics.sql`: day 1 and day 7 return, the funnel from setup to
   paying, how meals get logged and which features people use.
 

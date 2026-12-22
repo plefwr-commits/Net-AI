@@ -1,8 +1,9 @@
 # Photo scan accuracy test (scripts/bench/scan-accuracy.ts), on GitHub's machines.
+# Sends the same weighed meals through the app's model and two newer ones.
 # Runs only by hand: Actions, Scan accuracy, Run workflow. It needs the
 # ANTHROPIC_API_KEY repository secret (Settings, Secrets and variables, Actions).
-# 60 meals cost about $1 of Claude credit. The report shows on the run's page,
-# and each line is also a notice, so it can be read without signing in.
+# It stops itself at the spending limit. The report shows on the run's page, and
+# each part is also a notice, so it can be read without signing in.
 
 name: Scan accuracy
 
@@ -12,6 +13,9 @@ on:
       count:
         description: How many weighed meals to scan
         default: '60'
+      max_dollars:
+        description: Stop when this many dollars of Claude credit are used
+        default: '4'
 
 permissions:
   contents: read
@@ -49,23 +53,19 @@ jobs:
           COUNT: ${{ inputs.count }}
         run: npm run bench:scan -- prepare --count "$COUNT"
 
-      - name: Scan them
-        # bash here means pipefail, so a failed run isn't hidden by tee.
-        shell: bash
+      - name: Scan them on each model
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: npm run bench:scan -- run | tee report.txt
+          MAX_DOLLARS: ${{ inputs.max_dollars }}
+        run: npm run bench:scan -- models --max-dollars "$MAX_DOLLARS"
 
       - name: Show the report
-        if: always()
         run: |
-          [ -f report.txt ] || exit 0
           {
             echo '## Photo scan accuracy'
             echo '```'
-            sed -n '/Net AI photo scan/,$p' report.txt
+            cat .bench/scan/models-report.txt
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-          sed -n '/Net AI photo scan/,/Speed/p' report.txt | sed '/^\s*$/d' | while IFS= read -r line; do
-            echo "::notice title=Scan accuracy::$line"
-          done
+          # One notice per part of the report (GitHub shows at most 10 per step).
+          awk 'BEGIN { RS = "" } { gsub(/%/, "%25"); gsub(/\n/, "%0A"); print "::notice title=Scan accuracy::" $0 }' .bench/scan/models-report.txt

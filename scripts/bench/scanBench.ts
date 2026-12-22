@@ -161,3 +161,155 @@ export function formatReport(label: string, s: Summary): string {
     .filter(Boolean)
     .join('\n');
 }
+
+// ---------- The same meals through several models ----------
+
+/** US dollars per million tokens (input, output), from Anthropic's price list in December 2026. */
+export const MODEL_PRICES: Readonly<Record<string, readonly [input: number, output: number]>> = {
+  'claude-haiku-5-5': [0.1, 0.5],
+  'claude-sonnet-5-5': [2, 10],
+  'claude-sonnet-5-6': [2, 10],
+  'claude-opus-5-5': [4, 20],
+  'claude-opus-5-6': [4, 20],
+};
+
+/** What one call cost, or null for a model that isn't in the price list. */
+export function callDollars(model: string, inputTokens: number, outputTokens: number): number | null {
+  const price = MODEL_PRICES[model];
+  return price ? (inputTokens * price[0] + outputTokens * price[1]) / 1_000_000 : null;
+}
+
+/** "claude-sonnet-5-5" reads as "Sonnet 5.5". Anything unexpected stays as it is. */
+export function modelName(id: string): string {
+  const m = /^claude-([a-z]+)-(\d+)-(\d+)$/.exec(id);
+  return m ? `${m[1][0].toUpperCase()}${m[1].slice(1)} ${m[2]}.${m[3]}` : id;
+}
+
+export interface ModelRow extends ScanRow {
+  /** Every attempt of this scan together. Null when the price isn't known. */
+  dollars: number | null;
+  /** The answer came, but longer or slower than the app allows today. */
+  overLimit: boolean;
+}
+
+export interface ModelRun {
+  model: string;
+  /** One per meal, in the same order for every model. Undefined: never scanned (stopped early). */
+  rows: (ModelRow | undefined)[];
+  /** Why this model couldn't be used at all, in plain words. */
+  blocked: string | null;
+}
+
+/** Only the meals every working model scanned, so nobody gets an easier set. */
+export function onSharedMeals(runs: readonly ModelRun[]): { model: string; rows: ModelRow[] }[] {
+  const working = runs.filter((r) => !r.blocked);
+  const meals = working[0]?.rows.map((_, i) => i).filter((i) => working.every((r) => r.rows[i])) ?? [];
+  return working.map((r) => ({ model: r.model, rows: meals.map((i) => r.rows[i]!) }));
+}
+
+/** How much a model's error changed on the same meals. Below zero is closer to the scale. */
+export interface Change {
+  mean: number;
+  /** Where the real difference very likely sits (95 times in 100). */
+  low: number;
+  high: number;
+  meals: number;
+}
+
+/** A small seeded random source, so the same results always give the same report. */
+function seeded(seed: number): () => number {
+  let a = seed;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+const RESAMPLES = 4000;
+
+/**
+ * Compares two models meal by meal, on the meals both could read. The range comes
+ * from redrawing the meals thousands of times (a paired bootstrap): if it
+ * includes zero, the difference could be luck.
+ */
+export function pairedChange(now: readonly ScanRow[], next: readonly ScanRow[], error: (row: ScanRow & { top: Guess }) => number): Change {
+  const diffs: number[] = [];
+  now.forEach((a, i) => {
+    const b = next[i];
+    if (a.top && b?.top) diffs.push(error(b as ScanRow & { top: Guess }) - error(a as ScanRow & { top: Guess }));
+  });
+  if (diffs.length === 0) return { mean: Number.NaN, low: Number.NaN, high: Number.NaN, meals: 0 };
+  const random = seeded(diffs.length);
+  const means = Array.from({ length: RESAMPLES }, () => {
+    let sum = 0;
+    for (let i = 0; i < diffs.length; i++) sum += diffs[Math.floor(random() * diffs.length)];
+    return sum / diffs.length;
+  });
+  return { mean: mean(diffs), low: percentile(means, 2.5), high: percentile(means, 97.5), meals: diffs.length };
+}
+
+/** Percentage points of calorie error. */
+export const calorieError = (row: ScanRow & { top: Guess }) => pct(row.top.calories, row.truth.calories) * 100;
+/** Grams of protein error. */
+export const proteinError = (row: ScanRow & { top: Guess }) => Math.abs(row.top.proteinG - row.truth.proteinG);
+
+export type Call = 'closer' | 'further' | 'unclear';
+
+/** Too few meals say nothing, however good they look. */
+const LEAST_MEALS = 20;
+
+export function callOf(change: Change): Call {
+  if (change.meals < LEAST_MEALS) return 'unclear';
+  if (change.high < 0) return 'closer';
+  return change.low > 0 ? 'further' : 'unclear';
+}
+
+export function verdict(calories: Call, protein: Call): string {
+  if (calories === 'unclear' && protein === 'unclear') return 'No clear difference on these meals.';
+  const better = [calories === 'closer' && 'calories', protein === 'closer' && 'protein'].filter(Boolean).join(' and ');
+  const worse = [calories === 'further' && 'calories', protein === 'further' && 'protein'].filter(Boolean).join(' and ');
+  if (better && worse) return `Clearly better on ${better}, clearly worse on ${worse}.`;
+  return better ? `Clearly better on ${better}.` : `Clearly worse on ${worse}.`;
+}
+
+const seconds = (ms: number) => (Number.isFinite(ms) ? `${(ms / 1000).toFixed(1)} s` : 'n/a');
+const signed = (x: number) => (Math.abs(x) < 0.05 ? '0.0' : `${x > 0 ? '+' : '-'}${Math.abs(x).toFixed(1)}`);
+const changeLine = (label: string, c: Change, unit: string) =>
+  `  ${label} error ${signed(c.mean)} ${unit} (likely between ${signed(c.low)} and ${signed(c.high)})`;
+
+/** The plain-text report: a block per model, then each newer one against today's. */
+export function formatModels(runs: readonly ModelRun[], todaysModel: string): string {
+  const shared = onSharedMeals(runs);
+  const label = (id: string) => `${modelName(id)}${id === todaysModel ? ' (in the app today)' : ''}`;
+  const blocks = shared.map(({ model, rows }) => {
+    const s = summarize(rows);
+    const costs = rows.map((r) => r.dollars);
+    const cost = costs.length > 0 && costs.every((d) => d !== null) ? `$${(mean(costs as number[]) * 1000).toFixed(2)}` : 'n/a';
+    return [
+      `${label(model)}, ${s.dishes} meals`,
+      `  Calories off by ${p(s.calories.mape)} on average, within 20% on ${p(s.calories.within20)} of meals`,
+      `  Protein off by ${n(s.protein.mae, 'g')} on average`,
+      `  Time ${seconds(s.latency.p50)} typical, ${seconds(s.latency.p90)} slow`,
+      `  Cost ${cost} for 1,000 scans`,
+      `  Failed ${s.failed}, past the app's limits ${rows.filter((r) => r.overLimit).length}`,
+    ].join('\n');
+  });
+
+  const now = shared.find((r) => r.model === todaysModel);
+  for (const next of now ? shared.filter((r) => r !== now) : []) {
+    const calories = pairedChange(now!.rows, next.rows, calorieError);
+    const protein = pairedChange(now!.rows, next.rows, proteinError);
+    blocks.push(
+      [
+        `${modelName(next.model)} against ${modelName(todaysModel)}, same ${calories.meals} meals: ${verdict(callOf(calories), callOf(protein))}`,
+        changeLine('Calorie', calories, 'points'),
+        changeLine('Protein', protein, 'g'),
+        '  Below zero is closer to the scale. A range that crosses zero could be luck.',
+      ].join('\n'),
+    );
+  }
+  for (const run of runs) if (run.blocked) blocks.push(`${label(run.model)}: not tested. ${run.blocked}`);
+  return blocks.join('\n\n');
+}

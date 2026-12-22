@@ -126,6 +126,9 @@ async function attemptOnce<T>(call: StructuredCall<T>): Promise<Attempt<T>> {
   }
   if (message.stop_reason === 'refusal') return { ok: false, failure: 'refusal' };
   if (message.stop_reason === 'max_tokens') return { ok: false, failure: 'truncated' };
+  // Newer models can stop this way when an answer never fit the schema: never
+  // read it. The SDK's type doesn't list it yet.
+  if ((message.stop_reason as string | null) === 'schema_enforcement_failed') return { ok: false, failure: 'schema' };
   const text = message.content
     .map((block) => (block.type === 'text' ? block.text : ''))
     .join('')
