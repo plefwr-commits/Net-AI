@@ -34,6 +34,7 @@ import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { feelGoodCopy } from './feelGoodCopy.ts';
+import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
@@ -2265,6 +2266,7 @@ const en = {
   glp1: glp1Copy,
   cycle: cycleCopy,
   feelGood: feelGoodCopy,
+  kind: kindCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

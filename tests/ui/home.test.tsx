@@ -1003,7 +1003,7 @@ describe("Home's Now feed (Stage 25)", () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'] }));
     await act(async () => moreOpenStore.set(false));
     expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
-    expect(screen.getAllByTestId(/^now-(season|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^now-(season|kind|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
     expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
     expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
     await fireEvent.press(screen.getByTestId('more-toggle'));

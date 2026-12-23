@@ -109,4 +109,15 @@ describe("Home's Now feed (Stage 25)", () => {
     const none = feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['checkin', 'quests']), newInsight: false });
     expect([...none.now, ...none.more]).not.toContain('firstWeek');
   });
+
+  it('puts one kind thing right after a recovery day, and first on a hard day (women part 2)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'recovery', 'kind', 'quests', 'day', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'recovery', 'kind']);
+    expect(feedOrder({ appMinutes: 19 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'recovery', 'kind']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false, hardDay: true }).now).toEqual(['kind', 'wrapped', 'recovery']);
+    // The first week still leads, and without the card a hard day changes nothing.
+    expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>([...cards, 'firstWeek']), newInsight: false, hardDay: true }).now).toEqual(['firstWeek', 'kind', 'wrapped']);
+    const none = new Set<FeedKey>(['checkin', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false, hardDay: true }).now).toEqual(['checkin', 'quests', 'stats']);
+  });
 });

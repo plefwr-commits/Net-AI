@@ -112,13 +112,16 @@ export interface TextLinkProps extends ButtonProps {
   inline?: boolean;
   /** 'muted' for quiet, rarely used actions (Delete account). */
   tone?: 'accent' | 'muted';
+  /** When the label alone doesn't say which thing it acts on. */
+  accessibilityLabel?: string;
 }
 
-export function TextLink({ label, onPress, disabled = false, testID, inline = false, tone = 'accent' }: TextLinkProps) {
+export function TextLink({ label, onPress, disabled = false, testID, inline = false, tone = 'accent', accessibilityLabel }: TextLinkProps) {
   return (
     <Pressable
       testID={testID}
       accessibilityRole="link"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled }}
       aria-disabled={disabled}
       disabled={disabled}

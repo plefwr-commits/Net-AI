@@ -41,6 +41,7 @@ import { clearPrices } from '@/value/prices.ts';
 import { clearPlus } from '@/plus/plus.ts';
 import { clearFeel } from '@/feel/feel.ts';
 import { clearFeelGood } from '@/feelGood/feelGood.ts';
+import { clearKind } from '@/kind/kind.ts';
 import { clearFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearComeback } from '@/comeback/comeback.ts';
 import { clearFreezes } from '@/freezes/freezes.ts';
@@ -68,6 +69,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearLearning(userId, { erase: options.eraseOutbox });
   await clearFeel(userId, { erase: options.eraseOutbox });
   await clearFeelGood(userId, { erase: options.eraseOutbox });
+  await clearKind(userId, { erase: options.eraseOutbox });
   await clearCalm(userId, { erase: options.eraseOutbox });
   await clearGlp1(userId, { erase: options.eraseOutbox });
   await clearCycle(userId, { erase: options.eraseOutbox });

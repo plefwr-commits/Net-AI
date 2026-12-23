@@ -382,6 +382,7 @@ function FeelGoodEntries() {
   const allowed = helpTopicsFor(foods.profile);
   return (
     <LinkGroup testID="health-feel-good">
+      <LinkRow testID="health-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />
       <LinkRow
         testID="health-nutrients"
         icon="nutrition-outline"

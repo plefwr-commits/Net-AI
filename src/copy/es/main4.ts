@@ -114,7 +114,8 @@ export const esPart4: Part4 = {
     proteins: (list: string) => `Siempre regresas por ${list}.`,
     proteinName: (key) => PROTEIN_NAMES_ES[key],
     stylesTitle: 'Tu tipo de comida',
-    styles: (list: string) => `Te encantan ${list}.`,
+    // One kind ("la comida mexicana") takes the singular; "los bowls" and two kinds, the plural.
+    styles: (list: string) => `${/^la (?!.* y )/.test(list) ? 'Te encanta' : 'Te encantan'} ${list}.`,
     and: ' y ',
     comma: ', ',
     styleName: (key) => STYLE_NAMES_ES[key],

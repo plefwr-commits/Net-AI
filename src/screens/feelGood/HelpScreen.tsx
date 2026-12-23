@@ -14,6 +14,7 @@ import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
@@ -61,6 +62,13 @@ export function HelpScreen() {
           <AppText>{baby.planNote}</AppText>
           <TextLink inline testID="help-plan-open" label={baby.planLink} onPress={() => router.push('/settings/plan')} />
         </Card>
+      ) : null}
+      {/* On a stressful day, the quickest help comes first. */}
+      {topic === 'calm' ? (
+        <LinkGroup testID="help-kind">
+          <LinkRow testID="help-breathe" icon="flower-outline" title={copy.kind.breatheTitle} line={copy.kind.breaths.settle.detail} onPress={() => router.push('/breathe')} />
+          <LinkRow testID="help-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />
+        </LinkGroup>
       ) : null}
       <Card testID="help-tips">
         {page.tips.map((tip) => (

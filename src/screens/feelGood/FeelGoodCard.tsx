@@ -9,6 +9,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { FeelSlot, LabProgress } from '@core/feel.ts';
 import { type Craving, CRAVINGS, FEEL_GOOD_DIMS, FEEL_LEVELS, type FeelGoodDay, type FeelGoodDim, type FeelLevel, type FoodPick, type Need } from '@core/feelGood.ts';
+import { hardDay } from '@core/kindness.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
@@ -236,6 +237,7 @@ export function FeelGoodCard({
       </FadeIn>
       {lab ? <LabLine lab={lab} labName={labName} /> : null}
       <View style={styles.links}>
+        {hardDay(day) ? <TextLink inline testID="feel-good-breathe" label={copy.kind.breatheLink} onPress={() => router.push({ pathname: '/breathe', params: { kind: 'quick' } })} /> : null}
         <TextLink inline testID="feel-good-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
         {canPlanDay ? (
           <TextLink inline testID="feel-good-plan" label={copy.feelGood.planDay} onPress={() => router.push({ pathname: '/checkin', params: { quality: String(day.sleep) } })} />

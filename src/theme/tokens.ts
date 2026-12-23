@@ -412,6 +412,26 @@ export const feelFace = {
   lineWidth: 2,
 } as const;
 
+/** Women part 2: the bouquet and the flower to breathe with, on a 160-unit and a 104-unit grid. */
+export const flower = {
+  line: palette.goldDeep,
+  lineWidth: 0.9,
+  veinWidth: 0.6,
+  /** Petals, outside in. */
+  outer: palette.white,
+  middle: palette.champagne,
+  inner: palette.goldLight,
+  heart: palette.goldBright,
+  /** A daisy's or a peony's middle. */
+  eye: palette.gold,
+  leaf: palette.champagne,
+  stem: palette.umber,
+  stemWidth: 1.6,
+  ribbon: palette.goldLight,
+} as const;
+/** How open the flower rests while someone chooses (0 is a bud, 1 is in full bloom). */
+export const flowerOpen = { resting: 0.7 } as const;
+
 export const foodArt = {
   marble: palette.white,
   cream: palette.champagne,
@@ -863,6 +883,14 @@ export const size = {
   feelWeekDotLeast: 10,
   /** The column with each feeling's name. */
   feelWeekName: 76,
+  /** Women part 2: the week's bouquet on its page and on Today, an earlier week's; the flower on its card, while choosing, at the end, and while breathing. */
+  bouquet: 168,
+  bouquetCard: 96,
+  bouquetSmall: 72,
+  flowerRow: 76,
+  flowerSmall: 148,
+  flowerEnd: 184,
+  flowerBig: 264,
   feelPopScale: 1.22,
   labTubeWidth: 30,
   labTubeHeight: 88,
@@ -1046,6 +1074,8 @@ export const duration = {
   /** Stage 52: how far apart Siri's wave bars start bouncing in Settings. */
   siriWaveStagger: 70,
   orbFill: 700,
+  /** The breathing flower opening one last time. */
+  bloom: 1800,
   orbRipple: 650,
   countUp: 600,
   cardFlip: 450,
@@ -1254,6 +1284,9 @@ export const haptic = {
   flipDone: 'notificationSuccess',
   /** Chef mode (Stage 15): a cooking timer running out. */
   timerDone: 'notificationSuccess',
+  /** Breathing with the flower: in, then out, so it works with eyes closed. */
+  breathIn: 'impactLight',
+  breathOut: 'selection',
 } as const;
 
 /**

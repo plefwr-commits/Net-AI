@@ -4,8 +4,8 @@ Every earlier rule still applies (SPEC.md through STAGE57.md, DESIGN.md). Women 
 men welcome: nothing says "for women only", and a man's app doesn't change unless they
 turn these on. Six parts, one at a time:
 
-1. **Features that help women** (this part)
-2. More kindness and wellness
+1. Features that help women (done)
+2. **More kindness and wellness** (done)
 3. A more feminine look, to about half
 4. Words and tone
 5. The first screen and the store page
@@ -79,3 +79,58 @@ answers.
 
 These are estimates and ideas, not medical advice. Check the lines again before launch
 (LAUNCH.md).
+
+## Part 2: more kindness and wellness
+
+Small things to do for yourself, with no streak, no points and nothing to fall behind
+on. Shown with the feel-good check-in (on for women, off for men unless they turn it
+on). All of it is free.
+
+### One kind thing (Today)
+
+One small act of care a day: step outside for five minutes, say no to one small thing,
+take one extra minute in the car. There are 28 (`KIND_THINGS`), each tagged with the
+answers it helps with and whether it belongs to the day or the evening.
+
+- A low answer in the check-in picks one that fits it. What they did this week waits its
+  turn. "Another idea" moves on.
+- None of them is about eating less, weight or looks, and none costs money.
+- It's a card in Today's feed. On a hard day (low mood or a lot of stress) it leads.
+
+### Breathing with the flower
+
+A gold-line peony opens as they breathe in and closes as they breathe out. Half a
+minute, two minutes, or three before sleep.
+
+- Four seconds in, six out. "Shorter breaths" makes it three and four, for anyone
+  pregnant or stuffed up, and is remembered.
+- Nobody is asked to hold a breath. The screen says to stop and go back to a normal
+  breath when dizzy.
+- A light tap from the phone marks each change, so it works with eyes closed. A screen
+  reader says the words. With Reduce Motion on, the flower stays still.
+- A hard answer in the check-in offers three slow breaths, one tap away.
+
+### One good thing
+
+One line about today, up to 140 characters. On a hard day an earlier one comes back:
+"You kept this for a day like today." Any of them can be changed or deleted.
+
+### The bouquet
+
+A day with a kind thing, a breath (three breaths are enough) or a good thing puts one
+flower in that week's bouquet: a peony, a daisy or a tulip. A new bouquet starts on
+Monday and earlier ones are kept. A week with none simply isn't shown.
+
+Everything lives on **Time for you**, opened from Today's card, the Health tab, and the
+stress and sleep page (where breathing comes first).
+
+### Private
+
+Kept on the phone only (`net-ai/kind/v1`), for a year, and erased with the account. Never
+sent, never in a usage event, never told to Coach, never in a report or a share picture.
+
+### Where the breathing lines come from
+
+A slow breath with a longer out breath is common advice for a stressful moment (NHS,
+NHS inform, HealthLink BC). The evidence is modest, so the app calls it a quiet minute
+and promises nothing else.

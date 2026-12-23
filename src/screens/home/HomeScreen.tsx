@@ -31,6 +31,7 @@ import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
 import { cycleNow } from '@core/cycle.ts';
+import { hardDay } from '@core/kindness.ts';
 import { steadyDishes } from '@core/recovery.ts';
 import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
@@ -61,9 +62,11 @@ import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, wee
 import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
+import { useKind } from '@/kind/kind.ts';
 import { feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { foodsNow } from '@/feelGood/today.ts';
 import { FeelGoodCard } from '@/screens/feelGood/FeelGoodCard.tsx';
+import { KindCard } from '@/screens/kind/KindCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
 import { useCalm } from '@/calm/calm.ts';
@@ -219,6 +222,7 @@ export function HomeScreen() {
   const feelData = useFeel();
   // Women part 1: the feel-good check-in, on for women until they turn it off.
   const feelGood = useFeelGood();
+  const kind = useKind();
   const feelGoodShows = profile !== null && feelGoodOn(feelGood.on, profile.sex);
   const calm = useCalm();
   const seasonTierUp = useStore(seasonTierStore);
@@ -843,6 +847,7 @@ export function HomeScreen() {
         onCook={cookThis}
       />
     ) : null,
+    kind: foods && kind.loaded ? <KindCard today={appTime.date} minutes={appTime.minutes} day={foods.day} data={kind} /> : null,
     muscle: muscle ? <MuscleCard today={appTime.date} muscle={muscle} numbersOff={numbersOff} glp1On={glp1On} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
@@ -933,7 +938,7 @@ export function HomeScreen() {
     comeback: comebackOn ? <ComebackCard view={comeback} today={appDate} name={profile.displayName} onLog={() => quickAddStore.set(true)} /> : null,
   };
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null) });
   // Known for sure only once this account's history has been read (or setup was just finished here).
   const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));

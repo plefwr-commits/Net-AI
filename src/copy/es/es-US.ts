@@ -11,6 +11,7 @@ import { cookAlongCopyEs } from './cookAlongCopy.ts';
 import { cycleCopyEs } from './cycleCopy.ts';
 import { feelCopyEs } from './feelCopy.ts';
 import { feelGoodCopyEs } from './feelGoodCopy.ts';
+import { kindCopyEs } from './kindCopy.ts';
 import { comebackCopyEs } from './comebackCopy.ts';
 import { freezeCopyEs } from './freezeCopy.ts';
 import { inviteCopyEs } from './inviteCopy.ts';
@@ -54,6 +55,7 @@ export const spanishCopy: Widen<Copy> = {
   glp1: glp1CopyEs,
   cycle: cycleCopyEs,
   feelGood: feelGoodCopyEs,
+  kind: kindCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

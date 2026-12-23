@@ -22,19 +22,21 @@
 // Stage 54: during the first week, "Your first week" always leads.
 // Women part 1: with the feel-good check-in on, it has its own place above the
 // meals, so the feel check isn't in the feed.
+// Women part 2: one kind thing comes after what someone's body is doing today, and on a
+// hard day it leads.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'recovery', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats', 'plus'],
-  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats', 'plus'],
-  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats', 'plus'],
-  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats', 'plus'],
+  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'recovery', 'kind', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats', 'plus'],
+  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'kind', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats', 'plus'],
+  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'kind', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats', 'plus'],
+  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'recovery', 'kind', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats', 'plus'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */
@@ -46,7 +48,7 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
@@ -64,6 +66,7 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
     order = order.filter((k) => k !== 'plus');
     order.splice(Math.min(1, order.length), 0, 'plus');
   }
+  if (input.hardDay && order.includes('kind')) order = ['kind', ...order.filter((k) => k !== 'kind')];
   if (input.present.has('comeback')) order = ['comeback', ...order];
   if (input.present.has('firstWeek')) order = ['firstWeek', ...order];
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
