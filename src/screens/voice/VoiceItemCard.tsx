@@ -4,7 +4,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { scaledPortion } from '@/voice/voiceAmount.ts';
 import { stepServings, VOICE_STEPS, type VoiceItem } from '@/voice/voiceRead.ts';
@@ -129,7 +130,7 @@ export function VoiceItemCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -159,4 +160,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

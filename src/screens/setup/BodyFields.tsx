@@ -3,7 +3,7 @@
 // (all at once), so both apply the same rules. Birthday, height and weight are
 // picked on wheels and rulers (BodyPickers.tsx), never typed.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ACTIVITY_LEVELS } from '@core/activity.ts';
 import { pregnancyQuestionApplies } from '@core/eligibility.ts';
@@ -16,6 +16,7 @@ import { OptionCard } from '@/components/OptionCard.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 import { BirthField, HeightField, UnitsField, WeightField } from './BodyPickers.tsx';
@@ -144,8 +145,8 @@ function Section({ label, children }: { label: string; children: React.ReactNode
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

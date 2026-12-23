@@ -1,9 +1,10 @@
 // A small tile on Home: an icon, a big number and a short label.
 
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { Card } from '@/components/Card.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { opacity, spacing } from '@/theme/tokens.ts';
 
 export function StatTile({
@@ -45,9 +46,9 @@ export function StatTile({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   tile: { flex: 1 },
   card: { flex: 1, paddingVertical: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

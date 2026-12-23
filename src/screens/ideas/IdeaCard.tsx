@@ -17,6 +17,7 @@ import { FoodTile } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** Beside the drawing, a longer name than this takes three big lines, so it's set smaller. */
@@ -160,7 +161,7 @@ export function IdeaCard({ idea, mealLabel, room, flipped, onFlip, onCook, value
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     borderRadius: radius.xl,
     borderWidth: size.borderWidth,
@@ -198,4 +199,4 @@ const styles = StyleSheet.create({
   recipe: { gap: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginVertical: spacing.xs },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-});
+}));

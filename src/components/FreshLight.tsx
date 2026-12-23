@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { setFreshLight } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** Sits on a photo, top left. The choice sticks for the next photo too. */
@@ -45,7 +46,7 @@ export function FreshPicture({ uri, testID }: { uri: string; testID?: string }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   chip: {
     position: 'absolute',
     left: spacing.md,
@@ -61,4 +62,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   on: { backgroundColor: color.chosen, borderColor: color.borderGold },
-});
+}));

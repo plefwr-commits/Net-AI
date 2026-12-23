@@ -2,13 +2,14 @@
 // "Set your target weight and pace." Dismissed means gone for good.
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 export function PaceCard({ onDismiss }: { onDismiss: () => void }) {
@@ -28,8 +29,8 @@ export function PaceCard({ onDismiss }: { onDismiss: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + spacing.xxs },
   flex: { flex: 1 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.xs },
-});
+}));

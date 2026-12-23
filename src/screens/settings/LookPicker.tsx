@@ -2,7 +2,7 @@
 // Saved at once (and put back if the save fails), like the other preferences.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
@@ -12,7 +12,8 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { CALORIE_VIEWS, type CalorieView, HOME_STYLES, type HomeStyle, isThemeUnlocked, THEME_NAMES, THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
-import { color, opacity, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, opacity, radius, size, spacing, type ThemeName, themes, wornLook } from '@/theme/tokens.ts';
 
 const PREVIEW = { energy: 0.62, protein: 0.48 };
 
@@ -36,6 +37,7 @@ export function LookPicker({
   onTheme: (theme: ThemeName) => void;
 }) {
   const colors = themes[theme];
+  const names = copy.settings.lookThemes[wornLook()];
   return (
     <View style={styles.wrap} testID="look-picker">
       <View style={styles.preview} testID={`look-preview-${homeStyle}-${theme}`} importantForAccessibility="no-hide-descendants">
@@ -97,7 +99,7 @@ export function LookPicker({
                 accessibilityState={{ selected, disabled: !open }}
                 aria-checked={selected}
                 aria-disabled={!open}
-                accessibilityLabel={open ? copy.settings.lookThemes[name] : copy.settings.lookLockedLabel(copy.settings.lookThemes[name], needs)}
+                accessibilityLabel={open ? names[name] : copy.settings.lookLockedLabel(names[name], needs)}
                 disabled={!open}
                 onPress={() => {
                   if (!selected) playHaptic('select');
@@ -112,7 +114,7 @@ export function LookPicker({
                   </LinearGradient>
                 </View>
                 <AppText variant="caption" weight={selected ? 'bold' : 'semibold'} tone={selected ? 'default' : open ? 'muted' : 'gold'}>
-                  {open ? copy.settings.lookThemes[name] : copy.settings.lookLocked(needs)}
+                  {open ? names[name] : copy.settings.lookLocked(needs)}
                 </AppText>
               </Pressable>
             );
@@ -123,7 +125,7 @@ export function LookPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.lg },
   preview: { alignItems: 'center' },
   group: { gap: spacing.sm },
@@ -132,4 +134,4 @@ const styles = StyleSheet.create({
   swatchItem: { alignItems: 'center', gap: spacing.xs, minWidth: size.touchMin },
   swatchRing: { borderWidth: size.borderWidth * 2, borderRadius: radius.pill, padding: spacing.xxs },
   swatch: { width: size.swatch, height: size.swatch, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

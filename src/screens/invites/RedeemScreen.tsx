@@ -9,7 +9,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { USER_AI_ACTIONS_PER_DAY } from '@core/aiLimits.ts';
 import { giftedUntil, INVITE_REDEEM_DAYS, isInviteCode, normalizeInviteCode, type RedeemError, spacedCode } from '@core/invites.ts';
@@ -31,6 +31,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { shortDate } from '@/plus/plus.ts';
 import { PlusBadge } from '@/screens/plus/PlusScreen.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { GoldenTicket } from './GoldenTicket.tsx';
@@ -285,7 +286,7 @@ export function RedeemScreen({ linkCode }: { linkCode: string | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   words: { gap: spacing.sm },
   ticketRoom: { paddingVertical: spacing.sm },
   field: { gap: spacing.sm },
@@ -308,4 +309,4 @@ const styles = StyleSheet.create({
   },
   medalIcon: { transform: [{ scale: size.burstScale }] },
   badge: { marginTop: -spacing.md },
-});
+}));

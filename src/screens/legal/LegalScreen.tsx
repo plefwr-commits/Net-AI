@@ -24,6 +24,8 @@ import { copy } from '@/copy/en-US.ts';
 import type { LegalSection } from '@/copy/legalCopy.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export type LegalKind = 'privacy' | 'terms';
@@ -31,12 +33,12 @@ export type LegalKind = 'privacy' | 'terms';
 const l = copy.legal;
 type Colors = readonly [string, string];
 
-const HERO: Record<LegalKind, { icon: IconName; colors: Colors }> = {
+const HERO: Record<LegalKind, { icon: IconName; colors: Colors }> = colorMap(() => ({
   privacy: { icon: 'lock-closed', colors: gradient.swap },
   terms: { icon: 'document-text', colors: gradient.protein },
-};
+}));
 
-const PROMISE: Record<string, { icon: IconName; colors: Colors }> = {
+const PROMISE: Record<string, { icon: IconName; colors: Colors }> = colorMap(() => ({
   sold: { icon: 'shield-checkmark', colors: gradient.energy },
   photos: { icon: 'camera', colors: gradient.protein },
   health: { icon: 'footsteps', colors: gradient.swap },
@@ -45,7 +47,7 @@ const PROMISE: Record<string, { icon: IconName; colors: Colors }> = {
   adults: { icon: 'person', colors: gradient.swap },
   kind: { icon: 'hand-left', colors: gradient.energy },
   yours: { icon: 'key', colors: gradient.moveSurprise },
-};
+}));
 
 const SECTION: Record<string, IconName> = {
   tell: 'person-circle',
@@ -293,7 +295,7 @@ export function LegalScreen({ kind }: { kind: LegalKind }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   group: { gap: spacing.sm },
@@ -357,4 +359,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     minHeight: size.touchMin,
   },
-});
+}));

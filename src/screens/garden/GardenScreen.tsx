@@ -7,7 +7,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { dayNumber, isoWeekday, toAppDay } from '@core/days.ts';
 import { easyAddsFor, FULL_BLOOM, GARDEN_STAGES, type GardenFlower, PLANT_GROUPS, plantByKey, plantsAvoided } from '@core/plants.ts';
@@ -34,6 +34,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Flower, GROUP_COLOR } from './Flower.tsx';
@@ -346,7 +347,7 @@ export function GardenScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm, overflow: 'hidden' },
   heroRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -407,4 +408,4 @@ const styles = StyleSheet.create({
   pastLabel: { width: size.gardenWeekLabel },
   pastTrack: { flex: 1, height: size.fiberBar, borderRadius: radius.pill, backgroundColor: color.soil, overflow: 'hidden' },
   pastFill: { height: '100%', borderRadius: radius.pill, backgroundColor: color.plantVeg },
-});
+}));

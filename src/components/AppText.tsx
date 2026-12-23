@@ -1,12 +1,14 @@
 import type { ReactNode } from 'react';
-import { Platform, StyleSheet, Text, type TextProps, type TextStyle } from 'react-native';
+import { Platform, Text, type TextProps, type TextStyle } from 'react-native';
 
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, fontFamily, fontSize, letterSpacing, lineHeight, readable, readableBig } from '@/theme/tokens.ts';
 
 export type TextVariant = keyof typeof fontSize;
 export type TextTone = 'default' | 'secondary' | 'muted' | 'accent' | 'onPrimary' | 'protein' | 'swap' | 'energy' | 'gold' | 'fiber' | 'freeze' | 'onDark' | 'onDarkSoft' | 'onDarkGold';
 
-const toneColor: Record<TextTone, string> = {
+const toneColor: Record<TextTone, string> = colorMap(() => ({
   default: color.text,
   /** Descriptions under a title. */
   secondary: color.textSecondary,
@@ -24,14 +26,14 @@ const toneColor: Record<TextTone, string> = {
   onDark: color.onDark,
   onDarkSoft: color.onDarkSoft,
   onDarkGold: color.gold,
-};
+}));
 
 /** Large text in gold shines a step brighter (see readableBig). */
-const bigTone: Partial<Record<TextTone, string>> = {
+const bigTone: Partial<Record<TextTone, string>> = colorMap(() => ({
   accent: readableBig(color.accent),
   protein: readableBig(color.protein),
   gold: readableBig(color.gold),
-};
+}));
 
 /** Big numbers sit a little tighter, and every number keeps a fixed width so counting never jitters. */
 const TIGHT = new Set<TextVariant>(['headline', 'display', 'hero']);
@@ -78,6 +80,6 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   base: { includeFontPadding: false, fontVariant: ['tabular-nums'] },
-});
+}));

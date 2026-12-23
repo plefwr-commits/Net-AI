@@ -1,6 +1,6 @@
 // The under-fueled nudge: one gentle inline card, never full-screen, no guilt.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { UnderfueledNudge } from '@core/underfueled.ts';
 
@@ -8,6 +8,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function NudgeCard({ nudge }: { nudge: UnderfueledNudge }) {
@@ -25,8 +26,8 @@ export function NudgeCard({ nudge }: { nudge: UnderfueledNudge }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-});
+}));

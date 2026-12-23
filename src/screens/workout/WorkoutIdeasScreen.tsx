@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   pickWorkouts,
@@ -33,6 +33,7 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { requestWorkoutIdeas } from '@/workouts/workoutIdeasApi.ts';
 import { startWorkout } from '@/workouts/workoutSession.ts';
@@ -233,7 +234,7 @@ function Chip({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   pick: { gap: spacing.sm },
   picks: { gap: spacing.lg },
@@ -253,4 +254,4 @@ const styles = StyleSheet.create({
   moves: { gap: spacing.xs },
   move: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dot: { width: spacing.xs, height: spacing.xs, borderRadius: radius.pill, backgroundColor: color.accent },
-});
+}));

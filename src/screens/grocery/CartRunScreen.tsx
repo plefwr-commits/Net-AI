@@ -52,6 +52,8 @@ import { useStore } from '@/state/store.ts';
 import { SmartBuyStamp, ValueChip } from '@/components/ValueChip.tsx';
 import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { usePrices } from '@/value/prices.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const STORE_ICON: Record<GroceryStore, IconName> = {
@@ -62,13 +64,13 @@ export const STORE_ICON: Record<GroceryStore, IconName> = {
   kroger: 'cart',
 };
 
-export const STORE_GRADIENT: Record<GroceryStore, readonly [string, string, ...string[]]> = {
+export const STORE_GRADIENT: Record<GroceryStore, readonly [string, string, ...string[]]> = colorMap(() => ({
   instacart: gradient.swap,
   walmart: gradient.flameHot,
   amazon_fresh: gradient.protein,
   target: gradient.swap,
   kroger: gradient.badgeTiers,
-};
+}));
 
 const AISLE_ICON: Record<Aisle, IconName> = {
   produce: 'leaf',
@@ -593,7 +595,7 @@ export function CartRunEntry({ items }: { items: readonly ShoppingItem[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -741,4 +743,4 @@ const styles = StyleSheet.create({
   stats: { flexDirection: 'row', gap: spacing.sm },
   stat: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
   entry: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.xl, padding: spacing.md },
-});
+}));

@@ -25,6 +25,7 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { useWorkoutSession, workoutSessionStore } from '@/workouts/workoutSession.ts';
@@ -243,7 +244,7 @@ function MoveTimer({ seconds }: { seconds: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   barFill: { height: '100%', borderRadius: radius.pill },
@@ -260,4 +261,4 @@ const styles = StyleSheet.create({
   timerCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   done: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
   doneBadge: { width: size.chefTimer / 1.5, height: size.chefTimer / 1.5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

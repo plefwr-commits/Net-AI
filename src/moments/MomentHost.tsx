@@ -30,6 +30,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { useFullScreenMoment } from '@/moments/fullScreen.ts';
 import type { ShownCheckin } from '@/moments/momentStore.ts';
 import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface MomentHostProps {
@@ -225,7 +226,7 @@ function Recap({ recap }: { recap: WeeklyRecap }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   sleepAsk: { gap: spacing.md },
   scrim: {
     ...StyleSheet.absoluteFill,
@@ -251,4 +252,4 @@ const styles = StyleSheet.create({
   checkinActions: { gap: spacing.sm },
   stats: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, paddingTop: spacing.lg },
   stat: { flexBasis: '46%', flexGrow: 1, gap: spacing.xs },
-});
+}));

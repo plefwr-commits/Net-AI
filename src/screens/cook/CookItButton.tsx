@@ -1,11 +1,12 @@
 // The way into Chef mode from anywhere with a recipe (Stage 15): white with a
 // gold edge and a flame, so the screen's one gold button stays the one gold button.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function CookItButton({ onPress, label = copy.chef.cookIt, detail, testID }: { onPress: () => void; label?: string; detail?: string; testID?: string }) {
@@ -35,7 +36,7 @@ export function CookItButton({ onPress, label = copy.chef.cookIt, detail, testID
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   fill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -58,4 +59,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   flex: { flex: 1 },
-});
+}));

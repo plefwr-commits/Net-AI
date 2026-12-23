@@ -3,10 +3,11 @@
 // more, so a row reads low to high at a glance. With Reduce Motion on, nothing pops.
 
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Animated, Pressable } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { opacity, radius, size } from '@/theme/tokens.ts';
 
 export function ScaleBubble({
@@ -49,7 +50,7 @@ export function ScaleBubble({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   bubble: {
     width: size.feelBubble,
     height: size.feelBubble,
@@ -58,4 +59,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

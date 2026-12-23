@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { celebration, duration, opacity, radius, size } from '@/theme/tokens.ts';
 
 const PIECES = 36;
@@ -62,9 +63,9 @@ export function Confetti({ play = true, delayMs = 0 }: { play?: boolean; delayMs
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   piece: { position: 'absolute', width: size.confetti, height: size.confetti, borderRadius: radius.sm / 4 },
   round: { borderRadius: size.confetti },
   long: { height: size.confetti * 2 },
-});
+}));

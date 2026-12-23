@@ -4,7 +4,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { wouldBeat } from '@core/distanceBests.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
@@ -39,6 +39,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 
@@ -407,7 +408,7 @@ export function WorkoutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   flex: { flex: 1 },
   example: { backgroundColor: color.surface },
@@ -475,4 +476,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
   },
   adds: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-});
+}));

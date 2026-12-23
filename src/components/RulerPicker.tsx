@@ -5,9 +5,10 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
 
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -168,7 +169,7 @@ export function RulerPicker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.sm },
   readout: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   number: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xs },
@@ -214,4 +215,4 @@ const styles = StyleSheet.create({
     shadowRadius: spacing.sm,
     shadowOffset: { width: 0, height: 0 },
   },
-});
+}));

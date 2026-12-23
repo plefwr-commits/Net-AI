@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { CookbookEntry } from '@core/homeSnapshot.ts';
 
@@ -29,6 +29,7 @@ import { useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CookItButton } from './CookItButton.tsx';
@@ -204,7 +205,7 @@ function DishCard({ entry }: { entry: CookbookEntry }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   stats: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   shopRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, minHeight: size.touchMin },
@@ -224,4 +225,4 @@ const styles = StyleSheet.create({
   chip: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   protein: { backgroundColor: color.proteinSoft },
   cooked: { backgroundColor: color.goldSoft },
-});
+}));

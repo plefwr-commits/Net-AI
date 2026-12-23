@@ -5,11 +5,12 @@
 // at its level.
 
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 import Svg, { ClipPath, Defs, LinearGradient, Path, Polygon, Rect, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, size, spacing } from '@/theme/tokens.ts';
 
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
@@ -133,7 +134,7 @@ export function FreezeCrystals({ held, max, toward, every, width = size.freezeGe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center' },
   burst: {
     position: 'absolute',
@@ -141,4 +142,4 @@ const styles = StyleSheet.create({
     top: '-30%',
     backgroundColor: color.freezeSoft,
   },
-});
+}));

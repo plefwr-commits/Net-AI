@@ -1,7 +1,7 @@
 // This week on Home: seven small orbs, Monday to Sunday, each filled by that
 // day's protein. Tap one to see the day.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { DayOrb } from '@core/dayOrbs.ts';
 
@@ -11,6 +11,7 @@ import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function WeekOrbs({
@@ -61,8 +62,8 @@ export function WeekOrbs({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: spacing.xxs },
   dot: { width: size.pageDot / 1.5, height: size.pageDot / 1.5, borderRadius: radius.pill },
-});
+}));

@@ -5,7 +5,7 @@
 // of that day. With Reduce Motion the track is simply there.
 
 import { Fragment, useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { COMEBACK_XP, type ComebackView, RUN_DAYS, runDaysToGo } from '@core/comeback.ts';
 import { isoWeekday } from '@core/days.ts';
@@ -18,6 +18,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 const cb = copy.comeback;
@@ -136,7 +137,7 @@ function Node({ day, state, index }: { day: number; state: NodeState; index: num
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pill: {
@@ -154,4 +155,4 @@ const styles = StyleSheet.create({
   nodeDone: { backgroundColor: color.comeback },
   nodeNext: { borderWidth: size.unlockRim / 2, borderColor: color.text, backgroundColor: color.surfaceRaised },
   nodeWaiting: { backgroundColor: color.surfaceRaised },
-});
+}));

@@ -5,7 +5,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { giftedUntil, INVITE_GIFT_DAYS, type InviteSnapshot, waitingGifts } from '@core/invites.ts';
 
@@ -19,6 +19,7 @@ import { inviteStore, startGift } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { shortDate } from '@/plus/plus.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const iv = copy.invites;
@@ -88,7 +89,7 @@ export function PlusGiftPanel({ snapshot, nowMs, paid, busy }: { snapshot: Invit
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   panel: {
     gap: spacing.md,
     padding: spacing.lg,
@@ -111,4 +112,4 @@ const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderColor: color.ticketSoft,
   },
-});
+}));

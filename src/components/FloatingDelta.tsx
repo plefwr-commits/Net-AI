@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -75,7 +76,7 @@ export function FloatingDelta({ delta }: { delta: Delta | null }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   // Starts near the top of the rings and rises out past them, clear of the big number.
   wrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'flex-start', paddingTop: spacing.xl },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
@@ -86,4 +87,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-});
+}));

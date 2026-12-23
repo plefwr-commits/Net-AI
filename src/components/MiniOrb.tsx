@@ -7,6 +7,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, size } from '@/theme/tokens.ts';
 
 import { Icon } from './Icon.tsx';
@@ -62,7 +63,7 @@ export function MiniOrb({ fill, diameter = size.miniOrb, hit = false, isToday = 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   orb: { overflow: 'hidden', borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

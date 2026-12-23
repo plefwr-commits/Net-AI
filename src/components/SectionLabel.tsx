@@ -2,8 +2,9 @@
 // line and the group at the same distances on every screen.
 
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -32,7 +33,7 @@ export function Section({ title, line, children, testID }: { title: string; line
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   section: { gap: spacing.md },
   head: { gap: spacing.xxs },
-});
+}));

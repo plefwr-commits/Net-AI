@@ -2,7 +2,7 @@
 // what it brings, the seven days as rows of dots, the topics to choose from, and
 // the small gold tags for iron, calcium and fiber.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { isoWeekday } from '@core/days.ts';
 import { type DishTag, FEEL_GOOD_DIMS, type FeelGoodDay, feelGoodWeek, type FoodPick, HELP_TOPICS, type HelpTopic } from '@core/feelGood.ts';
@@ -17,6 +17,7 @@ import { OptionCard } from '@/components/OptionCard.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const TOPIC_ICON: Record<HelpTopic, IconName> = {
@@ -121,11 +122,11 @@ export function TopicsField({ options = HELP_TOPICS, value, onChange }: { option
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   rows: { gap: spacing.sm },
   weekRow: { flexDirection: 'row', alignItems: 'center' },
   weekName: { width: size.feelWeekName },
   weekCell: { flex: 1, minHeight: size.feelWeekDot, alignItems: 'center', justifyContent: 'center' },
   weekDot: { backgroundColor: color.accent },
   weekDotNone: { backgroundColor: color.track },
-});
+}));

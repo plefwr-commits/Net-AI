@@ -9,7 +9,7 @@
 
 import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
 
@@ -30,11 +30,14 @@ import { plusOnNow } from '@/plus/plus.ts';
 import { purchases } from '@/plus/purchases';
 import { useProfile } from '@/profile/profile.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
+import { useLookOfProfile } from '@/theme/appLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { duration, size, spacing } from '@/theme/tokens.ts';
 
 import { resetDraft } from './draftStore.ts';
 
 export function RevealStep() {
+  useLookOfProfile();
   const profile = useProfile();
   const session = useSession();
   const hasProfile = profile !== null;
@@ -125,7 +128,7 @@ export function RevealStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   orb: { alignItems: 'center' },
   details: { gap: spacing.sm },
-});
+}));

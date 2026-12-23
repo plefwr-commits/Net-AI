@@ -8,7 +8,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
@@ -24,6 +24,7 @@ import { freshenPhoto } from '@/photos/freshen.ts';
 import { dropPhoto, type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import type { Picture } from '@/photos/pickPhoto.ts';
 import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, spacing } from '@/theme/tokens.ts';
 
 import { CameraGate } from './CameraGate.tsx';
@@ -204,8 +205,8 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   guess: { backgroundColor: color.surface, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xxs },
   limit: { gap: spacing.xs, alignItems: 'flex-start' },
-});
+}));

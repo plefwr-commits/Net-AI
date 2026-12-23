@@ -4,7 +4,7 @@
 // again). Reduce Motion: no fading.
 
 import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import type { DayPart, FeedKey } from '@/home/feedOrder.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -14,6 +14,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { createStore, useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const FEED_ICON: Record<FeedKey, IconName> = {
@@ -121,7 +122,7 @@ export function NowFeed({ part, now, more }: { part: DayPart; now: { key: FeedKe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   root: { gap: spacing.md },
   head: { gap: spacing.xxs, marginBottom: spacing.xs },
@@ -151,4 +152,4 @@ const styles = StyleSheet.create({
   miniOverlap: { marginLeft: -spacing.sm },
   more: { gap: spacing.md },
   hidden: { display: 'none' },
-});
+}));

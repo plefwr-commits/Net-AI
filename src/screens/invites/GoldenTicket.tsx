@@ -16,6 +16,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { materialFor, Plate } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, letterSpacing, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 const iv = copy.invites;
@@ -159,7 +160,7 @@ export function GoldenTicket({ code, stub, accessibilityLabel, shine = true, onP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: {
     alignSelf: 'center',
     width: '100%',
@@ -229,4 +230,4 @@ const styles = StyleSheet.create({
   notch: { width: size.ticketNotch, height: size.ticketNotch, borderRadius: radius.pill, backgroundColor: color.background },
   holes: { flex: 1, flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.sm },
   hole: { width: size.ticketHole, height: size.ticketHole, borderRadius: radius.pill, backgroundColor: color.ticketHole },
-});
+}));

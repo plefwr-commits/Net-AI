@@ -2,13 +2,14 @@
 // with the way to more when there is one (sign up as a guest, Plus on free).
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { House } from '@/ideas/house.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 export function HouseNote({ house, from }: { house: House; from: 'ideas' | 'what-fits' }) {
@@ -24,6 +25,6 @@ export function HouseNote({ house, from }: { house: House; from: 'ideas' | 'what
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   note: { gap: spacing.xs, alignItems: 'flex-start' },
-});
+}));

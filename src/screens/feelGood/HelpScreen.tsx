@@ -4,7 +4,7 @@
 // hotline. Ideas and estimates, never medical advice.
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { Linking, StyleSheet, View } from 'react-native';
+import { Linking, View } from 'react-native';
 
 import { dayNumber } from '@core/days.ts';
 import { foodsForNeeds, HELP_TOPICS, type HelpTopic, TOPIC_NEEDS } from '@core/feelGood.ts';
@@ -21,6 +21,7 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
 
 import { goBack } from './FoodsTodayScreen.tsx';
@@ -120,9 +121,9 @@ export function HelpScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   tip: { gap: spacing.xxs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   point: { flexDirection: 'row', gap: spacing.sm },
-});
+}));

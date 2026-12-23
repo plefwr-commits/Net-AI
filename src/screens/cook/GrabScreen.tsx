@@ -9,7 +9,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, View } from 'react-native';
 
 import type { AiLimitScope } from '@core/aiLimits.ts';
 import { cleanPasted, findLink, hostLabel, isOpenableLink, LINK_TEXT_MAX, type LinkRecipe, type LinkSite, parseLink, proteinPacked, siteOf } from '@core/recipeLink.ts';
@@ -38,6 +38,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CookItButton } from './CookItButton.tsx';
@@ -591,7 +592,7 @@ export function GrabScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   head: { gap: spacing.xs },
   section: { gap: spacing.sm },
@@ -634,4 +635,4 @@ const styles = StyleSheet.create({
   shopped: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.sm, minHeight: size.touchMin },
   footer: { gap: spacing.sm },
   savedRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-});
+}));

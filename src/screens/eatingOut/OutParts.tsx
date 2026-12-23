@@ -4,7 +4,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { CUISINE_KITCHENS, type CuisineKey, cuisinesInOrder } from '@core/eatingOut.ts';
 import type { Kitchen } from '@core/kitchens.ts';
@@ -18,6 +18,8 @@ import { copy } from '@/copy/en-US.ts';
 import type { Spot } from '@/eatingOut/spots.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import type { Picture } from '@/photos/pickPhoto.ts';
@@ -25,7 +27,7 @@ import { CameraGate } from '@/screens/log/CameraGate.tsx';
 import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
 
 /** The sparks around the reading plate: every gold in turn. */
-const SPARKS = [color.protein, color.energy, color.swap, color.gold] as const;
+const SPARKS = perLook(() => [color.protein, color.energy, color.swap, color.gold] as const);
 
 function CuisineTile({ cuisine, index, loved, onPick }: { cuisine: CuisineKey; index: number; loved: boolean; onPick: (c: CuisineKey) => void }) {
   const reduceMotion = useReduceMotion();
@@ -98,7 +100,7 @@ export function ReadingPlate({ menu }: { menu: boolean }) {
               style={[
                 styles.spark,
                 {
-                  backgroundColor: SPARKS[i % SPARKS.length],
+                  backgroundColor: SPARKS()[i % SPARKS().length],
                   transform: [{ rotate: `${i * 60}deg` }, { translateY: -(size.outPlateRing / 2) + spacing.xs }],
                 },
               ]}
@@ -160,7 +162,7 @@ export function MenuCamera({ onShot }: { onShot: (picture: Picture) => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
   tileWrap: { width: '23%' },
@@ -203,4 +205,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.protein,
   },
-});
+}));

@@ -9,7 +9,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import {
   availableParts,
@@ -68,6 +68,7 @@ import { pageSize } from '@/report/makeTypes.ts';
 import { reportHtml } from '@/report/reportHtml.ts';
 import { setReportPrefs, useReportPrefs } from '@/report/reportPrefs.ts';
 import { addQuestion, glanceTiles, longDay, partLine, shortDay, suggestedQuestions } from '@/report/reportView.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PART_ICON, PART_TONE, ReportPaper } from './ReportPaper.tsx';
@@ -536,7 +537,7 @@ export function ReportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   footer: { gap: spacing.xs },
   chips: { gap: spacing.xs },
@@ -545,7 +546,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius.box,
     borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surface,
@@ -580,5 +581,5 @@ const styles = StyleSheet.create({
   doneIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
   doneActions: { gap: spacing.xs },
   privacy: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-});
+}));
 

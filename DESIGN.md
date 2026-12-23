@@ -6,6 +6,29 @@ glowing borders, a colored bubble on every row, everything bold), it isn't
 done. The tokens in `src/theme/tokens.ts` hold every value; this page is the
 why behind them.
 
+## Two looks
+
+The app is one design in two looks. **Blush** is what everyone sees first and what women
+keep: warm blush marble, rose marble for the quiet features, rounder cards, icon squares
+that take turns between blush, butter and sand, and gold-line peonies on the page. **White
+marble** is the look the app had before, for men and anyone who prefers it. The gold is the
+same in both, and so is every size, space, word and picture.
+
+- The look follows the profile once, when setup ends. After that it only changes when
+  someone picks one in Settings (`src/theme/appLook.ts`). It stays on the phone.
+- A new color goes in both palettes in `tokens.ts`, warm in each (red leads, blue trails).
+  Never pink enough to be red, never purple.
+- Nothing may keep a color from when its file loaded. Styles go in `sheet()`, maps of
+  colors in `colorMap()`, lists in `perLook()`. `tests/guards/looks.test.ts` checks.
+- The flowers (`PageFlowers`) are decoration. They sit behind everything, words keep clear
+  of them, and they leave as the page scrolls. One in the corner of a page, two beside
+  Home's rings, none on a page with its own bar at the top (setup, Coach, check-in).
+- A small box with little room inside uses `radius.box`: rounder corners would cut into
+  its words.
+
+The rules below hold in both. Where they say white marble, grey marble or champagne, the
+blush look has blush marble, rose marble and blush.
+
 ## The rules
 
 1. **Marble, white and gold.** Pages are veined white marble. Cards, rows and
@@ -126,7 +149,7 @@ before what the app wants to show you. The rings shrink on a short screen
 | A screen still waiting for its numbers | `HoldingScreen` (never zeros that aren't true) |
 | A milestone's medal | `Badge` |
 
-Chosen is always champagne with a gold edge (`color.chosen`, `color.borderGold`),
+Chosen is always champagne (blush in the blush look) with a gold edge (`color.chosen`, `color.borderGold`),
 on every chip, tile and option. The gold button keeps brushed gold to itself.
 
 Check a new screen at 360 points wide, on a short phone, and in Spanish: words run

@@ -4,7 +4,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import type { IconName } from '@/components/Icon.tsx';
@@ -12,6 +12,7 @@ import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 function Tile({
@@ -98,7 +99,7 @@ export function PowerRow({ flips, powerUpsThisWeek, powerUpXp }: { flips: number
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', gap: spacing.sm },
   tileWrap: { flex: 1 },
   tile: {
@@ -114,4 +115,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: color.surfaceRaised },
   top: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: spacing.sm },
   chip: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-});
+}));

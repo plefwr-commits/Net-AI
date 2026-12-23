@@ -4,23 +4,31 @@
 
 import { Platform } from 'react-native';
 
-import { color, size } from './tokens.ts';
+import { color, gradient, size } from './tokens.ts';
 
 const STYLE_ID = 'net-ai-page';
 
+/** Paints it for the look that's worn. Called again when the look changes. */
 export function paintWebPage(): void {
-  if (Platform.OS !== 'web' || typeof document === 'undefined' || document.getElementById(STYLE_ID)) return;
-  const style = document.createElement('style');
-  style.id = STYLE_ID;
+  if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+  let style = document.getElementById(STYLE_ID);
+  if (!style) {
+    style = document.createElement('style');
+    style.id = STYLE_ID;
+    document.head.append(style);
+  }
   style.textContent = [
     `html, body { background-color: ${color.background}; }`,
     `input:focus-visible, textarea:focus-visible { outline: ${size.borderWidth}px solid ${color.accent}; outline-offset: 0; }`,
     `:focus-visible { outline-color: ${color.accent}; }`,
     `::selection { background-color: ${color.chosen}; }`,
   ].join('\n');
-  document.head.append(style);
-  const bar = document.createElement('meta');
-  bar.name = 'theme-color';
-  bar.content = color.background;
-  document.head.append(bar);
+  let bar = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+  if (!bar) {
+    bar = document.createElement('meta');
+    bar.name = 'theme-color';
+    document.head.append(bar);
+  }
+  // The top of the page picture, so a phone's browser bar runs into it.
+  bar.content = gradient.pageEdge[0];
 }

@@ -12,6 +12,7 @@ import Svg, { Circle, Defs, LinearGradient as SvgGradient, Path, Stop } from 're
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -163,7 +164,7 @@ export function LiquidOrb({ energy, protein, diameter = size.rings, theme = them
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   glass: {
     position: 'absolute',
     overflow: 'hidden',
@@ -185,4 +186,4 @@ const styles = StyleSheet.create({
   tint: { backgroundColor: color.backgroundDeep, opacity: opacity.track * 3 },
   shine: { opacity: opacity.soft },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

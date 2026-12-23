@@ -8,7 +8,7 @@
 
 import { Redirect, router, useIsFocused } from 'expo-router';
 import { type ReactNode, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
 import { addDays, dayNumber as dayIndex, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
 import { easyAddsFor, plantsAvoided } from '@core/plants.ts';
@@ -47,6 +47,7 @@ import { Card } from '@/components/Card.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
 import { LevelBadge } from '@/components/LevelBadge.tsx';
 import { LiquidOrb } from '@/components/LiquidOrb.tsx';
+import { BesideRings } from '@/components/PageFlowers.tsx';
 import { type Delta, FloatingDelta } from '@/components/FloatingDelta.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Pulse } from '@/components/Pulse.tsx';
@@ -98,7 +99,8 @@ import { getOutbox, outboxReady, useOutboxOps } from '@/offline/index.ts';
 import { dismissNudge, loadNudge, useNudgeDismissed } from '@/personal/nudge.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { createStore, useStore } from '@/state/store.ts';
-import { color, duration, gradient, radius, size, spacing, type ThemeName, themes } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, duration, gradient, radius, size, spacing, type ThemeName, themes, wornLook } from '@/theme/tokens.ts';
 
 import { savePreferences } from '@/settings/preferences.ts';
 
@@ -958,6 +960,7 @@ export function HomeScreen() {
     <View style={styles.root}>
       <Screen
         tab
+        flower={false}
         refreshing={refreshing}
         onRefresh={() => {
           playHaptic('select');
@@ -1012,6 +1015,7 @@ export function HomeScreen() {
         />
 
         <View style={styles.hero}>
+          <BesideRings diameter={hero} />
           <View
             accessible
             accessibilityLabel={
@@ -1291,7 +1295,7 @@ export function HomeScreen() {
           testID="level-up"
           icon="trophy"
           title={withName(copy.levels.levelUpTitle(levelUp), profile.displayName)}
-          body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
+          body={unlockedAt(levelUp) ? copy.badges.unlocked(copy.settings.lookThemes[wornLook()][unlockedAt(levelUp)!]) : copy.levels.levelUpBody(levelName(levelUp))}
           onDone={() => levelUpStore.set(null)}
         />
       ) : !moment && !shownDay && badgeQueue.length > 0 ? (
@@ -1477,7 +1481,7 @@ function OrbLabel({ calorie }: { calorie: CalorieState }) {
   }
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   next: { gap: spacing.md },
   feedGroup: { gap: spacing.md },
   root: { flex: 1 },
@@ -1514,4 +1518,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md },
   freezeRow: { flexDirection: 'row', marginTop: spacing.xxs },
   flex: { flex: 1 },
-});
+}));

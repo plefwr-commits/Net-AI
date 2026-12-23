@@ -2,7 +2,7 @@
 // each to log again with the same portion, with your own photo of it when you
 // have one. Scrolls sideways; hidden until there is something to show.
 
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { mealCalories, mealProtein } from '@core/meals.ts';
 import type { Usual } from '@core/usuals.ts';
@@ -11,6 +11,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: (usual: Usual) => void }) {
@@ -63,7 +64,7 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.sm },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
   row: { gap: spacing.sm, paddingRight: spacing.md },
@@ -78,4 +79,4 @@ const styles = StyleSheet.create({
   },
   numbers: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.xs, rowGap: spacing.xxs },
   chip: { alignSelf: 'flex-start', borderRadius: radius.pill, backgroundColor: color.proteinSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-});
+}));

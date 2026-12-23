@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { TextInput, View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { color, fontFamily, fontSize, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -64,7 +65,7 @@ export function NumberField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   box: {
     minHeight: size.inputHeight,
     borderRadius: radius.md,
@@ -87,4 +88,4 @@ const styles = StyleSheet.create({
     fontSize: fontSize.bodyLarge,
     paddingVertical: spacing.sm,
   },
-});
+}));

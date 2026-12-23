@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { color, fontFamily, gradient, palette } from '@/theme/tokens.ts';
+import { fontFamily, gradient, LOOKS, lookTokens } from '@/theme/tokens.ts';
 
 const SRC = path.join(process.cwd(), 'src');
 
@@ -57,7 +57,7 @@ describe('design rules', () => {
 
   it('gives the navigators our colors, so no default border or flash shows', () => {
     const root = read('src/app/_layout.tsx');
-    expect(root).toMatch(/<ThemeProvider value=\{NAVIGATION_THEME\}>/);
+    expect(root).toMatch(/<ThemeProvider value=\{navigationTheme\(\)\}>/);
     expect(root).toMatch(/border: color\.border/);
     expect(root).toMatch(/background: color\.background/);
   });
@@ -73,15 +73,18 @@ describe('design rules', () => {
     for (const s of sources) expect({ file: s.file, extrabold: /extrabold|ExtraBold/.test(s.text) }).toEqual({ file: s.file, extrabold: false });
   });
 
-  it('edges cards with one quiet hairline of old gold, never a feature color', () => {
-    expect(color.border.startsWith('rgba(')).toBe(true);
-    expect(color.border).toContain(String(Number.parseInt(palette.umber.slice(1, 3), 16)));
+  it.each(LOOKS)('edges cards with one quiet hairline, never a feature color (%s)', (look) => {
+    const { color: c, palette: p } = lookTokens(look);
+    expect(c.border.startsWith('rgba(')).toBe(true);
+    // Old gold on the white marble, a peach gold on the blush.
+    expect(c.border).toContain(String(Number.parseInt(p.edge.slice(1, 3), 16)));
     expect(read('src/components/Card.tsx')).not.toMatch(/accent/);
   });
 
-  it('keeps full gold for the one main button: a chosen chip is champagne', () => {
-    expect(color.accent).toBe(color.primary);
-    expect(color.chosen).toBe(palette.champagne);
-    expect(color.chosen).not.toBe(color.primary);
+  it.each(LOOKS)('keeps full gold for the one main button: a chosen chip is champagne or blush (%s)', (look) => {
+    const { color: c, palette: p } = lookTokens(look);
+    expect(c.accent).toBe(c.primary);
+    expect(c.chosen).toBe(p.chosen);
+    expect(c.chosen).not.toBe(c.primary);
   });
 });

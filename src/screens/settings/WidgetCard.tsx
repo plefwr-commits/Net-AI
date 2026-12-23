@@ -21,6 +21,7 @@ import { useTaste } from '@/learn/taste.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 import { widgetDayFrom } from '@/widget/widgetDay.ts';
 import { widgetFaces } from '@/widget/widgetFaces.ts';
@@ -154,7 +155,7 @@ export function WidgetCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   inner: { gap: spacing.md },
   previews: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   tile: {
@@ -184,4 +185,4 @@ const styles = StyleSheet.create({
   step: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stepDot: { width: size.iconMd, height: size.iconMd, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stepText: { flex: 1 },
-});
+}));

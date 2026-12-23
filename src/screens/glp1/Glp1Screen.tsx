@@ -7,7 +7,7 @@
 
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { GLP1_FORMS, type Glp1Form, SHIELD_PARTS, smallPlates, tummyWeek } from '@core/glp1.ts';
@@ -44,6 +44,7 @@ import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { ReportLink } from '@/screens/report/ReportLink.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { addGlass, PartChips, TummyCheck, WeekChip } from './Glp1Parts.tsx';
@@ -356,7 +357,7 @@ export function Glp1Screen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
   hero: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.xl },
@@ -408,4 +409,4 @@ const styles = StyleSheet.create({
   },
   strengthDotOn: { backgroundColor: color.shieldProtein },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surface },
-});
+}));

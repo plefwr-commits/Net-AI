@@ -3,9 +3,10 @@
 // the same height, the same padding, the same type.
 
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText, type TextTone } from './AppText.tsx';
@@ -70,7 +71,7 @@ export function LinkGroup({ children, testID }: { children: ReactNode; testID?: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   row: {
     flexDirection: 'row',
@@ -88,4 +89,4 @@ const styles = StyleSheet.create({
   text: { flex: 1, gap: spacing.xxs },
   title: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flexText: { flexShrink: 1 },
-});
+}));

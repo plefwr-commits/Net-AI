@@ -4,7 +4,7 @@
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { IconName } from '@/components/Icon.tsx';
@@ -14,6 +14,8 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { Plate, PlateRim } from '@/components/Material.tsx';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
 import { quickAddStore, useQuickAddOpen } from '@/navigation/quickAdd.ts';
+import { useLookOfProfile } from '@/theme/appLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, fontFamily, fontSize, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 function icon(outline: IconName, filled: IconName) {
@@ -46,6 +48,7 @@ function AddButton() {
 }
 
 export default function TabsLayout() {
+  useLookOfProfile();
   const quickOpen = useQuickAddOpen();
   const moment = useMomentShowing();
   // The bar's own default height leaves too little room above the home bar, and
@@ -74,7 +77,7 @@ export default function TabsLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   root: { flex: 1, backgroundColor: color.background },
   bar: {
     backgroundColor: color.surface,
@@ -95,4 +98,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.primary,
     overflow: 'hidden',
   },
-});
+}));

@@ -6,7 +6,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import type { ReportPart } from '@core/careReport.ts';
 
@@ -16,6 +16,8 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import type { ReportTile, TileTone } from '@/report/reportView.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const PART_ICON: Record<ReportPart, IconName> = {
@@ -32,7 +34,7 @@ export const PART_ICON: Record<ReportPart, IconName> = {
   days: 'calendar',
 };
 
-export const PART_TONE: Record<ReportPart, string> = {
+export const PART_TONE: Record<ReportPart, string> = colorMap(() => ({
   grams: color.printProtein,
   calories: color.printEnergy,
   plants: color.printPlant,
@@ -44,9 +46,9 @@ export const PART_TONE: Record<ReportPart, string> = {
   foods: color.printAccent,
   glp1: color.printSleep,
   days: color.printInkSoft,
-};
+}));
 
-const TILE_TONE: Record<TileTone, string> = {
+const TILE_TONE: Record<TileTone, string> = colorMap(() => ({
   ink: color.printInk,
   protein: color.printProtein,
   fiber: color.printFiber,
@@ -55,7 +57,7 @@ const TILE_TONE: Record<TileTone, string> = {
   energy: color.printEnergy,
   mood: color.printMood,
   move: color.printAccent,
-};
+}));
 
 /** A value that pops a little whenever it changes. */
 function PopValue({ value, tone, testID }: { value: string; tone: string; testID: string }) {
@@ -307,7 +309,7 @@ export function ReportPaper({ tiles, forLine, rangeLine, bars, barTone, parts, p
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   stage: { gap: spacing.xs },
   slot: {
     height: size.reportSlot,
@@ -373,4 +375,4 @@ const styles = StyleSheet.create({
     borderColor: color.printPaper,
   },
   stepRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
-});
+}));

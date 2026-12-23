@@ -18,6 +18,7 @@ import { createSwipe } from '@/components/swipe.ts';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import type { MealSaveStatus } from '@/offline/outbox.ts';
 import { useMealPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface MealRowProps {
@@ -129,7 +130,7 @@ export function MealRow({ meal, status, onEdit, onDelete, onRetry, showCalories 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised, borderWidth: size.hairline, borderColor: color.border },
   actions: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end' },
   action: { width: size.mealActionWidth, alignItems: 'center', justifyContent: 'center' },
@@ -149,4 +150,4 @@ const styles = StyleSheet.create({
   numbers: { alignItems: 'flex-end', gap: spacing.xxs },
   feltChip: { borderRadius: radius.pill, backgroundColor: color.surfaceHigh, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   failed: { alignItems: 'flex-end' },
-});
+}));

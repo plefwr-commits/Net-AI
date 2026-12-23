@@ -22,6 +22,7 @@ import { useSavePreferences } from '@/settings/useSavePreferences.ts';
 import type { CalorieView, HomeStyle } from '@/theme/look.ts';
 import type { ThemeName } from '@/theme/tokens.ts';
 
+import { AppLookPicker } from './AppLookPicker.tsx';
 import { LookPicker } from './LookPicker.tsx';
 import { backToSettings } from './settingsNav.ts';
 import { WidgetCard } from './WidgetCard.tsx';
@@ -54,6 +55,7 @@ export function LookScreen() {
   return (
     <Screen back={backToSettings}>
       <ScreenHeader title={copy.settings.lookRow} />
+      <AppLookPicker />
       <LookPicker
         homeStyle={profile.homeStyle}
         calorieView={profile.calorieView}

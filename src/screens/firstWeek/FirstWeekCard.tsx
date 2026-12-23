@@ -6,7 +6,7 @@
 
 import { type Href, router } from 'expo-router';
 import { Fragment, useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { FIRST_WEEK_DAYS, type FirstWeekView, UNLOCKS, type UnlockKey, unlockDay } from '@core/firstWeek.ts';
 
@@ -17,6 +17,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** Each unlock's icon, on the track and in the celebration. */
@@ -214,7 +215,7 @@ function Node({ day, index }: { day: Day; index: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   dayPill: {
@@ -253,4 +254,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.surfaceHigh,
   },
-});
+}));

@@ -7,7 +7,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { EXPERIMENT_TARGET, type ExperimentKey, type SundayNotes } from '@core/coachWeek.ts';
 import { addDays, isoWeekday } from '@core/days.ts';
@@ -22,6 +22,7 @@ import { PlateView } from '@/components/Material.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import type { CoachCard } from '@/coach/coachChat.ts';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const m = copy.coachMemory;
@@ -244,7 +245,7 @@ export function NotesCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: { gap: spacing.md, borderRadius: radius.lg, borderWidth: size.borderWidth, borderColor: color.border, backgroundColor: color.surface, padding: spacing.md, overflow: 'hidden' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, borderRadius: radius.md, padding: spacing.md },
@@ -276,4 +277,4 @@ const styles = StyleSheet.create({
   tag: { borderRadius: radius.pill, backgroundColor: color.chosen, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   inRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   button: { marginTop: spacing.sm },
-});
+}));

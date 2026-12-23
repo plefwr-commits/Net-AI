@@ -4,7 +4,7 @@
 // with a good thing they wrote before.
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { weekStart } from '@core/days.ts';
 import type { FeelGoodDay } from '@core/feelGood.ts';
@@ -18,6 +18,7 @@ import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { KindData } from '@/kind/kind.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { size, spacing } from '@/theme/tokens.ts';
 
 import { doneLine, GoodThingBack, kindDone, KindThing } from './parts.tsx';
@@ -56,9 +57,9 @@ export function KindCard({ today, minutes, day, data }: { today: LocalDate; minu
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { gap: spacing.lg },
   block: { gap: spacing.sm },
   done: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   words: { flex: 1, gap: spacing.xxs },
-});
+}));

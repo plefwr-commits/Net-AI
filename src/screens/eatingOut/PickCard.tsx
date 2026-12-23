@@ -5,7 +5,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { lineTotals, type OutPick } from '@core/eatingOut.ts';
 
@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function PickCard({
@@ -125,7 +126,7 @@ export function PickCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
@@ -165,4 +166,4 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
   },
   addOn: { backgroundColor: color.chosen, borderColor: color.chosen },
-});
+}));

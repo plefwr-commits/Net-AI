@@ -5,9 +5,9 @@
 // check still runs on Continue, before any user record exists.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { cleanName } from '@core/personal.ts';
 
@@ -27,6 +27,7 @@ import { appNow } from '@/lib/time.ts';
 import { cacheProfile } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { TopicsField } from '@/screens/feelGood/parts.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { ActivityField, SexField } from './BodyFields.tsx';
@@ -85,6 +86,9 @@ export function AboutYouStep() {
   const [cheer, setCheer] = useState<{ text: string; n: number } | null>(null);
   const [slide] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(0));
+  // Opened without the first question answered (a refreshed web page forgets it): that one comes first,
+  // or the last Continue here could never work. Only asked on the way in.
+  const [lost] = useState(() => draft.goal === null);
   const today = appNow().date;
   const onChange = (update: Parameters<typeof setupDraftStore.set>[0]) => setupDraftStore.set(update);
 
@@ -183,6 +187,7 @@ export function AboutYouStep() {
   const lift = pop.interpolate({ inputRange: [0, 1], outputRange: [spacing.sm, spacing.none] });
   const fade = pop.interpolate({ inputRange: [0, 0.15, 0.7, 1], outputRange: [opacity.none, opacity.full, opacity.full, opacity.none] });
 
+  if (lost) return <Redirect href="/setup/goal" />;
   return (
     <Screen
       page={card}
@@ -293,7 +298,7 @@ function BouncyIcon({ icon, answered }: { icon: IconName; answered: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   top: { gap: spacing.sm },
   reaction: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -301,4 +306,4 @@ const styles = StyleSheet.create({
   card: { gap: spacing.lg },
   icon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   group: { gap: spacing.md },
-});
+}));

@@ -2,7 +2,7 @@
 // label without a barcode. Next goes to the same confirm step as every way in,
 // where the one amber button logs it.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { readTypedNumbers } from '@core/typedMeal.ts';
 
@@ -12,6 +12,7 @@ import { NumberField } from '@/components/NumberField.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { type ConfirmItem, fromTyped } from '@/log/foods.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 export interface TypedDraft {
@@ -94,8 +95,8 @@ export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDra
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   row: { flexDirection: 'row', gap: spacing.md },
   field: { flex: 1, gap: spacing.xs },
-});
+}));

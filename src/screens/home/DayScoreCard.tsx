@@ -3,7 +3,7 @@
 // score, live, climbing with every log. Tap for the full recap.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { DayScore } from '@core/dayScore.ts';
 
@@ -12,6 +12,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** Before this (app minutes), yesterday's recap shows instead of today's score. */
@@ -48,7 +49,7 @@ export function DayScoreCard({ day, yesterday }: { day: DayScore; yesterday: boo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -64,4 +65,4 @@ const styles = StyleSheet.create({
   score: { width: size.chefTimer / 2, height: size.chefTimer / 2, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
   scoreHigh: { backgroundColor: color.accentFaint },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

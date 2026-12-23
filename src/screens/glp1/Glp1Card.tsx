@@ -5,7 +5,7 @@
 // confetti. Tap the top to open the companion.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { LocalDate } from '@core/types.ts';
 
@@ -19,6 +19,7 @@ import { copy } from '@/copy/en-US.ts';
 import type { Glp1Now } from '@/glp1/glp1Now.ts';
 import { useShieldUp } from '@/glp1/shieldUp.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, size, spacing } from '@/theme/tokens.ts';
 
 import { PartChips, TummyCheck, WeekChip } from './Glp1Parts.tsx';
@@ -73,7 +74,7 @@ export function Glp1Card({ today, now, numbersOff }: { today: LocalDate; now: Gl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1, gap: spacing.xxs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-});
+}));

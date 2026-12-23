@@ -11,6 +11,7 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound, type SoundName } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface CelebrationToastProps {
@@ -63,7 +64,7 @@ export function CelebrationToast({ title, body, icon, tint = color.gold, sound =
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { ...StyleSheet.absoluteFill, alignItems: 'center', paddingTop: spacing.xxl, paddingHorizontal: spacing.lg },
   card: {
     flexDirection: 'row',
@@ -82,4 +83,4 @@ const styles = StyleSheet.create({
   },
   medal: { width: size.levelBadge, height: size.levelBadge, borderRadius: radius.pill, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center' },
   text: { gap: spacing.xxs, flexShrink: 1 },
-});
+}));

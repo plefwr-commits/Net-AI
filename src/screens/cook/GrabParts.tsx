@@ -6,7 +6,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { hostLabel, type IngredientLine, type LinkPowerUp, type LinkSite, parseLink, type RecipeSource } from '@core/recipeLink.ts';
 
@@ -18,6 +18,8 @@ import { copy } from '@/copy/en-US.ts';
 import { openOriginal } from '@/cook/recipeLink.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const SITE_ICON: Record<LinkSite, IconName> = {
@@ -30,7 +32,7 @@ export const SITE_ICON: Record<LinkSite, IconName> = {
 
 /** The badges shown: Pinterest and every other site light up "Any site". */
 const BADGES: readonly LinkSite[] = ['tiktok', 'instagram', 'youtube', 'web'];
-const TINTS = [color.protein, color.gold, color.energy, color.swap] as const;
+const TINTS = perLook(() => [color.protein, color.gold, color.energy, color.swap] as const);
 
 function SiteBadge({ site, index, lit, dim }: { site: LinkSite; index: number; lit: boolean; dim: boolean }) {
   const reduceMotion = useReduceMotion();
@@ -48,7 +50,7 @@ function SiteBadge({ site, index, lit, dim }: { site: LinkSite; index: number; l
     spring.start();
     return () => spring.stop();
   }, [glow, lit, reduceMotion]);
-  const tint = TINTS[index % TINTS.length];
+  const tint = TINTS()[index % TINTS().length];
   return (
     <Animated.View
       testID={`grab-site-${site}`}
@@ -115,7 +117,7 @@ export function GrabbingOrb({ done }: { done: boolean }) {
               key={i}
               style={[
                 styles.spark,
-                { backgroundColor: TINTS[i % TINTS.length], transform: [{ rotate: `${i * 45}deg` }, { translateY: -(size.grabOrbRing / 2) + spacing.xs }] },
+                { backgroundColor: TINTS()[i % TINTS().length], transform: [{ rotate: `${i * 45}deg` }, { translateY: -(size.grabOrbRing / 2) + spacing.xs }] },
               ]}
             />
           ))}
@@ -258,7 +260,7 @@ export function SourceRow({ source, testID }: { source: RecipeSource; testID: st
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   flexShrink: { flexShrink: 1 },
   sites: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
@@ -309,4 +311,4 @@ const styles = StyleSheet.create({
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xxs, paddingHorizontal: spacing.sm, borderRadius: radius.md },
   linePowered: { backgroundColor: color.proteinSoft },
   source: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', maxWidth: '100%' },
-});
+}));

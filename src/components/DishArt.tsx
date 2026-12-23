@@ -2,22 +2,24 @@
 // drawing of that kind of food on a pale panel. It's plainly a drawing, so it
 // never passes for a photo of the dish.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, radius, size, spacing, tileFor } from '@/theme/tokens.ts';
 
 import { FoodArt } from './FoodArt.tsx';
 
 export function DishArt({ name, height, testID }: { name: string; height?: number; testID?: string }) {
+  const art = foodArtFor(name);
   return (
-    <View style={[styles.panel, height === undefined ? styles.fill : { height }]} testID={testID}>
-      <FoodArt name={foodArtFor(name)} fill />
+    <View style={[styles.panel, height === undefined ? styles.fill : { height }, { backgroundColor: tileFor(art) }]} testID={testID}>
+      <FoodArt name={art} fill />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   panel: {
     alignSelf: 'stretch',
     alignItems: 'center',
@@ -25,8 +27,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderWidth: size.hairline,
     borderColor: color.border,
-    backgroundColor: color.surfaceRaised,
     overflow: 'hidden',
   },
   fill: { flex: 1 },
-});
+}));

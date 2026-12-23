@@ -37,6 +37,7 @@ import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
 import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { HouseNote } from './HouseNote.tsx';
@@ -244,7 +245,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm, alignItems: 'stretch' },
   heading: { gap: spacing.xs },
   deckHeader: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -265,4 +266,4 @@ const styles = StyleSheet.create({
   stampSkip: { right: spacing.lg, borderColor: color.textMuted, transform: [{ rotate: `${size.ideaTiltDeg}deg` }] },
   stampText: { textTransform: 'uppercase' },
   flex: { flex: 1 },
-});
+}));

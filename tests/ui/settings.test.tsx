@@ -100,7 +100,7 @@ describe('Settings', () => {
 
   it('opens each page of preferences from a row that says how it is set now', async () => {
     await render(<SettingsScreen />);
-    expect(screen.getByTestId('open-look')).toHaveTextContent('Energy, Rings, Stone', { exact: false });
+    expect(screen.getByTestId('open-look')).toHaveTextContent('Blush, Energy, Rings', { exact: false });
     expect(screen.getByTestId('open-reminders')).toHaveTextContent('Reminders on, sounds on', { exact: false });
     expect(screen.getByTestId('open-preferences')).toHaveTextContent('Automatic, lb and ft', { exact: false });
     for (const [row, route] of [['open-look', '/settings/look'], ['open-reminders', '/settings/reminders'], ['open-preferences', '/settings/preferences']]) {

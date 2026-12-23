@@ -10,7 +10,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Pressable, View } from 'react-native';
 
 import type { LocalDate } from '@core/types.ts';
 
@@ -25,6 +25,7 @@ import { connectHealth, healthKind, healthStore, sleepOn, stepsOn, useHealth } f
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** "Apple Health" or "Health Connect". */
@@ -234,7 +235,7 @@ export function SleepFromHealth({ date, onFilled }: { date: LocalDate; onFilled:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
@@ -273,4 +274,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.accentSoft,
     paddingHorizontal: spacing.md,
   },
-});
+}));

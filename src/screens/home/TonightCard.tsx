@@ -2,7 +2,7 @@
 // tap into Chef mode. With nothing planned yet, a quiet link to plan the week.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { LocalDate } from '@core/types.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { cookPlanned } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function TonightCard({ dish, today }: { dish: PlannedDish; today: LocalDate }) {
@@ -50,7 +51,7 @@ export function PlanLink() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     gap: spacing.sm,
     borderRadius: radius.xl,
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin },
   flex: { flex: 1 },
   link: { alignItems: 'flex-end' },
-});
+}));

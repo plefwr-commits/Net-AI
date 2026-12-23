@@ -2,10 +2,11 @@
 // you've made it, otherwise the app's drawing of that kind of food; its name,
 // why it's here, and the protein it brings. A tap starts cooking it.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -51,7 +52,7 @@ export function DishRow({ name, hook, detail, accessibilityLabel, onPress, testI
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -66,4 +67,4 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: color.surfaceRaised },
   photo: { width: size.mealThumb, height: size.mealThumb },
   words: { flex: 1, gap: spacing.xxs },
-});
+}));

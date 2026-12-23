@@ -7,16 +7,17 @@ import Svg, { Circle, Ellipse, G, Path } from 'react-native-svg';
 
 import type { PlantGroup } from '@core/plants.ts';
 
+import { colorMap } from '@/theme/perLook.ts';
 import { color, opacity } from '@/theme/tokens.ts';
 
-export const GROUP_COLOR: Record<PlantGroup, string> = {
+export const GROUP_COLOR: Record<PlantGroup, string> = colorMap(() => ({
   veg: color.plantVeg,
   fruit: color.plantFruit,
   beans: color.plantBeans,
   grains: color.plantGrains,
   nuts: color.plantNuts,
   herbs: color.plantHerbs,
-};
+}));
 
 const PETALS: Record<PlantGroup, number> = { veg: 6, fruit: 5, beans: 4, grains: 8, nuts: 5, herbs: 7 };
 

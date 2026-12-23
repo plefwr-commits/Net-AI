@@ -13,10 +13,12 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy, questProgress, questTitle } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 // Protein quests keep protein's amber; every other quest is the accent.
-const KIND: Record<QuestKey, { icon: IconName; tint: string }> = {
+const KIND: Record<QuestKey, { icon: IconName; tint: string }> = colorMap(() => ({
   log_early: { icon: 'sunny-outline', tint: color.accent },
   two_meals: { icon: 'restaurant-outline', tint: color.accent },
   three_meals: { icon: 'restaurant-outline', tint: color.accent },
@@ -26,7 +28,7 @@ const KIND: Record<QuestKey, { icon: IconName; tint: string }> = {
   swap: { icon: 'swap-horizontal-outline', tint: color.accent },
   workout: { icon: 'fitness-outline', tint: color.accent },
   idea: { icon: 'bulb-outline', tint: color.accent },
-};
+}));
 
 function QuestRow({ quest, popped, numbersOff }: { quest: Quest; popped: boolean; numbersOff: boolean }) {
   const reduceMotion = useReduceMotion();
@@ -111,7 +113,7 @@ export function QuestsCard({ quests, numbersOff = false, poppedKey, celebrate }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -122,4 +124,4 @@ const styles = StyleSheet.create({
   doneText: { opacity: opacity.muted },
   track: { height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.track, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },
-});
+}));

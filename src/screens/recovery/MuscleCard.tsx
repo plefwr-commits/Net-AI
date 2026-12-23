@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import type { MuscleWeekDay } from '@core/muscle.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -26,6 +26,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useCelebrateOnce } from '@/recovery/celebrate.ts';
 import type { MuscleNow } from '@/recovery/recoveryNow.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const t = copy.muscle;
@@ -227,7 +228,7 @@ export function MuscleWeeks({ muscle }: { muscle: MuscleNow }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1, gap: spacing.xxs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   badge: { width: size.muscleBadge, height: size.muscleBadge, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
@@ -241,4 +242,4 @@ const styles = StyleSheet.create({
   weeks: { flexDirection: 'row', justifyContent: 'space-between' },
   weekCell: { alignItems: 'center' },
   weekDot: { width: size.muscleWeekDot, height: size.muscleWeekDot, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

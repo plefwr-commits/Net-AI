@@ -6,7 +6,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { KITCHENS, type Kitchen } from '@core/kitchens.ts';
 
@@ -16,6 +16,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { kitchenList } from '@/profile/kitchens.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 function KitchenTile({ kitchen, on, onPress }: { kitchen: Kitchen; on: boolean; onPress: () => void }) {
@@ -137,7 +138,7 @@ export function KitchensField({ kitchens, onChange }: { kitchens: readonly Kitch
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   flex: { flex: 1 },
   passport: {
@@ -159,7 +160,7 @@ const styles = StyleSheet.create({
   tile: {
     flexGrow: 1,
     minHeight: size.kitchenTileMin,
-    borderRadius: radius.lg,
+    borderRadius: radius.box,
     borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surface,
@@ -170,4 +171,4 @@ const styles = StyleSheet.create({
   stampWrap: { position: 'absolute', top: spacing.xs, right: spacing.xs },
   stamp: { width: size.kitchenStamp, height: size.kitchenStamp, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   menu: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.md, backgroundColor: color.accentSoft, padding: spacing.sm },
-});
+}));

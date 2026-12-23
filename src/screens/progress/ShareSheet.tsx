@@ -9,6 +9,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { shareProgressCard, type ShareResult } from '@/share/shareProgress.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { ShareCard, type ShareCardProps } from './ShareCard.tsx';
@@ -55,7 +56,7 @@ export function ShareSheet({ card, onClose }: { card: Omit<ShareCardProps, 'card
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: color.dim,
@@ -73,4 +74,4 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.md,
   },
-});
+}));

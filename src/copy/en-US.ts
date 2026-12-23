@@ -23,7 +23,7 @@ import type { Kitchen } from '@core/kitchens.ts';
 import type { ChefRankKey } from '@core/chef.ts';
 import { bySpeed, type DistanceActivity, type DistanceBest, type DistanceBestKind, KM_PER_MILE } from '@core/distanceBests.ts';
 import type { CalorieView, HomeStyle } from '@/theme/look.ts';
-import type { ThemeName } from '@/theme/tokens.ts';
+import type { Look, ThemeName } from '@/theme/tokens.ts';
 import type { CalorieState, ProteinState } from '@core/status.ts';
 
 import { coachMemoryCopy } from './coachMemoryCopy.ts';
@@ -1912,7 +1912,7 @@ const en = {
     back: 'Back',
     thingsSection: 'Your things',
     lookRow: 'Look and numbers',
-    lookLine: (lead: string, style: string, theme: string) => `${lead}, ${style}, ${theme}`,
+    lookLine: (look: string, lead: string, style: string) => `${look}, ${lead}, ${style}`,
     remindersRow: 'Reminders and sounds',
     remindersLine: (reminders: boolean, sounds: boolean) => `Reminders ${reminders ? 'on' : 'off'}, sounds ${sounds ? 'on' : 'off'}`,
     generalRow: 'Language and units',
@@ -1930,6 +1930,9 @@ const en = {
     languageDetail: 'Automatic follows your phone.',
     languageSwitched: 'Net AI speaks English now.',
     languages: { auto: 'Automatic', en: 'English', es: 'Español' },
+    appLookLabel: 'The look of the app',
+    appLooks: { blush: 'Blush', marble: 'White marble' } as Record<Look, string>,
+    appLookHints: { blush: 'Warm blush, soft corners and gold-line flowers.', marble: 'Bright white marble and clean lines.' } as Record<Look, string>,
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
     lookLeadLabel: 'Home leads with',
@@ -1940,7 +1943,11 @@ const en = {
       protein_only: 'No calorie numbers on Home. The rings still fill as you eat.',
     } as Record<CalorieView, string>,
     lookThemeLabel: 'Colors',
-    lookThemes: { lime: 'Stone', glacier: 'Pearl', ocean: 'Bronze', citrus: 'Honey', aurora: 'Sunrise', electric: 'Antique' } as Record<ThemeName, string>,
+    /** The quiet colors have their own names in each look. */
+    lookThemes: {
+      blush: { lime: 'Rose', glacier: 'Petal', ocean: 'Copper', citrus: 'Honey', aurora: 'Sunrise', electric: 'Antique' },
+      marble: { lime: 'Stone', glacier: 'Pearl', ocean: 'Bronze', citrus: 'Honey', aurora: 'Sunrise', electric: 'Antique' },
+    } as Record<Look, Record<ThemeName, string>>,
     lookLocked: (level: number) => `Lv ${level}`,
     lookLockedLabel: (name: string, level: number) => `${name}, unlocks at Level ${level}`,
     burnShareLabel: 'Workouts add to your max',

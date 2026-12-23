@@ -4,7 +4,7 @@ import path from 'node:path';
 // @ts-expect-error -- no types ship with it
 import Jimp from 'jimp-compact';
 
-import { celebration, color, fontSize, gradient, opacity, palette, readable, readableBig, themes, withOpacity } from '@/theme/tokens.ts';
+import { celebration, color, FIRST_LOOK, fontSize, gradient, LOOKS, lookTokens, opacity, palette, readable, readableBig, themes, wear, withOpacity } from '@/theme/tokens.ts';
 
 function parse(value: string): { r: number; g: number; b: number } {
   if (value.startsWith('#')) {
@@ -31,7 +31,8 @@ function hsl({ r, g, b }: { r: number; g: number; b: number }) {
   return { h: (h * 60 + 360) % 360, s, l };
 }
 
-const allColors = [
+// The tokens change with the look, so these are read inside each test.
+const allColors = () => [
   ...Object.values(palette),
   ...Object.values(color),
   ...Object.values(gradient).flat(),
@@ -56,17 +57,21 @@ function contrast(text: string, surface: string): number {
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
 }
 
-const SURFACES = [color.background, color.surface, color.surfaceRaised];
+const surfaces = () => [color.background, color.surface, color.surfaceRaised, color.tile, palette.tileButter, palette.tileSand, color.chosen];
 
-describe('design tokens', () => {
-  it('is all white and gold: every color is a marble, a gold, a bronze or a warm near-black', () => {
-    for (const value of allColors) {
+afterAll(() => wear(FIRST_LOOK));
+
+describe.each(LOOKS)('design tokens, the %s look', (look) => {
+  beforeAll(() => wear(look));
+
+  it('is all warm: every color is a marble, a gold, a bronze, a near-black, or (in the blush look) a blush', () => {
+    for (const value of allColors()) {
       const { r, g, b } = parse(value);
       const { h, s } = hsl({ r, g, b });
       // Never a cold grey: red leads, blue trails, even in the quietest marble.
       expect({ value, warm: r >= g && g >= b && r > b }).toEqual({ value, warm: true });
-      // Anything with real color in it is gold.
-      if (s >= 0.25) expect({ value, gold: h >= 25 && h <= 50 }).toEqual({ value, gold: true });
+      // Anything with real color in it is gold, or blush, peach and butter. Never pink enough to be red or purple.
+      if (s >= 0.25) expect({ value, gold: h >= (look === 'blush' ? 12 : 25) && h <= 50 }).toEqual({ value, gold: true });
     }
     const names = [...Object.keys(palette), ...Object.keys(color)].join(' ');
     expect(names).not.toMatch(/red|error|danger|warn|grey|gray|purple/i);
@@ -83,7 +88,7 @@ describe('design tokens', () => {
   it('keeps every text color easy to read on every surface', () => {
     const texts = { text: color.text, textSecondary: color.textSecondary, textQuiet: color.textQuiet };
     const tones = [color.accent, color.protein, color.swap, color.energy, color.gold, color.fiber, color.freeze];
-    for (const surface of SURFACES) {
+    for (const surface of surfaces()) {
       for (const [name, value] of Object.entries(texts)) expect({ name, surface, ok: contrast(value, surface) >= 4.5 }).toEqual({ name, surface, ok: true });
       for (const value of tones) expect({ value, surface, ok: contrast(readable(value), surface) >= 4.5 }).toEqual({ value, surface, ok: true });
       // Large gold titles and numbers may shine a step brighter.
@@ -99,7 +104,7 @@ describe('design tokens', () => {
   });
 
   it('keeps the marble and gold materials the same tones as the tokens, and light enough for dark text', async () => {
-    const near = { marble: color.background, gold: color.primary, stone: palette.stoneLight };
+    const near = look === 'blush' ? { blush: color.background, gold: color.primary, rose: palette.stoneLight } : { marble: color.background, gold: color.primary, stone: palette.stoneLight };
     for (const [name, token] of Object.entries(near)) {
       const image = await Jimp.read(path.join(process.cwd(), `assets/textures/${name}.jpg`));
       const { data } = image.bitmap;
@@ -150,8 +155,8 @@ describe('design tokens', () => {
     for (const size of Object.values(fontSize)) expect(size).toBeGreaterThanOrEqual(13);
   });
 
-  it('keeps the app config background equal to the token', () => {
+  it('keeps the app config background equal to the token of the look everyone starts in', () => {
     const appConfig = fs.readFileSync(path.join(process.cwd(), 'app.config.ts'), 'utf8');
-    expect(/const BACKGROUND = '(#[0-9A-Fa-f]{6})'/.exec(appConfig)?.[1]).toBe(color.background);
+    expect(/const BACKGROUND = '(#[0-9A-Fa-f]{6})'/.exec(appConfig)?.[1]).toBe(lookTokens(FIRST_LOOK).color.background);
   });
 });

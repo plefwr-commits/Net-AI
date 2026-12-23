@@ -12,6 +12,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** The chart tops out this far above the target, so the target line sits inside it. */
@@ -95,7 +96,7 @@ export function ProteinBars({ days, targetG, today }: { days: readonly ProgressD
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.xs },
   chart: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
   column: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', gap: spacing.xxs },
@@ -107,4 +108,4 @@ const styles = StyleSheet.create({
   keyDash: { width: size.iconMd },
   labels: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: spacing.xs },
   label: { flex: 1 },
-});
+}));

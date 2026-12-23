@@ -3,7 +3,7 @@
 // compact version for Home, which opens the hub.
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { type HealthScore, SCORE_PARTS } from '@core/health.ts';
 
@@ -11,6 +11,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function ScoreCard({ score, started = true }: { score: HealthScore; /** Something has been logged: before that there is no score to show, only where it begins. */ started?: boolean }) {
@@ -117,7 +118,7 @@ export function ScorePeek({ score, name, onOpen }: { score: HealthScore; name: s
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { gap: spacing.md, padding: spacing.lg + spacing.xs, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.border, backgroundColor: color.surface, overflow: 'hidden' },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   flex: { flex: 1, gap: spacing.xxs },
@@ -138,4 +139,4 @@ const styles = StyleSheet.create({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-});
+}));

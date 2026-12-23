@@ -4,12 +4,13 @@
 // from the line under them, wherever you go.
 
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { spacing } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
-import { usePageName } from './TopBar.tsx';
+import { useBesideFlower, usePageName } from './TopBar.tsx';
 
 export interface ScreenHeaderProps {
   title: string;
@@ -27,6 +28,7 @@ export interface ScreenHeaderProps {
 
 export function ScreenHeader({ title, line, kicker, align = 'left', side, children, testID, kickerTestID }: ScreenHeaderProps) {
   usePageName(title);
+  const clear = useBesideFlower() && align === 'left' ? styles.clear : null;
   const heading = (
     <AppText variant="headline" weight="bold" align={align} accessibilityRole="header" testID={testID} style={side ? styles.flex : null}>
       {title}
@@ -48,7 +50,7 @@ export function ScreenHeader({ title, line, kicker, align = 'left', side, childr
         heading
       )}
       {line ? (
-        <AppText tone="secondary" align={align}>
+        <AppText tone="secondary" align={align} style={clear}>
           {line}
         </AppText>
       ) : null}
@@ -57,8 +59,9 @@ export function ScreenHeader({ title, line, kicker, align = 'left', side, childr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   header: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-});
+  clear: { paddingRight: size.cornerFlowerClear },
+}));

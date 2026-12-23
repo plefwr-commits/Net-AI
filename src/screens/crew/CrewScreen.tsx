@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, Share, View } from 'react-native';
 
 import {
   CHEER_KINDS,
@@ -57,12 +57,14 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
 
 /** Each member's color, by the order they joined (no purple, red or grey). */
-export const CREW_GRADIENTS: readonly (readonly [string, string])[] = [gradient.energy, gradient.protein, gradient.swap, gradient.flameHot, gradient.flame, gradient.primary];
+export const CREW_GRADIENTS: () => readonly (readonly [string, string])[] = perLook(() => [gradient.energy, gradient.protein, gradient.swap, gradient.flameHot, gradient.flame, gradient.primary]);
 export const CHEER_ICON: Record<CheerKind, IconName> = { high_five: 'hand-left', fire: 'flame', flex: 'barbell' };
 
 function leave() {
@@ -196,7 +198,7 @@ function StartOrJoin({ defaultName }: { defaultName: string }) {
       <FadeIn>
         <PlateView colors={gradient.swap} style={styles.hero}>
           <View style={styles.avatarStack} importantForAccessibility="no-hide-descendants">
-            {CREW_GRADIENTS.slice(0, 4).map((g, i) => (
+            {CREW_GRADIENTS().slice(0, 4).map((g, i) => (
               <LinearGradient key={i} colors={g} style={[styles.stackDot, i > 0 ? styles.stackOverlap : null]}>
                 <Icon name={(['person', 'flame', 'barbell', 'heart'] as const)[i]} tint={color.onPrimary} small />
               </LinearGradient>
@@ -333,7 +335,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
               b.days > 0 ? (
                 <LinearGradient
                   key={b.userId}
-                  colors={CREW_GRADIENTS[members[i]?.color ?? 0]}
+                  colors={CREW_GRADIENTS()[members[i]?.color ?? 0]}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={[styles.segment, { flex: Math.min(b.days, challenge.target) }]}
@@ -365,7 +367,7 @@ function CrewView({ snapshot, today, refreshing, onRefresh }: { snapshot: CrewSn
           ) : (
             cheersForMe.map((c, i) => (
               <View key={`${c.fromUser}-${c.kind}-${c.day}-${i}`} style={styles.row}>
-                <LinearGradient colors={CREW_GRADIENTS[members.find((m) => m.userId === c.fromUser)?.color ?? 0]} style={styles.dotSmall}>
+                <LinearGradient colors={CREW_GRADIENTS()[members.find((m) => m.userId === c.fromUser)?.color ?? 0]} style={styles.dotSmall}>
                   <Icon name={CHEER_ICON[c.kind]} tint={color.onPrimary} small />
                 </LinearGradient>
                 <AppText variant="small" weight="semibold" style={styles.flex}>
@@ -398,7 +400,7 @@ export function Avatar({ member, logged, overlap = false, small = false }: { mem
   const initial = (member.displayName.trim()[0] ?? '?').toUpperCase();
   return (
     <View style={[small ? styles.avatarSmallWrap : styles.avatarWrap, overlap ? (small ? styles.avatarSmallOverlap : styles.avatarOverlap) : null]}>
-      <LinearGradient colors={CREW_GRADIENTS[member.color] ?? gradient.energy} style={small ? styles.avatarSmall : styles.avatar}>
+      <LinearGradient colors={CREW_GRADIENTS()[member.color] ?? gradient.energy} style={small ? styles.avatarSmall : styles.avatar}>
         <AppText variant={small ? 'small' : 'bodyLarge'} weight="semibold" tone="onPrimary">
           {initial}
         </AppText>
@@ -554,7 +556,7 @@ export function CrewHomeCard({ snapshot, today }: { snapshot: CrewSnapshot | nul
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -633,4 +635,4 @@ const styles = StyleSheet.create({
   homeInvite: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   homeBar: { flexDirection: 'row', height: size.wrappedBar * 2, borderRadius: radius.pill, overflow: 'hidden', backgroundColor: color.onPrimarySoft },
   homeBarFill: { backgroundColor: color.onPrimary, borderRadius: radius.pill },
-});
+}));

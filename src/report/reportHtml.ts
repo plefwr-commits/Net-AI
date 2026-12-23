@@ -10,6 +10,7 @@ import type { LocalDate } from '@core/types.ts';
 
 import { copy, formatClock, formatNumber } from '@/copy/en-US.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
+import { colorMap } from '@/theme/perLook.ts';
 import { color, gradient, printLayout as L } from '@/theme/tokens.ts';
 
 import { glanceTiles, longDay, type ReportTile, shortDay, type TileTone, weekdayDay, weekdayName } from './reportView.ts';
@@ -32,7 +33,7 @@ export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-const TONE: Record<TileTone, string> = {
+const TONE: Record<TileTone, string> = colorMap(() => ({
   ink: color.printInk,
   protein: color.printProtein,
   fiber: color.printFiber,
@@ -41,9 +42,9 @@ const TONE: Record<TileTone, string> = {
   energy: color.printEnergy,
   mood: color.printMood,
   move: color.printAccent,
-};
+}));
 
-const DIM_COLOR: Record<FeelDim, string> = { energy: color.printEnergy, mood: color.printMood, gut: color.printGut };
+const DIM_COLOR: Record<FeelDim, string> = colorMap(() => ({ energy: color.printEnergy, mood: color.printMood, gut: color.printGut }));
 
 const px = (n: number) => `${n}px`;
 /** The full width of the page's column. */

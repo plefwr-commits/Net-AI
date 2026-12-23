@@ -6,6 +6,7 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, size } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -73,6 +74,6 @@ export function ProteinRing({ fill, diameter = size.proteinRing, stroke = size.p
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
-});
+}));

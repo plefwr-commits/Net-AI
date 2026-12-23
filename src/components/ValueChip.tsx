@@ -4,20 +4,22 @@
 // gold stamp.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { ValueTier } from '@core/proteinValue.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
-const LOOK: Record<ValueTier, { fill: string; tint: string; tone: 'gold' | 'accent' | 'muted' }> = {
+const LOOK: Record<ValueTier, { fill: string; tint: string; tone: 'gold' | 'accent' | 'muted' }> = colorMap(() => ({
   great: { fill: color.valueGreatSoft, tint: color.valueGreat, tone: 'gold' },
   good: { fill: color.valueGoodSoft, tint: color.valueGood, tone: 'accent' },
   fair: { fill: color.valueFairSoft, tint: color.valueFair, tone: 'muted' },
-};
+}));
 
 export function ValueChip({ per20g, tier, short = false, testID }: { per20g: number; tier: ValueTier; short?: boolean; testID?: string }) {
   const look = LOOK[tier];
@@ -49,7 +51,7 @@ export function SmartBuyStamp({ testID }: { testID?: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   stamp: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -69,4 +71,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xxs,
   },
-});
+}));

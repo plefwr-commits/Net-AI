@@ -9,7 +9,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, View } from 'react-native';
 
 import { BREATH_PACE, breathAt, type BreathKind, type BreathPace, BREATHS, BREATHS_COUNT, bouquetOf, EVENING_FROM } from '@core/kindness.ts';
 import { weekStart } from '@core/days.ts';
@@ -31,6 +31,7 @@ import { saveBreath, setShortBreaths, useKind } from '@/kind/kind.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { appNow } from '@/lib/time.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { duration, flowerOpen, size, spacing } from '@/theme/tokens.ts';
 
 const KEEP_AWAKE = { suppressDeactivateWarnings: true };
@@ -226,7 +227,7 @@ export function BreatheScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   middle: { alignItems: 'center', gap: spacing.xl },
   words: { alignItems: 'center', gap: spacing.xs },
   footer: { gap: spacing.md },
@@ -234,4 +235,4 @@ const styles = StyleSheet.create({
   shrink: { flexShrink: 1 },
   flower: { alignItems: 'center' },
   choices: { gap: spacing.sm },
-});
+}));

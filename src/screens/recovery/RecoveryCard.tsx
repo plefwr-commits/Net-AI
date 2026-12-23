@@ -7,7 +7,7 @@
 // dishes to cook, and one tip.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Recipe } from '@core/recipes.ts';
 import { RECHARGE_PARTS, type RechargePart, type RecoveryDay } from '@core/recovery.ts';
@@ -26,6 +26,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useCelebrateOnce } from '@/recovery/celebrate.ts';
 import type { RecoveryNow } from '@/recovery/recoveryNow.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const t = copy.recovery;
@@ -199,7 +200,7 @@ export function RecoveryCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1, gap: spacing.xxs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   badge: { width: size.muscleBadge, height: size.muscleBadge, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
@@ -241,4 +242,4 @@ const styles = StyleSheet.create({
   dish: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   dishIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
-});
+}));

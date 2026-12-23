@@ -44,6 +44,7 @@ import { startFresh } from '@/lib/navigation.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { buyPlus, claimPriceDrop, clearPlusOutcome, loadPlus, managePlus, money, type PlusView, restorePlus, shortDate, usePlus } from '@/plus/plus.ts';
 import { PlusGiftPanel } from '@/screens/invites/PlusGiftPanel.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, letterSpacing, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PriceStairs } from './PriceStairs.tsx';
@@ -513,7 +514,7 @@ export function PlusScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1, gap: spacing.xxs },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -538,4 +539,4 @@ const styles = StyleSheet.create({
   celebrate: { alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md, backgroundColor: color.plusFaint, borderRadius: radius.lg, padding: spacing.lg },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg, justifyContent: 'center' },
-});
+}));

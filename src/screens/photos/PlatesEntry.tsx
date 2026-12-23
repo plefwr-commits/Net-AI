@@ -2,7 +2,7 @@
 // With none yet it's a plain row, like the ones around it.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -11,6 +11,7 @@ import { LinkRow } from '@/components/LinkRow.tsx';
 import { PhotoRow } from '@/components/PhotoCell.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useMealPhotos } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, size, spacing } from '@/theme/tokens.ts';
 
 const SHOWN = 4;
@@ -35,7 +36,7 @@ export function PlatesEntry() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.touchMin },
   words: { flex: 1, gap: spacing.xxs },
-});
+}));

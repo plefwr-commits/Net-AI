@@ -10,6 +10,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { createSwipe } from '@/components/swipe.ts';
 import { ActivityTile } from '@/components/ActivityIcon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface WorkoutRowProps {
@@ -71,10 +72,10 @@ export function WorkoutRow({ workout, added, onDelete, showCalories = true }: Wo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceHigh, borderWidth: size.hairline, borderColor: color.border },
   actions: { ...StyleSheet.absoluteFill, flexDirection: 'row', justifyContent: 'flex-end' },
   action: { width: size.mealActionWidth, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceHigh },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + spacing.xxs, minHeight: size.rowMin, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, backgroundColor: color.surface },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

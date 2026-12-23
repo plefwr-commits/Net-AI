@@ -11,6 +11,7 @@ import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
@@ -129,7 +130,7 @@ export function EnergyRings({ energy, protein, diameter = size.rings, fromEmpty 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   tip: {
     position: 'absolute',
@@ -138,4 +139,4 @@ const styles = StyleSheet.create({
     borderRadius: size.ringTip,
     backgroundColor: color.bright,
   },
-});
+}));

@@ -14,7 +14,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, type ReactNode, type Ref, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Pressable, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isoWeekday } from '@core/days.ts';
@@ -47,6 +47,8 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { shareProgressCard } from '@/share/shareProgress.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { markWrappedSeen, wrappedFor, wrappedRange } from '@/wrapped/weekWrapped.ts';
 
@@ -64,7 +66,7 @@ export const PERSONA_ICON: Record<Persona, IconName> = {
   steady: 'ribbon',
   fresh_start: 'sparkles',
 };
-export const PERSONA_COLORS: Record<Persona, readonly [string, string]> = {
+export const PERSONA_COLORS: Record<Persona, readonly [string, string]> = colorMap(() => ({
   protein_machine: gradient.protein,
   mover: gradient.energy,
   chef: gradient.flame,
@@ -73,15 +75,15 @@ export const PERSONA_COLORS: Record<Persona, readonly [string, string]> = {
   dreamer: gradient.flameHot,
   steady: gradient.primary,
   fresh_start: gradient.swap,
-};
-const SLIDE_COLORS: Record<Exclude<SlideKey, 'persona' | 'card'>, readonly [string, string]> = {
+}));
+const SLIDE_COLORS: Record<Exclude<SlideKey, 'persona' | 'card'>, readonly [string, string]> = colorMap(() => ({
   intro: gradient.flameHot,
   days: gradient.energy,
   protein: gradient.protein,
   best: gradient.flame,
   dish: gradient.swap,
   moves: gradient.primary,
-};
+}));
 const BIG_TIERS = new Set<DayTier>(['fire', 'legendary']);
 
 export function slidesFor(w: WeekWrapped, numbersOff = false): SlideKey[] {
@@ -624,7 +626,7 @@ export function WrappedEntry({ weekStart }: { weekStart: LocalDate }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   root: { flex: 1, paddingHorizontal: spacing.md, gap: spacing.sm },
   bars: { flexDirection: 'row', gap: spacing.xs },
@@ -712,4 +714,4 @@ const styles = StyleSheet.create({
   },
   homeHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   newPill: { borderRadius: radius.pill, backgroundColor: color.surface, paddingHorizontal: spacing.sm },
-});
+}));

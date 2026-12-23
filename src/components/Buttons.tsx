@@ -3,9 +3,10 @@
 // TextLink.
 
 import { type ReactNode, useState } from 'react';
-import { Animated, Pressable, StyleSheet } from 'react-native';
+import { Animated, Pressable } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -136,7 +137,7 @@ export function TextLink({ label, onPress, disabled = false, testID, inline = fa
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   primary: {
     minHeight: size.buttonHeight,
     borderRadius: radius.pill,
@@ -168,4 +169,4 @@ const styles = StyleSheet.create({
   },
   // Still a full-size target, but it takes a line's worth of room: no hole under the last link in a card.
   linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0, marginVertical: -spacing.sm },
-});
+}));

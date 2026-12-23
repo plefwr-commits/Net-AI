@@ -13,6 +13,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { copy, levelName } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface ShareCardProps {
@@ -88,7 +89,7 @@ export function ShareCard({ level, streak, proteinDays, badges, orbs, cardRef }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     width: size.shareCard,
     alignSelf: 'center',
@@ -117,4 +118,4 @@ const styles = StyleSheet.create({
   stat: { flex: 1, alignItems: 'center', gap: spacing.xxs },
   week: { flexDirection: 'row', justifyContent: 'space-between' },
   day: { alignItems: 'center', gap: spacing.xxs },
-});
+}));

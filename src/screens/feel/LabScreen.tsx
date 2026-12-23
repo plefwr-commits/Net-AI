@@ -48,6 +48,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { FEEL_COLOR } from './FeelCard.tsx';
@@ -532,7 +533,7 @@ export function LabScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -598,4 +599,4 @@ const styles = StyleSheet.create({
   start: { paddingTop: spacing.xs },
   links: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.lg },
   pastRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

@@ -161,3 +161,34 @@ export function bouquetDrawing(blooms: readonly Bloom[]): BouquetDrawing {
     ribbon: `M${x} ${y}C${x - 10} ${y - 13} ${x - 28} ${y - 10} ${x - 25} ${y}C${x - 28} ${y + 10} ${x - 10} ${y + 13} ${x} ${y}C${x + 10} ${y - 13} ${x + 28} ${y - 10} ${x + 25} ${y}C${x + 28} ${y + 10} ${x + 10} ${y + 13} ${x} ${y}Z`,
   };
 }
+
+// ---------- the flowers on the page (the blush look)
+
+export interface Spray {
+  /** The drawing's own size. */
+  width: number;
+  height: number;
+  leaves: { leaf: string; veins: string }[];
+  bloom: BloomPart[];
+}
+
+const spray = (width: number, height: number, bloom: Place, leaves: readonly Place[]): Spray => ({ width, height, leaves: leaves.map(leafPaths), bloom: bloomParts('peony', bloom) });
+
+/** For the page's top right corner, which cuts the flower off at the edge. */
+export const CORNER_SPRAY = spray(170, 104, { x: 136, y: 20, scale: 1, turn: 12 }, [
+  { x: 98, y: 14, scale: 0.8, turn: -100 },
+  { x: 102, y: 42, scale: 0.8, turn: -118 },
+  { x: 144, y: 62, scale: 0.62, turn: 168 },
+]);
+
+/** For the right edge of the page, in the free corner over Home's rings. */
+export const RIGHT_SPRAY = spray(120, 146, { x: 106, y: 52, scale: 0.86, turn: 20 }, [
+  { x: 74, y: 40, scale: 0.68, turn: -66 },
+  { x: 98, y: 90, scale: 0.76, turn: 176 },
+]);
+
+/** For the left edge, under them. */
+export const LEFT_SPRAY = spray(120, 146, { x: 10, y: 84, scale: 0.6, turn: -8 }, [
+  { x: 16, y: 58, scale: 0.72, turn: 14 },
+  { x: 34, y: 100, scale: 0.66, turn: 112 },
+]);

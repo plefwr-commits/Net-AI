@@ -17,6 +17,7 @@ import { cameraHeight } from '@/home/heroSize.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { type Picture, pickPhoto } from '@/photos/pickPhoto.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function SnapWindow({
@@ -166,7 +167,7 @@ function ReadingLight({ height }: { height: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   window: { borderRadius: radius.xl, overflow: 'hidden', backgroundColor: color.dark },
   fill: { flex: 1 },
   light: { position: 'absolute', left: 0, right: 0, top: 0, height: size.photoScan },
@@ -195,4 +196,4 @@ const styles = StyleSheet.create({
   side: { width: size.shutterSide, height: size.shutterSide, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   sideOff: { backgroundColor: color.surface },
   sideOn: { backgroundColor: color.chosen },
-});
+}));

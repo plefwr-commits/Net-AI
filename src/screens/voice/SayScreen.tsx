@@ -9,7 +9,7 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Linking, Pressable, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { isoWeekday, toAppDay } from '@core/days.ts';
@@ -36,6 +36,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { logMeals } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { speechEngine } from '@/voice/speechEngine';
 import type { SpeechProblem } from '@/voice/speechCore.ts';
@@ -490,7 +491,7 @@ export function SayScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   header: { gap: spacing.xs },
   stage: { flexGrow: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
@@ -527,4 +528,4 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
     backgroundColor: color.accentSoft,
   },
-});
+}));

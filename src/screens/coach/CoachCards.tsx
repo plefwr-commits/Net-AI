@@ -5,7 +5,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 
 import { boostByKey, type CoachMove, COACH_MOVES, fridgeItemsFor, type Insight, type PathStop, PLATE_AIM_G, plateTier, quizAnswer, quizFood, quizTier } from '@core/coachMoves.ts';
 import { type RecipePrefs, RECIPES, recipesFor } from '@core/recipes.ts';
@@ -21,6 +21,8 @@ import type { StopDish } from '@/coach/nextStop.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { colorMap, perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const c = copy.coachChat;
@@ -34,14 +36,14 @@ export const MOVE_ICON: Record<CoachMove, IconName> = {
   plate: 'ribbon',
 };
 
-export const MOVE_GRADIENT: Record<CoachMove, readonly [string, string]> = {
+export const MOVE_GRADIENT: Record<CoachMove, readonly [string, string]> = colorMap(() => ({
   plan: gradient.movePlan,
   fridge: gradient.moveFridge,
   surprise: gradient.moveSurprise,
   quiz: gradient.moveQuiz,
   noticed: gradient.moveNoticed,
   plate: gradient.movePlate,
-};
+}));
 
 const INSIGHT_ICON: Record<Insight['kind'], IconName> = {
   early: 'hourglass',
@@ -636,7 +638,7 @@ function insightText(i: Insight): { title: string; big: string; detail: string }
   }
 }
 
-const INSIGHT_COLORS = [gradient.moveNoticed, gradient.moveFridge, gradient.movePlan, gradient.moveQuiz, gradient.moveSurprise, gradient.movePlate] as const;
+const INSIGHT_COLORS = perLook(() => [gradient.moveNoticed, gradient.moveFridge, gradient.movePlan, gradient.moveQuiz, gradient.moveSurprise, gradient.movePlate] as const);
 
 export function NoticedCard({ insights }: { insights: Insight[] }) {
   const cards = insights.flatMap((i) => {
@@ -647,7 +649,7 @@ export function NoticedCard({ insights }: { insights: Insight[] }) {
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.insights} testID="coach-noticed">
       {cards.map(({ i, t }, n) => (
         <FadeIn key={`${i.kind}-${n}`} delayMs={n * duration.coachStagger}>
-          <PlateView colors={INSIGHT_COLORS[n % INSIGHT_COLORS.length]} cut={n} style={styles.insight}>
+          <PlateView colors={INSIGHT_COLORS()[n % INSIGHT_COLORS().length]} cut={n} style={styles.insight}>
             <View style={styles.row}>
               <View style={styles.tileIcon}>
                 <Icon name={INSIGHT_ICON[i.kind]} tint={color.onPrimary} small />
@@ -671,7 +673,7 @@ export function NoticedCard({ insights }: { insights: Insight[] }) {
 
 // ---------- Rate my plate ----------
 
-const TIER_GRADIENT = { power: gradient.movePlan, solid: gradient.moveFridge, boost: gradient.moveNoticed } as const;
+const TIER_GRADIENT = colorMap(() => ({ power: gradient.movePlan, solid: gradient.moveFridge, boost: gradient.moveNoticed } as const));
 /** The gauge runs to 40g, with the 30g mark on it. */
 const GAUGE_G = 40;
 
@@ -725,7 +727,7 @@ export function PlateCard({ card, onAdd }: { card: Extract<CoachCard, { kind: 'p
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
@@ -818,4 +820,4 @@ const styles = StyleSheet.create({
   tierBadge: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   gauge: { height: size.coachGauge, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'visible', marginBottom: spacing.xs },
   gaugeMark: { position: 'absolute', top: -spacing.xs, bottom: -spacing.xs, width: size.coachGaugeMark, borderRadius: radius.pill, backgroundColor: color.text },
-});
+}));

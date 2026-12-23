@@ -3,7 +3,7 @@
 // check, and the chip that says where you are in your week.
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { SHIELD_MEALS, SHIELD_PARTS, type ShieldPart, TUMMY_KINDS, type TummyKind } from '@core/glp1.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -19,6 +19,7 @@ import type { Glp1Now } from '@/glp1/glp1Now.ts';
 import { setGlasses } from '@/health/water.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const t = copy.glp1;
@@ -216,7 +217,7 @@ export function TummyCheck({ today, now, compact }: { today: LocalDate; now: Glp
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   parts: { flexDirection: 'row', gap: spacing.xs },
   part: {
@@ -269,4 +270,4 @@ const styles = StyleSheet.create({
   chipGood: { borderColor: color.accent },
   chipGoodOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
-});
+}));

@@ -2,13 +2,14 @@
 // empty plate, what happened in a sentence, and one button home.
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PrimaryButton } from '@/components/Buttons.tsx';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { size, spacing } from '@/theme/tokens.ts';
 
 export function NotFoundScreen() {
@@ -22,6 +23,6 @@ export function NotFoundScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', gap: spacing.lg },
-});
+}));

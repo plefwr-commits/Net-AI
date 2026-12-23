@@ -4,25 +4,27 @@
 // or waiting, and protein's amber for the rows about protein.
 
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { color, radius, readable, size } from '@/theme/tokens.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, radius, readable, size, tileFor } from '@/theme/tokens.ts';
 
 import type { IconName } from './Icon.tsx';
 
 export type IconTileTone = 'default' | 'accent' | 'protein';
 
-const GLYPH: Record<IconTileTone, string> = { default: color.text, accent: color.accent, protein: color.protein };
-const TILE: Record<IconTileTone, string> = { default: color.surfaceRaised, accent: color.accentFaint, protein: color.ringTrack };
+const GLYPH: Record<IconTileTone, string> = colorMap(() => ({ default: color.text, accent: color.accent, protein: color.protein }));
+const TILE: Record<Exclude<IconTileTone, 'default'>, string> = colorMap(() => ({ accent: color.accentFaint, protein: color.ringTrack }));
 
 export function IconTile({ name, tone = 'default' }: { name: IconName; tone?: IconTileTone }) {
   return (
-    <View style={[styles.tile, { backgroundColor: TILE[tone] }]}>
+    <View style={[styles.tile, { backgroundColor: tone === 'default' ? tileFor(name) : TILE[tone] }]}>
       <Ionicons name={name} size={size.iconRow} color={readable(GLYPH[tone])} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   tile: { width: size.iconTile, height: size.iconTile, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', borderWidth: size.hairline, borderColor: color.border },
-});
+}));

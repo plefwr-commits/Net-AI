@@ -24,6 +24,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useFullScreenMoment } from '@/moments/fullScreen.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { UNLOCK_ICON } from './FirstWeekCard.tsx';
@@ -174,7 +175,7 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: color.scrim,
@@ -218,4 +219,4 @@ const styles = StyleSheet.create({
   rowIcon: { width: size.weekNode, height: size.weekNode, borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   actions: { gap: spacing.sm },
-});
+}));

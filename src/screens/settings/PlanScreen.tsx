@@ -5,7 +5,7 @@
 
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Goal } from '@core/types.ts';
 
@@ -39,6 +39,7 @@ import {
   savePlan,
   switchTargetUnits,
 } from '@/settings/plan.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { duration, spacing, themes } from '@/theme/tokens.ts';
 
 const GOALS: Goal[] = ['lose', 'maintain', 'gain'];
@@ -245,10 +246,10 @@ function Saved({ result }: { result: Extract<PlanSaveResult, { status: 'saved' }
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   pace: { gap: spacing.lg },
   result: { gap: spacing.xs },
   number: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm },
   reveal: { alignItems: 'center', gap: spacing.md },
-});
+}));

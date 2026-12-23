@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Platform, Pressable, Share, StyleSheet, View } from 'react-native';
+import { Animated, Platform, Pressable, Share, View } from 'react-native';
 
 import { type ShoppingItem, shoppingByAisle, shoppingText } from '@core/shopping.ts';
 
@@ -29,6 +29,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 function goBack() {
@@ -255,7 +256,7 @@ function Row({ item }: { item: ShoppingItem }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   iconButton: {
     width: size.touchMin,
@@ -305,4 +306,4 @@ const styles = StyleSheet.create({
   checkOpen: { borderWidth: size.borderWidth, borderColor: color.protein },
   struck: { textDecorationLine: 'line-through' },
   remove: { width: size.touchMin, height: size.touchMin, alignItems: 'center', justifyContent: 'center' },
-});
+}));

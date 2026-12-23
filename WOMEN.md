@@ -134,3 +134,21 @@ sent, never in a usage event, never told to Coach, never in a report or a share 
 A slow breath with a longer out breath is common advice for a stressful moment (NHS,
 NHS inform, HealthLink BC). The evidence is modest, so the app calls it a quiet minute
 and promises nothing else.
+
+## Part 3: a softer look, about halfway
+
+The marble and gold stay. Around them the app gets warmer: a blush wash over the marble,
+rounder cards, chosen chips in blush, icon squares in blush, butter and sand, and gold-line
+peonies in the corner of a page and beside Home's rings.
+
+- **Everyone sees it first**, so the welcome and setup are the same for all.
+- **After setup, women keep it**, and so does anyone who'd rather not say. **Men get the
+  white marble** the app had before, exactly as it was.
+- **Anyone can switch** in Settings, Look and numbers, where each look is shown as a small
+  picture of itself. It changes at once. A pick stays through sign out, and is forgotten
+  when the account is deleted.
+- The home screen widget and the cooking timer on the Lock Screen follow the look.
+- It's kept on the phone (`net-ai/look/v1`), never sent, and never in a usage event.
+
+Kept from going further on purpose: no pastel page, no pink buttons, no script fonts. Gold
+is still the one color that means "do this". How it's built is in DESIGN.md, "Two looks".

@@ -3,8 +3,9 @@
 // the edge turns gold while you type.
 
 import { type ComponentRef, type Ref, useState } from 'react';
-import { StyleSheet, TextInput, type TextInputProps } from 'react-native';
+import { TextInput, type TextInputProps } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { color, fontFamily, fontSize, letterSpacing, radius, size, spacing } from '@/theme/tokens.ts';
 
 export type TextFieldRef = ComponentRef<typeof TextInput>;
@@ -44,7 +45,7 @@ export function TextField({ round = false, tall = false, strong = false, code = 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   field: {
     minHeight: size.inputHeight,
     minWidth: 0,
@@ -65,4 +66,4 @@ const styles = StyleSheet.create({
   letters: { fontSize: fontSize.title, letterSpacing: spacing.sm, textAlign: 'center' },
   middle: { textAlign: 'center' },
   focused: { borderColor: color.accent },
-});
+}));

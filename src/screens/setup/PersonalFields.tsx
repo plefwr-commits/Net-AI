@@ -2,7 +2,7 @@
 // Used one per card in Setup and together on Settings' Make it yours screen.
 
 import { useEffect, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { AVOIDS, type Avoid, DIETS, type Diet, FOCUSES, type Focus, NAME_MAX, PRACTICES, type Practice } from '@core/personal.ts';
 
@@ -14,6 +14,7 @@ import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const FOCUS_ICON: Record<Focus, IconName> = {
@@ -213,7 +214,7 @@ export function EatingField({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   label: { marginTop: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -225,7 +226,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     minHeight: size.buttonHeight,
-    borderRadius: radius.lg,
+    borderRadius: radius.box,
     borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surface,
@@ -246,4 +247,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   chipOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
-});
+}));

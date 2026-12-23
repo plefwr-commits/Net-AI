@@ -18,6 +18,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const FACE_DOWN = '90deg';
@@ -162,7 +163,7 @@ export function SwapCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     borderRadius: radius.lg,
     borderWidth: size.borderWidth,
@@ -201,4 +202,4 @@ const styles = StyleSheet.create({
   base: { position: 'absolute', top: 0, bottom: 0, left: 0, borderRadius: radius.pill, backgroundColor: color.onPrimarySoft },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
-});
+}));

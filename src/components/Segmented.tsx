@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -47,7 +48,7 @@ export function Segmented<T extends string>({ options, value, onChange, testID, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', gap: spacing.sm },
   wrap: { flexWrap: 'wrap' },
   // A last one on its own fills its row, so no grid ends on a gap.
@@ -67,4 +68,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   selected: { backgroundColor: color.chosen, borderColor: color.borderGold },
-});
+}));

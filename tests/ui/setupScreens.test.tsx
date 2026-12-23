@@ -192,6 +192,13 @@ describe('Setup step 2', () => {
     expect(setupDraftStore.get()).toMatchObject({ birthMonth: '2', birthDay: '28' });
   });
 
+  it('goes back to the first question when it was never answered, like after refreshing the web page', async () => {
+    resetDraft();
+    await render(<AboutYouStep />);
+    expect(screen.queryByTestId('about-next')).toBeNull();
+    expect(screen.queryByTestId('about-continue')).toBeNull();
+  });
+
   it('blocks under 18 before any user record is created', async () => {
     await render(<AboutYouStep />);
     await fillAboutYou('2008', '12', '01');

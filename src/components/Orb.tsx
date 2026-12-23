@@ -3,9 +3,10 @@
 // ripple. With Reduce Motion on, it jumps to its final state.
 
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size } from '@/theme/tokens.ts';
 
 export interface OrbProps {
@@ -99,7 +100,7 @@ export function Orb({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center' },
   orb: {
     borderRadius: radius.pill,
@@ -119,4 +120,4 @@ const styles = StyleSheet.create({
     borderWidth: size.borderWidth,
     borderColor: color.accent,
   },
-});
+}));

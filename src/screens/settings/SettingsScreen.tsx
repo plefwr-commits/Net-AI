@@ -7,7 +7,7 @@
 import { toAppDay } from '@core/days.ts';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { computeTargets } from '@core/nutrition.ts';
 import { paceApplies } from '@core/pace.ts';
@@ -45,7 +45,8 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useSoundsOn } from '@/lib/sounds.ts';
 import { useNumbersOff } from '@/calm/calm.ts';
 
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, radius, size, spacing, wornLook } from '@/theme/tokens.ts';
 
 const GOAL_ICON: Record<Goal, IconName> = { lose: 'trending-down', maintain: 'pause', gain: 'trending-up' };
 
@@ -221,7 +222,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             testID="open-look"
             icon="color-palette-outline"
             title={copy.settings.lookRow}
-            line={numbersOff ? copy.calm.numbersOffTitle : copy.settings.lookLine(copy.settings.lookLeads[profile.calorieView], copy.settings.lookStyles[profile.homeStyle], copy.settings.lookThemes[profile.theme])}
+            line={numbersOff ? copy.calm.numbersOffTitle : copy.settings.lookLine(copy.settings.appLooks[wornLook()], copy.settings.lookLeads[profile.calorieView], copy.settings.lookStyles[profile.homeStyle])}
             onPress={() => router.push('/settings/look')}
           />
           <LinkRow testID="open-reminders" icon="notifications-outline" title={copy.settings.remindersRow} line={copy.settings.remindersLine(profile.reminderEnabled, soundsOn)} onPress={() => router.push('/settings/reminders')} />
@@ -263,11 +264,11 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm, alignItems: 'flex-start' },
   kitchensLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   planTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   goalIcon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' },
   planStats: { flexDirection: 'row', gap: spacing.lg, paddingVertical: spacing.sm },
   flex: { flex: 1 },
-});
+}));

@@ -6,7 +6,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { CycleNow } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -20,6 +20,7 @@ import { PHASE_COLOR, PhaseRing } from '@/components/PhaseRing.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { CycleData } from '@/cycle/cycle.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, readable, spacing } from '@/theme/tokens.ts';
 
 import { FocusChips, nextLine, StartButton, SymptomCheck } from './CycleParts.tsx';
@@ -108,7 +109,7 @@ export function CycleCard({ today, cycle, now }: { today: LocalDate; cycle: Cycl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1, gap: spacing.xxs },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-});
+}));

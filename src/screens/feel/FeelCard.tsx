@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { addDays } from '@core/days.ts';
 import { FEEL_DIMS, FEEL_MAX, type FeelCheck, type FeelDim, type FeelSlot, type LabProgress } from '@core/feel.ts';
@@ -22,10 +22,12 @@ import { feelSavedStore, saveFeelCheck } from '@/feel/feel.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useStore } from '@/state/store.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
-export const FEEL_COLOR: Record<FeelDim, string> = { energy: color.feelEnergy, mood: color.feelMood, gut: color.feelGut };
-export const FEEL_SOFT: Record<FeelDim, string> = { energy: color.feelEnergySoft, mood: color.feelMoodSoft, gut: color.feelGutSoft };
+export const FEEL_COLOR: Record<FeelDim, string> = colorMap(() => ({ energy: color.feelEnergy, mood: color.feelMood, gut: color.feelGut }));
+export const FEEL_SOFT: Record<FeelDim, string> = colorMap(() => ({ energy: color.feelEnergySoft, mood: color.feelMoodSoft, gut: color.feelGutSoft }));
 
 const LEVELS = Array.from({ length: FEEL_MAX }, (_, i) => i + 1);
 
@@ -196,7 +198,7 @@ export function FeelCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -224,4 +226,4 @@ const styles = StyleSheet.create({
   },
   dotDone: { backgroundColor: color.feelGut, borderColor: color.feelGut },
   dotToday: { borderColor: color.feelMood },
-});
+}));

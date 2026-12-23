@@ -3,7 +3,7 @@
 // with no signal. When nothing matches, the same words can be typed in by hand.
 
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { searchPast, type Usual } from '@core/usuals.ts';
 
@@ -15,6 +15,7 @@ import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { searchFoods } from '@/log/api.ts';
 import type { FoodSearchResult } from '@/log/foods.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, spacing } from '@/theme/tokens.ts';
 
 const DEBOUNCE_MS = 250;
@@ -149,7 +150,7 @@ export function SearchPanel({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.sm },
   none: { gap: spacing.xs, alignItems: 'flex-start' },
   past: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -161,4 +162,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.md,
     gap: spacing.xxs,
   },
-});
+}));

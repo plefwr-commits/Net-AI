@@ -1,8 +1,9 @@
 // A custom switch: the platform Switch uses a grey "off" track on iOS, and the
 // app has no grey anywhere.
 
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -43,7 +44,7 @@ export function Toggle({ label, value, onChange, detail, testID }: ToggleProps) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: size.touchMin },
   text: { flex: 1, gap: spacing.xxs },
   track: {
@@ -63,4 +64,4 @@ const styles = StyleSheet.create({
   },
   knobOn: { alignSelf: 'flex-end' },
   knobOff: { alignSelf: 'flex-start' },
-});
+}));

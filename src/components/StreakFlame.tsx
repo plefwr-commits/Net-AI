@@ -5,11 +5,12 @@
 // Motion.
 
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -94,7 +95,7 @@ export function StreakFlame({ count, lit, note, label, testID }: StreakFlameProp
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', gap: spacing.xxs },
   glow: { shadowOpacity: opacity.full, shadowRadius: size.glowBlur / 2, shadowOffset: { width: 0, height: 0 } },
-});
+}));

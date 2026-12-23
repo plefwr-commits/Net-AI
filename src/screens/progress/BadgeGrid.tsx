@@ -1,13 +1,14 @@
 // The badge collection: every badge, earned or not, three to a row. An earned
 // badge shows its tier's color; the next tier shows as a bar ("12 of 30").
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Badge, BadgeKey } from '@core/badges.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const ICON: Record<BadgeKey, IconName> = {
@@ -54,7 +55,7 @@ export function BadgeGrid({ badges }: { badges: readonly Badge[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.sm, rowGap: spacing.lg },
   cell: { width: '31%', alignItems: 'center', gap: spacing.xxs },
   // A name on two lines keeps its neighbors' tiers level with its own.
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
   medal: { width: size.levelBadge, height: size.levelBadge, borderRadius: radius.pill, borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
   track: { alignSelf: 'stretch', height: size.pageDot / 2, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   bar: { height: '100%', borderRadius: radius.pill },
-});
+}));

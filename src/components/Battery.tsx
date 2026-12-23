@@ -7,20 +7,22 @@
 // pops or breathes.
 
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { RECHARGE_PARTS, type RechargePart } from '@core/recovery.ts';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Icon, type IconName } from './Icon.tsx';
 
-export const RECHARGE_COLOR: Record<RechargePart, string> = {
+export const RECHARGE_COLOR: Record<RechargePart, string> = colorMap(() => ({
   protein: color.rechargeProtein,
   fiber: color.rechargeFiber,
   water: color.rechargeWater,
-};
+}));
 export const RECHARGE_ICON: Record<RechargePart, IconName> = {
   protein: 'barbell',
   fiber: 'leaf',
@@ -132,7 +134,7 @@ export function Battery({ done, full, fromEmpty = false, accessibilityLabel, tes
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { flexDirection: 'row', alignItems: 'center', alignSelf: 'stretch' },
   glow: {
     position: 'absolute',
@@ -178,4 +180,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: color.rechargeFull,
   },
-});
+}));

@@ -3,7 +3,7 @@
 // next period, and the symptom check with a food tip for each.
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { type CycleNow, type CyclePhase, type Symptom, SYMPTOMS, type SymptomLog } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -17,6 +17,7 @@ import { copy } from '@/copy/en-US.ts';
 import { addStart, checkSymptoms } from '@/cycle/cycle.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const t = copy.cycle;
@@ -156,7 +157,7 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   focus: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
@@ -178,4 +179,4 @@ const styles = StyleSheet.create({
   chipGood: { borderColor: color.accent },
   chipGoodOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
-});
+}));

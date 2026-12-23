@@ -1,5 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -54,7 +55,7 @@ export function OptionCard({ title, detail, selected, onPress, testID, icon, man
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     minHeight: size.optionCardMinHeight,
     borderRadius: radius.lg,
@@ -80,4 +81,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: color.accent,
   },
-});
+}));

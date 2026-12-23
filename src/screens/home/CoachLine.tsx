@@ -1,7 +1,7 @@
 // The coach line on Home: one true, kind line from the user's own logs, with
 // where it came from underneath.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { CoachPick } from '@core/coach.ts';
 
@@ -9,6 +9,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import { coachText } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 export function CoachLine({ pick }: { pick: CoachPick }) {
@@ -30,7 +31,7 @@ export function CoachLine({ pick }: { pick: CoachPick }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md + spacing.xxs },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

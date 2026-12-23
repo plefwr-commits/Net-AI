@@ -14,6 +14,7 @@ import { TextLink } from '@/components/Buttons.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { copy, formatServings } from '@/copy/en-US.ts';
 import { useMealPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface PortionSheetProps {
@@ -94,7 +95,7 @@ export function PortionSheet({ meal, onPick, onClose, onDelete, showCalories = t
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.dim, justifyContent: 'flex-end' },
   sheet: {
     width: '100%',
@@ -119,4 +120,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.md,
   },
-});
+}));

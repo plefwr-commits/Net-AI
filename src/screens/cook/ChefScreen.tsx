@@ -16,7 +16,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import * as Speech from 'expo-speech';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { chefRank, formatTimer, stepTimerSeconds } from '@core/chef.ts';
@@ -40,6 +40,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useDishPhoto, useMealPhotos } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** A browser may refuse to hold the screen on; letting go of a hold it never gave shouldn't be an error. */
@@ -697,7 +698,7 @@ function Segments({ total, done }: { total: number; done: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.lg, padding: spacing.xl, gap: spacing.sm },
   heroTools: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -831,4 +832,4 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   rankHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

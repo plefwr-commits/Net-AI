@@ -2,7 +2,7 @@
 // workout adds to the day, and steps and sleep from the phone's health app.
 
 import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
 import type { UnitPreference } from '@core/types.ts';
@@ -23,6 +23,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { sourceName } from '@/screens/health/HealthSync.tsx';
 import { useSavePreferences } from '@/settings/useSavePreferences.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 import { backToSettings } from './settingsNav.ts';
@@ -120,6 +121,6 @@ export function PreferencesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   units: { gap: spacing.sm },
-});
+}));

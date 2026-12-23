@@ -1,8 +1,9 @@
 import { Redirect } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { bootStore } from '@/boot/boot.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color } from '@/theme/tokens.ts';
 
 export default function Index() {
@@ -11,6 +12,6 @@ export default function Index() {
   return <Redirect href={boot.hasProfile ? '/home' : '/welcome'} />;
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   blank: { flex: 1, backgroundColor: color.background },
-});
+}));

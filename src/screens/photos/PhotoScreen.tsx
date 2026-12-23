@@ -21,6 +21,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { freshenPhoto } from '@/photos/freshen.ts';
 import { dropPhoto, relightPhoto, removePhoto, useMealPhotos, usePhoto } from '@/photos/mealPhotos.ts';
 import type { MealPhoto } from '@/photos/photoIndex.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** How the camera holds a phone photo, until the picture says otherwise. */
@@ -178,9 +179,9 @@ function Print({ photo, uri, fresh, shape }: { photo: MealPhoto; uri: string | n
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   print: { gap: spacing.lg },
   mat: { padding: size.photoMat, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.borderGold, backgroundColor: color.surface },
   picture: { width: '100%', borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
   words: { gap: spacing.xxs },
-});
+}));

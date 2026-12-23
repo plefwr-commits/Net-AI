@@ -29,6 +29,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { quickAddStore } from '@/navigation/quickAdd.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const fz = copy.freezes;
@@ -169,7 +170,7 @@ export function FreezesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   hero: {
     alignItems: 'center',
     gap: spacing.md,
@@ -237,4 +238,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.freezeFaint,
   },
   flex: { flex: 1 },
-});
+}));

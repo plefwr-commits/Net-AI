@@ -1,10 +1,11 @@
 // A recipe at a glance (Stage 15): what you'll need and the steps, numbered.
 // Chef mode cooks it one step at a time; this is for reading it first.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function RecipePreview({ ingredients, steps, testID }: { ingredients: readonly string[]; steps: readonly string[]; testID?: string }) {
@@ -38,11 +39,11 @@ export function RecipePreview({ ingredients, steps, testID }: { ingredients: rea
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { gap: spacing.xs, borderRadius: radius.lg, backgroundColor: color.surface, padding: spacing.lg },
   line: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   dot: { width: size.flipDot, height: size.flipDot, borderRadius: radius.pill, backgroundColor: color.protein, marginTop: spacing.sm },
   number: { minWidth: size.iconSm },
   gap: { paddingTop: spacing.sm },
   flex: { flex: 1 },
-});
+}));

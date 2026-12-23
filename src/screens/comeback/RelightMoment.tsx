@@ -23,6 +23,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useFullScreenMoment } from '@/moments/fullScreen.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const cb = copy.comeback;
@@ -184,7 +185,7 @@ export function RelightMoment({ name, level, bestStreak, badges, dayOneDone, onL
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: {
     ...StyleSheet.absoluteFill,
     backgroundColor: color.scrim,
@@ -252,4 +253,4 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1 },
   actions: { gap: spacing.sm },
-});
+}));

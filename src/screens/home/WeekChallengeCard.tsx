@@ -1,7 +1,7 @@
 // This week's challenge on Home: a glowing orb that fills across the week, the
 // challenge, and how far along it is. Done, the orb turns gold with a trophy.
 
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { WeekChallenge } from '@core/weekChallenge.ts';
 
@@ -10,6 +10,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { MiniOrb } from '@/components/MiniOrb.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, size, spacing } from '@/theme/tokens.ts';
 
 export function WeekChallengeCard({ challenge }: { challenge: WeekChallenge }) {
@@ -43,8 +44,8 @@ export function WeekChallengeCard({ challenge }: { challenge: WeekChallenge }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { paddingVertical: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

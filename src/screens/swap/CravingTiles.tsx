@@ -6,7 +6,7 @@
 // from a kitchen they love (those come first).
 
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import type { CravingProgress, LibraryCraving } from '@core/flips.ts';
 import type { Kitchen } from '@core/kitchens.ts';
@@ -17,6 +17,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { TileLabel } from '@/components/TileLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const PER_ROW = 4;
@@ -144,7 +145,7 @@ function Tile({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   grid: { gap: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm },
   flex: { flex: 1 },
@@ -168,4 +169,4 @@ const styles = StyleSheet.create({
   heart: { position: 'absolute', top: spacing.xxs, left: spacing.xxs },
   dots: { flexDirection: 'row', gap: spacing.xs, paddingTop: spacing.xxs },
   dot: { width: size.flipDot, height: size.flipDot, borderRadius: radius.pill },
-});
+}));

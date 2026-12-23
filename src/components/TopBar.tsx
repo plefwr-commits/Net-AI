@@ -6,10 +6,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
-import { Animated, BackHandler, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, BackHandler, Platform, Pressable, View } from 'react-native';
 
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -22,6 +23,11 @@ export interface Leave {
 
 const NameContext = createContext<((name: string | null) => void) | null>(null);
 export const PageNameProvider = NameContext.Provider;
+
+/** True on a tab, where the page's title sits right beside the corner flower (PageFlowers.tsx). */
+const BesideFlower = createContext(false);
+export const BesideFlowerProvider = BesideFlower.Provider;
+export const useBesideFlower = () => useContext(BesideFlower);
 
 /** A screen's title tells the bar what to call the page once it has scrolled out of sight. */
 export function usePageName(name: string): void {
@@ -88,7 +94,7 @@ export function TopBar({ leave, name, showName, children }: { leave: Leave; name
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   bar: {
     width: '100%',
     maxWidth: size.contentMaxWidth,
@@ -114,4 +120,4 @@ const styles = StyleSheet.create({
   name: { flex: 1 },
   // As wide as the button, so the name sits in the middle of the screen.
   balance: { width: size.barButton },
-});
+}));

@@ -5,6 +5,7 @@
 // (todayInitial.ts), where @ paths don't resolve.
 
 import { widgetCopy } from '../copy/widgetCopy.ts';
+import { colorMap } from '../theme/perLook.ts';
 import { color, fontSize, opacity, palette, radius, readable, size, spacing, withOpacity } from '../theme/tokens.ts';
 
 export const WIDGET_NAME = 'NetToday';
@@ -33,7 +34,7 @@ export interface WidgetFace {
   lit: boolean;
 }
 
-export const widgetLook = {
+export const widgetLook = colorMap(() => ({
   /** Diagonal background, top-left to bottom-right: marble, and champagne once the target is hit. */
   background: [palette.white, palette.marbleDeep],
   backgroundHit: [palette.champagne, palette.marble],
@@ -72,7 +73,7 @@ export const widgetLook = {
   fontLine: fontSize.caption,
   fontSmall: fontSize.caption,
   fontMid: fontSize.bodyLarge,
-} as const;
+} as const));
 
 export type WidgetLook = typeof widgetLook;
 
@@ -111,14 +112,15 @@ export function widgetStart(w: WidgetWords = widgetCopy): WidgetProps {
         lit: false,
       },
     ],
-    look: widgetLook,
+    // A plain copy: what's sent keeps the colors it was made with.
+    look: { ...widgetLook },
     words: wordsFrom(w),
     links: START_LINKS,
   };
 }
 
 export function widgetSignedIn(faces: WidgetFace[], w: WidgetWords = widgetCopy): WidgetProps {
-  return { faces, look: widgetLook, words: wordsFrom(w), links: WIDGET_LINKS };
+  return { faces, look: { ...widgetLook }, words: wordsFrom(w), links: WIDGET_LINKS };
 }
 
 /** The face showing at a time (the layouts repeat this, since they can't import it). */

@@ -5,7 +5,7 @@
 
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { toAppDay, weekStart } from '@core/days.ts';
 import { bouquetOf, cleanNote, goodThings, kindDay, NOTE_MAX, pastBouquets } from '@core/kindness.ts';
@@ -31,6 +31,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { deleteGoodThing, saveGoodThing, undoKindThing, useKind } from '@/kind/kind.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, flowerOpen, opacity, size, spacing } from '@/theme/tokens.ts';
 
 import { dayName, doneLine, GoodThingBack, kindDone, KindThing } from './parts.tsx';
@@ -243,7 +244,7 @@ export function TimeForYouScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   block: { gap: spacing.sm },
   bouquet: { alignItems: 'center', gap: spacing.md },
@@ -256,4 +257,4 @@ const styles = StyleSheet.create({
   keptFoot: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   past: { flexDirection: 'row', justifyContent: 'flex-start', gap: spacing.sm },
   pastOne: { flex: 1, alignItems: 'center', gap: spacing.xs },
-});
+}));

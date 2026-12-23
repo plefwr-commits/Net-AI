@@ -4,7 +4,7 @@
 
 import { router, useIsFocused } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { spacedCode } from '@core/invites.ts';
 
@@ -13,6 +13,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { pendingInvite } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function FriendCodePill() {
@@ -47,7 +48,7 @@ export function FriendCodePill() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,4 +63,4 @@ const styles = StyleSheet.create({
   },
   saved: { borderStyle: 'solid', backgroundColor: color.ticketFaint },
   flex: { flex: 1 },
-});
+}));

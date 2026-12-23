@@ -8,6 +8,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { foodArtFor } from '@/art/foodArtFor.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useMealPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size } from '@/theme/tokens.ts';
 
 import { FoodTile } from './FoodArt.tsx';
@@ -36,7 +37,7 @@ export function MealThumb({ meal, tappable = true, testID }: { meal: { id: strin
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   tile: { width: size.mealThumb, height: size.mealThumb, borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
   rim: { ...StyleSheet.absoluteFill, borderRadius: radius.md, borderWidth: size.hairline, borderColor: color.borderStrong },
-});
+}));

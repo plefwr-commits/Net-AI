@@ -6,7 +6,7 @@
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect } from 'react';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 
 import { track } from '@/analytics/index.ts';
 import { setNumbersOff, useCalm } from '@/calm/calm.ts';
@@ -19,6 +19,7 @@ import { PlateView } from '@/components/Material.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const FROM = ['care', 'settings', 'coach'] as const;
@@ -129,9 +130,9 @@ export function SupportScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   icon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.pill, borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
-});
+}));

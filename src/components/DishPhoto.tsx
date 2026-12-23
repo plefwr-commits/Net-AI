@@ -9,6 +9,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import { copy } from '@/copy/en-US.ts';
 import { FreshPicture } from '@/components/FreshLight.tsx';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size } from '@/theme/tokens.ts';
 
 /** A photo filling its frame, with a gold hairline around it. No `height` fills the space it's given. `fresh` is the same photo relit, on top. */
@@ -31,8 +32,8 @@ export function DishPhoto({ name, height = size.photoCard, testID }: { name: str
   return photo ? <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={height} testID={testID} /> : null;
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   frame: { alignSelf: 'stretch', borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.surfaceRaised },
   fill: { flex: 1 },
   rim: { ...StyleSheet.absoluteFill, borderRadius: radius.lg, borderWidth: size.hairline, borderColor: color.borderStrong },
-});
+}));

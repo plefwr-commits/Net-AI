@@ -4,11 +4,12 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** The percent the first question is worth. */
@@ -42,9 +43,9 @@ export function BuiltBar({ pct, step, count }: { pct: number; step?: number; cou
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   built: { gap: spacing.xs },
   builtTrack: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   builtFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
-});
+}));

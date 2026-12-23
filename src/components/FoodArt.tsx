@@ -2,11 +2,12 @@
 // picture: the name next to it is what a screen reader says.
 
 import { memo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { FOOD_ART, FOOD_ART_GRID, type FoodArtName, type FoodPaint } from '@/art/foodArt.ts';
-import { color, foodArt, radius, size } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, foodArt, radius, size, tileFor } from '@/theme/tokens.ts';
 
 function Shape({ paint, d }: { paint: FoodPaint; d: string }) {
   if (paint === 'rope') {
@@ -52,13 +53,13 @@ export const FoodArt = memo(function FoodArt({ name, width = size.foodArt, fill 
 /** The drawing in the same quiet tile a row's icon sits in. */
 export function FoodTile({ name, big = false }: { name: FoodArtName; big?: boolean }) {
   return (
-    <View style={[styles.tile, big ? styles.big : null]}>
+    <View style={[styles.tile, big ? styles.big : null, { backgroundColor: tileFor(name) }]}>
       <FoodArt name={name} width={big ? size.foodArt : size.foodArtRow} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   fill: { flex: 1, alignSelf: 'stretch' },
   tile: {
     width: size.iconTile,
@@ -66,9 +67,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: color.surfaceRaised,
     borderWidth: size.hairline,
     borderColor: color.border,
   },
   big: { width: size.mealThumb, height: size.mealThumb },
-});
+}));

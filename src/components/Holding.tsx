@@ -4,9 +4,10 @@
 // Motion.
 
 import { useEffect, useState } from 'react';
-import { Animated, Easing, StyleSheet, View } from 'react-native';
+import { Animated, Easing, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Screen } from './Screen.tsx';
@@ -49,7 +50,7 @@ function Holding() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   card: {
     borderRadius: radius.lg,
@@ -61,4 +62,4 @@ const styles = StyleSheet.create({
   },
   line: { height: spacing.md, borderRadius: radius.pill, backgroundColor: color.surfaceRaised },
   short: { width: '45%' },
-});
+}));

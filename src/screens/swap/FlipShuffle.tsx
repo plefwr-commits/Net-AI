@@ -12,6 +12,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function FlipShuffle({ craving, art }: { craving: string; art: FoodArtName }) {
@@ -86,7 +87,7 @@ export function FlipShuffle({ craving, art }: { craving: string; art: FoodArtNam
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
   ring: {
     width: size.flipArt,
@@ -110,4 +111,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     overflow: 'hidden',
   },
-});
+}));

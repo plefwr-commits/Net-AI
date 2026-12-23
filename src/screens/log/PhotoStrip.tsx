@@ -1,13 +1,14 @@
 // The photo just taken, held on to while its food is picked another way (a
 // guess, the search, the barcode): small, with a way to leave it out.
 
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function PhotoStrip({ photo, onLeaveOut, onAgain }: { photo: SnappedPhoto; onLeaveOut: () => void; onAgain?: () => void }) {
@@ -35,7 +36,7 @@ export function PhotoStrip({ photo, onLeaveOut, onAgain }: { photo: SnappedPhoto
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   strip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -48,4 +49,4 @@ const styles = StyleSheet.create({
   },
   picture: { width: size.statPhoto, height: size.statPhoto, borderRadius: radius.md, backgroundColor: color.surfaceRaised },
   words: { flex: 1 },
-});
+}));

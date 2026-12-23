@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
   clampPeriodDays,
@@ -48,6 +48,7 @@ import { useTaste } from '@/learn/taste.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
 import { FocusChips, nextLine, StartButton, SymptomCheck } from './CycleParts.tsx';
@@ -568,7 +569,7 @@ export function CycleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -620,4 +621,4 @@ const styles = StyleSheet.create({
   historyBar: { height: '100%', borderRadius: radius.pill },
   remove: { width: size.touchMin, height: size.touchMin, alignItems: 'center', justifyContent: 'center' },
   note: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surface },
-});
+}));

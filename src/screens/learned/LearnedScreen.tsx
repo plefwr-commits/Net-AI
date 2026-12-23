@@ -21,6 +21,7 @@ import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { markInsightsSeen, setLearning, useTaste } from '@/learn/taste.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 function goBack() {
@@ -178,7 +179,7 @@ export function LearnedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   meter: {
     flexDirection: 'row',
@@ -198,4 +199,4 @@ const styles = StyleSheet.create({
   },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   newBadge: { borderRadius: radius.pill, backgroundColor: color.goldSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-});
+}));

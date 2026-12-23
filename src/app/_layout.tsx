@@ -12,7 +12,7 @@ import { useFonts } from 'expo-font';
 import { DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { AppState, StyleSheet, View } from 'react-native';
+import { AppState, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -21,6 +21,9 @@ import { loadLanguage, recheckPhoneLanguage, useLanguage } from '@/copy/language
 import { startReminders } from '@/reminders/index.ts';
 import { SiriBridge } from '@/siri/SiriBridge.tsx';
 import { startSiriSync } from '@/siri/siriSync.ts';
+import { perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { loadAppLook, useAppLook } from '@/theme/appLook.ts';
 import { color } from '@/theme/tokens.ts';
 import { paintWebPage } from '@/theme/webPage.ts';
 import { startCookAlongSync } from '@/widget/syncCookAlong';
@@ -28,7 +31,7 @@ import { startWidgetSync } from '@/widget/syncWidget';
 
 // The navigators' own colors (behind a screen as it slides, the tab bar's edge).
 // Without this they're the library's plain ones: a white flash, a grey line.
-const NAVIGATION_THEME = {
+const navigationTheme = perLook(() => ({
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
@@ -39,7 +42,7 @@ const NAVIGATION_THEME = {
     border: color.border,
     notification: color.accent,
   },
-};
+}));
 
 paintWebPage();
 
@@ -53,8 +56,11 @@ export default function RootLayout() {
   });
   // Stage 53: the language (English or Spanish), read before the first screen.
   const language = useLanguage();
+  // The look (blush or white marble), read before the first screen too.
+  const look = useAppLook();
   useEffect(() => {
     void loadLanguage();
+    void loadAppLook();
     // Android keeps the app running when the phone's language changes.
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') recheckPhoneLanguage();
@@ -68,16 +74,16 @@ export default function RootLayout() {
     startCookAlongSync();
     startSiriSync();
   }, []);
-  // Hold on the background until the fonts and the language are in, so text
-  // never jumps to another face or another language.
-  if ((!fontsLoaded && !fontError) || !language.loaded) return <View style={styles.root} />;
-  // A new language draws every screen again (the key), so no word is left over
-  // from the last one. The screens you had open stay open.
+  // Hold on the background until the fonts, the language and the look are in,
+  // so nothing jumps to another face, another language or another color.
+  if ((!fontsLoaded && !fontError) || !language.loaded || !look.loaded) return <View style={styles.root} />;
+  // A new language or look draws every screen again (the key), so no word or
+  // color is left over from the last one. The screens you had open stay open.
   return (
-    <GestureHandlerRootView key={language.language} style={styles.root}>
+    <GestureHandlerRootView key={`${language.language}-${look.look}`} style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
-        <ThemeProvider value={NAVIGATION_THEME}>
+        <ThemeProvider value={navigationTheme()}>
           <Stack screenOptions={{ headerShown: false, contentStyle: styles.root, animation: 'slide_from_right' }}>
             {/* Things you do (log, cook, ask, check in) come up from the bottom and close with a cross. Places you go
                 (a row with a chevron) slide in from the side, with a chevron back. */}
@@ -114,6 +120,6 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   root: { flex: 1, backgroundColor: color.background },
-});
+}));

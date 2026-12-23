@@ -11,7 +11,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
 import { daysToGo, POINTS_PER_TIER, type SeasonTheme, TIER_COUNT, trophyFor, TROPHY_TIERS, type TrophyRank } from '@core/seasons.ts';
@@ -38,6 +38,8 @@ import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { seasonHistory, type SeasonNow, seasonNow } from '@/seasons/seasonState.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
@@ -52,21 +54,21 @@ export const THEME_ICON: Record<SeasonTheme, IconName> = {
   early: 'sunny',
   streak: 'flame',
 };
-export const THEME_COLORS: Record<SeasonTheme, readonly [string, string]> = {
+export const THEME_COLORS: Record<SeasonTheme, readonly [string, string]> = colorMap(() => ({
   protein: gradient.protein,
   move: gradient.energy,
   chef: gradient.flame,
   flip: gradient.swap,
   early: gradient.flame,
   streak: gradient.flameHot,
-};
+}));
 /** One sticker per tier; tiers 4, 8 and 12 are trophies. */
 export const STICKER_ICON: readonly IconName[] = ['sparkles', 'leaf', 'star', 'trophy', 'rocket', 'diamond', 'planet', 'trophy', 'flame', 'flash', 'ribbon', 'trophy'];
-const TROPHY_COLORS: Record<TrophyRank, readonly [string, string]> = {
+const TROPHY_COLORS: Record<TrophyRank, readonly [string, string]> = colorMap(() => ({
   bronze: gradient.flame,
   silver: gradient.swap,
   gold: gradient.protein,
-};
+}));
 
 export function rankOf(tier: number): string {
   if (tier >= TIER_COUNT) return copy.seasons.ranks.champion;
@@ -407,7 +409,7 @@ export function SeasonEntry({ now, trophies }: { now: SeasonNow; trophies: numbe
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm },
   heroTop: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing.sm },
@@ -480,4 +482,4 @@ const styles = StyleSheet.create({
   homeCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.xl, padding: spacing.md },
   homeText: { flex: 1, gap: spacing.xs },
   homeHead: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', columnGap: spacing.sm },
-});
+}));

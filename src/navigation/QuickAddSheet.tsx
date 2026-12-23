@@ -14,6 +14,7 @@ import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { SayHero } from '@/screens/voice/SayHero.tsx';
@@ -111,7 +112,7 @@ export function QuickAddSheet() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.dim, justifyContent: 'flex-end' },
   sheet: {
     width: '100%',
@@ -141,4 +142,4 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
   },
   tilePressed: { backgroundColor: color.surfaceHigh },
-});
+}));

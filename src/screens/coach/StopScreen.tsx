@@ -10,7 +10,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { baseReroll } from '@core/coachNudges.ts';
 import { PATH_DAY_START, type PathSlot, type PathStop, pathSlotAt, proteinPath } from '@core/coachMoves.ts';
@@ -48,6 +48,7 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
@@ -369,7 +370,7 @@ export function StopScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   hero: { gap: spacing.sm },
   badgeOver: { position: 'absolute', right: spacing.sm, bottom: -spacing.md },
   badge: {
@@ -424,4 +425,4 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
   emptyIcon: { width: size.stopBadge, height: size.stopBadge, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.gold },
   emptyIconHit: { backgroundColor: color.gold },
-});
+}));

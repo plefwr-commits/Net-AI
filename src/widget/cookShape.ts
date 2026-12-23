@@ -10,6 +10,7 @@ import { toLocal } from '@core/days.ts';
 
 import type { CookAlongState } from '@/cook/cookAlong.ts';
 import { copy, formatClock } from '@/copy/en-US.ts';
+import { colorMap } from '@/theme/perLook.ts';
 import { color, fontSize, opacity, palette, radius, readable, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 /** The Live Activity's and the notification's name (they only need to match the app's own calls). */
@@ -28,7 +29,7 @@ const STEP_MAX = 140;
  */
 export type CookPhase = 'cook' | 'running' | 'paused' | 'timeUp' | 'plated';
 
-export const cookLook = {
+export const cookLook = colorMap(() => ({
   background: palette.marble,
   /** Words on the marble Lock Screen card: ink, and the deep golds. */
   text: color.text,
@@ -66,7 +67,7 @@ export const cookLook = {
   fontMid: fontSize.bodyLarge,
   fontTitle: fontSize.title,
   fontTimer: fontSize.headline,
-} as const;
+} as const));
 
 export type CookLook = typeof cookLook;
 
@@ -150,7 +151,7 @@ export function cookProps(state: CookAlongState, nowMs: number, timeZone: string
     timerLine: lines[phase],
     platedLine: state.plated ? c.platedLine(state.proteinG) : '',
     words: { title: c.title, timeUp: c.timeUp, timeUpLine: c.timeUpLine, plated: c.plated },
-    look: cookLook,
+    look: { ...cookLook },
     link: COOK_ALONG_LINK,
   };
 }

@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import {
   giftedUntil,
@@ -38,6 +38,7 @@ import { useNow } from '@/hooks/useNow.ts';
 import { copyInviteCode, loadInvites, shareInvite, startGift, useInvites } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { shortDate, usePlusBought } from '@/plus/plus.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { GoldenTicket } from './GoldenTicket.tsx';
@@ -363,7 +364,7 @@ export function InviteScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: { gap: spacing.md },
   cardHead: { flexDirection: 'row', alignItems: 'center' },
@@ -431,4 +432,4 @@ const styles = StyleSheet.create({
   },
   privacy: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start' },
   links: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
-});
+}));

@@ -5,7 +5,7 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, View } from 'react-native';
 
 import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -16,6 +16,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export interface FlipCollected {
@@ -119,7 +120,7 @@ export function FlipDone({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', gap: spacing.md },
   swapRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingBottom: spacing.sm },
   from: {
@@ -161,4 +162,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
   },
-});
+}));

@@ -4,7 +4,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { authFlowStore, resetAuthFlow, runAuth } from '@/auth/authFlow.ts';
 import { useSession } from '@/auth/session.ts';
@@ -19,6 +19,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startFresh } from '@/lib/navigation.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 
@@ -158,7 +159,7 @@ export function SignInScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm },
   apple: { height: size.buttonHeight },
-});
+}));

@@ -4,7 +4,7 @@
 // card in Setup and all together in the Plan editor.
 
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { checkAge } from '@core/eligibility.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -14,6 +14,7 @@ import { RulerPicker } from '@/components/RulerPicker.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { WheelPicker } from '@/components/WheelPicker.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, readable, size, spacing } from '@/theme/tokens.ts';
 
 import { birthDateOf, INPUT_LIMITS, type SetupDraft, switchUnits } from './setupFlow.ts';
@@ -134,8 +135,8 @@ export function WeightField({ draft, onChange }: { draft: SetupDraft; onChange: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.md },
   wheels: { flexDirection: 'row', gap: spacing.sm },
   figure: { height: size.stepIcon, alignItems: 'center', justifyContent: 'flex-end' },
-});
+}));

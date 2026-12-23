@@ -6,7 +6,7 @@
 
 import { Redirect, router } from 'expo-router';
 import { type ReactNode, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { daysBetween, toAppDay } from '@core/days.ts';
 import { cycleNow } from '@core/cycle.ts';
@@ -34,6 +34,8 @@ import { glassesFor, loadWater, setGlasses, useWater } from '@/health/water.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { currentRun, useFeel } from '@/feel/feel.ts';
@@ -52,7 +54,7 @@ import { ScoreCard } from './ScoreCard.tsx';
 const MINUTE_MS = 60_000;
 
 /** Each measure's icon, and the color of its bar (color lives in the data). */
-const LOOK: Record<HealthKey, { icon: IconName; tint: string }> = {
+const LOOK: Record<HealthKey, { icon: IconName; tint: string }> = colorMap(() => ({
   energy: { icon: 'flame-outline', tint: color.energy },
   protein: { icon: 'barbell-outline', tint: color.protein },
   active: { icon: 'flash-outline', tint: color.workout },
@@ -60,7 +62,7 @@ const LOOK: Record<HealthKey, { icon: IconName; tint: string }> = {
   rhythm: { icon: 'time-outline', tint: color.swap },
   weight: { icon: 'body-outline', tint: color.accent },
   water: { icon: 'water-outline', tint: color.swap },
-};
+}));
 
 const STATUS_TONE: Record<HealthStatus, 'accent' | 'protein' | 'muted'> = {
   great: 'accent',
@@ -496,7 +498,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
@@ -530,4 +532,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glassFull: { backgroundColor: color.swap },
-});
+}));

@@ -23,6 +23,7 @@ import { Platform } from 'react-native';
 
 import { type CookAlongState, cookAlongLiveStore, cookAlongStore } from '@/cook/cookAlong.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
+import { appLookStore } from '@/theme/appLook.ts';
 
 import { cookLayout } from './cookLayout';
 import { COOK_ALONG_LINK, COOK_ALONG_NAME, COOK_ALONG_NOTIFICATION_ID, type CookProps, cookProps, cookStaleAt } from './cookShape.ts';
@@ -152,7 +153,8 @@ let stop: (() => unknown) | null = null;
 export function startCookAlongSync(): void {
   if (stop) return;
   if (!cookAlongStore.get()) queue = queue.then(endLeftovers);
-  stop = cookAlongStore.subscribe(() => void syncCookAlong());
+  const stops = [cookAlongStore, appLookStore].map((store) => store.subscribe(() => void syncCookAlong()));
+  stop = () => stops.forEach((end) => end());
 }
 
 /** For tests: forget what was shown and the handles. */

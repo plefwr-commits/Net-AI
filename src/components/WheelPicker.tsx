@@ -3,9 +3,10 @@
 // adjustable control.
 
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, StyleSheet, View } from 'react-native';
+import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, View } from 'react-native';
 
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -117,7 +118,7 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { flex: 1, height: size.wheelItem * size.wheelVisible, overflow: 'hidden' },
   content: { paddingVertical: PAD },
   row: { height: size.wheelItem, alignItems: 'center', justifyContent: 'center' },
@@ -132,4 +133,4 @@ const styles = StyleSheet.create({
     borderColor: color.accent,
     backgroundColor: color.accentSoft,
   },
-});
+}));

@@ -16,6 +16,7 @@ import { logMeal } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, profileStore } from '@/profile/profile.ts';
 import { WidgetCard } from '@/screens/settings/WidgetCard.tsx';
+import { pickLook, resetAppLookForTests } from '@/theme/appLook.ts';
 import { resetWidgetSyncForTests, startWidgetSync, syncWidget } from '@/widget/syncWidget.native.ts';
 import { WIDGET_LINKS, WIDGET_NAME, type WidgetProps, widgetStart } from '@/widget/widgetShape.ts';
 
@@ -122,6 +123,16 @@ describe('widget sync (Stage 37)', () => {
     await settle(450);
     expect(handle.updateTimeline.mock.calls.length).toBe(before + 1);
     expect(lastTimeline()[0].props.faces[0].big).toBe('60g');
+  });
+
+  it('changes its colors with the look of the app, by itself', async () => {
+    startWidgetSync();
+    await settle(450);
+    const blush = lastTimeline()[0].props.look;
+    await act(async () => pickLook('marble'));
+    await settle(450);
+    expect(lastTimeline()[0].props.look).not.toEqual(blush);
+    resetAppLookForTests();
   });
 
   it('goes gold with the win once the target is hit', () => {

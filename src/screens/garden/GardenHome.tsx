@@ -4,7 +4,7 @@
 // bloom) with one easy plant to try next.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { FULL_BLOOM, type Garden, type EasyAdd } from '@core/plants.ts';
 
@@ -14,6 +14,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Flower } from './Flower.tsx';
@@ -119,7 +120,7 @@ export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | n
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   strip: { flexDirection: 'row', gap: spacing.sm, alignSelf: 'stretch' },
   pill: {
     borderRadius: radius.md,
@@ -142,4 +143,4 @@ const styles = StyleSheet.create({
   mini: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   miniPlot: { width: size.gardenMiniPlot, height: size.gardenMiniPlot, alignItems: 'center', justifyContent: 'center' },
   miniSoil: { width: size.gardenMiniPetal, height: size.gardenMiniPetal, borderRadius: radius.pill, backgroundColor: color.soil, borderWidth: size.borderWidth, borderColor: color.soilEdge },
-});
+}));

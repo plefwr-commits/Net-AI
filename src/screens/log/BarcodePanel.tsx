@@ -4,13 +4,14 @@
 
 import { type BarcodeScanningResult, CameraView } from 'expo-camera';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { lookupBarcode } from '@/log/api.ts';
 import { type ConfirmItem, fromBarcode, fromSearchResult } from '@/log/foods.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CameraGate } from './CameraGate.tsx';
@@ -78,7 +79,7 @@ export function BarcodePanel({ onPick, search }: { onPick: (item: ConfirmItem) =
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   scanner: { height: size.scannerHeight, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: color.dark },
-});
+}));

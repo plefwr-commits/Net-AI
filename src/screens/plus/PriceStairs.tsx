@@ -15,6 +15,7 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const p = copy.plus;
@@ -129,7 +130,7 @@ export function PriceStairs({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xs },
   column: { flex: 1, alignItems: 'stretch', gap: spacing.xs },
   top: { alignItems: 'center', gap: spacing.xs },
@@ -147,4 +148,4 @@ const styles = StyleSheet.create({
   barFrameMark: { borderColor: color.plusClaimed },
   bar: { width: '100%', borderRadius: radius.sm, overflow: 'hidden', alignItems: 'center', paddingTop: spacing.xs },
   lock: { alignItems: 'center' },
-});
+}));

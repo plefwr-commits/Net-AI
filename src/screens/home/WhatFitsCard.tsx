@@ -2,7 +2,7 @@
 // second, logged in one tap.
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { WhatFitsResult } from '@core/aiSchemas.ts';
 import { limitMessageKey, type AiLimitScope } from '@core/aiLimits.ts';
@@ -17,6 +17,7 @@ import { copy } from '@/copy/en-US.ts';
 import type { House } from '@/ideas/house.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { HouseNote } from '@/screens/ideas/HouseNote.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 
@@ -116,8 +117,8 @@ export function WhatFitsCard({ state, onLog, onRetry, onClose, showCalories = tr
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   lead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingTop: spacing.sm },
   flex: { flex: 1 },
-});
+}));

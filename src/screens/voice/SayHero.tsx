@@ -4,12 +4,13 @@
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function SayHero({
@@ -71,7 +72,7 @@ export function SayHero({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -96,4 +97,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.chosen,
   },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

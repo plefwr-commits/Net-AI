@@ -13,6 +13,8 @@ import { SHIELD_PARTS, type ShieldPart } from '@core/glp1.ts';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useSvgId } from '@/hooks/useSvgId.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, size } from '@/theme/tokens.ts';
 
 import { Icon, type IconName } from './Icon.tsx';
@@ -26,18 +28,18 @@ const SHIELD_PATH = 'M50 3 L93 17 L93 52 C93 82 75 101 50 113 C25 101 7 82 7 52 
 const MID_X = 50;
 const MID_Y = 58;
 
-export const SHIELD_COLOR: Record<ShieldPart, string> = {
+export const SHIELD_COLOR: Record<ShieldPart, string> = colorMap(() => ({
   protein: color.shieldProtein,
   water: color.shieldWater,
   fiber: color.shieldFiber,
   meals: color.shieldMeals,
-};
-const SHIELD_TRACK: Record<ShieldPart, string> = {
+}));
+const SHIELD_TRACK: Record<ShieldPart, string> = colorMap(() => ({
   protein: color.shieldProteinTrack,
   water: color.shieldWaterTrack,
   fiber: color.shieldFiberTrack,
   meals: color.shieldMealsTrack,
-};
+}));
 export const SHIELD_ICON: Record<ShieldPart, IconName> = {
   protein: 'barbell',
   water: 'water',
@@ -225,7 +227,7 @@ export function Shield({ parts, full, width = size.shieldSmall, icons = false, f
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   icon: { position: 'absolute', width: size.iconMd, height: size.iconMd, alignItems: 'center', justifyContent: 'center' },
   check: {
     position: 'absolute',
@@ -235,4 +237,4 @@ const styles = StyleSheet.create({
     borderWidth: size.shieldRim,
     borderColor: color.background,
   },
-});
+}));

@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { FeelSlot, LabProgress } from '@core/feel.ts';
 import { type Craving, CRAVINGS, FEEL_GOOD_DIMS, FEEL_LEVELS, type FeelGoodDay, type FeelGoodDim, type FeelLevel, type FoodPick, type Need } from '@core/feelGood.ts';
@@ -25,6 +25,7 @@ import { saveFeelGoodDay } from '@/feelGood/feelGood.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { LabLine } from '@/screens/feel/FeelCard.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const CRAVING_ART: Record<Craving, FoodArtName> = { sweet: 'chocolate', salty: 'chips', comfort: 'mac', fresh: 'salad' };
@@ -248,7 +249,7 @@ export function FeelGoodCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   block: { gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -276,4 +277,4 @@ const styles = StyleSheet.create({
   dishes: { flexDirection: 'row', gap: spacing.sm },
   dish: { flex: 1, alignItems: 'center', gap: spacing.sm },
   links: { gap: spacing.xxs, alignItems: 'flex-start' },
-});
+}));

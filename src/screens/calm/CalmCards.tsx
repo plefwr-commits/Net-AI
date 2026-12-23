@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { FULLNESS_MAX, type FullnessEntry } from '@core/fullness.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -22,6 +22,7 @@ import { ScaleBubble } from '@/components/ScaleBubble.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 const LEVELS = Array.from({ length: FULLNESS_MAX }, (_, i) => i + 1);
@@ -176,7 +177,7 @@ export function FullnessCard({ meal, entry }: { meal: { id: string; name: string
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   icon: { width: size.sourceDot, height: size.sourceDot, borderRadius: radius.md, backgroundColor: color.feelMoodSoft, alignItems: 'center', justifyContent: 'center' },
@@ -184,4 +185,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   rowLabel: { width: size.labTubeHeight, gap: spacing.xxs },
   bubbles: { flex: 1, flexDirection: 'row', justifyContent: 'space-between' },
-});
+}));

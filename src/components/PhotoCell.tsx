@@ -5,6 +5,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { copy } from '@/copy/en-US.ts';
 import { usePhoto } from '@/photos/mealPhotos.ts';
 import type { MealPhoto } from '@/photos/photoIndex.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { openPhoto } from './MealThumb.tsx';
@@ -39,10 +40,10 @@ export function PhotoRow({ photos, of = 3, testID }: { photos: readonly MealPhot
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   row: { flexDirection: 'row', gap: spacing.sm },
   fill: { flex: 1 },
   square: { aspectRatio: 1 },
   cell: { width: '100%', borderRadius: radius.md, overflow: 'hidden', backgroundColor: color.surfaceRaised },
   rim: { ...StyleSheet.absoluteFill, borderRadius: radius.md, borderWidth: size.hairline, borderColor: color.border },
-});
+}));

@@ -7,7 +7,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 
 import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '@core/eatingOut.ts';
 
@@ -35,6 +35,7 @@ import { dropPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
@@ -331,7 +332,7 @@ export function EatingOutScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   head: { gap: spacing.xs },
   via: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   section: { gap: spacing.sm },
@@ -341,4 +342,4 @@ const styles = StyleSheet.create({
   goOff: { backgroundColor: color.proteinSoft },
   footer: { gap: spacing.sm },
   links: { alignItems: 'center', gap: spacing.xs },
-});
+}));

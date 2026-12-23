@@ -8,6 +8,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size } from '@/theme/tokens.ts';
 
 export type OrbMode = 'idle' | 'listening' | 'reading';
@@ -100,7 +101,7 @@ export function VoiceOrb({ mode, level, onPress, label, disabled = false }: { mo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   stage: { width: size.voiceGlow, height: size.voiceGlow, alignSelf: 'center', alignItems: 'center', justifyContent: 'center' },
   ring: {
     position: 'absolute',
@@ -113,4 +114,4 @@ const styles = StyleSheet.create({
   glow: { position: 'absolute', width: size.voiceGlow, height: size.voiceGlow, borderRadius: radius.pill },
   core: { width: size.voiceOrb, height: size.voiceOrb, borderRadius: radius.pill, overflow: 'hidden', alignItems: 'center', justifyContent: 'center' },
   fill: { flex: 1 },
-});
+}));

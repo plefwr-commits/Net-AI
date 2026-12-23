@@ -5,7 +5,7 @@
 
 import { useCameraPermissions } from 'expo-camera';
 import type { ReactNode } from 'react';
-import { Linking, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
@@ -13,6 +13,7 @@ import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { cameraHeight } from '@/home/heroSize.ts';
 import { type Picture, pickPhoto } from '@/photos/pickPhoto.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function CameraGate({ children, onPicture }: { children: ReactNode; onPicture?: (picture: Picture) => void }) {
@@ -41,7 +42,7 @@ export function CameraGate({ children, onPicture }: { children: ReactNode; onPic
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -54,4 +55,4 @@ const styles = StyleSheet.create({
   },
   tile: { width: size.welcomeTile, height: size.welcomeTile, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
   actions: { alignSelf: 'stretch', gap: spacing.xs },
-});
+}));

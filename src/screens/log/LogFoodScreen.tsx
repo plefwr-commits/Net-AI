@@ -9,7 +9,7 @@
 
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { isoWeekday, toAppDay } from '@core/days.ts';
@@ -35,6 +35,7 @@ import { useOutboxOps } from '@/offline/index.ts';
 import { useMealPhotos } from '@/photos/mealPhotos.ts';
 import { useSnappedPhoto } from '@/photos/useSnappedPhoto.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 import { BarcodePanel } from './BarcodePanel.tsx';
@@ -225,6 +226,6 @@ export function LogFoodScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   header: { gap: spacing.xs },
-});
+}));

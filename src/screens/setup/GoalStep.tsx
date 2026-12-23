@@ -2,7 +2,7 @@
 // Stage 57: a golden pill under the choices for a code from a friend.
 
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { Goal } from '@core/types.ts';
 
@@ -13,6 +13,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { FriendCodePill } from '@/screens/invites/FriendCodePill.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
 import { BuiltBar, GOAL_SHARE } from './BuiltBar.tsx';
@@ -55,6 +56,6 @@ export function GoalStep() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   options: { gap: spacing.md },
-});
+}));

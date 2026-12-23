@@ -8,7 +8,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
@@ -42,6 +42,7 @@ import { useProfile } from '@/profile/profile.ts';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
 import { closestCravings } from '@/swap/closest.ts';
 import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { CravingTiles } from './CravingTiles.tsx';
@@ -514,7 +515,7 @@ function HeroChip({ text }: { text: string }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   center: { alignItems: 'center' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -553,4 +554,4 @@ const styles = StyleSheet.create({
   hero: { borderRadius: radius.lg, padding: spacing.lg, gap: spacing.xs },
   heroChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.sm },
   heroChip: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, backgroundColor: color.glass },
-});
+}));

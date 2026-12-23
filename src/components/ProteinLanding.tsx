@@ -4,9 +4,10 @@
 // hit!" or "Bonus protein!". The bar only ever fills.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { copy } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -30,9 +31,9 @@ export function ProteinLanding({ before, added, target, testID }: { before: numb
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   bar: { height: size.voiceBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
   fill: { position: 'absolute', top: 0, bottom: 0 },
   before: { left: 0, backgroundColor: color.proteinSoft },
   mark: { position: 'absolute', top: 0, bottom: 0, width: size.coachGaugeMark, backgroundColor: color.text },
-});
+}));

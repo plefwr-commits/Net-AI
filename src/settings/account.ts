@@ -50,6 +50,7 @@ import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
 import { clearMealExtras } from '@/meals/mealExtras.ts';
 import { clearMealPhotos } from '@/photos/mealPhotos.ts';
+import { clearAppLook } from '@/theme/appLook.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -100,6 +101,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   resetLevelState();
   resetBadgeState();
   resetQuestState();
+  await clearAppLook({ erase: options.eraseOutbox });
   // Back to the start: Setup, or sign in again.
   bootStore.set({ ready: true, hasProfile: false });
 }

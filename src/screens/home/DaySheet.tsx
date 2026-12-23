@@ -23,6 +23,7 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { ActivityIcon } from '@/components/ActivityIcon.tsx';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 
@@ -194,7 +195,7 @@ function Chip({ text, tint = color.surfaceRaised }: { text: string; tint?: strin
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   scrim: { ...StyleSheet.absoluteFill, backgroundColor: color.dim, justifyContent: 'flex-end' },
   sheet: {
     width: '100%',
@@ -226,4 +227,4 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: opacity.pressed },
   flex: { flex: 1 },
-});
+}));

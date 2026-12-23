@@ -59,6 +59,8 @@ import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SleepFromHealth } from '@/screens/health/HealthSync.tsx';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { NightSky } from './NightSky.tsx';
@@ -71,12 +73,12 @@ const STEPS: Step[] = ['sleep', 'hours', 'charge', 'day'];
 export const MOOD_ICONS: Record<SleepQuality, IconName> = { 1: 'thunderstorm', 2: 'cloudy', 3: 'partly-sunny', 4: 'sunny', 5: 'sparkles' };
 /** The same moods, drawn as outlines until one is picked. */
 const MOOD_OUTLINES: Record<SleepQuality, IconName> = { 1: 'thunderstorm-outline', 2: 'cloudy-outline', 3: 'partly-sunny-outline', 4: 'sunny-outline', 5: 'sparkles-outline' };
-export const MOOD_TINTS: Record<SleepQuality, string> = { 1: color.swap, 2: color.swap, 3: color.accent, 4: color.energy, 5: color.gold };
-const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = { 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.garden, 5: gradient.flame };
+export const MOOD_TINTS: Record<SleepQuality, string> = colorMap(() => ({ 1: color.swap, 2: color.swap, 3: color.accent, 4: color.energy, 5: color.gold }));
+const MOOD_SKIES: Record<SleepQuality, readonly [string, string]> = colorMap(() => ({ 1: gradient.flameHot, 2: gradient.swap, 3: gradient.primary, 4: gradient.garden, 5: gradient.flame }));
 /** How long a picked mood shows its reaction before the next step. */
 const MOOD_HOLD_MS = 900;
 const DAY_ICONS: Record<DayType, IconName> = { full: 'flash', light: 'leaf', rest: 'bed' };
-const DAY_COLORS: Record<DayType, readonly [string, string]> = { full: gradient.flame, light: gradient.swap, rest: gradient.protein };
+const DAY_COLORS: Record<DayType, readonly [string, string]> = colorMap(() => ({ full: gradient.flame, light: gradient.swap, rest: gradient.protein }));
 
 function leave() {
   if (router.canGoBack()) router.back();
@@ -658,7 +660,7 @@ function SetStep({ mission, checkins }: { mission: Mission; checkins: number }) 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   // The sky takes the page, so the moods land by the thumb.
   fillPage: { flexGrow: 1 },
@@ -739,4 +741,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.surface,
     padding: spacing.md,
   },
-});
+}));

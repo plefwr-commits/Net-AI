@@ -1,7 +1,7 @@
 // Stage 37: keeps the home screen widget current. It sends the widget the
 // day's faces whenever something it shows could change: a log (or an edit
 // waiting to send), Home's data loading, the target, the coach's path
-// (a Reroll or Plan your week), signing in or out, and each app open. It only
+// (a Reroll or Plan your week), the app's look, signing in or out, and each app open. It only
 // sends when the faces change. In Expo Go, or a build from before the widget,
 // the widget module isn't there and this quietly does nothing.
 
@@ -16,6 +16,7 @@ import { planStore } from '@/cook/weekPlan.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { onOutboxChange } from '@/offline/index.ts';
 import { profileStore } from '@/profile/profile.ts';
+import { appLookStore } from '@/theme/appLook.ts';
 
 import { currentWidgetProps } from './widgetDay.ts';
 import { todayLayout } from './todayLayout';
@@ -73,7 +74,7 @@ function soon() {
 export function startWidgetSync(): void {
   if (stops.length > 0) return;
   void startBoot().then(() => syncWidget());
-  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore, languageStore].map((store) => store.subscribe(soon));
+  stops = [appOpenStore, bootStore, profileStore, homeDataStore, coachStore, planStore, languageStore, appLookStore].map((store) => store.subscribe(soon));
   stops.push(onOutboxChange(soon));
 }
 

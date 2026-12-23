@@ -1,31 +1,30 @@
 // The app's three materials (scripts/make-textures.mjs draws them): the white
 // marble behind every page, the gold plate on the one main button and the big
-// cards, and the grey marble on the quiet ones. Flat color can't look like gold
+// cards, and the grey marble on the quiet ones. In the blush look the marble
+// takes a wash of blush and the quiet stone is rose clay; the gold is the gold. Flat color can't look like gold
 // or stone, so the big surfaces use these; small things (dots, chips, bars)
 // keep the tokens' gradients. Every tone is light enough for dark text on top.
 
 import type { ReactNode } from 'react';
 import { Image, StyleSheet, type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { color, gradient, opacity, palette, radius, size } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, gradient, type Look, opacity, palette, radius, size, wornLook } from '@/theme/tokens.ts';
 
 export type Material = 'gold' | 'stone' | 'marble';
 
 // Bundled assets load with require().
-const TEXTURE: Record<Material, number> = {
-  marble: require('../../assets/textures/marble.jpg'),
-  gold: require('../../assets/textures/gold.jpg'),
-  stone: require('../../assets/textures/stone.jpg'),
+const GOLD = require('../../assets/textures/gold.jpg');
+const TEXTURE: Record<Look, Record<Material, number>> = {
+  marble: { marble: require('../../assets/textures/marble.jpg'), gold: GOLD, stone: require('../../assets/textures/stone.jpg') },
+  blush: { marble: require('../../assets/textures/blush.jpg'), gold: GOLD, stone: require('../../assets/textures/rose.jpg') },
 };
 
-const GREY: ReadonlySet<string> = new Set([palette.stone, palette.stoneLight, palette.pearl]);
-const WHITE: ReadonlySet<string> = new Set(gradient.card);
-
-/** The material that a gradient stands for: grey marble, white marble, or gold for everything else. */
+/** The material that a gradient stands for: the quiet stone, the white marble, or gold for everything else. */
 export function materialFor(colors: readonly string[]): Material {
   const first = colors[0] ?? '';
-  if (GREY.has(first)) return 'stone';
-  return WHITE.has(first) ? 'marble' : 'gold';
+  if (first === palette.stone || first === palette.stoneLight || first === palette.pearl) return 'stone';
+  return first === gradient.card[0] ? 'marble' : 'gold';
 }
 
 /** Which part of the texture shows, so neighbors on a page are never the same cut. */
@@ -39,10 +38,10 @@ const CUTS = [
 ] as const;
 
 /** Fills its parent with a material. The parent clips it to its own corners. */
-export function Plate({ material = 'gold', cut, dim = false }: { material?: Material; cut?: number; dim?: boolean }) {
+export function Plate({ material = 'gold', cut, dim = false, look = wornLook() }: { material?: Material; cut?: number; dim?: boolean; look?: Look }) {
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.clip, dim ? styles.dim : null]} accessible={false} importantForAccessibility="no-hide-descendants" aria-hidden>
-      <Image source={TEXTURE[material]} resizeMode="cover" style={cut === undefined ? styles.whole : [styles.piece, CUTS[cut % CUTS.length]]} />
+      <Image source={TEXTURE[look][material]} resizeMode="cover" style={cut === undefined ? styles.whole : [styles.piece, CUTS[cut % CUTS.length]]} />
     </View>
   );
 }
@@ -76,10 +75,10 @@ export function PlateView({ colors, cut, style, children, testID }: PlateViewPro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   clip: { overflow: 'hidden' },
   dim: { opacity: opacity.pressed },
   whole: { width: '100%', height: '100%' },
   piece: { position: 'absolute', width: '200%', height: '200%' },
   rim: { borderRadius: radius.pill, borderWidth: size.hairline, borderColor: color.plateRim },
-});
+}));

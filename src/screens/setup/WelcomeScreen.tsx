@@ -4,7 +4,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, useWindowDimensions, View } from 'react-native';
 
 import type { FoodArtName } from '@/art/foodArt.ts';
 import { useSession } from '@/auth/session.ts';
@@ -17,6 +17,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { copy, formatGrams } from '@/copy/en-US.ts';
 import { heroDiameter } from '@/home/heroSize.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 /** An ordinary day: enough protein for most people, from ordinary food. */
@@ -112,7 +113,7 @@ export function WelcomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   // Spread over the room there is, so a tall phone isn't top-heavy.
   page: { flexGrow: 1, justifyContent: 'space-between', gap: spacing.lg },
   day: { alignItems: 'center', gap: spacing.xl },
@@ -130,4 +131,4 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   words: { gap: spacing.sm },
-});
+}));

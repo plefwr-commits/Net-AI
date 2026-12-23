@@ -11,20 +11,22 @@ import Svg, { Circle } from 'react-native-svg';
 import type { CyclePhase, PhaseSpan } from '@core/cycle.ts';
 
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, size } from '@/theme/tokens.ts';
 
-export const PHASE_COLOR: Record<CyclePhase, string> = {
+export const PHASE_COLOR: Record<CyclePhase, string> = colorMap(() => ({
   period: color.cyclePeriod,
   follicular: color.cycleFollicular,
   ovulation: color.cycleOvulation,
   luteal: color.cycleLuteal,
-};
-export const PHASE_SOFT: Record<CyclePhase, string> = {
+}));
+export const PHASE_SOFT: Record<CyclePhase, string> = colorMap(() => ({
   period: color.cyclePeriodSoft,
   follicular: color.cycleFollicularSoft,
   ovulation: color.cycleOvulationSoft,
   luteal: color.cycleLutealSoft,
-};
+}));
 
 export interface PhaseRingProps {
   spans: readonly PhaseSpan[];
@@ -120,7 +122,7 @@ export function PhaseRing({ spans, length, day, phase, big = false, children, ac
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   dot: {
     position: 'absolute',
@@ -130,4 +132,4 @@ const styles = StyleSheet.create({
     shadowRadius: size.cycleDot,
     shadowOffset: { width: 0, height: 0 },
   },
-});
+}));

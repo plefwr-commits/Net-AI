@@ -1,12 +1,14 @@
 import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { color, gutter, size, spacing } from '@/theme/tokens.ts';
+import { sheet } from '@/theme/sheet.ts';
+import { color, gutter, size, spacing, wornLook } from '@/theme/tokens.ts';
 
 import { Marble } from './Material.tsx';
+import { CornerFlower } from './PageFlowers.tsx';
 import { SoftEdges, useBeyond } from './SoftEdge.tsx';
-import { PageNameProvider, TopBar } from './TopBar.tsx';
+import { BesideFlowerProvider, PageNameProvider, TopBar } from './TopBar.tsx';
 
 export interface ScreenProps {
   children: ReactNode;
@@ -33,27 +35,35 @@ export interface ScreenProps {
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   /** For a screen that changes its content in place (setup's questions): each new page starts at the top. */
   page?: string;
+  /** False when the top right corner is taken, or the page has flowers of its own (Home). */
+  flower?: boolean;
 }
 
-export function Screen({ children, back, close, leaveID, pageName, bar, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll, page }: ScreenProps) {
+export function Screen({ children, back, close, leaveID, pageName, bar, footer, scroll = true, center = false, onRefresh, refreshing = false, tab = false, header, onScroll, page, flower = true }: ScreenProps) {
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const { beyond, watch } = useBeyond();
   const [name, setName] = useState<string | null>(null);
   const [past, setPast] = useState(false);
+  const [scrolled] = useState(() => new Animated.Value(0));
   const leave = back ?? close;
+  const blooming = flower && !bar && !header && wornLook() === 'blush';
   useEffect(() => {
     if (page !== undefined) scroller.current?.scrollTo?.({ y: 0, animated: false });
-  }, [page]);
+    if (page !== undefined) scrolled.setValue(0);
+  }, [page, scrolled]);
   const body = (
     // Without its own scroll, the body fills what's above the footer and no more
     // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
     <View style={[styles.content, leave ? styles.underBar : null, scroll ? null : styles.flex, center ? styles.center : null]}>
-      <PageNameProvider value={setName}>{children}</PageNameProvider>
+      <PageNameProvider value={setName}>
+        <BesideFlowerProvider value={blooming && !leave}>{children}</BesideFlowerProvider>
+      </PageNameProvider>
     </View>
   );
   return (
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <Marble />
+      {blooming ? <CornerFlower scrolled={scrolled} /> : null}
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {leave ? (
           <TopBar leave={{ kind: back ? 'back' : 'close', onPress: leave, testID: leaveID }} name={name ?? pageName ?? null} showName={past}>
@@ -72,6 +82,7 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
               onScroll={(event) => {
                 watch.onScroll(event);
                 setPast(event.nativeEvent.contentOffset.y > size.barNameAfter);
+                scrolled.setValue(event.nativeEvent.contentOffset.y);
                 onScroll?.(event);
               }}
               contentContainerStyle={styles.scrollContent}
@@ -95,7 +106,7 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   root: { flex: 1, backgroundColor: color.background },
   flex: { flex: 1 },
   scrollContent: { flexGrow: 1 },
@@ -122,4 +133,4 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
     gap: spacing.sm,
   },
-});
+}));

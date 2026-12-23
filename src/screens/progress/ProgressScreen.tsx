@@ -6,7 +6,7 @@
 
 import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay, weekStart as weekStartOf } from '@core/days.ts';
 import { fullnessWeek } from '@core/fullness.ts';
@@ -54,6 +54,8 @@ import { wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
 import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { useRecovery } from '@/recovery/recovery.ts';
@@ -66,11 +68,11 @@ import { ShareSheet } from './ShareSheet.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
 
 const MINUTE_MS = 60_000;
-const CELL: Record<GridState, string> = {
+const CELL: Record<GridState, string> = colorMap(() => ({
   none: color.surfaceRaised,
   logged: color.accentSoft,
   protein: color.protein,
-};
+}));
 
 /** One view at a time, so each is a screen or two long. ?view= opens one (your level opens Wins). */
 const PROGRESS_VIEWS = ['week', 'wins', 'moves'] as const;
@@ -420,7 +422,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   root: { flex: 1 },
   section: { gap: spacing.sm },
   stats: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.none, paddingHorizontal: spacing.sm },
@@ -483,4 +485,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs,
   },
-});
+}));

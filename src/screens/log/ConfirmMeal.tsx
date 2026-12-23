@@ -3,7 +3,7 @@
 // meal leads with its photo, which says where it stays and can be left out.
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { SERVING_STEPS } from '@core/meals.ts';
 
@@ -15,6 +15,7 @@ import { FreshLightChip } from '@/components/FreshLight.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { copy, formatGrams, formatNumber, formatServings } from '@/copy/en-US.ts';
 import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import type { ConfirmItem } from '@/log/foods.ts';
@@ -188,7 +189,7 @@ export function useConfirmChoice(): [ConfirmChoice, (c: ConfirmChoice) => void, 
   return [choice, setChoice, () => setChoice({ portionIndex: 0, servings: 1 })];
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   group: { gap: spacing.sm },
   stays: {
@@ -232,4 +233,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

@@ -40,20 +40,22 @@ import { useMealPhotos } from '@/photos/mealPhotos.ts';
 import type { MealPhoto } from '@/photos/photoIndex.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { recapOn, RECAP_DAYS_BACK } from '@/recap/dayRecap.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
 /** Each tier's colors: warm to hot to gold. */
-const TIER_COLORS: Record<DayTier, readonly [string, string]> = {
+const TIER_COLORS: Record<DayTier, readonly [string, string]> = colorMap(() => ({
   fresh: gradient.garden,
   warm: gradient.garden,
   solid: gradient.swap,
   strong: gradient.primary,
   fire: gradient.protein,
   legendary: gradient.flame,
-};
+}));
 
 const PART_ICONS: Record<ScorePart, IconName> = { protein: 'barbell', logging: 'restaurant', fuel: 'flash', move: 'flame', quests: 'flag' };
 
@@ -303,7 +305,7 @@ function Chip({ icon, text, tone }: { icon: IconName; text: string; tone?: 'prot
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   root: { gap: spacing.xl },
   parts: { gap: spacing.none, paddingVertical: spacing.sm },
   flex: { flex: 1 },
@@ -344,4 +346,4 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   nav: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
-});
+}));

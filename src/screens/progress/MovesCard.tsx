@@ -6,7 +6,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { isoWeekday, weekStart } from '@core/days.ts';
 import { DISTANCE_ACTIVITIES, type DistanceBest } from '@core/distanceBests.ts';
@@ -19,6 +19,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ActivityIcon } from '@/components/ActivityIcon.tsx';
 import { copy, distanceBestValue } from '@/copy/en-US.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 const BESTS: BestKey[] = ['longest', 'bestDayMinutes', 'bestWeekCount'];
@@ -235,7 +236,7 @@ export function MovesCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: { gap: spacing.lg },
   flex: { flex: 1 },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: spacing.xxs,
     padding: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius.box,
     borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
@@ -282,11 +283,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.sm,
     padding: spacing.sm,
-    borderRadius: radius.lg,
+    borderRadius: radius.box,
     borderWidth: size.borderWidth,
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
   },
   favDone: { borderColor: color.energy },
   favIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, backgroundColor: color.workoutSoft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

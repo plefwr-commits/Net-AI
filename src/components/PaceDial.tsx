@@ -11,6 +11,7 @@ import type { Pace } from '@core/types.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -160,7 +161,7 @@ export function PaceDial({ value, onChange, disabled = false, testID }: PaceDial
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.sm },
   track: { height: size.paceGlow, justifyContent: 'center' },
   line: {
@@ -187,4 +188,4 @@ const styles = StyleSheet.create({
   label: { flex: 1, alignItems: 'center', gap: spacing.xxs },
   labelStart: { alignItems: 'flex-start' },
   labelEnd: { alignItems: 'flex-end' },
-});
+}));

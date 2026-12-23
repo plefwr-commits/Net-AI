@@ -2,7 +2,7 @@
 // new about you, it says so, once, with a tap through to everything it learned.
 
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
@@ -10,6 +10,7 @@ import { IconTile } from '@/components/IconTile.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import type { Insight } from '@/screens/learned/LearnedScreen.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function NoticedCard({ insight }: { insight: Insight }) {
@@ -41,7 +42,7 @@ export function NoticedCard({ insight }: { insight: Insight }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -55,4 +56,4 @@ const styles = StyleSheet.create({
   },
   pressed: { backgroundColor: color.surfaceRaised },
   text: { flex: 1, gap: spacing.xxs },
-});
+}));

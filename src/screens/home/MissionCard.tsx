@@ -7,7 +7,7 @@
 
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Mission, MissionItem, SleepQuality } from '@core/dayCheckin.ts';
 
@@ -23,6 +23,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { MoodRow } from '@/screens/checkin/DayCheckinScreen.tsx';
 import { LiveBadge } from '@/screens/health/HealthSync.tsx';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const DAY_ICONS = { full: 'flash-outline', light: 'leaf-outline', rest: 'bed-outline' } as const;
@@ -184,7 +185,7 @@ export function CheckinPromptCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   card: {
     gap: spacing.sm,
@@ -213,4 +214,4 @@ const styles = StyleSheet.create({
   barDone: { backgroundColor: color.accent },
   bedtime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   liveRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
-});
+}));

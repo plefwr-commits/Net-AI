@@ -5,8 +5,9 @@
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ReactNode, useRef, useState } from 'react';
-import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, View } from 'react-native';
+import { type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent, View } from 'react-native';
 
+import { sheet } from '@/theme/sheet.ts';
 import { duration, gradient, spacing } from '@/theme/tokens.ts';
 
 /** Which ends of a scrolling page have more beyond them. */
@@ -44,16 +45,16 @@ export function SoftEdges({ beyond, top = true, bottom = true, children }: { bey
       {children}
       {top && beyond.above ? <LinearGradient testID="soft-edge-top" pointerEvents="none" colors={gradient.pageEdge} style={[styles.edge, styles.top]} /> : null}
       {bottom && beyond.below ? (
-        <LinearGradient testID="soft-edge-bottom" pointerEvents="none" colors={gradient.pageEdge} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={[styles.edge, styles.bottom]} />
+        <LinearGradient testID="soft-edge-bottom" pointerEvents="none" colors={gradient.pageFoot} start={{ x: 0, y: 1 }} end={{ x: 0, y: 0 }} style={[styles.edge, styles.bottom]} />
       ) : null}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   fill: { flex: 1 },
   edge: { position: 'absolute', left: 0, right: 0 },
   // No taller than the space above a page's first line, so nothing at rest is veiled.
   top: { top: 0, height: spacing.lg },
   bottom: { bottom: 0, height: spacing.xl },
-});
+}));

@@ -5,7 +5,7 @@
 // free; the seven days are part of Plus once Plus can be bought.
 
 import { Redirect, router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { contentLanguage } from '@core/contentLanguage.ts';
 import { dayNumber, isoWeekday } from '@core/days.ts';
@@ -32,6 +32,7 @@ import { inviteStore } from '@/invites/invites.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { usePlus } from '@/plus/plus.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { goBack } from './FoodsTodayScreen.tsx';
@@ -237,7 +238,7 @@ export function NutrientsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   week: { gap: spacing.sm },
@@ -260,4 +261,4 @@ const styles = StyleSheet.create({
   },
   chipOn: { backgroundColor: color.chosen },
   notes: { gap: spacing.sm },
-});
+}));

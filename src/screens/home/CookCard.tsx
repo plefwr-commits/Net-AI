@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Pressable, View } from 'react-native';
 
 import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { dishValue } from '@core/proteinValue.ts';
@@ -21,6 +21,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { createStore, useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { usePrices } from '@/value/prices.ts';
 
@@ -182,7 +183,7 @@ export function CookCard({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1, gap: spacing.xxs },
@@ -220,4 +221,4 @@ const styles = StyleSheet.create({
   chip: { borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, backgroundColor: color.surfaceRaised },
   proteinChip: { backgroundColor: color.proteinSoft },
   foot: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

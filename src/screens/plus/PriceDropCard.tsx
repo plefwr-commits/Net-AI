@@ -18,6 +18,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { putOffPriceDrop, type PlusView } from '@/plus/plus.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const p = copy.plus;
@@ -92,11 +93,11 @@ export function PriceDropCard({ view, step, today }: { view: PlusView; step: Plu
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { gap: spacing.xs, alignItems: 'flex-end' },
   card: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden', alignSelf: 'stretch' },
   kicker: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   prices: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   strike: { position: 'absolute', left: spacing.none, right: spacing.none, top: '50%', height: size.plusStrike, backgroundColor: color.onPrimary },
   shine: { position: 'absolute', top: -size.plusStairTall, bottom: -size.plusStairTall, width: size.plusStairShort },
-});
+}));

@@ -16,7 +16,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { type Href, router, useLocalSearchParams } from 'expo-router';
 import { type ComponentRef, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, View } from 'react-native';
 
 import { COACH_VIBES, type CoachVibe } from '@core/coachChat.ts';
 import type { CoachMove, PathStop } from '@core/coachMoves.ts';
@@ -96,6 +96,8 @@ import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, gutter, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { DishCard, FridgeCard, MOVE_ICON, MoveChips, MovesGrid, NoticedCard, PathCard, type PathNudge, PlateCard, QuizCard } from './CoachCards.tsx';
@@ -135,11 +137,11 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Hre
 };
 
 /** Each vibe has its own look. */
-const VIBE_LOOK: Record<CoachVibe, { colors: readonly [string, string]; icon: IconName }> = {
+const VIBE_LOOK: Record<CoachVibe, { colors: readonly [string, string]; icon: IconName }> = colorMap(() => ({
   hype: { colors: gradient.flame, icon: 'flash' },
   chill: { colors: gradient.garden, icon: 'leaf' },
   science: { colors: gradient.swap, icon: 'flask' },
-};
+}));
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -826,7 +828,7 @@ export function CoachButton({ notes = false }: { notes?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
@@ -942,4 +944,4 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sendWrap: { borderRadius: radius.pill, overflow: 'hidden' },
   send: { width: size.touchMin, height: size.touchMin, alignItems: 'center', justifyContent: 'center' },
-});
+}));

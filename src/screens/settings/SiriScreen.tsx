@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Animated, Easing, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Linking, Platform, Pressable, View } from 'react-native';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -36,6 +36,7 @@ import { currentSummary } from '@/siri/siriSummary.ts';
 import { netWrist, NO_WATCH, quickItems, type WatchState, watchState } from '@/siri/siriSync.ts';
 import type { TodaySummary } from '@/siri/todaySummary.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE = 60_000;
@@ -490,7 +491,7 @@ export function SiriScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   fill: { flex: 1, alignSelf: 'stretch' },
   section: { gap: spacing.md },
@@ -590,4 +591,4 @@ const styles = StyleSheet.create({
   quickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   quickDivider: { borderTopWidth: size.borderWidth, borderTopColor: color.border },
   appIcon: { width: size.cookIcon, height: size.cookIcon, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-});
+}));

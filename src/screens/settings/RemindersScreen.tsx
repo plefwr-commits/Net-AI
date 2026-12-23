@@ -3,7 +3,7 @@
 
 import { Redirect } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import { slotKeys } from '@core/mealSlots.ts';
@@ -25,6 +25,7 @@ import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, setCo
 import { setSlotReminder, useReminderSlots, useSlotsOff } from '@/reminders/slotPrefs.ts';
 import { useSavePreferences } from '@/settings/useSavePreferences.ts';
 import { useStore } from '@/state/store.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { backToSettings } from './settingsNav.ts';
@@ -160,7 +161,7 @@ export function RemindersScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   group: { gap: spacing.sm, alignItems: 'flex-start' },
   slots: { gap: spacing.md, paddingLeft: spacing.md, borderLeftWidth: size.borderWidth, borderLeftColor: color.accentSoft, borderRadius: radius.sm },
-});
+}));

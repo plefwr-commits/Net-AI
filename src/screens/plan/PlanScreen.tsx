@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -32,6 +32,7 @@ import { useTaste } from '@/learn/taste.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const MINUTE_MS = 60_000;
@@ -322,7 +323,7 @@ function Picker({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   progress: { gap: spacing.xs },
   bar: { alignSelf: 'stretch', height: size.chefBar, borderRadius: radius.pill, backgroundColor: color.ringTrack, overflow: 'hidden' },
@@ -385,4 +386,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.surfaceRaised,
     paddingHorizontal: spacing.md,
   },
-});
+}));

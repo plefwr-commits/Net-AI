@@ -33,6 +33,8 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { setPackPrice, usePrices } from '@/value/prices.ts';
+import { colorMap, perLook } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const v = copy.value;
@@ -44,9 +46,9 @@ const foodName = (key: ShelfKey) => v.foods[key] ?? key;
 const listText = (key: ShelfKey) => titled(foodName(key));
 
 const TOP = 3;
-const MEDAL = [color.medalFirst, color.medalSecond, color.medalThird] as const;
+const MEDAL = perLook(() => [color.medalFirst, color.medalSecond, color.medalThird] as const);
 const TIER_TONE = { great: 'gold', good: 'energy', fair: 'default' } as const;
-const TIER_FILL = { great: gradient.smartBuy, good: gradient.energy, fair: gradient.card } as const;
+const TIER_FILL = colorMap(() => ({ great: gradient.smartBuy, good: gradient.energy, fair: gradient.card } as const));
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -85,7 +87,7 @@ function ValueBar({ fraction, tier, delayMs, testID }: { fraction: number; tier:
 
 /** Gold, pearl and bronze medals for the top three; a plain number after. */
 function Medal({ rank }: { rank: number }) {
-  const medal = rank <= MEDAL.length ? MEDAL[rank - 1] : null;
+  const medal = rank <= MEDAL().length ? MEDAL()[rank - 1] : null;
   return (
     <View style={[styles.medal, medal ? { backgroundColor: medal } : styles.medalPlain]}>
       <AppText variant="small" weight="semibold" tone={medal ? 'onPrimary' : 'secondary'}>
@@ -373,7 +375,7 @@ export function ProteinValueScreen() {
                       </View>
                       <ValueBar fraction={item.gramsPerDollar / maxGrams} tier={item.tier} delayMs={Math.min(i, 10) * duration.valueBarStagger} testID={`value-bar-${item.key}`} />
                       <View style={styles.rowFoot}>
-                        {item.tier === 'great' && rank <= MEDAL.length ? <SmartBuyStamp testID={`value-smart-${item.key}`} /> : null}
+                        {item.tier === 'great' && rank <= MEDAL().length ? <SmartBuyStamp testID={`value-smart-${item.key}`} /> : null}
                         <AppText variant="caption" weight="semibold" tone="secondary" style={styles.flex}>
                           {v.gramsPerDollar(item.gramsPerDollar)}
                         </AppText>
@@ -407,7 +409,7 @@ export function ProteinValueScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   shrink: { flexShrink: 1 },
   flex: { flex: 1, gap: spacing.xxs },
   hero: { borderRadius: radius.xl, padding: spacing.lg, gap: spacing.sm, overflow: 'hidden' },
@@ -472,4 +474,4 @@ const styles = StyleSheet.create({
   tipRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   noteRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xs },
-});
+}));

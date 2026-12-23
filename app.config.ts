@@ -3,7 +3,7 @@ import type { ExpoConfig } from 'expo/config';
 // Expo loads this file on its own and can't import src/theme/tokens.ts, so the
 // background is repeated here; tests/guards/tokens.test.ts keeps it equal to
 // color.background.
-const BACKGROUND = '#E4E2DA';
+const BACKGROUND = '#F2E7DD';
 
 // Shown when the phone asks to use the microphone (Talk to log, Stage 34).
 const CAMERA = 'Net AI uses the camera to read your meals and barcodes. The photos you keep stay on your phone.';

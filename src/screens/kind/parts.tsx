@@ -2,7 +2,7 @@
 // two answers, and a good thing brought back on a hard day.
 
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { dayNumber } from '@core/days.ts';
 import type { FeelGoodDay } from '@core/feelGood.ts';
@@ -15,6 +15,7 @@ import { FadeIn } from '@/components/FadeIn.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { anotherIdea, doKindThing, type KindData, turnOf } from '@/kind/kind.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, size, spacing } from '@/theme/tokens.ts';
 
 /** "Dec 3". */
@@ -86,9 +87,9 @@ export function GoodThingBack({ today, day, data }: { today: LocalDate; day: Fee
 
 export const kindDone = (data: KindData, today: LocalDate): boolean => kindDay(data.days, today).kind !== null;
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   block: { gap: spacing.md },
   words: { gap: spacing.xxs },
   links: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: spacing.lg },
   back: { gap: spacing.xs, paddingLeft: spacing.lg, borderLeftWidth: size.borderWidth, borderLeftColor: color.borderGold },
-});
+}));

@@ -5,7 +5,7 @@
 
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { toAppDay } from '@core/days.ts';
 
@@ -22,6 +22,7 @@ import { copy } from '@/copy/en-US.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { removeAllPhotos, setFreshLight, setKeepPhotos, useMealPhotos } from '@/photos/mealPhotos.ts';
 import { type MealPhoto, PHOTOS_KEPT, photosByMonth } from '@/photos/photoIndex.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
 
 type WallRow = { kind: 'month'; key: string; title: string } | { kind: 'row'; key: string; photos: MealPhoto[]; big: boolean };
@@ -136,7 +137,7 @@ function Row({ photos, big }: { photos: MealPhoto[]; big: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   month: { paddingTop: spacing.lg, paddingBottom: spacing.sm },
   row: { flexDirection: 'row', gap: spacing.sm, paddingBottom: spacing.sm },
@@ -144,4 +145,4 @@ const styles = StyleSheet.create({
   two: { flex: 2 },
   stack: { flex: 1, gap: spacing.sm },
   foot: { gap: spacing.lg, paddingTop: spacing.xl },
-});
+}));

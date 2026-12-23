@@ -8,7 +8,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { MEMORY_KINDS, MEMORY_TEXT_MAX, memoryFromTeach, type MemoryItem, type MemoryKind } from '@core/coachMemory.ts';
 
@@ -26,18 +26,20 @@ import { forgetAllMemory, forgetMemory, loadCoachMemory, remember, setMemoryOn, 
 import { copy } from '@/copy/en-US.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { colorMap } from '@/theme/perLook.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 const m = copy.coachMemory;
 
-const KIND_LOOK: Record<MemoryKind, { icon: IconName; colors: readonly [string, string] }> = {
+const KIND_LOOK: Record<MemoryKind, { icon: IconName; colors: readonly [string, string] }> = colorMap(() => ({
   love: { icon: 'heart', colors: gradient.protein },
   nope: { icon: 'ban', colors: gradient.swap },
   routine: { icon: 'time', colors: gradient.swap },
   aim: { icon: 'rocket', colors: gradient.flame },
   win: { icon: 'trophy', colors: gradient.moveSurprise },
   note: { icon: 'bookmark', colors: gradient.moveNoticed },
-};
+}));
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -258,7 +260,7 @@ export function CoachMemoryScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.xl, padding: spacing.lg },
@@ -298,4 +300,4 @@ const styles = StyleSheet.create({
   },
   factFresh: { borderColor: color.gold, backgroundColor: color.goldSoft },
   forget: { width: size.touchMin, height: size.touchMin, alignItems: 'center', justifyContent: 'center' },
-});
+}));

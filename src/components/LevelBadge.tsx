@@ -9,6 +9,7 @@ import type { LevelProgress } from '@core/levels.ts';
 
 import { copy, levelName } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
@@ -65,7 +66,7 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
   );
 }
 
-const styles = StyleSheet.create({
+const styles = sheet(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center' },
   inner: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
-});
+}));
