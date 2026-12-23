@@ -10,6 +10,9 @@ import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
 import { clearReportPrefs, setReportPrefs } from '@/report/reportPrefs.ts';
 import { resetWaterForTests, waterStore } from '@/health/water.ts';
+import { clearCheckins } from '@/checkin/dayCheckin.ts';
+import { clearFeelGood } from '@/feelGood/feelGood.ts';
+import { clearKind } from '@/kind/kind.ts';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act } from '@testing-library/react-native';
@@ -113,13 +116,72 @@ describe('Health hub', () => {
   });
 
   it('opens on a health score with their quickest win', async () => {
-    await open({ ...profile, focus: 'strength' });
+    await open({ ...profile, sex: 'male', focus: 'strength' });
     expect(screen.getByTestId('health-score')).toBeTruthy();
     // Showing up 3/7, protein 1.0/1.6, moving 100/150, spread 6/6.
     expect(screen.getByTestId('health-score-value').props.children).toBe(String(Math.round(100 * (3 / 7 + 1 / 1.6 + 100 / 150 + 1) / 4)));
     expect(screen.getByTestId('health-quickest-win').props.children).toBe('Your quickest win: log something today to keep showing up.');
     await fireEvent.press(screen.getByTestId('health-score'));
     expect(screen.getByTestId('health-score-how').props.children).toContain('How much you eat never counts.');
+    expect(screen.getAllByTestId(/^health-part-/).map((b) => b.props.testID)).toEqual(['health-part-showingUp', 'health-part-protein', 'health-part-moving', 'health-part-spread']);
+    expect(screen.queryByTestId('health-win-go')).toBeNull();
+  });
+
+  describe('for women, the score counts more than protein', () => {
+    const bars = () => screen.getAllByTestId(/^health-part-/).map((b) => b.props.accessibilityLabel);
+    const settle = () => act(async () => void (await new Promise((r) => setTimeout(r, 0))));
+    beforeEach(async () => {
+      await clearFeelGood('user-1', { erase: true });
+      await clearKind('user-1', { erase: true });
+      await clearCheckins('user-1', { erase: true });
+    });
+
+    it('counts rest, iron, calcium and fiber, and the small thing opens where to do it', async () => {
+      await AsyncStorage.setItem('net-ai/kind/v1/user-1', JSON.stringify({ days: ['2026-11-30', '2026-12-01', '2026-12-02'].map((date) => ({ date, kind: null, breath: true, note: null })) }));
+      await open(profile);
+      await settle();
+      // Rest 3/5, none of the three, protein 1.0/1.6, moving 100/150, logging 3/5.
+      expect(bars()).toEqual(['Rest: 60%', 'Iron, calcium, fiber: 0%', 'Protein: 63%', 'Moving: 67%', 'Showing up: 60%']);
+      expect(screen.getByTestId('health-score-value').props.children).toBe(String(Math.round((100 * (3 / 5 + 0 + 70 / 112 + 100 / 150 + 3 / 5)) / 5)));
+      expect(screen.getByTestId('health-quickest-win').props.children).toMatch(/^Your quickest win: add .+ to your day, for iron\.$/);
+      await fireEvent.press(screen.getByTestId('health-win-go'));
+      expect(router.push).toHaveBeenCalledWith('/nutrients');
+      await fireEvent.press(screen.getByTestId('health-score'));
+      expect(screen.getByTestId('health-score-how').props.children).toContain('A rough night never takes anything away, and how much you eat never counts.');
+      expect(text()).not.toMatch(BANNED);
+      expect(countPrimaryButtons(screen.toJSON())).toBe(0);
+      // Nothing about it is sent.
+      expect((track as jest.Mock).mock.calls.map(([name]) => name)).toEqual(['health_viewed']);
+    });
+
+    it('suggests only food that suits how they eat', async () => {
+      await open({ ...profile, diet: 'vegan' });
+      await settle();
+      const win = screen.getByTestId('health-quickest-win').props.children;
+      expect(win).not.toMatch(/beef|lamb|liver|clams|sardines|yogurt|cheese/i);
+    });
+
+    it('leaves moving out while pregnant or breastfeeding', async () => {
+      await open({ ...profile, goal: 'maintain', pregnantOrBreastfeeding: true });
+      await settle();
+      expect(bars()).toHaveLength(4);
+      expect(bars().join()).not.toContain('Moving');
+      await fireEvent.press(screen.getByTestId('health-score-more'));
+      expect(screen.getByTestId('health-score-how').props.children).toContain('ask your doctor what is right for you');
+    });
+
+    it('goes back to the first score when they turn the check-in off, and to this one when he turns it on', async () => {
+      await AsyncStorage.setItem('net-ai/feel-good/v1/user-1', JSON.stringify({ on: false, topics: [], days: [] }));
+      await open(profile);
+      await settle();
+      expect(bars()).toContain('Protein spread: 100%');
+      await screen.unmount();
+      await clearFeelGood('user-1', { erase: true });
+      await AsyncStorage.setItem('net-ai/feel-good/v1/user-1', JSON.stringify({ on: true, topics: [], days: [] }));
+      await open({ ...profile, sex: 'male' });
+      await settle();
+      expect(bars()[0]).toBe('Rest: 0%');
+    });
   });
 
   it('fills water glasses with a tap, empties the last with another, and cheers at the target', async () => {

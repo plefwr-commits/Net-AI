@@ -187,8 +187,8 @@ export const warmCopyEs: Part<Copy> = {
       performance: 'Come bien hoy, y mañana se va a sentir más fácil.',
     },
   },
-  flip: { tagline: 'La comida que quieres, y que sí te llena.', xp: '+25 puntos' },
-  power: { name: 'Movimiento', tagline: 'Una caminata cuenta. Bailar en la cocina, también.', xp: '+15 puntos' },
+  flip: { tagline: 'Tu antojo, hecho para llenarte.', xp: '+25 puntos' },
+  power: { name: 'Movimiento', tagline: 'Caminar cuenta. Bailar también.', xp: '+15 puntos' },
   health: {
     subtitle: 'Hecho para tu cuerpo, con lo que registras. Toca para ver más.',
     status: { great: 'Va muy bien', building: 'Creciendo' },
@@ -202,7 +202,7 @@ export const warmCopyEs: Part<Copy> = {
     activeHow:
       'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con los entrenamientos y caminatas que registras desde el lunes.',
     scoreStartLine: 'Come, llega a tu proteína, muévete un poco. Cuánto comes nunca cuenta.',
-    scoreLabels: { building: 'Creciendo', strong: 'Va muy bien', thriving: 'Radiante' },
+    scoreLabels: { building: 'Creciendo', strong: 'Muy bien', thriving: 'Radiante' },
     parts: { showingUp: 'Registros' },
     wins: {
       showingUp: 'registra una comida hoy.',

@@ -13,7 +13,7 @@ import { cycleNow } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
 import { type HelpTopic, helpTopicsFor } from '@core/feelGood.ts';
-import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
+import { computeHealth, type Health, type HealthKey, healthOrder, type HealthStatus } from '@core/health.ts';
 import { KG_PER_LB, kgToLb } from '@core/units.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -42,8 +42,11 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { currentRun, useFeel } from '@/feel/feel.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
 import { useCycle } from '@/cycle/cycle.ts';
-import { chosenTopics, feelGoodOn, healthTopics, useFeelGood } from '@/feelGood/feelGood.ts';
-import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { chosenTopics, feelGoodOn, healthTopics, isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
+import { type FoodsToday, useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { useCheckins } from '@/checkin/dayCheckin.ts';
+import { appScore } from '@/health/score.ts';
+import { useKind } from '@/kind/kind.ts';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
 import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
@@ -381,9 +384,7 @@ function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }
  * Women part 1 and 6: the pages of help they chose come first, then a minute for
  * themselves, and iron, calcium and fiber. The last row says what else there is.
  */
-function FeelGoodEntries({ topics, chosen, today }: { topics: readonly HelpTopic[]; chosen: boolean; today: LocalDate }) {
-  const foods = useFoodsNow();
-  if (!foods) return null;
+function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; topics: readonly HelpTopic[]; chosen: boolean; today: LocalDate }) {
   const { week } = foods.now;
   const others = !chosen && helpTopicsFor(foods.profile).includes('perimenopause');
   return (
@@ -424,6 +425,9 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const [open, setOpen] = useState<HealthKey | null>(null);
   const cycle = useCycle();
   const feelGood = useFeelGood();
+  const foods = useFoodsNow();
+  const kind = useKind();
+  const mornings = useCheckins();
 
   const day = toAppDay(nowMs, timeZone).date;
   useEffect(() => {
@@ -457,15 +461,6 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
     timeZone,
   });
   const order = healthOrder(health, profile.focus);
-  const score = healthScore({
-    profile,
-    today,
-    days: merged.days,
-    meals: [...merged.meals.values()],
-    workouts: [...merged.workouts.values()],
-    timeZone,
-    focus: profile.focus,
-  });
   const imperial = profile.unitPreference === 'imperial';
   const glassTarget = glassesFor(health.water.ml, imperial);
   const toggle = (key: HealthKey) => {
@@ -478,6 +473,18 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const options = helpTopicsFor(profile);
   const chosen = chosenTopics(feelGood.topics, options, cycle.on);
   const topics = helpOn ? healthTopics(chosen, options, profile.sex) : [];
+  const score = appScore(
+    {
+      profile,
+      today,
+      days: merged.days,
+      meals: [...merged.meals.values()],
+      workouts: [...merged.workouts.values()],
+      timeZone,
+      focus: profile.focus,
+    },
+    helpOn && foods ? { foods: foods.now, prefs: foods.prefs, feels: feelGood.days, kind: kind.days, mornings, expecting: isExpecting(profile, feelGood.topics) } : null,
+  );
   const cycleBelow = !profile.pregnantOrBreastfeeding && !topics.includes('cycle');
   const modeOn = glp1.glp1.on || (cycle.on && cycleBelow);
   const ways = (
@@ -499,9 +506,9 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
         ) : null}
       </ScreenHeader>
       <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} />
-      {helpOn ? (
+      {helpOn && foods ? (
         <Section title={copy.feelGood.helpTitle}>
-          <FeelGoodEntries topics={topics} chosen={chosen.length > 0} today={today} />
+          <FeelGoodEntries foods={foods} topics={topics} chosen={chosen.length > 0} today={today} />
         </Section>
       ) : null}
       {/* A mode that's on (a shield to fill, a phase) comes before the measurements; until then it waits below. */}

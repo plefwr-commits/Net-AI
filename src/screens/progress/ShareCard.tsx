@@ -74,7 +74,7 @@ export function ShareCard({ level, streak, proteinDays, badges, orbs, cardRef }:
       <View style={styles.week}>
         {orbs.map((o) => (
           <View key={o.date} style={styles.day}>
-            <MiniOrb fill={o.fill} hit={o.hit} isToday={o.isToday} future={o.future} diameter={size.miniOrb * 0.8} />
+            <MiniOrb fill={o.fill} hit={o.hit} isToday={o.isToday} future={o.future} diameter={Math.round(size.miniOrb * 0.8)} />
             <AppText variant="caption" weight="semibold" tone="secondary">
               {copy.weekdays[o.weekday - 1].slice(0, 1)}
             </AppText>

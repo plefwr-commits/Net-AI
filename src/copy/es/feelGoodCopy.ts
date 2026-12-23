@@ -131,6 +131,20 @@ export const feelGoodCopyEs: Widen<typeof feelGoodCopy> = {
   plusOpen: 'Ver Plus',
   plusLater: 'Tu semana será parte de Net AI Plus. Por ahora está abierta para todos.',
 
+  score: {
+    rest: 'Descanso',
+    nutrients: 'Hierro, calcio, fibra',
+    restWin: 'tómate un minuto tranquilo para ti.',
+    movingWin: 'sal a caminar un poco. Bailar también cuenta.',
+    nutrientWin: (food: string, name: string) => `agrega ${food} a tu día, por su ${name}.`,
+    nutrientWinAny: (name: string) => `agrega algo con ${name} a tu día.`,
+    nutrientNames: { iron: 'hierro', calcium: 'calcio', fiber: 'fibra' },
+    done: 'Hoy cuidaste de ti. Con eso basta.',
+    startLine: (moving: boolean) => `${moving ? 'Descansa, come bien, muévete un poco.' : 'Descansa y come bien.'} Cuánto comes nunca cuenta.`,
+    how: (moving: boolean) =>
+      `${moving ? 'Cinco' : 'Cuatro'} partes de los últimos 7 días, y todas cuentan igual. Descanso es una buena noche, un día de descanso o un minuto para ti. Luego vienen hierro, calcio y fibra, tu proteína${moving ? ', 150 minutos de movimiento' : ''} y tus registros. Con cinco días de 7 basta. Una mala noche nunca te quita nada, y cuánto comes nunca cuenta.${moving ? '' : ' El movimiento espera por ahora: pregúntale a tu médico qué es lo mejor para ti.'}`,
+  },
+
   helpTitle: 'Más ayuda para ti',
   helpChoose: 'Elige en qué quieres ayuda',
   helpChange: 'Cambiar lo que ves',
@@ -164,7 +178,7 @@ export const feelGoodCopyEs: Widen<typeof feelGoodCopy> = {
   settingsRowChoose: 'Tu ciclo, un bebé en casa, la perimenopausia y más',
   settingsRowTopics: (n: number) => `Encendido, con ayuda en ${n} ${plural(n, 'tema', 'temas')}`,
   toggle: 'Mostrar en Hoy',
-  toggleDetail: 'Sueño, energía, ánimo, estrés, estómago y antojos. Unos diez segundos.',
+  toggleDetail: 'Sueño, energía, ánimo, estrés, estómago y antojos. Unos diez segundos. Mientras esté activo, tu puntaje de salud también cuenta descanso, hierro, calcio y fibra.',
 
   doctorTitle: 'Cuándo llamar a tu médico',
   foodsForYou: 'Buenas para repetir',

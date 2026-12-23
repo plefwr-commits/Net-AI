@@ -179,6 +179,10 @@ export type ScorePart = (typeof SCORE_PARTS)[number];
 
 export type ScoreLabel = 'building' | 'onTheWay' | 'strong' | 'thriving';
 
+export function scoreLabel(score: number): ScoreLabel {
+  return score >= 85 ? 'thriving' : score >= 65 ? 'strong' : score >= 35 ? 'onTheWay' : 'building';
+}
+
 export interface HealthScore {
   /** 0 to 100. */
   score: number;
@@ -214,6 +218,5 @@ export function healthScore(input: HealthInput & { focus: Focus | null }): Healt
   const score = Math.round((100 * SCORE_PARTS.reduce((n, k) => n + parts[k], 0)) / SCORE_PARTS.length);
   const order = TIE_ORDER[input.focus ?? 'none'];
   const quickestWin = [...order].sort((a, b) => parts[a] - parts[b] || order.indexOf(a) - order.indexOf(b))[0];
-  const label: ScoreLabel = score >= 85 ? 'thriving' : score >= 65 ? 'strong' : score >= 35 ? 'onTheWay' : 'building';
-  return { score, parts, label, quickestWin };
+  return { score, parts, label: scoreLabel(score), quickestWin };
 }

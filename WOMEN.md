@@ -10,6 +10,7 @@ turn these on. Six parts, one at a time:
 4. Words and tone (done)
 5. The first screen and the store page (done)
 6. Bringing the hidden help forward (done)
+7. A Health score that counts more than protein (done)
 
 ## Part 1: features that help women
 
@@ -249,3 +250,32 @@ Private: what she chose, and that she was asked, stay on the phone (`net-ai/feel
 A usage event only says a Coach button of the kind "help" was tapped, never which page.
 
 Men's Today and Health are the same as before. In Settings, that one row has its new name.
+
+## Part 7: a Health score that counts more than protein
+
+Half of the Health score was protein (protein against the plan, and protein per meal). With
+the feel-good features on, it now has five parts that count the same:
+
+| Part | Full with |
+|---|---|
+| Rest | 5 of the last 7 days with a good night, a rest day or a minute for herself |
+| Iron, calcium and fiber | 5 days with a food rich in each, and 5 days' worth of fiber |
+| Protein | the plan's protein, on the days she logged |
+| Moving | 150 minutes, as before |
+| Logging | 5 of the last 7 days |
+
+- **A rough night never takes anything away.** Rest counts what she did have, and a minute of
+  breathing or one kind thing counts as much as a good night. Someone up with a baby or with
+  hot flashes can fill it.
+- **Logging never lowers it on the day.** Protein counts today once today helps the average.
+- **Pregnant, breastfeeding, or a new baby chosen:** moving is left out, and the score is four
+  parts. When to start again is between her and her doctor.
+- **The one small thing** can be tapped, and opens where to do it. It names a real food that
+  suits how she eats, never asks for something today already had, never sends anyone for a
+  walk on a rest day, and on a hard day only asks for a quiet minute.
+- Today's small Health card shows the same score.
+- **Men keep the first score**, exactly as it was, unless they turn the check-in on. Turning
+  it off brings the first one back.
+
+Private: worked out on the phone, and never sent, not even as a usage event. The rules are in
+`core/wellScore.ts`; `src/health/score.ts` picks which score someone has.

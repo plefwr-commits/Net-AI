@@ -26,7 +26,6 @@ import { slotForMeal } from '@core/weekPlan.ts';
 import { missionFor, missionProgress, sleepNeed } from '@core/dayCheckin.ts';
 import { ageOn } from '@core/eligibility.ts';
 import { partOfDay, withName } from '@core/personal.ts';
-import { healthScore } from '@core/health.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
@@ -65,7 +64,8 @@ import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
 import { helpTopicsFor } from '@core/feelGood.ts';
 import { useKind } from '@/kind/kind.ts';
-import { askAboutHelp, feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { appScore } from '@/health/score.ts';
+import { askAboutHelp, feelGoodOn, isExpecting, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { foodsNow } from '@/feelGood/today.ts';
 import { FeelGoodCard } from '@/screens/feelGood/FeelGoodCard.tsx';
 import { HelpAskCard } from '@/screens/feelGood/HelpAskCard.tsx';
@@ -786,15 +786,18 @@ export function HomeScreen() {
     season: season ? <SeasonHomeCard now={season} toGo={daysToGo(season.season, appTime.date)} /> : null,
     score: (
         <ScorePeek
-          score={healthScore({
-            profile,
-            today: appTime.date,
-            days: merged.days,
-            meals: [...merged.meals.values()],
-            workouts: [...merged.workouts.values()],
-            timeZone,
-            focus: profile.focus,
-          })}
+          score={appScore(
+            {
+              profile,
+              today: appTime.date,
+              days: merged.days,
+              meals: [...merged.meals.values()],
+              workouts: [...merged.workouts.values()],
+              timeZone,
+              focus: profile.focus,
+            },
+            foods ? { foods, prefs: recipePrefs, feels: feelGood.days, kind: kind.days, mornings: checkins, expecting: isExpecting(profile, feelGood.topics) } : null,
+          )}
           name={profile.displayName}
           onOpen={() => router.navigate('/health')}
         />

@@ -140,6 +140,22 @@ export const feelGoodCopy = {
   plusOpen: 'See Plus',
   plusLater: 'Your week will be part of Net AI Plus. It is open to everyone for now.',
 
+  // ---------- the Health score, while the check-in is on
+  score: {
+    rest: 'Rest',
+    nutrients: 'Iron, calcium, fiber',
+    /** After "One small thing:". */
+    restWin: 'take one quiet minute for yourself.',
+    movingWin: 'take a short walk. Dancing counts too.',
+    nutrientWin: (food: string, name: string) => `add ${food} to your day, for ${name}.`,
+    nutrientWinAny: (name: string) => `add something with ${name} to your day.`,
+    nutrientNames: { iron: 'iron', calcium: 'calcium', fiber: 'fiber' },
+    done: 'You looked after yourself today. That is enough.',
+    startLine: (moving: boolean) => `${moving ? 'Rest, eat well, move a little.' : 'Rest and eat well.'} How much you eat never counts.`,
+    how: (moving: boolean) =>
+      `${moving ? 'Five' : 'Four'} parts from the last 7 days, and each counts the same. Rest is a good night, a rest day or a minute for yourself. Then come iron, calcium and fiber, your protein, ${moving ? '150 minutes of moving, ' : ''}and logging. Five days out of 7 is plenty. A rough night never takes anything away, and how much you eat never counts.${moving ? '' : ' Moving waits for now: ask your doctor what is right for you.'}`,
+  },
+
   // ---------- what would you like help with?
   helpTitle: 'Extra help for you',
   helpChoose: 'Choose what you want help with',
@@ -180,7 +196,7 @@ export const feelGoodCopy = {
   settingsRowChoose: 'Your cycle, a new baby, perimenopause and more',
   settingsRowTopics: (n: number) => `On, with help for ${n} ${plural(n, 'thing', 'things')}`,
   toggle: 'Show it on Today',
-  toggleDetail: 'Sleep, energy, mood, stress, tummy and cravings. About ten seconds.',
+  toggleDetail: 'Sleep, energy, mood, stress, tummy and cravings. About ten seconds. While it is on, your Health score counts rest, iron, calcium and fiber too.',
 
   // ---------- the pages of help
   doctorTitle: 'When to call your doctor',
