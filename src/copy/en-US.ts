@@ -184,11 +184,11 @@ const en = {
   /** The first screen of all: what the app does, shown before anything is asked. */
   welcome: {
     name: 'Net AI',
-    title: 'Snap your plate.\nFill the ring.',
-    line: 'Net AI reads the protein and calories from a photo, then shows you what fits next.',
+    title: 'Eat for how\nyou want to feel.',
+    line: 'Food ideas for the day you are having, meals logged with a photo, and help for your cycle, a new baby and perimenopause.',
     start: 'Get started',
-    protein: 'protein today',
-    demo: (grams: number) => `An example day. Three meals fill the ring to ${formatGrams(grams)} of protein.`,
+    /** Four ways a day can start. Tapping one changes the food under it. */
+    feelings: { tired: 'Tired', stressed: 'Stressed', craving: 'Craving', good: 'Good' },
   },
   setup: {
     goalTitle: "What's the plan?",

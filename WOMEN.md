@@ -5,10 +5,10 @@ men welcome: nothing says "for women only", and a man's app doesn't change unles
 turn these on. Six parts, one at a time:
 
 1. Features that help women (done)
-2. **More kindness and wellness** (done)
-3. A more feminine look, to about half
-4. Words and tone
-5. The first screen and the store page
+2. More kindness and wellness (done)
+3. A more feminine look, to about half (done)
+4. Words and tone (done)
+5. The first screen and the store page (done)
 6. Anything still open
 
 ## Part 1: features that help women
@@ -180,3 +180,29 @@ two ways of talking, and the first one is a kind friend who knows food.
 Warm doesn't mean vague. The numbers, the safety pages, the privacy words and the medical
 wording are the same in both, and neither one ever praises eating less. How it's built is
 in DESIGN.md, "Two voices".
+
+## Part 5: the first screen and the store page
+
+### The first screen
+
+It used to say "Snap your plate. Fill the ring." over a ring filling with grams of protein.
+Now it asks how you are:
+
+- The headline is "Eat for how you want to feel."
+- Under it, "How are you today?" with four faces: tired, stressed, craving, good. Tap one
+  and three dishes that fit show up, with a kind line.
+- The line under that names the help: your cycle, a new baby and perimenopause.
+- No grams, calories or weight anywhere on it, and nothing tapped is kept or sent.
+- It's the same for everyone. It never says "for women", and never says who it isn't for.
+
+### The store page (STORE.md)
+
+- New name line, subtitle, short description, keywords and description in both languages.
+  How you feel and every phase come first; the photo log, Coach and GLP-1 follow.
+- "Everyone is welcome here" is in the text, next to the two looks and the two voices.
+- Cycle dates are called estimates, not for birth control or planning a pregnancy.
+- Eight pictures instead of six, on blush and rose marble with the gold-line peonies: how you
+  feel, the photo scan, every phase, Coach, iron and calcium and fiber, a minute for you,
+  GLP-1, and the plant garden. Every screen on them is the real app.
+- `npm test` checks the limits, that women's needs come before Coach in the text, and that
+  no sports words or body promises creep in.

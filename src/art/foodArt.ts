@@ -43,7 +43,7 @@ export type FoodArtName =
   | 'drumstick' | 'nachos' | 'shake' | 'cake' | 'pancakes' | 'ramen' | 'takeout' | 'curry' | 'empanada'
   | 'padthai' | 'gyro' | 'taco' | 'bibimbap' | 'sushi' | 'pasta' | 'steak' | 'egg' | 'sub' | 'coffee' | 'salad'
   | 'skewer' | 'pineapple' | 'yogurt' | 'soup' | 'toast' | 'wrap' | 'fish' | 'rice' | 'apple' | 'banana'
-  | 'peanut' | 'drink' | 'carrot' | 'cheese';
+  | 'peanut' | 'pod' | 'drink' | 'carrot' | 'cheese';
 
 export const FOOD_ART: Record<FoodArtName, readonly FoodShape[]> = {
   plate: [
@@ -338,6 +338,14 @@ export const FOOD_ART: Record<FoodArtName, readonly FoodShape[]> = {
   peanut: [
     ['bright', 'M31 5.5c6 0 10.5 4.5 10.5 10 0 4.8-3 7.3-6.5 9-2.8 1.3-4.2 2.7-5.5 5.5-2 4.5-5 9.5-11.5 9.5-7 0-12-5-12-11.5C6 21.5 11 18.5 15.5 16.5c2.8-1.3 4.2-2.7 5.5-5.5 1.7-3.5 5.2-5.5 10-5.5Z'],
     ['lineSoft', 'M31 10.5l-3.5 4M36 14.5l-4 4M27.5 21l-4 4M20 20.5l-4 4M12.5 27l3 3M20 28.5l-3.5 4'],
+  ],
+  pod: [
+    ['line', 'M41.5 12c1.8-1 2.8-2.8 3-5.5'],
+    ['cream', 'M5.5 35.500C7.500 22.500 23 9.500 42 11.500C43 28 23.500 42.500 5.500 35.500Z'],
+    ['bright', dot(15.5, 30, 4.4)],
+    ['bright', dot(24.8, 25, 5)],
+    ['bright', dot(34, 18.8, 4.4)],
+    ['lineSoft', 'M13.8 29.2c.3-1 1-1.600 2-1.800M22.800 24c.4-1.200 1.200-2 2.400-2.200M32.300 18c.3-1 1-1.600 2-1.800'],
   ],
   drink: [
     ['line', 'M27.5 14l3-9.5h5.5'],

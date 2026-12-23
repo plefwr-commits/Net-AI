@@ -1,13 +1,14 @@
-// Lays the real screens out as store pictures: the app's own marble, gold and
-// type, one gold vein running through all six so they read as one slab, and a
-// plain phone that belongs to no brand. Sizes are in units of a picture 440
+// Lays the real screens out as store pictures: the app's own blush marble, gold,
+// flowers and type, one gold vein running through all of them so they read as
+// one slab, and a plain phone that belongs to no brand. Sizes are in units of a picture 440
 // wide, so every store's size comes from the same layout.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { palette } from '../../src/theme/tokens.ts';
+import { LEFT_SPRAY, RIGHT_SPRAY } from '../../src/art/flowers.ts';
+import { lookTokens } from '../../src/theme/tokens.ts';
 import { BANNER, PICTURES } from './captions.ts';
 import { PHONE } from './phone.mjs';
 
@@ -20,6 +21,8 @@ export const SIZES = {
 };
 export const BANNER_SIZE = { width: 1024, height: 500 };
 const UNIT = 440;
+// The look everyone meets first.
+const { palette, flower } = lookTokens('blush');
 
 const status = (time) => `
   <div class="status"><b>${time}</b><svg width="67" height="13" viewBox="0 0 67 13" fill="${palette.ink}">
@@ -47,11 +50,32 @@ const lifted = (piece, phoneWidth, phoneTop, grow, from = 0.5, style = '') => {
   return `<img class="lifted" src="${piece.picture}" style="left:${left}px;top:${phoneTop + RIM + piece.y * zoom}px;width:${width * grow}px;transform:translateY(${(-50 * (grow - 1)) / grow}%);${style}">`;
 };
 
+/** The app's own flowers, `width` units wide. Put before the phone they stand behind it, after it in front. */
+const spray = ({ leaves, bloom, width: w, height }, width, style) => {
+  const line = `stroke="${flower.line}" stroke-width="${flower.lineWidth}" stroke-linejoin="round"`;
+  return `<svg class="spray" viewBox="0 0 ${w} ${height}" width="${width}" style="${style}">${leaves.map((l) => `<path d="${l.leaf}" fill="${flower.leaf}" ${line}/>`).join('')}${leaves
+    .map((l) => `<path d="${l.veins}" fill="none" stroke="${flower.line}" stroke-width="${flower.veinWidth}" stroke-linecap="round"/>`)
+    .join('')}${bloom.map((petal) => `<path d="${petal.d}" fill="${flower[petal.paint]}" ${line}/>`).join('')}</svg>`;
+};
+const onRight = (width, top) => spray(RIGHT_SPRAY, width, `right:0;top:${top}px`);
+const onLeft = (width, top) => spray(LEFT_SPRAY, width, `left:0;top:${top}px`);
+
 /** A phone standing up from the bottom edge, with pieces lifted off its screen. */
 const standing = (tall) => (tall ? { width: 366, top: 270 } : { width: 304, top: 216 });
 
 /** What stands in each picture; `tall` is an iPhone's shape, otherwise Google Play's. */
 const SCENES = {
+  feel: {
+    stone: 'rose',
+    build({ shot, piece, tall }) {
+      const { width, top } = standing(tall);
+      const grow = 1.12;
+      const answer = piece('feel', 'card');
+      // The question ends where the answer begins, however many lines its words take.
+      const begins = top + RIM + zoomOf(width) * (answer.y - (answer.height * (grow - 1)) / 2);
+      return onRight(tall ? 150 : 170, top - 40) + phone(shot('feel'), '1:12', width, `top:${top}px`) + loose(shot('ask-card'), tall ? 372 : 312, `top:${begins + 12}px;transform:translate(-50%,-100%)`) + lifted(answer, width, top, grow);
+    },
+  },
   scan: {
     stone: 'gold',
     build({ shot, piece, tall }) {
@@ -59,30 +83,40 @@ const SCENES = {
       return phone(shot('scan'), '1:12', width, `top:${top}px`) + lifted(piece('scan', 'confirm-totals'), width, top, 1.2);
     },
   },
-  ring: {
-    stone: 'marble',
-    build({ shot, tall }) {
+  phase: {
+    stone: 'blush',
+    build({ shot, piece, tall }) {
       const { width, top } = standing(tall);
-      return phone(shot('home'), '1:12', width, `top:${top}px`);
+      const row = tall ? 376 : 316;
+      // The two rows begin where the phase's food begins, so no line of it is half covered.
+      const begins = top + RIM + zoomOf(width) * piece('cycle', 'food').y - 4;
+      return onLeft(tall ? 150 : 170, top - 40) + phone(shot('cycle'), '1:12', width, `top:${top}px`) + loose(shot('topics-baby'), row, `top:${begins}px`) + ['perimenopause', 'energy'].map((topic, i) => loose(shot(`topics-${topic}`), row, `top:${begins + (i + 1) * (tall ? 88 : 76)}px`)).join('');
     },
   },
   coach: {
-    stone: 'marble',
+    stone: 'gold',
     build({ shot, piece, tall }) {
       const { width, top } = standing(tall);
       return phone(shot('coach'), '1:12', width, `top:${top}px`) + lifted(piece('coach', 'asked'), width, top, 1.2, 0.72) + lifted(piece('coach', 'answer'), width, top, 1.24, 0.5);
     },
   },
-  shield: { stone: 'stone', low: true, build: ({ shot, tall }) => phone(shot('shield'), '7:41', tall ? 366 : 304, `top:${tall ? -62 : -92}px`) },
-  fun: {
-    stone: 'gold',
-    build: ({ shot, tall }) =>
-      phone(shot('season'), '1:12', tall ? 350 : 292, `top:${tall ? 288 : 234}px;transform:translateX(-50%) rotate(-5deg)`) +
-      loose(shot('quests-quests'), tall ? 366 : 300, `left:${tall ? 56 : 88}px;transform:rotate(-5deg);top:${tall ? 660 : 540}px`) +
-      loose(shot('progress-progress-streak'), tall ? 356 : 296, `left:${tall ? 22 : 52}px;transform:rotate(-5deg);top:${tall ? 590 : 482}px`),
+  nutrients: {
+    stone: 'rose',
+    build({ shot, piece, tall }) {
+      const { width, top } = standing(tall);
+      return onLeft(tall ? 150 : 170, top - 40) + phone(shot('nutrients'), '1:12', width, `top:${top}px`) + lifted(piece('nutrients', 'iron'), width, top, 1.08);
+    },
   },
+  kind: {
+    stone: 'blush',
+    build({ shot, piece, tall }) {
+      const { width, top } = standing(tall);
+      return onRight(tall ? 150 : 170, top - 40) + phone(shot('kind'), '1:12', width, `top:${top}px`) + lifted(piece('kind', 'bouquet'), width, top, 1.1) + lifted(piece('kind', 'breathe'), width, top, 1.14);
+    },
+  },
+  shield: { stone: 'gold', low: true, build: ({ shot, tall }) => phone(shot('shield'), '7:41', tall ? 366 : 304, `top:${tall ? -62 : -92}px`) },
   garden: {
-    stone: 'marble',
+    stone: 'rose',
     build({ shot, piece, tall }) {
       const { width, top } = standing(tall);
       // The garden's own card lets the marble through, so it gets a white one to lie on.
@@ -164,6 +198,7 @@ const styles = (root) => {
     background:${palette.ink};box-shadow:0 0 0 1.2px ${palette.goldDeep},0 0 0 3.4px ${palette.gold},0 0 0 4.2px ${palette.goldDeep},0 3px 8px rgba(60,38,10,.28),0 34px 60px -8px rgba(60,38,10,.46)}
   .screen{position:relative;overflow:hidden;background:${palette.marble}}
   .screen img{display:block;width:100%}
+  .spray{position:absolute;overflow:visible;filter:drop-shadow(0 6px 10px rgba(120,70,40,.18))}
   .status{height:${PHONE.top}px;padding:16px 28px 0 38px;display:flex;justify-content:space-between;align-items:center;font-size:17px}
   .status b{font-weight:600;letter-spacing:-.02em}
   .lifted{position:absolute;left:50%;transform:translateX(-50%);filter:drop-shadow(0 2px 3px rgba(60,38,10,.22)) drop-shadow(0 20px 26px rgba(60,38,10,.36))}`;
@@ -182,9 +217,12 @@ function fitHeadline({ most, room }) {
   if (share > 1) h1.style.fontSize = `${most / share}px`;
 }
 
+let drawn = 0;
 async function draw(browser, root, out, file, size, html, after) {
   const page = await browser.newPage({ viewport: size });
-  const source = path.join(out, `.${path.basename(file, '.jpg')}-${size.width}.html`);
+  // Several are drawn at once, so each page has a name of its own.
+  drawn += 1;
+  const source = path.join(out, `.picture-${drawn}.html`);
   fs.writeFileSync(source, `<!doctype html><meta charset="utf-8"><style>html{zoom:${size.width / (size.unit ?? UNIT)}}${styles(root)}</style>${html}`);
   await page.goto(pathToFileURL(source).href);
   await page.evaluate(() => Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode())]));
@@ -200,7 +238,7 @@ const texture = (root, name) => pathToFileURL(path.join(root, `assets/textures/$
 const headline = (text) => text.split('/').join('<br>');
 
 /** `cross` is where the vein passes from one picture into the next, as a share of the height; `sway`, how far it wanders between. */
-async function vein(page, root, index, stone, size, unit, words, { cross, sway } = { cross: [0.5, 0.42, 0.63, 0.36, 0.34, 0.6, 0.45], sway: 150 }) {
+async function vein(page, root, index, stone, size, unit, words, { cross, sway } = { cross: [0.5, 0.42, 0.6, 0.44, 0.62, 0.5, 0.36, 0.34, 0.5], sway: 150 }) {
   await page.evaluate(
     async ([source, options, name]) => {
       const material = new Image();
@@ -209,7 +247,7 @@ async function vein(page, root, index, stone, size, unit, words, { cross, sway }
       // eslint-disable-next-line no-new-func
       new Function(`return ${source}`)()({ ...options, material });
     },
-    [drawVein.toString(), { index, count: PICTURES.length, unit, width: size.width, height: size.height, words, cross, sway }, texture(root, stone === 'gold' ? 'marble' : 'gold')],
+    [drawVein.toString(), { index, count: PICTURES.length, unit, width: size.width, height: size.height, words, cross, sway }, texture(root, stone === 'gold' ? 'blush' : 'gold')],
   );
 }
 
@@ -239,14 +277,15 @@ export async function composePicture(browser, root, raw, lang, store, index, fil
 export async function composeBanner(browser, root, raw, lang, file) {
   const shot = (name) => pathToFileURL(path.join(raw, `${lang}-${name}.png`)).href;
   const html = `<body style="width:1024px;height:500px">
-    <div class="slab" style="background-image:url(${texture(root, 'gold')})"></div><canvas></canvas>
-    ${phone(shot('home'), '1:12', 330, 'left:auto;right:92px;transform:rotate(6deg);top:62px')}
+    <div class="slab" style="background-image:url(${texture(root, 'rose')})"></div><canvas></canvas>
+    ${spray(RIGHT_SPRAY, 230, 'right:0;top:-18px')}${phone(shot('feel'), '1:12', 330, 'left:auto;right:92px;transform:rotate(6deg);top:62px')}
+    ${loose(shot('ask-card'), 300, 'left:auto;right:104px;transform:rotate(6deg);bottom:182px')}
     <div class="words" style="left:72px;right:auto;top:0;height:500px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">
       <div style="display:flex;align-items:center;gap:14px;font-size:27px;font-weight:600;letter-spacing:-.02em;margin-bottom:22px"><img src="${pathToFileURL(path.join(root, 'assets/icon.png')).href}" style="width:58px;border-radius:14px;box-shadow:0 6px 14px rgba(60,38,10,.35)">Net AI</div>
       <h1 style="text-align:left">${headline(BANNER[lang])}</h1></div>`;
   await draw(browser, root, raw, file, { ...BANNER_SIZE, unit: 1024 }, html, async (page) => {
     await page.evaluate(fitHeadline, { most: 92, room: 470 });
     // Low, under the words.
-    await vein(page, root, 0, 'gold', BANNER_SIZE, 1024, PICTURES.map(() => [90, 405]), { cross: [0.9, 0.7, 0.6, 0.6, 0.6, 0.6, 0.6], sway: 70 });
+    await vein(page, root, 0, 'rose', BANNER_SIZE, 1024, PICTURES.map(() => [90, 405]), { cross: [0.9, 0.7, ...PICTURES.slice(1).map(() => 0.6)], sway: 70 });
   });
 }

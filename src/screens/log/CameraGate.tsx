@@ -53,6 +53,6 @@ const styles = sheet(() => ({
     borderColor: color.border,
     backgroundColor: color.surface,
   },
-  tile: { width: size.welcomeTile, height: size.welcomeTile, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
+  tile: { width: size.cameraTile, height: size.cameraTile, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
   actions: { alignSelf: 'stretch', gap: spacing.xs },
 }));

@@ -22,8 +22,8 @@ function field(section: string, label: string): string {
 }
 
 const LISTINGS = [
-  { lang: 'en', section: english, name: 'App name', subtitle: 'Subtitle', promo: 'Promotional text', keywords: 'Keywords', description: 'Description' },
-  { lang: 'es', section: spanishListing, name: 'Nombre de la app', subtitle: 'Subtítulo', promo: 'Texto promocional', keywords: 'Palabras clave', description: 'Descripción' },
+  { lang: 'en', section: english, name: 'App name', subtitle: 'Subtitle', short: 'Short description', promo: 'Promotional text', keywords: 'Keywords', description: 'Description' },
+  { lang: 'es', section: spanishListing, name: 'Nombre de la app', subtitle: 'Subtítulo', short: 'Descripción breve', promo: 'Texto promocional', keywords: 'Palabras clave', description: 'Descripción' },
 ] as const;
 
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -35,9 +35,11 @@ describe.each(LISTINGS)('store listing ($lang)', (l) => {
   const subtitle = field(l.section, l.subtitle);
   const keywords = field(l.section, l.keywords);
   const description = field(l.section, l.description);
-  const all = [name, subtitle, field(l.section, l.promo), keywords, description];
+  const short = field(l.section, l.short);
+  const all = [name, subtitle, short, field(l.section, l.promo), keywords, description];
 
-  it("fits Apple's limits", () => {
+  it("fits Apple's limits, and Google's for its short description", () => {
+    expect(short.length).toBeLessThanOrEqual(80);
     expect(name.length).toBeLessThanOrEqual(30);
     expect(subtitle.length).toBeLessThanOrEqual(30);
     expect(field(l.section, l.promo).length).toBeLessThanOrEqual(170);
@@ -59,6 +61,21 @@ describe.each(LISTINGS)('store listing ($lang)', (l) => {
       expect(text.includes(EM_DASH) || EMOJI.test(text)).toBe(false);
       expect(text).not.toMatch(/\b(left|remaining|budgets?|goals?|ate less|eating less|eat less)\b/i);
       expect(text).not.toMatch(/(?:^|[^a-záéíóúñü])(te quedan?|quedan|restantes?|presupuestos?|metas?|comer menos|come menos|comiste menos|sin culpas?)(?![a-záéíóúñü])/i);
+    }
+  });
+
+  it('speaks to women first, welcomes everyone, and never promises more than ideas', () => {
+    // Women's needs come before the photo log, the coach and everything else.
+    const at = (pattern: RegExp) => description.search(pattern);
+    expect(at(/your cycle|tu ciclo/i)).toBeGreaterThan(0);
+    expect(at(/your cycle|tu ciclo/i)).toBeLessThan(at(/COACH/));
+    expect(description).toMatch(/perimenopaus/i);
+    expect(description).toMatch(/Everyone is welcome|cabe todo el mundo/);
+    expect(description).toMatch(/not for birth control|no sirven como método anticonceptivo/);
+    for (const text of all) {
+      expect(text).not.toMatch(/\b(for women only|solo para mujeres|ladies|cures?|treats?|heals?|detox|skinny|slim|cura|adelgaza\w*)\b/i);
+      // The app's warm words: no missions, no score to beat.
+      expect(text).not.toMatch(/\b(quests?|xp|crush|smash|hit your|misiones)\b/i);
     }
   });
 

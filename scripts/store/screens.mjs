@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { openPhone, settle } from './phone.mjs';
+import { hers } from './sam.mjs';
 
 const id = (name) => `[data-testid="${name}"]`;
 
@@ -45,7 +46,30 @@ const SCREENS = {
     // The card around the numbers.
     pieces: { 'confirm-totals': [`:has(> ${id('confirm-totals')})`] },
   },
-  home: { route: '/home' },
+  // The check-in on Today: a question, and the answer it comes back with.
+  ask: {
+    route: '/home',
+    storage: (lang) => hers(lang, { checked: false }),
+    async act(page) {
+      await scrollTo(page, 'feel-good-card');
+      await page.click(id('feel-good-sleep-4'));
+      await page.click(id('feel-good-energy-2'));
+      // Back to the question, with the face she tapped still chosen.
+      await page.click(id('feel-good-back'));
+      await settle(page, 900);
+    },
+    pieces: { card: [id('feel-good-card')] },
+  },
+  feel: { route: '/home', storage: (lang) => hers(lang), act: (page) => scrollTo(page, 'feel-good-card', 290), pieces: { card: [id('feel-good-card')] } },
+  cycle: { route: '/cycle', storage: (lang) => hers(lang), act: (page) => scrollTo(page, 'cycle-today'), pieces: { food: [id('cycle-food')] } },
+  topics: {
+    route: '/health',
+    storage: (lang) => hers(lang, { topics: ['baby', 'perimenopause', 'energy'] }),
+    act: (page) => scrollTo(page, 'health-topic-baby', 200),
+    pieces: { baby: [id('health-topic-baby')], perimenopause: [id('health-topic-perimenopause')], energy: [id('health-topic-energy')] },
+  },
+  nutrients: { route: '/nutrients', storage: (lang) => hers(lang), act: (page) => scrollTo(page, 'nutrient-iron'), pieces: { iron: [id('nutrient-iron')] } },
+  kind: { route: '/for-you', storage: (lang) => hers(lang), act: (page) => scrollTo(page, 'for-you-bouquet'), pieces: { bouquet: [id('for-you-bouquet')], breathe: [id('for-you-breathe')] } },
   coach: {
     route: '/coach',
     async act(page, lang) {
@@ -68,9 +92,6 @@ const SCREENS = {
     storage: { 'net-ai/glp1/v1': { on: true, form: 'weekly', shotDay: 1, tummy: [], shieldDays: [] } },
     act: (page) => scrollTo(page, 'glp1-today'),
   },
-  season: { route: '/season' },
-  quests: { route: '/home', act: (page) => scrollTo(page, 'quests'), pieces: { quests: [id('quests')] } },
-  progress: { route: '/progress', pieces: { 'progress-streak': [id('progress-streak')] } },
   garden: { route: '/garden', pieces: { 'garden-bed': [id('garden-bed')] } },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);
@@ -78,7 +99,7 @@ export const SCREEN_NAMES = Object.keys(SCREENS);
 /** Takes one piece of the page alone, with nothing behind it, and says where it was. */
 async function takePiece(page, [selector, at = -1], file) {
   const piece = page.locator(selector).nth(at);
-  const { x, y, width } = await piece.boundingBox();
+  const { x, y, width, height } = await piece.boundingBox();
   await piece.evaluate((node) => {
     const sheet = document.createElement('style');
     sheet.id = 'piece';
@@ -93,13 +114,13 @@ async function takePiece(page, [selector, at = -1], file) {
     node.classList.remove('piece');
     document.querySelectorAll('.behind').forEach((up) => up.classList.remove('behind'));
   });
-  return { x, y, width };
+  return { x, y, width, height };
 }
 
 /** Saves <out>/<lang>-<screen>.png, and <lang>-<screen>-<piece>.png for each piece. */
 export async function takeScreen(browser, origin, out, lang, name) {
   const { route, moment = 'lunch', storage, answers, act, pieces = {} } = SCREENS[name];
-  const { page, close } = await openPhone(browser, origin, { lang, moment, storage, answers: answers?.(lang) });
+  const { page, close } = await openPhone(browser, origin, { lang, moment, storage: typeof storage === 'function' ? storage(lang) : storage, answers: answers?.(lang) });
   try {
     await page.goto(origin + route);
     await settle(page, 3200);

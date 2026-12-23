@@ -125,8 +125,13 @@ blush look has blush marble, rose marble and blush.
 
 ## Welcome
 
-The first thing anyone sees is what the app does, not a form: three meals land
-and fill the ring, then "Get started". Setup's bar (`BuiltBar`) counts one plan
+The first thing anyone sees is what the app does, not a form. The headline says
+who it's for without saying who it isn't for ("Eat for how you want to feel"), and
+under it the check-in works before you've told the app anything: tap a face and the
+food changes to fit. The dishes are real ones the app would pick (a test checks), and
+nothing tapped there is kept or sent. The page holds still from one tap to the next.
+A phone shorter than `size.shortScreen` says a little less, so the headline, the faces,
+the food and "Get started" are all in view. Setup's bar (`BuiltBar`) counts one plan
 being built, from the first question to the last.
 
 ## The camera

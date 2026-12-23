@@ -1,78 +1,83 @@
-// The first screen of all. Before it asks for anything, the app shows what it
-// does: three meals land one after another and the gold ring closes. It plays
-// once and then holds still. With Reduce Motion the day is already full.
+// The first screen of all. Before it asks for anything it lets you try the app:
+// tap how you are today, and the food under it changes to fit. The answers and
+// the dishes are the app's own (tests/ui/welcome.test.tsx checks they're what
+// Today would say), and nothing tapped here is kept or sent.
 
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Animated, useWindowDimensions, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 
-import type { FoodArtName } from '@/art/foodArt.ts';
+import type { FeelLevel, Need } from '@core/feelGood.ts';
+import { RECIPES } from '@core/recipes.ts';
+
+import { foodArtFor } from '@/art/foodArtFor.ts';
 import { useSession } from '@/auth/session.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
-import { EnergyRings } from '@/components/EnergyRings.tsx';
-import { FoodArt } from '@/components/FoodArt.tsx';
-import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { Card } from '@/components/Card.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
+import { FeelFace } from '@/components/FeelFace.tsx';
+import { FoodArt, FoodTile } from '@/components/FoodArt.tsx';
 import { Screen } from '@/components/Screen.tsx';
-import { copy, formatGrams } from '@/copy/en-US.ts';
-import { heroDiameter } from '@/home/heroSize.ts';
-import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, feelFace, lineHeight, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-/** An ordinary day: enough protein for most people, from ordinary food. */
-const MEALS: { kind: 'breakfast' | 'lunch' | 'dinner'; art: FoodArtName; grams: number; energy: number }[] = [
-  { kind: 'breakfast', art: 'yogurt', grams: 28, energy: 0.24 },
-  { kind: 'lunch', art: 'taco', grams: 38, energy: 0.57 },
-  { kind: 'dinner', art: 'fish', grams: 46, energy: 0.92 },
-];
-const DAY_GRAMS = MEALS.reduce((sum, m) => sum + m.grams, 0);
+/** The four ways a day can start here: its face, what it asks for, and three dishes that answer it. */
+export const WELCOME_FEELINGS = [
+  { key: 'tired', face: 1, need: 'energy', dishes: ['turkey-chili', 'lentil-bolognese', 'beef-tacos'] },
+  { key: 'stressed', face: 2, need: 'calm', dishes: ['chickpea-salad-sandwich', 'tuna-white-bean-salad', 'shrimp-quinoa-bowl'] },
+  { key: 'craving', face: null, need: 'sweet', dishes: ['berry-pea-smoothie', 'cottage-cheese-pineapple', 'banana-protein-shake'] },
+  { key: 'good', face: 5, need: 'good', dishes: ['black-bean-quinoa-bowl', 'chicken-shawarma-bowl', 'chicken-burrito-bowl'] },
+] as const satisfies readonly { key: string; face: FeelLevel | null; need: Need; dishes: readonly string[] }[];
+type Feeling = (typeof WELCOME_FEELINGS)[number];
 
-function MealTile({ meal, landed }: { meal: (typeof MEALS)[number]; landed: boolean }) {
-  const reduceMotion = useReduceMotion();
-  const [land] = useState(() => new Animated.Value(landed ? 1 : 0));
-  useEffect(() => {
-    if (!landed) return;
-    if (reduceMotion) {
-      land.setValue(1);
-      return;
-    }
-    const anim = Animated.spring(land, { toValue: 1, friction: 6, tension: 90, useNativeDriver: true });
-    anim.start();
-    return () => anim.stop();
-  }, [landed, land, reduceMotion]);
+function FeelingButton({ feeling, picked, onPick }: { feeling: Feeling; picked: boolean; onPick: () => void }) {
+  const word = copy.welcome.feelings[feeling.key];
   return (
-    <View style={styles.meal}>
-      <View style={styles.tile}>
-        <Animated.View style={{ opacity: land, transform: [{ scale: land.interpolate({ inputRange: [0, 1], outputRange: [size.pressScale / 2, 1] }) }] }}>
-          <FoodArt name={meal.art} />
-        </Animated.View>
-      </View>
-      <AppText variant="caption" tone="secondary" align="center">
-        {copy.ideas.meals[meal.kind]}
+    <Pressable
+      testID={`welcome-feel-${feeling.key}`}
+      accessibilityRole="button"
+      accessibilityLabel={word}
+      accessibilityState={{ selected: picked }}
+      aria-selected={picked}
+      onPress={onPick}
+      style={({ pressed }) => [styles.feeling, { opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      {feeling.face ? (
+        <FeelFace level={feeling.face} picked={picked} />
+      ) : (
+        <View style={[styles.craving, picked && styles.cravingOn]}>
+          <FoodArt name="chocolate" width={size.welcomeCraving} />
+        </View>
+      )}
+      <AppText variant="caption" weight="semibold" tone={picked ? 'default' : 'secondary'} align="center">
+        {word}
       </AppText>
-      <Animated.View style={{ opacity: land }}>
-        <AppText variant="small" weight="semibold" tone="protein" align="center">
-          {`+${formatGrams(meal.grams)}`}
-        </AppText>
-      </Animated.View>
+    </Pressable>
+  );
+}
+
+function Dish({ dish }: { dish: string }) {
+  const recipe = RECIPES.find((r) => r.key === dish);
+  if (!recipe) return null;
+  return (
+    <View style={styles.dish} testID={`welcome-dish-${dish}`}>
+      <FoodTile name={foodArtFor(recipe.name)} big />
+      <AppText variant="caption" weight="semibold" align="center" numberOfLines={4} style={styles.dishName}>
+        {recipe.name}
+      </AppText>
     </View>
   );
 }
 
 export function WelcomeScreen() {
   const session = useSession();
-  const reduceMotion = useReduceMotion();
-  const diameter = heroDiameter(useWindowDimensions().height);
-  const [landed, setLanded] = useState(0);
-  const shown = reduceMotion ? MEALS.length : landed;
-  useEffect(() => {
-    if (shown >= MEALS.length) return;
-    const timer = setTimeout(() => setLanded((n) => n + 1), shown === 0 ? duration.welcomeFirst : duration.welcomeMeal);
-    return () => clearTimeout(timer);
-  }, [shown]);
-  const grams = MEALS.slice(0, shown).reduce((sum, m) => sum + m.grams, 0);
-  const energy = shown === 0 ? 0 : MEALS[shown - 1].energy;
+  // A short phone keeps the headline, the faces and the food in view, and says a little less.
+  const short = useWindowDimensions().height < size.shortScreen;
+  const [feeling, setFeeling] = useState<Feeling>(WELCOME_FEELINGS[0]);
+  const answer = copy.feelGood.answers[feeling.need];
 
   return (
     <Screen
@@ -84,30 +89,52 @@ export function WelcomeScreen() {
       }
     >
       <View style={styles.page}>
-        <AppText variant="title" weight="bold" align="center" testID="welcome-name">
-          {copy.welcome.name}
-        </AppText>
-        <View style={styles.day} accessible accessibilityRole="image" accessibilityLabel={copy.welcome.demo(DAY_GRAMS)} testID="welcome-day">
-          <EnergyRings energy={energy} protein={grams / DAY_GRAMS} diameter={diameter} lead="protein">
-            <RollingNumber testID="welcome-grams" value={grams} format={formatGrams} variant="hero" weight="bold" tone="protein" align="center" durationMs={duration.ringSweep} />
-            <AppText variant="small" tone="secondary" align="center">
-              {copy.welcome.protein}
-            </AppText>
-          </EnergyRings>
-          <View style={styles.meals}>
-            {MEALS.map((meal, i) => (
-              <MealTile key={meal.kind} meal={meal} landed={i < shown} />
-            ))}
-          </View>
-        </View>
         <View style={styles.words}>
-          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
+          <AppText variant="bodyLarge" weight="bold" tone="secondary" testID="welcome-name">
+            {copy.welcome.name}
+          </AppText>
+          <AppText variant="headline" weight="bold" accessibilityRole="header">
             {copy.welcome.title}
           </AppText>
-          <AppText tone="secondary" align="center">
-            {copy.welcome.line}
-          </AppText>
         </View>
+        <Card testID="welcome-try">
+          <AppText variant="bodyLarge" weight="semibold" align="center">
+            {copy.feelGood.title}
+          </AppText>
+          <View style={styles.feelings}>
+            {WELCOME_FEELINGS.map((f) => (
+              <FeelingButton
+                key={f.key}
+                feeling={f}
+                picked={f.key === feeling.key}
+                onPick={() => {
+                  playHaptic('select');
+                  setFeeling(f);
+                }}
+              />
+            ))}
+          </View>
+          <View style={styles.answer} accessibilityLiveRegion="polite">
+            <FadeIn key={feeling.key} style={[styles.said, !short && styles.saidRoom]}>
+              <AppText weight="semibold" align="center" testID="welcome-answer">
+                {answer.title}
+              </AppText>
+              {short ? null : (
+                <AppText variant="small" tone="secondary" align="center">
+                  {answer.line}
+                </AppText>
+              )}
+            </FadeIn>
+            <View style={styles.dishes}>
+              {feeling.dishes.map((dish, i) => (
+                <FadeIn key={dish} delayMs={(i + 1) * duration.stagger} style={styles.dish}>
+                  <Dish dish={dish} />
+                </FadeIn>
+              ))}
+            </View>
+          </View>
+        </Card>
+        <AppText tone="secondary">{copy.welcome.line}</AppText>
       </View>
     </Screen>
   );
@@ -116,19 +143,27 @@ export function WelcomeScreen() {
 const styles = sheet(() => ({
   // Spread over the room there is, so a tall phone isn't top-heavy.
   page: { flexGrow: 1, justifyContent: 'space-between', gap: spacing.lg },
-  day: { alignItems: 'center', gap: spacing.xl },
-  meals: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xl },
-  meal: { alignItems: 'center', gap: spacing.xxs },
-  tile: {
-    width: size.welcomeTile,
-    height: size.welcomeTile,
-    borderRadius: radius.lg,
-    borderWidth: size.hairline,
-    borderColor: color.border,
-    backgroundColor: color.surface,
+  feelings: { flexDirection: 'row' },
+  feeling: { flex: 1, alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin },
+  /** Drawn like the faces beside it: the same circle and the same line. */
+  craving: {
+    width: size.welcomeCravingRing,
+    height: size.welcomeCravingRing,
+    margin: (size.feelFace - size.welcomeCravingRing) / 2,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: feelFace.line,
+    backgroundColor: feelFace.fill,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: spacing.xs,
   },
-  words: { gap: spacing.sm },
+  cravingOn: { backgroundColor: feelFace.picked },
+  answer: { gap: spacing.md, paddingTop: spacing.md, borderTopWidth: size.hairline, borderTopColor: color.border },
+  said: { gap: spacing.xxs },
+  /** Room for the longest answer and the longest dish, so the page holds still from one tap to the next. */
+  saidRoom: { minHeight: lineHeight.body + spacing.xxs + lineHeight.small * 2 },
+  dishName: { minHeight: lineHeight.caption * 3 },
+  dishes: { flexDirection: 'row', gap: spacing.sm },
+  dish: { flex: 1, alignItems: 'center', gap: spacing.sm },
+  words: { gap: spacing.xs },
 }));

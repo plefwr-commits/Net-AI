@@ -105,6 +105,29 @@ const session = () => ({
   user: { id: USER_ID, aud: 'authenticated', role: 'authenticated', email: 'sam@example.com', is_anonymous: false, app_metadata: {}, user_metadata: {}, identities: [], created_at: at(DAYS + 1, 9) },
 });
 
+const NOTES = { en: ['My sister called.', 'Ten quiet minutes before anyone woke up.'], es: ['Me llamó mi hermana.', 'Diez minutos de calma antes de que despertara nadie.'] };
+/** daysAgo, sleep, energy, mood, calm, gut, craving */
+const FELT = [[1, 3, 3, 4, 4, 4, null], [2, 4, 4, 5, 4, 5, null], [4, 2, 2, 3, 2, 4, 'sweet'], [5, 4, 4, 4, 4, 4, null], [6, 3, 3, 4, 3, 4, null]];
+const felt = ([daysAgo, sleep, energy, mood, calm, gut, craving]) => ({ date: dateAgo(daysAgo), sleep, energy, mood, calm, gut, craving, at: at(daysAgo, 8) });
+
+/**
+ * What Sam keeps for herself: how the days felt, her cycle, and time for her.
+ * `checked` is a day she has already said she's low on energy.
+ */
+export const hers = (lang, { checked = true, topics = ['cycle', 'energy', 'calm'] } = {}) => ({
+  'net-ai/feel-good/v1': { on: true, topics, days: [...(checked ? [felt([0, 4, 2, 4, 3, 4, null])] : []), ...FELT.map(felt)] },
+  'net-ai/cycle/v1': { on: true, cycleDays: 28, periodDays: 5, starts: [dateAgo(9), dateAgo(37), dateAgo(65)], symptoms: [] },
+  'net-ai/kind/v1': {
+    days: [
+      { date: dateAgo(0), kind: 'warmDrink', breath: false, note: null },
+      { date: dateAgo(1), kind: 'walk', breath: true, note: NOTES[lang][0] },
+      { date: dateAgo(2), kind: 'friend', breath: true, note: null },
+      { date: dateAgo(3), kind: 'sitDown', breath: true, note: NOTES[lang][1] },
+    ],
+    turn: null, shortBreaths: false,
+  },
+});
+
 /** What the phone itself would have kept by now. `extra` adds to it for one picture. */
 export function phoneStorage(lang, moment, extra = {}) {
   const mine = {

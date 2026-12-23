@@ -119,11 +119,10 @@ export const esPart1: Part1 = {
   },
   welcome: {
     name: 'Net AI',
-    title: 'Foto a tu plato.\nLlena el anillo.',
-    line: 'Net AI lee la proteína y las calorías de una foto y te muestra qué comer después.',
+    title: 'Come para\nsentirte bien.',
+    line: 'Ideas de comida para el día que tienes, tus platos con una foto y ayuda para tu ciclo, un bebé en casa y la perimenopausia.',
     start: 'Empezar',
-    protein: 'de proteína hoy',
-    demo: (grams: number) => `Un día de ejemplo. Tres comidas llenan el anillo hasta ${formatGrams(grams)} de proteína.`,
+    feelings: { tired: 'Cansancio', stressed: 'Estrés', craving: 'Antojo', good: 'Bien' },
   },
   setup: {
     goalTitle: '¿Qué quieres lograr?',

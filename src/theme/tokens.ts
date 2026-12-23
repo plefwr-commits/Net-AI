@@ -662,8 +662,10 @@ export const size = {
   /** A list row: an icon tile, a title and a line under it. */
   rowMin: 64,
   iconTile: 40,
-  /** A meal's tile on the welcome screen. */
-  welcomeTile: 64,
+  /** The picture that stands where the camera will be, before the phone says yes. */
+  cameraTile: 64,
+  /** Phones shorter than this get the short form of the welcome screen. */
+  shortScreen: 700,
   /** A food drawing: on a tile, in a list row, and big in the middle of a moment. */
   foodArt: 40,
   foodArtRow: 30,
@@ -948,6 +950,9 @@ export const size = {
   feelBubble: 38,
   /** Women part 1: a check-in face, a dish on the check-in's answer, and a day's dot in the 7-day rows (least and most). */
   feelFace: 44,
+  /** The craving among the welcome screen's faces: a circle like theirs, and the drawing in it. */
+  welcomeCravingRing: 40,
+  welcomeCraving: 24,
   feelWeekDot: 26,
   feelWeekDotLeast: 10,
   /** The column with each feeling's name. */
@@ -1185,9 +1190,6 @@ export const duration = {
   /** Stagger between parts that appear in sequence. */
   stagger: 150,
   ringSweep: 1100,
-  /** The welcome screen: a breath before the first meal lands, then the time between meals. */
-  welcomeFirst: 500,
-  welcomeMeal: 1000,
   confetti: 1800,
   float: 1200,
   flicker: 1300,
