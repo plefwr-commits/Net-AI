@@ -5,6 +5,7 @@
 // mode live in Health, so nothing is in two places.
 
 import { toAppDay } from '@core/days.ts';
+import { helpTopicsFor } from '@core/feelGood.ts';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -29,7 +30,8 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { useShoppingList } from '@/cook/shoppingList.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
-import { feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
+import { useCycle } from '@/cycle/cycle.ts';
+import { chosenTopics, feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { copy, formatGrams, formatNumber } from '@/copy/en-US.ts';
 import { useLanguage } from '@/copy/language.ts';
@@ -72,12 +74,22 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
   const shoppingToGet = useShoppingList().filter((i) => !i.checked).length;
   const learned = useTaste();
   const feelGood = useFeelGood();
+  const cycle = useCycle();
   const todayDate = toAppDay(nowMs, timeZone).date;
   const planned = usePlan(todayDate).filter((d) => !d.cooked && d.date >= todayDate).length;
 
   if (!profile) return <Redirect href="/" />;
   const targets = computeTargets(profile, appNow().date);
   const isGuest = session.isGuest;
+  const helpOptions = helpTopicsFor(profile);
+  const helpCount = chosenTopics(feelGood.topics, helpOptions, cycle.on).length;
+  const feelGoodLine = !feelGoodOn(feelGood.on, profile.sex)
+    ? copy.feelGood.settingsRowOff
+    : helpCount > 0
+      ? copy.feelGood.settingsRowTopics(helpCount)
+      : helpOptions.includes('cycle')
+        ? copy.feelGood.settingsRowChoose
+        : copy.feelGood.settingsRowOn;
 
   async function onDelete() {
     setDeleting(true);
@@ -230,7 +242,7 @@ export function SettingsScreen({ inTab = false }: { inTab?: boolean }) {
             testID="open-feel-good"
             icon="heart-outline"
             title={copy.feelGood.settingsTitle}
-            line={!feelGoodOn(feelGood.on, profile.sex) ? copy.feelGood.settingsRowOff : feelGood.topics.length > 0 ? copy.feelGood.settingsRowTopics(feelGood.topics.length) : copy.feelGood.settingsRowOn}
+            line={feelGoodLine}
             onPress={() => router.push('/settings/feel-good')}
           />
           <LinkRow testID="open-preferences" icon="options-outline" title={copy.settings.generalRow} line={copy.settings.generalLine(copy.settings.languages[language.choice], copy.setup.units[profile.unitPreference])} onPress={() => router.push('/settings/preferences')} />

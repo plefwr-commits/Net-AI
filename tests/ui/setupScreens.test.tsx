@@ -2,6 +2,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { ensureGuest, sessionStore } from '@/auth/session.ts';
+import { clearCycle } from '@/cycle/cycle.ts';
+import { clearFeelGood, setHelpTopics } from '@/feelGood/feelGood.ts';
 import { cacheProfile, profileStore, type Profile } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { AboutYouStep } from '@/screens/setup/AboutYouStep.tsx';
@@ -307,6 +309,23 @@ describe('Setup step 3: the reveal', () => {
     expect(text).toContain('Based on your age, height, weight and a lightly active day.');
     expect(text).toContain('Net AI gives estimates, not medical advice.');
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+  });
+
+  it('shows the help they asked for as part of the plan, and nothing when they asked for none (Women part 6)', async () => {
+    sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });
+    await cacheProfile(profile);
+    await render(<RevealStep />);
+    expect(screen.queryByTestId('reveal-help')).toBeNull();
+    await act(async () => {
+      await setHelpTopics(['cycle', 'energy']);
+    });
+    const help = allText(screen.getByTestId('reveal-help')).join(' | ');
+    expect(help).toContain('Also ready for you');
+    expect(help).toContain('My cycle');
+    expect(help).toContain('Feeling tired');
+    expect(help).not.toContain('Stress');
+    await clearFeelGood('user-1', { erase: true });
+    await clearCycle('user-1', { erase: true });
   });
 
   it('shows the final number at once when Reduce Motion is on', async () => {

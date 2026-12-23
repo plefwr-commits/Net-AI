@@ -4,10 +4,11 @@
 // hotline. Ideas and estimates, never medical advice.
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
 import { dayNumber } from '@core/days.ts';
-import { foodsForNeeds, HELP_TOPICS, type HelpTopic, TOPIC_NEEDS } from '@core/feelGood.ts';
+import { foodsForNeeds, HELP_TOPICS, type HelpTopic, helpTopicsFor, TOPIC_NEEDS } from '@core/feelGood.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
@@ -19,6 +20,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { feelGoodOn, setHelpTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
@@ -36,12 +38,16 @@ type Page = Exclude<HelpTopic, 'cycle'>;
 export function HelpScreen() {
   const params = useLocalSearchParams<{ topic?: string }>();
   const foods = useFoodsNow();
+  const [justKept, setJustKept] = useState(false);
   const topic = HELP_TOPICS.find((t): t is Page => t !== 'cycle' && t === params.topic) ?? null;
   if (!foods) return <Redirect href="/" />;
   if (!topic) return <Redirect href="/settings/feel-good" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { profile, now, prefs, today } = foods;
+  const { profile, now, prefs, today, data } = foods;
+  // Opened from Coach or a link, the page can be kept on the Health tab, which shows help while the check-in is on.
+  const canKeep = feelGoodOn(data.on, profile.sex) && helpTopicsFor(profile).includes(topic);
+  const kept = data.topics.includes(topic);
   const page = copy.feelGood.pages[topic];
   const baby = topic === 'baby' ? copy.feelGood.pages.baby : null;
   const dishes = foodsForNeeds({
@@ -113,6 +119,23 @@ export function HelpScreen() {
           ))}
         </Card>
       </Section>
+      {canKeep && !kept ? (
+        <SecondaryButton
+          testID="help-keep"
+          label={copy.feelGood.helpKeep}
+          onPress={() => {
+            playHaptic('stepDone');
+            setJustKept(true);
+            void setHelpTopics([...data.topics, topic]);
+          }}
+        />
+      ) : null}
+      {canKeep && kept && justKept ? (
+        <AppText variant="small" weight="semibold" tone="accent" align="center" accessibilityLiveRegion="polite" testID="help-kept">
+          {copy.feelGood.helpKept}
+        </AppText>
+      ) : null}
+      {canKeep && kept ? <TextLink testID="help-change" label={copy.feelGood.helpChange} onPress={() => router.push('/settings/feel-good')} /> : null}
       {topic === 'calm' ? <SecondaryButton testID="help-support" label={copy.feelGood.pages.calm.supportLink} onPress={() => router.push('/support')} /> : null}
       <AppText variant="small" tone="secondary">
         {copy.feelGood.estimates}

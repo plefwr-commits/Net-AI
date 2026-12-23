@@ -144,6 +144,25 @@ export const feelGoodCopy = {
   helpTitle: 'Extra help for you',
   helpChoose: 'Choose what you want help with',
   helpChange: 'Change what you see',
+  /** Under the way in, for someone who has chosen none. */
+  helpOthers: 'A new baby, perimenopause, feeling tired, or stress and sleep.',
+  /** Asked once on Today, of someone who has chosen none. */
+  helpAsk: 'Want extra help with anything?',
+  helpAskLine: 'Tap what fits your life right now. It stays on this phone.',
+  helpAskLater: 'Not now',
+  /** On a page of help that isn't on their Health tab yet. */
+  helpKeep: 'Keep this page on my Health tab',
+  helpKept: 'It is on your Health tab now.',
+  /** Coach, when a message is about something the app has a page for. The page opens with one tap. */
+  coachHelp: {
+    cycle: 'Your cycle can change your hunger, energy and sleep. This page follows it with you, with food for each phase, and it says when to see your doctor.',
+    baby: 'You need good food and good care right now. This page has food that is safe and easy, and it says when to call your doctor.',
+    perimenopause: 'A lot changes in these years, and food can help you stay strong. This page has what helps, and it says when to see your doctor.',
+    energy: 'Being tired can have many causes, and food is one part of it. This page has iron-rich dishes, and it says when to ask your doctor.',
+    calm: 'That sounds like a lot to carry. This page has easy food and a slow breath you can take right now.',
+  },
+  /** Coach, for pain or bleeding while pregnant or after a birth. */
+  coachCall: 'If you are pregnant, cramps, pain or bleeding are a reason to call your doctor or midwife today. After a birth, very heavy bleeding, a fever or fainting needs a call right away. If it feels like an emergency, call 911.',
   topics: {
     cycle: { label: 'My cycle', detail: 'Food and movement that follow each phase.' },
     baby: { label: 'Pregnancy or a new baby', detail: 'Food that is safe and easy, and care for you too.' },
@@ -154,10 +173,11 @@ export const feelGoodCopy = {
   privateNote: 'Your answers and choices stay on this phone.',
 
   // ---------- Settings
-  settingsTitle: 'Feel-good check-in',
-  settingsLine: 'A quick check each day that answers with food.',
+  settingsTitle: 'Check-in and extra help',
+  settingsLine: 'A quick check each day that answers with food, and help with what you choose.',
   settingsRowOff: 'Off',
   settingsRowOn: 'On',
+  settingsRowChoose: 'Your cycle, a new baby, perimenopause and more',
   settingsRowTopics: (n: number) => `On, with help for ${n} ${plural(n, 'thing', 'things')}`,
   toggle: 'Show it on Today',
   toggleDetail: 'Sleep, energy, mood, stress, tummy and cravings. About ten seconds.',

@@ -9,7 +9,7 @@ turn these on. Six parts, one at a time:
 3. A more feminine look, to about half (done)
 4. Words and tone (done)
 5. The first screen and the store page (done)
-6. Anything still open
+6. Bringing the hidden help forward (done)
 
 ## Part 1: features that help women
 
@@ -206,3 +206,46 @@ Now it asks how you are:
   GLP-1, and the plant garden. Every screen on them is the real app.
 - `npm test` checks the limits, that women's needs come before Coach in the text, and that
   no sports words or body promises creep in.
+
+## Part 6: the hidden help, brought forward
+
+What was still open: someone who skipped setup's question found her cycle near the bottom of
+the Health tab, under the GLP-1 row. Perimenopause, a new baby, feeling tired and stress were
+nowhere on it, and Settings only said "Feel-good check-in: On".
+
+- **Health tab:** "Extra help for you" sits right under the score. What she chose comes first,
+  then a minute for herself, and iron, calcium and fiber. If she chose nothing, her cycle is
+  first (the baby page while pregnant or breastfeeding), and the last row names what else
+  there is.
+- **Today** asks once, from the second day: "Want extra help with anything?" One tap adds it
+  and opens its page. "Not now" puts it away for good. It never shows to men, to someone who
+  chose already, or to anyone who turned the check-in off.
+- **Setup's last screen** shows what she asked for as part of her plan ("Also ready for you").
+- **Settings:** the row is "Check-in and extra help" and names what's in it. "My cycle" there
+  is the same switch as the cycle page: taking it back keeps the dates.
+- **Each page of help** can be kept on the Health tab with one tap.
+- **Coach** opens the page that fits when she mentions it ("hot flashes keep me up", "tengo
+  cólicos"), with or without the AI. A cramp gets the tip for it. Very heavy bleeding, or pain
+  or bleeding while pregnant, gets "call your doctor" first, in the app's own words, never the
+  AI's.
+- **Names:** in the warm voice it's "Your cycle", not "Cycle-aware mode". The cycle page now
+  always says when to call a doctor, like the other pages.
+- **Words:** fewer lines sell protein where they can talk about her: Craving Flip, eating out,
+  Coach's hello and Coach's facts.
+
+Counted the same way before Part 1 and now (English, warm voice), phrases with:
+
+| | Before | Now |
+|---|---|---|
+| Game words (quests, XP, levels, streaks, badges) | 136 | 65 |
+| Women, menopause, perimenopause | 0 | 10 |
+| Calm, stress, glow, balance | 3 | 18 |
+| Protein | 312 | 303 |
+
+Protein stays high because it's the number the app keeps: most of those are labels such as
+"38g protein".
+
+Private: what she chose, and that she was asked, stay on the phone (`net-ai/feel-good/v1`).
+A usage event only says a Coach button of the kind "help" was tapped, never which page.
+
+Men's Today and Health are the same as before. In Settings, that one row has its new name.

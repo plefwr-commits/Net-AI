@@ -113,9 +113,12 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
 
   return (
     <View style={styles.check} testID="cycle-symptoms">
-      <AppText variant="small" weight="semibold">
-        {t.symptomsTitle}
-      </AppText>
+      {/* On the cycle page, the section above already asks it. */}
+      {compact ? (
+        <AppText variant="small" weight="semibold">
+          {t.symptomsTitle}
+        </AppText>
+      ) : null}
       <View style={styles.chips}>
         <Pressable
           testID="cycle-symptom-good"
@@ -148,11 +151,6 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
         })}
       </View>
       {tip}
-      {!compact && kinds.length > 0 ? (
-        <AppText variant="small" tone="secondary" testID="cycle-care">
-          {t.care}
-        </AppText>
-      ) : null}
     </View>
   );
 }

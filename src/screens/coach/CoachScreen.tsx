@@ -95,6 +95,7 @@ import { useCoachNudgesOn } from '@/reminders/coachNudgePrefs.ts';
 import { openPhoneSettings, turnOnCoachNudges } from '@/reminders/index.ts';
 import { useStore } from '@/state/store.ts';
 import { usePrices } from '@/value/prices.ts';
+import { openTopic } from '@/screens/feelGood/openTopic.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 import { colorMap } from '@/theme/perLook.ts';
 import { sheet } from '@/theme/sheet.ts';
@@ -119,9 +120,10 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   out: 'restaurant',
   grab: 'link',
   value: 'pricetag',
+  help: 'heart',
 };
 
-const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | CoachMove>, Href> = {
+const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | CoachMove>, Href> = {
   log: '/log',
   ideas: '/ideas',
   flip: '/swap',
@@ -192,6 +194,7 @@ function runAction(action: CoachAction, kit: Kit) {
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
   else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
+  else if (action.kind === 'help') openTopic(action.help ?? 'calm');
   else if (action.kind === 'grab' && action.url) router.push({ pathname: '/grab', params: { from: 'coach', url: action.url } });
   else router.push(ACTION_ROUTE[action.kind]);
 }
@@ -201,6 +204,7 @@ function actionLabel(a: CoachAction): string {
   if (isMoveAction(a.kind)) return copy.coachChat.moves[a.kind].title;
   if (a.kind === 'out' && a.place) return copy.coachChat.actions.outAt(a.place);
   if (a.kind === 'grab' && a.url) return copy.coachChat.actions.grabThis;
+  if (a.kind === 'help') return a.help === 'cycle' ? copy.cycle.title : copy.feelGood.topics[a.help ?? 'calm'].label;
   return copy.coachChat.actions[a.kind];
 }
 

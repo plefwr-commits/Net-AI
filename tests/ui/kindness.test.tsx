@@ -74,7 +74,7 @@ async function flush() {
 async function put(kind: Partial<KindData> = {}, days: FeelGoodDay[] = []) {
   await act(async () => {
     kindStore.set({ userId: 'user-1', days: [], turn: null, shortBreaths: false, ...kind });
-    feelGoodStore.set({ userId: 'user-1', on: null, topics: [], days });
+    feelGoodStore.set({ userId: 'user-1', on: null, topics: [], asked: false, days });
   });
 }
 
@@ -183,7 +183,7 @@ describe('One kind thing on Today (Women part 2)', () => {
     await renderHome(man);
     expect(screen.queryByTestId('kind-card')).toBeNull();
     await screen.unmount();
-    await act(async () => feelGoodStore.set({ userId: 'user-1', on: false, topics: [], days: [] }));
+    await act(async () => feelGoodStore.set({ userId: 'user-1', on: false, topics: [], asked: false, days: [] }));
     await renderHome();
     expect(screen.queryByTestId('kind-card')).toBeNull();
   });

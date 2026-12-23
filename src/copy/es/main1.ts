@@ -221,6 +221,7 @@ export const esPart1: Part1 = {
     revealWhy: 'Según tu edad, estatura, peso y un día con poca actividad.',
     revealWhyGain: 'Según tu edad, estatura, peso y un día con poca actividad, con espacio para construir.',
     revealWhyFloor: 'Fijado en el mínimo seguro para tu cuerpo.',
+    revealHelp: 'También está listo para ti',
     estimatesLine: 'Net AI da aproximaciones, no consejo médico.',
     startLogging: 'Empezar a registrar',
     tryPhotoScan: 'Prueba con una foto',

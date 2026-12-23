@@ -19,7 +19,7 @@ import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { clearCalm } from '@/calm/calm.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
-import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
+import { addStart, clearCycle, cycleStore, setCycle } from '@/cycle/cycle.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { clearFeelGood, feelGoodStore, type FeelGoodData } from '@/feelGood/feelGood.ts';
 import { resetGardenState } from '@/garden/garden.ts';
@@ -78,7 +78,7 @@ function expectNothingSent() {
 const answers = (date: string, level: FeelLevel, over: Partial<FeelGoodDay> = {}): FeelGoodDay => ({ date, sleep: level, energy: level, mood: level, calm: level, gut: level, craving: null, at: `${date}T15:00:00.000Z`, ...over });
 
 async function put(over: Partial<FeelGoodData>) {
-  await act(async () => feelGoodStore.set({ userId: 'user-1', on: null, topics: [], days: [], ...over }));
+  await act(async () => feelGoodStore.set({ userId: 'user-1', on: null, topics: [], asked: false, days: [], ...over }));
 }
 
 async function flush() {
@@ -349,11 +349,117 @@ describe('Extra help (Women part 1)', () => {
     expect(screen.queryByTestId('health-feel-good')).toBeNull();
   });
 
+  it('names the cycle first on the Health tab for a woman who chose nothing, and says what else there is (Women part 6)', async () => {
+    await open(<HealthScreen />);
+    const rows = screen.getAllByTestId(/^health-(cycle|for-you|nutrients|choose|glp1|lab|report)$/).map((r) => r.props.testID);
+    expect(rows).toEqual(['health-cycle', 'health-for-you', 'health-nutrients', 'health-choose', 'health-glp1', 'health-lab', 'health-report']);
+    expect(words('health-choose')).toContain('perimenopause');
+    await fireEvent.press(screen.getByTestId('health-choose'));
+    expect(router.push).toHaveBeenCalledWith('/settings/feel-good');
+    await screen.unmount();
+    // Someone who chose other help still has the cycle, with the rest of the ways in.
+    await put({ topics: ['energy'] });
+    await open(<HealthScreen />);
+    const after = screen.getAllByTestId(/^health-(cycle|topic-energy|choose|glp1)$/).map((r) => r.props.testID);
+    expect(after).toEqual(['health-topic-energy', 'health-choose', 'health-glp1', 'health-cycle']);
+    await screen.unmount();
+    // Pregnant or breastfeeding, the baby page takes its place.
+    await put({});
+    await open(<HealthScreen />, pregnant);
+    expect(screen.getByTestId('health-topic-baby')).toBeTruthy();
+    expect(screen.queryByTestId('health-cycle')).toBeNull();
+    expect(words('health-choose')).not.toContain('perimenopause');
+    await screen.unmount();
+    // A man's Health tab is the one he had.
+    await open(<HealthScreen />, man);
+    expect(screen.queryByTestId('health-choose')).toBeNull();
+    expect(screen.getAllByTestId(/^health-(cycle|glp1)$/).map((r) => r.props.testID)).toEqual(['health-glp1', 'health-cycle']);
+  });
+
+  it('is offered once on Today to a woman who chose nothing, and a tap opens the page (Women part 6)', async () => {
+    await renderHome();
+    expect(screen.getAllByTestId(/^help-ask-(cycle|baby|perimenopause|energy|calm)$/)).toHaveLength(HELP_TOPICS.length);
+    expect(words('help-ask-card')).not.toMatch(BANNED);
+    await fireEvent.press(screen.getByTestId('help-ask-perimenopause'));
+    await flush();
+    expect(feelGoodStore.get()).toMatchObject({ topics: ['perimenopause'], asked: true });
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/help', params: { topic: 'perimenopause' } });
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+    expectNothingSent();
+  });
+
+  it('never asks again after "Not now", even when the app reopens (Women part 6)', async () => {
+    await renderHome();
+    await fireEvent.press(screen.getByTestId('help-ask-later'));
+    await flush();
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+    expect(JSON.parse((await AsyncStorage.getItem(KEY)) ?? '{}')).toMatchObject({ topics: [], asked: true });
+    await screen.unmount();
+    await clearFeelGood('user-1', { erase: false });
+    await renderHome();
+    expect(screen.getByTestId('feel-good-card')).toBeTruthy();
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+    expectNothingSent();
+  });
+
+  it('is not offered to men, to someone who already follows their cycle, or to anyone who turned the check-in off (Women part 6)', async () => {
+    await renderHome([], man);
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+    await screen.unmount();
+    await put({ on: false });
+    await renderHome();
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+    await screen.unmount();
+    await put({});
+    await setCycle({ on: true });
+    await renderHome();
+    expect(screen.queryByTestId('help-ask-card')).toBeNull();
+  });
+
+  it('can be kept on the Health tab from its page (Women part 6)', async () => {
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ topic: 'calm' });
+    await open(<HelpScreen />);
+    expect(screen.queryByTestId('help-change')).toBeNull();
+    await fireEvent.press(screen.getByTestId('help-keep'));
+    await flush();
+    expect(feelGoodStore.get().topics).toEqual(['calm']);
+    expect(words('help-kept')).toBe('It is on your Health tab now.');
+    expect(screen.queryByTestId('help-keep')).toBeNull();
+    await fireEvent.press(screen.getByTestId('help-change'));
+    expect(router.push).toHaveBeenCalledWith('/settings/feel-good');
+    await screen.unmount();
+    // A man's Health tab doesn't show help while his check-in is off, so nothing says it would.
+    await put({});
+    await open(<HelpScreen />, man);
+    expect(screen.queryByTestId('help-keep')).toBeNull();
+  });
+
+  it('shows the cycle as chosen in Settings while it is on, and taking it back keeps the dates (Women part 6)', async () => {
+    await addStart('2026-11-20');
+    await open(<FeelGoodSettingsScreen />);
+    expect(screen.getByTestId('help-topic-cycle').props.accessibilityState).toMatchObject({ checked: true });
+    await fireEvent.press(screen.getByTestId('help-topic-cycle'));
+    await flush();
+    expect(cycleStore.get()).toMatchObject({ on: false, starts: ['2026-11-20'] });
+    await fireEvent.press(screen.getByTestId('help-topic-cycle'));
+    await flush();
+    expect(cycleStore.get()).toMatchObject({ on: true, starts: ['2026-11-20'] });
+    await screen.unmount();
+    // Paused while pregnant, it isn't offered, so choosing something else doesn't touch it.
+    await open(<FeelGoodSettingsScreen />, pregnant);
+    expect(screen.queryByTestId('help-topic-cycle')).toBeNull();
+    await fireEvent.press(screen.getByTestId('help-topic-baby'));
+    await flush();
+    expect(cycleStore.get().on).toBe(true);
+    expect(feelGoodStore.get().topics).toEqual(['cycle', 'baby']);
+    expectNothingSent();
+  });
+
   it('is forgotten when the account is deleted', async () => {
     await put({ topics: ['calm'], days: [answers(TODAY, 2)] });
     await AsyncStorage.setItem(KEY, '{}');
     await clearFeelGood('user-1', { erase: true });
     expect(await AsyncStorage.getItem(KEY)).toBeNull();
-    expect(feelGoodStore.get()).toEqual({ userId: null, on: null, topics: [], days: [] });
+    expect(feelGoodStore.get()).toEqual({ userId: null, on: null, topics: [], asked: false, days: [] });
   });
 });

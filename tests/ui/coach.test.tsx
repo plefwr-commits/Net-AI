@@ -377,6 +377,38 @@ describe('Ask Coach (Stage 32)', () => {
     expect(router.push).toHaveBeenCalledWith('/protein-value');
   });
 
+  it('something the app has a page for opens that page, by Coach alone or after Claude (Women part 6)', async () => {
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'hot flashes keep me up at night');
+    await press('coach-send');
+    expect(text()).toContain(copy.feelGood.coachHelp.perimenopause);
+    expect(label('coach-action-help')).toBe(copy.feelGood.topics.perimenopause.label);
+    await press('coach-action-help');
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/help', params: { topic: 'perimenopause' } });
+
+    // Claude's own answer keeps its words, with the page under it.
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'Warm soup and an early night can help.', actions: ['ideas'], suggestions: [] }, error: null });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'my period cramps are bad');
+    await press('coach-send');
+    expect(text()).toContain('Warm soup and an early night can help.');
+    expect(label('coach-action-ideas')).toBe(copy.coachChat.actions.ideas);
+    await fireEvent.press(screen.getAllByTestId('coach-action-help')[1]);
+    expect(router.push).toHaveBeenCalledWith('/cycle');
+
+    // Pain or bleeding while pregnant gets the app's own careful words, never the AI's.
+    const asked = invoke.mock.calls.length;
+    await fireEvent.changeText(screen.getByTestId('coach-input'), "I'm pregnant and bleeding a little");
+    await press('coach-send');
+    expect(invoke.mock.calls).toHaveLength(asked);
+    expect(text()).toContain(copy.feelGood.coachCall);
+
+    // Kept with today's chat on the phone, and what it was about is never tracked.
+    const saved = JSON.parse((await AsyncStorage.getItem('net-ai/coach/v1/user-1'))!);
+    expect(saved.messages.flatMap((m: { actions: unknown[] }) => m.actions)).toContainEqual({ kind: 'help', help: 'perimenopause' });
+    expect(track).toHaveBeenCalledWith('coach_action_tapped', { kind: 'help' });
+    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/perimenopause|cycle|hot flash|cramps/i);
+  });
+
   it('a recipe link pasted in offers to grab it, with no AI needed (Stage 38)', async () => {
     await open();
     await fireEvent.changeText(screen.getByTestId('coach-input'), 'can you make this healthier https://vm.tiktok.com/ZMabc/ ?');
@@ -847,6 +879,32 @@ describe('the built-in coach', () => {
   const extras = { name: null, gentle: false, prefs: { diet: 'any' as const, avoid: [], focus: null } };
   const vegan = { ...extras, prefs: { diet: 'vegan' as const, avoid: [], focus: null } };
 
+  it('gives a page of help to what fits one, and its own answer to the rest (Women part 6)', () => {
+    const help = (text: string, over: Partial<CoachContext> = {}, more = {}) => builtInCoachReply(text, { ...ctx, ...over }, { ...extras, ...more }).actions.find((a) => a.kind === 'help')?.help ?? null;
+    expect(help('my cramps are bad')).toBe('cycle');
+    expect(help('what should I eat on my period')).toBe('cycle');
+    expect(help("I'm pregnant, what's a good snack")).toBe('baby');
+    expect(help("I'm always tired")).toBe('energy');
+    expect(help("I'm so stressed")).toBe('calm');
+    expect(help('estoy muy cansada')).toBe('energy');
+    // A cramp gets the tip for it; something heavy, or pain while pregnant, gets the doctor first.
+    expect(builtInCoachReply('my cramps are bad', ctx, extras).text).toBe(copy.cycle.coachSymptom(copy.cycle.tips.cramps));
+    expect(builtInCoachReply('my periods are really heavy', ctx, extras)).toMatchObject({ text: copy.cycle.coachHeavy, urgent: true, actions: [{ kind: 'help', help: 'cycle' }] });
+    for (const text of ["I'm pregnant and I'm bleeding", 'estoy embarazada y tengo cólicos', 'postpartum fever']) {
+      expect(builtInCoachReply(text, ctx, extras)).toMatchObject({ text: copy.feelGood.coachCall, urgent: true, actions: [{ kind: 'help', help: 'baby' }] });
+    }
+    // Pregnant or breastfeeding, cramps go to the page that says when to call.
+    expect(builtInCoachReply('my cramps are bad', ctx, { ...extras, gentle: true }).text).toBe(copy.feelGood.coachCall);
+    expect(help('my cramps are bad', {}, { gentle: true })).toBe('baby');
+    // Coach's own answers stay where they fit better, and a hard moment always gets care.
+    expect(help("I'm so tired, what's for dinner")).toBeNull();
+    expect(help('does ozempic change my period')).toBeNull();
+    expect(builtInCoachReply("I'm so stressed I want to stop eating", ctx, extras).text).toBe(r.care);
+    expect(builtInCoachReply("I'm pregnant and not eating", ctx, extras).text).toBe(r.care);
+    // A short night already has an answer about that night.
+    expect(builtInCoachReply("I'm so tired", { ...ctx, recovery: { reasons: ['short_night'] } }, extras).text).toBe(copy.recovery.coachSleep);
+  });
+
   it('names the cheapest protein for how they eat, with their prices (Stage 49)', () => {
     const v = copy.value;
     expect(builtInCoachReply('cheapest protein?', ctx, extras)).toEqual({
@@ -911,8 +969,8 @@ describe('the built-in coach', () => {
     expect(builtInCoachReply('I have bad cramps today', luteal, extras)).toMatchObject({ text: c.coachSymptom(c.tips.cramps), actions: [{ kind: 'ideas' }] });
     expect(builtInCoachReply('so bloated, what should I eat?', luteal, extras).text).toContain('Go easy on salty foods');
     expect(builtInCoachReply('so bloated, what should I eat?', luteal, extras).text).toContain('check in with your doctor');
-    // Without the mode, the same words are an ordinary question.
-    expect(builtInCoachReply('I have bad cramps today', ctx, extras).text).not.toBe(c.coachSymptom(c.tips.cramps));
+    // Women part 6: without the mode, the same tip, and the way to the page.
+    expect(builtInCoachReply('I have bad cramps today', ctx, extras)).toMatchObject({ text: c.coachSymptom(c.tips.cramps), actions: [{ kind: 'help', help: 'cycle' }] });
     // A medicine question stays a medical one, and a hard moment still comes first.
     expect(builtInCoachReply('can I take meds for cramps', luteal, extras).text).toBe(r.medical);
     expect(builtInCoachReply("I'm not eating because of cramps", luteal, extras).topic).toBe('care');

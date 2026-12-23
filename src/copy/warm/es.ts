@@ -187,7 +187,7 @@ export const warmCopyEs: Part<Copy> = {
       performance: 'Come bien hoy, y mañana se va a sentir más fácil.',
     },
   },
-  flip: { tagline: 'La comida que quieres, con más proteína.', xp: '+25 puntos' },
+  flip: { tagline: 'La comida que quieres, y que sí te llena.', xp: '+25 puntos' },
   power: { name: 'Movimiento', tagline: 'Una caminata cuenta. Bailar en la cocina, también.', xp: '+15 puntos' },
   health: {
     subtitle: 'Hecho para tu cuerpo, con lo que registras. Toca para ver más.',
@@ -386,7 +386,7 @@ export const warmCopyEs: Part<Copy> = {
     actions: { workout: 'Registrar entrenamiento', outAt: (place: string) => `Mi pedido en ${place}` },
     reply: {
       hello: (name: string | null) =>
-        `${name === null ? '¡Hola!' : `¡Hola, ${name}!`} Conozco tu día hasta ahora. Pregúntame qué comer después, cómo va tu proteína o qué hacer con un antojo.`,
+        `${name === null ? '¡Hola!' : `¡Hola, ${name}!`} Conozco tu día hasta ahora. Pregúntame qué comer después, qué hacer con un antojo o qué ayuda con el cansancio.`,
       proteinStart: (target: number, dish: string, grams: number) => `Todavía no registras nada hoy. ${dish} es un buen lugar para empezar, con ${n(grams)}g de proteína para tus ${n(target)}g.`,
       proteinThere: (grams: number, target: number, toGo: number, dish: string, has: number) =>
         `Llevas ${n(grams)}g de ${n(target)}g de proteína, así que faltan ${n(toGo)}g. ${dish} tiene ${n(has)}g, y con eso alcanza.`,
@@ -396,9 +396,9 @@ export const warmCopyEs: Part<Copy> = {
       mealNone: (meal: string) => `Ideas de comida tiene ideas para ${meal} que van con cómo comes. Dale una mirada.`,
       snack: (dish: string, grams: number, minutes: number) => `Prueba ${dish}: ${n(grams)}g de proteína en ${n(minutes)} minutos.`,
       craving: (craving: string, flip: string, grams: number) => `¿Antojo de ${craving}? Prueba ${flip}. Tiene ${n(grams)}g de proteína, así que te dura más.`,
-      out: (place: string) => `¿Vas a comer en ${place}? Te ayudo a encontrar algo rico ahí, con mucha proteína.`,
-      outAny: '¿Vas a comer fuera? Dime dónde, o tómale foto al menú, y te busco algo rico con mucha proteína.',
-      cravingAny: 'Dile a Voltea el antojo qué quieres, y encuentra una versión con más proteína que sigue sabiendo a lo que querías.',
+      out: (place: string) => `¿Vas a comer en ${place}? Te ayudo a encontrar algo rico ahí, que sí te llene.`,
+      outAny: '¿Vas a comer fuera? Dime dónde, o tómale foto al menú, y te busco algo rico que sí te llene.',
+      cravingAny: 'Dile a Voltea el antojo qué quieres, y encuentra uno que sigue sabiendo a lo que querías y te llena por más tiempo.',
       week: (logged: number, proteinDays: number, moves: number) => {
         if (logged === 0) return 'Esta semana apenas empieza.';
         const parts = [
@@ -435,6 +435,12 @@ export const warmCopyEs: Part<Copy> = {
       science: { evening: (name: string | null) => `Buenas noches${name === null ? '' : `, ${name}`}. Así va tu día.` },
     },
     read: {
+      facts: [
+        'Bueno saberlo: la proteína es la parte de la comida que más tiempo te llena.',
+        'Bueno saberlo: limón, tomate o pimiento junto a frijoles y verduras de hoja ayudan a tu cuerpo a aprovechar su hierro.',
+        'Bueno saberlo: una caminata corta después de comer puede ayudar a mantener estable tu azúcar en la sangre.',
+        'Bueno saberlo: los frijoles y los granos a lo largo del día cubren todos los bloques que tu cuerpo necesita.',
+      ],
       nothing: (pct: number) => `Todavía no registras nada. Una comida con 30g de proteína es el ${n(pct)}% de tu día.`,
       going: (grams: number, toGo: number) => `${n(grams)}g de proteína hasta ahora, faltan ${n(toGo)}g.`,
       plan: '¿Planeamos juntos el resto?',
@@ -572,9 +578,9 @@ export const warmCopyEs: Part<Copy> = {
     emptyOff: '¿Te moviste hoy? Una caminata cuenta.',
   },
   swap: {
-    tagline: 'La comida que quieres, con más proteína. Toca uno, o escribe el tuyo.',
+    tagline: 'La comida que quieres, y que sí te llena. Toca uno, o escribe el tuyo.',
     xpChip: (points: number) => `+${n(points)} puntos por antojo`,
-    shuffleHint: 'Buscando lo que quieres, con más proteína',
+    shuffleHint: 'Buscando uno que sí te llene',
     flipsHeader: (count: number) => (count === 1 ? '1 forma de prepararlo' : `${n(count)} formas de prepararlo`),
     doneXp: (points: number) => `+${n(points)} puntos`,
     collectionChip: (made: number, total: number) => `${n(made)} de ${n(total)} versiones hechas`,
@@ -738,9 +744,16 @@ export const warmCopyEs: Part<Copy> = {
     strengthDone: 'Fuerza lista por esta semana. Tus músculos lo van a conservar.',
   },
   cycle: {
-    settingBody: 'Consejos de comida y movimiento que siguen tu ciclo, con un anillo de fase en Inicio.',
-    entryOff: 'Come y muévete con tu ciclo.',
-    heroTitle: 'Come y muévete con tu ciclo',
+    title: 'Tu ciclo',
+    settingBody: 'Consejos de comida y movimiento que siguen tu ciclo, con un anillo de fase en Hoy.',
+    paused: 'La página de tu ciclo está en pausa mientras estás embarazada o dando pecho.',
+    entryOff: 'Tu próximo periodo y comida para cada fase.',
+    open: 'Abrir tu ciclo',
+    kicker: 'Tu ciclo',
+    turnOn: 'Seguir mi ciclo',
+    turnOff: 'Dejar de seguir mi ciclo',
+    turnedOn: 'Listo, seguimos tu ciclo. Tu anillo está en Hoy.',
+    heroTitle: 'Come bien todo el mes',
     goodTip: 'Me encanta. Sigue comiendo bien.',
     phaseWhat: { period: 'La energía puede bajar y pueden aparecer cólicos. Sé amable contigo y sigue comiendo bien.' },
     phaseMove: {
@@ -795,7 +808,9 @@ export const warmCopyEs: Part<Copy> = {
     tryIt: {
       quests: 'Ver mis pequeños logros',
     },
+    dayOneName: 'Tus primeras comidas',
     dayOneTitle: 'Día 1: tu primera comida',
+    dayOneBody: 'Registra una comida y mira lo que te da. Algo nuevo se abre cada día de esta semana.',
     unlockedEyebrow: (day: number) => `Nuevo en el día ${day}`,
     letsGo: 'Muéstrame',
     gradDays: (count: number) => `Estuviste aquí ${count} días esta semana.`,

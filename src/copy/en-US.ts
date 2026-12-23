@@ -288,6 +288,7 @@ const en = {
     revealWhy: 'Based on your age, height, weight and a lightly active day.',
     revealWhyGain: 'Based on your age, height, weight and a lightly active day, with room to build.',
     revealWhyFloor: 'Set at the safe minimum for your body.',
+    revealHelp: 'Also ready for you',
     estimatesLine: 'Net AI gives estimates, not medical advice.',
     startLogging: 'Start logging',
     tryPhotoScan: 'Try a photo scan',
@@ -1381,6 +1382,7 @@ const en = {
       grab: 'Recipe from a link',
       grabThis: 'Grab this recipe',
       value: 'Cheap protein shelf',
+      help: 'Extra help',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {

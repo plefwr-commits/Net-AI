@@ -558,6 +558,16 @@ export function CycleScreen() {
         </>
       )}
 
+      {/* Women part 6: like every page of help, it always says when a doctor is the right person to ask. */}
+      <Section title={copy.feelGood.doctorTitle}>
+        <Card testID="cycle-care">
+          <View style={styles.point}>
+            <Icon name="medkit-outline" tint={color.accent} small />
+            <AppText style={styles.flex}>{t.care}</AppText>
+          </View>
+        </Card>
+      </Section>
+
       <View style={styles.note}>
         <Icon name="information-circle" tint={color.cyclePeriod} small />
         <AppText variant="small" tone="secondary" style={styles.flex} testID="cycle-note">
@@ -573,6 +583,7 @@ const styles = sheet(() => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  point: { flexDirection: 'row', gap: spacing.sm },
   hero: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.xl },
   heroTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   heroBadge: {

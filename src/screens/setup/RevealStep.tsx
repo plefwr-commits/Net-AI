@@ -11,6 +11,7 @@ import { Redirect } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 
+import { helpTopicsFor } from '@core/feelGood.ts';
 import { computeTargets } from '@core/nutrition.ts';
 
 import { useSession } from '@/auth/session.ts';
@@ -19,9 +20,12 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { EnergyRings } from '@/components/EnergyRings.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useCycle } from '@/cycle/cycle.ts';
+import { chosenTopics, useFeelGood } from '@/feelGood/feelGood.ts';
 import { startFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { pendingInvite } from '@/invites/invites.ts';
 import { startFresh } from '@/lib/navigation.ts';
@@ -29,10 +33,11 @@ import { appNow } from '@/lib/time.ts';
 import { plusOnNow } from '@/plus/plus.ts';
 import { purchases } from '@/plus/purchases';
 import { useProfile } from '@/profile/profile.ts';
+import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
 import { useFollowProfile } from '@/profile/followProfile.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { duration, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { resetDraft } from './draftStore.ts';
 
@@ -40,6 +45,8 @@ export function RevealStep() {
   useFollowProfile();
   const profile = useProfile();
   const session = useSession();
+  const feelGood = useFeelGood();
+  const cycle = useCycle();
   const hasProfile = profile !== null;
   useEffect(() => {
     if (hasProfile) void startFirstWeek();
@@ -52,6 +59,7 @@ export function RevealStep() {
     : targets.mode === 'target'
       ? copy.setup.revealWhyGain
       : copy.setup.revealWhy;
+  const help = chosenTopics(feelGood.topics, helpTopicsFor(profile), cycle.on);
   const afterFill = duration.revealDelay + duration.revealFill;
 
   return (
@@ -119,6 +127,26 @@ export function RevealStep() {
           </AppText>
         </View>
       </FadeIn>
+      {/* Women part 6: what they asked for help with is part of what was just made for them. */}
+      {help.length > 0 ? (
+        <FadeIn delayMs={afterFill + duration.stagger}>
+          <View style={styles.help} testID="reveal-help">
+            <AppText variant="small" tone="secondary" align="center">
+              {copy.setup.revealHelp}
+            </AppText>
+            <View style={styles.chips}>
+              {help.map((topic) => (
+                <View key={topic} style={styles.chip}>
+                  <Icon name={TOPIC_ICON[topic]} tint={color.accent} small />
+                  <AppText variant="small" weight="semibold">
+                    {copy.feelGood.topics[topic].label}
+                  </AppText>
+                </View>
+              ))}
+            </View>
+          </View>
+        </FadeIn>
+      ) : null}
       <FadeIn delayMs={afterFill + duration.stagger}>
         <AppText variant="caption" tone="secondary" align="center">
           {copy.setup.estimatesLine}
@@ -131,4 +159,17 @@ export function RevealStep() {
 const styles = sheet(() => ({
   orb: { alignItems: 'center' },
   details: { gap: spacing.sm },
+  help: { gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
 }));

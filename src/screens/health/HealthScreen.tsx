@@ -12,7 +12,7 @@ import { daysBetween, toAppDay } from '@core/days.ts';
 import { cycleNow } from '@core/cycle.ts';
 import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
-import { helpTopicsFor } from '@core/feelGood.ts';
+import { type HelpTopic, helpTopicsFor } from '@core/feelGood.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, healthScore, type HealthStatus } from '@core/health.ts';
 import { KG_PER_LB, kgToLb } from '@core/units.ts';
 
@@ -23,6 +23,7 @@ import { IconTile } from '@/components/IconTile.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
+import { Section } from '@/components/SectionLabel.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy, formatClock } from '@/copy/en-US.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
@@ -41,7 +42,7 @@ import { color, radius, size, spacing } from '@/theme/tokens.ts';
 import { currentRun, useFeel } from '@/feel/feel.ts';
 import { useGlp1 } from '@/glp1/glp1.ts';
 import { useCycle } from '@/cycle/cycle.ts';
-import { feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
+import { chosenTopics, feelGoodOn, healthTopics, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
 import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
@@ -376,14 +377,24 @@ function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }
   );
 }
 
-/** Women part 1: iron, calcium and fiber, and the pages of help they chose (cycle-aware mode has its own row). */
-function FeelGoodEntries() {
+/**
+ * Women part 1 and 6: the pages of help they chose come first, then a minute for
+ * themselves, and iron, calcium and fiber. The last row says what else there is.
+ */
+function FeelGoodEntries({ topics, chosen, today }: { topics: readonly HelpTopic[]; chosen: boolean; today: LocalDate }) {
   const foods = useFoodsNow();
   if (!foods) return null;
   const { week } = foods.now;
-  const allowed = helpTopicsFor(foods.profile);
+  const others = !chosen && helpTopicsFor(foods.profile).includes('perimenopause');
   return (
     <LinkGroup testID="health-feel-good">
+      {topics.map((t) =>
+        t === 'cycle' ? (
+          <CycleEntry key={t} today={today} />
+        ) : (
+          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={copy.feelGood.topics[t].detail} onPress={() => openTopic(t)} />
+        ),
+      )}
       <LinkRow testID="health-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />
       <LinkRow
         testID="health-nutrients"
@@ -392,11 +403,13 @@ function FeelGoodEntries() {
         line={week.loggedDays > 0 ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
         onPress={() => router.push('/nutrients')}
       />
-      {foods.data.topics
-        .filter((t) => t !== 'cycle' && allowed.includes(t))
-        .map((t) => (
-          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={copy.feelGood.topics[t].detail} onPress={() => openTopic(t)} />
-        ))}
+      <LinkRow
+        testID="health-choose"
+        icon="add-circle-outline"
+        title={chosen ? copy.feelGood.helpChange : copy.feelGood.helpChoose}
+        line={others ? copy.feelGood.helpOthers : undefined}
+        onPress={() => router.push('/settings/feel-good')}
+      />
     </LinkGroup>
   );
 }
@@ -460,11 +473,17 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
     if (open !== key) track('health_detail_opened', { metric: key });
     setOpen(open === key ? null : key);
   };
-  const modeOn = glp1.glp1.on || (cycle.on && !profile.pregnantOrBreastfeeding);
+  // Women part 6: with the check-in on, their cycle sits with the help they chose, near the top.
+  const helpOn = feelGoodOn(feelGood.on, profile.sex);
+  const options = helpTopicsFor(profile);
+  const chosen = chosenTopics(feelGood.topics, options, cycle.on);
+  const topics = helpOn ? healthTopics(chosen, options, profile.sex) : [];
+  const cycleBelow = !profile.pregnantOrBreastfeeding && !topics.includes('cycle');
+  const modeOn = glp1.glp1.on || (cycle.on && cycleBelow);
   const ways = (
     <LinkGroup>
       <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
-      {profile.pregnantOrBreastfeeding ? null : <CycleEntry today={today} />}
+      {cycleBelow ? <CycleEntry today={today} /> : null}
       <LabEntry today={today} />
       <ReportEntry today={today} timeZone={timeZone} />
     </LinkGroup>
@@ -480,7 +499,11 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
         ) : null}
       </ScreenHeader>
       <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} />
-      {feelGoodOn(feelGood.on, profile.sex) ? <FeelGoodEntries /> : null}
+      {helpOn ? (
+        <Section title={copy.feelGood.helpTitle}>
+          <FeelGoodEntries topics={topics} chosen={chosen.length > 0} today={today} />
+        </Section>
+      ) : null}
       {/* A mode that's on (a shield to fill, a phase) comes before the measurements; until then it waits below. */}
       {modeOn ? ways : null}
       <WaterCard text={cardText('water', health, profile)} open={open === 'water'} onToggle={() => toggle('water')}>

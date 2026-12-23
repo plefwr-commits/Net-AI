@@ -178,7 +178,7 @@ export const warmCopy: Part<Copy> = {
       performance: 'Eat well today, and tomorrow will feel easier.',
     },
   },
-  flip: { tagline: 'The food you want, with more protein in it.', xp: '+25 points' },
+  flip: { tagline: 'The food you want, made to keep you full.', xp: '+25 points' },
   power: { name: 'Movement', tagline: 'A walk counts. So does dancing in the kitchen.', xp: '+15 points' },
   health: {
     subtitle: 'Worked out for your body, from what you log. Tap any to see more.',
@@ -376,7 +376,7 @@ export const warmCopy: Part<Copy> = {
     },
     actions: { workout: 'Log a workout', outAt: (place: string) => `My order at ${place}` },
     reply: {
-      hello: (name: string | null) => `${name === null ? 'Hi!' : `Hi ${name}!`} I know your day so far. Ask me what to eat next, how your protein is going, or what to do with a craving.`,
+      hello: (name: string | null) => `${name === null ? 'Hi!' : `Hi ${name}!`} I know your day so far. Ask me what to eat next, what to do with a craving, or what helps when you're tired.`,
       proteinStart: (target: number, dish: string, grams: number) => `Nothing logged yet today. ${dish} is a good place to begin, with ${n(grams)}g of protein toward your ${n(target)}g.`,
       proteinThere: (grams: number, target: number, toGo: number, dish: string, has: number) =>
         `You've had ${n(grams)}g of ${n(target)}g protein, so ${n(toGo)}g to go. ${dish} has ${n(has)}g, and that covers it.`,
@@ -386,9 +386,9 @@ export const warmCopy: Part<Copy> = {
       mealNone: (meal: string) => `Meal ideas has ${meal} ideas that fit how you eat. Have a look.`,
       snack: (dish: string, grams: number, minutes: number) => `Try ${dish}: ${n(grams)}g of protein in ${n(minutes)} minutes.`,
       craving: (craving: string, flip: string, grams: number) => `Craving ${craving}? Try ${flip}. It has ${n(grams)}g of protein, so it lasts you longer.`,
-      out: (place: string) => `Eating at ${place}? I'll help you find something good there, with plenty of protein.`,
-      outAny: "Eating out? Tell me where, or snap the menu, and I'll find you something good with plenty of protein.",
-      cravingAny: 'Tell Craving Flip what you want, and it finds a version with more protein that still tastes like what you wanted.',
+      out: (place: string) => `Eating at ${place}? I'll help you find something good there that keeps you full.`,
+      outAny: "Eating out? Tell me where, or snap the menu, and I'll find you something good that keeps you full.",
+      cravingAny: 'Tell Craving Flip what you want, and it finds one that still tastes like it and keeps you full longer.',
       week: (logged: number, proteinDays: number, moves: number) => {
         if (logged === 0) return 'This week is just getting started.';
         const parts = [
@@ -424,6 +424,12 @@ export const warmCopy: Part<Copy> = {
       science: { evening: (name: string | null) => `Good evening${name === null ? '' : `, ${name}`}. Here's your day.` },
     },
     read: {
+      facts: [
+        'Good to know: protein is the part of a meal that keeps you full the longest.',
+        'Good to know: lemon, tomato or peppers next to beans and greens help your body take in their iron.',
+        'Good to know: a short walk after a meal can help keep your blood sugar steady.',
+        'Good to know: beans and grains through the day cover every building block your body needs.',
+      ],
       nothing: (pct: number) => `Nothing logged yet. One meal with 30g of protein is ${n(pct)}% of your day.`,
       going: (grams: number, toGo: number) => `${n(grams)}g of protein so far, ${n(toGo)}g to go.`,
       plan: 'Want me to plan the rest with you?',
@@ -557,9 +563,9 @@ export const warmCopy: Part<Copy> = {
     emptyOff: 'Moved today? A walk counts.',
   },
   swap: {
-    tagline: 'The food you want, with more protein in it. Tap one, or type your own.',
+    tagline: 'The food you want, made to keep you full. Tap one, or type your own.',
     xpChip: (points: number) => `+${n(points)} points a flip`,
-    shuffleHint: 'Finding what you want, with more protein',
+    shuffleHint: 'Finding one that keeps you full',
     flipsHeader: (count: number) => (count === 1 ? '1 way to have it' : `${n(count)} ways to have it`),
     doneXp: (points: number) => `+${n(points)} points`,
     collectionChip: (made: number, total: number) => `${n(made)} of ${n(total)} flips made`,
@@ -721,9 +727,16 @@ export const warmCopy: Part<Copy> = {
     strengthDone: 'Strength done for the week. Your muscles will hold on to that.',
   },
   cycle: {
-    settingBody: 'Food and movement tips that follow your cycle, with a phase ring on Home.',
-    entryOff: 'Eat and move with your cycle.',
-    heroTitle: 'Eat and move with your cycle',
+    title: 'Your cycle',
+    settingBody: 'Food and movement tips that follow your cycle, with a phase ring on Today.',
+    paused: 'Your cycle page is paused while you are pregnant or breastfeeding.',
+    entryOff: 'Your next period, and food for each phase.',
+    open: 'Open your cycle',
+    kicker: 'Your cycle',
+    turnOn: 'Follow my cycle',
+    turnOff: 'Stop following my cycle',
+    turnedOn: 'Your cycle is on. Your ring is on Today.',
+    heroTitle: 'Eat well all month long',
     goodTip: 'Love that. Keep eating well.',
     phaseWhat: { period: 'Energy can dip and cramps can show up. Be kind to yourself and keep eating well.' },
     phaseMove: {
@@ -777,7 +790,9 @@ export const warmCopy: Part<Copy> = {
     tryIt: {
       quests: 'See my small wins',
     },
+    dayOneName: 'Your first meals',
     dayOneTitle: 'Day 1: your first meal',
+    dayOneBody: 'Log a meal and see what it gives you. Something new opens every day this week.',
     unlockedEyebrow: (day: number) => `New on day ${day}`,
     letsGo: 'Show me',
     gradDays: (days: number) => `You were here on ${days} days this week.`,

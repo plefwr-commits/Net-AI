@@ -63,10 +63,12 @@ import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, wee
 import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
+import { helpTopicsFor } from '@core/feelGood.ts';
 import { useKind } from '@/kind/kind.ts';
-import { feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { askAboutHelp, feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { foodsNow } from '@/feelGood/today.ts';
 import { FeelGoodCard } from '@/screens/feelGood/FeelGoodCard.tsx';
+import { HelpAskCard } from '@/screens/feelGood/HelpAskCard.tsx';
 import { KindCard } from '@/screens/kind/KindCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
@@ -849,6 +851,8 @@ export function HomeScreen() {
         onCook={cookThis}
       />
     ) : null,
+    // Women part 6: from the second day on, so the first is just the first meal.
+    help: foods && firstWeek.day !== 1 && cycle.loaded && askAboutHelp(feelGood, cycle.on) ? <HelpAskCard options={helpTopicsFor(profile)} /> : null,
     kind: foods && kind.loaded ? <KindCard today={appTime.date} minutes={appTime.minutes} day={foods.day} data={kind} /> : null,
     muscle: muscle ? <MuscleCard today={appTime.date} muscle={muscle} numbersOff={numbersOff} glp1On={glp1On} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,

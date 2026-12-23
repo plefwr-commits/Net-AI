@@ -111,7 +111,7 @@ export const cycleCopy = {
   symptomsDone: (words: string) => `Today: ${words}`,
   change: 'Change',
   tips: {
-    cramps: 'Warmth, water and a gentle walk can help. Magnesium and omega-3 foods, like leafy greens, nuts, seeds and salmon, may ease cramps too.',
+    cramps: 'Warmth, water and a gentle walk can help. Magnesium and omega\u20113 foods, like leafy greens, nuts, seeds and salmon, may ease cramps too.',
     bloating: 'Go easy on salty foods, sip water through the day, and try potassium-rich picks like bananas, potatoes and yogurt.',
     cravings: 'Cravings are normal, especially before a period. Pair the treat with protein, like dark chocolate with nuts or yogurt with berries, so it holds you longer.',
     low_mood: 'Regular meals with protein and slow carbs keep energy steady. Daylight and a short walk help too.',
@@ -137,5 +137,6 @@ export const cycleCopy = {
   // ---------- Coach
   coachPill: (day: number) => `Cycle day ${day}`,
   coachSymptom: (tip: string) => `${tip} If it is severe or will not let up, check in with your doctor.`,
+  coachHeavy: 'That is worth talking to your doctor about, above all if it is new, very heavy or stops your day. Marking your period days here helps, because they will ask.',
   coachCravingPhase: 'Cravings often rise before a period, and that is normal.',
 } as const;

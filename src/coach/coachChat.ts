@@ -62,6 +62,7 @@ import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
 import { symptomIn } from '@core/cycle.ts';
+import { HELP_TOPICS, type HelpTopic, helpTopicIn, worthACall } from '@core/feelGood.ts';
 import { weekStart } from '@core/days.ts';
 import { type PriceOverrides, proteinShelf } from '@core/proteinValue.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
@@ -89,13 +90,15 @@ const KEY = 'net-ai/coach/v1';
 export const COACH_KEEP = 60;
 
 export interface CoachAction {
-  kind: CoachActionKind | 'cook';
+  kind: CoachActionKind | 'cook' | 'help';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
   place?: string;
   /** For "grab" (Stage 38): the recipe link they pasted. */
   url?: string;
+  /** For "help" (Women part 6): the page of help that fits what they said. */
+  help?: HelpTopic;
 }
 
 /** A dish the AI made up, kept whole so it can be cooked later. */
@@ -268,6 +271,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
           return [place ? { kind: 'out', place } : { kind: 'out' }];
         }
         if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
+        if (y.kind === 'help') return HELP_TOPICS.some((t) => t === y.help) ? [{ kind: 'help', help: y.help as HelpTopic }] : [];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -401,9 +405,30 @@ export interface CoachReply {
   text: string;
   actions: CoachAction[];
   topic: CoachTopic;
+  /** Women part 6: bleeding or pain a doctor should hear about, so these exact words go out, never the AI's. */
+  urgent?: true;
 }
 
 const cook = (r: Recipe | null): CoachAction[] => (r ? [{ kind: 'cook', recipeKey: r.key }] : []);
+
+/** What these are already about gets a better answer from Coach than a page would. */
+const OWN_ANSWER: Record<'body' | 'day', readonly CoachTopic[]> = {
+  body: ['care', 'medical', 'craving', 'out', 'style', 'money'],
+  day: ['care', 'medical', 'craving', 'out', 'style', 'money', 'protein', 'calories', 'snack', 'workout', 'meal', 'week', 'streak', 'water', 'weight'],
+};
+
+/**
+ * Women part 6: the page of help a message is about (their cycle, a new baby,
+ * perimenopause, feeling tired, stress). Pregnant or breastfeeding, cramps
+ * belong to the baby page, which says when to call.
+ */
+export function coachHelp(text: string, topic: CoachTopic, gentle: boolean): HelpTopic | null {
+  const found = helpTopicIn(text);
+  if (!found) return null;
+  const help = found === 'cycle' && gentle ? 'baby' : found;
+  const own = help === 'baby' ? OWN_ANSWER.body.slice(0, 2) : help === 'energy' || help === 'calm' ? OWN_ANSWER.day : OWN_ANSWER.body;
+  return own.includes(topic) ? null : help;
+}
 
 /** The built-in coach's answer: true to the day, from the app's own recipes and flips. */
 export function builtInCoachReply(text: string, ctx: CoachContext, extras: CoachExtras, turn = 0): CoachReply {
@@ -432,6 +457,16 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
   // Stage 47: with cycle-aware mode on, a period symptom gets a food and comfort tip (never a diagnosis).
   const symptom = ctx.cycle && topic !== 'care' && topic !== 'medical' ? symptomIn(text) : null;
   if (symptom) return out(copy.cycle.coachSymptom(copy.cycle.tips[symptom]), [{ kind: 'ideas' }]);
+
+  // Women part 6: something the app has a page for gets that page.
+  const help = coachHelp(text, topic, extras.gentle === true);
+  if (help && !(help === 'energy' && ctx.recovery)) {
+    const page: CoachAction[] = [{ kind: 'help', help }];
+    if (worthACall(help, text)) return { ...out(help === 'baby' ? copy.feelGood.coachCall : copy.cycle.coachHeavy, page), urgent: true };
+    // A symptom gets the tip for it first, even before cycle mode is on.
+    const felt = help === 'cycle' ? symptomIn(text) : null;
+    return out(felt ? copy.cycle.coachSymptom(copy.cycle.tips[felt]) : copy.feelGood.coachHelp[help], page);
+  }
 
   switch (topic) {
     case 'care':
@@ -754,12 +789,14 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
   const ok = await exchange(mine, async () => {
     const keptNow = told.length > 0 ? remember(told, 'built_in') : [];
     // Guests keep their few AI actions for photo scans; the built-in coach answers them.
-    if (aiAllowed() && local.topic !== 'care') ai = await askAi(history(), ctx);
+    if (aiAllowed() && local.topic !== 'care' && !local.urgent) ai = await askAi(history(), ctx);
     if (ai.status === 'ok') {
       const kept = [...keptNow, ...(sensitive ? [] : remember(newFacts(ai.remember), 'ai'))];
       // An eating-out button opens the power order at the place they named.
       const place = placeIn(text);
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
+      const page = local.actions.find((a) => a.kind === 'help');
+      if (page) actions.push(page);
       const card: CoachCard | undefined = ai.dish ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
       return [withRemembered(msg('coach', ai.reply, actions, card), kept)];
     }

@@ -69,6 +69,13 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>(['quests', 'stats']), newInsight: false }).now).not.toContain('cycle');
   });
 
+  it('asks about extra help where the cycle card would be (women part 6)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'help', 'day', 'quests', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'help', 'wrapped']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'help', 'checkin']);
+    expect(feedOrder({ appMinutes: 23 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'help', 'day']);
+  });
+
   it('puts a recovery day right after the cycle card, and the muscle streak right after the quests (Stage 48)', () => {
     const cards = new Set<FeedKey>(['checkin', 'wrapped', 'recovery', 'quests', 'muscle', 'day', 'stats']);
     expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'recovery', 'wrapped']);

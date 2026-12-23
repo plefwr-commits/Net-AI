@@ -51,6 +51,7 @@ export const esPart5: Part5 = {
       grab: 'Receta desde un enlace',
       grabThis: 'Atrapar esta receta',
       value: 'Estante de proteína barata',
+      help: 'Más ayuda',
       cook: (dish: string) => `Cocinar ${dish}`,
     },
     reply: {

@@ -364,7 +364,6 @@ describe('The cycle-aware screen (Stage 47)', () => {
     });
     await openScreen();
     expect(words('cycle-pattern')).toBe('Cramps came up on 3 days, mostly in your period phase');
-    expect(screen.queryByTestId('cycle-care')).toBeNull();
     await fireEvent.press(screen.getByTestId('cycle-symptom-tired'));
     await fireEvent.press(screen.getByTestId('cycle-symptom-headache'));
     await flush();

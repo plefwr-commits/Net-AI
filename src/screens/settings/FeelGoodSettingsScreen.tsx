@@ -12,7 +12,8 @@ import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { Toggle } from '@/components/Toggle.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { feelGoodOn, setFeelGoodOn, setHelpTopics, useFeelGood } from '@/feelGood/feelGood.ts';
+import { useCycle } from '@/cycle/cycle.ts';
+import { changeHelpTopics, chosenTopics, feelGoodOn, setFeelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { TopicsField } from '@/screens/feelGood/parts.tsx';
@@ -20,7 +21,9 @@ import { TopicsField } from '@/screens/feelGood/parts.tsx';
 export function FeelGoodSettingsScreen() {
   const profile = useProfile();
   const data = useFeelGood();
+  const cycle = useCycle();
   if (!profile) return <Redirect href="/" />;
+  const options = helpTopicsFor(profile);
   return (
     <Screen back={() => (router.canGoBack() ? router.back() : router.replace('/settings'))}>
       <ScreenHeader title={copy.feelGood.settingsTitle} line={copy.feelGood.settingsLine} />
@@ -37,7 +40,7 @@ export function FeelGoodSettingsScreen() {
         />
       </Card>
       <Section title={copy.feelGood.helpChoose}>
-        <TopicsField options={helpTopicsFor(profile)} value={data.topics} onChange={(topics) => void setHelpTopics(topics)} />
+        <TopicsField options={options} value={chosenTopics(data.topics, options, cycle.on)} onChange={(topics) => void changeHelpTopics(topics, options)} />
       </Section>
       <AppText variant="small" tone="secondary" testID="feel-good-private">
         {copy.feelGood.privateNote}

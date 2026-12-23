@@ -26,6 +26,8 @@ export interface FeelGoodData {
   /** Null until they choose: women start with it on, men with it off. */
   on: boolean | null;
   topics: HelpTopic[];
+  /** Today's one question about extra help was answered or put away, so it never asks again. */
+  asked: boolean;
   /** Newest first. */
   days: FeelGoodDay[];
 }
@@ -34,7 +36,7 @@ export interface FeelGoodState extends FeelGoodData {
   userId: string | null;
 }
 
-const EMPTY: FeelGoodData = { on: null, topics: [], days: [] };
+const EMPTY: FeelGoodData = { on: null, topics: [], asked: false, days: [] };
 
 export const feelGoodStore = createStore<FeelGoodState>({ userId: null, ...EMPTY });
 
@@ -45,6 +47,7 @@ function parse(raw: string | null): FeelGoodData {
     return {
       on: typeof v.on === 'boolean' ? v.on : null,
       topics: cleanHelpTopics(v.topics),
+      asked: v.asked === true,
       days: (Array.isArray(v.days) ? v.days : []).map(cleanFeelGoodDay).filter((d): d is FeelGoodDay => d !== null),
     };
   } catch {
@@ -73,8 +76,8 @@ function save(next: FeelGoodData): void {
 }
 
 function data(): FeelGoodData {
-  const { on, topics, days } = feelGoodStore.get();
-  return { on, topics, days };
+  const { on, topics, asked, days } = feelGoodStore.get();
+  return { on, topics, asked, days };
 }
 
 /** `loaded` is false until this account's answers have been read, so nothing flashes on and off. */
@@ -97,12 +100,46 @@ export async function setFeelGoodOn(on: boolean): Promise<void> {
   save({ ...data(), on });
 }
 
-/** What they'd like help with. Choosing their cycle turns cycle mode on (it stays on if they take the topic back). */
+/** What they'd like help with. Choosing their cycle turns cycle mode on. */
 export async function setHelpTopics(topics: readonly HelpTopic[]): Promise<void> {
   await loadFeelGood();
   const before = data();
-  save({ ...before, topics: cleanHelpTopics(topics) });
+  save({ ...before, topics: cleanHelpTopics(topics), asked: true });
   if (topics.includes('cycle') && !before.topics.includes('cycle')) await setCycle({ on: true });
+}
+
+/** "Not now" on Today's question about extra help. The Health tab and Settings keep the way in. */
+export async function putHelpAway(): Promise<void> {
+  await loadFeelGood();
+  save({ ...data(), asked: true });
+}
+
+/** Today asks about extra help once, of someone who has chosen none (setup's question was skipped, or came later than they did). */
+export function askAboutHelp(data: Pick<FeelGoodData, 'topics' | 'asked'>, cycleOn: boolean): boolean {
+  return !data.asked && data.topics.length === 0 && !cycleOn;
+}
+
+/** What shows as chosen. Cycle mode has a switch of its own, so its topic follows that. */
+export function chosenTopics(topics: readonly HelpTopic[], options: readonly HelpTopic[], cycleOn: boolean): HelpTopic[] {
+  return options.filter((t) => (t === 'cycle' ? cycleOn : topics.includes(t)));
+}
+
+/**
+ * The rows of help on the Health tab: what they chose, or, for a woman who has
+ * chosen nothing yet, the one that fits most (her cycle, or the baby page while
+ * pregnant or breastfeeding).
+ */
+export function healthTopics(chosen: readonly HelpTopic[], options: readonly HelpTopic[], sex: Sex): HelpTopic[] {
+  return chosen.length > 0 || sex === 'male' ? [...chosen] : options.slice(0, 1);
+}
+
+/** Settings: what they tap on and off. Taking the cycle back turns cycle mode off and keeps its dates. */
+export async function changeHelpTopics(topics: readonly HelpTopic[], options: readonly HelpTopic[]): Promise<void> {
+  await loadFeelGood();
+  // What isn't offered right now (the cycle, while pregnant or breastfeeding) isn't touched.
+  const hidden = data().topics.filter((t) => !options.includes(t));
+  await setHelpTopics([...topics, ...hidden]);
+  if (options.includes('cycle')) await setCycle({ on: topics.includes('cycle') });
 }
 
 /**

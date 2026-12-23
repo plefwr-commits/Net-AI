@@ -11,6 +11,7 @@ import {
   type FeelLevel,
   foodsForNeeds,
   HELP_TOPICS,
+  helpTopicIn,
   helpTopicsFor,
   type Need,
   NEEDS,
@@ -41,6 +42,42 @@ describe('the feel-good check-in (Women part 1)', () => {
     expect(helpTopicsFor({ sex: 'female', pregnantOrBreastfeeding: false })).toEqual([...HELP_TOPICS]);
     expect(helpTopicsFor({ sex: 'female', pregnantOrBreastfeeding: true })).toEqual(['baby', 'energy', 'calm']);
     expect(helpTopicsFor({ sex: 'male', pregnantOrBreastfeeding: false })).toEqual(['energy', 'calm']);
+  });
+
+  it('knows which page of help a message is about, in English and Spanish (Women part 6)', () => {
+    const about: [string, string | null][] = [
+      ['My cramps are bad today', 'cycle'],
+      ['what should I eat on my period', 'cycle'],
+      ['PMS is making me so hungry', 'cycle'],
+      ['heavy bleeding this month', 'cycle'],
+      ['mucho sangrado este mes', 'cycle'],
+      ['hot flashes keep me up', 'perimenopause'],
+      ['food for menopause?', 'perimenopause'],
+      ["I'm pregnant, what is safe", 'baby'],
+      ['snacks while breastfeeding', 'baby'],
+      ["I’m always tired", 'energy'],
+      ['do I get enough iron', 'energy'],
+      ["I'm so stressed", 'calm'],
+      ["I can’t sleep", 'calm'],
+      ['tengo cólicos', 'cycle'],
+      ['¿qué como con la regla?', 'cycle'],
+      ['los bochornos no me dejan dormir', 'perimenopause'],
+      ['estoy embarazada', 'baby'],
+      ['estoy muy cansada', 'energy'],
+      ['tengo mucho estrés', 'calm'],
+      // Everyday words that mean something else.
+      ['a baby spinach salad', null],
+      ['pumping iron today', null],
+      ['leg cramps', null],
+      ['I get cramps when I run', null],
+      ['I go long periods without a snack', null],
+      ['my cycle class was hard', null],
+      ['nursing school lunch ideas', null],
+      ['how much protein is in eggs', null],
+      ['la regla del plato', null],
+      ['zanahorias baby', null],
+    ];
+    expect(about.map(([text]) => [text, helpTopicIn(text)])).toEqual(about);
   });
 
   it('drops anything off that comes back from storage', () => {

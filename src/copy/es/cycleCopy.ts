@@ -104,7 +104,7 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
   symptomsDone: (words: string) => `Hoy: ${words}`,
   change: 'Cambiar',
   tips: {
-    cramps: 'El calor, el agua y una caminata suave pueden ayudar. Las comidas con magnesio y omega-3, como hojas verdes, nueces, semillas y salmón, también pueden aliviar los cólicos.',
+    cramps: 'El calor, el agua y una caminata suave pueden ayudar. Las comidas con magnesio y omega\u20113, como hojas verdes, nueces, semillas y salmón, también pueden aliviar los cólicos.',
     bloating: 'Baja un poco las comidas saladas, toma agua durante el día y prueba opciones ricas en potasio como plátano, papa y yogur.',
     cravings: 'Los antojos son normales, sobre todo antes del periodo. Acompaña el gusto con proteína, como chocolate amargo con nueces o yogur con moras, para que te sostenga más tiempo.',
     low_mood: 'Comidas regulares con proteína y carbohidratos lentos mantienen la energía estable. La luz del día y una caminata corta también ayudan.',
@@ -126,5 +126,6 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
   tapToOpen: 'Ve tu fase, tus comidas y las próximas dos semanas',
   coachPill: (day: number) => `Día ${day} del ciclo`,
   coachSymptom: (tip: string) => `${tip} Si es fuerte o no se calma, consulta a tu médico.`,
+  coachHeavy: 'Vale la pena hablarlo con tu médico, sobre todo si es nuevo, muy abundante o te frena el día. Marcar aquí tus días de periodo ayuda, porque te los va a preguntar.',
   coachCravingPhase: 'Los antojos suelen subir antes del periodo, y es normal.',
 };

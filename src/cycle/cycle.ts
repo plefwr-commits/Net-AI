@@ -88,13 +88,14 @@ function data(): CycleData {
   return { on, cycleDays, periodDays, starts, symptoms };
 }
 
-export function useCycle(): CycleData {
+/** `loaded` is false until this account's dates have been read, so nothing flashes on and off. */
+export function useCycle(): CycleData & { loaded: boolean } {
   const state = useStore(cycleStore);
   const userId = currentUserId();
   useEffect(() => {
     void loadCycle();
   }, [userId]);
-  return state.userId === userId ? state : EMPTY;
+  return state.userId === userId ? { ...state, loaded: true } : { ...EMPTY, loaded: false };
 }
 
 /** Turns the mode on or off, or changes the lengths they set. */

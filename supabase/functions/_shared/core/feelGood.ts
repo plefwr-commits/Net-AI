@@ -12,6 +12,7 @@ import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
 import { plantsAndFiber } from './plants.ts';
 import { RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import { spanishStems } from './spanishWords.ts';
 import type { LocalDate, Sex } from './types.ts';
 
 // ---------- the check
@@ -90,6 +91,61 @@ export function helpTopicsFor(who: { sex: Sex; pregnantOrBreastfeeding: boolean 
   if (who.sex === 'male') return ['energy', 'calm'];
   if (who.pregnantOrBreastfeeding) return ['baby', 'energy', 'calm'];
   return [...HELP_TOPICS];
+}
+
+/**
+ * The page of help a message to Coach is about ("hot flashes keep me up"), if any.
+ * Words with an everyday meaning too (iron, baby, period) need the words around
+ * them, so "baby spinach" and "pumping iron" stay about food and the gym.
+ */
+const TOPIC_WORDS: readonly [HelpTopic, RegExp, RegExp][] = [
+  [
+    'baby',
+    /\b(pregnan\w*|expecting a baby|(new|having a|had a) baby|newborns?|postpartum|post[- ]natal|morning sickness|breast[- ]?(feed\w*|fed|milk)|nursing (a|my) baby|new mom|trimester)\b/,
+    spanishStems('embaraz|beb[eé] (?:nuevo|reci[eé]n)|reci[eé]n nacid|posparto|postparto|lactancia|amamant|dando pecho|dar pecho|dar el pecho|n[aá]useas matutinas|trimestre'),
+  ],
+  [
+    'perimenopause',
+    /\b((peri|post)?[- ]?menopaus\w*|hot flash(es)?|hot flush(es)?|night sweats?)\b/,
+    spanishStems('(?:peri|post|pos)?menop[aá]us|bochorno|sofoco|sudores nocturnos'),
+  ],
+  [
+    'cycle',
+    /\b(menstrua\w*|pms|pmdd|my cycle(?! class)|(my|late|next|missed|heavy|irregular|painful) periods?|period (pain|cramps?|bleeding)|heavy bleeding|bleeding (a lot|heavily|between)|spotting|luteal|follicular|ovulat\w*|cramps)\b/,
+    spanishStems('menstru|mi ciclo|(?:mi|tu|con la|tengo la) regla(?![a-záéíóúñü])|(?:mi|pr[oó]ximo|[uú]ltimo) per[ií]odo|c[oó]licos|sangrado|sangrando|manchado|s[ií]ndrome premenstrual|ovula|fase l[uú]tea'),
+  ],
+  [
+    'energy',
+    /\b(an(a)?emi[ac]|low iron|iron[- ](deficien\w*|levels?|pills?|rich)|enough iron|more iron|(always|so|really|constantly) (tired|exhausted|drained)|tired all the time|no energy|low energy|low on energy|fatigued?)\b/,
+    spanishStems('an[eé]mi|hierro baj|falta de hierro|m[aá]s hierro|suficiente hierro|pastillas de hierro|siempre (?:cansad|agotad)|(?:muy|tan) (?:cansad|agotad)|sin energ[ií]a|poca energ[ií]a|sin pilas|fatiga'),
+  ],
+  [
+    'calm',
+    /\b(stress\w*|anxi\w*|overwhelm\w*|burn(ed|t)?[- ]?out|can'?t (sleep|relax)|calm down)\b/,
+    spanishStems('estr[eé]s|estresad|ansiedad|ansios|agobiad|abrumad|no puedo (?:dormir|relajarme)|calmarme'),
+  ],
+];
+
+/** Something in the message a doctor should hear about, for someone pregnant or just after a birth. */
+const CALL_WORDS: readonly RegExp[] = [/\b(cramp\w*|bleed\w*|spotting|pain\w*|fever|faint\w*)\b/i, spanishStems('c[oó]lico|calambre|sangr|manchad|dolor|fiebre|desmay')];
+/** The same, for a period that isn't like the others. */
+const HEAVY_WORDS: readonly RegExp[] = [/\b(heav\w*|bleed\w*|spotting|irregular|stopped)\b/i, spanishStems('abundante|sangr|manchad|irregular')];
+
+/** Whether a message about this page is one to take to a doctor, so Coach says that first. */
+export function worthACall(topic: HelpTopic, text: string): boolean {
+  if (topic === 'baby') return CALL_WORDS.some((re) => re.test(text));
+  return topic === 'cycle' && HEAVY_WORDS.some((re) => re.test(text));
+}
+
+const GYM_WORDS = /\b(run|running|runs|gym|workouts?|train(ing)?|lift(ing)?|exercis\w*|swim\w*|bik(e|ing)|soccer)\b/i;
+
+export function helpTopicIn(text: string): HelpTopic | null {
+  const t = text
+    .toLowerCase()
+    .replace(/[’]/g, "'")
+    // A cramp from running or a tummy bug isn't a period cramp.
+    .replace(GYM_WORDS.test(text) ? /\bcramps\b/g : /\b(leg|muscle|calf|foot|stomach|tummy|hand) cramps\b/g, '');
+  return TOPIC_WORDS.find(([, en, es]) => en.test(t) || es.test(t))?.[0] ?? null;
 }
 
 // ---------- from answers to foods
