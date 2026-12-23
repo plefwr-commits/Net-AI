@@ -26,7 +26,25 @@ same in both, and so is every size, space, word and picture.
 - A small box with little room inside uses `radius.box`: rounder corners would cut into
   its words.
 
-The rules below hold in both. Where they say white marble, grey marble or champagne, the
+## Two voices
+
+The app also talks in two ways, picked apart from the look. **Warm** is what everyone hears
+first and what women keep: a friend who knows food, calm and plain. **Sporty** is the voice
+the app had before, with its quests, XP and Power Ups, for men and anyone who prefers it.
+
+- `en-US.ts` and `es/` are the sporty voice and hold every string the app has. The warm one
+  lies over it (`src/copy/warm/en.ts` and `es.ts`, key for key) and only holds what it says
+  differently. A string that belongs in both voices goes in the first and nowhere else.
+- New words are written for both. If a new line has a quest, XP, a Power Up, a mission or a
+  "hit" in it, it needs a warm twin in both languages. `tests/guards/warmCopy.test.ts` reads
+  everything the warm voice says and fails on a sports word.
+- Screens only ever read `copy`. Nothing asks which voice is on, except the coach's
+  starting mode. Words kept outside React (reminders, Siri, the widget) are said again when
+  the voice changes.
+- Safety, privacy, medical and calorie wording is the same in both.
+- A number is said once. Under a big "14" the label is "small wins", never "14 small wins".
+
+The rules below hold in both looks. Where they say white marble, grey marble or champagne, the
 blush look has blush marble, rose marble and blush.
 
 ## The rules

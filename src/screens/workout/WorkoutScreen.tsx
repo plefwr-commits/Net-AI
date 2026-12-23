@@ -197,9 +197,9 @@ export function WorkoutScreen() {
             accessibilityLabel={copy.workout.describeLabel}
           />
           {text.trim().length === 0 ? (
-            <View style={styles.chips}>
+            <View style={styles.examples}>
               {copy.workout.examples.map((example, i) => (
-                <Pressable key={example} testID={`example-${i}`} onPress={() => setText(example)} style={[styles.chip, styles.example]}>
+                <Pressable key={example} testID={`example-${i}`} onPress={() => setText(example)} style={styles.example}>
                   <AppText variant="small" weight="semibold" tone="secondary">
                     {example}
                   </AppText>
@@ -411,7 +411,18 @@ export function WorkoutScreen() {
 const styles = sheet(() => ({
   group: { gap: spacing.sm },
   flex: { flex: 1 },
-  example: { backgroundColor: color.surface },
+  /** Each as wide as its words, wrapping onto the next line. */
+  examples: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  example: {
+    minHeight: size.segmentHeight,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   readAs: {
     gap: spacing.sm,
     padding: spacing.md,

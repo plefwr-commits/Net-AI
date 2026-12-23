@@ -12,7 +12,7 @@ const es = { hi: 'Hola', n: (x: number) => `${x} p. m..`, list: ['x', 'y'], deep
 describe('live copy', () => {
   it('reads the language in use at each read, and falls back to English', () => {
     let lang: 'en' | 'es' = 'en';
-    const c = liveCopy(en, () => (lang === 'es' ? es : en), (t) => t.replace('m..', 'm.'));
+    const c = liveCopy(en, () => (lang === 'es' ? [es] : []), (t) => t.replace('m..', 'm.'));
     const section = c.deep;
     const say = c.n;
     expect([c.hi, section.ok, say(2), c.list[0]]).toEqual(['Hello', 'Fine', '2 left over', 'a']);
@@ -23,7 +23,7 @@ describe('live copy', () => {
   });
 
   it('keeps the same objects, so memoized screens and hooks stay stable', () => {
-    const c = liveCopy(en, () => en);
+    const c = liveCopy(en, () => []);
     expect(c.deep).toBe(c.deep);
     expect(c.n).toBe(c.n);
     expect(Object.keys(c.deep)).toEqual(['only', 'ok']);

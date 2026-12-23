@@ -14,7 +14,8 @@ export const glp1Copy = {
   entryFull: 'Shield up today',
   open: 'Open the GLP-1 companion',
   // ---------- the companion screen
-  heroTitle: 'Your GLP-1 companion',
+  /** The hidden character keeps "GLP-1" on one line. */
+  heroTitle: 'Your GLP-\u20601 companion',
   heroBody: 'When appetite runs low, every bite counts. Protein protects your muscle, water and fiber keep things moving, and little and often keeps you fueled.',
   howTitle: 'How do you take it?',
   forms: { weekly: 'Weekly shot', daily: 'Daily pill' },

@@ -8,7 +8,7 @@ import { track } from '@/analytics/index.ts';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { AppLookPicker } from '@/screens/settings/AppLookPicker.tsx';
-import { appLookStore, clearAppLook, followProfile, lookFor, pickLook, resetAppLookForTests, useAppLook } from '@/theme/appLook.ts';
+import { appLookStore, clearAppLook, followLook, lookFor, pickLook, resetAppLookForTests, useAppLook } from '@/theme/appLook.ts';
 import { colorMap, perLook } from '@/theme/perLook.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, lookTokens, radius, tileFor, wornLook } from '@/theme/tokens.ts';
@@ -38,17 +38,17 @@ describe('which look is on', () => {
   });
 
   it('follows the profile once, and keeps that on the phone', async () => {
-    await followProfile('male');
+    await followLook('male');
     expect(wornLook()).toBe('marble');
     expect(await kept()).toEqual({ look: 'marble', from: 'profile' });
     // Editing the profile later doesn't change the whole app under them.
-    await followProfile('female');
+    await followLook('female');
     expect(wornLook()).toBe('marble');
   });
 
   it("never changes someone's own pick", async () => {
     await pickLook('blush');
-    await followProfile('male');
+    await followLook('male');
     expect(wornLook()).toBe('blush');
     expect(await kept()).toEqual({ look: 'blush', from: 'picked' });
   });
@@ -58,7 +58,7 @@ describe('which look is on', () => {
     await clearAppLook({ erase: false });
     expect(wornLook()).toBe('marble');
     resetAppLookForTests();
-    await followProfile('male');
+    await followLook('male');
     await clearAppLook({ erase: false });
     expect(appLookStore.get()).toEqual({ loaded: true, look: 'blush', from: 'start' });
     expect(await kept()).toBeNull();

@@ -1,5 +1,6 @@
-// Settings > Look and numbers: what Home shows and in which colors, numbers off
-// (Stage 45), and the home screen widget (Stage 37).
+// Settings > Look and numbers: the look of the app and how it talks, what Home
+// shows and in which colors, numbers off (Stage 45), and the home screen widget
+// (Stage 37).
 
 import { Redirect } from 'expo-router';
 import { useState } from 'react';
@@ -25,6 +26,7 @@ import type { ThemeName } from '@/theme/tokens.ts';
 import { AppLookPicker } from './AppLookPicker.tsx';
 import { LookPicker } from './LookPicker.tsx';
 import { backToSettings } from './settingsNav.ts';
+import { VoicePicker } from './VoicePicker.tsx';
 import { WidgetCard } from './WidgetCard.tsx';
 
 export function LookScreen() {
@@ -56,6 +58,7 @@ export function LookScreen() {
     <Screen back={backToSettings}>
       <ScreenHeader title={copy.settings.lookRow} />
       <AppLookPicker />
+      <VoicePicker />
       <LookPicker
         homeStyle={profile.homeStyle}
         calorieView={profile.calorieView}

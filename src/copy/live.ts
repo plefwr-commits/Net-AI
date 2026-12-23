@@ -1,12 +1,14 @@
-// Stage 53: a copy object that always reads the language in use. Every screen
+// Stage 53: a copy object that always reads the words in use: the language, and
+// how the app is talking (voiceState.ts). Every screen
 // keeps importing `copy` and reading `copy.home.title` as before; the read goes
 // to the current language at that moment, so a section kept in a module-level
 // constant (`const t = copy.glp1`) still follows a change of language, and so
 // do functions (`copy.protein.toGo(38)`) and lists (`copy.weekdays[0]`).
 //
 // The English copy is the frame: its keys, list lengths and functions are what
-// exist. A value the other language is missing falls back to English, and a
-// test makes sure none is missing.
+// exist. Other words lie over it in layers (Spanish, and the warm words on top
+// of either), and the first layer that has a value says it. A layer can hold
+// only part of the frame. Tests make sure Spanish is missing nothing.
 
 type Path = readonly PropertyKey[];
 
@@ -26,13 +28,16 @@ const own = (target: object, key: PropertyKey) => Object.prototype.hasOwnPropert
  * show once the pieces are put together (a Spanish clock like "2 p. m." at the
  * end of a sentence would otherwise end in two periods).
  */
-export function liveCopy<T extends object>(english: T, current: () => T, tidy: (text: string) => string = (text) => text): T {
+export function liveCopy<T extends object>(english: T, layers: () => readonly object[], tidy: (text: string) => string = (text) => text): T {
   const nodes = new Map<string, unknown>();
   const idOf = (path: Path) => path.map(String).join('\u0001');
 
   const valueAt = (path: Path): unknown => {
-    const value = at(current(), path);
-    return value === undefined ? at(english, path) : value;
+    for (const layer of layers()) {
+      const value = at(layer, path);
+      if (value !== undefined) return value;
+    }
+    return at(english, path);
   };
 
   function child(path: Path, frame: unknown): unknown {

@@ -22,7 +22,7 @@ export const feelGoodCopyEs: Widen<typeof feelGoodCopy> = {
   dims: { sleep: 'Sueño', energy: 'Energía', mood: 'Ánimo', calm: 'Calma', gut: 'Estómago' },
   levels: {
     sleep: ['Mal', 'Poco', 'Normal', 'Bien', 'Genial'],
-    energy: ['Sin pilas', 'Baja', 'Normal', 'Buena', 'A tope'],
+    energy: ['Sin pilas', 'Baja', 'Normal', 'Buena', 'Al máximo'],
     mood: ['Mal', 'Bajo', 'Normal', 'Bien', 'Genial'],
     calm: ['Mucho', 'Algo', 'Normal', 'Calma', 'Mucha calma'],
     gut: ['Mal', 'Sensible', 'Normal', 'Bien', 'Genial'],

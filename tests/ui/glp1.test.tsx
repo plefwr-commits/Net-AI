@@ -262,7 +262,7 @@ describe('The GLP-1 card on Home (Stage 46)', () => {
 describe('The GLP-1 companion screen (Stage 46)', () => {
   it('starts off: pick how you take it, and it turns on with today as shot day', async () => {
     await openScreen();
-    expect(words('glp1-title')).toBe('Your GLP-1 companion');
+    expect(words('glp1-title')).toBe('Your GLP-\u20601 companion');
     expect(words('glp1-set-up')).toBe('Pick how you take it to start your shield.');
     expect(screen.queryByTestId('glp1-today')).toBeNull();
     expect(screen.queryByTestId('glp1-turn-off')).toBeNull();

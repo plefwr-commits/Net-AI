@@ -597,20 +597,22 @@ function DayCard({ type, mission, recommended, selected, onPress }: { type: DayT
           <Icon name={DAY_ICONS[type]} tint={color.onPrimary} />
         </LinearGradient>
         <View style={styles.flex}>
-          <AppText variant="bodyLarge" weight="semibold">
-            {day.name}
-          </AppText>
+          <View style={styles.dayName}>
+            <AppText variant="bodyLarge" weight="semibold">
+              {day.name}
+            </AppText>
+            {recommended ? (
+              <View style={styles.recommended} testID={`gm-day-${type}-recommended`}>
+                <AppText variant="caption" weight="semibold" tone="gold">
+                  {copy.goodMorning.recommended}
+                </AppText>
+              </View>
+            ) : null}
+          </View>
           <AppText variant="small" tone="secondary">
             {day.line}
           </AppText>
         </View>
-        {recommended ? (
-          <View style={styles.recommended} testID={`gm-day-${type}-recommended`}>
-            <AppText variant="caption" weight="semibold" tone="gold">
-              {copy.goodMorning.recommended}
-            </AppText>
-          </View>
-        ) : null}
       </View>
       {selected ? <MissionLines mission={mission} stagger /> : null}
     </Pressable>
@@ -729,6 +731,8 @@ const styles = sheet(() => ({
   dayCardOn: { borderColor: color.accent, backgroundColor: color.accentSoft },
   dayHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   dayIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  /** The day's name with its tag beside it, so the line under them has the whole width. */
+  dayName: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm, rowGap: spacing.xxs },
   recommended: { borderRadius: radius.pill, backgroundColor: color.goldSoft, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   lines: { gap: spacing.xs },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

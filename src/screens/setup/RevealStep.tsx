@@ -30,14 +30,14 @@ import { plusOnNow } from '@/plus/plus.ts';
 import { purchases } from '@/plus/purchases';
 import { useProfile } from '@/profile/profile.ts';
 import { LegalAgree } from '@/screens/legal/LegalAgree.tsx';
-import { useLookOfProfile } from '@/theme/appLook.ts';
+import { useFollowProfile } from '@/profile/followProfile.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { duration, size, spacing } from '@/theme/tokens.ts';
 
 import { resetDraft } from './draftStore.ts';
 
 export function RevealStep() {
-  useLookOfProfile();
+  useFollowProfile();
   const profile = useProfile();
   const session = useSession();
   const hasProfile = profile !== null;

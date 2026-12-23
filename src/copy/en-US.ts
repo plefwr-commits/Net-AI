@@ -44,35 +44,21 @@ import { freezeCopy } from './freezeCopy.ts';
 import { inviteCopy } from './inviteCopy.ts';
 import { firstWeekCopy } from './firstWeekCopy.ts';
 import { reportCopy } from './reportCopy.ts';
+import { PROTEIN_NAMES } from './proteinNames.ts';
 import { kitchensCopy } from './kitchensCopy.ts';
 import { siriCopy } from './siriCopy.ts';
 import { feelCopy } from './feelCopy.ts';
 import { grabCopy } from './grabCopy.ts';
 import { widgetCopy } from './widgetCopy.ts';
 import { formatGrams, formatNumber, formatServings } from './format.ts';
-import { currentLanguage } from './languageState.ts';
+import { currentLanguage, type Language } from './languageState.ts';
 import { liveCopy } from './live.ts';
 import { spanishCopy } from './es/es-US.ts';
+import { currentVoice, type Voice } from './voiceState.ts';
+import { warmCopy } from './warm/en.ts';
+import { warmCopyEs } from './warm/es.ts';
 
 export { formatGrams, formatNumber, formatServings };
-
-/** Stage 21: how each protein the app learns is named. */
-const PROTEIN_NAMES = {
-  chicken: 'chicken',
-  beef: 'beef',
-  turkey: 'turkey',
-  pork: 'pork',
-  salmon: 'salmon',
-  tuna: 'tuna',
-  shrimp: 'shrimp',
-  fish: 'fish',
-  eggs: 'eggs',
-  greek_yogurt: 'Greek yogurt',
-  cottage_cheese: 'cottage cheese',
-  tofu: 'tofu',
-  beans: 'beans and lentils',
-  protein_shake: 'protein shakes',
-} as const;
 
 /** Stage 21: how each food style is named. */
 const STYLE_NAMES = {
@@ -1133,9 +1119,10 @@ const en = {
     minutes: (n: number) => `${formatNumber(n)} min`,
     minutesLabel: 'of Power Up',
     workoutDays: (n: number) => (n === 1 ? 'on 1 day' : `on ${formatNumber(n)} days`),
-    quests: (n: number) => (n === 1 ? '1 quest done' : `${formatNumber(n)} quests done`),
-    flips: (n: number) => (n === 1 ? '1 craving flipped' : `${formatNumber(n)} cravings flipped`),
-    sleep: (h: number) => `${h} hours of sleep a night`,
+    /** Under a big number, so these never say the number again. */
+    quests: (n: number) => (n === 1 ? 'quest done' : 'quests done'),
+    flips: (n: number) => (n === 1 ? 'craving flipped' : 'cravings flipped'),
+    sleep: 'of sleep a night',
     personaTeaser: "Your week's title is...",
     personas: {
       protein_machine: { name: 'The Protein Machine', line: 'Protein hit after protein hit. Your muscles say thanks.' },
@@ -1933,6 +1920,11 @@ const en = {
     appLookLabel: 'The look of the app',
     appLooks: { blush: 'Blush', marble: 'White marble' } as Record<Look, string>,
     appLookHints: { blush: 'Warm blush, soft corners and gold-line flowers.', marble: 'Bright white marble and clean lines.' } as Record<Look, string>,
+    /** How the app talks (voiceState.ts), each with a line said its own way. */
+    voiceLabel: 'How the app talks',
+    voices: { warm: 'Warm', sporty: 'Sporty' } as Record<Voice, string>,
+    voiceSamples: { warm: 'You ate well today.', sporty: 'Protein hit. Strong day.' } as Record<Voice, string>,
+    voiceHints: { warm: 'Calm and kind, with small wins and points.', sporty: 'High energy, with quests and XP.' } as Record<Voice, string>,
     lookStyleLabel: 'Home shows your day as',
     lookStyles: { rings: 'Rings', orb: 'Orb' } as Record<HomeStyle, string>,
     lookLeadLabel: 'Home leads with',
@@ -2306,11 +2298,17 @@ export type Copy = typeof en;
 /** Stage 53: the English copy itself, the frame every other language fills in. */
 export const englishCopy: Copy = en;
 
-/** Every string the app shows, in the language in use (Stage 53: English or Spanish). */
 /** A Spanish clock ("2 p. m.") that ends a sentence keeps one period, not two. */
 export const tidySentence = (text: string) => text.replace(/([ap]\.\sm\.)\./g, '$1');
 
-export const copy: Copy = liveCopy(en, () => (currentLanguage() === 'es' ? (spanishCopy as unknown as Copy) : en), tidySentence);
+/** What's said over the English, by voice and language: sporty has it all, and warm changes some of it. */
+const LAYERS: Record<Voice, Record<Language, readonly object[]>> = {
+  sporty: { en: [], es: [spanishCopy] },
+  warm: { en: [warmCopy], es: [warmCopyEs, spanishCopy] },
+};
+
+/** Every string the app shows, in the language and the voice in use. */
+export const copy: Copy = liveCopy(en, () => LAYERS[currentVoice()][currentLanguage()], tidySentence);
 
 export function calorieLine(state: CalorieState): string {
   switch (state.kind) {

@@ -381,9 +381,9 @@ export const esPart3: Part3 = {
     minutes: (n: number) => `${formatNumber(n)} min`,
     minutesLabel: 'de Power Up',
     workoutDays: (n: number) => (n === 1 ? 'en 1 día' : `en ${formatNumber(n)} días`),
-    quests: (n: number) => (n === 1 ? '1 misión lista' : `${formatNumber(n)} misiones listas`),
-    flips: (n: number) => (n === 1 ? '1 antojo volteado' : `${formatNumber(n)} antojos volteados`),
-    sleep: (h: number) => `${h} horas de sueño por noche`,
+    quests: (n: number) => (n === 1 ? 'misión lista' : 'misiones listas'),
+    flips: (n: number) => (n === 1 ? 'antojo volteado' : 'antojos volteados'),
+    sleep: 'de sueño por noche',
     personaTeaser: 'El título de tu semana es...',
     personas: {
       protein_machine: { name: 'La Máquina de Proteína', line: 'Proteína lograda tras proteína lograda. Tus músculos te lo agradecen.' },

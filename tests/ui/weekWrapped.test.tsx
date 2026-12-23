@@ -126,7 +126,7 @@ describe('Week Wrapped (Stage 27)', () => {
     expect(text()).toContain('You kept it moving');
     expect(text()).toContain('65 min');
     expect(text()).toContain('of Power Up on 2 days');
-    expect(text()).toContain('8 hours of sleep a night');
+    expect(text()).toContain('of sleep a night');
 
     await next();
     expect(text()).toContain("Your week's title is...");

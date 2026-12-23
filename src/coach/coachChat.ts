@@ -72,6 +72,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId, sessionStore } from '@/auth/session.ts';
 import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { currentVoice, onVoiceChange } from '@/copy/voiceState.ts';
 import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
@@ -140,12 +141,14 @@ export interface CoachState {
   limited: boolean;
   /** Stage 33: how the coach talks, and the best protein quiz score (both kept across days). */
   vibe: CoachVibe;
+  /** They chose it. Until then the coach talks the way the app does (startVibe). */
+  vibePicked: boolean;
   quizBest: number;
   /** Stage 35: today's Plan my day reroll, so the coach's nudges name the same dishes (a new day starts from its own). */
   pathReroll: number;
 }
 
-const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false, vibe: 'hype', quizBest: 0, pathReroll: 0 };
+const EMPTY: CoachState = { userId: null, date: null, messages: [], typing: false, suggestions: [], limited: false, vibe: 'hype', vibePicked: false, quizBest: 0, pathReroll: 0 };
 export const coachStore = createStore<CoachState>(EMPTY);
 
 export function useCoach(): CoachState {
@@ -284,6 +287,12 @@ function parseMessages(raw: unknown): CoachMessage[] {
     .slice(-COACH_KEEP);
 }
 
+/** How the coach talks until someone picks: calm in the warm voice, hype in the sporty one. */
+export function startVibe(): CoachVibe {
+  return currentVoice() === 'warm' ? 'chill' : 'hype';
+}
+onVoiceChange(() => coachStore.set((s) => (s.vibePicked || s.vibe === startVibe() ? s : { ...s, vibe: startVibe() })));
+
 /** Loads today's chat for the signed-in user (a new app day starts fresh; the vibe and quiz best stay). */
 export async function loadCoach(today: LocalDate): Promise<void> {
   const userId = currentUserId();
@@ -291,35 +300,40 @@ export async function loadCoach(today: LocalDate): Promise<void> {
   const s = coachStore.get();
   if (s.userId === userId && s.date === today) return;
   let messages: CoachMessage[] = [];
-  let vibe: CoachVibe = 'hype';
+  let vibe = startVibe();
+  let vibePicked = false;
   let quizBest = 0;
   let pathReroll = baseReroll(today);
   try {
     const raw = await AsyncStorage.getItem(`${KEY}/${userId}`);
-    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown; vibe?: unknown; quizBest?: unknown; pathReroll?: unknown }) : null;
+    const v = raw ? (JSON.parse(raw) as { date?: unknown; messages?: unknown; vibe?: unknown; vibePicked?: unknown; quizBest?: unknown; pathReroll?: unknown }) : null;
     if (v?.date === today) {
       messages = parseMessages(v.messages);
       if (typeof v.pathReroll === 'number' && Number.isInteger(v.pathReroll) && v.pathReroll >= 0) pathReroll = v.pathReroll;
     }
-    if (COACH_VIBES.includes(v?.vibe as CoachVibe)) vibe = v?.vibe as CoachVibe;
+    // Before picks were marked, anything but hype was one.
+    if (COACH_VIBES.includes(v?.vibe as CoachVibe) && (v?.vibePicked === true || (v?.vibePicked === undefined && v?.vibe !== 'hype'))) {
+      vibe = v?.vibe as CoachVibe;
+      vibePicked = true;
+    }
     quizBest = Math.min(Math.max(Math.round(num(v?.quizBest)), 0), 5);
   } catch {
     // start fresh
   }
-  coachStore.set({ ...EMPTY, userId, date: today, messages, vibe, quizBest, pathReroll });
+  coachStore.set({ ...EMPTY, userId, date: today, messages, vibe, vibePicked, quizBest, pathReroll });
 }
 
 function save(): void {
   const s = coachStore.get();
   if (s.userId && s.date) {
-    void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP), vibe: s.vibe, quizBest: s.quizBest, pathReroll: s.pathReroll })).catch(() => {});
+    void AsyncStorage.setItem(`${KEY}/${s.userId}`, JSON.stringify({ date: s.date, messages: s.messages.slice(-COACH_KEEP), vibe: s.vibe, vibePicked: s.vibePicked, quizBest: s.quizBest, pathReroll: s.pathReroll })).catch(() => {});
   }
 }
 
 /** Changes how the coach talks. */
 export function setCoachVibe(vibe: CoachVibe): void {
   if (coachStore.get().vibe === vibe) return;
-  coachStore.set((s) => ({ ...s, vibe }));
+  coachStore.set((s) => ({ ...s, vibe, vibePicked: true }));
   save();
   track('coach_vibe_set', { vibe });
 }

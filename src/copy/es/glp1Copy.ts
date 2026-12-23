@@ -14,7 +14,7 @@ export const glp1CopyEs: Widen<typeof glp1Copy> = {
   entryOn: (done: number) => `Escudo: ${done} de 4 hoy`,
   entryFull: 'Escudo arriba hoy',
   open: 'Abrir el compañero GLP-1',
-  heroTitle: 'Tu compañero GLP-1',
+  heroTitle: 'Tu compañero GLP-\u20601',
   heroBody: 'Cuando el apetito baja, cada bocado cuenta. La proteína protege tu músculo, el agua y la fibra mantienen todo en movimiento, y poco y seguido te mantiene con energía.',
   howTitle: '¿Cómo lo tomas?',
   forms: { weekly: 'Inyección semanal', daily: 'Pastilla diaria' },

@@ -13,7 +13,7 @@ export const feelCopyEs: Widen<typeof feelCopy> = {
   dims: { energy: 'Energía', mood: 'Ánimo', gut: 'Estómago' },
   dimWords: { energy: 'energía', mood: 'ánimo', gut: 'estómago' },
   levels: {
-    energy: ['Sin pilas', 'Baja', 'Normal', 'Buena', 'A tope'],
+    energy: ['Sin pilas', 'Baja', 'Normal', 'Buena', 'Al máximo'],
     mood: ['Mal', 'Regular', 'Normal', 'Bien', 'Genial'],
     gut: ['Revuelto', 'Pesado', 'Normal', 'Bien', 'Genial'],
   },

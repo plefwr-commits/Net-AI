@@ -14,7 +14,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { Plate, PlateRim } from '@/components/Material.tsx';
 import { QuickAddSheet } from '@/navigation/QuickAddSheet.tsx';
 import { quickAddStore, useQuickAddOpen } from '@/navigation/quickAdd.ts';
-import { useLookOfProfile } from '@/theme/appLook.ts';
+import { useFollowProfile } from '@/profile/followProfile.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, fontFamily, fontSize, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
@@ -48,7 +48,7 @@ function AddButton() {
 }
 
 export default function TabsLayout() {
-  useLookOfProfile();
+  useFollowProfile();
   const quickOpen = useQuickAddOpen();
   const moment = useMomentShowing();
   // The bar's own default height leaves too little room above the home bar, and

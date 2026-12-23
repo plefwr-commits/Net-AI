@@ -152,3 +152,31 @@ peonies in the corner of a page and beside Home's rings.
 
 Kept from going further on purpose: no pastel page, no pink buttons, no script fonts. Gold
 is still the one color that means "do this". How it's built is in DESIGN.md, "Two looks".
+
+## Part 4: words and tone
+
+The app used to talk like a sports coach: quests, XP, Power Ups, "Protein hit!". Now it has
+two ways of talking, and the first one is a kind friend who knows food.
+
+| | Warm | Sporty |
+| --- | --- | --- |
+| A full protein day | "Protein done" / "You ate well today." | "Protein hit" |
+| Small daily things | Today's small wins | Today's quests |
+| What they earn | points | XP |
+| Moving | Log a workout; a walk counts | Power Up |
+| Levels | Seed, Sprout, up to Evergreen | the names it always had |
+| The coach starts | Calm, with a leaf | Hype, with a bolt |
+
+- **Everyone starts warm**, so the first screens and setup are the same for all.
+- **After setup, women keep it**, and so does anyone who'd rather not say. **Men get the
+  sporty words** the app always had, exactly as they were.
+- **Anyone can switch** in Settings, Look and numbers, under the look. Each choice shows a
+  line it would say. The look and the voice are picked separately.
+- It covers the whole app in English and Spanish: Home, Coach, check-ins, badges, levels,
+  seasons, Week Wrapped, reminders, Siri, the widget and the watch.
+- A coach mode someone picked stays, whichever voice the app has.
+- It's kept on the phone (`net-ai/voice/v1`), never sent, and never in a usage event.
+
+Warm doesn't mean vague. The numbers, the safety pages, the privacy words and the medical
+wording are the same in both, and neither one ever praises eating less. How it's built is
+in DESIGN.md, "Two voices".

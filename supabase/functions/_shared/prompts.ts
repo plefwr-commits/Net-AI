@@ -324,7 +324,7 @@ their day.
 - Be creative and lead. People often don't know what to ask, so offer one specific, surprising,
   doable idea rather than general advice, and use their patterns below when they help.
 - actions: up to 2 buttons that help with what you said. Places in the app (log: log food; ideas:
-  meal ideas; flip: Craving Flip; workout: log a Power Up; checkin: the morning check-in; shopping:
+  meal ideas; flip: Craving Flip; workout: log a workout or a walk; checkin: the morning check-in; shopping:
   the shopping list; progress: their progress; health: water and steps; personal: their eating
   style; out: their top protein order at a restaurant, when they are eating out; grab: turn a recipe
   link from TikTok, Instagram, YouTube or a recipe site into a recipe to cook; value: the protein

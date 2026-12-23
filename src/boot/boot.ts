@@ -12,10 +12,10 @@ import { loadFreezes } from '@/freezes/freezes.ts';
 import { restoreInvites } from '@/invites/invites.ts';
 import { loadSoundSetting } from '@/lib/sounds.ts';
 import { primeReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { followProfile } from '@/profile/followProfile.ts';
 import { cacheProfile, loadCachedProfile } from '@/profile/profile.ts';
 import { fetchProfile } from '@/profile/profileApi.ts';
 import { createStore } from '@/state/store.ts';
-import { followProfile } from '@/theme/appLook.ts';
 
 import { startAppOpenTracking } from './appOpen.ts';
 
@@ -50,7 +50,7 @@ async function boot(): Promise<void> {
         if (profile) await cacheProfile(profile);
       }
       hasProfile = profile !== null;
-      // The look follows the profile the first time it's known, before anything is drawn.
+      // The look and the words follow the profile the first time it's known, before anything is drawn.
       if (profile) await followProfile(profile.sex);
       // Stage 54: read before Home draws, so a card that hasn't opened yet never flashes in.
       // Stage 57: a month from a friend counts as Plus from the first screen.

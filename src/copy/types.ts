@@ -11,3 +11,6 @@ export type Widen<T> = T extends string
       : T extends object
         ? { readonly [K in keyof T]: Widen<T[K]> }
         : T;
+
+/** Some of the copy, for words laid over the rest (live.ts): any key can be missing, but a list is whole. */
+export type Part<T> = T extends string | ((...args: never[]) => unknown) | readonly unknown[] ? Widen<T> : { readonly [K in keyof T]?: Part<T[K]> };

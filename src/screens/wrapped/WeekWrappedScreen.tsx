@@ -391,7 +391,7 @@ function MovesSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   if (w.workoutMinutes > 0) tiles.push({ key: 'minutes', icon: 'flash', big: copy.wrapped.minutes(w.workoutMinutes), small: `${copy.wrapped.minutesLabel} ${copy.wrapped.workoutDays(w.workoutDays)}` });
   if (w.questsDone > 0) tiles.push({ key: 'quests', icon: 'flag', big: String(w.questsDone), small: copy.wrapped.quests(w.questsDone) });
   if (w.flips > 0) tiles.push({ key: 'flips', icon: 'swap-horizontal', big: String(w.flips), small: copy.wrapped.flips(w.flips) });
-  if (w.averageSleep !== null) tiles.push({ key: 'sleep', icon: 'moon', big: copy.goodMorning.hoursValue(w.averageSleep), small: copy.wrapped.sleep(w.averageSleep) });
+  if (w.averageSleep !== null) tiles.push({ key: 'sleep', icon: 'moon', big: copy.goodMorning.hoursValue(w.averageSleep), small: copy.wrapped.sleep });
   return (
     <>
       <Bubble name="rocket" />

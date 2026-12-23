@@ -18,6 +18,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { startBoot } from '@/boot/boot.ts';
 import { loadLanguage, recheckPhoneLanguage, useLanguage } from '@/copy/language.ts';
+import { loadVoice, useVoice } from '@/copy/voice.ts';
 import { startReminders } from '@/reminders/index.ts';
 import { SiriBridge } from '@/siri/SiriBridge.tsx';
 import { startSiriSync } from '@/siri/siriSync.ts';
@@ -56,11 +57,13 @@ export default function RootLayout() {
   });
   // Stage 53: the language (English or Spanish), read before the first screen.
   const language = useLanguage();
-  // The look (blush or white marble), read before the first screen too.
+  // The look (blush or white marble) and the voice (warm or sporty), read before the first screen too.
   const look = useAppLook();
+  const voice = useVoice();
   useEffect(() => {
     void loadLanguage();
     void loadAppLook();
+    void loadVoice();
     // Android keeps the app running when the phone's language changes.
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active') recheckPhoneLanguage();
@@ -74,13 +77,13 @@ export default function RootLayout() {
     startCookAlongSync();
     startSiriSync();
   }, []);
-  // Hold on the background until the fonts, the language and the look are in,
-  // so nothing jumps to another face, another language or another color.
-  if ((!fontsLoaded && !fontError) || !language.loaded || !look.loaded) return <View style={styles.root} />;
-  // A new language or look draws every screen again (the key), so no word or
+  // Hold on the background until the fonts, the language, the look and the voice
+  // are in, so nothing jumps to another face, other words or another color.
+  if ((!fontsLoaded && !fontError) || !language.loaded || !look.loaded || !voice.loaded) return <View style={styles.root} />;
+  // A new language, look or voice draws every screen again (the key), so no word or
   // color is left over from the last one. The screens you had open stay open.
   return (
-    <GestureHandlerRootView key={`${language.language}-${look.look}`} style={styles.root}>
+    <GestureHandlerRootView key={`${language.language}-${look.look}-${voice.voice}`} style={styles.root}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
         <ThemeProvider value={navigationTheme()}>

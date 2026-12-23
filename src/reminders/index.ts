@@ -27,12 +27,13 @@ import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
 import { calmStore } from '@/calm/calm.ts';
-import { coachStore, loadCoach } from '@/coach/coachChat.ts';
+import { coachStore, loadCoach, startVibe } from '@/coach/coachChat.ts';
 import { loadCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs, fixedStops, nudgeWords, stopDish } from '@/coach/nextStop.ts';
 import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { onLanguageChange } from '@/copy/languageState.ts';
+import { onVoiceChange } from '@/copy/voiceState.ts';
 import { loadFeelGood } from '@/feelGood/feelGood.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
@@ -187,7 +188,7 @@ function deps(): ReminderDeps {
       const profile = profileStore.get();
       if (!nudge || !dish || !profile) return null;
       const coach = coachStore.get();
-      const words = nudgeWords(nudge, dish.name, coach.userId === userId ? coach.vibe : 'hype', profile.displayName, profile.pregnantOrBreastfeeding === true);
+      const words = nudgeWords(nudge, dish.name, coach.userId === userId ? coach.vibe : startVibe(), profile.displayName, profile.pregnantOrBreastfeeding === true);
       return { id: nudgeIdFor(reminder.id, nudge.slot, `${words.title}|${words.body}`), ...words };
     },
     firstWeek: (reminder) => {
@@ -339,11 +340,13 @@ export function startReminders(): void {
   });
 
   appOpenStore.subscribe(() => void resyncReminders());
-  // Stage 53: a new language: every reminder again, in its words.
-  onLanguageChange(() => {
+  // A new language, or a new way of talking: every reminder again, in its words.
+  const sayAgain = () => {
     queue = queue.then(() => clearReminders(expoNotifier)).catch(() => null);
     void resyncReminders();
-  });
+  };
+  onLanguageChange(sayAgain);
+  onVoiceChange(sayAgain);
   // A Reroll or a new vibe changes the nudges' words; a change to Plan your week changes their dishes.
   let coachKey = '';
   coachStore.subscribe(() => {
