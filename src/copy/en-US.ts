@@ -702,10 +702,10 @@ const en = {
       minutes >= goal
         ? 'You hit the weekly amount health experts suggest. Strong week.'
         : minutes === 0
-          ? 'Power Up to start this week. Every minute counts.'
-          : `${goal - minutes} more minutes this week reaches what health experts suggest.`,
+          ? 'Power Up to start. Every minute counts.'
+          : `${goal - minutes} more minutes reaches the weekly amount health experts suggest.`,
     activeHow:
-      'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from your Power Ups since Monday.',
+      'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from your Power Ups in the last 7 days.',
     perMealValue: (hits: number, meals: number) => (meals === 0 ? '' : `${hits} of ${meals}`),
     perMealLine: (hits: number, meals: number, average: number | null) =>
       meals < 3

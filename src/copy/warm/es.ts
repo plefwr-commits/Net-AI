@@ -191,16 +191,16 @@ export const warmCopyEs: Part<Copy> = {
   power: { name: 'Movimiento', tagline: 'Caminar cuenta. Bailar también.', xp: '+15 puntos' },
   health: {
     subtitle: 'Hecho para tu cuerpo, con lo que registras. Toca para ver más.',
-    status: { great: 'Va muy bien', building: 'Creciendo' },
+    status: { great: 'Muy bien', building: 'Creciendo' },
     proteinOlder: (floor: number, unit: string) => `Después de los 65, al menos ${floor} g por ${unit} te ayuda a conservar el músculo.`,
     activeLine: (minutes: number, aim: number) =>
       minutes >= aim
         ? 'Esa es la cantidad semanal que sugieren los expertos en salud, y la hiciste.'
         : minutes === 0
-          ? 'Registra una caminata o un entrenamiento para empezar esta semana. Cada minuto cuenta.'
-          : `${aim - minutes} minutos más esta semana llegan a lo que sugieren los expertos en salud.`,
+          ? 'Registra una caminata o un entrenamiento para empezar. Cada minuto cuenta.'
+          : `${aim - minutes} minutos más llegan a la cantidad semanal que sugieren los expertos en salud.`,
     activeHow:
-      'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con los entrenamientos y caminatas que registras desde el lunes.',
+      'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con los entrenamientos y caminatas que registraste en los últimos 7 días.',
     scoreStartLine: 'Come, llega a tu proteína, muévete un poco. Cuánto comes nunca cuenta.',
     scoreLabels: { building: 'Creciendo', strong: 'Muy bien', thriving: 'Radiante' },
     parts: { showingUp: 'Registros' },

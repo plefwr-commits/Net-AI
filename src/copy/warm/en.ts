@@ -188,10 +188,10 @@ export const warmCopy: Part<Copy> = {
       minutes >= aim
         ? "That's the weekly amount health experts suggest, and you did it."
         : minutes === 0
-          ? 'Log a walk or a workout to start this week. Every minute counts.'
-          : `${aim - minutes} more minutes this week reaches what health experts suggest.`,
+          ? 'Log a walk or a workout to start. Every minute counts.'
+          : `${aim - minutes} more minutes reaches the weekly amount health experts suggest.`,
     activeHow:
-      'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from the workouts and walks you log, since Monday.',
+      'Health experts (the WHO) suggest at least 150 minutes of moderate activity a week for adults. Hard sessions count double. Worked out from the workouts and walks you logged in the last 7 days.',
     scoreStartLine: 'Eat, get your protein, move a little. How much you eat never counts.',
     scoreLabels: { building: 'Building', strong: 'Going well', thriving: 'Thriving' },
     parts: { showingUp: 'Logging' },

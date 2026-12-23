@@ -57,8 +57,9 @@ describe('Health hub measurements', () => {
     expect(computeHealth(input({ profile: { ...body, birthDate: '1955-01-01' } })).protein.older).toBe(true);
   });
 
-  it('counts active minutes this week against 150, with hard minutes counting double', () => {
-    const h = computeHealth(input({ workouts: [workout('2026-11-30', 30), workout('2026-12-01', 20, 'hard'), workout('2026-11-29', 90)] }));
+  it('counts active minutes in the last 7 days against 150, with hard minutes counting double', () => {
+    // The 25th is a week ago; the 26th (before Monday) still counts.
+    const h = computeHealth(input({ workouts: [workout('2026-11-26', 30), workout('2026-12-01', 20, 'hard'), workout('2026-11-25', 90)] }));
     expect(ACTIVE_MINUTES_WEEK).toBe(150);
     expect(h.active).toMatchObject({ minutes: 70, hardMinutes: 20, status: 'building' });
     expect(h.active.progress).toBeCloseTo(70 / 150);
@@ -106,6 +107,12 @@ describe('the health score', () => {
     expect(s.parts).toEqual({ showingUp: 1, protein: 1, moving: 1, spread: 1 });
     expect(s).toMatchObject({ score: 100, label: 'thriving' });
     expect(healthScore({ ...input(), focus: null })).toMatchObject({ score: 0, label: 'building' });
+  });
+
+  it('agrees with the active minutes on the list, whatever day the week started', () => {
+    const workouts = [workout('2026-11-27', 60), workout('2026-12-01', 15, 'hard')];
+    expect(healthScore({ ...input({ workouts }), focus: null }).parts.moving).toBe(computeHealth(input({ workouts })).active.progress);
+    expect(computeHealth(input({ workouts })).active.minutes).toBe(90);
   });
 
   it('never rewards eating less: fewer calories with the same protein scores the same', () => {

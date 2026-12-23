@@ -17,7 +17,7 @@ import { addDays } from './days.ts';
 import { type DayType, sleepNeed, type SleepQuality } from './dayCheckin.ts';
 import { ageOn } from './eligibility.ts';
 import type { DishTag, FeelGoodDay } from './feelGood.ts';
-import { ACTIVE_MINUTES_WEEK, type HealthInput, type ScoreLabel, scoreLabel } from './health.ts';
+import { ACTIVE_MINUTES_WEEK, activeMinutes, type HealthInput, type ScoreLabel, scoreLabel } from './health.ts';
 import { hardDay, type KindDay } from './kindness.ts';
 import type { NutrientWeek } from './nutrients.ts';
 import { PROTEIN_G_PER_KG } from './nutrition.ts';
@@ -111,14 +111,12 @@ export function wellScore(input: WellInput): WellScore {
   };
 
   const rested = restedDays(input);
-  const moves = input.workouts.filter((w) => w.date >= from && w.date <= today);
-  const minutes = moves.reduce((n, w) => n + w.minutes * (w.intensity === 'hard' ? 2 : 1), 0);
 
   const fill: Record<WellPart, number> = {
     rest: share(rested.size, PLENTY_DAYS),
     nutrients: (nutrients.iron + nutrients.calcium + nutrients.fiber) / 3,
     protein,
-    moving: share(minutes, ACTIVE_MINUTES_WEEK),
+    moving: share(activeMinutes(input.workouts, today).minutes, ACTIVE_MINUTES_WEEK),
     showingUp: share(logged.length, PLENTY_DAYS),
   };
   const counted = WELL_PARTS.filter((k) => k !== 'moving' || !input.expecting);
@@ -137,7 +135,7 @@ export function wellScore(input: WellInput): WellScore {
     rest: !rested.has(today),
     nutrients: nutrient !== undefined,
     protein: proteinToday < aim,
-    moving: !restingToday && !moves.some((w) => w.date === today),
+    moving: !restingToday && !input.workouts.some((w) => w.date === today),
     showingUp: !loggedToday,
   };
   const order = TIE_ORDER[input.focus ?? 'none'];

@@ -6,7 +6,7 @@
 // showing up, protein and moving.
 
 import { activityFactor } from './activity.ts';
-import { addDays, toAppDay, weekStart } from './days.ts';
+import { addDays, toAppDay } from './days.ts';
 import { ageOn } from './eligibility.ts';
 import { mealProtein, type MealRecord } from './meals.ts';
 import { mifflinStJeorBmr, PROTEIN_G_PER_KG } from './nutrition.ts';
@@ -76,6 +76,17 @@ export interface Health {
   water: { ml: number; workoutMl: number; status: 'info' };
 }
 
+/**
+ * Active minutes in the last 7 days; hard sessions count double. The list and
+ * both scores read this one, so they always agree.
+ */
+export function activeMinutes(workouts: readonly WorkoutRecord[], today: LocalDate): { minutes: number; hardMinutes: number } {
+  const from = addDays(today, -6);
+  const recent = workouts.filter((w) => w.date >= from && w.date <= today);
+  const hardMinutes = recent.filter((w) => w.intensity === 'hard').reduce((n, w) => n + w.minutes, 0);
+  return { minutes: recent.reduce((n, w) => n + w.minutes, 0) + hardMinutes, hardMinutes };
+}
+
 export function computeHealth(input: HealthInput): Health {
   const { profile, today } = input;
   const age = ageOn(profile.birthDate, today);
@@ -89,11 +100,7 @@ export function computeHealth(input: HealthInput): Health {
   const proteinStatus: HealthStatus =
     averagePerKg === null ? 'none' : averagePerKg >= targetPerKg * 0.9 ? 'great' : averagePerKg >= targetPerKg * 0.6 ? 'good' : 'building';
 
-  // Active minutes this week (Monday on); hard sessions count double.
-  const monday = weekStart(today);
-  const thisWeek = input.workouts.filter((w) => w.date >= monday && w.date <= today);
-  const hardMinutes = thisWeek.filter((w) => w.intensity === 'hard').reduce((n, w) => n + w.minutes, 0);
-  const minutes = thisWeek.reduce((n, w) => n + w.minutes * (w.intensity === 'hard' ? 2 : 1), 0);
+  const { minutes, hardMinutes } = activeMinutes(input.workouts, today);
   const activeProgress = Math.min(1, minutes / ACTIVE_MINUTES_WEEK);
   const activeStatus: HealthStatus = minutes === 0 ? 'none' : minutes >= ACTIVE_MINUTES_WEEK ? 'great' : activeProgress >= 0.5 ? 'good' : 'building';
 
@@ -206,13 +213,10 @@ export function healthScore(input: HealthInput & { focus: Focus | null }): Healt
   const weekAgo = addDays(today, -6);
   const logged = input.days.filter((d) => d.date >= weekAgo && d.date <= today && d.mealCount > 0);
   const health = computeHealth(input);
-  const movingMinutes = input.workouts
-    .filter((w) => w.date >= weekAgo && w.date <= today)
-    .reduce((n, w) => n + w.minutes * (w.intensity === 'hard' ? 2 : 1), 0);
   const parts: Record<ScorePart, number> = {
     showingUp: logged.length / 7,
     protein: health.protein.averagePerKg === null ? 0 : Math.min(1, health.protein.averagePerKg / health.protein.targetPerKg),
-    moving: Math.min(1, movingMinutes / ACTIVE_MINUTES_WEEK),
+    moving: health.active.progress,
     spread: health.perMeal.meals >= ENOUGH_DAYS ? health.perMeal.hits / health.perMeal.meals : 0,
   };
   const score = Math.round((100 * SCORE_PARTS.reduce((n, k) => n + parts[k], 0)) / SCORE_PARTS.length);

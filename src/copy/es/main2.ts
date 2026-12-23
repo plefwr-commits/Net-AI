@@ -209,10 +209,10 @@ export const esPart2: Part2 = {
       minutes >= goal
         ? 'Llegaste a la cantidad semanal que sugieren los expertos en salud. Semana fuerte.'
         : minutes === 0
-          ? 'Haz Power Up para empezar esta semana. Cada minuto cuenta.'
-          : `${goal - minutes} minutos más esta semana llegan a lo que sugieren los expertos en salud.`,
+          ? 'Haz Power Up para empezar. Cada minuto cuenta.'
+          : `${goal - minutes} minutos más llegan a la cantidad semanal que sugieren los expertos en salud.`,
     activeHow:
-      'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con tus Power Ups desde el lunes.',
+      'Los expertos en salud (la OMS) sugieren al menos 150 minutos de actividad moderada por semana para adultos. Las sesiones intensas cuentan doble. Calculado con tus Power Ups de los últimos 7 días.',
     perMealValue: (hits: number, meals: number) => (meals === 0 ? '' : `${hits} de ${meals}`),
     perMealLine: (hits: number, meals: number, average: number | null) =>
       meals < 3
