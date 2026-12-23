@@ -180,11 +180,12 @@ Both are Supabase secrets, with the API key, and never reach the phone.
 
 ## App icon and splash
 
-The icon is Home's two rings (gold outside, deep bronze inside) on white marble. The
+The icon is Home's two rings (gold outside, rose inside) on blush marble. The
 art lives in `assets/source/*.svg`; the PNGs in `assets/` are rendered from it at 1024 px
 (`icon.png` full bleed for iOS, the Android foreground and monochrome layers inside the
 adaptive-icon safe zone, `splash-icon.png` on a transparent background, `favicon.png` at
-48 px). Any SVG renderer works; a headless Chromium screenshot is what made these.
+48 px). After a change to an SVG, run `node scripts/make-icons.mjs` (it needs Playwright,
+like the store pictures), then `npm run store:pictures` for the Google Play banner.
 
 ## Supabase settings sign-in needs
 

@@ -279,7 +279,7 @@ export async function composeBanner(browser, root, raw, lang, file) {
   const html = `<body style="width:1024px;height:500px">
     <div class="slab" style="background-image:url(${texture(root, 'rose')})"></div><canvas></canvas>
     ${spray(RIGHT_SPRAY, 230, 'right:0;top:-18px')}${phone(shot('feel'), '1:12', 330, 'left:auto;right:92px;transform:rotate(6deg);top:62px')}
-    ${loose(shot('ask-card'), 300, 'left:auto;right:104px;transform:rotate(6deg);bottom:182px')}
+    ${loose(shot('ask-card'), 322, 'left:auto;right:90px;transform:rotate(6deg);bottom:174px')}
     <div class="words" style="left:72px;right:auto;top:0;height:500px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start">
       <div style="display:flex;align-items:center;gap:14px;font-size:27px;font-weight:600;letter-spacing:-.02em;margin-bottom:22px"><img src="${pathToFileURL(path.join(root, 'assets/icon.png')).href}" style="width:58px;border-radius:14px;box-shadow:0 6px 14px rgba(60,38,10,.35)">Net AI</div>
       <h1 style="text-align:left">${headline(BANNER[lang])}</h1></div>`;

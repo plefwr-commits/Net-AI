@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
   <defs>
-    <linearGradient id="grey" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7D766D"/><stop offset="0.5" stop-color="#3D3532"/><stop offset="1" stop-color="#57504B"/></linearGradient>
+    <linearGradient id="rose" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C98F7C" stop-opacity="0.35"/><stop offset="1" stop-color="#A8705E" stop-opacity="0.5"/></linearGradient>
     <linearGradient id="light" x1="0" y1="0" x2="0.7" y2="1"><stop offset="0" stop-color="#F6F5F2" stop-opacity="0.45"/><stop offset="0.45" stop-color="#F6F5F2" stop-opacity="0"/><stop offset="1" stop-color="#865B1D" stop-opacity="0.4"/></linearGradient>
     <filter id="lift" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#191515" flood-opacity="0.32"/></filter>
     <mask id="outer"><circle cx="512" cy="512" r="300.0" fill="none" stroke="#FFFFFF" stroke-width="96.0" stroke-linecap="round" stroke-dasharray="1470.3 1885.0" transform="rotate(-90 512 512)"/></mask><mask id="inner"><circle cx="512" cy="512" r="178.0" fill="none" stroke="#FFFFFF" stroke-width="80.0" stroke-linecap="round" stroke-dasharray="671.0 1118.4" transform="rotate(-90 512 512)"/></mask>
   </defs>
 
   <circle cx="512" cy="512" r="300.0" fill="none" stroke="#A97725" stroke-width="96.0" stroke-linecap="round" stroke-opacity="0.16"/>
-  <circle cx="512" cy="512" r="178.0" fill="none" stroke="#57504B" stroke-width="80.0" stroke-linecap="round" stroke-opacity="0.13"/>
+  <circle cx="512" cy="512" r="178.0" fill="none" stroke="#D0A18F" stroke-width="80.0" stroke-linecap="round" stroke-opacity="0.13"/>
   <g filter="url(#lift)"><g mask="url(#outer)"><image href="../textures/gold.jpg" x="-60" y="60" width="1200" height="900" preserveAspectRatio="xMidYMid slice"/><rect width="1024" height="1024" fill="url(#light)"/></g></g>
-  <g filter="url(#lift)"><g mask="url(#inner)"><rect width="1024" height="1024" fill="url(#grey)"/></g></g>
+  <g filter="url(#lift)"><g mask="url(#inner)"><image href="../textures/rose.jpg" x="0" y="-560" width="1024" height="2220" preserveAspectRatio="xMidYMid slice"/><rect width="1024" height="1024" fill="url(#rose)"/></g></g>
 </svg>
