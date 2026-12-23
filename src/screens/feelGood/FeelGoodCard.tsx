@@ -1,7 +1,7 @@
 // Women part 1 on Today: the daily check-in. One small question at a time (sleep,
 // energy, mood, stress, tummy, then a craving), each answered with one tap on a
-// drawn face. While they follow their cycle, it also asks how their body feels,
-// so nothing else on Today has to. The last tap saves it, and the card answers
+// drawn face. While they follow their cycle, or chose help with perimenopause, it
+// also asks how their body feels, so nothing else on Today has to. The last tap saves it, and the card answers
 // with foods for today.
 // Nothing here is sent anywhere. With Reduce Motion on, the questions just change.
 
@@ -9,10 +9,11 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { BODY_SIGNS, type BodySign, canStart, type CycleNow, signsToAsk, type Symptom } from '@core/cycle.ts';
+import { BODY_SIGNS, type BodySign, canStart, signsToAsk } from '@core/cycle.ts';
 import type { FeelSlot, LabProgress } from '@core/feel.ts';
 import { type Craving, CRAVINGS, FEEL_GOOD_DIMS, FEEL_LEVELS, type FeelGoodDay, type FeelGoodDim, type FeelLevel, type FoodPick, type Need } from '@core/feelGood.ts';
 import { hardDay } from '@core/kindness.ts';
+import { CHANGE_SIGNS, type ChangeDay, type ChangeSign, hadOn, MAX_FLASHES, type Trigger } from '@core/perimenopause.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
@@ -20,17 +21,21 @@ import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
+import { CountStepper } from '@/components/CountStepper.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FeelFace } from '@/components/FeelFace.tsx';
 import { FoodTile } from '@/components/FoodArt.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, saveSigns } from '@/cycle/cycle.ts';
 import { answerFor } from '@/feelGood/answer.ts';
+import type { BodyToday } from '@/feelGood/body.ts';
 import { saveFeelGoodDay } from '@/feelGood/feelGood.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { saveChangeDay } from '@/perimenopause/perimenopause.ts';
 import { SignChip } from '@/screens/cycle/CycleParts.tsx';
 import { LabLine } from '@/screens/feel/FeelCard.tsx';
+import { HadAsk } from '@/screens/perimenopause/ChangeParts.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -100,18 +105,24 @@ function CravingTiles({ onPick }: { onPick: (craving: Craving | null) => void })
   );
 }
 
-/** What the check-in knows about their cycle: where they are, and anything already tapped today. */
-export interface BodyToday {
-  now: CycleNow;
-  kinds: readonly Symptom[];
+/** What they said about their body: signs of their cycle, a period that started, and today's hot flashes. */
+interface BodySaid {
+  signs: BodySign[];
+  started: boolean;
+  change: Omit<ChangeDay, 'date'> | null;
 }
 
 /** How their body feels: any that fit, or none, then on to the last question. */
-function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (signs: BodySign[], started: boolean) => void }) {
+function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (said: BodySaid) => void }) {
+  const { change } = body;
   const [signs, setSigns] = useState<BodySign[]>(() => BODY_SIGNS.filter((s) => body.kinds.includes(s)));
   const [started, setStarted] = useState(false);
-  const asked = signsToAsk(body.now, started);
+  const [flashes, setFlashes] = useState(change?.day?.flashes ?? 0);
+  const [changeSigns, setChangeSigns] = useState<ChangeSign[]>(change?.day?.signs ?? []);
+  const [had, setHad] = useState<Trigger[]>(() => (change?.day ? hadOn(change.day, change.spotted) : [...(change?.spotted ?? [])]));
+  const asked = body.now ? signsToAsk(body.now, started) : [];
   const picked = signs.filter((s) => asked.includes(s));
+  const nothing = picked.length === 0 && !started && flashes === 0 && changeSigns.length === 0 && had.length === 0;
 
   function toggle(sign: BodySign) {
     playHaptic('select');
@@ -121,7 +132,7 @@ function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (signs: BodySign[]
   return (
     <View style={styles.block} testID="feel-good-body">
       <View style={styles.signs}>
-        {canStart(body.now) ? (
+        {body.now && canStart(body.now) ? (
           <SignChip
             testID="feel-good-started"
             label={copy.feelGood.bodyStarted}
@@ -132,16 +143,57 @@ function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (signs: BodySign[]
             }}
           />
         ) : null}
+        {change ? (
+          <SignChip
+            testID="feel-good-sign-flashes"
+            label={copy.perimenopause.signs.flashes}
+            on={flashes > 0}
+            onPress={() => {
+              playHaptic('select');
+              setFlashes(flashes > 0 ? 0 : 1);
+            }}
+          />
+        ) : null}
+        {change
+          ? CHANGE_SIGNS.map((sign) => (
+              <SignChip
+                key={sign}
+                testID={`feel-good-sign-${sign}`}
+                label={copy.perimenopause.signs[sign]}
+                on={changeSigns.includes(sign)}
+                onPress={() => {
+                  playHaptic('select');
+                  setChangeSigns(changeSigns.includes(sign) ? changeSigns.filter((s) => s !== sign) : [...changeSigns, sign]);
+                }}
+              />
+            ))
+          : null}
         {asked.map((sign) => (
           <SignChip key={sign} testID={`feel-good-sign-${sign}`} label={copy.cycle.symptoms[sign]} on={picked.includes(sign)} onPress={() => toggle(sign)} />
         ))}
       </View>
+      {flashes > 0 ? (
+        <FadeIn>
+          <CountStepper
+            testID="feel-good-flashes"
+            title={copy.perimenopause.howMany}
+            value={flashes}
+            valueText={String(flashes)}
+            min={1}
+            max={MAX_FLASHES}
+            fewer={copy.perimenopause.fewer}
+            more={copy.perimenopause.more}
+            onChange={setFlashes}
+          />
+        </FadeIn>
+      ) : null}
+      {change ? <HadAsk had={had} spotted={change.spotted} onChange={setHad} /> : null}
       <SecondaryButton
         testID="feel-good-body-next"
-        label={picked.length > 0 || started ? copy.feelGood.bodyNext : copy.feelGood.bodyNone}
+        label={nothing ? copy.feelGood.bodyNone : copy.feelGood.bodyNext}
         onPress={() => {
           playHaptic('select');
-          onDone(picked, started);
+          onDone({ signs: picked, started, change: change ? { flashes, signs: changeSigns, had, not: change.spotted.filter((x) => !had.includes(x)) } : null });
         }}
       />
     </View>
@@ -150,7 +202,8 @@ function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (signs: BodySign[]
 
 /**
  * The questions. `sleep` is already answered on a day with a good morning
- * check-in, and `body` is only asked while they follow their cycle.
+ * check-in, and `body` is only asked while they follow their cycle or chose
+ * help with perimenopause.
  */
 export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today: LocalDate; slot: FeelSlot; sleep: FeelLevel | null; body: BodyToday | null; onDone?: () => void }) {
   const [answers, setAnswers] = useState<Answers>({});
@@ -168,10 +221,11 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
   }
 
   // Kept as soon as it's said: a period that started matters even if they stop here.
-  async function bodySaid(signs: BodySign[], started: boolean) {
+  async function bodySaid({ signs, started, change }: BodySaid) {
     setAt(at + 1);
+    if (change) await saveChangeDay(today, change);
     if (started) await addStart(today);
-    await saveSigns(today, signs);
+    if (body?.now) await saveSigns(today, signs);
   }
 
   function finish(craving: Craving | null) {
@@ -209,7 +263,7 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
         <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header" testID="feel-good-ask">
           {copy.feelGood.questions[ask]}
         </AppText>
-        {dim ? <Faces dim={dim} value={answers[dim]} onPick={pick} /> : ask === 'body' && body ? <BodyAsk body={body} onDone={(signs, started) => void bodySaid(signs, started)} /> : <CravingTiles onPick={finish} />}
+        {dim ? <Faces dim={dim} value={answers[dim]} onPick={pick} /> : ask === 'body' && body ? <BodyAsk body={body} onDone={(said) => void bodySaid(said)} /> : <CravingTiles onPick={finish} />}
       </FadeIn>
       {at > 0 ? (
         <TextLink
@@ -262,7 +316,7 @@ export function FeelGoodCard({
   picks: readonly FoodPick[];
   /** How the night felt, from the good morning check-in. */
   sleep: FeelLevel | null;
-  /** Null unless they follow their cycle. */
+  /** Null unless they follow their cycle or chose help with perimenopause. */
   body: BodyToday | null;
   /** The good morning check-in hasn't been done yet, and there's day enough to plan. */
   canPlanDay: boolean;

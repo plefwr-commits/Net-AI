@@ -11,8 +11,9 @@ import type { MonthNeed, Symptom } from './cycle.ts';
 import { addDays } from './days.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
+import { isSpicyDish } from './perimenopause.ts';
 import { plantsAndFiber } from './plants.ts';
-import { foodScore, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import { foodScore, needsNoHeat, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
 import { spanishStems } from './spanishWords.ts';
 import type { LocalDate, Sex } from './types.ts';
 
@@ -152,7 +153,7 @@ export function helpTopicIn(text: string): HelpTopic | null {
 // ---------- from answers to foods
 
 /** What today asks for: how their body feels, a low answer, a craving, the time of the month, or nothing in particular. */
-export const NEEDS = ['heavy', 'cramps', 'bloated', 'sore', 'gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'period', 'before', 'good'] as const;
+export const NEEDS = ['heavy', 'cramps', 'bloated', 'hot', 'sore', 'foggy', 'gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'period', 'before', 'good'] as const;
 export type Need = (typeof NEEDS)[number];
 
 const LOW = 2;
@@ -175,11 +176,12 @@ const SIGN_NEEDS: readonly [Need, readonly Symptom[]][] = [
 
 /**
  * The day's needs: what they said about their body first, then the lowest
- * answer, the craving, and the time of the month. A good day with none of them
- * is just that.
+ * answer, the craving, and the time of the month. `change` is what a hot, achy
+ * or foggy day asks for. A good day with none of them is just that.
  */
-export function needsOf(day: FeelGoodDay | null, month: MonthDay | null = null): Need[] {
-  const body: Need[] = SIGN_NEEDS.filter(([, signs]) => signs.some((s) => month?.signs.includes(s))).map(([need]) => need);
+export function needsOf(day: FeelGoodDay | null, month: MonthDay | null = null, change: readonly Need[] = []): Need[] {
+  const signs = SIGN_NEEDS.filter(([, kinds]) => kinds.some((s) => month?.signs.includes(s))).map(([need]) => need);
+  const body = NEEDS.filter((n) => signs.includes(n) || change.includes(n));
   const low: Need[] = day ? FIRST.filter((d) => day[d] <= LOW).sort((a, b) => day[a] - day[b] || FIRST.indexOf(a) - FIRST.indexOf(b)) : [];
   const needs: Need[] = [...body, ...low, ...(day?.craving ? [day.craving] : [])];
   // A heavy day has asked for iron already.
@@ -220,8 +222,12 @@ export function needScore(recipe: Recipe, need: Need): number {
       return has(text, HEAVY) || has(text, VERY_SALTY) ? 0 : has(text, GENTLE) ? 3 : 1;
     case 'before':
       return Math.min(foodScore(recipe, FILLING), 3) + (recipe.proteinG >= 30 ? 1 : 0);
+    case 'hot':
+      return needsNoHeat(recipe) ? 3 : recipe.minutes <= 10 ? 1 : 0;
     case 'sore':
       return needScore(recipe, 'sleep');
+    case 'foggy':
+      return needScore(recipe, 'calm');
     case 'gut':
       return has(text, HEAVY) ? 0 : has(text, GENTLE) ? 3 : 0;
     case 'sleep':
@@ -288,8 +294,9 @@ export function dishTags(recipe: Recipe): DishTag[] {
  * Eating style, allergies and foods left out hold throughout. An unsettled or
  * bloated tummy never gets a dish that sits heavy, and a bloated day gets
  * nothing very salty unless that's the craving. When that leaves too few for a
- * lunch or a dinner, the other one lends its gentle dishes. The day turns ties
- * over, so the same answers bring something new tomorrow.
+ * lunch or a dinner, the other one lends its gentle dishes. On a hot day
+ * dinner has the lunches that need no cooking too. `mild` leaves out anything
+ * spicy. The day turns ties over, so the same answers bring something new tomorrow.
  */
 export function foodsForNeeds(input: {
   needs: readonly Need[];
@@ -299,17 +306,19 @@ export function foodsForNeeds(input: {
   prefs?: RecipePrefs;
   dayNumber: number;
   count: number;
+  mild?: boolean;
 }): FoodPick[] {
-  const { needs, topics, short, meal, prefs, dayNumber, count } = input;
+  const { needs, topics, short, meal, prefs, dayNumber, count, mild = false } = input;
   const all = recipesFor(meal, prefs);
   if (all.length === 0) return [];
   const notHeavy = needs.includes('gut') || needs.includes('bloated');
   const lessSalt = needs.includes('bloated') && !needs.includes('salty');
   const settles = (r: Recipe) => !notHeavy || !has(recipeEnglish(r).toLowerCase(), HEAVY);
-  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY));
+  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY)) && (!mild || !isSpicyDish(recipeEnglish(r)));
   const fit = all.filter(suits);
   const other = meal === 'lunch' ? 'dinner' : meal === 'dinner' ? 'lunch' : null;
   if (other && fit.length < Math.min(count, all.length)) fit.push(...recipesFor(other, prefs).filter((r) => suits(r) && !all.includes(r)));
+  else if (meal === 'dinner' && needs.includes('hot')) fit.push(...recipesFor('lunch', prefs).filter((r) => suits(r) && needsNoHeat(r) && !all.includes(r)));
   const settled = all.filter(settles);
   const pool = fit.length > 0 ? fit : settled.length > 0 ? settled : all;
   // Each dish is scored once, before any sorting.
@@ -321,14 +330,15 @@ export function foodsForNeeds(input: {
   });
   type Scored = (typeof scored)[number];
   const picks: FoodPick[] = [];
-  const best = (score: (s: Scored) => number) =>
+  const best = (score: (s: Scored) => number, takeTurns = false) =>
     scored
       .filter((s) => score(s) > 0 && !picks.some((p) => p.recipe.key === s.recipe.key))
-      .sort((a, b) => score(b) - score(a) || b.all - a.all || a.turn - b.turn)[0] ?? null;
+      .sort((a, b) => score(b) - score(a) || (takeTurns ? 0 : b.all - a.all) || a.turn - b.turn)[0] ?? null;
 
   needs.forEach((need, i) => {
     if (picks.length >= count || need === 'good') return;
-    const pick = best((s) => s.byNeed[i]);
+    // Hot flashes can come every day for months: the dishes that suit a hot day take turns.
+    const pick = best((s) => s.byNeed[i], need === 'hot');
     if (pick) picks.push({ recipe: pick.recipe, why: need, tags: pick.tags });
   });
   while (picks.length < count) {

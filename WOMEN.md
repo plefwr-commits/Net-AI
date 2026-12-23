@@ -318,3 +318,49 @@ by itself as before. Men see no change.
 Private: everything stays on the phone (`net-ai/cycle/v1`, `net-ai/feel-good/v1`), the note is
 scheduled by the phone itself, and no usage event mentions any of it. The rules are in
 `core/cycle.ts` and `core/feelGood.ts`.
+
+## Part 9: perimenopause that learns about her
+
+Before this, the page about perimenopause was the same for everyone: a few tips, three dishes
+and when to call a doctor. Some of those dishes were spicy. Nothing in the app knew what a hot
+flash was, so nobody could tell whether theirs were getting better, or what went with them.
+
+- **In the daily check-in.** With this help chosen, "How does your body feel?" also has hot
+  flashes (and how many), night sweats, achy joints and a foggy head, and asks whether there
+  was caffeine, alcohol or spicy food since last night. What her logged meals seem to have is
+  marked already, and one tap takes it back.
+- **One tap on Today.** In a week that has had a hot flash or a night sweat, Today has a card
+  with "I had a hot flash". It says something kind back, offers a quiet minute to breathe, and
+  can be undone.
+- **Her last 14 days in one picture** on her page: hot flashes, night sweats and sleep. A tap
+  on a day says it in words. A day with nothing noted stays empty, so it never looks like a
+  good one.
+- **What goes with them.** After 14 answered days, caffeine, alcohol and spicy food each get a
+  plain answer from her own last five weeks, with the numbers. "No link" is an answer too, so
+  nobody gives up coffee for nothing. Until there is enough to go on, it says so.
+- **Food.** On a hot day, Foods for today brings dishes that need little or no cooking, at
+  dinner too, and leaves spicy ones out. If her own days say spicy food makes no difference,
+  the spicy dishes come back.
+- **Her periods.** The page and cycle mode count the days since her last one, instead of asking
+  for a date that isn't coming, and explain what twelve months without one means. Bleeding
+  after a year without a period always says to call a doctor.
+- **It says there is help.** When five of the last seven days had a hot flash or a night sweat,
+  the page says she doesn't have to put up with it, and that there are treatments with
+  hormones and without.
+
+What the wording rests on: what sets off a hot flash differs from woman to woman, and the
+Menopause Society's 2023 statement found no good evidence that avoiding triggers, cooling down
+or breathing treats them. So the app never tells her to stop having something, says "went
+together" and never "caused", and points to a doctor for treatment.
+
+How it decides: a link needs at least four days on each side, at least half a hot flash a day
+of difference, and a difference twice as big as chance usually makes. In a test with 400
+made-up women whose hot flashes had nothing to do with alcohol, it saw a link in fewer than 5
+of 100. "No clear link" needs seven days on each side.
+
+It waits while she is pregnant or breastfeeding. Men, and anyone who didn't choose this help,
+see no change, apart from one doctor line in cycle mode about bleeding after a year without a
+period.
+
+Private: everything stays on the phone (`net-ai/perimenopause/v1`), goes with the account, and
+no usage event mentions any of it. The rules are in `core/perimenopause.ts`.

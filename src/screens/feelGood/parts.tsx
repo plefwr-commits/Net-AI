@@ -17,6 +17,7 @@ import { OptionCard } from '@/components/OptionCard.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import type { ChangeNow } from '@/perimenopause/changeNow.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -27,6 +28,11 @@ export const TOPIC_ICON: Record<HelpTopic, IconName> = {
   energy: 'battery-charging-outline',
   calm: 'moon-outline',
 };
+
+/** The line under a topic's name: her week once there's something to say, or what the page helps with. */
+export function topicLine(topic: HelpTopic, change: ChangeNow | null): string {
+  return topic === 'perimenopause' && change && change.hotDays > 0 ? copy.perimenopause.weekHot(change.hotDays) : copy.feelGood.topics[topic].detail;
+}
 
 /** "Iron, calcium": what a dish brings plenty of. */
 export function tagLine(tags: readonly DishTag[]): string {

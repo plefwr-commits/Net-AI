@@ -27,6 +27,7 @@ import {
 } from '@core/cycle.ts';
 import { addDays, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
 import { slotName } from '@core/mealSlots.ts';
+import { bledAfterYear } from '@core/perimenopause.ts';
 import type { Recipe } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
@@ -35,6 +36,7 @@ import { coachPrefs } from '@/coach/nextStop.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
+import { CountStepper } from '@/components/CountStepper.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { PlateView } from '@/components/Material.tsx';
@@ -50,6 +52,7 @@ import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
+import { followsChange } from '@/perimenopause/perimenopause.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
@@ -57,7 +60,7 @@ import { openPhoneSettings, setMonthNote } from '@/reminders/index.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
-import { FocusChips, nextLine, PHASE_ICON, ReadyList, StartButton, SymptomCheck } from './CycleParts.tsx';
+import { BledLine, daysSinceLast, FocusChips, LongSince, nextLine, PHASE_ICON, ReadyList, StartButton, SymptomCheck } from './CycleParts.tsx';
 
 const MINUTE_MS = 60_000;
 const CALENDAR_WEEKS_BACK = 4;
@@ -81,61 +84,6 @@ function cook(recipe: Recipe) {
   cookRecipe(recipe);
 }
 
-function Stepper({
-  testID,
-  title,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  testID: string;
-  title: string;
-  value: number;
-  min: number;
-  max: number;
-  onChange: (next: number) => void;
-}) {
-  function step(by: number) {
-    const next = Math.min(Math.max(value + by, min), max);
-    if (next === value) return;
-    playHaptic('select');
-    onChange(next);
-  }
-  return (
-    <View style={styles.stepper}>
-      <AppText variant="small" weight="semibold" style={styles.flex}>
-        {title}
-      </AppText>
-      <Pressable
-        testID={`${testID}-fewer`}
-        accessibilityRole="button"
-        accessibilityLabel={`${title}: ${t.fewer}`}
-        accessibilityState={{ disabled: value <= min }}
-        disabled={value <= min}
-        onPress={() => step(-1)}
-        style={({ pressed }) => [styles.stepButton, { opacity: value <= min ? opacity.soft : pressed ? opacity.pressed : opacity.full }]}
-      >
-        <Icon name="remove" tint={color.text} small />
-      </Pressable>
-      <AppText weight="semibold" align="center" style={styles.stepValue} testID={`${testID}-value`}>
-        {t.daysValue(value)}
-      </AppText>
-      <Pressable
-        testID={`${testID}-more`}
-        accessibilityRole="button"
-        accessibilityLabel={`${title}: ${t.more}`}
-        accessibilityState={{ disabled: value >= max }}
-        disabled={value >= max}
-        onPress={() => step(1)}
-        style={({ pressed }) => [styles.stepButton, { opacity: value >= max ? opacity.soft : pressed ? opacity.pressed : opacity.full }]}
-      >
-        <Icon name="add" tint={color.text} small />
-      </Pressable>
-    </View>
-  );
-}
-
 export function CycleScreen() {
   const profile = useProfile();
   const cycle = useCycle();
@@ -156,6 +104,9 @@ export function CycleScreen() {
   const paused = profile.pregnantOrBreastfeeding;
   const now = cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today });
   const live = cycle.on && now !== null;
+  // With help for perimenopause chosen, a late or missing period is expected.
+  const changing = followsChange(topics, profile);
+  const since = daysSinceLast(cycle.starts, today);
   const log = cycle.symptoms.find((s) => s.date === today) ?? null;
   const pattern = symptomPattern(withFelt(cycle.symptoms, felt), cycle.starts, cycle.cycleDays, cycle.periodDays);
   const ahead = live ? phasesAhead(now, today) : [];
@@ -305,9 +256,10 @@ export function CycleScreen() {
                 </View>
                 <AppText variant="small">{t.phaseMove[now.phase]}</AppText>
               </View>
+              {bledAfterYear(cycle.starts, today) ? <BledLine /> : null}
               {now.veryLate ? (
                 <AppText variant="small" tone="secondary" testID="cycle-big-late">
-                  {t.late}
+                  {changing ? copy.perimenopause.late : t.late}
                 </AppText>
               ) : null}
               {!startedToday && (now.phase !== 'period' || now.late) ? <StartButton today={today} onSaved={() => setSaved(true)} /> : null}
@@ -319,12 +271,18 @@ export function CycleScreen() {
             </Card>
           ) : (
             <Card testID="cycle-set-up">
-              <AppText variant="bodyLarge" weight="semibold">
-                {t.setUpTitle}
-              </AppText>
-              <AppText variant="small" tone="secondary">
-                {t.setUpBody}
-              </AppText>
+              {changing && since !== null ? (
+                <LongSince since={since} />
+              ) : (
+                <>
+                  <AppText variant="bodyLarge" weight="semibold">
+                    {t.setUpTitle}
+                  </AppText>
+                  <AppText variant="small" tone="secondary">
+                    {t.setUpBody}
+                  </AppText>
+                </>
+              )}
               <StartButton
                 today={today}
                 onSaved={() => {
@@ -423,10 +381,13 @@ export function CycleScreen() {
               </View>
             ) : (
               <View style={styles.gap}>
-                <Stepper
+                <CountStepper
                   testID="cycle-length"
                   title={t.lengthTitle}
                   value={cycle.cycleDays}
+                  valueText={t.daysValue(cycle.cycleDays)}
+                  fewer={t.fewer}
+                  more={t.more}
                   min={CYCLE_DAYS.min}
                   max={CYCLE_DAYS.max}
                   onChange={(n) => void setCycle({ cycleDays: n })}
@@ -436,10 +397,13 @@ export function CycleScreen() {
                 </AppText>
               </View>
             )}
-            <Stepper
+            <CountStepper
               testID="cycle-period"
               title={t.periodLengthTitle}
               value={cycle.periodDays}
+              valueText={t.daysValue(cycle.periodDays)}
+              fewer={t.fewer}
+              more={t.more}
               min={PERIOD_DAYS.min}
               max={PERIOD_DAYS.max}
               onChange={(n) => void setCycle({ periodDays: n })}
@@ -586,10 +550,12 @@ export function CycleScreen() {
       {/* Women part 6: like every page of help, it always says when a doctor is the right person to ask. */}
       <Section title={copy.feelGood.doctorTitle}>
         <Card testID="cycle-care">
-          <View style={styles.point}>
-            <Icon name="medkit-outline" tint={color.accent} small />
-            <AppText style={styles.flex}>{t.care}</AppText>
-          </View>
+          {(changing ? copy.perimenopause.periodDoctor : [t.care]).map((line) => (
+            <View key={line} style={styles.point}>
+              <Icon name="medkit-outline" tint={color.accent} small />
+              <AppText style={styles.flex}>{line}</AppText>
+            </View>
+          ))}
         </Card>
       </Section>
 
@@ -622,16 +588,6 @@ const styles = sheet(() => ({
   },
   ringWrap: { alignItems: 'center', paddingVertical: spacing.sm },
   tile: { gap: spacing.xxs, padding: spacing.md, borderRadius: radius.lg },
-  stepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  stepButton: {
-    width: size.touchMin,
-    height: size.touchMin,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: color.surfaceRaised,
-  },
-  stepValue: { minWidth: size.touchMin * 1.5 },
   calRow: { flexDirection: 'row', justifyContent: 'space-between' },
   calHead: { width: size.cycleCalDay },
   calDay: {

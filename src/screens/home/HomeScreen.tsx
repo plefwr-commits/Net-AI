@@ -77,6 +77,10 @@ import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
 import { followedCycle, monthDay, useCycle } from '@/cycle/cycle.ts';
+import { bodyToday } from '@/feelGood/body.ts';
+import { changeNow } from '@/perimenopause/changeNow.ts';
+import { followsChange, useChanges } from '@/perimenopause/perimenopause.ts';
+import { ChangeCard } from '@/screens/perimenopause/ChangeCard.tsx';
 import { CycleCard } from '@/screens/cycle/CycleCard.tsx';
 import { useRecoveryNow } from '@/recovery/recoveryNow.ts';
 import { MuscleCard } from '@/screens/recovery/MuscleCard.tsx';
@@ -653,6 +657,8 @@ export function HomeScreen() {
   });
   // Stage 47: cycle-aware mode's phase ring (only when it's on, never while pregnant or breastfeeding; kept on the phone).
   const cycle = useCycle();
+  // Better help 2: her days with hot flashes (only for someone who chose that help; kept on the phone).
+  const changes = useChanges();
   // Stage 48: a recovery day after a short or rough night or a hard workout, and the muscle streak (kept on the phone).
   const glp1On = glp1.glp1.on && glp1.glp1.form !== null;
   const recovery = useRecoveryNow({
@@ -686,6 +692,7 @@ export function HomeScreen() {
 
   // Better help 1: where they are in their cycle, for the check-in, the foods and the cycle card alike.
   const month = followedCycle(cycle, appTime.date, profile.pregnantOrBreastfeeding);
+  const change = followsChange(feelGood.topics, profile) && changes.loaded ? changeNow({ days: changes.days, meals: [...merged.meals.values()], timeZone, today: appTime.date }) : null;
   const foods =
     feelGoodShows && feelGood.loaded
       ? foodsNow({
@@ -699,6 +706,7 @@ export function HomeScreen() {
           maintainCalories: state.targets.maintainCalories,
           pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
           month: monthDay(cycle, month, appTime.date),
+          change,
         })
       : null;
 
@@ -846,8 +854,9 @@ export function HomeScreen() {
     glp1: glp1.glp1.on && glp1.glp1.form !== null ? <Glp1Card today={appTime.date} now={glp1.now} numbersOff={numbersOff} /> : null,
     cycle:
       cycle.on && !profile.pregnantOrBreastfeeding ? (
-        <CycleCard today={appTime.date} cycle={cycle} now={month} prefs={recipePrefs} askedAbove={foods !== null} />
+        <CycleCard today={appTime.date} cycle={cycle} now={month} prefs={recipePrefs} askedAbove={foods !== null} changing={change !== null} />
       ) : null,
+    change: foods && change && change.hotDays > 0 ? <ChangeCard today={appTime.date} change={change} /> : null,
     recovery: recovery?.recovery ? (
       <RecoveryCard
         today={appTime.date}
@@ -1156,7 +1165,7 @@ export function HomeScreen() {
             needs={foods.needs}
             picks={foods.snack ? [...foods.picks.slice(0, 2), foods.snack] : foods.picks}
             sleep={todayCheckin?.quality ?? null}
-            body={month ? { now: month, kinds: cycle.symptoms.find((s) => s.date === appTime.date)?.kinds ?? [] } : null}
+            body={bodyToday(cycle, month, change, appTime.date)}
             canPlanDay={askSleep}
             lab={feel?.lab ?? null}
             labName={feel?.lab ? copy.feel.experiments[feel.lab.run.key].name : null}

@@ -7,6 +7,8 @@ import { Pressable, View } from 'react-native';
 
 import { contentLanguage } from '@core/contentLanguage.ts';
 import { type CycleNow, type CyclePhase, readyList, type Symptom, SYMPTOMS, type SymptomLog } from '@core/cycle.ts';
+import { daysBetween } from '@core/days.ts';
+import { MENOPAUSE_DAYS } from '@core/perimenopause.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
@@ -46,6 +48,38 @@ export function StartButton({ today, onSaved }: { today: LocalDate; onSaved?: ()
         onSaved?.();
       }}
     />
+  );
+}
+
+/** Days since her last period, or null with no date to count from. */
+export function daysSinceLast(starts: readonly LocalDate[], today: LocalDate): number | null {
+  const last = starts.find((d) => d <= today);
+  return last ? daysBetween(last, today) : null;
+}
+
+/** In perimenopause a long wait is expected: it's counted, and never asked about like a date that's missing. */
+export function LongSince({ since }: { since: number }) {
+  return (
+    <View style={styles.since} testID="cycle-since">
+      <AppText variant="bodyLarge" weight="semibold">
+        {copy.perimenopause.periodSince(since)}
+      </AppText>
+      <AppText variant="small" tone="secondary">
+        {since >= MENOPAUSE_DAYS ? copy.perimenopause.periodYear : copy.perimenopause.periodChanging}
+      </AppText>
+    </View>
+  );
+}
+
+/** Bleeding after a year without a period: always one for a doctor. */
+export function BledLine() {
+  return (
+    <View style={styles.tip} testID="cycle-bled">
+      <Icon name="medkit-outline" tint={color.accent} small />
+      <AppText variant="small" weight="semibold" style={styles.flex}>
+        {copy.perimenopause.bledAfterYear}
+      </AppText>
+    </View>
   );
 }
 
@@ -209,6 +243,7 @@ const styles = sheet(() => ({
   focus: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   focusChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs, borderRadius: radius.pill, borderWidth: size.borderWidth },
   check: { gap: spacing.sm },
+  since: { gap: spacing.xxs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   chip: {
     flexDirection: 'row',

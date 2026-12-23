@@ -36,6 +36,7 @@ import { cycleCopy } from './cycleCopy.ts';
 import { feelGoodCopy } from './feelGoodCopy.ts';
 import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
+import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
 import { plusCopy } from './plusCopy.ts';
@@ -2268,6 +2269,8 @@ const en = {
   cycle: cycleCopy,
   feelGood: feelGoodCopy,
   kind: kindCopy,
+  /** Better help 2: hot flashes and nights, and what goes with them. */
+  perimenopause: perimenopauseCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

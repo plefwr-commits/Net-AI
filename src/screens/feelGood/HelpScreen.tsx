@@ -1,7 +1,8 @@
 // Women part 1: a page of help for a new baby, perimenopause, feeling tired, or
 // stress and sleep. A few plain tips, dishes to have on repeat, and when a doctor
-// is the right person to ask. The baby page has the US maternal mental health
-// hotline. Ideas and estimates, never medical advice.
+// is the right person to ask. The perimenopause page also keeps track of hot
+// flashes and what goes with them (screens/perimenopause). The baby page has the
+// US maternal mental health hotline. Ideas and estimates, never medical advice.
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
@@ -23,6 +24,7 @@ import { copy } from '@/copy/en-US.ts';
 import { feelGoodOn, setHelpTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
 
@@ -44,7 +46,7 @@ export function HelpScreen() {
   if (!topic) return <Redirect href="/settings/feel-good" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { profile, now, prefs, today, data } = foods;
+  const { profile, now, prefs, today, data, change, cycle } = foods;
   // Opened from Coach or a link, the page can be kept on the Health tab, which shows help while the check-in is on.
   const canKeep = feelGoodOn(data.on, profile.sex) && helpTopicsFor(profile).includes(topic);
   const kept = data.topics.includes(topic);
@@ -59,7 +61,29 @@ export function HelpScreen() {
     prefs: topic === 'baby' ? { ...prefs, expecting: true } : prefs,
     dayNumber: dayNumber(today),
     count: DISHES,
+    // Nothing spicy next to a page about hot flashes, unless her own days say it makes no difference.
+    mild: topic === 'perimenopause' && (change?.mildPage ?? true),
   });
+  const keep =
+    canKeep && !kept ? (
+      <SecondaryButton
+        testID="help-keep"
+        label={copy.feelGood.helpKeep}
+        onPress={() => {
+          playHaptic('stepDone');
+          setJustKept(true);
+          void setHelpTopics([...data.topics, topic]);
+        }}
+      />
+    ) : null;
+  const keptNote =
+    canKeep && kept && justKept ? (
+      <AppText variant="small" weight="semibold" tone="accent" align="center" accessibilityLiveRegion="polite" testID="help-kept">
+        {copy.feelGood.helpKept}
+      </AppText>
+    ) : null;
+  /** Keeping the perimenopause page is what starts its tracking, so the button sits at the top, with what it does. */
+  const onTop = topic === 'perimenopause';
 
   return (
     <Screen back={goBack} leaveID="help-back">
@@ -77,6 +101,17 @@ export function HelpScreen() {
           <LinkRow testID="help-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />
         </LinkGroup>
       ) : null}
+      {onTop ? keptNote : null}
+      {onTop && keep ? (
+        <Card testID="help-offer">
+          <AppText variant="bodyLarge" weight="semibold">
+            {copy.perimenopause.offerTitle}
+          </AppText>
+          <AppText tone="secondary">{`${copy.perimenopause.offerLine} ${copy.feelGood.privateNote}`}</AppText>
+          {keep}
+        </Card>
+      ) : null}
+      {onTop && change ? <ChangeTracker today={today} change={change} feels={data.days} cycle={cycle} /> : null}
       <Card testID="help-tips">
         {page.tips.map((tip) => (
           <View key={tip.title} style={styles.tip}>
@@ -119,22 +154,8 @@ export function HelpScreen() {
           ))}
         </Card>
       </Section>
-      {canKeep && !kept ? (
-        <SecondaryButton
-          testID="help-keep"
-          label={copy.feelGood.helpKeep}
-          onPress={() => {
-            playHaptic('stepDone');
-            setJustKept(true);
-            void setHelpTopics([...data.topics, topic]);
-          }}
-        />
-      ) : null}
-      {canKeep && kept && justKept ? (
-        <AppText variant="small" weight="semibold" tone="accent" align="center" accessibilityLiveRegion="polite" testID="help-kept">
-          {copy.feelGood.helpKept}
-        </AppText>
-      ) : null}
+      {onTop ? null : keep}
+      {onTop ? null : keptNote}
       {canKeep && kept ? <TextLink testID="help-change" label={copy.feelGood.helpChange} onPress={() => router.push('/settings/feel-good')} /> : null}
       {topic === 'calm' ? <SecondaryButton testID="help-support" label={copy.feelGood.pages.calm.supportLink} onPress={() => router.push('/support')} /> : null}
       <AppText variant="small" tone="secondary">

@@ -61,7 +61,7 @@ that is what you want. Over time you see how your food and your days go together
 WITH YOU IN EVERY PHASE
 - Your cycle: food and movement for each phase, and about when your next period comes
 - Pregnancy and a new baby: safe, easy food ideas, and care for you too
-- Perimenopause and after: protein, calcium and strength, plus better nights
+- Perimenopause and after: note hot flashes and rough nights, see what goes with yours, and get cool foods for a hot day
 - Iron, calcium and fiber: how often yours show up, and what is easy to add
 
 LOG IT WITH A PHOTO
@@ -161,7 +161,7 @@ dulce cuando eso se te antoja. Con el tiempo ves cómo van juntos tu comida y tu
 CONTIGO EN CADA ETAPA
 - Tu ciclo: comida y movimiento para cada fase, y más o menos cuándo llega tu próximo periodo
 - Embarazo y bebé en casa: ideas de comida seguras y fáciles, y cuidado para ti también
-- Perimenopausia y después: proteína, calcio y fuerza, y mejores noches
+- Perimenopausia y después: anota bochornos y malas noches, mira qué los acompaña y recibe comidas frescas para un día de calor
 - Hierro, calcio y fibra: cada cuánto aparecen en tus días y qué es fácil agregar
 
 REGISTRA CON UNA FOTO

@@ -957,6 +957,15 @@ export const size = {
   feelWeekDotLeast: 10,
   /** The column with each feeling's name. */
   feelWeekName: 76,
+  /** Better help 2: the hot flash columns (their height, their width, and a day with none), a day's marks under them, and the bars that compare days. */
+  changeChart: 72,
+  changeColumn: 12,
+  changeNone: 4,
+  changeCorner: 4,
+  changeMark: 18,
+  changeDotLeast: 6,
+  changeBar: 10,
+  changeBarName: 64,
   /** Women part 2: the week's bouquet on its page and on Today, an earlier week's; the flower on its card, while choosing, at the end, and while breathing. */
   bouquet: 168,
   bouquetCard: 96,

@@ -17,6 +17,8 @@ import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { type ChangeNow, changeNow } from '@/perimenopause/changeNow.ts';
+import { followsChange, useChanges } from '@/perimenopause/perimenopause.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
 
 import { type FeelGoodData, useFeelGood } from './feelGood.ts';
@@ -37,6 +39,8 @@ export interface FoodsToday {
   cycle: CycleData;
   /** Where they are in their cycle, while they follow it. */
   cycleNow: CycleNow | null;
+  /** Her days with hot flashes, while she follows them. */
+  change: ChangeNow | null;
 }
 
 /** Null without a profile. `days` stands in for the saved answers (a page of help has its own needs). */
@@ -51,14 +55,16 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
   const memory = useCoachMemory();
   const data = useFeelGood();
   const cycle = useCycle();
+  const changes = useChanges();
   if (!profile) return null;
   const { merged, state } = homeNow(profile, home.server, ops, timeZone, nowMs);
   const { date: today, minutes } = toAppDay(nowMs, timeZone);
   const where = followedCycle(cycle, today, profile.pregnantOrBreastfeeding);
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics);
+  const change = followsChange(data.topics, profile) ? changeNow({ days: changes.days, meals: [...merged.meals.values()], timeZone, today }) : null;
   return {
     profile,
-    waiting: waiting || !data.loaded || !cycle.loaded,
+    waiting: waiting || !data.loaded || !cycle.loaded || !changes.loaded,
     data,
     prefs,
     nowMs,
@@ -66,6 +72,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     minutes,
     cycle,
     cycleNow: where,
+    change,
     now: foodsNow({
       days: days ?? data.days,
       topics: data.topics,
@@ -77,6 +84,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
       maintainCalories: state.targets.maintainCalories,
       pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
       month: monthDay(cycle, where, today),
+      change,
     }),
   };
 }

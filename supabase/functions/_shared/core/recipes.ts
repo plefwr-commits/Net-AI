@@ -859,6 +859,13 @@ export function recipeEnglish(recipe: Pick<Recipe, 'name' | 'ingredients'>): str
   return `${en.name} ${en.ingredients.join(' ')}`;
 }
 
+const COOKED = /\b(cook|heat|hot|bake|baking|simmer|fry|sear|brown the|boil|roast|toast|microwave|oven|skillet|grill|warm|broil|steam|saut|scramble|wilt|soften|crisp the|poach|griddle|pan\b|pot\b)/i;
+
+/** Whether a dish comes together cold, with nothing to heat (for a day a hot kitchen is the last thing someone wants). */
+export function needsNoHeat(recipe: Pick<Recipe, 'steps'>): boolean {
+  return !english(recipe).steps.some((step) => COOKED.test(step));
+}
+
 /** The same in English and Spanish, for foods someone named in either ("sin camarón", "love salmon"). */
 export function recipeWords(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
   const en = english(recipe);

@@ -7,11 +7,13 @@ import { type FeelGoodDay, foodsForNeeds, type FoodPick, type HelpTopic, type Mo
 import type { MealRecord } from '@core/meals.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { type NutrientWeek, nutrientWeek, shortOn } from '@core/nutrients.ts';
+import { changeNeeds } from '@core/perimenopause.ts';
 import { fiberTargetG, type Garden, gardenFor, mealFiber } from '@core/plants.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { gardenMeals } from '@/garden/garden.ts';
+import type { ChangeNow } from '@/perimenopause/changeNow.ts';
 
 /** Dishes for the meal that's next, and how many snacks go with them. */
 export const PICKS = 3;
@@ -43,10 +45,12 @@ export function foodsNow(input: {
   pregnantOrBreastfeeding: boolean;
   /** Better help 1: what following their cycle adds to the day. */
   month?: MonthDay | null;
+  /** Better help 2: her days with hot flashes, while she follows them. */
+  change?: ChangeNow | null;
 }): FoodsNow {
   const { today, topics, prefs } = input;
   const day = input.days.find((d) => d.date === today) ?? null;
-  const needs = needsOf(day, input.month ?? null);
+  const needs = needsOf(day, input.month ?? null, changeNeeds(input.change?.today ?? null));
   const fiberTarget = fiberTargetG(input.maintainCalories, input.pregnantOrBreastfeeding);
   const from = addDays(today, -6);
   const recent = [...input.meals].filter((m) => {
@@ -60,7 +64,7 @@ export function foodsNow(input: {
     fiberTarget,
   );
   const meal = slotName(input.minutes);
-  const shared = { needs, topics, short: shortOn(week, fiberTarget), prefs, dayNumber: dayNumber(today) };
+  const shared = { needs, topics, short: shortOn(week, fiberTarget), prefs, dayNumber: dayNumber(today), mild: input.change?.mildToday ?? false };
   return {
     day,
     needs,

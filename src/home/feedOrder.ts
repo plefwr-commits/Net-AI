@@ -25,20 +25,22 @@
 // meals, so the feel check isn't in the feed.
 // Women part 2: one kind thing comes after what someone's body is doing today, and on a
 // hard day it leads.
+// Better help 2: with perimenopause followed, a hot flash is one tap away right after the
+// cycle card, in a week that has had one.
 // Women part 6: the one question about extra help sits where the cycle card would.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'help', 'recovery', 'kind', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats', 'plus'],
-  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'help', 'recovery', 'kind', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats', 'plus'],
-  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'help', 'recovery', 'kind', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats', 'plus'],
-  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'help', 'recovery', 'kind', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats', 'plus'],
+  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'change', 'help', 'recovery', 'kind', 'wrapped', 'tonight', 'cook', 'garden', 'quests', 'muscle', 'feel', 'season', 'crew', 'noticed', 'power', 'day', 'score', 'challenge', 'stats', 'plus'],
+  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'help', 'recovery', 'kind', 'checkin', 'tonight', 'quests', 'muscle', 'feel', 'garden', 'season', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'challenge', 'stats', 'plus'],
+  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'help', 'recovery', 'kind', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'quests', 'muscle', 'season', 'crew', 'power', 'noticed', 'score', 'challenge', 'stats', 'plus'],
+  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'help', 'recovery', 'kind', 'day', 'feel', 'checkin', 'noticed', 'quests', 'muscle', 'garden', 'season', 'crew', 'tonight', 'cook', 'power', 'score', 'challenge', 'stats', 'plus'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

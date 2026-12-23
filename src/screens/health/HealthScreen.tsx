@@ -48,7 +48,7 @@ import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { appScore } from '@/health/score.ts';
 import { useKind } from '@/kind/kind.ts';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
-import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
+import { TOPIC_ICON, topicLine } from '@/screens/feelGood/parts.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { useReportPrefs } from '@/report/reportPrefs.ts';
 import { shortDay, weekdayDay } from '@/report/reportView.ts';
@@ -393,7 +393,7 @@ function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; 
         t === 'cycle' ? (
           <CycleEntry key={t} today={today} />
         ) : (
-          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={copy.feelGood.topics[t].detail} onPress={() => openTopic(t)} />
+          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={topicLine(t, foods.change)} onPress={() => openTopic(t)} />
         ),
       )}
       <LinkRow testID="health-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />

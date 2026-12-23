@@ -4,13 +4,15 @@
 // last days before a likely period it turns into a get-ready list instead.
 // With the daily check-in on, that asks how their body feels, and this card
 // only says it back with a tip; with it off, the card asks for itself. Before
-// there's a date, it asks for one. Tap the top to open the mode.
+// there's a date, it asks for one, and in perimenopause it counts the days since
+// the last period instead. Tap the top to open the mode.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { type CycleNow, periodSoon } from '@core/cycle.ts';
+import { bledAfterYear } from '@core/perimenopause.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
@@ -26,7 +28,7 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, readable, spacing } from '@/theme/tokens.ts';
 
-import { FocusChips, nextLine, ReadyList, SignsLine, StartButton, SymptomCheck } from './CycleParts.tsx';
+import { BledLine, daysSinceLast, FocusChips, LongSince, nextLine, ReadyList, SignsLine, StartButton, SymptomCheck } from './CycleParts.tsx';
 
 const t = copy.cycle;
 
@@ -41,6 +43,7 @@ export function CycleCard({
   now,
   prefs,
   askedAbove,
+  changing,
 }: {
   today: LocalDate;
   cycle: CycleData;
@@ -48,9 +51,22 @@ export function CycleCard({
   prefs: RecipePrefs;
   /** The daily check-in is on, and asks how their body feels. */
   askedAbove: boolean;
+  /** She chose help with perimenopause: periods that wander are expected. */
+  changing: boolean;
 }) {
   const [saved, setSaved] = useState(false);
   const log = cycle.symptoms.find((s) => s.date === today) ?? null;
+
+  const since = daysSinceLast(cycle.starts, today);
+  if (!now && changing && since !== null) {
+    return (
+      <Card testID="cycle-card">
+        <LongSince since={since} />
+        <StartButton today={today} onSaved={() => setSaved(true)} />
+        <TextLink inline testID="cycle-pick-day" label={copy.feelGood.openCycle} onPress={open} />
+      </Card>
+    );
+  }
 
   if (!now) {
     return (
@@ -111,6 +127,7 @@ export function CycleCard({
           </AppText>
         </FadeIn>
       ) : null}
+      {bledAfterYear(cycle.starts, today) ? <BledLine /> : null}
       {/* The daily check-in says it with food in the days before, so it isn't said twice. */}
       {soon && askedAbove ? null : (
         <AppText variant="small" tone="secondary" testID="cycle-what">
@@ -120,7 +137,7 @@ export function CycleCard({
       {soon ? <ReadyList now={now} prefs={prefs} /> : <FocusChips phase={now.phase} />}
       {now.veryLate ? (
         <AppText variant="small" tone="secondary" testID="cycle-late">
-          {t.late}
+          {changing ? copy.perimenopause.late : t.late}
         </AppText>
       ) : null}
       {!startedToday && (now.phase !== 'period' || now.late) ? <StartButton today={today} onSaved={() => setSaved(true)} /> : null}
