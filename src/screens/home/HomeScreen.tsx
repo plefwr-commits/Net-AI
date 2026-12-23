@@ -29,7 +29,7 @@ import { partOfDay, withName } from '@core/personal.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
-import { cycleNow } from '@core/cycle.ts';
+import { periodSoon } from '@core/cycle.ts';
 import { hardDay } from '@core/kindness.ts';
 import { steadyDishes } from '@core/recovery.ts';
 import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
@@ -76,7 +76,7 @@ import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
-import { useCycle } from '@/cycle/cycle.ts';
+import { followedCycle, monthDay, useCycle } from '@/cycle/cycle.ts';
 import { CycleCard } from '@/screens/cycle/CycleCard.tsx';
 import { useRecoveryNow } from '@/recovery/recoveryNow.ts';
 import { MuscleCard } from '@/screens/recovery/MuscleCard.tsx';
@@ -684,6 +684,8 @@ export function HomeScreen() {
   // How they eat, with what they told the coach to leave out (the coach picks the same way).
   const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory), feelGood.topics);
 
+  // Better help 1: where they are in their cycle, for the check-in, the foods and the cycle card alike.
+  const month = followedCycle(cycle, appTime.date, profile.pregnantOrBreastfeeding);
   const foods =
     feelGoodShows && feelGood.loaded
       ? foodsNow({
@@ -696,6 +698,7 @@ export function HomeScreen() {
           prefs: recipePrefs,
           maintainCalories: state.targets.maintainCalories,
           pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+          month: monthDay(cycle, month, appTime.date),
         })
       : null;
 
@@ -843,7 +846,7 @@ export function HomeScreen() {
     glp1: glp1.glp1.on && glp1.glp1.form !== null ? <Glp1Card today={appTime.date} now={glp1.now} numbersOff={numbersOff} /> : null,
     cycle:
       cycle.on && !profile.pregnantOrBreastfeeding ? (
-        <CycleCard today={appTime.date} cycle={cycle} now={cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today: appTime.date })} />
+        <CycleCard today={appTime.date} cycle={cycle} now={month} prefs={recipePrefs} askedAbove={foods !== null} />
       ) : null,
     recovery: recovery?.recovery ? (
       <RecoveryCard
@@ -947,7 +950,7 @@ export function HomeScreen() {
     comeback: comebackOn ? <ComebackCard view={comeback} today={appDate} name={profile.displayName} onLog={() => quickAddStore.set(true)} /> : null,
   };
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null) });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null), periodSoon: month !== null && periodSoon(month) });
   // Known for sure only once this account's history has been read (or setup was just finished here).
   const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
@@ -1153,6 +1156,7 @@ export function HomeScreen() {
             needs={foods.needs}
             picks={foods.snack ? [...foods.picks.slice(0, 2), foods.snack] : foods.picks}
             sleep={todayCheckin?.quality ?? null}
+            body={month ? { now: month, kinds: cycle.symptoms.find((s) => s.date === appTime.date)?.kinds ?? [] } : null}
             canPlanDay={askSleep}
             lab={feel?.lab ?? null}
             labName={feel?.lab ? copy.feel.experiments[feel.lab.run.key].name : null}

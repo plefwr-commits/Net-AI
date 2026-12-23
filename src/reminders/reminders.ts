@@ -13,6 +13,7 @@
 
 import { VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
 import { isComebackNoteId, planComebackNotes } from '@core/comeback.ts';
+import { isMonthNoteId, monthNoteId, NOTE_MINUTES } from '@core/cycle.ts';
 import { addDays, localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
@@ -62,6 +63,8 @@ export interface ReminderDeps {
    * logs aren't loaded (notes already set stay then).
    */
   comeback?(): { hasLogged: boolean; words: readonly { title: string; body: string }[] } | null;
+  /** Better help 1: the quiet note before a likely period. Only when asked for, whether meal reminders are on or not, and never counted. */
+  monthNote?(): { date: string; title: string; body: string } | null;
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -154,6 +157,11 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
       if (words) ready.push({ reminder: { id: note.id, date: note.date, minutes: note.minutes, messageIndex: 0 }, id: note.id, title: words.title, body: words.body, coach: false });
     }
   }
+  const quiet = deps.monthNote?.() ?? null;
+  if (quiet && (allowed || (await deps.notifier.permission()) === 'granted')) {
+    const id = monthNoteId(quiet.date);
+    ready.push({ reminder: { id, date: quiet.date, minutes: NOTE_MINUTES, messageIndex: 0 }, id, title: quiet.title, body: quiet.body, coach: false });
+  }
   const wanted = new Set(ready.map((r) => r.id));
   // While the streak isn't known (a cold start before the logs load), a saver already set stays, and so do come-back notes until new ones are planned.
   const keep = (id: string) => wanted.has(id) || (allowed && streak === null && (isStreakSaverId(id) || (back === null && isComebackNoteId(id))));
@@ -169,6 +177,7 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
     if (at.getTime() <= deps.now()) continue;
     if (title === undefined) await deps.notifier.schedule(id, at, body);
     else await deps.notifier.schedule(id, at, body, title);
+    if (isMonthNoteId(id)) continue;
     added += 1;
     if (coach) nudges += 1;
     if (reminder.streakDays !== undefined) saverDays = reminder.streakDays;

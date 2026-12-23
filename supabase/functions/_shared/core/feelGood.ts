@@ -7,11 +7,12 @@
 // eating less or says what food can cure. Pure; the phone keeps the answers on
 // the phone and sends none of them anywhere.
 
+import type { MonthNeed, Symptom } from './cycle.ts';
 import { addDays } from './days.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
 import { plantsAndFiber } from './plants.ts';
-import { RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import { foodScore, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
 import { spanishStems } from './spanishWords.ts';
 import type { LocalDate, Sex } from './types.ts';
 
@@ -150,19 +151,39 @@ export function helpTopicIn(text: string): HelpTopic | null {
 
 // ---------- from answers to foods
 
-/** What today asks for: a low answer, a craving, or nothing in particular. */
-export const NEEDS = ['gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'good'] as const;
+/** What today asks for: how their body feels, a low answer, a craving, the time of the month, or nothing in particular. */
+export const NEEDS = ['heavy', 'cramps', 'bloated', 'sore', 'gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'period', 'before', 'good'] as const;
 export type Need = (typeof NEEDS)[number];
 
 const LOW = 2;
 /** When two answers are just as low, the tummy leads (it rules foods out), then the night. */
 const FIRST: readonly FeelGoodDim[] = ['gut', 'sleep', 'energy', 'calm', 'mood'];
 
-/** The day's needs, the lowest answer first, then the craving. A good day with no craving is just that. */
-export function needsOf(day: FeelGoodDay | null): Need[] {
-  if (!day) return ['good'];
-  const low: Need[] = FIRST.filter((d) => day[d] <= LOW).sort((a, b) => day[a] - day[b] || FIRST.indexOf(a) - FIRST.indexOf(b));
-  const needs: Need[] = day.craving ? [...low, day.craving] : low;
+/** What following their cycle adds to a day: what they tapped, and the part of the month when it asks something of food. */
+export interface MonthDay {
+  signs: readonly Symptom[];
+  need: MonthNeed | null;
+}
+
+/** The need behind each sign (tired, low mood and cravings come from the check-in's own questions). */
+const SIGN_NEEDS: readonly [Need, readonly Symptom[]][] = [
+  ['heavy', ['heavy']],
+  ['cramps', ['cramps']],
+  ['bloated', ['bloating']],
+  ['sore', ['headache', 'tender']],
+];
+
+/**
+ * The day's needs: what they said about their body first, then the lowest
+ * answer, the craving, and the time of the month. A good day with none of them
+ * is just that.
+ */
+export function needsOf(day: FeelGoodDay | null, month: MonthDay | null = null): Need[] {
+  const body: Need[] = SIGN_NEEDS.filter(([, signs]) => signs.some((s) => month?.signs.includes(s))).map(([need]) => need);
+  const low: Need[] = day ? FIRST.filter((d) => day[d] <= LOW).sort((a, b) => day[a] - day[b] || FIRST.indexOf(a) - FIRST.indexOf(b)) : [];
+  const needs: Need[] = [...body, ...low, ...(day?.craving ? [day.craving] : [])];
+  // A heavy day has asked for iron already.
+  if (month?.need && !(month.need === 'period' && needs.includes('heavy'))) needs.push(month.need);
   return needs.length > 0 ? needs : ['good'];
 }
 
@@ -173,19 +194,39 @@ const GENTLE = /\b(rice|banana|oats|yogurt|ginger|egg|eggs|toast|plantain|potato
 const HEAVY = /\b(gochujang|sriracha|jalapeno|jerk|chili|beans?|chickpeas|lentils|onion|cabbage|broccoli|garam masala)\b/;
 const SWEET = /\b(berries|banana|honey|pineapple|pancakes)\b/;
 const SALTY = /\b(sea salt|soy sauce|feta|cotija|queso fresco|cheddar|string cheese|tuna|capers|ranch|teriyaki|tostadas)\b/;
+/** What brings a lot of salt in one go: left out on a bloated day. */
+const VERY_SALTY = /\b(soy sauce|fish sauce|teriyaki|gochujang|sliced turkey|sausage|smoked salmon|cottage cheese|broth|ranch seasoning|sea salt|capers|tostadas|feta|queso fresco|tuna)\b/;
 const COMFORT = /\b(pancakes|pasta|noodles|burrito|chili|fried rice|adobo|bolognese|masala|jollof|arepa|shakshuka|naan|pita|bagel|ranch|shake)\b/;
 const FRESH = /\b(cucumber|lime|lemon|mint|lettuce|greens|salsa|pico de gallo|berries|pineapple|tomatoes)\b/;
+
+/** Vitamin C next to iron from plants helps the body take it in. */
+const BRIGHT = /\b(orange|lemon|lime|peppers?|tomato|tomatoes|salsa|pico de gallo|broccoli|berries)\b/;
+/** Beans, greens, seeds and salmon: foods with magnesium or omega-3. */
+const CRAMP_FOODS = ['salmon', 'spinach', 'pumpkin seed', 'chia', 'almond', 'bean', 'lentil', 'banana', 'quinoa', 'oat', 'tofu'];
+/** Slow carbs and fiber, for the hungrier days before a period. */
+const FILLING = ['oat', 'sweet potato', 'potato', 'quinoa', 'brown rice', 'bean', 'lentil', 'chickpea', 'avocado', 'banana', 'dark chocolate', 'cocoa'];
 
 /** How well a dish answers one need, 0 for not at all. */
 export function needScore(recipe: Recipe, need: Need): number {
   const text = recipeEnglish(recipe).toLowerCase();
   const minerals = dishNutrients(recipe.key);
   switch (need) {
+    case 'heavy':
+    case 'period':
+      return minerals.includes('iron') ? 3 + (has(text, BRIGHT) ? 1 : 0) : 0;
+    case 'cramps':
+      return Math.min(foodScore(recipe, CRAMP_FOODS), 3) + (recipe.steps.length <= 3 ? 1 : 0);
+    case 'bloated':
+      return has(text, HEAVY) || has(text, VERY_SALTY) ? 0 : has(text, GENTLE) ? 3 : 1;
+    case 'before':
+      return Math.min(foodScore(recipe, FILLING), 3) + (recipe.proteinG >= 30 ? 1 : 0);
+    case 'sore':
+      return needScore(recipe, 'sleep');
     case 'gut':
       return has(text, HEAVY) ? 0 : has(text, GENTLE) ? 3 : 0;
     case 'sleep':
-      // Nobody wants a project after a rough night.
-      return recipe.minutes <= 5 ? 3 : recipe.minutes <= 10 ? 2 : recipe.minutes <= 15 ? 1 : 0;
+      // Nobody wants a project after a rough night. At dinner the quickest ones take 20 minutes, and those lead.
+      return recipe.minutes <= 5 ? 3 : recipe.minutes <= 10 ? 2 : recipe.minutes <= 15 ? 1 : recipe.minutes <= 20 ? 0.5 : 0;
     case 'energy':
       return (minerals.includes('iron') ? 3 : 0) + (recipe.proteinG >= 30 ? 1 : 0);
     case 'calm':
@@ -244,9 +285,11 @@ export function dishTags(recipe: Recipe): DishTag[] {
  * Dishes for a meal that answer how someone feels: each need in turn gets the
  * dish that suits it best, then the best of the rest fill in. `short` are
  * nutrients they've had on the fewest days, so good days still have a reason.
- * Eating style, allergies and foods left out hold throughout, and an unsettled
- * tummy never gets a dish that sits heavy. The day turns ties over, so the same
- * answers bring something new tomorrow.
+ * Eating style, allergies and foods left out hold throughout. An unsettled or
+ * bloated tummy never gets a dish that sits heavy, and a bloated day gets
+ * nothing very salty unless that's the craving. When that leaves too few for a
+ * lunch or a dinner, the other one lends its gentle dishes. The day turns ties
+ * over, so the same answers bring something new tomorrow.
  */
 export function foodsForNeeds(input: {
   needs: readonly Need[];
@@ -260,8 +303,15 @@ export function foodsForNeeds(input: {
   const { needs, topics, short, meal, prefs, dayNumber, count } = input;
   const all = recipesFor(meal, prefs);
   if (all.length === 0) return [];
-  const settled = needs.includes('gut') ? all.filter((r) => !has(recipeEnglish(r).toLowerCase(), HEAVY)) : all;
-  const pool = settled.length > 0 ? settled : all;
+  const notHeavy = needs.includes('gut') || needs.includes('bloated');
+  const lessSalt = needs.includes('bloated') && !needs.includes('salty');
+  const settles = (r: Recipe) => !notHeavy || !has(recipeEnglish(r).toLowerCase(), HEAVY);
+  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY));
+  const fit = all.filter(suits);
+  const other = meal === 'lunch' ? 'dinner' : meal === 'dinner' ? 'lunch' : null;
+  if (other && fit.length < Math.min(count, all.length)) fit.push(...recipesFor(other, prefs).filter((r) => suits(r) && !all.includes(r)));
+  const settled = all.filter(settles);
+  const pool = fit.length > 0 ? fit : settled.length > 0 ? settled : all;
   // Each dish is scored once, before any sorting.
   const scored = pool.map((recipe) => {
     const tags = dishTags(recipe);

@@ -106,6 +106,32 @@ describe('the feel-good check-in (Women part 1)', () => {
     expect(needsOf(day({ craving: 'fresh' }))).toEqual(['fresh']);
   });
 
+  it('puts the body first, then the answers, and the time of the month last (Better help 1)', () => {
+    expect(needsOf(day({ energy: 1 }), { signs: ['cramps', 'headache'], need: 'period' })).toEqual(['cramps', 'sore', 'energy', 'period']);
+    // A heavy day has asked for iron already.
+    expect(needsOf(day(), { signs: ['heavy'], need: 'period' })).toEqual(['heavy']);
+    expect(needsOf(day({ craving: 'sweet' }), { signs: [], need: 'before' })).toEqual(['sweet', 'before']);
+    expect(needsOf(null, { signs: [], need: 'before' })).toEqual(['before']);
+    // With a headache, nobody is told they feel good.
+    expect(needsOf(day(), { signs: ['headache'], need: null })).toEqual(['sore']);
+    expect(needsOf(day(), { signs: [], need: null })).toEqual(['good']);
+  });
+
+  it('answers a period with iron, and a bloated day with nothing heavy or very salty (Better help 1)', () => {
+    for (const meal of ['breakfast', 'lunch', 'dinner', 'snack'] as const) {
+      expect(pick(['period'], { meal })[0].tags).toContain('iron');
+      for (let n = 0; n < 7; n++) {
+        const keys = pick(['bloated', 'period'], { meal, dayNumber: n }).map((p) => p.recipe.key);
+        expect(keys).toHaveLength(meal === 'snack' ? 2 : 3);
+        for (const bad of ['turkey-chili', 'turkey-hummus-wrap', 'smoked-salmon-bagel', 'filipino-chicken-adobo', 'sea-salt-edamame', 'lemongrass-chicken-noodles']) expect(keys).not.toContain(bad);
+      }
+    }
+  });
+
+  it('says quick only of the quickest there are, at dinner too', () => {
+    for (const need of ['sleep', 'sore'] as const) for (let n = 0; n < 7; n++) for (const p of pick([need], { meal: 'dinner', dayNumber: n })) expect(p.recipe.minutes).toBeLessThanOrEqual(20);
+  });
+
   it('shows the last seven days, and a way to talk to someone after four heavy ones', () => {
     const heavy = ['2026-12-22', '2026-12-21', '2026-12-19'].map((date) => day({ date, calm: 1 }));
     expect(feelGoodWeek(heavy, '2026-12-22').map((d) => (d.day ? 1 : 0))).toEqual([0, 0, 0, 1, 0, 1, 1]);
@@ -143,7 +169,9 @@ describe('the feel-good check-in (Women part 1)', () => {
           const keys = pick([need], { meal, prefs }).map((p) => p.recipe.key);
           expect(keys.length).toBeGreaterThan(0);
           expect(new Set(keys).size).toBe(keys.length);
-          for (const key of keys) expect(recipesFor(meal, prefs).some((r) => r.key === key)).toBe(true);
+          // On a tender-tummy day lunch and dinner lend each other their gentle dishes.
+          const from = need === 'bloated' || need === 'gut' ? [...recipesFor(meal, prefs), ...(meal === 'lunch' || meal === 'dinner' ? [...recipesFor('lunch', prefs), ...recipesFor('dinner', prefs)] : [])] : recipesFor(meal, prefs);
+          for (const key of keys) expect(from.some((r) => r.key === key)).toBe(true);
         }
       }
     }

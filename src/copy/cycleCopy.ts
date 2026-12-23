@@ -55,6 +55,13 @@ export const cycleCopy = {
   periodDay: (day: number) => `Period day ${day}`,
   due: 'Your period could start any day',
   late: 'A late period can happen for lots of reasons, like stress, travel or sleep. If it is very late, check in with your doctor.',
+  // ---------- getting ready for it
+  readyTitle: 'Nice to have at home',
+  readyLine: 'Tap one to put it on your shopping list.',
+  noteLabel: 'A quiet note before your period',
+  noteDetail: 'Two days before it is likely, at 10am. It never says what it is about.',
+  noteTitle: 'A little heads-up',
+  noteBody: 'Have a look at Net AI when you have a minute.',
   // ---------- logging a start
   started: 'Period started today',
   startedSaved: 'Saved. A new cycle starts on your ring.',
@@ -88,6 +95,7 @@ export const cycleCopy = {
   // ---------- symptoms
   symptomsTitle: 'How do you feel today?',
   symptoms: {
+    heavy: 'Heavy flow',
     cramps: 'Cramps',
     bloating: 'Bloated',
     cravings: 'Cravings',
@@ -97,6 +105,7 @@ export const cycleCopy = {
     tender: 'Tender',
   },
   symptomNouns: {
+    heavy: 'A heavy flow',
     cramps: 'Cramps',
     bloating: 'Bloating',
     cravings: 'Cravings',
@@ -111,6 +120,7 @@ export const cycleCopy = {
   symptomsDone: (words: string) => `Today: ${words}`,
   change: 'Change',
   tips: {
+    heavy: 'Iron foods with vitamin C, like beans with peppers, help your body make up for it. Soaking a pad or tampon every hour or two, or bleeding for more than 7 days, is worth a call to your doctor.',
     cramps: 'Warmth, water and a gentle walk can help. Magnesium and omega\u20113 foods, like leafy greens, nuts, seeds and salmon, may ease cramps too.',
     bloating: 'Go easy on salty foods, sip water through the day, and try potassium-rich picks like bananas, potatoes and yogurt.',
     cravings: 'Cravings are normal, especially before a period. Pair the treat with protein, like dark chocolate with nuts or yogurt with berries, so it holds you longer.',

@@ -21,7 +21,10 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { answerFor } from '@/feelGood/answer.ts';
+import { chosenTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { nextLine } from '@/screens/cycle/CycleParts.tsx';
 
 import { FeelGoodQuestions } from './FeelGoodCard.tsx';
 import { openTopic } from './openTopic.ts';
@@ -53,19 +56,20 @@ export function FoodsTodayScreen() {
   if (!foods) return <Redirect href="/" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { now, data, today, minutes, profile } = foods;
+  const { now, data, today, minutes, profile, cycle, cycleNow } = foods;
   const { day, needs, picks, snack, meal, week } = now;
   const need = needs[0] ?? 'good';
-  const answer = day ? copy.feelGood.answers[need] : null;
+  const answer = day ? answerFor(need, today) : null;
   const asking = !day || editing;
-  const topics = data.topics.filter((t) => helpTopicsFor(profile).includes(t));
+  const topics = chosenTopics(data.topics, helpTopicsFor(profile), cycle.on);
+  const body = cycleNow ? { now: cycleNow, kinds: cycle.symptoms.find((s) => s.date === today)?.kinds ?? [] } : null;
 
   return (
     <Screen back={goBack} leaveID="foods-back">
       <ScreenHeader title={copy.feelGood.foodsTitle} line={asking ? copy.feelGood.foodsUnasked : null} testID="foods-title" />
       {asking ? (
         <Card testID="foods-ask">
-          <FeelGoodQuestions today={today} slot={feelSlot(minutes)} sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null} onDone={() => setEditing(false)} />
+          <FeelGoodQuestions today={today} slot={feelSlot(minutes)} sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null} body={body} onDone={() => setEditing(false)} />
         </Card>
       ) : answer ? (
         <FadeIn>
@@ -114,7 +118,7 @@ export function FoodsTodayScreen() {
               testID={`foods-topic-${topic}`}
               icon={TOPIC_ICON[topic]}
               title={copy.feelGood.topics[topic].label}
-              line={copy.feelGood.topics[topic].detail}
+              line={topic === 'cycle' && cycleNow ? nextLine(cycleNow) : copy.feelGood.topics[topic].detail}
               onPress={() => openTopic(topic)}
             />
           ))}

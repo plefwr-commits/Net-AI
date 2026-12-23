@@ -19,6 +19,7 @@ import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from
 import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
 import { isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
 import { COMEBACK_XP, isComebackNoteId } from '@core/comeback.ts';
+import { isMonthNoteId, noteDay } from '@core/cycle.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
 
@@ -34,6 +35,7 @@ import { loadPlan, planStore } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { onLanguageChange } from '@/copy/languageState.ts';
 import { onVoiceChange } from '@/copy/voiceState.ts';
+import { cycleStore, followedCycle, loadCycle, setCycle } from '@/cycle/cycle.ts';
 import { loadFeelGood } from '@/feelGood/feelGood.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
@@ -217,6 +219,15 @@ function deps(): ReminderDeps {
         ],
       };
     },
+    // Better help 1: the quiet note, worked out from dates that never leave the phone. A late period has no likely day.
+    monthNote: () => {
+      const cycle = cycleStore.get();
+      const profile = profileStore.get();
+      if (cycle.userId !== userId || !cycle.note || !profile) return null;
+      const at = toAppDay(Date.now(), timeZone);
+      const now = followedCycle(cycle, at.date, profile.pregnantOrBreastfeeding === true);
+      return now && !now.late ? { date: noteDay(now, at.date, at.minutes), title: copy.cycle.noteTitle, body: copy.cycle.noteBody } : null;
+    },
     track: (event, props) => track(event, props),
   };
 }
@@ -230,7 +241,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadFirstWeek(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadFirstWeek(), loadCycle(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;
@@ -255,6 +266,14 @@ export async function turnOnReminders(): Promise<'on' | 'blocked'> {
   }
   await resyncReminders();
   return permission === 'granted' ? 'on' : 'blocked';
+}
+
+/** The cycle page's switch for the quiet note. 'blocked': the phone says no to notes. */
+export async function setMonthNote(on: boolean): Promise<'on' | 'blocked'> {
+  await setCycle({ note: on });
+  if (on) return turnOnReminders();
+  await resyncReminders();
+  return 'on';
 }
 
 /** The Settings switch for Coach nudges. */
@@ -290,6 +309,11 @@ export function openPhoneSettings(): void {
 function handleTap(response: Notifications.NotificationResponse | null) {
   if (!response) return;
   const id = response.notification.request.identifier;
+  // The quiet note opens Today and is never counted, not even as a tap.
+  if (isMonthNoteId(id)) {
+    if (bootStore.get().hasProfile) router.navigate('/home');
+    return;
+  }
   const date = reminderDateFromId(id);
   if (!date) return;
   const slot = nudgeSlotFromId(id);
@@ -369,6 +393,16 @@ export function startReminders(): void {
     if (calmStore.get().numbersOff === numbersOff) return;
     numbersOff = calmStore.get().numbersOff;
     void resyncReminders();
+  });
+  // Better help 1: a period logged, or the note switched on or off, moves the quiet note.
+  let month = '';
+  cycleStore.subscribe(() => {
+    const c = cycleStore.get();
+    const next = `${c.userId}|${c.on}|${c.note}|${c.cycleDays}|${c.periodDays}|${c.starts.join()}`;
+    if (next === month) return;
+    const first = month === '';
+    month = next;
+    if (!first) void resyncReminders();
   });
   let loads = homeDataStore.get().loads;
   homeDataStore.subscribe(() => {

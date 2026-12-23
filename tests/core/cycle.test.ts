@@ -5,6 +5,7 @@
 
 import { cleanCoachContext, coachReplySpec, coachTopic } from '@core/coachChat.ts';
 import {
+  canStart,
   cleanCycle,
   cleanStarts,
   cleanSymptomLog,
@@ -12,16 +13,25 @@ import {
   cycleHistory,
   cycleNow,
   FERTILITY_TALK,
+  isMonthNoteId,
   learnedCycleDays,
+  monthNeed,
+  monthNoteId,
+  noteDay,
   PERIOD_DAYS,
   phaseDishes,
   phaseFor,
   phaseScore,
   phasesAhead,
   phaseSpans,
+  periodSoon,
+  readyList,
+  signsToAsk,
   STARTS_KEPT,
   symptomIn,
   symptomPattern,
+  withFelt,
+  withSigns,
   withSymptoms,
 } from '@core/cycle.ts';
 import { addDays } from '@core/days.ts';
@@ -198,6 +208,79 @@ describe('foods for each phase', () => {
   it('keeps out foods they avoid', () => {
     const dishes = phaseDishes('period', 'breakfast', { diet: 'any', avoid: ['eggs'], focus: null }, 10);
     expect(dishes.every((d) => !d.contains.includes('eggs'))).toBe(true);
+  });
+});
+
+describe('her cycle and her day, together (Better help 1)', () => {
+  /** Where someone is on a day of a 28-day cycle with a 5-day period. */
+  const on = (day: number) => {
+    const now = cycleNow({ ...usual, starts: [addDays(TODAY, 1 - day)] });
+    if (!now) throw new Error('no date');
+    return now;
+  };
+
+  it('asks about a heavy flow only while bleeding, and nothing the check-in already asks', () => {
+    expect(signsToAsk(on(2))).toEqual(['heavy', 'cramps', 'bloating', 'headache', 'tender']);
+    expect(signsToAsk(on(10))).toEqual(['cramps', 'bloating', 'headache', 'tender']);
+    // They just said it started, a day the dates didn't know about.
+    expect(signsToAsk(on(27), true)[0]).toBe('heavy');
+    expect([on(2), on(20), on(24), on(28), on(31)].map((n) => canStart(n))).toEqual([false, false, true, true, true]);
+  });
+
+  it('gets ready in the last three days and while it is due, and stops once it is very late', () => {
+    expect([on(25), on(26), on(28), on(29), on(33), on(40)].map(periodSoon)).toEqual([false, true, true, true, true, false]);
+    expect(periodSoon(on(3))).toBe(false);
+  });
+
+  it('leans on iron during a period and on filling food the week before', () => {
+    expect([on(1), on(5), on(6), on(14), on(21), on(22), on(28), on(40)].map(monthNeed)).toEqual(['period', 'period', null, null, null, 'before', 'before', null]);
+  });
+
+  it('puts the note two days before at 10am, and on to the next cycle once that has passed', () => {
+    const now = on(20);
+    expect(now.daysToNext).toBe(9);
+    expect(noteDay(now, TODAY, 600)).toBe(addDays(TODAY, 7));
+    expect(noteDay(on(27), TODAY, 9 * 60)).toBe(TODAY);
+    expect(noteDay(on(27), TODAY, 10 * 60)).toBe(addDays(TODAY, 28));
+    expect(noteDay(on(28), TODAY, 600)).toBe(addDays(TODAY, 27));
+    // Its id, which sits in the phone's own list, says nothing about it.
+    const id = monthNoteId(TODAY);
+    expect(isMonthNoteId(id)).toBe(true);
+    expect(id).not.toMatch(/cycle|period|month/i);
+  });
+
+  it('keeps what the check-in heard next to what was tapped on the cycle page', () => {
+    expect(withSigns(['cramps', 'cravings', 'tired'], ['bloating'])).toEqual(['bloating', 'cravings', 'tired']);
+    expect(withSigns(['cramps'], [])).toEqual([]);
+  });
+
+  it("learns from the check-in's own answers without asking twice, and never counts a heavy flow as a pattern", () => {
+    const start = '2026-11-20';
+    const felt = [26, 27, 28].map((day) => ({ date: addDays(start, day - 1), energy: 1, mood: 4, craving: null }));
+    expect(symptomPattern([], [start], 28, 5)).toBeNull();
+    expect(symptomPattern(withFelt([], felt), [start], 28, 5)).toEqual({ kind: 'tired', phase: 'luteal', days: 3 });
+    // Both on one day: one entry, each thing once.
+    expect(withFelt([{ date: TODAY, kinds: ['tired', 'cramps'] }], [{ date: TODAY, energy: 2, mood: 2, craving: 'sweet' }])).toEqual([{ date: TODAY, kinds: ['cramps', 'cravings', 'low_mood', 'tired'] }]);
+    expect(withFelt([], [{ date: TODAY, energy: 4, mood: 4, craving: 'fresh' }])).toEqual([{ date: TODAY, kinds: [] }]);
+    const heavy = [1, 2, 3].map((day) => ({ date: addDays(start, day - 1), kinds: ['heavy' as const] }));
+    expect(symptomPattern(heavy, [start], 28, 5)).toBeNull();
+  });
+
+  it('lists things worth having at home that suit how they eat, new iron foods each cycle', () => {
+    const anyone = { diet: 'any' as const, avoid: [], focus: null };
+    const names = (prefs: Parameters<typeof readyList>[0], lastStart = '2026-12-19') => readyList(prefs, { lastStart }).map((i) => i.key);
+    expect(names(anyone)).toHaveLength(6);
+    expect(names(anyone).slice(2)).toEqual(['oranges', 'bananas', 'dark-chocolate', 'pads']);
+    expect(names(anyone, '2026-11-21').slice(0, 2)).not.toEqual(names(anyone).slice(0, 2));
+    for (let n = 0; n < 12; n++) {
+      const start = addDays('2026-01-05', n * 28);
+      expect(names(anyone, start)).not.toEqual(expect.arrayContaining(['liver']));
+      expect(names({ ...anyone, diet: 'vegan' }, start).slice(0, 2)).not.toEqual(expect.arrayContaining(['beef']));
+      expect(names({ ...anyone, diet: 'vegan' }, start)).not.toContain('dark-chocolate');
+      expect(names({ ...anyone, practices: ['keto'] }, start).filter((k) => ['bananas', 'oranges', 'beans', 'lentils', 'quinoa'].includes(k))).toEqual([]);
+      expect(names({ ...anyone, leaveOut: ['bananas'] }, start)).not.toContain('bananas');
+      expect(names({ ...anyone, avoid: ['nuts', 'soy', 'gluten'] }, start).filter((k) => ['cashews', 'tofu', 'edamame', 'cereal'].includes(k))).toEqual([]);
+    }
   });
 });
 

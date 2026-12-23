@@ -5,18 +5,21 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
-import { type CycleNow, type CyclePhase, type Symptom, SYMPTOMS, type SymptomLog } from '@core/cycle.ts';
+import { contentLanguage } from '@core/contentLanguage.ts';
+import { type CycleNow, type CyclePhase, readyList, type Symptom, SYMPTOMS, type SymptomLog } from '@core/cycle.ts';
+import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
-import { Icon } from '@/components/Icon.tsx';
+import { Icon, type IconName } from '@/components/Icon.tsx';
 import { PHASE_COLOR, PHASE_SOFT } from '@/components/PhaseRing.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, checkSymptoms } from '@/cycle/cycle.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { ListChips } from '@/screens/feelGood/ListChips.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -46,6 +49,63 @@ export function StartButton({ today, onSaved }: { today: LocalDate; onSaved?: ()
   );
 }
 
+/** Each phase has a shape as well as a color, so they can be told apart either way. */
+export const PHASE_ICON: Record<CyclePhase, IconName> = { period: 'water', follicular: 'leaf', ovulation: 'sunny', luteal: 'moon' };
+
+/** One way a body can feel, to tap on and off. */
+export function SignChip({ label, on, onPress, testID }: { label: string; on: boolean; onPress: () => void; testID: string }) {
+  return (
+    <Pressable
+      testID={testID}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked: on }}
+      aria-checked={on}
+      onPress={onPress}
+      style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
+    >
+      <AppText variant="small" weight="semibold">
+        {label}
+      </AppText>
+    </Pressable>
+  );
+}
+
+/** A few days before a likely period: iron foods, something nice and pads, a tap away from the shopping list. */
+export function ReadyList({ now, prefs }: { now: CycleNow; prefs: RecipePrefs }) {
+  const es = contentLanguage() === 'es';
+  return (
+    <View style={styles.check} testID="cycle-ready">
+      <View>
+        <AppText variant="small" weight="semibold">
+          {t.readyTitle}
+        </AppText>
+        <AppText variant="small" tone="secondary">
+          {t.readyLine}
+        </AppText>
+      </View>
+      <ListChips testID="cycle-ready-add" names={readyList(prefs, now).map((item) => (es ? item.es : item.en))} />
+    </View>
+  );
+}
+
+/** What today's signs call for: said back in a line, with a tip for the first. */
+export function SignsLine({ kinds }: { kinds: readonly Symptom[] }) {
+  if (kinds.length === 0) return null;
+  return (
+    <View style={styles.check} testID="cycle-signs">
+      <AppText variant="small" weight="semibold" testID="cycle-signs-today">
+        {t.symptomsDone(kinds.map((k) => t.symptoms[k]).join(', '))}
+      </AppText>
+      <View style={styles.tip}>
+        <Icon name="bulb" tint={color.gold} small />
+        <AppText variant="small" style={styles.flex}>
+          {t.tips[kinds[0]]}
+        </AppText>
+      </View>
+    </View>
+  );
+}
+
 export function FocusChips({ phase }: { phase: CyclePhase }) {
   return (
     <View style={styles.focus}>
@@ -61,15 +121,17 @@ export function FocusChips({ phase }: { phase: CyclePhase }) {
 }
 
 /**
- * How they feel today: "All good" or any of seven, saved with each tap, with a
+ * How they feel today: "All good" or any of the signs, saved with each tap, with a
  * food tip. Compact (Home): once checked it folds to one line, and "Change" opens it again.
+ * `bleeding`: a heavy flow is only asked about during a period. `lowDay`: the
+ * daily check-in heard a low answer today, so nothing here says all is good.
  */
-export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: SymptomLog | null; compact: boolean }) {
+export function SymptomCheck({ today, log, compact, bleeding, lowDay = false }: { today: LocalDate; log: SymptomLog | null; compact: boolean; bleeding: boolean; lowDay?: boolean }) {
   const [open, setOpen] = useState(false);
   const [last, setLast] = useState<Symptom | null>(null);
   const kinds = log?.kinds ?? [];
   const checked = log !== null;
-  const good = checked && kinds.length === 0;
+  const good = checked && kinds.length === 0 && !lowDay;
   const tipKind = last && kinds.includes(last) ? last : (kinds[0] ?? null);
 
   function pick(kind: Symptom | 'good') {
@@ -125,30 +187,16 @@ export function SymptomCheck({ today, log, compact }: { today: LocalDate; log: S
           accessibilityRole="checkbox"
           accessibilityState={{ checked: good }}
           onPress={() => pick('good')}
-          style={({ pressed }) => [styles.chip, styles.chipGood, good ? styles.chipGoodOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          style={({ pressed }) => [styles.chip, good ? styles.chipGoodOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
         >
-          <Icon name={good ? 'happy' : 'happy-outline'} tint={good ? color.onPrimary : color.accent} small />
-          <AppText variant="caption" weight="semibold" tone={good ? 'onPrimary' : 'default'}>
+          <Icon name={good ? 'happy' : 'happy-outline'} tint={color.accent} small />
+          <AppText variant="small" weight="semibold">
             {t.allGood}
           </AppText>
         </Pressable>
-        {SYMPTOMS.map((kind) => {
-          const on = kinds.includes(kind);
-          return (
-            <Pressable
-              key={kind}
-              testID={`cycle-symptom-${kind}`}
-              accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
-              onPress={() => pick(kind)}
-              style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
-            >
-              <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
-                {t.symptoms[kind]}
-              </AppText>
-            </Pressable>
-          );
-        })}
+        {SYMPTOMS.filter((kind) => kind !== 'heavy' || bleeding || kinds.includes('heavy')).map((kind) => (
+          <SignChip key={kind} testID={`cycle-symptom-${kind}`} label={t.symptoms[kind]} on={kinds.includes(kind)} onPress={() => pick(kind)} />
+        ))}
       </View>
       {tip}
     </View>
@@ -173,8 +221,7 @@ const styles = sheet(() => ({
     borderColor: color.border,
     backgroundColor: color.surfaceRaised,
   },
-  chipOn: { backgroundColor: color.cyclePeriod, borderColor: color.cyclePeriod },
-  chipGood: { borderColor: color.accent },
-  chipGoodOn: { backgroundColor: color.chosen, borderColor: color.chosen },
+  chipOn: { backgroundColor: color.chosen, borderColor: color.accent },
+  chipGoodOn: { backgroundColor: color.chosen, borderColor: color.accent },
   tip: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm, padding: spacing.md, borderRadius: radius.lg, backgroundColor: color.surfaceRaised },
 }));

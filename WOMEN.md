@@ -279,3 +279,42 @@ the feel-good features on, it now has five parts that count the same:
 
 Private: worked out on the phone, and never sent, not even as a usage event. The rules are in
 `core/wellScore.ts`; `src/health/score.ts` picks which score someone has.
+
+## Part 8: her cycle and her day, together
+
+Before this, the cycle page and the daily check-in didn't know about each other: she was
+asked how she feels twice, and Foods for today was the same on every day of the month.
+
+- **One check-in.** When she follows her cycle, the daily check-in has one more question:
+  "How does your body feel?" with cramps, bloated, headache and tender. During a period it
+  also asks about a heavy flow, and when a period could start it has "My period started
+  today". It's saved with her cycle as soon as she answers. The cycle card no longer asks
+  again: it says her answer back with a tip.
+- **Food that follows the month.** Period days lean on iron. The week before leans on food
+  that keeps her full, and says hunger is normal then. A heavy flow puts iron first. Cramps
+  get foods with magnesium or omega-3, bloating gets the gentlest dishes there are, and a
+  headache or feeling tender gets the quickest ones. How she slept and her craving still count.
+- **Get ready.** In the last three days, and while a period is due, the cycle card moves up
+  and becomes a short list for home: two iron foods that change each cycle, fruit, dark
+  chocolate, and pads or tampons. One tap puts each on her shopping list. It follows how she
+  eats.
+- **A quiet note.** If she asks for it on the cycle page, her phone says "A little heads-up"
+  two days before, at 10am. It never says what it's about, so nobody reads it on a locked
+  screen. It works with meal reminders off, and only in the phone app.
+- **What her cycle page learns** now counts the check-in's answers too (tired, low mood,
+  cravings).
+- **Colors:** each phase has its own warm color and its own small picture, so the next two
+  weeks can be read without telling colors apart.
+
+What the wording rests on: hunger can rise before a period (a 2024 review of studies found
+about 170 calories a day on average, with mixed methods, so the app says "many people");
+warmth and gentle movement help cramps, while the evidence for magnesium and omega-3 is
+weaker, so it says "may"; and the CDC's signs of heavy bleeding, which end in "call your
+doctor". There is still nothing about fertility or birth control.
+
+It stops while she is pregnant or breastfeeding, and without the check-in the cycle card asks
+by itself as before. Men see no change.
+
+Private: everything stays on the phone (`net-ai/cycle/v1`, `net-ai/feel-good/v1`), the note is
+scheduled by the phone itself, and no usage event mentions any of it. The rules are in
+`core/cycle.ts` and `core/feelGood.ts`.

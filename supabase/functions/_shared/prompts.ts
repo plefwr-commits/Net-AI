@@ -444,6 +444,7 @@ const PHASE_WORDS: Record<CyclePhase, string> = {
 };
 
 const SYMPTOM_WORDS: Record<Symptom, string> = {
+  heavy: 'a heavy flow',
   cramps: 'cramps',
   bloating: 'bloating',
   cravings: 'cravings',

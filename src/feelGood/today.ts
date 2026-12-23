@@ -3,7 +3,7 @@
 // it from here, so they never disagree. Nothing is requested.
 
 import { addDays, dayNumber, toAppDay, weekStart } from '@core/days.ts';
-import { type FeelGoodDay, foodsForNeeds, type FoodPick, type HelpTopic, type Need, needsOf } from '@core/feelGood.ts';
+import { type FeelGoodDay, foodsForNeeds, type FoodPick, type HelpTopic, type MonthDay, type Need, needsOf } from '@core/feelGood.ts';
 import type { MealRecord } from '@core/meals.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { type NutrientWeek, nutrientWeek, shortOn } from '@core/nutrients.ts';
@@ -41,10 +41,12 @@ export function foodsNow(input: {
   prefs: RecipePrefs;
   maintainCalories: number;
   pregnantOrBreastfeeding: boolean;
+  /** Better help 1: what following their cycle adds to the day. */
+  month?: MonthDay | null;
 }): FoodsNow {
   const { today, topics, prefs } = input;
   const day = input.days.find((d) => d.date === today) ?? null;
-  const needs = needsOf(day);
+  const needs = needsOf(day, input.month ?? null);
   const fiberTarget = fiberTargetG(input.maintainCalories, input.pregnantOrBreastfeeding);
   const from = addDays(today, -6);
   const recent = [...input.meals].filter((m) => {

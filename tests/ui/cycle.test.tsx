@@ -16,7 +16,9 @@ import { appOpenStore } from '@/boot/appOpen.ts';
 import { clearCalm } from '@/calm/calm.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearCycle, type CycleData, cycleStore } from '@/cycle/cycle.ts';
+import { shoppingStore } from '@/cook/shoppingList.ts';
 import { clearFeel } from '@/feel/feel.ts';
+import { clearFeelGood, feelGoodStore } from '@/feelGood/feelGood.ts';
 import { resetGardenState } from '@/garden/garden.ts';
 import { clearGlp1 } from '@/glp1/glp1.ts';
 import { resetShieldUpForTests } from '@/glp1/shieldUp.ts';
@@ -58,13 +60,18 @@ const TODAY = '2026-11-30';
 const KEY = 'net-ai/cycle/v1/user-1';
 const pregnant = { ...profile, goal: 'maintain' as const, pregnantOrBreastfeeding: true };
 
+/** With the daily check-in off, the cycle card asks how they feel by itself. */
+async function checkinOff() {
+  await act(async () => feelGoodStore.set({ userId: 'user-1', on: false, topics: [], asked: false, days: [] }));
+}
+
 /** Nothing about the mode is ever tracked. */
 function expectNothingSent() {
   expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/cycle|period|phase|symptom|cramp|luteal|follicular|ovulation/i);
 }
 
 async function putCycle(over: Partial<CycleData>) {
-  await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: [], symptoms: [], ...over }));
+  await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: [], symptoms: [], note: false, ...over }));
 }
 
 async function flush() {
@@ -134,6 +141,8 @@ beforeEach(async () => {
   await clearCalm('user-1', { erase: true });
   await clearGlp1('user-1', { erase: true });
   await clearCycle('user-1', { erase: true });
+  await clearFeelGood('user-1', { erase: true });
+  shoppingStore.set({ userId: null, items: [] });
 });
 
 afterEach(() => {
@@ -154,6 +163,7 @@ describe('The cycle card on Home (Stage 47)', () => {
   });
 
   it('shows the ring with today, the phase, the next period, what it is like and its two foods', async () => {
+    await checkinOff();
     await putCycle({ starts: ['2026-11-20'] });
     await renderHome([meal({ loggedAt: '2026-11-30T15:00:00.000Z' })]);
     expect(screen.getByTestId('cycle-card')).toBeTruthy();
@@ -215,7 +225,72 @@ describe('The cycle card on Home (Stage 47)', () => {
     expect(words('cycle-phase')).toBe('Period');
   });
 
+  it('leaves the asking to the daily check-in while that is on, and says the answer back with a tip (Better help 1)', async () => {
+    await putCycle({ starts: ['2026-11-20'] });
+    await renderHome([]);
+    expect(screen.queryByTestId('cycle-symptoms')).toBeNull();
+    expect(screen.queryByTestId('cycle-signs')).toBeNull();
+    for (const id of ['sleep-3', 'energy-3', 'mood-3', 'calm-3', 'gut-3']) await fireEvent.press(screen.getByTestId(`feel-good-${id}`));
+    expect(words('feel-good-ask')).toBe('How does your body feel?');
+    expect(screen.getByTestId('feel-good-step').props.accessibilityLabel).toBe('Question 6 of 7');
+    // Day 11: nothing about a heavy flow, and no period to start.
+    expect(screen.queryByTestId('feel-good-sign-heavy')).toBeNull();
+    expect(screen.queryByTestId('feel-good-started')).toBeNull();
+    expect(words('feel-good-body-next')).toBe('None of these');
+    await fireEvent.press(screen.getByTestId('feel-good-sign-cramps'));
+    await fireEvent.press(screen.getByTestId('feel-good-sign-headache'));
+    expect(words('feel-good-body-next')).toBe('Next');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('feel-good-body-next'));
+    await flush();
+    expect(cycleStore.get().symptoms).toEqual([{ date: TODAY, kinds: ['cramps', 'headache'] }]);
+    await fireEvent.press(screen.getByTestId('feel-good-craving-none'));
+    await flush();
+    expect(words('feel-good-answer')).toBe('Easy on yourself today');
+    expect(words('cycle-signs-today')).toBe('Today: Cramps, Headache');
+    expect(words('cycle-signs')).toContain('Warmth, water and a gentle walk can help.');
+    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
+    expectNothingSent();
+  });
+
+  it('starts a period from the daily check-in, with the heavy flow question and iron first (Better help 1)', async () => {
+    await putCycle({ starts: ['2026-11-04'] });
+    await renderHome([]);
+    for (const id of ['sleep-4', 'energy-4', 'mood-4', 'calm-4', 'gut-4']) await fireEvent.press(screen.getByTestId(`feel-good-${id}`));
+    expect(screen.queryByTestId('feel-good-sign-heavy')).toBeNull();
+    await fireEvent.press(screen.getByTestId('feel-good-started'));
+    await fireEvent.press(screen.getByTestId('feel-good-sign-heavy'));
+    await fireEvent.press(screen.getByTestId('feel-good-body-next'));
+    await flush();
+    // Kept right away, even before the last question.
+    expect(cycleStore.get()).toMatchObject({ starts: [TODAY, '2026-11-04'], symptoms: [{ date: TODAY, kinds: ['heavy'] }] });
+    expect(words('cycle-day')).toBe('Day 1');
+    await fireEvent.press(screen.getByTestId('feel-good-craving-none'));
+    await flush();
+    expect(words('feel-good-answer')).toBe('Iron comes first today');
+    expect(words('cycle-signs')).toContain('is worth a call to your doctor');
+    expectNothingSent();
+  });
+
+  it('turns into a get-ready list two days before, one tap from the shopping list (Better help 1)', async () => {
+    // Day 27 of 28.
+    await putCycle({ starts: ['2026-11-04'] });
+    await renderHome([]);
+    expect(words('cycle-next')).toBe('Next period in about 2 days');
+    expect(words('cycle-ready')).toContain('Nice to have at home');
+    expect(words('cycle-ready')).toContain('Pads or tampons');
+    // The check-in above says hunger is normal now, so the card doesn't say it again.
+    expect(screen.queryByTestId('cycle-what')).toBeNull();
+    await fireEvent.press(screen.getByTestId('cycle-ready-add-0'));
+    await flush();
+    expect(shoppingStore.get().items).toHaveLength(1);
+    expect(screen.getByTestId('cycle-ready-add-0').props.accessibilityState).toMatchObject({ disabled: true });
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expectNothingSent();
+  });
+
   it('saves how they feel with a tap, shows a food tip, and folds to one line', async () => {
+    await checkinOff();
     await putCycle({ starts: ['2026-11-20'] });
     await renderHome([]);
     await fireEvent.press(screen.getByTestId('cycle-symptom-cramps'));

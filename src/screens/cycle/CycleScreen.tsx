@@ -10,7 +10,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 
 import {
   clampPeriodDays,
@@ -19,15 +19,19 @@ import {
   cycleHistory,
   cycleNow,
   PERIOD_DAYS,
+  periodSoon,
   phaseDishes,
   phasesAhead,
   symptomPattern,
+  withFelt,
 } from '@core/cycle.ts';
 import { addDays, isoWeekday, toAppDay, weekStart } from '@core/days.ts';
 import { slotName } from '@core/mealSlots.ts';
 import type { Recipe } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
+import { memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
+import { coachPrefs } from '@/coach/nextStop.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -37,21 +41,23 @@ import { PlateView } from '@/components/Material.tsx';
 import { PHASE_COLOR, PHASE_SOFT, PhaseRing } from '@/components/PhaseRing.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
+import { Toggle } from '@/components/Toggle.tsx';
 import { DishRow } from '@/components/DishRow.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, removeStart, setCycle, useCycle } from '@/cycle/cycle.ts';
-import { isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
+import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { openPhoneSettings, setMonthNote } from '@/reminders/index.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
 
-import { FocusChips, nextLine, StartButton, SymptomCheck } from './CycleParts.tsx';
+import { FocusChips, nextLine, PHASE_ICON, ReadyList, StartButton, SymptomCheck } from './CycleParts.tsx';
 
 const MINUTE_MS = 60_000;
 const CALENDAR_WEEKS_BACK = 4;
@@ -136,7 +142,9 @@ export function CycleScreen() {
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
-  const { topics } = useFeelGood();
+  const memory = useCoachMemory();
+  const { topics, days: felt } = useFeelGood();
+  const [noteBlocked, setNoteBlocked] = useState(false);
   const [turnedOn, setTurnedOn] = useState(false);
   const [saved, setSaved] = useState(false);
   const [calendarNote, setCalendarNote] = useState<string | null>(null);
@@ -149,21 +157,14 @@ export function CycleScreen() {
   const now = cycleNow({ starts: cycle.starts, cycleDays: cycle.cycleDays, periodDays: cycle.periodDays, today });
   const live = cycle.on && now !== null;
   const log = cycle.symptoms.find((s) => s.date === today) ?? null;
-  const pattern = symptomPattern(cycle.symptoms, cycle.starts, cycle.cycleDays, cycle.periodDays);
+  const pattern = symptomPattern(withFelt(cycle.symptoms, felt), cycle.starts, cycle.cycleDays, cycle.periodDays);
   const ahead = live ? phasesAhead(now, today) : [];
   const history = cycleHistory(cycle.starts);
   const startedToday = now?.lastStart === today;
-  const dishes = live
-    ? phaseDishes(now.phase, slotName(appDay.minutes), {
-        diet: profile.diet,
-        avoid: profile.avoid,
-        focus: profile.focus,
-        practices: profile.practices,
-        kitchens: profile.kitchens,
-        expecting: isExpecting(profile, topics),
-        likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [],
-      })
-    : [];
+  // How they eat, with what they told the coach to leave out.
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics);
+  const dishes = live ? phaseDishes(now.phase, slotName(appDay.minutes), prefs) : [];
+  const lowDay = withFelt([], felt.filter((d) => d.date === today)).some((l) => l.kinds.length > 0);
 
   // The calendar: four weeks back, this week and next, Monday first.
   const first = addDays(weekStart(today), -CALENDAR_WEEKS_BACK * 7);
@@ -195,6 +196,12 @@ export function CycleScreen() {
     setCalendarNote(t.calendarSaved(dateText(date)));
   }
 
+  async function setNote(on: boolean) {
+    playHaptic('select');
+    setNoteBlocked(false);
+    setNoteBlocked((await setMonthNote(on)) === 'blocked');
+  }
+
   function turnOn() {
     playHaptic('select');
     noteOn();
@@ -220,7 +227,7 @@ export function CycleScreen() {
             </AppText>
           </View>
           <View style={styles.heroBadge}>
-            <Icon name="sync" tint={color.cyclePeriod} big />
+            <Icon name="sync" tint={color.accent} big />
           </View>
         </View>
         <AppText tone="onPrimary">{t.heroBody}</AppText>
@@ -229,7 +236,7 @@ export function CycleScreen() {
       {paused ? (
         <Card testID="cycle-paused">
           <View style={styles.row}>
-            <Icon name="heart" tint={color.cyclePeriod} />
+            <Icon name="heart" tint={color.accent} />
             <AppText weight="semibold" style={styles.flex}>
               {t.paused}
             </AppText>
@@ -279,6 +286,7 @@ export function CycleScreen() {
                 {t.phaseWhat[now.phase]}
               </AppText>
               <FocusChips phase={now.phase} />
+              {periodSoon(now) ? <ReadyList now={now} prefs={prefs} /> : null}
               <View style={[styles.tile, { backgroundColor: PHASE_SOFT[now.phase] }]} testID="cycle-food">
                 <View style={styles.row}>
                   <Icon name="nutrition" tint={PHASE_COLOR[now.phase]} small />
@@ -456,7 +464,9 @@ export function CycleScreen() {
                               accessibilityLabel={t.aheadDay(copy.weekdays[weekday - 1], t.phaseWords[a.phase])}
                               testID={`cycle-ahead-${a.date}`}
                             >
-                              <View style={[styles.aheadDot, { backgroundColor: PHASE_COLOR[a.phase] }, a.date === today ? styles.aheadToday : null]} />
+                              <View style={[styles.aheadDot, { backgroundColor: PHASE_SOFT[a.phase], borderColor: PHASE_COLOR[a.phase] }, a.date === today ? styles.aheadToday : null]}>
+                                <Icon name={PHASE_ICON[a.phase]} tint={PHASE_COLOR[a.phase]} small />
+                              </View>
                               <AppText variant="caption" weight={a.date === today ? 'bold' : 'semibold'} tone={a.date === today ? 'default' : 'muted'}>
                                 {letter(weekday)}
                               </AppText>
@@ -468,7 +478,7 @@ export function CycleScreen() {
                     <View style={styles.legend}>
                       {CYCLE_PHASES.map((p) => (
                         <View key={p} style={styles.legendItem}>
-                          <View style={[styles.legendDot, { backgroundColor: PHASE_COLOR[p] }]} />
+                          <Icon name={PHASE_ICON[p]} tint={PHASE_COLOR[p]} small />
                           <AppText variant="caption" tone="secondary">
                             {t.phases[p]}
                           </AppText>
@@ -501,9 +511,24 @@ export function CycleScreen() {
                 </Section>
               ) : null}
 
+              {/* There are no phone notes on the web link. */}
+              {Platform.OS === 'web' ? null : (
+                <Card testID="cycle-note-card">
+                  <Toggle testID="cycle-note-toggle" label={t.noteLabel} detail={t.noteDetail} value={cycle.note} onChange={(on) => void setNote(on)} />
+                  {cycle.note && noteBlocked ? (
+                    <View style={styles.blocked}>
+                      <AppText variant="small" tone="secondary" testID="cycle-note-blocked">
+                        {copy.settings.remindersBlocked}
+                      </AppText>
+                      <TextLink inline testID="cycle-note-settings" label={copy.settings.openPhoneSettings} onPress={openPhoneSettings} />
+                    </View>
+                  ) : null}
+                </Card>
+              )}
+
               <Section title={t.symptomsTitle}>
               <Card testID="cycle-symptom-card">
-                <SymptomCheck today={today} log={log} compact={false} />
+                <SymptomCheck today={today} log={log} compact={false} bleeding={now.phase === 'period' && !now.late} lowDay={lowDay} />
                 {pattern ? (
                   <View style={styles.row} testID="cycle-pattern">
                     <Icon name="analytics" tint={PHASE_COLOR[pattern.phase]} small />
@@ -569,7 +594,7 @@ export function CycleScreen() {
       </Section>
 
       <View style={styles.note}>
-        <Icon name="information-circle" tint={color.cyclePeriod} small />
+        <Icon name="information-circle" tint={color.accent} small />
         <AppText variant="small" tone="secondary" style={styles.flex} testID="cycle-note">
           {t.note}
         </AppText>
@@ -582,6 +607,7 @@ export function CycleScreen() {
 const styles = sheet(() => ({
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
+  blocked: { gap: spacing.sm, alignItems: 'flex-start' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   point: { flexDirection: 'row', gap: spacing.sm },
   hero: { gap: spacing.sm, padding: spacing.lg, borderRadius: radius.xl },
@@ -624,8 +650,8 @@ const styles = sheet(() => ({
   legendDot: { width: size.cycleDot, height: size.cycleDot, borderRadius: radius.pill },
   aheadRow: { flexDirection: 'row', justifyContent: 'space-between' },
   aheadCell: { width: size.cycleCalDay, alignItems: 'center', gap: spacing.xxs },
-  aheadDot: { width: size.cycleAheadDot, height: size.cycleAheadDot, borderRadius: radius.pill },
-  aheadToday: { borderWidth: size.borderWidth, borderColor: color.text, transform: [{ scale: 1.3 }] },
+  aheadDot: { width: size.cycleAheadDot, height: size.cycleAheadDot, borderRadius: radius.pill, borderWidth: size.borderWidth, alignItems: 'center', justifyContent: 'center' },
+  aheadToday: { borderColor: color.text },
   historyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   historyDot: { width: size.cycleDot, height: size.cycleDot, borderRadius: radius.pill },
   historyTrack: { height: spacing.xs, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden', marginTop: spacing.xxs },

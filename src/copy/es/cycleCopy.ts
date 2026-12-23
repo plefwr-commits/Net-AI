@@ -53,6 +53,12 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
   periodDay: (day: number) => `Día ${day} del periodo`,
   due: 'Tu periodo podría empezar cualquier día',
   late: 'Un periodo puede retrasarse por muchas razones, como estrés, viajes o sueño. Si se retrasa mucho, consulta a tu médico.',
+  readyTitle: 'Para tener en casa',
+  readyLine: 'Toca lo que quieras poner en tu lista de compras.',
+  noteLabel: 'Un aviso discreto antes de tu periodo',
+  noteDetail: 'Dos días antes de la fecha probable, a las 10am. Nunca dice de qué se trata.',
+  noteTitle: 'Un pequeño aviso',
+  noteBody: 'Entra a Net AI cuando tengas un minuto.',
   started: 'Mi periodo empezó hoy',
   startedSaved: 'Guardado. Un ciclo nuevo empieza en tu anillo.',
   pickDay: '¿Empezó otro día?',
@@ -81,6 +87,7 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
   dishCook: (name: string) => `Cocinar ${name}`,
   symptomsTitle: '¿Cómo te sientes hoy?',
   symptoms: {
+    heavy: 'Flujo abundante',
     cramps: 'Cólicos',
     bloating: 'Hinchazón',
     cravings: 'Antojos',
@@ -90,6 +97,7 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
     tender: 'Sensibilidad',
   },
   symptomNouns: {
+    heavy: 'Flujo abundante',
     cramps: 'Cólicos',
     bloating: 'Hinchazón',
     cravings: 'Antojos',
@@ -104,6 +112,7 @@ export const cycleCopyEs: Widen<typeof cycleCopy> = {
   symptomsDone: (words: string) => `Hoy: ${words}`,
   change: 'Cambiar',
   tips: {
+    heavy: 'La comida con hierro y vitamina C, como frijoles con pimiento, ayuda a tu cuerpo a recuperarse. Si empapas una toalla o un tampón cada hora o dos, o sangras más de 7 días, vale la pena llamar a tu médico.',
     cramps: 'El calor, el agua y una caminata suave pueden ayudar. Las comidas con magnesio y omega\u20113, como hojas verdes, nueces, semillas y salmón, también pueden aliviar los cólicos.',
     bloating: 'Baja un poco las comidas saladas, toma agua durante el día y prueba opciones ricas en potasio como plátano, papa y yogur.',
     cravings: 'Los antojos son normales, sobre todo antes del periodo. Acompaña el gusto con proteína, como chocolate amargo con nueces o yogur con moras, para que te sostenga más tiempo.',

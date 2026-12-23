@@ -301,13 +301,13 @@ function paintColors(p: Palette) {
     shieldGlow: withOpacity(p.goldBright, opacity.soft),
 
     /** Stage 47, cycle-aware mode: a color for each phase, its soft fill, and the ring's track. */
-    cyclePeriod: p.amber,
-    cycleFollicular: p.gold,
-    cycleOvulation: p.goldBright,
+    cyclePeriod: p.umber,
+    cycleFollicular: p.goldLight,
+    cycleOvulation: p.gold,
     cycleLuteal: p.stone,
-    cyclePeriodSoft: withOpacity(p.amber, opacity.soft),
-    cycleFollicularSoft: withOpacity(p.gold, opacity.soft),
-    cycleOvulationSoft: withOpacity(p.goldBright, opacity.soft),
+    cyclePeriodSoft: withOpacity(p.umber, opacity.soft),
+    cycleFollicularSoft: withOpacity(p.goldLight, opacity.soft),
+    cycleOvulationSoft: withOpacity(p.gold, opacity.soft),
     cycleLutealSoft: withOpacity(p.stone, opacity.soft),
     cycleTrack: withOpacity(p.edge, opacity.track),
 
@@ -997,7 +997,7 @@ export const size = {
   cycleDot: 14,
   cycleDotBig: 22,
   cycleCalDay: 36,
-  cycleAheadDot: 18,
+  cycleAheadDot: 32,
   /** Stage 48: the recharge battery's cell height, its cap, and its rim; the muscle badge, a day in its week, and a week on Progress. */
   rechargeCell: 26,
   rechargeCapWidth: 6,

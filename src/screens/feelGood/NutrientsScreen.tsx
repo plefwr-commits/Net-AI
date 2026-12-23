@@ -5,7 +5,7 @@
 // free; the seven days are part of Plus once Plus can be bought.
 
 import { Redirect, router } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 import { contentLanguage } from '@core/contentLanguage.ts';
 import { dayNumber, isoWeekday } from '@core/days.ts';
@@ -25,17 +25,16 @@ import { Icon, type IconName } from '@/components/Icon.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
-import { addToShoppingList, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy, formatNumber } from '@/copy/en-US.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { inviteStore } from '@/invites/invites.ts';
-import { playHaptic } from '@/lib/haptics.ts';
 import { usePlus } from '@/plus/plus.ts';
 import { useStore } from '@/state/store.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { goBack } from './FoodsTodayScreen.tsx';
+import { ListChips } from './ListChips.tsx';
 
 const ICON: Record<DishTag, IconName> = { iron: 'water-outline', calcium: 'body-outline', fiber: 'leaf-outline' };
 /** Ideas shown for each. */
@@ -67,37 +66,12 @@ function WeekDots({ days, today }: { days: readonly { date: LocalDate; had: bool
 
 /** Foods to add, each a tap away from the shopping list. */
 function Adds({ kind, foods }: { kind: DishTag; foods: readonly string[] }) {
-  const shopping = useShoppingList();
-  const listed = new Set(shopping.map((i) => i.text.toLowerCase()));
   return (
     <View style={styles.adds}>
       <AppText variant="small" weight="semibold" tone="secondary">
         {copy.feelGood.addTitle}
       </AppText>
-      <View style={styles.chips}>
-        {foods.map((name, i) => {
-          const on = listed.has(name.toLowerCase());
-          return (
-            <Pressable
-              key={name}
-              testID={`nutrient-${kind}-add-${i}`}
-              accessibilityRole="button"
-              accessibilityLabel={on ? `${name}. ${copy.garden.onList}` : `${copy.garden.addToList}: ${name}`}
-              disabled={on}
-              onPress={() => {
-                playHaptic('select');
-                void addToShoppingList([name], null, 'nutrients');
-              }}
-              style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
-            >
-              <Icon name={on ? 'checkmark' : 'add'} tint={color.accent} small />
-              <AppText variant="small" weight="semibold">
-                {name}
-              </AppText>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ListChips testID={`nutrient-${kind}-add`} names={foods} />
     </View>
   );
 }
@@ -247,18 +221,5 @@ const styles = sheet(() => ({
   dot: { width: size.feelWeekDot, height: size.feelWeekDot, borderRadius: radius.pill, backgroundColor: color.track, alignItems: 'center', justifyContent: 'center' },
   dotOn: { backgroundColor: color.accent },
   adds: { gap: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    minHeight: size.touchMin,
-    paddingHorizontal: spacing.md,
-    borderRadius: radius.pill,
-    borderWidth: size.hairline,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  chipOn: { backgroundColor: color.chosen },
   notes: { gap: spacing.sm },
 }));

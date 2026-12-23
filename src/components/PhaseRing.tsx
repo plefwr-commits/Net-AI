@@ -1,6 +1,6 @@
 // Stage 47: cycle-aware mode's ring. One lap is one cycle, split into its
-// phases (period amber, follicular gold, ovulation bright gold, luteal stone), with
-// the phase you're in lit up and the rest dimmed. Today's dot sweeps around
+// phases (period umber, follicular light gold, ovulation gold, luteal stone), with the
+// phase you're in lit up and the rest dimmed. Today's dot sweeps around
 // from the top to today's day and breathes there. With Reduce Motion it sits
 // still on today.
 

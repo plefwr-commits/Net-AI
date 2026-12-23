@@ -15,6 +15,7 @@
 // eaten sits second (it only shows for 3 hours after a meal).
 // Stage 46: with the GLP-1 companion on, its shield card sits right after that.
 // Stage 47: with cycle-aware mode on, its phase ring card sits right after that.
+// Better help 1: in the last days before a likely period, that card leads with a get-ready list.
 // Stage 48: on a recovery day, its recharge card sits right after that; the
 // muscle streak sits right after the quests.
 // Stage 50: a Plus price drop to claim sits second, like something new the app
@@ -49,7 +50,7 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean; periodSoon?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
@@ -67,6 +68,7 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
     order = order.filter((k) => k !== 'plus');
     order.splice(Math.min(1, order.length), 0, 'plus');
   }
+  if (input.periodSoon && order.includes('cycle')) order = ['cycle', ...order.filter((k) => k !== 'cycle')];
   if (input.hardDay && order.includes('kind')) order = ['kind', ...order.filter((k) => k !== 'kind')];
   if (input.present.has('comeback')) order = ['comeback', ...order];
   if (input.present.has('firstWeek')) order = ['firstWeek', ...order];

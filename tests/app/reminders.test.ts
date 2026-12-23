@@ -1,11 +1,13 @@
 import { localTimeToInstant } from '@core/days.ts';
 import { isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
 import { COMEBACK_XP, comebackNoteId, isComebackNoteId } from '@core/comeback.ts';
+import { monthNoteId, NOTE_MINUTES } from '@core/cycle.ts';
 import { type FirstWeekRecord, firstWeekReminderId, isFirstWeekReminderId, newFirstWeek, unlockOn } from '@core/firstWeek.ts';
 import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
 
 import { copy } from '@/copy/en-US.ts';
+import { cycleCopyEs } from '@/copy/es/cycleCopy.ts';
 import { speakForTests } from '@/copy/languageState.ts';
 import {
   askAfterFirstMeal,
@@ -400,6 +402,33 @@ describe('first-week unlock reminders (Stage 54)', () => {
     const none = setup('2026-12-07T14:00:00Z', { firstWeek: firstWeek(null) });
     await syncReminders(none.deps);
     expect([...none.notifier.items.keys()].some(isFirstWeekReminderId)).toBe(false);
+  });
+});
+
+describe('the quiet note before a likely period (Better help 1)', () => {
+  const note = { title: copy.cycle.noteTitle, body: copy.cycle.noteBody };
+
+  it('comes at 10am, says nothing about what it is, and is never counted', async () => {
+    const { deps, notifier, events } = setup('2026-12-07T14:00:00Z', { enabled: () => false, monthNote: () => ({ date: '2026-12-10', ...note }) });
+    await syncReminders(deps);
+    // Meal reminders are off, and it still comes: they asked for this one by itself.
+    const id = monthNoteId('2026-12-10');
+    expect([...notifier.items.keys()]).toEqual([id]);
+    expect(notifier.items.get(id)).toEqual({ at: localTimeToInstant('2026-12-10', NOTE_MINUTES, TZ), ...note });
+    for (const said of [note.title, note.body, cycleCopyEs.noteTitle, cycleCopyEs.noteBody]) expect(said).not.toMatch(/period|cycle|ciclo|regla|flow/i);
+    expect(events).toEqual([]);
+  });
+
+  it('moves with the dates, and goes when it is switched off', async () => {
+    let date: string | null = '2026-12-10';
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { enabled: () => false, monthNote: () => (date ? { date, ...note } : null) });
+    await syncReminders(deps);
+    date = '2026-12-12';
+    await syncReminders(deps);
+    expect([...notifier.items.keys()]).toEqual([monthNoteId('2026-12-12')]);
+    date = null;
+    await syncReminders(deps);
+    expect(notifier.items.size).toBe(0);
   });
 });
 

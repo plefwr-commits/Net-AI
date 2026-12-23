@@ -6,7 +6,7 @@
 import type { LegalDoc, legalCopy } from '../legalCopy.ts';
 import type { Widen } from '../types.ts';
 
-const UPDATED = 'Actualizado el 22 de diciembre de 2026';
+const UPDATED = 'Actualizado el 23 de diciembre de 2026';
 const ENGLISH_APPLIES = 'Esta es una traducción. Si algo difiere, aplica la versión en inglés.';
 
 const privacy: LegalDoc = {
@@ -57,11 +57,11 @@ const privacy: LegalDoc = {
         'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. El acabado de restaurante, que muestra tu comida en un plato blanco que dibuja la app, o limpia el tuyo, también se hace en tu teléfono, sin IA. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
         'Los chats de Pregúntale al Coach y lo que el Coach recuerda de ti. Apaga Deja que el Coach recuerde cuando quieras, y no guarda ni envía nada nuevo.',
         'Las revisiones de ánimo (energía, ánimo y estómago) y los experimentos del laboratorio de Comida y ánimo. Si le preguntas algo al Coach, también ve tu experimento y tu patrón más claro, nunca las revisiones en sí.',
-        'Las preguntas de Cómo estás hoy: cómo dormiste, tu energía, ánimo, estrés, estómago y antojos, la ayuda que pediste y qué tan seguido tus comidas traen hierro, calcio y fibra. Tus respuestas no se envían nunca, ni siquiera como nota de uso. Si le preguntas algo al Coach, solo conoce tu patrón más claro de comida y ánimo, nunca las respuestas. Comidas para hoy puede escribir una pregunta para el Coach, y solo sale si tú la envías.',
+        'Las preguntas de Cómo estás hoy: cómo dormiste, tu energía, ánimo, estrés, estómago y antojos, la ayuda que pediste y qué tan seguido tus comidas traen hierro, calcio y fibra. Tus respuestas no se envían nunca, ni siquiera como nota de uso. Si le preguntas algo al Coach, solo conoce tu patrón más claro de comida y ánimo, nunca las respuestas. Si sigues tu ciclo, también te pregunta cómo se siente tu cuerpo, y esa respuesta se guarda con tu ciclo. Comidas para hoy puede escribir una pregunta para el Coach, y solo sale si tú la envías.',
         'Tiempo para ti: qué gestos hiciste, los días que respiraste lento y las cosas buenas que anotas. Nada de esto se envía nunca, ni al Coach ni como nota de uso.',
         'Sin números, las calificaciones de hambre y saciedad, y la revisión amable que nota varios días ligeros seguidos. Si le preguntas algo al Coach, solo sabe que los números están apagados o que debe ir con calma.',
         'El compañero GLP-1: que tomas uno, cómo y qué día, tus revisiones del estómago y tus escudos. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe cómo lo tomas, en qué parte de tu semana estás y cómo está tu estómago hoy. Nunca una dosis.',
-        'Tu ciclo: los días en que empezaron tus periodos, la duración de tu ciclo y de tu periodo, y cómo te sentiste cada día. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe tu día del ciclo, tu fase y cómo te sientes hoy. Nunca las fechas.',
+        'Tu ciclo: los días en que empezaron tus periodos, la duración de tu ciclo y de tu periodo, y cómo te sentiste cada día. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe tu día del ciclo, tu fase y cómo se siente tu cuerpo hoy. Nunca las fechas. El aviso discreto antes de tu periodo, si lo activas, se programa en tu teléfono y nunca dice de qué se trata.',
         'Los días de recuperación y la racha de músculo: las semanas que aseguraste y los días en que se celebraron tus recargas y días de músculo. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe por qué hoy es día de recuperación y cómo va tu racha de músculo. Nunca tus horas de sueño.',
         'Proteína por dólar: los precios que pones en el estante de proteína. Nada de eso se envía nunca, ni siquiera como un evento de uso. Cada precio se calcula en el teléfono.',
         'Los recordatorios, los temporizadores, el widget de la pantalla de inicio y la cocina guiada en la pantalla bloqueada funcionan en el teléfono.',

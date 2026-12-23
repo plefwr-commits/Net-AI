@@ -22,6 +22,13 @@ describe("Home's Now feed (Stage 25)", () => {
     expect([...now, ...more].sort()).toEqual([...some].sort());
   });
 
+  it('leads with the get-ready list in the last days before a likely period, unless the day is a hard one (Better help 1)', () => {
+    const cards = new Set<FeedKey>(['checkin', 'wrapped', 'cycle', 'kind', 'quests']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false }).now[0]).toBe('wrapped');
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false, periodSoon: true }).now[0]).toBe('cycle');
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false, periodSoon: true, hardDay: true }).now.slice(0, 2)).toEqual(['kind', 'cycle']);
+  });
+
   it('puts the plant garden after the cook card in the morning and after the quests at midday (Stage 43)', () => {
     const garden = new Set<FeedKey>(['cook', 'garden', 'quests', 'stats']);
     expect(feedOrder({ appMinutes: 8 * 60, present: garden, newInsight: false }).now).toEqual(['cook', 'garden', 'quests']);

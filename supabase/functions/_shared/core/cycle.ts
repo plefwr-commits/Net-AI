@@ -6,8 +6,11 @@
 // normal and fed, never fought. All of it stays on the phone.
 
 import { spanishStems } from './spanishWords.ts';
-import { addDays, daysBetween } from './days.ts';
+import { mentionsFood } from './coachMemory.ts';
+import { addDays, dayNumber, daysBetween } from './days.ts';
+import { mineralFoodsToAdd } from './nutrients.ts';
 import { dishesWithFoods, foodScore, type Recipe, type RecipePrefs } from './recipes.ts';
+import { REMINDER_ID_PREFIX } from './reminders.ts';
 import type { LocalDate } from './types.ts';
 
 export const CYCLE_PHASES = ['period', 'follicular', 'ovulation', 'luteal'] as const;
@@ -30,9 +33,15 @@ const LEARN_FROM = 6;
 /** Gaps between starts outside this range are a missed log or a typo, not a cycle. */
 const GAP = { min: 15, max: 60 } as const;
 
-/** How someone feels today. An empty check means all good. */
-export const SYMPTOMS = ['cramps', 'bloating', 'cravings', 'low_mood', 'headache', 'tired', 'tender'] as const;
+/** How someone feels today. An empty check means all good. A heavy flow is only asked about during a period. */
+export const SYMPTOMS = ['heavy', 'cramps', 'bloating', 'cravings', 'low_mood', 'headache', 'tired', 'tender'] as const;
 export type Symptom = (typeof SYMPTOMS)[number];
+/**
+ * What the daily check-in asks about while the cycle is followed. Mood, energy
+ * and cravings have questions of their own there, so nothing is asked twice.
+ */
+export const BODY_SIGNS = ['heavy', 'cramps', 'bloating', 'headache', 'tender'] as const satisfies readonly Symptom[];
+export type BodySign = (typeof BODY_SIGNS)[number];
 /** Symptom checks kept on the phone. */
 export const SYMPTOM_KEEP_DAYS = 60;
 /** A symptom needs this many days in one phase before the app calls it a pattern. */
@@ -134,6 +143,58 @@ export function cycleNow(input: { starts: readonly LocalDate[]; cycleDays: numbe
   };
 }
 
+/** Days before a likely period when the app starts helping someone get ready for it. */
+export const READY_DAYS = 3;
+/** From this many days before, the daily check-in can say a period started. */
+const START_ASK_DAYS = 5;
+
+/** The period is close: a few days away, or due and not very late. */
+export function periodSoon(now: CycleNow): boolean {
+  return now.phase === 'luteal' && now.daysToNext <= READY_DAYS && !now.veryLate;
+}
+
+/** Whether the daily check-in offers "My period started". */
+export function canStart(now: CycleNow): boolean {
+  return now.phase === 'luteal' && now.daysToNext <= START_ASK_DAYS;
+}
+
+/** What of their body the check-in asks about today. `started`: they just said a period began. */
+export function signsToAsk(now: CycleNow, started = false): BodySign[] {
+  const bleeding = started || (now.phase === 'period' && !now.late);
+  return BODY_SIGNS.filter((s) => s !== 'heavy' || bleeding);
+}
+
+/** The two parts of a month that ask something of a plate: iron while bleeding, and more to eat in the week before. */
+export type MonthNeed = 'period' | 'before';
+const BEFORE_DAYS = 7;
+
+export function monthNeed(now: CycleNow): MonthNeed | null {
+  if (now.phase === 'period' && !now.late) return 'period';
+  return now.phase === 'luteal' && now.daysToNext <= BEFORE_DAYS && !now.veryLate ? 'before' : null;
+}
+
+/** Days before a likely period that the phone note comes, and when (app-day minutes). */
+export const NOTE_DAYS_BEFORE = 2;
+export const NOTE_MINUTES = 10 * 60;
+
+/** The note's id says nothing about what it's for: it sits in the phone's own list of notes. */
+const NOTE_TAG = '-note';
+
+export function monthNoteId(date: LocalDate): string {
+  return `${REMINDER_ID_PREFIX}${date}${NOTE_TAG}`;
+}
+
+export function isMonthNoteId(id: string): boolean {
+  return id.startsWith(REMINDER_ID_PREFIX) && id.endsWith(NOTE_TAG);
+}
+
+/** The day of the next phone note: this cycle's, or the next one's once that has passed. */
+export function noteDay(now: CycleNow, today: LocalDate, minutes: number): LocalDate {
+  const first = addDays(now.nextStart, -NOTE_DAYS_BEFORE);
+  const past = first < today || (first === today && minutes >= NOTE_MINUTES);
+  return past ? addDays(first, now.length) : first;
+}
+
 /** The phase on each of the next days, today first (none while a period is late: it can't be known). */
 export function phasesAhead(now: CycleNow, today: LocalDate, days = 14): { date: LocalDate; phase: CyclePhase; day: number }[] {
   if (now.late) return [];
@@ -172,6 +233,69 @@ export function withSymptoms(logs: readonly SymptomLog[], log: SymptomLog, keepF
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
+/** Something nice to have at home before a period, in English and Spanish. */
+export interface ReadyItem {
+  key: string;
+  en: string;
+  es: string;
+}
+
+/** Not on a quick list: liver, lamb and shellfish aren't what someone picks up on the way home. */
+const NOT_QUICK = ['liver', 'lamb', 'clams'];
+/** Not for anyone eating keto, and neither is sweet fruit. */
+const STARCHY = ['beans', 'lentils', 'chickpeas', 'cereal', 'quinoa'];
+const COMFORTS: readonly ReadyItem[] = [
+  { key: 'oranges', en: 'Oranges', es: 'Naranjas' },
+  { key: 'bananas', en: 'Bananas', es: 'Plátanos' },
+  { key: 'dark-chocolate', en: 'Dark chocolate', es: 'Chocolate amargo' },
+];
+const LOW_CARB_COMFORTS: readonly ReadyItem[] = [{ key: 'strawberries', en: 'Strawberries', es: 'Fresas' }, COMFORTS[2]];
+const SUPPLIES: ReadyItem = { key: 'pads', en: 'Pads or tampons', es: 'Toallas o tampones' };
+
+/**
+ * The get-ready list: two iron foods that suit how they eat (new ones each
+ * cycle), vitamin C to go with them, something soft, something nice, and pads.
+ */
+export function readyList(prefs: Pick<RecipePrefs, 'diet' | 'avoid' | 'practices' | 'leaveOut' | 'expecting'>, now: Pick<CycleNow, 'lastStart'>): ReadyItem[] {
+  const lowCarb = prefs.practices?.some((p) => p === 'keto' || p === 'low_carb') ?? false;
+  // A turn for each cycle: they're all at least 21 days long.
+  const iron = mineralFoodsToAdd('iron', [], prefs, Math.floor(dayNumber(now.lastStart) / 21), 24).filter((f) => !NOT_QUICK.includes(f.key) && !(lowCarb && STARCHY.includes(f.key)));
+  const comforts = (lowCarb ? LOW_CARB_COMFORTS : COMFORTS).filter((c) => !(c.key === 'dark-chocolate' && (prefs.avoid.includes('dairy') || prefs.diet === 'vegan')) && !(prefs.leaveOut ?? []).some((food) => mentionsFood(`${c.en} ${c.es}`, food)));
+  return [...iron.slice(0, 2).map(({ key, en, es }) => ({ key, en, es })), ...comforts, SUPPLIES];
+}
+
+/** What the daily check-in already knows about a day: a low answer for energy or mood, and a craving. */
+export interface FeltDay {
+  date: LocalDate;
+  energy: number;
+  mood: number;
+  craving: string | null;
+}
+
+/**
+ * The checks with the daily check-in's answers read in, so a pattern can find
+ * "tired before a period" without asking twice. Only used on the phone: Coach
+ * is told what was tapped here, never those answers.
+ */
+export function withFelt(logs: readonly SymptomLog[], days: readonly FeltDay[]): SymptomLog[] {
+  const byDate = new Map<LocalDate, Set<Symptom>>(logs.map((l) => [l.date, new Set(l.kinds)]));
+  for (const d of days) {
+    const kinds = byDate.get(d.date) ?? new Set<Symptom>();
+    if (d.energy <= 2) kinds.add('tired');
+    if (d.mood <= 2) kinds.add('low_mood');
+    // Something fresh isn't the craving a period brings.
+    if (d.craving !== null && d.craving !== 'fresh') kinds.add('cravings');
+    byDate.set(d.date, kinds);
+  }
+  return [...byDate].map(([date, kinds]) => ({ date, kinds: SYMPTOMS.filter((k) => kinds.has(k)) })).sort((a, b) => b.date.localeCompare(a.date));
+}
+
+/** What the daily check-in heard, kept next to anything tapped on the cycle page that day. */
+export function withSigns(kinds: readonly Symptom[], signs: readonly BodySign[]): Symptom[] {
+  const other = kinds.filter((k) => !(BODY_SIGNS as readonly Symptom[]).includes(k));
+  return SYMPTOMS.filter((k) => other.includes(k) || (signs as readonly Symptom[]).includes(k));
+}
+
 /** The symptom that comes up most in one phase, once it has come up there on 3 days or more. */
 export function symptomPattern(
   logs: readonly SymptomLog[],
@@ -190,6 +314,8 @@ export function symptomPattern(
     if (day > length + VERY_LATE_DAYS) continue;
     const phase = day > length ? 'luteal' : phaseFor(day, length, period);
     for (const kind of log.kinds) {
+      // Only asked about during a period, so "mostly in your period" would say nothing.
+      if (kind === 'heavy') continue;
       const key = `${kind}:${phase}`;
       const now = tally.get(key) ?? { kind, phase, days: 0 };
       tally.set(key, { ...now, days: now.days + 1 });

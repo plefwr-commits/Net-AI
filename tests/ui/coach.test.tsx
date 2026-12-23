@@ -209,7 +209,7 @@ describe('Ask Coach (Stage 32)', () => {
 
   it('Stage 47: with cycle-aware mode on, Coach shows the cycle day and is told the phase and how they feel, never the dates', async () => {
     // Monday 2026-12-07; a period that started 2026-11-30 makes it day 8.
-    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [{ date: '2026-12-07', kinds: ['cramps'] }] }));
+    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [{ date: '2026-12-07', kinds: ['cramps'] }], note: false }));
     await open();
     expect(label('coach-cycle')).toBe('Cycle day 8');
     await press('coach-suggest-How do I hit my protein?');
@@ -219,7 +219,7 @@ describe('Ask Coach (Stage 32)', () => {
   });
 
   it('Stage 47: says nothing about the cycle when the mode is off', async () => {
-    await act(async () => cycleStore.set({ userId: 'user-1', on: false, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [] }));
+    await act(async () => cycleStore.set({ userId: 'user-1', on: false, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [], note: false }));
     await open();
     expect(screen.queryByTestId('coach-cycle')).toBeNull();
     await press('coach-suggest-How do I hit my protein?');
@@ -227,7 +227,7 @@ describe('Ask Coach (Stage 32)', () => {
   });
 
   it('Stage 47: says nothing about the cycle while pregnant or breastfeeding, even with the mode on', async () => {
-    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [] }));
+    await act(async () => cycleStore.set({ userId: 'user-1', on: true, cycleDays: 28, periodDays: 5, starts: ['2026-11-30'], symptoms: [], note: false }));
     await open({ ...sam, goal: 'maintain', pregnantOrBreastfeeding: true });
     expect(screen.queryByTestId('coach-cycle')).toBeNull();
     await press('coach-suggest-How do I hit my protein?');

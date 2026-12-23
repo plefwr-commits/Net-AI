@@ -4,11 +4,13 @@
 
 import { toAppDay } from '@core/days.ts';
 import type { FeelGoodDay } from '@core/feelGood.ts';
+import type { CycleNow } from '@core/cycle.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs } from '@/coach/nextStop.ts';
+import { type CycleData, followedCycle, monthDay, useCycle } from '@/cycle/cycle.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -32,6 +34,9 @@ export interface FoodsToday {
   today: LocalDate;
   minutes: number;
   now: FoodsNow;
+  cycle: CycleData;
+  /** Where they are in their cycle, while they follow it. */
+  cycleNow: CycleNow | null;
 }
 
 /** Null without a profile. `days` stands in for the saved answers (a page of help has its own needs). */
@@ -45,18 +50,22 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
   const learning = useTaste();
   const memory = useCoachMemory();
   const data = useFeelGood();
+  const cycle = useCycle();
   if (!profile) return null;
   const { merged, state } = homeNow(profile, home.server, ops, timeZone, nowMs);
   const { date: today, minutes } = toAppDay(nowMs, timeZone);
+  const where = followedCycle(cycle, today, profile.pregnantOrBreastfeeding);
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics);
   return {
     profile,
-    waiting: waiting || !data.loaded,
+    waiting: waiting || !data.loaded || !cycle.loaded,
     data,
     prefs,
     nowMs,
     today,
     minutes,
+    cycle,
+    cycleNow: where,
     now: foodsNow({
       days: days ?? data.days,
       topics: data.topics,
@@ -67,6 +76,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
       prefs,
       maintainCalories: state.targets.maintainCalories,
       pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
+      month: monthDay(cycle, where, today),
     }),
   };
 }
