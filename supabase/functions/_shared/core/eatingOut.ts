@@ -1460,7 +1460,17 @@ export interface EatingPrefs {
   diet: Diet;
   avoid: readonly Avoid[];
   practices?: readonly Practice[];
+  /** Pregnant: orders and power-ups that aren't safe then stay out. */
+  expecting?: boolean;
 }
+
+/**
+ * Better help 3: not suggested while pregnant (US food safety advice). Raw fish,
+ * rare beef, cold deli meat, salads made at a deli counter, and eggs that can
+ * come with a runny yolk.
+ */
+export const NOT_EXPECTING_OUT: ReadonlySet<string> = new Set(['salmon-sashimi', 'tuna-roll-edamame', 'beef-pho', 'turkey-sub', 'tuna-sub', 'double-tuna-poke', 'salmon-poke', 'chicken-bibimbap', 'steak-eggs']);
+export const NOT_EXPECTING_UPS: ReadonlySet<string> = new Set(['nigiri', 'egg', 'fried-egg', 'egg-salad', 'extra-salmon']);
 
 /** The kind of place a typed name means, or null when it isn't one the guide knows. */
 export function cuisineFor(place: string): CuisineKey | null {
@@ -1480,7 +1490,7 @@ export function guidePicks(cuisine: CuisineKey, prefs: EatingPrefs): OutPick[] {
   const guide = EATING_OUT_GUIDE.find((g) => g.key === cuisine);
   if (!guide) return [];
   return guide.picks
-    .filter((p) => fits(p, prefs))
+    .filter((p) => fits(p, prefs) && !(prefs.expecting && NOT_EXPECTING_OUT.has(p.key)))
     .map((p) => ({
       key: p.key,
       name: p.name,
@@ -1488,7 +1498,7 @@ export function guidePicks(cuisine: CuisineKey, prefs: EatingPrefs): OutPick[] {
       calories: p.calories,
       proteinG: p.proteinG,
       why: p.why,
-      powerUps: p.powerUps.filter((u) => upFits(u, p, prefs)).map(({ key, name, adds, proteinG, calories }) => ({ key, name, adds, proteinG, calories })),
+      powerUps: p.powerUps.filter((u) => upFits(u, p, prefs) && !(prefs.expecting && NOT_EXPECTING_UPS.has(u.key))).map(({ key, name, adds, proteinG, calories }) => ({ key, name, adds, proteinG, calories })),
     }))
     .sort((a, b) => b.proteinG - a.proteinG);
 }

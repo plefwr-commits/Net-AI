@@ -43,7 +43,7 @@ const privacy: LegalDoc = {
       title: 'Lo que ve la IA',
       points: [
         'Fotos, Habla para registrar, Pregúntale al Coach, Comer fuera, Receta desde un enlace, Cámbialo, Qué va después, Ideas de comida e Ideas de entrenamiento envían lo que preguntaste a Claude, una IA hecha por Anthropic.',
-        'Junto con eso va lo que la respuesta necesita para ser para ti, como tus objetivos, lo que registraste hoy y tu estilo de comida. Tu nombre y tu correo nunca se envían.',
+        'Junto con eso va lo que la respuesta necesita para ser para ti, como tus objetivos, lo que registraste hoy y tu estilo de comida. Cuando tu plan dice que estás embarazada o dando pecho, eso también va, para que solo sugiera comida segura para ti. Tu nombre y tu correo nunca se envían.',
         'La foto que escaneas se reduce en tu teléfono y se lee una vez. Los servidores de Net AI nunca la guardan. Net AI no guarda las fotos de menús.',
         'Habla para registrar: tu teléfono convierte tu voz en texto (el reconocimiento de voz de Apple en iPhone, el de Google en Android). Solo el texto llega a Net AI.',
         'Receta desde un enlace: el servidor de Net AI abre el enlace para leer la receta.',
@@ -63,6 +63,7 @@ const privacy: LegalDoc = {
         'El compañero GLP-1: que tomas uno, cómo y qué día, tus revisiones del estómago y tus escudos. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe cómo lo tomas, en qué parte de tu semana estás y cómo está tu estómago hoy. Nunca una dosis.',
         'Tu ciclo: los días en que empezaron tus periodos, la duración de tu ciclo y de tu periodo, y cómo te sentiste cada día. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe tu día del ciclo, tu fase y cómo se siente tu cuerpo hoy. Nunca las fechas. El aviso discreto antes de tu periodo, si lo activas, se programa en tu teléfono y nunca dice de qué se trata.',
         'Perimenopausia: tus bochornos, sudores nocturnos, dolor articular y días de mente nublada, y si un día hubo cafeína, alcohol o picante. Tu teléfono compara los días y mira los nombres de las comidas que registraste. Nada de eso se envía nunca, ni al Coach ni como un evento de uso.',
+        'Embarazo y bebé en casa: tu fecha de parto, el día en que nació tu bebé y cómo se siente tu cuerpo. Nada de eso se envía nunca, ni al Coach ni como un evento de uso. Lo que buscas en "¿Se puede comer?" no se guarda en ningún lado. Tu plan sí dice que estás embarazada o dando pecho, y tus números del día le hacen lugar. Si le dices a la página que un embarazo terminó, la fecha y tus respuestas se borran.',
         'Los días de recuperación y la racha de músculo: las semanas que aseguraste y los días en que se celebraron tus recargas y días de músculo. Nada de eso se envía nunca, ni siquiera como un evento de uso. Si le preguntas algo al Coach, solo sabe por qué hoy es día de recuperación y cómo va tu racha de músculo. Nunca tus horas de sueño.',
         'Proteína por dólar: los precios que pones en el estante de proteína. Nada de eso se envía nunca, ni siquiera como un evento de uso. Cada precio se calcula en el teléfono.',
         'Los recordatorios, los temporizadores, el widget de la pantalla de inicio y la cocina guiada en la pantalla bloqueada funcionan en el teléfono.',

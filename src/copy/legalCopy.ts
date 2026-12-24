@@ -63,7 +63,7 @@ const privacy: LegalDoc = {
       title: 'What the AI sees',
       points: [
         'Photo scans, Talk to log, Ask Coach, Eating out, Recipe from a link, Swap It, What fits next, Meal ideas and Workout ideas send what you asked about to Claude, an AI made by Anthropic.',
-        'Along with it goes what the answer needs to fit you, like your targets, what you have logged today and your eating style. Your name and email are never sent.',
+        'Along with it goes what the answer needs to fit you, like your targets, what you have logged today and your eating style. When your plan says you are pregnant or breastfeeding, that goes too, so it only suggests food that is safe for you. Your name and email are never sent.',
         'A photo you scan is shrunk on your phone and read once. Net AI\'s servers never store it. Net AI does not keep menu photos at all.',
         'Talk to log: your phone turns your voice into text (Apple speech on iPhone, Google speech on Android). Only the text reaches Net AI.',
         'Recipe from a link: Net AI\'s server opens the link to read the recipe.',
@@ -83,6 +83,7 @@ const privacy: LegalDoc = {
         'The GLP-1 companion: that you take one, how and on which day, your tummy checks and your shields. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns how you take it, where you are in your week and how your tummy is today. Never a dose.',
         'Your cycle: the days your periods started, your cycle and period lengths, and how you felt each day. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns your cycle day, your phase and how your body feels today. Never the dates. The quiet note before your period, if you turn it on, is set on your phone and never says what it is about.',
         'Perimenopause: your hot flashes, night sweats, achy joints and foggy days, and whether a day had caffeine, alcohol or spicy food. Your phone compares the days and looks at the names of the meals you logged. None of it is ever sent, not to Coach and not as a usage event.',
+        'Pregnancy and a new baby: your due date, the day your baby was born, and how your body feels. None of it is ever sent, not to Coach and not as a usage event. What you look up in "Is it safe to eat?" is not kept at all. Your plan does say that you are pregnant or breastfeeding, and your numbers for the day have room for it. If you tell the page that a pregnancy ended, the date and your answers are erased.',
         'Recovery days and the muscle streak: the weeks you locked in, and the days your recharge and muscle days were celebrated. None of it is ever sent, not even as a usage event. If you ask Coach something, it only learns why today is a recovery day and how your muscle streak is going. Never your hours of sleep.',
         'Protein per dollar: the pack prices you set on the protein shelf. None of it is ever sent, not even as a usage event. Every price is worked out on the phone.',
         'Reminders, timers, the home screen widget and the Lock Screen cook-along all run on the phone.',

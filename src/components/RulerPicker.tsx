@@ -74,12 +74,14 @@ export function RulerPicker({
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const { x } = event.nativeEvent.contentOffset;
+    const landed = Math.abs(x - aim.current) < 1;
     if (Date.now() < ownUntil.current) {
-      if (Math.abs(x - aim.current) >= 1) return;
+      if (!landed) return;
       ownUntil.current = 0;
     }
     const next = clamp(Math.round(x / size.rulerTick) + min, min, max);
-    if (next === reported.current && value !== null) return;
+    // Resting where it put itself is nobody's choice, so a ruler no one has touched stays dimmed.
+    if (next === reported.current && (value !== null || landed)) return;
     reported.current = next;
     if (next !== value) {
       playHaptic('tick');

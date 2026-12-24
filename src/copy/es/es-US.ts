@@ -32,7 +32,9 @@ import { muscleCopyEs, recoveryCopyEs } from './recoveryCopy.ts';
 import { reportCopyEs } from './reportCopy.ts';
 import { kitchensCopyEs } from './kitchensCopy.ts';
 import { siriCopyEs } from './siriCopy.ts';
+import { babyCopyEs } from './babyCopy.ts';
 import { perimenopauseCopyEs } from './perimenopauseCopy.ts';
+import { safeFoodCopyEs } from './safeFoodCopy.ts';
 import { photosCopyEs } from './photosCopy.ts';
 import { valueCopyEs } from './valueCopy.ts';
 import { widgetCopyEs } from './widgetCopy.ts';
@@ -58,6 +60,8 @@ export const spanishCopy: Widen<Copy> = {
   feelGood: feelGoodCopyEs,
   kind: kindCopyEs,
   perimenopause: perimenopauseCopyEs,
+  baby: babyCopyEs,
+  safeFood: safeFoodCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

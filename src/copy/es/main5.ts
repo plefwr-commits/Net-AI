@@ -52,6 +52,8 @@ export const esPart5: Part5 = {
       grabThis: 'Atrapar esta receta',
       value: 'Estante de proteína barata',
       help: 'Más ayuda',
+      safe: '¿Se puede comer?',
+      support: 'Buscar apoyo',
       cook: (dish: string) => `Cocinar ${dish}`,
     },
     reply: {
@@ -108,6 +110,7 @@ export const esPart5: Part5 = {
       weightGentle:
         'Ahora tu plan se trata de sentirte bien y con buen combustible. Logra tu proteína, come cuando tengas hambre, y pregúntale a tu médico o partera sobre cualquier cosa específica.',
       care: 'Tu cuerpo necesita combustible todos los días, y pasar sin comer casi siempre sale al revés. Si la comida se ha sentido difícil últimamente, un médico o un nutriólogo de verdad pueden ayudar. Aquí estoy para ideas fáciles cuando quieras.',
+      crisis: 'Qué bueno que me lo dijiste. Importas mucho, y no tienes que cargar con esto a solas. Por favor, llama al 988 ahora y oprime 2 para español. Es gratis, de día y de noche, y te contesta una persona de verdad. Si estás en peligro, llama al 911.',
       medical: 'Esa es para tu médico o un nutriólogo, porque conocen tu salud. Yo te ayudo con ideas de comida que van con cómo comes.',
       style: 'Pon cómo comes y lo que evitas en Hazla tuya, y cada idea de aquí lo sigue, las mías también.',
       thanks: '¡Cuando quieras! Sigue apareciendo, está funcionando.',

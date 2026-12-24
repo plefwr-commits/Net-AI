@@ -12,6 +12,7 @@ import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
 import { toAppDay } from '@core/days.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { bestValueIndex, dishValue } from '@core/proteinValue.ts';
+import { riskyDish } from '@core/safeFoods.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -106,8 +107,12 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     if (!profile) return;
     const today = todayState(profile, data.server, ops, timeZone);
     setFlipped(null);
-    void deal(kind, { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus }, () =>
-      dealHouse(kind, today, coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics)),
+    const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics);
+    void deal(
+      kind,
+      { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus },
+      () => dealHouse(kind, today, prefs),
+      (idea) => !(prefs.expecting && riskyDish(idea)),
     );
   }
 

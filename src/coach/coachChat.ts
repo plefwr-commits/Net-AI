@@ -29,6 +29,7 @@ import {
   type CoachContext,
   type CoachDish,
   coachTopic,
+  inCrisis,
   type CoachTopic,
   type CoachVibe,
   mealForDayPart,
@@ -62,11 +63,12 @@ import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
 import { symptomIn } from '@core/cycle.ts';
-import { HELP_TOPICS, type HelpTopic, helpTopicIn, worthACall } from '@core/feelGood.ts';
+import { callSignIn, HELP_TOPICS, type HelpTopic, helpTopicIn, worthACall } from '@core/feelGood.ts';
 import { weekStart } from '@core/days.ts';
 import { type PriceOverrides, proteinShelf } from '@core/proteinValue.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
+import { alreadyHad, asksIfSafe, type EatingFor, eatingForIn, riskyDish, safeFoodNamed } from '@core/safeFoods.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -90,7 +92,7 @@ const KEY = 'net-ai/coach/v1';
 export const COACH_KEEP = 60;
 
 export interface CoachAction {
-  kind: CoachActionKind | 'cook' | 'help';
+  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
@@ -162,6 +164,10 @@ export function useCoach(): CoachState {
 export interface CoachExtras {
   name: string | null;
   gentle: boolean;
+  /** Better help 3: who "Can I eat this?" is answered for, when they're pregnant or breastfeeding. */
+  eatingFor?: EatingFor | null;
+  /** Better help 3: pregnant, or in the first year after a birth, when some signs need a call today. */
+  watchSigns?: boolean;
   prefs: RecipePrefs;
   /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
   fixed?: readonly FixedStop[];
@@ -272,6 +278,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
         }
         if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
         if (y.kind === 'help') return HELP_TOPICS.some((t) => t === y.help) ? [{ kind: 'help', help: y.help as HelpTopic }] : [];
+        if (y.kind === 'safe' || y.kind === 'support') return [{ kind: y.kind }];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -405,7 +412,10 @@ export interface CoachReply {
   text: string;
   actions: CoachAction[];
   topic: CoachTopic;
-  /** Women part 6: bleeding or pain a doctor should hear about, so these exact words go out, never the AI's. */
+  /**
+   * Women part 6: bleeding or pain a doctor should hear about, so these exact words
+   * go out, never the AI's. Better help 3: so do the ones on what's safe to eat.
+   */
   urgent?: true;
 }
 
@@ -430,6 +440,16 @@ export function coachHelp(text: string, topic: CoachTopic, gentle: boolean): Hel
   return own.includes(topic) ? null : help;
 }
 
+/** Better help 3: what the food check says about the food in a question, or null when that isn't what they asked. */
+function safeAnswer(text: string, eatingFor: EatingFor | null): string | null {
+  const who = eatingForIn(text) ?? eatingFor;
+  const food = who && asksIfSafe(text) ? safeFoodNamed(text, who) : null;
+  if (!who || !food) return null;
+  const t = copy.safeFood;
+  const answer = t.coach(t.foods[food.key].name, t.coachWho[who], t.verdicts[food[who]].toLowerCase(), t.foods[food.key][who]);
+  return who === 'pregnant' && food.had && alreadyHad(text) ? `${answer} ${t.had[food.had]}` : answer;
+}
+
 /** The built-in coach's answer: true to the day, from the app's own recipes and flips. */
 export function builtInCoachReply(text: string, ctx: CoachContext, extras: CoachExtras, turn = 0): CoachReply {
   const r = copy.coachChat.reply;
@@ -451,6 +471,24 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     return dish ? out(copy.calm.coachProtein(dish.name), [...cook(dish), { kind: 'log' }]) : out(copy.calm.coachProteinAny, [{ kind: 'ideas' }]);
   };
 
+  // Nothing comes before this one.
+  if (inCrisis(text)) return { ...out(r.crisis, [{ kind: 'support' }]), urgent: true };
+
+  // Better help 3: "Can I eat sushi?" while pregnant or breastfeeding has one checked answer, the same as on its page.
+  const safe = topic === 'care' || topic === 'medical' ? null : safeAnswer(text, extras.eatingFor ?? (extras.gentle ? 'pregnant' : null));
+  // Bleeding, a fever, a bad headache or a baby who moves less comes before any food, in these exact words.
+  const watch = extras.watchSigns === true || extras.gentle || eatingForIn(text) !== null;
+  const felt = watch ? (callSignIn(text) ?? (safe && worthACall('baby', text) ? 'body' : null)) : null;
+  // Throwing up while pregnant isn't a hard time with food; anything else that sounds like one is.
+  const sign = topic === 'care' && felt !== 'sick' ? null : felt;
+  if (sign) {
+    const call = { body: copy.feelGood.coachCall, moves: copy.baby.doctorMoves, head: copy.baby.callLine, sick: copy.baby.callSick }[sign];
+    // A headache is most often just that, so what they asked about food is answered too.
+    const both = sign === 'head' && safe !== null;
+    return { ...out(both ? `${call} ${safe}` : call, [{ kind: 'help', help: 'baby' }, ...(both ? [{ kind: 'safe' as const }] : [])]), urgent: true };
+  }
+  if (safe) return { ...out(safe, [{ kind: 'safe' }]), urgent: true };
+
   // Stage 46: with the GLP-1 companion on, a tummy question gets a food tip (never medicine advice).
   const tummy = ctx.glp1 && topic !== 'care' && topic !== 'medical' ? tummyKindIn(text) : null;
   if (tummy) return out(copy.glp1.coachTummy(copy.glp1.tips[tummy]), [{ kind: 'ideas' }]);
@@ -464,13 +502,13 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     const page: CoachAction[] = [{ kind: 'help', help }];
     if (worthACall(help, text)) return { ...out(help === 'baby' ? copy.feelGood.coachCall : copy.cycle.coachHeavy, page), urgent: true };
     // A symptom gets the tip for it first, even before cycle mode is on.
-    const felt = help === 'cycle' ? symptomIn(text) : null;
-    return out(felt ? copy.cycle.coachSymptom(copy.cycle.tips[felt]) : copy.feelGood.coachHelp[help], page);
+    const cramp = help === 'cycle' ? symptomIn(text) : null;
+    return out(cramp ? copy.cycle.coachSymptom(copy.cycle.tips[cramp]) : copy.feelGood.coachHelp[help], page);
   }
 
   switch (topic) {
     case 'care':
-      return out(r.care);
+      return out(r.care, [{ kind: 'support' }]);
     case 'medical':
       // Stage 46: a dose question is always for the prescriber; a GLP-1 medicine gets the food side.
       if (DOSE_ASK.test(text)) return out(copy.glp1.coachDose, [{ kind: 'ideas' }]);
@@ -484,7 +522,7 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
       return out(r.style, [{ kind: 'personal' }]);
     case 'craving': {
       const craving = cravingFor(text);
-      const flips = craving ? suitableFlips(craving, extras.prefs.diet, extras.prefs.avoid, extras.prefs.practices ?? []) : [];
+      const flips = craving ? suitableFlips(craving, extras.prefs.diet, extras.prefs.avoid, extras.prefs.practices ?? [], extras.prefs.expecting === true) : [];
       // Stage 47: before a period, cravings are normal, and Coach says so first.
       // Stage 48: the same on a recovery day.
       const normal = ctx.recovery ? copy.recovery.coachCravings : ctx.cycle?.phase === 'luteal' ? copy.cycle.coachCravingPhase : null;
@@ -755,6 +793,12 @@ export function cheerIfDone(day: CoachDay): boolean {
   return true;
 }
 
+/** After a hard moment, the way to someone to talk to stays on every answer for the rest of the day. */
+function withSupport(actions: CoachAction[]): CoachAction[] {
+  const hard = coachStore.get().messages.some((m) => m.role === 'user' && inCrisis(m.text));
+  return hard && !actions.some((a) => a.kind === 'support') ? [{ kind: 'support' }, ...actions] : actions;
+}
+
 /** Sends a message and adds the coach's answer. A move asked in words runs the move. */
 export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras): Promise<void> {
   const text = raw.replace(/\s+/g, ' ').trim().slice(0, 400);
@@ -774,7 +818,7 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
   const sensitive = local.topic === 'care' || local.topic === 'medical';
   // Stage 39: what they tell the coach about themselves is kept (never in a hard moment or a medical question).
   const told = sensitive ? [] : memoryFromMessage(text);
-  const move = sensitive ? null : coachMoveFor(text);
+  const move = sensitive || local.urgent ? null : coachMoveFor(text);
   if (move) {
     await runMove(move, day, extras, { text, told });
     return;
@@ -797,11 +841,11 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
       const page = local.actions.find((a) => a.kind === 'help');
       if (page) actions.push(page);
-      const card: CoachCard | undefined = ai.dish ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
-      return [withRemembered(msg('coach', ai.reply, actions, card), kept)];
+      const card: CoachCard | undefined = ai.dish && !(extras.prefs.expecting && riskyDish(ai.dish)) ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
+      return [withRemembered(msg('coach', ai.reply, withSupport(actions), card), kept)];
     }
     const answer = keptNow.length > 0 ? notedReply(text, ctx, freshExtras(extras), turn, keptNow) : local;
-    return [withRemembered(msg('coach', ai.status === 'limit' ? `${copy.coachChat.limit} ${answer.text}` : answer.text, answer.actions), keptNow)];
+    return [withRemembered(msg('coach', ai.status === 'limit' ? `${copy.coachChat.limit} ${answer.text}` : answer.text, withSupport(answer.actions)), keptNow)];
   });
   if (!ok) return;
   const answered = ai as AiAnswer;

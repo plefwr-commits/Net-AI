@@ -287,6 +287,8 @@ export const esPart7: Part7 = {
     limitGuide: 'Se acabaron las elecciones de IA por ahora, así que esto es lo que más proteína tiene en este tipo de lugar.',
     fewPicks: 'No hay muchas opciones aquí para cómo comes. Tómale foto al menú y lo reviso.',
     noPicks: 'Nada aquí va con cómo comes. Tómale foto al menú y lo reviso.',
+    noMenuPicks: 'No encontré nada en este menú para sugerirte. Pregunta qué te pueden cocinar bien.',
+    careful: 'Aquí no hay pescado crudo, embutidos fríos ni huevo tierno. Pide la carne y el huevo bien cocidos.',
     notMenu: 'Eso no parece un menú. Inténtalo de nuevo con todo el menú en el cuadro.',
     menuFailed: 'No pudimos leer el menú ahora. Mejor toca el tipo de comida.',
     menuLimit: 'Se acabaron las elecciones de IA por ahora. Mejor toca el tipo de comida.',

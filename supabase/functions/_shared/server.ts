@@ -57,15 +57,22 @@ export async function loadProfile(userId: string): Promise<(BodyProfile & { eati
     // The Pace Dial moves the max, so What fits next works from the same number as Home.
     pace: data.pace,
     activityLevel: data.activity_level,
-    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens) },
+    eating: { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens), expecting: data.pregnant_or_breastfeeding === true },
   };
 }
 
-/** Just the eating style, for Craving Flip and its recipes. */
+/** Just the eating style (and whether food has to be safe in pregnancy), for Craving Flip, its recipes and Eating out. */
 export async function loadEating(userId: string): Promise<EatingStyle | null> {
-  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, kitchens').eq('id', userId).maybeSingle();
+  const { data, error } = await adminClient().from('profiles').select('diet, avoid, focus, practices, kitchens, pregnant_or_breastfeeding').eq('id', userId).maybeSingle();
   if (error || !data) return null;
-  return { diet: isDiet(data.diet) ? data.diet : 'any', avoid: cleanAvoids(data.avoid), focus: isFocus(data.focus) ? data.focus : null, practices: cleanPractices(data.practices), kitchens: cleanKitchens(data.kitchens) };
+  return {
+    diet: isDiet(data.diet) ? data.diet : 'any',
+    avoid: cleanAvoids(data.avoid),
+    focus: isFocus(data.focus) ? data.focus : null,
+    practices: cleanPractices(data.practices),
+    kitchens: cleanKitchens(data.kitchens),
+    expecting: data.pregnant_or_breastfeeding === true,
+  };
 }
 
 /** The eating style, and whether they're pregnant or breastfeeding (Recipe from a link). */

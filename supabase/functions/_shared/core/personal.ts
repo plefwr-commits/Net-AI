@@ -129,7 +129,13 @@ export interface EatingStyle {
   practices?: readonly Practice[];
   /** Stage 53: the kitchens of the world they love (a leaning, never a rule). */
   kitchens?: readonly Kitchen[];
+  /** Better help 3: pregnant or breastfeeding, from their plan. */
+  expecting?: boolean;
 }
+
+/** US food safety advice for pregnancy, for anything that suggests food. */
+export const EXPECTING_PROMPT =
+  'They are pregnant or breastfeeding. Only suggest food that is safe in pregnancy: no raw or undercooked meat, fish, shellfish or eggs, no sushi with raw fish, poke or ceviche, no cold deli meat, cold smoked fish or refrigerated pate, no raw sprouts, no unpasteurized milk, juice or cheese, no queso fresco unless it is heated, no high-mercury fish, no liver and no alcohol.';
 
 /** Lines added to an AI request so its food suggestions follow the eating style. */
 export function eatingPromptLines(style: EatingStyle | null | undefined): string[] {
@@ -141,6 +147,7 @@ export function eatingPromptLines(style: EatingStyle | null | undefined): string
   const kitchens = kitchenPromptLine(style.kitchens);
   if (kitchens) lines.push(kitchens);
   if (style.focus) lines.push(`What matters most to them: ${style.focus}.`);
+  if (style.expecting) lines.push(EXPECTING_PROMPT);
   return lines;
 }
 

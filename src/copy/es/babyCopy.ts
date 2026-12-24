@@ -1,0 +1,113 @@
+// Better help 3 in Spanish. Same keys as ../babyCopy.ts.
+
+import type { babyCopy } from '../babyCopy.ts';
+import type { Widen } from '../types.ts';
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+
+export const babyCopyEs: Widen<typeof babyCopy> = {
+  askTitle: '¿En qué momento estás?',
+  askLine: 'Cada etapa pide algo distinto. Dinos la tuya y esta página la sigue.',
+  askRow: 'Cuéntanos, y la ayuda sigue cada etapa.',
+  pregnant: 'Espero un bebé',
+  pregnantLine: 'Ayuda para cada etapa y comida segura.',
+  born: 'Mi bebé ya nació',
+  bornLine: 'Comida fácil y cuidado para ti en el primer año.',
+  dueAsk: '¿Para cuándo esperas a tu bebé?',
+  bornAsk: '¿Cuándo nació tu bebé?',
+  month: 'mes',
+  day: 'día',
+  noDate: 'Todavía no tengo fecha',
+  tooFar: 'Eso no está dentro de 40 semanas. Revisa el mes.',
+  feedingAsk: '¿Das pecho o te sacas leche?',
+  feedingYes: 'Sí',
+  feedingNo: 'No',
+  save: 'Guardar',
+  cancel: 'Ahora no',
+  dateStays: 'La fecha se guarda solo en este teléfono.',
+  planOn: 'Al guardar, tu plan también dirá embarazo o lactancia, para que tu día tenga lugar para más comida.',
+  planOnMaintain: 'Al guardar, tu plan también pasa a Mantener y a embarazo o lactancia, para que tu día tenga lugar para más comida.',
+  planOff: 'Al guardar, tu plan deja de decir embarazo o lactancia.',
+
+  weeks: (n: number) => (n < 1 ? 'Los primeros días' : `${n} ${plural(n, 'semana', 'semanas')} de embarazo`),
+  noDateTitle: 'Tu embarazo',
+  noDateLine: 'Pon tu fecha de parto cuando la tengas, y esta página sigue cada etapa.',
+  due: (date: string) => `Fecha probable: ${date}`,
+  stages: { first: 'Primer trimestre', second: 'Segundo trimestre', third: 'Tercer trimestre', newborn: 'Las primeras 12 semanas', later: 'El primer año' },
+  dueNowTitle: 'En cualquier momento',
+  dueNowLine: 'La fecha es un cálculo, y muchos bebés se toman su tiempo.',
+  dueNowRow: 'Muchos bebés se toman su tiempo.',
+  longPastTitle: '¿Cómo vas?',
+  longPastLine: 'Tu fecha fue hace unas semanas. Cuéntanos cuando quieras, y esta página cambia contigo.',
+  babyNew: 'Tu bebé acaba de llegar',
+  babyWeeks: (n: number) => `Tu bebé tiene ${n} ${plural(n, 'semana', 'semanas')}`,
+  babyMonths: (n: number) => `Tu bebé tiene ${n} ${plural(n, 'mes', 'meses')}`,
+  babyYear: 'Tu bebé ya tiene más de un año',
+  change: 'Cambiar esto',
+
+  endedLink: 'Mi embarazo terminó',
+  endedAskTitle: 'Vamos a quitar esta página',
+  endedAskLine: 'Las semanas se detienen, tu fecha se borra y la app no lo vuelve a mencionar. Tu plan dejará de decir embarazo.',
+  endedYes: 'Quitar la página',
+  endedBack: 'Volver',
+  endedTitle: 'Pensamos en ti',
+  endedLine: 'Como sea que haya pasado y como sea que te sientas, no tienes que cargarlo a solas. Come lo que puedas, descansa y deja que alguien te ayude.',
+  endedDoctor: 'Llama de inmediato a tu médico o partera si hay sangrado abundante, fiebre o un dolor que empeora.',
+  endedSupport: 'Encontrar con quién hablar',
+  endedAgain: 'Volver a usar esta página',
+
+  planWrong: 'Tu plan todavía no coincide con esto, así que tus números no han cambiado.',
+  planFix: 'Actualizar mi plan',
+  planFailed: 'No se guardó. Revisa tu conexión e inténtalo otra vez.',
+  extraTitle: 'Tu día tiene lugar para más',
+  extra: (kcal: number) => `Unas ${kcal} calorías más al día en esta etapa. Es una estimación para la mayoría de las mujeres, y tu médico puede darte otro número.`,
+  extraQuiet: 'Tu cuerpo pide más comida en esta etapa, y tu día le hace lugar.',
+  extraFirst: 'La mayoría de las mujeres no necesita comida extra en el primer trimestre. Con lo que te caiga bien es suficiente.',
+
+  todayLine: (stage: string) => `${stage}. Mira qué ayuda ahora.`,
+  signs: { queasy: 'Náuseas', heartburn: 'Acidez', backedUp: 'Estreñimiento', headache: 'Dolor de cabeza', swelling: 'Hinchazón', sore: 'Dolor en el cuerpo', hungry: 'Mucha hambre', oneHand: 'Solo una mano libre' },
+  callTitle: 'Esto merece una llamada',
+  callLine: 'Si el dolor de cabeza es fuerte o no se quita, si cambia tu vista, o si se te hinchan rápido la cara o las manos, llama de inmediato a tu médico o partera. Si solo se te hinchan un poco los pies, coméntalo en tu próxima cita.',
+  callSick: 'Si vomitas varias veces al día o no retienes ni el agua, llama hoy a tu médico o partera. Hay formas seguras de ayudarte. Mientras tanto, toma sorbos muy pequeños y comida sencilla.',
+
+  tipsTitle: 'Qué ayuda ahora',
+  tips: {
+    first: [
+      { title: 'Come antes de levantarte', body: 'Ten galletas saladas o pan tostado junto a la cama. Unos bocados antes de ponerte de pie ayudan con las náuseas.' },
+      { title: 'Poco, sencillo y seguido', body: 'El pan tostado, el arroz, el plátano y el té de jengibre caen suave. La comida fría huele menos que la caliente.' },
+      { title: 'Bebe entre comidas', body: 'Los sorbos pequeños durante el día caen mejor que un vaso grande con la comida.' },
+      { title: 'Ácido fólico todos los días', body: 'Una vitamina prenatal con al menos 400 microgramos ayuda a proteger a tu bebé. Pregúntale a tu médico cuál te conviene.' },
+    ],
+    second: [
+      { title: 'El hierro importa más ahora', body: 'El embarazo pide 27\u00a0mg al día. La res, los frijoles, las lentejas y la espinaca traen bastante, y una vitamina prenatal cubre buena parte para muchas mujeres.' },
+      { title: 'Agua y fibra', body: 'El estreñimiento es común. El agua, la avena, los frijoles, la fruta y una caminata ayudan.' },
+      { title: 'Pescado dos o tres veces por semana', body: 'El salmón, el camarón, el bacalao y el atún claro tienen poco mercurio y son buenos para tu bebé.' },
+      { title: 'Muévete si te hace sentir bien', body: 'Caminar y nadar van bien en la mayoría de los embarazos. Pregúntale a tu médico qué va con el tuyo.' },
+    ],
+    third: [
+      { title: 'Las comidas pequeñas caben mejor', body: 'Ya no hay mucho espacio ahí dentro. Cinco o seis comidas pequeñas son más fáciles que tres grandes.' },
+      { title: 'No te acuestes al terminar', body: 'Acostarse justo después de comer da acidez. También lo frito, lo picante y lo ácido.' },
+      { title: 'Hierro y calcio', body: 'Necesitas 27\u00a0mg de hierro y unos 1,000\u00a0mg de calcio al día. El yogur, los frijoles, el tofu y las hojas verdes traen de los dos.' },
+      { title: 'Cocina una vez, congela la mitad', body: 'Haz el doble de una cena que te guste. En las primeras semanas con tu bebé lo vas a agradecer.' },
+    ],
+    newborn: [
+      { title: 'Con una mano basta', body: 'Los wraps, los sándwiches, el yogur y los licuados se pueden comer con un bebé en brazos. Ten algo de comer donde te sientas.' },
+      { title: 'Come bien para sanar', body: 'Tu cuerpo hizo algo enorme. Comidas y snacks durante el día, con proteína y hierro, ayudan a recuperar tu fuerza.' },
+      { title: 'Lo fácil es suficiente', body: 'Por un tiempo se duerme a ratos. La comida fácil, las caminatas cortas y aceptar ayuda también cuentan.' },
+      { title: 'Cuando alguien pregunte cómo ayudar', body: 'Pide la cena. Una comida en el refrigerador vale más que unas flores.' },
+    ],
+    later: [
+      { title: 'A veces, primero tú', body: 'Es fácil darles de comer a los demás y olvidar tu almuerzo. Pon también tu plato en la mesa.' },
+      { title: '¿Sigue el cansancio?', body: 'Las noches cortas explican mucho. Si dura semanas, pídele a tu médico que revise tu hierro y tu tiroides.' },
+      { title: 'Comer en familia', body: 'Desde los 6 meses, más o menos, los bebés pueden probar muchas de tus comidas. Para ellos, nada de miel antes de los 12 meses.' },
+    ],
+  },
+  feedingTip: { title: 'Bebe cuando el bebé bebe', body: 'Dar pecho da sed. Ten un vaso de agua en el lugar donde alimentas a tu bebé. También necesitas más comida, y menos hierro que en el embarazo: 9\u00a0mg al día.' },
+  doctorPregnant: [
+    'Sangrado, pérdida de líquido, dolor fuerte en el vientre, dolor en el pecho, dificultad para respirar o fiebre de 100.4°F (38°C) o más. Llama de inmediato. Si parece una emergencia, llama al 911.',
+    'Un dolor de cabeza que no se quita, cambios en tu vista o hinchazón rápida de la cara o las manos. Llama de inmediato.',
+    'Vomitas varias veces al día o no puedes retener ni agua.',
+    'Pensamientos de hacerte daño. Llama o escribe al 988 de inmediato, de día o de noche.',
+  ],
+  doctorMoves: 'Tu bebé se mueve menos de lo normal. Llama de inmediato, también de noche.',
+};

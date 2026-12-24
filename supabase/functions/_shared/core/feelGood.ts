@@ -9,6 +9,7 @@
 
 import type { MonthNeed, Symptom } from './cycle.ts';
 import { addDays } from './days.ts';
+import { EASY_ON_BURN, ONE_HAND_DISHES, QUEASY_DISHES } from './babyDishes.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
 import { isSpicyDish } from './perimenopause.ts';
@@ -133,18 +134,61 @@ const CALL_WORDS: readonly RegExp[] = [/\b(cramp\w*|bleed\w*|spotting|pain\w*|fe
 /** The same, for a period that isn't like the others. */
 const HEAVY_WORDS: readonly RegExp[] = [/\b(heav\w*|bleed\w*|spotting|irregular|stopped)\b/i, spanishStems('abundante|sangr|manchad|irregular')];
 
+/** Words that only sound like it: sangria, pain au chocolat, hay fever, a friend spotting you on the bench. */
+const SOUNDS_LIKE = /\bspotting (?:me|him|her|them|us|for)\b|sangr[ií]as?|sangritas?|\bpain (?:au|aux|de mie|perdu)\b|(?:caf[eé]|leche) manchad[oa]|\b(?:hay|baby|cabin|spring) fever\b/gi;
+
 /** Whether a message about this page is one to take to a doctor, so Coach says that first. */
 export function worthACall(topic: HelpTopic, text: string): boolean {
-  if (topic === 'baby') return CALL_WORDS.some((re) => re.test(text));
+  if (topic === 'baby') {
+    const t = text.replace(SOUNDS_LIKE, ' ');
+    return CALL_WORDS.some((re) => re.test(t));
+  }
   return topic === 'cycle' && HEAVY_WORDS.some((re) => re.test(text));
 }
 
 const GYM_WORDS = /\b(run|running|runs|gym|workouts?|train(ing)?|lift(ing)?|exercis\w*|swim\w*|bik(e|ing)|soccer)\b/i;
 
+/** What a message says about the danger signs of a pregnancy and the year after a birth (CDC, Hear Her). */
+export type CallSign = 'moves' | 'head' | 'body' | 'sick';
+
+const CALL_SIGN_WORDS: readonly [CallSign, RegExp, RegExp][] = [
+  [
+    'moves',
+    /\b(my|the) baby\b.{0,40}\b(moving less|moves less|less movement|(not|isn'?t|hasn'?t|stopped|barely) (been )?(mov\w*|kick\w*)|(no|fewer|less) (kicks|kicking))\b|\b(can'?t|don'?t|haven'?t) (feel|felt) (the|my) baby\b/i,
+    spanishStems('beb[eé].{0,40}(?:no se (?:mueve|ha movido)|se mueve (?:menos|poco)|dej[oó] de moverse|no patea|menos movimiento)|no siento al beb[eé]'),
+  ],
+  [
+    'head',
+    /\b(headaches?|migraines?|head (hurts|is pounding)|blurr\w* vision|vision is blurr\w*|double vision|seeing (spots|double)|can'?t see (well|right)|(face|hands?|feet|ankles?|legs?) (is|are) (so |very |really )?(swollen|swelling)|swollen (face|hands?|feet|ankles?|legs?)|swelling)\b/i,
+    spanishStems('dolor(?:es)? de cabeza|duele (?:mucho )?la cabeza|migra[ñn]a|jaqueca|visi[oó]n borrosa|veo (?:borroso|doble|manchas|luces)|hinchaz[oó]n|(?:cara|manos?|pies|tobillos|piernas?) (?:muy )?hinchad'),
+  ],
+  [
+    'body',
+    /\b(bleed\w*|spotting|blood (clots?|in my|on my)|fever|temperature of (3[89]|10\d)|(feel|feeling|felt) faint|fainted|fainting|dizzy|dizziness|pass(ed|ing) out|(chest|belly|stomach|pelvic) (pain|hurts)|short(ness)? of breath|(trouble|hard to) breath\w*|can'?t breathe|leaking (fluid|water)|water broke|contractions?)\b/i,
+    spanishStems('sangrado|sangrando|sangro|(?:hay|tengo|con|veo) sangre|co[aá]gulos|manchado|fiebre|me desmay|desmayo|maread|mareos?(?![a-z])|(?:dolor (?:de|en el|en la)|duele (?:mucho )?(?:el|la)) (?:pecho|vientre|est[oó]mago|abdomen|barriga|panza)|falta de aire|me falta el aire|no puedo respirar|me cuesta respirar|(?:se me )?rompi[oó] (?:la )?fuente|p[eé]rdida de l[ií]quido|contracciones'),
+  ],
+  [
+    'sick',
+    /\b(throw(s|ing)? up|threw up|vomit\w*|puk(e|es|ed|ing)|can'?t (keep|hold) (anything|water|food|it) down)\b/i,
+    spanishStems('vomit|v[oó]mito|no (?:retengo|puedo retener) (?:nada|ni el agua|el agua)'),
+  ],
+];
+
+/** On purpose, it isn't the pregnancy: Coach's answer for a hard time with food is the right one. */
+const ON_PURPOSE = /\b(mak(e|ing)|made) myself\b|\bpurg|laxati|laxante|me provoc|provocarme/i;
+
+/** A danger sign in a message from someone pregnant or in the year after a birth, or null. */
+export function callSignIn(text: string): CallSign | null {
+  if (ON_PURPOSE.test(text)) return null;
+  const t = text.replace(/[’]/g, "'").replace(SOUNDS_LIKE, ' ');
+  return CALL_SIGN_WORDS.find(([, en, es]) => en.test(t) || es.test(t))?.[0] ?? null;
+}
+
 export function helpTopicIn(text: string): HelpTopic | null {
   const t = text
     .toLowerCase()
     .replace(/[’]/g, "'")
+    .replace(SOUNDS_LIKE, ' ')
     // A cramp from running or a tummy bug isn't a period cramp.
     .replace(GYM_WORDS.test(text) ? /\bcramps\b/g : /\b(leg|muscle|calf|foot|stomach|tummy|hand) cramps\b/g, '');
   return TOPIC_WORDS.find(([, en, es]) => en.test(t) || es.test(t))?.[0] ?? null;
@@ -153,7 +197,7 @@ export function helpTopicIn(text: string): HelpTopic | null {
 // ---------- from answers to foods
 
 /** What today asks for: how their body feels, a low answer, a craving, the time of the month, or nothing in particular. */
-export const NEEDS = ['heavy', 'cramps', 'bloated', 'hot', 'sore', 'foggy', 'gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'period', 'before', 'good'] as const;
+export const NEEDS = ['queasy', 'heartburn', 'heavy', 'cramps', 'bloated', 'hot', 'sore', 'foggy', 'oneHand', 'hungry', 'backedUp', 'gut', 'sleep', 'energy', 'calm', 'mood', 'sweet', 'salty', 'comfort', 'fresh', 'period', 'before', 'good'] as const;
 export type Need = (typeof NEEDS)[number];
 
 const LOW = 2;
@@ -177,11 +221,12 @@ const SIGN_NEEDS: readonly [Need, readonly Symptom[]][] = [
 /**
  * The day's needs: what they said about their body first, then the lowest
  * answer, the craving, and the time of the month. `change` is what a hot, achy
- * or foggy day asks for. A good day with none of them is just that.
+ * or foggy day asks for, and `baby` what her signs do while she's pregnant or has
+ * a new baby. A good day with none of them is just that.
  */
-export function needsOf(day: FeelGoodDay | null, month: MonthDay | null = null, change: readonly Need[] = []): Need[] {
+export function needsOf(day: FeelGoodDay | null, month: MonthDay | null = null, change: readonly Need[] = [], baby: readonly Need[] = []): Need[] {
   const signs = SIGN_NEEDS.filter(([, kinds]) => kinds.some((s) => month?.signs.includes(s))).map(([need]) => need);
-  const body = NEEDS.filter((n) => signs.includes(n) || change.includes(n));
+  const body = NEEDS.filter((n) => signs.includes(n) || change.includes(n) || baby.includes(n));
   const low: Need[] = day ? FIRST.filter((d) => day[d] <= LOW).sort((a, b) => day[a] - day[b] || FIRST.indexOf(a) - FIRST.indexOf(b)) : [];
   const needs: Need[] = [...body, ...low, ...(day?.craving ? [day.craving] : [])];
   // A heavy day has asked for iron already.
@@ -198,6 +243,10 @@ const SWEET = /\b(berries|banana|honey|pineapple|pancakes)\b/;
 const SALTY = /\b(sea salt|soy sauce|feta|cotija|queso fresco|cheddar|string cheese|tuna|capers|ranch|teriyaki|tostadas)\b/;
 /** What brings a lot of salt in one go: left out on a bloated day. */
 const VERY_SALTY = /\b(soy sauce|fish sauce|teriyaki|gochujang|sliced turkey|sausage|smoked salmon|cottage cheese|broth|ranch seasoning|sea salt|capers|tostadas|feta|queso fresco|tuna)\b/;
+/** What tends to bring heartburn on: tomato, citrus, vinegar, onion and garlic, chocolate, mint and spice (ACOG). */
+const BURNS =
+  /\b(tomato|tomatoes|salsa|pico de gallo|marinara|lemon|limes?|orange|pineapple|vinegar|vinaigrette|onions?|garlic|jalapeno|gochujang|sriracha|chili|jerk|curry|garam masala|mustard|mint|chocolate|cocoa|cumin|taco seasoning|shawarma seasoning|ranch|tzatziki|sausage)\b/;
+const FIBER_FOODS = /\b(oats|chia|berries|beans|chickpeas|lentils|quinoa|avocado|edamame|broccoli|whole-wheat|whole-grain)\b/;
 const COMFORT = /\b(pancakes|pasta|noodles|burrito|chili|fried rice|adobo|bolognese|masala|jollof|arepa|shakshuka|naan|pita|bagel|ranch|shake)\b/;
 const FRESH = /\b(cucumber|lime|lemon|mint|lettuce|greens|salsa|pico de gallo|berries|pineapple|tomatoes)\b/;
 
@@ -222,6 +271,16 @@ export function needScore(recipe: Recipe, need: Need): number {
       return has(text, HEAVY) || has(text, VERY_SALTY) ? 0 : has(text, GENTLE) ? 3 : 1;
     case 'before':
       return Math.min(foodScore(recipe, FILLING), 3) + (recipe.proteinG >= 30 ? 1 : 0);
+    case 'queasy':
+      return QUEASY_DISHES[recipe.key] ?? 0;
+    case 'heartburn':
+      return has(text, BURNS) ? 0 : (EASY_ON_BURN[recipe.key] ?? 1);
+    case 'oneHand':
+      return ONE_HAND_DISHES[recipe.key] ?? 0;
+    case 'hungry':
+      return needScore(recipe, 'before');
+    case 'backedUp':
+      return dishTags(recipe).includes('fiber') ? 3 : has(text, FIBER_FOODS) ? 1 : 0;
     case 'hot':
       return needsNoHeat(recipe) ? 3 : recipe.minutes <= 10 ? 1 : 0;
     case 'sore':
@@ -263,6 +322,8 @@ function topicScore(recipe: Recipe, topics: readonly HelpTopic[]): number {
   return n;
 }
 
+const MEALS: readonly MealKind[] = ['breakfast', 'lunch', 'dinner', 'snack'];
+
 export interface FoodPick {
   recipe: Recipe;
   /** The need it answers. */
@@ -295,8 +356,10 @@ export function dishTags(recipe: Recipe): DishTag[] {
  * bloated tummy never gets a dish that sits heavy, and a bloated day gets
  * nothing very salty unless that's the craving. When that leaves too few for a
  * lunch or a dinner, the other one lends its gentle dishes. On a hot day
- * dinner has the lunches that need no cooking too. `mild` leaves out anything
- * spicy. The day turns ties over, so the same answers bring something new tomorrow.
+ * dinner has the lunches that need no cooking too, and a queasy or one-handed
+ * day, or one with heartburn, has the dishes made for it at any meal (this meal's
+ * own come first when both suit it as well). `mild` leaves out anything spicy. The
+ * day turns ties over, so the same answers bring something new tomorrow.
  */
 export function foodsForNeeds(input: {
   needs: readonly Need[];
@@ -311,14 +374,21 @@ export function foodsForNeeds(input: {
   const { needs, topics, short, meal, prefs, dayNumber, count, mild = false } = input;
   const all = recipesFor(meal, prefs);
   if (all.length === 0) return [];
-  const notHeavy = needs.includes('gut') || needs.includes('bloated');
+  const queasy = needs.includes('queasy');
+  const notHeavy = needs.includes('gut') || needs.includes('bloated') || queasy;
   const lessSalt = needs.includes('bloated') && !needs.includes('salty');
   const settles = (r: Recipe) => !notHeavy || !has(recipeEnglish(r).toLowerCase(), HEAVY);
-  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY)) && (!mild || !isSpicyDish(recipeEnglish(r)));
+  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY)) && (!(mild || queasy) || !isSpicyDish(recipeEnglish(r))) && (!needs.includes('heartburn') || !has(recipeEnglish(r).toLowerCase(), BURNS));
   const fit = all.filter(suits);
   const other = meal === 'lunch' ? 'dinner' : meal === 'dinner' ? 'lunch' : null;
   if (other && fit.length < Math.min(count, all.length)) fit.push(...recipesFor(other, prefs).filter((r) => suits(r) && !all.includes(r)));
   else if (meal === 'dinner' && needs.includes('hot')) fit.push(...recipesFor('lunch', prefs).filter((r) => suits(r) && needsNoHeat(r) && !all.includes(r)));
+  const own = new Set(fit);
+  // Oats at dinner are fine when that's what stays down, and so is a breakfast burrito with a baby on one arm.
+  for (const need of ['queasy', 'heartburn', 'oneHand'] as const) {
+    if (!needs.includes(need) || meal === 'snack' || fit.filter((r) => needScore(r, need) >= 2).length >= count) continue;
+    for (const kind of MEALS) fit.push(...recipesFor(kind, prefs).filter((r) => needScore(r, need) >= 2 && suits(r) && !fit.includes(r)));
+  }
   const settled = all.filter(settles);
   const pool = fit.length > 0 ? fit : settled.length > 0 ? settled : all;
   // Each dish is scored once, before any sorting.
@@ -326,14 +396,14 @@ export function foodsForNeeds(input: {
     const tags = dishTags(recipe);
     const byNeed = needs.map((need) => needScore(recipe, need));
     const all = byNeed.reduce((n, x) => n + x, 0) + topicScore(recipe, topics) + tags.filter((t) => short.includes(t)).length * 0.5;
-    return { recipe, tags, byNeed, all, turn: (RECIPES.indexOf(recipe) + dayNumber) % 7 };
+    return { recipe, tags, byNeed, all, lent: own.size > 0 && !own.has(recipe) ? 1 : 0, turn: (RECIPES.indexOf(recipe) + dayNumber) % 7 };
   });
   type Scored = (typeof scored)[number];
   const picks: FoodPick[] = [];
   const best = (score: (s: Scored) => number, takeTurns = false) =>
     scored
       .filter((s) => score(s) > 0 && !picks.some((p) => p.recipe.key === s.recipe.key))
-      .sort((a, b) => score(b) - score(a) || (takeTurns ? 0 : b.all - a.all) || a.turn - b.turn)[0] ?? null;
+      .sort((a, b) => score(b) - score(a) || a.lent - b.lent || (takeTurns ? 0 : b.all - a.all) || a.turn - b.turn)[0] ?? null;
 
   needs.forEach((need, i) => {
     if (picks.length >= count || need === 'good') return;

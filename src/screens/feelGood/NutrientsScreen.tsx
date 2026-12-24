@@ -26,6 +26,7 @@ import { IconTile } from '@/components/IconTile.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { copy, formatNumber } from '@/copy/en-US.ts';
+import { isExpecting } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { inviteStore } from '@/invites/invites.ts';
 import { usePlus } from '@/plus/plus.ts';
@@ -141,14 +142,14 @@ export function NutrientsScreen() {
   if (!foods) return <Redirect href="/" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { profile, now, today, prefs, nowMs } = foods;
+  const { profile, data, now, today, prefs, nowMs } = foods;
   const { week, fiberTarget } = now;
   const gifted = invites.snapshot !== null && invites.userId === userId && giftedUntil(invites.snapshot.gifts, nowMs) !== null;
   const weekOpen = plus.active || gifted || !plus.offered;
   const who = { sex: profile.sex, age: ageOn(profile.birthDate, today), pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding };
   const turn = dayNumber(today);
   const fiberDay = week.fiber.days[week.fiber.days.length - 1];
-  const plants = easyAddsFor(now.garden, plantsAvoided(profile.avoid), turn, ADDS);
+  const plants = easyAddsFor(now.garden, plantsAvoided(profile.avoid, isExpecting(profile, data.topics)), turn, ADDS);
 
   return (
     <Screen back={goBack} leaveID="nutrients-back">

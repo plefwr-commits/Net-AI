@@ -33,9 +33,11 @@ import { gardenCopy } from './gardenCopy.ts';
 import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
+import { babyCopy } from './babyCopy.ts';
 import { feelGoodCopy } from './feelGoodCopy.ts';
 import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
+import { safeFoodCopy } from './safeFoodCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
@@ -214,8 +216,8 @@ const en = {
       eating: { title: 'How do you like to eat?', detail: 'Recipes and ideas will follow it.' },
       kitchens: { title: 'Which kitchens do you love?', detail: 'Pick as many as you like. Their dishes come first.' },
       you: { title: "First up: who's this plan for?", detail: 'It sets how much energy and protein your body needs.' },
-      birth: { title: "When's your birthday?", detail: 'Spin the wheels.' },
-      height: { title: 'How tall are you?', detail: 'Drag the ruler until it feels right.' },
+      birth: { title: "When's your birthday?", detail: 'Your plan changes a little with every one.' },
+      height: { title: 'How tall are you?', detail: 'Shoes off. Close enough is fine.' },
       weight: { title: 'And your weight today?', detail: 'It only sets your numbers. Only you see it.' },
       activity: { title: 'How active is a normal day?', detail: 'Not counting workouts: you log those with Power Up.' },
     },
@@ -1384,6 +1386,8 @@ const en = {
       grabThis: 'Grab this recipe',
       value: 'Cheap protein shelf',
       help: 'Extra help',
+      safe: 'Is it safe to eat?',
+      support: 'Find support',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {
@@ -1435,6 +1439,7 @@ const en = {
       weight: 'Steady wins. Hit your protein, keep showing up and move most days. Progress shows your trend, and the Pace Dial on You sets the pace.',
       weightGentle: "Right now your plan is about feeling good and well fueled. Hit your protein, eat when you're hungry, and ask your doctor or midwife about anything specific.",
       care: "Your body needs fuel every day, and going without usually backfires. If food has been feeling hard lately, a doctor or a registered dietitian can really help. I'm here for easy ideas whenever you want one.",
+      crisis: "I'm really glad you told me. You matter, and you don't have to carry this alone. Please call or text 988 now. It's free, day and night, and a real person answers. If you are in danger, call 911.",
       medical: "That's one for your doctor or a registered dietitian, since they know your health. I can help with food ideas that fit how you eat.",
       style: 'Set how you eat and what you avoid in Make it yours, and every idea here follows it, mine included.',
       thanks: "Anytime! Keep showing up, it's working.",
@@ -2240,6 +2245,10 @@ const en = {
     limitGuide: "Out of AI picks for now, so these are the top picks for this kind of place.",
     fewPicks: 'Not many picks here for how you eat. Snap the menu and I will look.',
     noPicks: 'Nothing here fits how you eat. Snap the menu and I will look.',
+    /** A menu that was read, with nothing on it to suggest (while pregnant: all raw or cold). */
+    noMenuPicks: 'I found nothing on this menu to suggest. Ask what they can cook through for you.',
+    /** While pregnant. */
+    careful: 'Raw fish, cold deli meat and runny eggs are out. Ask for meat and eggs cooked through.',
     notMenu: "That doesn't look like a menu. Try again with the whole menu in the frame.",
     menuFailed: "Couldn't read the menu just now. Tap the kind of food instead.",
     menuLimit: 'Out of AI picks for now. Tap the kind of food instead.',
@@ -2271,6 +2280,9 @@ const en = {
   kind: kindCopy,
   /** Better help 2: hot flashes and nights, and what goes with them. */
   perimenopause: perimenopauseCopy,
+  /** Better help 3: pregnancy and a new baby by stage, and "Is it safe to eat?". */
+  baby: babyCopy,
+  safeFood: safeFoodCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

@@ -1,9 +1,10 @@
 // A spinning wheel of choices (Stage 10): flick it, it snaps to a row under the
-// glowing band, with a haptic tick on each row. Screen readers get it as an
+// glowing band, with a haptic tick on each row. Tapping a row picks it too, which
+// is also how the row it opened on is chosen. Screen readers get it as an
 // adjustable control.
 
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
-import { type NativeScrollEvent, type NativeSyntheticEvent, ScrollView, View } from 'react-native';
+import { type NativeScrollEvent, type NativeSyntheticEvent, Pressable, ScrollView, View } from 'react-native';
 
 import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
@@ -52,13 +53,15 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
 
   function onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
     const { y } = event.nativeEvent.contentOffset;
+    const landed = Math.abs(y - aim.current) < 1;
     if (Date.now() < ownUntil.current) {
-      if (Math.abs(y - aim.current) >= 1) return;
+      if (!landed) return;
       ownUntil.current = 0;
     }
     const i = Math.min(items.length - 1, Math.max(0, Math.round(y / size.wheelItem)));
     const next = items[i].value;
-    if (next === reported.current && picked) return;
+    // Resting where it put itself is nobody's choice, so a wheel no one has touched stays dimmed.
+    if (next === reported.current && (picked || landed)) return;
     reported.current = next;
     playHaptic('tick');
     onChange(next);
@@ -101,7 +104,16 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
         {items.map((item, i) => {
           const away = Math.abs(i - index);
           return (
-            <View key={item.value} style={styles.row}>
+            <Pressable
+              key={item.value}
+              testID={`${testID}-${item.value}`}
+              focusable={false}
+              onPress={() => {
+                playHaptic('tick');
+                onChange(item.value);
+              }}
+              style={styles.row}
+            >
               <AppText
                 variant={away === 0 ? 'title' : 'body'}
                 weight={away === 0 ? 'bold' : 'medium'}
@@ -110,7 +122,7 @@ export function WheelPicker({ testID, items, value, onChange, picked, accessibil
               >
                 {item.label}
               </AppText>
-            </View>
+            </Pressable>
           );
         })}
       </ScrollView>

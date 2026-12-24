@@ -41,6 +41,12 @@ export interface Profile extends BodyProfile {
   kitchens: Kitchen[];
   /** When Setup finished (ISO). The check-in never shows on that app day. */
   createdAt: string | null;
+  /**
+   * Better help 3: whether suggested food keeps to what's safe while pregnant,
+   * once she has said where she is (src/baby). Worked out on the phone, like
+   * extraKcal, and never sent.
+   */
+  carefulFood?: boolean;
 }
 
 export interface ProfileRow {
@@ -155,12 +161,34 @@ function cacheKey(userId: string): string {
 
 export const profileStore = createStore<Profile | null>(null);
 
+/** What her stage changes: extra food in her day, and the careful food rules. Null when she hasn't said. */
+export interface StageNumbers {
+  extraKcal: number;
+  carefulFood: boolean;
+}
+
+let stage: StageNumbers | null = null;
+
+/** The profile with today's stage on it, and nothing left from an earlier one. */
+function withStage(profile: Profile): Profile {
+  if (profile.extraKcal === stage?.extraKcal && profile.carefulFood === stage?.carefulFood) return profile;
+  const { extraKcal: _e, carefulFood: _c, ...rest } = profile;
+  return stage ? { ...rest, ...stage } : rest;
+}
+
+/** Called by src/baby when her stage is read, changes, or moves on with the days. */
+export function setStageNumbers(next: StageNumbers | null): void {
+  stage = next;
+  const profile = profileStore.get();
+  if (profile) profileStore.set(withStage(profile));
+}
+
 export function useProfile(): Profile | null {
   return useStore(profileStore);
 }
 
 export async function cacheProfile(profile: Profile): Promise<void> {
-  profileStore.set(profile);
+  profileStore.set(withStage(profile));
   const userId = currentUserId();
   if (!userId) return;
   try {
@@ -174,7 +202,7 @@ export async function loadCachedProfile(userId: string): Promise<Profile | null>
   try {
     const raw = await AsyncStorage.getItem(cacheKey(userId));
     const profile = raw ? withProfileDefaults(JSON.parse(raw) as Profile) : null;
-    if (profile) profileStore.set(profile);
+    if (profile) profileStore.set(withStage(profile));
     return profile;
   } catch {
     return null;

@@ -47,10 +47,12 @@ export function foodsNow(input: {
   month?: MonthDay | null;
   /** Better help 2: her days with hot flashes, while she follows them. */
   change?: ChangeNow | null;
+  /** Better help 3: what today's signs of a pregnancy or a new baby ask of food. */
+  baby?: readonly Need[];
 }): FoodsNow {
   const { today, topics, prefs } = input;
   const day = input.days.find((d) => d.date === today) ?? null;
-  const needs = needsOf(day, input.month ?? null, changeNeeds(input.change?.today ?? null));
+  const needs = needsOf(day, input.month ?? null, changeNeeds(input.change?.today ?? null), input.baby ?? []);
   const fiberTarget = fiberTargetG(input.maintainCalories, input.pregnantOrBreastfeeding);
   const from = addDays(today, -6);
   const recent = [...input.meals].filter((m) => {
@@ -65,13 +67,15 @@ export function foodsNow(input: {
   );
   const meal = slotName(input.minutes);
   const shared = { needs, topics, short: shortOn(week, fiberTarget), prefs, dayNumber: dayNumber(today), mild: input.change?.mildToday ?? false };
+  const picks = foodsForNeeds({ ...shared, meal, count: PICKS });
+  // What they're craving is answered even on a day with a lot of low answers: the snack takes it. It is never a dish the meal already has.
+  const snacks = meal === 'snack' ? [] : foodsForNeeds({ ...shared, needs: day?.craving ? [day.craving, ...needs.filter((n) => n !== day.craving)] : needs, meal: 'snack', count: PICKS + 1 });
   return {
     day,
     needs,
     meal,
-    picks: foodsForNeeds({ ...shared, meal, count: PICKS }),
-    // What they're craving is answered even on a day with a lot of low answers: the snack takes it.
-    snack: meal === 'snack' ? null : (foodsForNeeds({ ...shared, needs: day?.craving ? [day.craving, ...needs.filter((n) => n !== day.craving)] : needs, meal: 'snack', count: 1 })[0] ?? null),
+    picks,
+    snack: snacks.find((s) => !picks.some((p) => p.recipe.key === s.recipe.key)) ?? null,
     week,
     fiberTarget,
     garden: gardenFor(weekStart(today), today, eaten),

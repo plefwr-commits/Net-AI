@@ -25,8 +25,9 @@ export function libraryFlip(
   diet: Diet,
   avoid: readonly Avoid[],
   practices: readonly Practice[] = [],
+  expecting = false,
 ): LibraryFlipResult | null {
-  const shown = suitableFlips(craving, diet, avoid, practices);
+  const shown = suitableFlips(craving, diet, avoid, practices, expecting);
   if (shown.length === 0) return null;
   const options: SwapOption[] = craving.flips.map((f) => ({
     name: f.name,

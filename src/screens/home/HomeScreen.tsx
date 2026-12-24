@@ -24,11 +24,13 @@ import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { slotForMeal } from '@core/weekPlan.ts';
 import { missionFor, missionProgress, sleepNeed } from '@core/dayCheckin.ts';
-import { ageOn } from '@core/eligibility.ts';
+import { babyNeeds } from '@core/baby.ts';
+import { ageOn, pregnancyQuestionApplies } from '@core/eligibility.ts';
 import { partOfDay, withName } from '@core/personal.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
 import { allDone, evaluateQuests } from '@core/quests.ts';
+import { riskyDish } from '@core/safeFoods.ts';
 import { periodSoon } from '@core/cycle.ts';
 import { hardDay } from '@core/kindness.ts';
 import { steadyDishes } from '@core/recovery.ts';
@@ -72,14 +74,16 @@ import { HelpAskCard } from '@/screens/feelGood/HelpAskCard.tsx';
 import { KindCard } from '@/screens/kind/KindCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
+import { applyStage, followedBaby, useBaby } from '@/baby/baby.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { Glp1Card } from '@/screens/glp1/Glp1Card.tsx';
 import { followedCycle, monthDay, useCycle } from '@/cycle/cycle.ts';
-import { bodyToday } from '@/feelGood/body.ts';
+import { babySaid, bodyToday } from '@/feelGood/body.ts';
 import { changeNow } from '@/perimenopause/changeNow.ts';
 import { followsChange, useChanges } from '@/perimenopause/perimenopause.ts';
+import { BabyCard } from '@/screens/baby/BabyCard.tsx';
 import { ChangeCard } from '@/screens/perimenopause/ChangeCard.tsx';
 import { CycleCard } from '@/screens/cycle/CycleCard.tsx';
 import { useRecoveryNow } from '@/recovery/recoveryNow.ts';
@@ -659,6 +663,11 @@ export function HomeScreen() {
   const cycle = useCycle();
   // Better help 2: her days with hot flashes (only for someone who chose that help; kept on the phone).
   const changes = useChanges();
+  // Better help 3: where she is with a pregnancy or a new baby (kept on the phone). A new day can start a new stage.
+  const babyData = useBaby();
+  useEffect(() => {
+    if (babyData.loaded) applyStage(appTime.date);
+  }, [babyData.loaded, appTime.date]);
   // Stage 48: a recovery day after a short or rough night or a hard workout, and the muscle streak (kept on the phone).
   const glp1On = glp1.glp1.on && glp1.glp1.form !== null;
   const recovery = useRecoveryNow({
@@ -693,6 +702,8 @@ export function HomeScreen() {
   // Better help 1: where they are in their cycle, for the check-in, the foods and the cycle card alike.
   const month = followedCycle(cycle, appTime.date, profile.pregnantOrBreastfeeding);
   const change = followsChange(feelGood.topics, profile) && changes.loaded ? changeNow({ days: changes.days, meals: [...merged.meals.values()], timeZone, today: appTime.date }) : null;
+  const babyAt = followedBaby(babyData.plan, feelGood.topics, profile, appTime.date);
+  const baby = { now: babyAt, days: babyData.days };
   const foods =
     feelGoodShows && feelGood.loaded
       ? foodsNow({
@@ -707,6 +718,7 @@ export function HomeScreen() {
           pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
           month: monthDay(cycle, month, appTime.date),
           change,
+          baby: babyAt ? babyNeeds(babySaid(babyData.days, appTime.date)) : [],
         })
       : null;
 
@@ -718,7 +730,7 @@ export function HomeScreen() {
       proteinG: state!.today.proteinG,
       workoutBonusKcal: state!.workoutBonus,
     });
-    if (response.status === 'ok') {
+    if (response.status === 'ok' && !(recipePrefs.expecting && riskyDish(response.suggestion))) {
       setWhatFits({ kind: 'result', suggestion: response.suggestion, atMax: response.atMax });
       return;
     }
@@ -788,6 +800,12 @@ export function HomeScreen() {
   const cookThis = cookRecipe;
   const muscle = recovery?.muscle && !(recovery.muscle.mode === 'invite' && profile.pregnantOrBreastfeeding) ? recovery.muscle : null;
 
+  // Women part 6: from the second day on, so the first is just the first meal.
+  const helpAsked = firstWeek.day !== 1 && cycle.loaded && askAboutHelp(feelGood, cycle.on);
+  // Better help 3: her week, or the question that starts it once she's chosen this help. The food check is there as soon as her plan says so.
+  const asksForBaby = feelGood.topics.includes('baby');
+  const noStage = babyData.plan === null && pregnancyQuestionApplies(profile.sex) && (asksForBaby || profile.pregnantOrBreastfeeding);
+  const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} /> : null;
   const plusDrop = homeDropStep(plus, appTime.date);
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   const cards: Partial<Record<FeedKey, ReactNode>> = {
@@ -857,6 +875,7 @@ export function HomeScreen() {
         <CycleCard today={appTime.date} cycle={cycle} now={month} prefs={recipePrefs} askedAbove={foods !== null} changing={change !== null} />
       ) : null,
     change: foods && change && change.hotDays > 0 ? <ChangeCard today={appTime.date} change={change} /> : null,
+    baby: foods && babyData.loaded ? babyRow : null,
     recovery: recovery?.recovery ? (
       <RecoveryCard
         today={appTime.date}
@@ -866,8 +885,7 @@ export function HomeScreen() {
         onCook={cookThis}
       />
     ) : null,
-    // Women part 6: from the second day on, so the first is just the first meal.
-    help: foods && firstWeek.day !== 1 && cycle.loaded && askAboutHelp(feelGood, cycle.on) ? <HelpAskCard options={helpTopicsFor(profile)} /> : null,
+    help: foods && helpAsked ? <HelpAskCard options={helpTopicsFor(profile)} /> : null,
     kind: foods && kind.loaded ? <KindCard today={appTime.date} minutes={appTime.minutes} day={foods.day} data={kind} /> : null,
     muscle: muscle ? <MuscleCard today={appTime.date} muscle={muscle} numbersOff={numbersOff} glp1On={glp1On} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
@@ -891,7 +909,7 @@ export function HomeScreen() {
         labName={feel.lab ? copy.feel.experiments[feel.lab.run.key].name : null}
       />
     ) : null,
-    garden: garden ? <GardenCard garden={garden.garden} next={easyAddsFor(garden.garden, plantsAvoided(profile.avoid), dayIndex(appTime.date), 1)[0] ?? null} /> : null,
+    garden: garden ? <GardenCard garden={garden.garden} next={easyAddsFor(garden.garden, plantsAvoided(profile.avoid, isExpecting(profile, feelGood.topics)), dayIndex(appTime.date), 1)[0] ?? null} /> : null,
     stats: (
         <View style={styles.row}>
           <StatTile
@@ -1165,7 +1183,7 @@ export function HomeScreen() {
             needs={foods.needs}
             picks={foods.snack ? [...foods.picks.slice(0, 2), foods.snack] : foods.picks}
             sleep={todayCheckin?.quality ?? null}
-            body={bodyToday(cycle, month, change, appTime.date)}
+            body={bodyToday(cycle, month, change, baby, appTime.date)}
             canPlanDay={askSleep}
             lab={feel?.lab ?? null}
             labName={feel?.lab ? copy.feel.experiments[feel.lab.run.key].name : null}

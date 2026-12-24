@@ -5,6 +5,7 @@
 import { analytics } from '@/analytics/index.ts';
 import { retryPendingClaim } from '@/auth/pendingClaim.ts';
 import { restoreSession } from '@/auth/session.ts';
+import { loadBaby } from '@/baby/baby.ts';
 import { isBackendConfigured } from '@/config.ts';
 import { loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { loadComeback } from '@/comeback/comeback.ts';
@@ -44,6 +45,8 @@ async function boot(): Promise<void> {
   try {
     const session = await restoreSession();
     if (session.status === 'ready' && session.userId) {
+      // Better help 3: her stage is part of her numbers, so it's read before they're first shown.
+      await loadBaby();
       let profile = await loadCachedProfile(session.userId);
       if (!profile) {
         profile = await fetchProfile(session.userId).catch(() => null);

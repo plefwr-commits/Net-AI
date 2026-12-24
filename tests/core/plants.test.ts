@@ -167,6 +167,9 @@ describe('easy adds', () => {
     const avoided = plantsAvoided(['nuts', 'soy', 'gluten']);
     expect(avoided).toEqual(expect.arrayContaining(['almond', 'walnut', 'edamame', 'wheat']));
     expect(avoided).not.toContain('chia');
+    // Better help 3: flax is one to ask about first while pregnant or breastfeeding.
+    expect(avoided).not.toContain('flax');
+    expect(plantsAvoided([], true)).toEqual(['flax']);
     const empty = gardenFor('2026-12-07', '2026-12-13', []);
     for (let day = 0; day < EASY_ADDS.length; day += 1) {
       for (const add of easyAddsFor(empty, avoided, day)) expect(avoided).not.toContain(add.key);

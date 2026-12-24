@@ -25,7 +25,7 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { cookPlanned, fillMyWeek, planChoices, planDish, removeDish, shopForWeek, swapPlanned, usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
+import { carefulFood, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
@@ -64,7 +64,7 @@ export function PlanScreen() {
   const [note, setNote] = useState<string | null>(null);
 
   if (!profile) return <Redirect href="/" />;
-  const prefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, kitchens: profile.kitchens, expecting: isExpecting(profile, topics), likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
+  const prefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, kitchens: profile.kitchens, expecting: carefulFood(profile, topics), likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
   const choices = planChoices(slot, prefs, cookbook);
   const all = [...choices.favorites, ...choices.recipes];
   const dates = planDates(today);

@@ -28,6 +28,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
+import { followedBaby, useBaby } from '@/baby/baby.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { coachCycle, useCycle } from '@/cycle/cycle.ts';
@@ -121,9 +122,13 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   grab: 'link',
   value: 'pricetag',
   help: 'heart',
+  safe: 'restaurant-outline',
+  support: 'heart-circle-outline',
 };
 
 const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | CoachMove>, Href> = {
+  safe: '/safe-food',
+  support: { pathname: '/support', params: { from: 'coach' } },
   log: '/log',
   ideas: '/ideas',
   flip: '/swap',
@@ -190,7 +195,8 @@ function openStop(stop: PathStop) {
 
 function runAction(action: CoachAction, kit: Kit) {
   playHaptic('select');
-  track('coach_action_tapped', { kind: action.kind });
+  // What someone checks about a pregnancy, or a hard moment, is theirs: it counts as a page of help, no more.
+  track('coach_action_tapped', { kind: action.kind === 'safe' || action.kind === 'support' ? 'help' : action.kind });
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
   else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
@@ -452,6 +458,7 @@ export function CoachScreen() {
   // Stage 44: the lab running now and the clearest pattern (worked out only when what it reads changes).
   const feelData = useFeel();
   const feelGood = useFeelGood();
+  const { plan: babyPlan } = useBaby();
   const checkins = useCheckins();
   // Stage 45: numbers off and the safety net.
   const calm = useCalm();
@@ -547,7 +554,9 @@ export function CoachScreen() {
   const day = maybeDay;
   const ctx = day.ctx;
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics);
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, prefs, fixed: fixedStops(dishes, today), prices };
+  const stage = followedBaby(babyPlan, feelGood.topics, profile, today);
+  const eatingFor = stage?.kind === 'born' ? (stage.feeding ? 'feeding' : null) : profile.pregnantOrBreastfeeding ? 'pregnant' : null;
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, prefs, fixed: fixedStops(dishes, today), prices };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
     if (coach.typing) return;

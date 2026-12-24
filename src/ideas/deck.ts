@@ -49,15 +49,16 @@ export interface DayNumbers {
   workoutBonusKcal: number;
 }
 
-/** Claude's five, or the app's own five when Claude can't answer. Only a way of eating with no recipe at all sees neither. */
-export async function deal(meal: MealKind, day: DayNumbers, own: () => { ideas: MealIdea[]; atMax: boolean }): Promise<void> {
+/** `suits` is the last check on Claude's (food that's safe while pregnant). Claude's five, or the app's own five when Claude can't answer. Only a way of eating with no recipe at all sees neither. */
+export async function deal(meal: MealKind, day: DayNumbers, own: () => { ideas: MealIdea[]; atMax: boolean }, suits: (idea: MealIdea) => boolean = () => true): Promise<void> {
   if (deckStore.get().kind === 'loading') return;
   deckStore.set({ kind: 'loading', meal });
   deckDrag.setValue(0);
   const result = await requestMealIdeas({ meal, ...day });
-  if (result.status === 'ok') {
-    deckStore.set({ kind: 'deck', meal, ideas: result.ideas, index: 0, atMax: result.atMax, house: null });
-    track('meal_ideas_dealt', { meal, count: result.ideas.length });
+  const dealt = result.status === 'ok' ? result.ideas.filter(suits) : [];
+  if (result.status === 'ok' && dealt.length > 0) {
+    deckStore.set({ kind: 'deck', meal, ideas: dealt, index: 0, atMax: result.atMax, house: null });
+    track('meal_ideas_dealt', { meal, count: dealt.length });
     return;
   }
   const { ideas, atMax } = own();

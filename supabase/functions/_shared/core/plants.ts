@@ -563,9 +563,13 @@ export function easyAddsFor(garden: Garden, avoid: readonly string[], dayNumber:
   return [...open.slice(start), ...open.slice(0, start)].slice(0, count);
 }
 
-/** Plants an "avoid" choice rules out of suggestions (a nut allergy rules out peanuts too). */
-export function plantsAvoided(avoid: readonly string[]): string[] {
-  const out: string[] = [];
+/**
+ * Plants an "avoid" choice rules out of suggestions (a nut allergy rules out peanuts too).
+ * `expecting` leaves out flax, one to ask about first while pregnant or breastfeeding,
+ * as the food check says.
+ */
+export function plantsAvoided(avoid: readonly string[], expecting = false): string[] {
+  const out: string[] = expecting ? ['flax'] : [];
   const seeds = new Set(['chia', 'flax', 'hemp', 'pumpkin seeds', 'sunflower seeds', 'sesame', 'coconut']);
   if (avoid.includes('nuts')) out.push(...[...PLANTS.values()].filter((p) => p.group === 'nuts' && !seeds.has(p.key)).map((p) => p.key));
   if (avoid.includes('soy')) out.push('soybeans', 'edamame');

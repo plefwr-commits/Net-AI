@@ -14,6 +14,7 @@ import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { forgetOutbox, getOutbox, outboxReady, takeStoredOps } from '@/offline/index.ts';
 import { moveMealPhotos } from '@/photos/mealPhotos.ts';
+import { loadBaby } from '@/baby/baby.ts';
 import { cacheProfile, clearCachedProfile } from '@/profile/profile.ts';
 import { fetchProfile } from '@/profile/profileApi.ts';
 
@@ -64,6 +65,7 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
   await outboxReady();
   for (const op of leftovers) box?.enqueue(op);
   const profile = await fetchProfile(userId).catch(() => null);
+  await loadBaby();
   if (profile) await cacheProfile(profile);
   // Stage 54: the guest's first week, if it's theirs to keep.
   await moveFirstWeek(guestId, userId, profile?.createdAt ?? null);
@@ -75,6 +77,7 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
 async function loadProfile(userId: string): Promise<boolean> {
   const profile = await fetchProfile(userId);
   if (!profile) return false;
+  await loadBaby();
   await cacheProfile(profile);
   bootStore.set({ ready: true, hasProfile: true });
   return true;

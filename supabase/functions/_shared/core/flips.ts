@@ -1251,7 +1251,7 @@ const WRITTEN: readonly LibraryCraving[] = [
           steps: [
             'Soak the noodles in hot water for 8 minutes and drain.',
             'Sear the chicken for 5 minutes, push it to the side and scramble the eggs.',
-            'Toss in the noodles, peanut butter, soy sauce and lime juice, and top with sprouts, green onions and peanuts.',
+            'Toss in the noodles, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions and peanuts.',
           ],
         },
       },
@@ -1276,7 +1276,7 @@ const WRITTEN: readonly LibraryCraving[] = [
           steps: [
             'Soak the noodles in hot water for 8 minutes and drain.',
             'Sear the shrimp 2 minutes a side, then scramble the egg in the same pan.',
-            'Toss in the noodles, edamame, peanut butter, soy sauce and lime juice, and top with sprouts and green onions.',
+            'Toss in the noodles, edamame, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions.',
           ],
         },
       },
@@ -1301,7 +1301,7 @@ const WRITTEN: readonly LibraryCraving[] = [
           steps: [
             'Soak the noodles in hot water for 8 minutes and drain.',
             'Sear the tofu until golden, about 6 minutes.',
-            'Toss in the noodles, edamame, peanut butter, soy sauce and lime juice, and top with sprouts, green onions and peanuts.',
+            'Toss in the noodles, edamame, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions and peanuts.',
           ],
         },
       },
@@ -1401,10 +1401,13 @@ export function matchCraving(typed: string): LibraryCraving | null {
   return CRAVINGS.find((c) => c.words.test(text)) ?? CRAVINGS.find((c) => CRAVING_WORDS_ES[c.key]?.test(text)) ?? null;
 }
 
-/** Which of a craving's three flips suit the eating style (by their index, which logging keeps). */
-export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readonly Avoid[], practices: readonly Practice[] = []): number[] {
+/** Better help 3: not suggested while pregnant (US food safety advice): a soft egg, and cold sliced turkey. By craving, then index. */
+export const NOT_EXPECTING_FLIPS: Readonly<Record<string, readonly number[]>> = { ramen: [0], chips: [2] };
+
+/** Which of a craving's three flips suit the eating style (by their index, which logging keeps). `expecting` leaves out what isn't safe while pregnant. */
+export function suitableFlips(craving: LibraryCraving, diet: Diet, avoid: readonly Avoid[], practices: readonly Practice[] = [], expecting = false): number[] {
   return craving.flips.flatMap((f, i) =>
-    suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) && suitsPractices(english(f).name, english(f).recipe.ingredients, practices) ? [i] : [],
+    !(expecting && NOT_EXPECTING_FLIPS[craving.key]?.includes(i)) && suitsDiet(f.diet, diet) && !f.contains.some((c) => avoid.includes(c)) && suitsPractices(english(f).name, english(f).recipe.ingredients, practices) ? [i] : [],
   );
 }
 
@@ -1424,8 +1427,9 @@ export function cravingProgress(
   diet: Diet,
   avoid: readonly Avoid[],
   practices: readonly Practice[] = [],
+  expecting = false,
 ): CravingProgress {
-  const suitable = suitableFlips(craving, diet, avoid, practices);
+  const suitable = suitableFlips(craving, diet, avoid, practices, expecting);
   const count = suitable.filter((i) => made?.has(i) ?? false).length;
   return { made: count, total: suitable.length, mastered: suitable.length > 0 && count === suitable.length };
 }
@@ -1436,10 +1440,11 @@ export function collectionTotals(
   diet: Diet,
   avoid: readonly Avoid[],
   practices: readonly Practice[] = [],
+  expecting = false,
 ): { made: number; total: number; mastered: number } {
   return CRAVINGS.reduce(
     (sum, c) => {
-      const p = cravingProgress(c, made.get(c.key), diet, avoid, practices);
+      const p = cravingProgress(c, made.get(c.key), diet, avoid, practices, expecting);
       return { made: sum.made + p.made, total: sum.total + p.total, mastered: sum.mastered + (p.mastered ? 1 : 0) };
     },
     { made: 0, total: 0, mastered: 0 },

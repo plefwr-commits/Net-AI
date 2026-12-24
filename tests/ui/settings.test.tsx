@@ -5,6 +5,7 @@ import { track } from '@/analytics/index.ts';
 import { router } from 'expo-router';
 
 import { sessionStore } from '@/auth/session.ts';
+import { babyStore, clearBaby } from '@/baby/baby.ts';
 import { bootStore } from '@/boot/boot.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
@@ -15,6 +16,7 @@ import { expoNotifier, openPhoneSettings, resyncReminders, setCoachNudges, setCo
 import { reminderSlotsStore, resetSlotPrefs, slotsOffStore } from '@/reminders/slotPrefs.ts';
 import { soundsOnStore } from '@/lib/sounds.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
+import { clearFeelGood, feelGoodStore } from '@/feelGood/feelGood.ts';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { LookScreen } from '@/screens/settings/LookScreen.tsx';
 import { PersonalScreen } from '@/screens/settings/PersonalScreen.tsx';
@@ -508,6 +510,30 @@ describe('Plan', () => {
     await fireEvent.press(screen.getByTestId('save-plan'));
     await flush();
     expect(save).toHaveBeenCalledWith('user-1', expect.objectContaining({ goal: 'maintain', pregnantOrBreastfeeding: true }));
+  });
+
+  it('brings the help for it along when the plan now says pregnant, but only for someone who has chosen help (Better help 3)', async () => {
+    const say = async () => {
+      await render(<PlanScreen />);
+      await fireEvent.press(screen.getByTestId('pregnant'));
+      await fireEvent.press(screen.getByTestId('pick-maintain'));
+      await fireEvent.press(screen.getByTestId('save-plan'));
+      await flush();
+      await flush();
+    };
+    feelGoodStore.set({ userId: 'user-1', on: null, topics: ['energy'], asked: true, days: [] });
+    babyStore.set({ userId: 'user-1', plan: { kind: 'ended' }, days: [] });
+    await say();
+    expect(feelGoodStore.get().topics).toEqual(['baby', 'energy']);
+    // A page put away after the last time starts over, with nothing filled in.
+    expect(babyStore.get().plan).toBeNull();
+    await screen.unmount();
+    await cacheProfile(profile);
+    feelGoodStore.set({ userId: 'user-1', on: null, topics: [], asked: false, days: [] });
+    await say();
+    expect(feelGoodStore.get().topics).toEqual([]);
+    await clearFeelGood('user-1', { erase: true });
+    await clearBaby('user-1', { erase: true });
   });
 });
 

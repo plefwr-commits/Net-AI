@@ -240,5 +240,5 @@ export async function savePlan(draft: SetupDraft, paceDraft: PaceDraft, current:
     if (current.targetWeightKg === null) deps.track('pace_set', { pace: saved.pace });
     else if (saved.pace !== current.pace) deps.track('pace_changed', { from: current.pace, to: saved.pace });
   }
-  return { status: 'saved', profile: saved, before, after: computeTargets(saved, deps.today), change };
+  return { status: 'saved', profile: saved, before, after: computeTargets({ ...saved, extraKcal: current.extraKcal }, deps.today), change };
 }

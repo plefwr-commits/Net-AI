@@ -104,6 +104,27 @@ const TOPIC_WORDS_ES: Readonly<Partial<Record<CoachTopic, RegExp>>> = {
   thanks: spanishWords('gracias|te agradezco|mil gracias'),
 };
 
+/**
+ * Someone who may hurt themselves (or their baby), or who does not want to live.
+ * They get a real helpline in fixed words, first, whatever else the message says.
+ */
+const CRISIS: readonly RegExp[] = [
+  /\b(suicid\w*|kill(ing)? myself|end(ing)? my (own )?life|end it all|self[- ]?harm\w*|(want|wanna|going|ready) (to )?die|wish i (was|were) dead|better off (dead|without me)|(don'?t|do not) (want to|wanna) (live|be alive|wake up|be here any ?more)|no reason to live)\b/,
+  /\b(want|wanna|going|gonna|thinking|thoughts?|think|urges?|feel like|might|could|afraid|scared)\b.{0,24}\b(hurt|harm|cut)(ting|ing)? (myself|(my|the) (baby|kids?|child\w*))\b/,
+  spanishStems(
+    'suicid|matarme(?! de)|quitarme la vida|acabar con mi vida|terminar con mi vida|(?:me )?quiero morir|(?:ya )?no quiero (?:vivir|seguir viviendo|despertar)|no tengo raz[oó]n para vivir|estar[ií]an mejor sin m[ií]|autolesi|(?:quiero|voy a|pienso en|ganas de|pensamientos de|miedo de|ideas? de) (?:hacerme da[ñn]o|lastimarme|cortarme|hacerle da[ñn]o a (?:mi|la|el) beb|lastimar a mi beb)',
+  ),
+];
+/** "How do I squat so I don't hurt myself?" is about form. */
+const FORM = /\b(squat\w*|dead ?lift\w*|lift\w*|gym|form|workouts?|training|exercis\w*|running|stretch\w*)\b|entren|ejercicio|gimnasio|pesas|sentadilla/;
+
+export function inCrisis(text: string): boolean {
+  const t = text.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
+  const [plain, hurting, spanish] = CRISIS;
+  if (plain.test(t)) return true;
+  return !FORM.test(t) && (hurting.test(t) || spanish.test(t));
+}
+
 const EATING_ES = spanishStems('comer|comiendo|como(?![a-záéíóúñü])|cenar|cenando|ceno|desayun|almorz|almuerz|pido|pedir|ordeno|ordenar|fuera');
 
 /** "Having lunch at Chipotle": eating at a place the guide knows by name. */
@@ -117,6 +138,7 @@ function eatingAtAPlace(t: string): boolean {
 export function coachTopic(text: string, isCraving: (text: string) => boolean = () => false): CoachTopic {
   const t = text.toLowerCase().replace(/[’]/g, "'").replace(/\s+/g, ' ').trim();
   if (!t) return 'other';
+  if (inCrisis(t)) return 'care';
   // Stage 39: "I don't eat pork" is a food they leave out, not a hard moment
   // ("I don't eat anything all day" still is).
   const forCare = t

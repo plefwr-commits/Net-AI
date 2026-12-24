@@ -60,7 +60,7 @@ that is what you want. Over time you see how your food and your days go together
 
 WITH YOU IN EVERY PHASE
 - Your cycle: food and movement for each phase, and about when your next period comes
-- Pregnancy and a new baby: safe, easy food ideas, and care for you too
+- Pregnancy and a new baby: help for each stage, and a quick answer to "Is it safe to eat?"
 - Perimenopause and after: note hot flashes and rough nights, see what goes with yours, and get cool foods for a hot day
 - Iron, calcium and fiber: how often yours show up, and what is easy to add
 
@@ -97,7 +97,8 @@ MAKE IT YOURS
 Soft blush or white marble. A warm voice or a sporty one. Everyone is welcome here.
 
 PRIVATE BY DESIGN
-Your check-ins, your cycle, your notes and the meal photos you keep stay on your phone.
+Your check-ins, your cycle, your due date, your notes and the meal photos you keep stay
+on your phone.
 Steps and sleep from Apple Health never leave it either. Nothing is sold, and there are
 no ads. Delete your account in two taps.
 
@@ -160,7 +161,7 @@ dulce cuando eso se te antoja. Con el tiempo ves cómo van juntos tu comida y tu
 
 CONTIGO EN CADA ETAPA
 - Tu ciclo: comida y movimiento para cada fase, y más o menos cuándo llega tu próximo periodo
-- Embarazo y bebé en casa: ideas de comida seguras y fáciles, y cuidado para ti también
+- Embarazo y bebé en casa: ayuda en cada etapa y una respuesta rápida a "¿Se puede comer?"
 - Perimenopausia y después: anota bochornos y malas noches, mira qué los acompaña y recibe comidas frescas para un día de calor
 - Hierro, calcio y fibra: cada cuánto aparecen en tus días y qué es fácil agregar
 
@@ -197,9 +198,9 @@ HAZLA TUYA
 Rosa suave o mármol blanco. Una voz cálida o una deportiva. Aquí cabe todo el mundo.
 
 PRIVADA DE VERDAD
-Tus respuestas, tu ciclo, tus notas y las fotos de comida que guardas están solo en tu
-teléfono. Tus pasos y tu sueño de Apple Health tampoco salen de él. Nada se vende y no
-hay anuncios. Borra tu cuenta en dos toques.
+Tus respuestas, tu ciclo, tu fecha de parto, tus notas y las fotos de comida que guardas
+están solo en tu teléfono. Tus pasos y tu sueño de Apple Health tampoco salen de él. Nada
+se vende y no hay anuncios. Borra tu cuenta en dos toques.
 
 NET AI PLUS
 Gratis: las preguntas de cada día, tu ciclo, tu tiempo para ti, y registrar comidas y

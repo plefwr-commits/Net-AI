@@ -13,6 +13,7 @@ import { View } from 'react-native';
 import type { RecipeResult, SwapOption, SwapOriginal } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 import { ANY_CRAVING_EMOJI, collectionTotals, CRAVINGS, cravingProgress, cravingsInOrder, type LibraryCraving, matchCraving, suitableFlips } from '@core/flips.ts';
+import { riskyDish } from '@core/safeFoods.ts';
 import { emptyServerSnapshot, type LibrarySwap, mergeLocal } from '@core/homeSnapshot.ts';
 import { XP } from '@core/levels.ts';
 
@@ -39,6 +40,7 @@ import { deviceTimeZone } from '@/lib/time.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { carefulFood, useFeelGood } from '@/feelGood/feelGood.ts';
 import { requestRecipe, requestSwap } from '@/swap/api.ts';
 import { closestCravings } from '@/swap/closest.ts';
 import { libraryFlip, saveLibraryFlip } from '@/swap/library.ts';
@@ -111,6 +113,9 @@ export function SwapScreen() {
   const diet = profile?.diet ?? 'any';
   const avoid = profile?.avoid ?? [];
   const practices = profile?.practices ?? [];
+  const { topics } = useFeelGood();
+  // Better help 3: while pregnant, a flip is only ever food that's safe then.
+  const careful = profile !== null && carefulFood(profile, topics);
   const data = useHomeData();
   const ops = useOutboxOps();
   const [craving, setCraving] = useState('');
@@ -123,8 +128,8 @@ export function SwapScreen() {
   const merged = mergeLocal(data.server ?? emptyServerSnapshot(new Date(0).toISOString()), ops, deviceTimeZone());
   const flipCount = data.server ? merged.swapCount : null;
   const collected = merged.flipsCollected;
-  const progress = new Map(CRAVINGS.map((c) => [c.key, cravingProgress(c, collected.get(c.key), diet, avoid, practices)]));
-  const totals = collectionTotals(collected, diet, avoid, practices);
+  const progress = new Map(CRAVINGS.map((c) => [c.key, cravingProgress(c, collected.get(c.key), diet, avoid, practices, careful)]));
+  const totals = collectionTotals(collected, diet, avoid, practices, careful);
 
   useEffect(() => {
     track('swap_opened');
@@ -148,7 +153,7 @@ export function SwapScreen() {
 
   function flipBuiltIn(c: LibraryCraving, typed: string) {
     flipRequest.current += 1;
-    const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid, practices);
+    const made = libraryFlip(c, typed || c.label.toLowerCase(), diet, avoid, practices, careful);
     if (!made) {
       // None of its flips suit the eating style: the AI follows it instead.
       void flipWithAi(typed || c.label.toLowerCase(), c.emoji);
@@ -176,7 +181,8 @@ export function SwapScreen() {
     const request = ++flipRequest.current;
     const result = await requestSwap(typed);
     if (request !== flipRequest.current) return;
-    if (result.status === 'ok') {
+    const shown = result.status === 'ok' ? result.options.flatMap((o, i) => (careful && riskyDish(o) ? [] : [i])) : [];
+    if (result.status === 'ok' && shown.length > 0) {
       setState({
         kind: 'cards',
         flip: {
@@ -185,7 +191,7 @@ export function SwapScreen() {
           emoji,
           original: result.original,
           options: result.options,
-          shown: result.options.map((_, i) => i),
+          shown,
           library: null,
           typed: true,
         },
@@ -235,7 +241,7 @@ export function SwapScreen() {
     const craving = flip.library?.key ? CRAVINGS.find((c) => c.key === flip.library?.key) : undefined;
     let collection: FlipCollected | null = null;
     if (craving) {
-      const before = cravingProgress(craving, collected.get(craving.key), diet, avoid, practices);
+      const before = cravingProgress(craving, collected.get(craving.key), diet, avoid, practices, careful);
       const isNew = !(collected.get(craving.key)?.has(option) ?? false);
       collection = { craving: craving.label.toLowerCase(), label: craving.label, made: before.made + (isNew ? 1 : 0), total: before.total, isNew };
     }
@@ -457,7 +463,7 @@ export function SwapScreen() {
             near
             cravings={closestCravings(
               state.craving,
-              cravingsInOrder(profile?.kitchens ?? []).filter((c) => suitableFlips(c, diet, avoid, practices).length > 0),
+              cravingsInOrder(profile?.kitchens ?? []).filter((c) => suitableFlips(c, diet, avoid, practices, careful).length > 0),
             )}
             progress={progress}
             started={totals.made > 0}

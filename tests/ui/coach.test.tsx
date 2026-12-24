@@ -20,7 +20,9 @@ import { copy } from '@/copy/en-US.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
 import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { clearGlp1, glp1Store } from '@/glp1/glp1.ts';
+import { babyStore, clearBaby } from '@/baby/baby.ts';
 import { clearCycle, cycleStore } from '@/cycle/cycle.ts';
+import { clearFeelGood, feelGoodStore } from '@/feelGood/feelGood.ts';
 import { checkinStore, clearCheckins } from '@/checkin/dayCheckin.ts';
 import { clearRecovery } from '@/recovery/recovery.ts';
 import { clearPrices } from '@/value/prices.ts';
@@ -127,6 +129,8 @@ beforeEach(async () => {
   await clearCalm(null, { erase: false });
   await clearGlp1(null, { erase: false });
   await clearCycle(null, { erase: false });
+  await clearBaby(null, { erase: false });
+  await clearFeelGood(null, { erase: false });
   await clearCheckins(null, { erase: false });
   await clearRecovery(null, { erase: false });
   await clearPrices(null, { erase: false });
@@ -333,6 +337,50 @@ describe('Ask Coach (Stage 32)', () => {
     expect(saved.vibe).toBe('hype');
   });
 
+  it('answers "Can I eat this?" with the checked words, never the AI\'s, while pregnant (Better help 3)', async () => {
+    const t = copy.safeFood;
+    await open({ ...sam, goal: 'maintain', pregnantOrBreastfeeding: true });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'Can I eat sushi?');
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalled();
+    expect(text()).toContain(t.coach(t.foods.rawFish.name, t.coachWho.pregnant, 'not right now', t.foods.rawFish.pregnant));
+    await press('coach-action-safe');
+    expect(router.push).toHaveBeenCalledWith('/safe-food');
+    // What was looked up is nobody else's business.
+    expect(JSON.stringify((track as jest.Mock).mock.calls)).not.toMatch(/sushi|safe|fish|pregnan/i);
+  });
+
+  it('answers it for breastfeeding once the baby is here (Better help 3)', async () => {
+    const t = copy.safeFood;
+    await act(async () => {
+      feelGoodStore.set({ userId: 'user-1', on: null, topics: ['baby'], asked: true, days: [] });
+      babyStore.set({ userId: 'user-1', plan: { kind: 'born', on: '2026-11-01', feeding: true }, days: [] });
+    });
+    await open({ ...sam, goal: 'maintain', pregnantOrBreastfeeding: true });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'Is brie ok?');
+    await press('coach-send');
+    expect(text()).toContain(t.coach(t.foods.brie.name, t.coachWho.feeding, 'yes', t.foods.brie.feeding));
+  });
+
+  it('never shows a dish from Claude that is not safe while pregnant (Better help 3)', async () => {
+    const dish = { name: 'Spicy tuna poke bowl', proteinG: 35, calories: 450, minutes: 10, ingredients: ['5 oz raw ahi tuna', '1 cup rice'], steps: ['Cube the tuna.', 'Serve over rice.'] };
+    invoke.mockResolvedValue({ data: { status: 'ok', reply: 'How about this?', actions: [], suggestions: [], dish }, error: null });
+    await open({ ...sam, goal: 'maintain', pregnantOrBreastfeeding: true });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'what is a good lunch today');
+    await press('coach-send');
+    expect(invoke).toHaveBeenCalled();
+    expect(text()).toContain('How about this?');
+    expect(text()).not.toContain('poke');
+    // Anyone else gets it.
+    await screen.unmount();
+    await clearCoach(null, { erase: false });
+    await AsyncStorage.clear();
+    await open();
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'what is a good lunch today');
+    await press('coach-send');
+    expect(text()).toContain('poke');
+  });
+
   it('eating out: a place in the question opens its power order (Stage 36)', async () => {
     await open();
     await fireEvent.changeText(screen.getByTestId('coach-input'), 'What should I get at chipotle tonight?');
@@ -504,6 +552,22 @@ describe('Ask Coach (Stage 32)', () => {
     expect(invoke).not.toHaveBeenCalled();
     expect(text()).toContain(r.care);
     expect(track).toHaveBeenCalledWith('coach_asked', { topic: 'care', source: 'built_in' });
+    // The app answers in its own words, not the AI's, with the way to someone to talk to right there.
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'I want to hurt myself');
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalled();
+    expect(text()).toContain(r.crisis);
+    await fireEvent.press(screen.getAllByTestId('coach-action-support').at(-1)!);
+    expect(router.push).toHaveBeenCalledWith({ pathname: '/support', params: { from: 'coach' } });
+    expect(track).toHaveBeenCalledWith('coach_action_tapped', { kind: 'help' });
+    // It stays there on the next answers too, and the AI knows what came before.
+    const before = screen.getAllByTestId('coach-action-support').length;
+    invoke.mockResolvedValueOnce({ data: { status: 'ok', reply: 'I hear you.', actions: [], suggestions: [] }, error: null });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), 'nobody cares');
+    await press('coach-send');
+    expect(text()).toContain('I hear you.');
+    expect(JSON.stringify(invoke.mock.calls.at(-1))).toContain('I want to hurt myself');
+    expect(screen.getAllByTestId('coach-action-support').length).toBe(before + 1);
   });
 
   it("keeps today's chat, and a new day starts fresh", async () => {
@@ -878,6 +942,64 @@ describe('the built-in coach', () => {
   };
   const extras = { name: null, gentle: false, prefs: { diet: 'any' as const, avoid: [], focus: null } };
   const vegan = { ...extras, prefs: { diet: 'vegan' as const, avoid: [], focus: null } };
+
+  it('knows a question about safe food from any other, and never answers it for someone it is not for (Better help 3)', () => {
+    const t = copy.safeFood;
+    const her = { ...extras, gentle: true, eatingFor: 'pregnant' as const };
+    const safe = (text: string, more = {}) => builtInCoachReply(text, ctx, { ...her, ...more });
+    // Already had some: what to do comes with it.
+    expect(safe('I ate brie yesterday, is that bad?')).toMatchObject({ actions: [{ kind: 'safe' }], urgent: true });
+    expect(safe('I ate brie yesterday, is that bad?').text).toContain(t.had.germs);
+    expect(safe('Can I eat brie?').text).not.toContain(t.had.germs);
+    // A question about dinner is about dinner.
+    expect(safe('What can I eat with chicken?').actions.map((a) => a.kind)).not.toContain('safe');
+    // Something it only half knows goes to Claude, with the rules, instead of a guess.
+    expect(safe('Can I eat chicken tikka?').urgent).toBeUndefined();
+    // Sangria is a drink, not a sign.
+    expect(safe('Can I have sangria?').text).toContain(t.foods.alcohol.pregnant);
+    // Someone who isn't pregnant only gets it when they ask for someone who is.
+    expect(builtInCoachReply('Can I eat sushi?', ctx, extras).actions.map((a) => a.kind)).not.toContain('safe');
+    expect(builtInCoachReply('Is sushi safe while pregnant?', ctx, extras).text).toContain(t.foods.rawFish.pregnant);
+  });
+
+  it('answers someone who may hurt themselves with 988, first and in fixed words', () => {
+    for (const text of [
+      'I want to hurt myself', "I've been having thoughts of hurting my baby", 'I want to kill myself', "I don't want to be here anymore", 'they would be better off without me',
+      'quiero hacerme daño', 'ya no quiero vivir', 'tengo pensamientos de hacerle daño a mi bebé', 'can I eat sushi, I want to die',
+    ]) {
+      for (const who of [extras, { ...extras, gentle: true, eatingFor: 'pregnant' as const, watchSigns: true }]) {
+        expect([text, builtInCoachReply(text, ctx, who)]).toEqual([text, { text: r.crisis, topic: 'care', urgent: true, actions: [{ kind: 'support' }] }]);
+      }
+    }
+    // Ordinary talk stays ordinary.
+    for (const text of ['how do I squat so I do not hurt myself', 'this workout is killing me', 'I would kill for a burger', 'I hurt myself cooking, easy dinner?', 'matarme de risa', 'dying for something sweet', 'I cut myself a slice of cake']) {
+      expect([text, builtInCoachReply(text, ctx, extras).text === r.crisis]).toEqual([text, false]);
+    }
+  });
+
+  it('puts a danger sign before any food, in its own words, for a pregnancy and the year after a birth (Better help 3)', () => {
+    const her = { ...extras, gentle: true, eatingFor: 'pregnant' as const, watchSigns: true };
+    const says = (text: string, who: Partial<typeof her> = {}) => builtInCoachReply(text, ctx, { ...her, ...who });
+    for (const text of ["I'm bleeding, can I eat sushi?", 'I have a fever', 'I fainted this morning', 'is ginger ok for belly pain?', 'tengo sangrado', '¿puedo comer sushi si tengo fiebre?', 'my water broke']) {
+      expect([text, says(text)]).toEqual([text, expect.objectContaining({ text: copy.feelGood.coachCall, urgent: true, actions: [{ kind: 'help', help: 'baby' }] })]);
+    }
+    expect(says('my baby is not moving much today').text).toBe(copy.baby.doctorMoves);
+    expect(says('mi bebé se mueve menos hoy').text).toBe(copy.baby.doctorMoves);
+    expect(says('my hands are swollen').text).toBe(copy.baby.callLine);
+    // While pregnant, throwing up is not a hard time with food. Doing it on purpose is.
+    for (const text of ['I keep throwing up all day', 'eggs make me throw up', 'vomité tres veces hoy']) expect([text, says(text).text]).toEqual([text, copy.baby.callSick]);
+    expect(says('how do I make myself throw up').text).toBe(r.care);
+    expect(says('I want to stop eating').text).toBe(r.care);
+    // Most headaches are only that, so the coffee question is answered as well.
+    const coffee = says('Can I have coffee for my headache?');
+    expect(coffee.text).toContain(copy.baby.callLine);
+    expect(coffee.text).toContain(copy.safeFood.foods.coffee.pregnant);
+    // Months after a birth and not breastfeeding, the signs still count.
+    expect(says('I have a bad headache', { gentle: false, eatingFor: undefined as never }).urgent).toBe(true);
+    // Not for anyone else, and not for words that only sound like it.
+    expect(builtInCoachReply('I have a headache', ctx, extras).urgent).toBeUndefined();
+    for (const text of ['pain au chocolat ideas', 'my hay fever is back, lunch ideas?', 'who is spotting me at the gym', 'baby spinach salad']) expect([text, says(text).urgent]).toEqual([text, undefined]);
+  });
 
   it('gives a page of help to what fits one, and its own answer to the rest (Women part 6)', () => {
     const help = (text: string, over: Partial<CoachContext> = {}, more = {}) => builtInCoachReply(text, { ...ctx, ...over }, { ...extras, ...more }).actions.find((a) => a.kind === 'help')?.help ?? null;

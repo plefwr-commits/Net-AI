@@ -1,4 +1,4 @@
-import { cleanAvoids, cleanName, eatingPromptLines, isDiet, isFocus, partOfDay, suitsDiet, withName } from '@core/personal.ts';
+import { cleanAvoids, cleanName, eatingPromptLines, EXPECTING_PROMPT, isDiet, isFocus, partOfDay, suitsDiet, withName } from '@core/personal.ts';
 import { MEAL_KINDS } from '@core/aiSchemas.ts';
 import { DIETS } from '@core/personal.ts';
 import { pickReason, recipesFor, startIndex } from '@core/recipes.ts';
@@ -35,6 +35,9 @@ describe('Make it yours', () => {
     ]);
     expect(eatingPromptLines({ diet: 'any', avoid: [], focus: null })).toEqual([]);
     expect(eatingPromptLines(null)).toEqual([]);
+    // Better help 3: whatever suggests food knows what isn't safe in pregnancy.
+    expect(eatingPromptLines({ diet: 'any', avoid: [], focus: null, expecting: true })).toEqual([EXPECTING_PROMPT]);
+    expect(eatingPromptLines({ diet: 'any', avoid: [], focus: null, expecting: false })).toEqual([]);
   });
 
   it('greets by the time of day (app minutes run past midnight until 2am)', () => {

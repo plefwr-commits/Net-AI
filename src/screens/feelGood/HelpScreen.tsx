@@ -8,7 +8,9 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, View } from 'react-native';
 
+import { babyNow, stageNeeds } from '@core/baby.ts';
 import { dayNumber } from '@core/days.ts';
+import { pregnancyQuestionApplies } from '@core/eligibility.ts';
 import { foodsForNeeds, HELP_TOPICS, type HelpTopic, helpTopicsFor, TOPIC_NEEDS } from '@core/feelGood.ts';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -24,6 +26,10 @@ import { copy } from '@/copy/en-US.ts';
 import { feelGoodOn, setHelpTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { babyDoctor, babyTips } from '@/screens/baby/babyPage.ts';
+import { foodCheckFits, SafeFoodRow } from '@/screens/baby/BabyCard.tsx';
+import { EndedPage } from '@/screens/baby/EndedPage.tsx';
+import { StageCard } from '@/screens/baby/StageCard.tsx';
 import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
@@ -46,19 +52,24 @@ export function HelpScreen() {
   if (!topic) return <Redirect href="/settings/feel-good" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { profile, now, prefs, today, data, change, cycle } = foods;
+  const { profile, now, prefs, today, data, change, cycle, babyPlan } = foods;
+  // Better help 3: the baby page follows where she is.
+  const stage = topic === 'baby' ? babyNow(babyPlan, today) : null;
+  if (stage?.kind === 'ended') return <EndedPage profile={profile} onBack={goBack} />;
   // Opened from Coach or a link, the page can be kept on the Health tab, which shows help while the check-in is on.
   const canKeep = feelGoodOn(data.on, profile.sex) && helpTopicsFor(profile).includes(topic);
   const kept = data.topics.includes(topic);
   const page = copy.feelGood.pages[topic];
   const baby = topic === 'baby' ? copy.feelGood.pages.baby : null;
+  const tips = stage ? babyTips(stage) : page.tips;
+  const doctor = stage ? babyDoctor(stage) : page.doctor;
   const dishes = foodsForNeeds({
-    needs: TOPIC_NEEDS[topic],
+    needs: stage ? stageNeeds(stage) : TOPIC_NEEDS[topic],
     topics: [topic],
     short: [],
     meal: now.meal,
-    // The baby page is for pregnancy too, so its dishes are always the careful ones.
-    prefs: topic === 'baby' ? { ...prefs, expecting: true } : prefs,
+    // The baby page is for pregnancy too, so its dishes are the careful ones until she says the baby is here.
+    prefs: topic === 'baby' ? { ...prefs, expecting: stage?.kind !== 'born' } : prefs,
     dayNumber: dayNumber(today),
     count: DISHES,
     // Nothing spicy next to a page about hot flashes, unless her own days say it makes no difference.
@@ -88,12 +99,8 @@ export function HelpScreen() {
   return (
     <Screen back={goBack} leaveID="help-back">
       <ScreenHeader title={page.title} line={page.line} testID="help-title" />
-      {baby && !profile.pregnantOrBreastfeeding && profile.sex !== 'male' ? (
-        <Card testID="help-plan">
-          <AppText>{baby.planNote}</AppText>
-          <TextLink inline testID="help-plan-open" label={baby.planLink} onPress={() => router.push('/settings/plan')} />
-        </Card>
-      ) : null}
+      {baby && pregnancyQuestionApplies(profile.sex) ? <StageCard profile={profile} plan={babyPlan} today={today} /> : null}
+      {baby && foodCheckFits(stage) ? <SafeFoodRow testID="help-safe" /> : null}
       {/* On a stressful day, the quickest help comes first. */}
       {topic === 'calm' ? (
         <LinkGroup testID="help-kind">
@@ -112,14 +119,21 @@ export function HelpScreen() {
         </Card>
       ) : null}
       {onTop && change ? <ChangeTracker today={today} change={change} feels={data.days} cycle={cycle} /> : null}
-      <Card testID="help-tips">
-        {page.tips.map((tip) => (
-          <View key={tip.title} style={styles.tip}>
-            <AppText weight="semibold">{tip.title}</AppText>
-            <AppText tone="secondary">{tip.body}</AppText>
-          </View>
-        ))}
-      </Card>
+      {tips.length > 0 ? (
+        <Card testID="help-tips">
+          {stage ? (
+            <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header">
+              {copy.baby.tipsTitle}
+            </AppText>
+          ) : null}
+          {tips.map((tip) => (
+            <View key={tip.title} style={styles.tip}>
+              <AppText weight="semibold">{tip.title}</AppText>
+              <AppText tone="secondary">{tip.body}</AppText>
+            </View>
+          ))}
+        </Card>
+      ) : null}
       {dishes.length > 0 ? (
         <Section title={copy.feelGood.foodsForYou}>
           <PickRows picks={dishes} reasons={false} />
@@ -146,7 +160,7 @@ export function HelpScreen() {
       ) : null}
       <Section title={copy.feelGood.doctorTitle}>
         <Card testID="help-doctor">
-          {page.doctor.map((line) => (
+          {doctor.map((line) => (
             <View key={line} style={styles.point}>
               <Icon name="medkit-outline" tint={color.accent} small />
               <AppText style={styles.flex}>{line}</AppText>

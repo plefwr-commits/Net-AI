@@ -393,7 +393,7 @@ function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; 
         t === 'cycle' ? (
           <CycleEntry key={t} today={today} />
         ) : (
-          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={topicLine(t, foods.change)} onPress={() => openTopic(t)} />
+          <LinkRow key={t} testID={`health-topic-${t}`} icon={TOPIC_ICON[t]} title={copy.feelGood.topics[t].label} line={topicLine(t, foods.change, foods.baby.now)} onPress={() => openTopic(t)} />
         ),
       )}
       <LinkRow testID="health-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />

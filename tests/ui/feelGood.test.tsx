@@ -319,8 +319,9 @@ describe('Extra help (Women part 1)', () => {
     expect(words('help-doctor')).toContain('Call or text 988 right away');
     await fireEvent.press(screen.getByTestId('help-hotline-call'));
     expect(openURL).toHaveBeenCalledWith('tel:18338526262');
-    await fireEvent.press(screen.getByTestId('help-plan-open'));
-    expect(router.push).toHaveBeenCalledWith('/settings/plan');
+    // Better help 3: where she is sits on the page itself, instead of a link to the plan.
+    expect(screen.getByTestId('baby-stage')).toBeTruthy();
+    expect(screen.queryByTestId('help-plan-open')).toBeNull();
   });
 
   it('is chosen in Settings, and choosing the cycle turns cycle mode on', async () => {

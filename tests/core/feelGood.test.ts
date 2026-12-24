@@ -169,8 +169,10 @@ describe('the feel-good check-in (Women part 1)', () => {
           const keys = pick([need], { meal, prefs }).map((p) => p.recipe.key);
           expect(keys.length).toBeGreaterThan(0);
           expect(new Set(keys).size).toBe(keys.length);
-          // On a tender-tummy day lunch and dinner lend each other their gentle dishes, and a hot day's dinner borrows lunches that need no stove.
-          const from = need === 'bloated' || need === 'gut' || need === 'hot' ? [...recipesFor(meal, prefs), ...(meal === 'lunch' || meal === 'dinner' ? [...recipesFor('lunch', prefs), ...recipesFor('dinner', prefs)] : [])] : recipesFor(meal, prefs);
+          // On a tender-tummy day lunch and dinner lend each other their gentle dishes, a hot day's dinner borrows lunches that need no stove,
+          // and what stays down on a queasy day, is easy on heartburn, or can be held in one hand, is fine at any meal.
+          const anyMeal = need === 'queasy' || need === 'heartburn' || need === 'oneHand';
+          const from = anyMeal ? (['breakfast', 'lunch', 'dinner', 'snack'] as const).flatMap((kind) => recipesFor(kind, prefs)) : need === 'bloated' || need === 'gut' || need === 'hot' ? [...recipesFor(meal, prefs), ...(meal === 'lunch' || meal === 'dinner' ? [...recipesFor('lunch', prefs), ...recipesFor('dinner', prefs)] : [])] : recipesFor(meal, prefs);
           for (const key of keys) expect(from.some((r) => r.key === key)).toBe(true);
         }
       }

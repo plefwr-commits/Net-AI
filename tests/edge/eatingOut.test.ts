@@ -41,6 +41,14 @@ function harness(replies: FakeReply[], options: { caller?: { userId: string; isG
 }
 
 describe('Eating out (Edge Function)', () => {
+  it('asks for orders that are safe in pregnancy, from the plan and nothing else (Better help 3)', async () => {
+    const { call, claude } = harness([{ text: answer('Chipotle', [bowl]) }, { text: answer('Chipotle', [bowl]) }], { eating: { diet: 'any', avoid: [], expecting: true } });
+    await call({ tz: 'America/Chicago', place: 'chipotle' });
+    const content = JSON.stringify(claude.requests[0].messages);
+    expect(content).toContain('They are pregnant or breastfeeding. Only suggest food that is safe in pregnancy');
+    expect(content).not.toMatch(/due date|trimester|weeks pregnant/i);
+  });
+
   it('turns a place into its protein orders, following how they eat, in one AI action', async () => {
     const { call, claude, usage } = harness([{ text: answer('Chipotle', [bowl, tacos]) }], { eating: { diet: 'any', avoid: ['dairy'], practices: ['halal'] } });
     const res = await call({ tz: 'America/Chicago', place: '  chipotle\n on 5th ' });

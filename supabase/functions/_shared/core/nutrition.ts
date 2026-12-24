@@ -84,7 +84,9 @@ export function computeTargets(profile: BodyProfile, today: LocalDate): Targets 
   const adjustment = paceApplies(profile)
     ? paceAdjustmentKcal(profile.goal, profile.pace ?? DEFAULT_PACE, profile.weightKg)
     : GOAL_ADJUSTMENT_KCAL[profile.goal];
-  const maintain = bmr * activityFactor(profile);
+  // Better help 3: growing or feeding a baby takes more food, so it's part of what her body uses.
+  const extra = profile.pregnantOrBreastfeeding ? (profile.extraKcal ?? 0) : 0;
+  const maintain = bmr * activityFactor(profile) + extra;
   const beforeFloor = roundTo(maintain + adjustment, CALORIE_ROUNDING);
   const floor = safeFloorKcal(profile.sex);
   return {

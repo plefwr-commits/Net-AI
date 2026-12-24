@@ -27,6 +27,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { bootStore, startBoot } from '@/boot/boot.ts';
+import { applyStage, loadBaby } from '@/baby/baby.ts';
 import { calmStore } from '@/calm/calm.ts';
 import { coachStore, loadCoach, startVibe } from '@/coach/coachChat.ts';
 import { loadCoachMemory } from '@/coach/coachMemory.ts';
@@ -241,7 +242,8 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadFirstWeek(), loadCycle(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadBaby(), loadFirstWeek(), loadCycle(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
+      applyStage(today);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
       return result;

@@ -10,6 +10,7 @@
 
 import type { EatingOutPick } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
+import { riskyWhilePregnant } from '@core/safeFoods.ts';
 import { type CuisineKey, cuisineFor, type EatingPrefs, guidePicks, lineName, lineTotals, type OrderLine, type OutPick } from '@core/eatingOut.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -54,9 +55,10 @@ async function askClaude(body: { place: string } | { image_base64: string }): Pr
 
 let nextKey = 0;
 
-/** Claude's picks in the app's shape, the most protein first. */
-export function fromAi(picks: readonly EatingOutPick[]): OutPick[] {
+/** Claude's picks in the app's shape, the most protein first. `expecting` leaves out what isn't safe while pregnant. */
+export function fromAi(picks: readonly EatingOutPick[], expecting = false): OutPick[] {
   return picks
+    .filter((p) => !(expecting && riskyWhilePregnant(`${p.name}. ${p.portion}`)))
     .map((p) => {
       const key = `ai-${(nextKey += 1)}`;
       return {
@@ -66,7 +68,7 @@ export function fromAi(picks: readonly EatingOutPick[]): OutPick[] {
         calories: Math.round(p.calories),
         proteinG: Math.round(p.protein_g),
         why: p.why,
-        powerUps: p.power_ups.map((u, i) => ({ key: `${key}-${i}`, name: u.name, adds: u.adds, calories: Math.round(u.calories), proteinG: Math.round(u.protein_g) })),
+        powerUps: p.power_ups.filter((u) => !(expecting && riskyWhilePregnant(u.name))).map((u, i) => ({ key: `${key}-${i}`, name: u.name, adds: u.adds, calories: Math.round(u.calories), proteinG: Math.round(u.protein_g) })),
       };
     })
     .sort((a, b) => b.proteinG - a.proteinG);
@@ -83,8 +85,9 @@ export function readCuisine(cuisine: CuisineKey, prefs: EatingPrefs): OutRead {
 export async function readPlace(place: string, prefs: EatingPrefs): Promise<PlaceRead> {
   const cuisine = cuisineFor(place);
   const answer = await askClaude({ place });
-  if (answer.status === 'ok' && answer.picks.length > 0) {
-    const read: OutRead = { place: answer.place || place, cuisine, picks: fromAi(answer.picks), via: 'ai', limit: null };
+  const picks = answer.status === 'ok' ? fromAi(answer.picks, prefs.expecting) : [];
+  if (answer.status === 'ok' && picks.length > 0) {
+    const read: OutRead = { place: answer.place || place, cuisine, picks, via: 'ai', limit: null };
     track('eating_out_read', { via: 'ai', picks: read.picks.length });
     return { status: 'ok', read };
   }
@@ -96,12 +99,12 @@ export async function readPlace(place: string, prefs: EatingPrefs): Promise<Plac
 }
 
 /** A menu photo (a resized JPEG): Claude reads what's on it. */
-export async function readMenu(imageBase64: string): Promise<MenuRead> {
+export async function readMenu(imageBase64: string, expecting = false): Promise<MenuRead> {
   const answer = await askClaude({ image_base64: imageBase64 });
   if (answer.status === 'limit') return { status: 'limit', scope: answer.scope };
   if (answer.status === 'fallback') return { status: 'failed' };
   if (answer.picks.length === 0) return { status: 'not_menu' };
-  const read: OutRead = { place: answer.place || copy.eatingOut.menuPlace, cuisine: cuisineFor(answer.place), picks: fromAi(answer.picks), via: 'menu', limit: null };
+  const read: OutRead = { place: answer.place || copy.eatingOut.menuPlace, cuisine: cuisineFor(answer.place), picks: fromAi(answer.picks, expecting), via: 'menu', limit: null };
   track('eating_out_read', { via: 'menu', picks: read.picks.length });
   return { status: 'ok', read };
 }

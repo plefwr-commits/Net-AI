@@ -18,7 +18,7 @@ import { memoryPicks, rememberWin } from '@/coach/coachMemory.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { cookPlanned, markCooked } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { isExpecting } from '@/feelGood/feelGood.ts';
+import { carefulFood } from '@/feelGood/feelGood.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import type { Profile } from '@/profile/profile.ts';
 
@@ -30,7 +30,7 @@ import type { Profile } from '@/profile/profile.ts';
  * so its dishes follow a change.
  */
 export function coachPrefs(
-  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens']; pregnantOrBreastfeeding?: boolean },
+  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens']; pregnantOrBreastfeeding?: boolean; carefulFood?: boolean },
   likes: readonly ProteinKey[],
   memory: { leaveOut: readonly string[]; avoid: readonly Avoid[]; loves: readonly string[] } = memoryPicks(),
   topics?: readonly HelpTopic[],
@@ -42,7 +42,7 @@ export function coachPrefs(
     practices: profile.practices,
     ...(profile.kitchens && profile.kitchens.length > 0 ? { kitchens: [...profile.kitchens] } : {}),
     likes: [...likes],
-    ...(isExpecting(profile, topics) ? { expecting: true } : {}),
+    ...(carefulFood(profile, topics) ? { expecting: true } : {}),
     ...(memory.leaveOut.length > 0 ? { leaveOut: [...memory.leaveOut] } : {}),
     ...(memory.loves.length > 0 ? { loves: [...memory.loves] } : {}),
   };

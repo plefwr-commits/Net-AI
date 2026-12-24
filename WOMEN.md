@@ -364,3 +364,56 @@ period.
 
 Private: everything stays on the phone (`net-ai/perimenopause/v1`), goes with the account, and
 no usage event mentions any of it. The rules are in `core/perimenopause.ts`.
+
+## Part 10: pregnancy and a new baby, stage by stage
+
+Before this, one page answered for all of it: the same tips and the same three dishes at 6 weeks,
+at 38 weeks and with a five-month-old. The app also suggested food that isn't safe in pregnancy:
+cold queso fresco on huevos rancheros, rare beef pho, sushi and poke when eating out.
+
+- **Where are you right now?** One question on the page: pregnant (with a due date, or without one
+  yet) or the baby is here. From then on the page follows her: the week and the trimester, what
+  helps now, dishes for that stage and when to call a doctor.
+- **Her day makes room for more.** Her calories go up by what US advice gives for each stage:
+  nothing extra in the first trimester, 340 in the second, 450 in the third and 340 while
+  breastfeeding. Saving a stage also sets her plan to pregnant or breastfeeding, and says so
+  before she saves. With Numbers off it says the same without a number.
+- **Is it safe to eat?** 70 kinds of food, found by more than 1,700 names in English or
+  Spanish, with a plain answer for pregnancy and one for breastfeeding. Where the answer is "not
+  right now", it also says what to do about having had some already. "Raw", "smoked" and "runny"
+  change the answer. A name it only half knows ("pennyroyal tea", "chicken tikka") gets "The
+  closest we have" and never a plain yes, a typo gets "Did you mean one of these?", and a food it
+  doesn't know gets the rules that hold for any food and the advice to ask. Coach gives the same
+  checked answers, never the AI's own.
+- **Coach puts her safety before food.** While pregnant or in the year after a birth, "I'm bleeding,
+  can I eat sushi?", a bad headache, a baby who moves less or throwing up all day gets who to call
+  first, in the app's own words. For everyone, any message about hurting yourself or your baby, or
+  not wanting to live, gets 988 and 911 right away, and "Find support" stays on every answer for
+  the rest of that day.
+- **Only safe food is suggested** while pregnant, everywhere: recipes, Craving Flip, eating out,
+  the week plan, the plant garden, protein per dollar, and what the AI answers. Hand-picked lists
+  leave dishes out, and a word check catches what the AI might send anyway.
+- **In the daily check-in,** "How does your body feel?" has the signs of her stage: queasy,
+  heartburn, backed up, a headache and swelling while pregnant; sore, very hungry, backed up and
+  "only one hand free" after. Foods for today answers with plain food, food that is easy on
+  heartburn, or food to eat with one hand. A headache or swelling always says when to call.
+- **When a pregnancy ends.** "My pregnancy ended" puts the page away: the weeks stop, the date and
+  her answers are erased, her plan no longer says pregnant, and nothing brings it up again. The
+  page then has care for her and the support lines, and no baby food. Three weeks after a due date
+  with no word, the app stops counting and only asks how she is.
+- **Setup no longer answers for anyone.** The birthday, height and weight cards used to count as
+  answered as soon as the wheel or ruler came to rest, so Next worked with a made-up age. They now
+  wait for a spin, a tap or a drag.
+
+What it rests on: foodsafety.gov, the FDA and the CDC for germs, the FDA and EPA for fish, ACOG and
+the March of Dimes for caffeine, MedlinePlus, NIDDK and health.gov for calories, NIH for iron, and
+the CDC's Hear Her campaign for the signs that need a call. An OB, a midwife or a registered
+dietitian should read it before launch (LAUNCH.md).
+
+Men, and anyone who isn't pregnant and didn't choose this help, see no change apart from the setup
+fix.
+
+Private: the dates and the signs stay on the phone (`net-ai/baby/v1`), go with the account, and no
+usage event mentions them. What she looks up isn't kept. Her plan on the server says "pregnant or
+breastfeeding", as it always has. The rules are in `core/baby.ts`, `core/babyDishes.ts` and
+`core/safeFoods.ts`.

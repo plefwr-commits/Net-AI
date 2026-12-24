@@ -1,0 +1,36 @@
+// Better help 3 on Today: her week, or the one question that starts it once she
+// has chosen this help, and "Is it safe to eat?" a tap away. Weeks after a due
+// date with no word from her, the week isn't shown: only she knows how things are.
+
+import { router } from 'expo-router';
+
+import type { BabyNow } from '@core/baby.ts';
+
+import { stageLine, stageTitle } from '@/baby/words.ts';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
+import { copy } from '@/copy/en-US.ts';
+import { openTopic } from '@/screens/feelGood/openTopic.ts';
+import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
+
+/** The way into the food check. */
+export function SafeFoodRow({ testID }: { testID: string }) {
+  return <LinkRow testID={testID} icon="restaurant-outline" title={copy.safeFood.title} line={copy.safeFood.rowLine} onPress={() => router.push('/safe-food')} />;
+}
+
+type Now = Exclude<BabyNow, { kind: 'ended' }>;
+
+/** The food check is for a pregnancy and for breastfeeding. After a birth without it, nothing on it applies. */
+export function foodCheckFits(now: BabyNow | null): boolean {
+  return !now || now.kind === 'expecting' || (now.kind === 'born' && now.feeding);
+}
+
+export function BabyCard({ now, ask }: { now: Now | null; ask: boolean }) {
+  const t = copy.baby;
+  const week = now ? !(now.kind === 'expecting' && now.longPast) : ask;
+  return (
+    <LinkGroup testID="baby-card">
+      {week ? <LinkRow testID="baby-week" icon={TOPIC_ICON.baby} title={now ? stageTitle(now) : t.askTitle} line={now ? stageLine(now) : t.askRow} onPress={() => openTopic('baby')} /> : null}
+      {foodCheckFits(now) ? <SafeFoodRow testID="baby-safe" /> : null}
+    </LinkGroup>
+  );
+}

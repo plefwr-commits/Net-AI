@@ -142,12 +142,18 @@ export async function changeHelpTopics(topics: readonly HelpTopic[], options: re
   if (options.includes('cycle')) await setCycle({ on: topics.includes('cycle') });
 }
 
-/**
- * Whether dishes stay the careful kind (nothing raw, smoked or cold from the
- * deli): it's in their profile, or they asked for help with a pregnancy or a new baby.
- */
+/** Pregnant, breastfeeding or with a new baby: the gentle side of the app (how the Health score counts, the baby dishes). */
 export function isExpecting(profile: { pregnantOrBreastfeeding?: boolean }, topics: readonly HelpTopic[] = feelGoodStore.get().topics): boolean {
   return profile.pregnantOrBreastfeeding === true || topics.includes('baby');
+}
+
+/**
+ * Whether suggested food keeps to what's safe while pregnant (nothing raw,
+ * smoked or cold from the deli). She says so on the baby page; until then, it
+ * goes by the profile and by asking for that help.
+ */
+export function carefulFood(profile: { pregnantOrBreastfeeding?: boolean; carefulFood?: boolean }, topics?: readonly HelpTopic[]): boolean {
+  return profile.carefulFood ?? isExpecting(profile, topics);
 }
 
 /** Today's answers (a second check replaces the first), and the lab's share of them. */

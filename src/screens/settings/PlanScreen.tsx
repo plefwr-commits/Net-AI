@@ -23,6 +23,7 @@ import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { arrivalWhen, copy } from '@/copy/en-US.ts';
 import { appNow } from '@/lib/time.ts';
+import { planTurnedOn } from '@/baby/stage.ts';
 import { cacheProfile, type Profile, useProfile } from '@/profile/profile.ts';
 import { saveProfile } from '@/profile/profileApi.ts';
 import { BodyFields } from '@/screens/setup/BodyFields.tsx';
@@ -90,6 +91,7 @@ export function PlanScreen() {
     const saved = await savePlan(draft, paceDraft, profile, { today, userId: currentUserId(), saveProfile, cacheProfile, track });
     setBusy(false);
     setResult(saved);
+    if (saved.status === 'saved' && saved.profile.pregnantOrBreastfeeding && !profile.pregnantOrBreastfeeding) void planTurnedOn();
   }
 
   /** An out-of-range target the user finished typing: recorded once per value. */

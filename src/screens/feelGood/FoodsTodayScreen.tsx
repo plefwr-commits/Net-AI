@@ -7,6 +7,7 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
 
+import { CALL_SIGNS } from '@core/baby.ts';
 import { feelSlot } from '@core/feel.ts';
 import { type FeelLevel, helpTopicsFor, roughPatch } from '@core/feelGood.ts';
 
@@ -25,6 +26,7 @@ import { answerFor } from '@/feelGood/answer.ts';
 import { bodyToday } from '@/feelGood/body.ts';
 import { chosenTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { nextLine } from '@/screens/cycle/CycleParts.tsx';
 
 import { FeelGoodQuestions } from './FeelGoodCard.tsx';
@@ -57,13 +59,13 @@ export function FoodsTodayScreen() {
   if (!foods) return <Redirect href="/" />;
   if (foods.waiting) return <HoldingScreen />;
 
-  const { now, data, today, minutes, profile, cycle, cycleNow, change } = foods;
+  const { now, data, today, minutes, profile, cycle, cycleNow, change, baby } = foods;
   const { day, needs, picks, snack, meal, week } = now;
   const need = needs[0] ?? 'good';
   const answer = day ? answerFor(need, today) : null;
   const asking = !day || editing;
   const topics = chosenTopics(data.topics, helpTopicsFor(profile), cycle.on);
-  const body = bodyToday(cycle, cycleNow, change, today);
+  const body = bodyToday(cycle, cycleNow, change, baby, today);
 
   return (
     <Screen back={goBack} leaveID="foods-back">
@@ -79,6 +81,7 @@ export function FoodsTodayScreen() {
               {answer.title}
             </AppText>
             <AppText tone="secondary">{answer.line}</AppText>
+            {baby.signs.some((s) => CALL_SIGNS.includes(s)) ? <CallLine /> : null}
             <TextLink inline testID="foods-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
           </Card>
         </FadeIn>
@@ -119,7 +122,7 @@ export function FoodsTodayScreen() {
               testID={`foods-topic-${topic}`}
               icon={TOPIC_ICON[topic]}
               title={copy.feelGood.topics[topic].label}
-              line={topic === 'cycle' && cycleNow ? nextLine(cycleNow) : topicLine(topic, change)}
+              line={topic === 'cycle' && cycleNow ? nextLine(cycleNow) : topicLine(topic, change, baby.now)}
               onPress={() => openTopic(topic)}
             />
           ))}

@@ -886,15 +886,26 @@ export interface RecipePrefs {
   loves?: readonly string[];
   /** Stage 53: the kitchens of the world they love (their recipes first). */
   kitchens?: readonly Kitchen[];
-  /** Pregnant or breastfeeding: dishes with cold deli meat, smoked fish or ceviche stay out. */
+  /** Pregnant: dishes that aren't safe then stay out (NOT_EXPECTING). */
   expecting?: boolean;
 }
 
 /**
  * Not suggested while pregnant (US food safety advice): refrigerated smoked
- * fish, sliced deli meat eaten cold, and ceviche, which is so often raw.
+ * fish, sliced deli meat eaten cold, ceviche, which is so often raw, fresh
+ * cheeses that aren't heated, and eggs whose yolk can stay runny.
  */
-export const NOT_EXPECTING: ReadonlySet<string> = new Set(['smoked-salmon-bagel', 'turkey-hummus-wrap', 'turkey-roll-ups', 'shrimp-ceviche-tostadas']);
+export const NOT_EXPECTING: ReadonlySet<string> = new Set([
+  'smoked-salmon-bagel',
+  'turkey-hummus-wrap',
+  'turkey-roll-ups',
+  'shrimp-ceviche-tostadas',
+  'huevos-rancheros-bowl',
+  'mangu-breakfast-plate',
+  'street-corn-yogurt-cup',
+  'shakshuka-feta',
+  'korean-beef-bibimbap',
+]);
 
 const NO_PREFS: RecipePrefs = { diet: 'any', avoid: [], focus: null };
 

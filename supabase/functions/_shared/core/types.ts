@@ -28,6 +28,8 @@ export interface BodyProfile {
   activityLevel?: ActivityLevel;
   /** Percent of logged workout burn added to the day's max. Missing means 50. */
   burnShare?: number;
+  /** Better help 3: extra food for a stage of pregnancy or for breastfeeding. Worked out on the phone, never sent. */
+  extraKcal?: number;
 }
 
 /** 'idea' is the Meal ideas deck; 'recent' is a usual logged again in one tap (Stage 4); 'manual' is typed in (Stage 9). */

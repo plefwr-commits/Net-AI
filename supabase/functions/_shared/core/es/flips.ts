@@ -542,16 +542,19 @@ const FLIPS_ONLY: Dictionary = {
   '1 tbsp chopped peanuts': '1 cda de cacahuates picados',
   'Soak the noodles in hot water for 8 minutes and drain.': 'Remoja los fideos en agua caliente por 8 minutos y escúrrelos.',
   'Sear the chicken for 5 minutes, push it to the side and scramble the eggs.': 'Dora el pollo por 5 minutos, hazlo a un lado y revuelve los huevos.',
-  'Toss in the noodles, peanut butter, soy sauce and lime juice, and top with sprouts, green onions and peanuts.': 'Agrega los fideos, la crema de cacahuate, la salsa de soya y el jugo de limón verde, y cubre con germinado, cebollín y cacahuates.',
+  'Toss in the noodles, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions and peanuts.':
+    'Agrega los fideos, el germinado, la crema de cacahuate, la salsa de soya y el jugo de limón verde por 2 minutos, hasta que el germinado eche vapor, y cubre con cebollín y cacahuates.',
   'Shrimp and edamame pad thai': 'Pad thai de camarón y edamame',
   '+14g protein and +4g fiber, same sweet-sour sauce': '+14g de proteína y +4g de fibra, la misma salsa agridulce',
   '5 oz shrimp, peeled': '5 oz de camarón pelado',
   'Sear the shrimp 2 minutes a side, then scramble the egg in the same pan.': 'Sella los camarones 2 minutos por lado y luego revuelve el huevo en el mismo sartén.',
-  'Toss in the noodles, edamame, peanut butter, soy sauce and lime juice, and top with sprouts and green onions.': 'Agrega los fideos, el edamame, la crema de cacahuate, la salsa de soya y el jugo de limón verde, y cubre con germinado y cebollín.',
+  'Toss in the noodles, edamame, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions.':
+    'Agrega los fideos, el edamame, el germinado, la crema de cacahuate, la salsa de soya y el jugo de limón verde por 2 minutos, hasta que el germinado eche vapor, y cubre con cebollín.',
   'Tofu pad thai with peanuts': 'Pad thai de tofu con cacahuates',
   '+6g protein and +4g fiber, same peanut crunch': '+6g de proteína y +4g de fibra, el mismo crujiente de cacahuate',
   'Sear the tofu until golden, about 6 minutes.': 'Sella el tofu hasta que esté dorado, unos 6 minutos.',
-  'Toss in the noodles, edamame, peanut butter, soy sauce and lime juice, and top with sprouts, green onions and peanuts.': 'Agrega los fideos, el edamame, la crema de cacahuate, la salsa de soya y el jugo de limón verde, y cubre con germinado, cebollín y cacahuates.',
+  'Toss in the noodles, edamame, sprouts, peanut butter, soy sauce and lime juice for 2 minutes, until the sprouts are steaming hot, and top with green onions and peanuts.':
+    'Agrega los fideos, el edamame, el germinado, la crema de cacahuate, la salsa de soya y el jugo de limón verde por 2 minutos, hasta que el germinado eche vapor, y cubre con cebollín y cacahuates.',
   'Gyro': 'Gyro',
   'Lamb gyro with fries': 'Gyro de cordero con papas fritas',
   '1 gyro and fries': '1 gyro con papas',

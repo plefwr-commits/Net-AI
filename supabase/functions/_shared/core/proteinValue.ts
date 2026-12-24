@@ -560,6 +560,8 @@ export interface ShelfPrefs {
   practices?: readonly Practice[];
   /** Foods they told the coach to leave out. */
   leaveOut?: readonly string[];
+  /** Pregnant: cold deli meat stays off the shelf. */
+  expecting?: boolean;
 }
 
 /** Which practices rule out which kinds of food. */
@@ -577,6 +579,7 @@ const RULED_OUT: Record<Practice, readonly Kind[]> = {
 
 function suits(food: Shelved, prefs: ShelfPrefs): boolean {
   if (!suitsDiet(food.diet, prefs.diet)) return false;
+  if (prefs.expecting && food.key === 'deli_turkey') return false;
   if (food.contains.some((c) => prefs.avoid.includes(c))) return false;
   if ((prefs.practices ?? []).some((p) => RULED_OUT[p].includes(food.kind))) return false;
   const named = food.words.join(' ');

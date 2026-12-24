@@ -25,6 +25,7 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { addToShoppingList, useShoppingList } from '@/cook/shoppingList.ts';
 import { copy } from '@/copy/en-US.ts';
+import { isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
 import { gardenNow } from '@/garden/garden.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -93,6 +94,7 @@ export function GardenScreen() {
   const nowMs = useNow(MINUTE_MS);
   const reduceMotion = useReduceMotion();
   const shopping = useShoppingList();
+  const { topics } = useFeelGood();
   const [picked, setPicked] = useState<string | null>(null);
   const [sway] = useState(() => (reduceMotion ? null : new Animated.Value(0)));
 
@@ -127,7 +129,7 @@ export function GardenScreen() {
   const plots = Math.max(FULL_BLOOM, garden.count);
   const stageIndex = garden.stage === 0 ? 0 : GARDEN_STAGES.indexOf(garden.stage as (typeof GARDEN_STAGES)[number]) + 1;
   const pickedFlower = garden.flowers.find((f) => f.plant.key === picked) ?? null;
-  const adds = easyAddsFor(garden, plantsAvoided(profile.avoid), dayNumber(today));
+  const adds = easyAddsFor(garden, plantsAvoided(profile.avoid, isExpecting(profile, topics)), dayNumber(today));
   const onList = new Set(shopping.map((i) => i.text.toLowerCase()));
   const fiberGrams = Math.round(now.fiberToday);
   const fiberFill = Math.max(0, Math.min(1, now.fiberToday / now.fiberTarget));

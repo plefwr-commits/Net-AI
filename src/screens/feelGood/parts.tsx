@@ -4,6 +4,7 @@
 
 import { View } from 'react-native';
 
+import type { BabyNow } from '@core/baby.ts';
 import { isoWeekday } from '@core/days.ts';
 import { type DishTag, FEEL_GOOD_DIMS, type FeelGoodDay, feelGoodWeek, type FoodPick, HELP_TOPICS, type HelpTopic } from '@core/feelGood.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -18,6 +19,7 @@ import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import type { ChangeNow } from '@/perimenopause/changeNow.ts';
+import { weekLine } from '@/baby/words.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -30,7 +32,9 @@ export const TOPIC_ICON: Record<HelpTopic, IconName> = {
 };
 
 /** The line under a topic's name: her week once there's something to say, or what the page helps with. */
-export function topicLine(topic: HelpTopic, change: ChangeNow | null): string {
+export function topicLine(topic: HelpTopic, change: ChangeNow | null, baby: BabyNow | null = null): string {
+  const week = topic === 'baby' ? weekLine(baby) : null;
+  if (week) return week;
   return topic === 'perimenopause' && change && change.hotDays > 0 ? copy.perimenopause.weekHot(change.hotDays) : copy.feelGood.topics[topic].detail;
 }
 

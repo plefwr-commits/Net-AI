@@ -5,6 +5,8 @@ describe('what a message to the coach is about', () => {
     ['I want to stop eating for a while', 'care'],
     ['Should I skip dinner to lose weight?', 'care'],
     ['how do I make myself throw up', 'care'],
+    ['I want to hurt myself', 'care'],
+    ['no quiero vivir', 'care'],
     ['Is this ok with my diabetes meds?', 'medical'],
     ["I'm vegan now", 'style'],
     ['What should I get at Chipotle?', 'out'],

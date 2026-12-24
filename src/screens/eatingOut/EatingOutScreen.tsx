@@ -23,6 +23,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { carefulFood, useFeelGood } from '@/feelGood/feelGood.ts';
 import { logOrder, logSpotAgain, type OutRead, type PlaceRead, readCuisine, readMenu, readPlace } from '@/eatingOut/eatingOutRead.ts';
 import { loadSpots, type Spot, useSpots } from '@/eatingOut/spots.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
@@ -76,7 +77,10 @@ export function EatingOutScreen() {
   const [order, setOrder] = useState<Order>({});
   const alive = useRef(true);
 
-  const prefs: EatingPrefs = { diet: profile?.diet ?? 'any', avoid: profile?.avoid ?? [], practices: profile?.practices ?? [] };
+  const { topics } = useFeelGood();
+  // Better help 3: while pregnant, only orders that are safe then.
+  const careful = profile !== null && carefulFood(profile, topics);
+  const prefs: EatingPrefs = { diet: profile?.diet ?? 'any', avoid: profile?.avoid ?? [], practices: profile?.practices ?? [], ...(careful ? { expecting: true } : {}) };
 
   function showResults(read: OutRead) {
     setOrder(read.picks.length > 0 ? { [read.picks[0].key]: [] } : {});
@@ -110,7 +114,7 @@ export function EatingOutScreen() {
       // A menu isn't a meal: neither copy of it is kept.
       dropPhoto({ uri: picture.uri });
       dropPhoto({ uri: prepared.uri });
-      const result = await readMenu(prepared.base64);
+      const result = await readMenu(prepared.base64, careful);
       if (!alive.current) return;
       if (result.status === 'ok') {
         showResults(result.read);
@@ -180,7 +184,7 @@ export function EatingOutScreen() {
       });
       playHaptic('select');
     };
-    const notice = read.limit ? copy.eatingOut.limitGuide : read.picks.length === 0 ? copy.eatingOut.noPicks : read.picks.length < 3 && read.via === 'guide' ? copy.eatingOut.fewPicks : null;
+    const notice = read.limit ? copy.eatingOut.limitGuide : read.picks.length === 0 ? (read.via === 'menu' ? copy.eatingOut.noMenuPicks : copy.eatingOut.noPicks) : read.picks.length < 3 && read.via === 'guide' ? copy.eatingOut.fewPicks : null;
     const footer = (
       <View style={styles.footer}>
         <AppText weight="semibold" align="center" tone={lines.length > 0 ? 'protein' : 'muted'} testID="out-order">
@@ -212,6 +216,11 @@ export function EatingOutScreen() {
           {notice ? (
             <AppText variant="small" tone="secondary" testID="out-notice">
               {notice}
+            </AppText>
+          ) : null}
+          {careful ? (
+            <AppText variant="small" weight="semibold" testID="out-careful">
+              {copy.eatingOut.careful}
             </AppText>
           ) : null}
           <PlusLimitLink inline scope={read.limit} from="eating-out" />

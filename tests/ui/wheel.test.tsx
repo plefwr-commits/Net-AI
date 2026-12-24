@@ -12,8 +12,8 @@ import { duration, size } from '@/theme/tokens.ts';
 const YEARS = Array.from({ length: 101 }, (_, i) => String(1927 + i)).map((y) => ({ value: y, label: y }));
 const at = (year: number) => (year - 1927) * size.wheelItem;
 
-function wheel(value: string, onChange: jest.Mock) {
-  return <WheelPicker testID="year" items={YEARS} value={value} picked onChange={onChange} accessibilityLabel="Year" />;
+function wheel(value: string, onChange: jest.Mock, picked = true) {
+  return <WheelPicker testID="year" items={YEARS} value={value} picked={picked} onChange={onChange} accessibilityLabel="Year" />;
 }
 
 const scrollWheel = (y: number) => fireEvent.scroll(screen.getByTestId('year-wheel'), { nativeEvent: { contentOffset: { x: 0, y } } });
@@ -59,6 +59,45 @@ describe('pickers that move by themselves', () => {
     await fireEvent(screen.getByTestId('year-wheel'), 'scrollBeginDrag');
     await scrollWheel(at(1995));
     expect(onChange).toHaveBeenCalledWith('1995');
+  });
+
+  it('never answers for someone who has not touched it: landing on its row is not a choice', async () => {
+    const onChange = jest.fn();
+    await render(wheel('1996', onChange, false));
+    await layOut('year');
+    await scrollWheel(at(1996));
+    // The browser says it once more, well after the wheel has come to rest.
+    now += duration.rulerSettle + 100;
+    await scrollWheel(at(1996));
+    expect(onChange).not.toHaveBeenCalled();
+    // A nudge that settles back on the same row is a choice.
+    await fireEvent(screen.getByTestId('year-wheel'), 'scrollBeginDrag');
+    await scrollWheel(at(1996) + 12);
+    expect(onChange).toHaveBeenCalledWith('1996');
+  });
+
+  it('takes a tap on a row, also on the one it opened on', async () => {
+    const onChange = jest.fn();
+    await render(wheel('1996', onChange, false));
+    await layOut('year');
+    await fireEvent.press(screen.getByTestId('year-1996'));
+    expect(onChange).toHaveBeenLastCalledWith('1996');
+    await fireEvent.press(screen.getByTestId('year-1998'));
+    expect(onChange).toHaveBeenLastCalledWith('1998');
+  });
+
+  it('a ruler no one has touched stays without an answer too', async () => {
+    const onChange = jest.fn();
+    const scrollRuler = (x: number) => fireEvent.scroll(screen.getByTestId('w-ruler'), { nativeEvent: { contentOffset: { x, y: 0 } } });
+    await render(<RulerPicker testID="w" value={null} min={30} max={227} start={70} onChange={onChange} format={String} accessibilityLabel="Weight" />);
+    const strip = screen.getByTestId('w-ruler').parent!;
+    await fireEvent(strip, 'layout', { nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 200 } } });
+    await scrollRuler(40 * size.rulerTick);
+    now += duration.rulerSettle + 100;
+    await scrollRuler(40 * size.rulerTick);
+    expect(onChange).not.toHaveBeenCalled();
+    await scrollRuler(40 * size.rulerTick + 3);
+    expect(onChange).toHaveBeenCalledWith(70);
   });
 
   it('never reports the notches a ruler passes after a unit switch', async () => {

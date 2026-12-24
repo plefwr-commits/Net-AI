@@ -64,7 +64,7 @@ function winLine(next: WellScore['next'], today: string, well: WellData): string
         const { week, garden } = well.foods;
         const food =
           nutrient === 'fiber'
-            ? easyAddsFor(garden, plantsAvoided(well.prefs.avoid), turn, Infinity).find((a) => (plantByKey(a.key)?.fiber ?? 0) >= FIBER_IDEA_G)?.shop
+            ? easyAddsFor(garden, plantsAvoided(well.prefs.avoid, well.expecting), turn, Infinity).find((a) => (plantByKey(a.key)?.fiber ?? 0) >= FIBER_IDEA_G)?.shop
             : mineralFoodsToAdd(nutrient, week[nutrient].foods, well.prefs, turn, 1).map((f) => (contentLanguage() === 'es' ? f.es : f.en))[0];
         return food === undefined ? t.nutrientWinAny(name) : t.nutrientWin(inside(food), name);
       }
