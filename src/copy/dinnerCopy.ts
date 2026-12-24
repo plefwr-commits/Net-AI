@@ -55,7 +55,6 @@ export const dinnerCopy = {
   avoidYours: (list: string) => `What you leave out counts already: ${list}.`,
   meat: 'Meat',
 
-  tonight: 'Tonight',
   minutes: (n: number) => `${n} min`,
   onYourPlate: (grams: number) => `${grams}g protein on your plate`,
   factJoin: ', ',
@@ -77,6 +76,8 @@ export const dinnerCopy = {
   ownDish: "This one isn't from our dinners, so check it for anything someone can't have.",
 
   kidPlate: (kids: number) => (kids === 1 ? "Your kid's plate" : "The kids' plates"),
+  /** `small`: someone at the table is 1 to 3. */
+  kidLine: (small: boolean) => (small ? 'How to serve it, and what to cut small' : "How to serve it so they'll try it"),
   plates: {
     'turkey-meatball-spaghetti': 'Keep some spaghetti plain, with a few meatballs next to it and the sauce in a little bowl to dip.',
     'chicken-quesadillas': 'Make theirs with just cheese, or cheese and chicken. The beans and salsa go on the side.',
@@ -155,16 +156,17 @@ export const dinnerCopy = {
   },
   smallBaby: 'Babies under 1 need their own food.',
 
-  needTitle: 'What you need',
+  listTitle: 'Shopping list',
+  toGet: (n: number) => (n === 0 ? 'You have everything' : n === 1 ? '1 thing to get' : `${n} things to get`),
+  listReady: 'Everything you need is on it',
   needLine: 'Tick what you have at home. Oils, spices and dry goods stay ticked next time.',
   asWritten: 'These amounts are the way your recipe has them.',
   addRest: (n: number) => (n === 1 ? 'Put 1 thing on my list' : `Put ${n} things on my list`),
-  allHome: 'You have everything. Nothing to buy.',
-  listed: 'The rest is on your shopping list.',
   openList: 'Open my list',
 
   cook: 'Start cooking',
   goodTitle: 'Good to know',
+  goodLine: 'What helps while you cook',
   tips: {
     rice: 'Start the rice first. 1 cup dry makes about 3 cups cooked.',
     quinoa: 'Start the quinoa first. 1 cup dry makes about 3 cups cooked.',
@@ -179,12 +181,12 @@ export const dinnerCopy = {
 
   send: "Send it to whoever's cooking",
   sendLine: 'The dish, the amounts and the steps',
-  weekLine: 'Pick a dinner for every night',
   weekFor: (grownups: number, kids: number) => `Dinners and the shopping are sized for ${people(grownups, kids)}.`,
   off: "I'm not cooking tonight",
   offTitle: 'The night off',
   offLine: 'Someone else can do it, or nobody. Change your mind any time.',
   doneTitle: "Dinner's done",
+  hadLine: 'Someone still to feed? One tap picks a dinner.',
   doneLine: (dish: string) => `${dish}. That's one less thing on your mind.`,
   noneTitle: 'No dinner of ours fits everyone yet',
   noneLine: 'Coach can make one up. Say who is eating and what to leave out.',

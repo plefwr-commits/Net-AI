@@ -1,5 +1,6 @@
-import { DinnerScreen } from '@/screens/dinner/DinnerScreen.tsx';
+import { Redirect } from 'expo-router';
 
+/** Dinner lives on the Tonight page of "What should I eat?" now. An older link still lands on it. */
 export default function DinnerRoute() {
-  return <DinnerScreen />;
+  return <Redirect href={{ pathname: '/eat', params: { when: 'tonight' } }} />;
 }

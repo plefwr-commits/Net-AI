@@ -4,10 +4,11 @@
 // Each day: cook it (Chef mode, then it's logged and ticked off), swap it, or
 // take it off; an empty day picks from a short list. "Shop for the week" puts
 // every ingredient still to cook on the shopping list. All cooked: confetti.
+// It's also the week in "What should I eat?", with that page's title and tabs on top.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay } from '@core/days.ts';
@@ -53,7 +54,8 @@ export function dayLabel(date: LocalDate, today: LocalDate): string {
   return copy.weekPlan.day(copy.weekdays[isoWeekday(date) - 1], copy.months[month - 1], day);
 }
 
-export function PlanScreen() {
+/** `head`: the title and tabs of the page it's on, in place of its own. `onTonight`: that page's way to tonight's dinner. */
+export function PlanScreen({ head, onTonight }: { head?: ReactNode; onTonight?: () => void } = {}) {
   const profile = useProfile();
   const timeZone = useTimeZone();
   const nowMs = useNow(MINUTE_MS);
@@ -110,7 +112,14 @@ export function PlanScreen() {
         </>
       }
     >
-      <ScreenHeader title={copy.weekPlan.title} line={copy.weekPlan.subtitle} />
+      {head ? (
+        <>
+          {head}
+          <AppText tone="secondary">{copy.weekPlan.subtitle}</AppText>
+        </>
+      ) : (
+        <ScreenHeader title={copy.weekPlan.title} line={copy.weekPlan.subtitle} />
+      )}
 
       <Segmented
         testID="plan-slot"
@@ -163,7 +172,7 @@ export function PlanScreen() {
 
       {askTonight ? (
         <LinkGroup>
-          <LinkRow testID="plan-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={() => router.push('/dinner')} />
+          <LinkRow testID="plan-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={onTonight ?? (() => router.push({ pathname: '/eat', params: { when: 'tonight' } }))} />
         </LinkGroup>
       ) : null}
       {table && forTable ? (

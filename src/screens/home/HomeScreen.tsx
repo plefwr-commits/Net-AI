@@ -183,10 +183,10 @@ const logReactions = createStore(0);
 const reactedMealStore = createStore<string | null>(null);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
-/** The Pace Dial card appears after this many days with a log. */
 /** Dinner is handled: when Today brings up dinner, in app-day minutes. */
 const DINNER_FROM = 14 * 60;
 const DINNER_UNTIL = 22 * 60;
+/** The Pace Dial card appears after this many days with a log. */
 const PACE_CARD_AFTER_DAYS = 3;
 /** Freezes older than this are history, not news. */
 const FREEZE_RECORD_DAYS = 14;
@@ -200,6 +200,9 @@ const XP_CHIP_MS = 3000;
 /** How long a ticked quest pops, and how long the all-done confetti plays. */
 const QUEST_POP_MS = 1500;
 const QUESTS_CONFETTI_MS = 4000;
+
+/** "What should I eat?", for the people who have it. It works out which of its pages to open on. */
+const openEat = () => router.push('/eat');
 
 export function HomeScreen() {
   const profile = useProfile();
@@ -873,7 +876,8 @@ export function HomeScreen() {
     ) : dinnerTime && !dinnerDish && !tonightOf(dinnerRecord, appTime.date).off && !hadDinner ? (
       <DinnerAskCard ask={dinnerAsk({ record: dinnerRecord, prefs: recipePrefs, now: foods, mild: change?.mildToday ?? false, plan: weekPlan, today: appTime.date })} record={dinnerRecord} />
     ) : null,
-    cook: (
+    // The people with "What should I eat?" find it, the week and the ideas there.
+    cook: dinnerShows ? null : (
       <View style={styles.feedGroup}>
         <CookCard
           mealNow={slotName(appTime.minutes)}
@@ -985,6 +989,7 @@ export function HomeScreen() {
     firstWeek: firstWeek.card ? (
       <FirstWeekCard
         view={firstWeek}
+        eat={dinnerShows}
         onOpenEarly={() => {
           const key = openNextEarly(appDate);
           if (key) setEarlyKey(key);
@@ -1155,31 +1160,35 @@ export function HomeScreen() {
         </View>
 
         <View style={styles.next}>
-          <WhatFitsCard
-            state={whatFits}
-            onRetry={onWhatFits}
-            onClose={() => setWhatFits({ kind: 'idle' })}
-            showCalories={showCalories}
-            onLog={(s) => {
-              logMeal({
-                foodName: s.name,
-                portion: s.portion,
-                servings: 1,
-                caloriesPerServing: s.calories,
-                proteinGPerServing: s.protein_g,
-                isEstimate: true,
-                source: 'what_fits',
-                ingredients: s.ingredients,
-              });
-              setWhatFits({ kind: 'idle' });
-            }}
-          />
-          {/* The very first time, the one thing to do is log a meal. What fits next waits right under it. */}
+          {dinnerShows ? null : (
+            <WhatFitsCard
+              state={whatFits}
+              onRetry={onWhatFits}
+              onClose={() => setWhatFits({ kind: 'idle' })}
+              showCalories={showCalories}
+              onLog={(s) => {
+                logMeal({
+                  foodName: s.name,
+                  portion: s.portion,
+                  servings: 1,
+                  caloriesPerServing: s.calories,
+                  proteinGPerServing: s.protein_g,
+                  isEstimate: true,
+                  source: 'what_fits',
+                  ingredients: s.ingredients,
+                });
+                setWhatFits({ kind: 'idle' });
+              }}
+            />
+          )}
+          {/* The very first time, the one thing to do is log a meal. What to eat waits right under it. */}
           {neverLogged && whatFits.kind === 'idle' ? (
             <>
               <PrimaryButton testID="first-meal" label={copy.home.firstMeal} onPress={() => router.push('/log')} leading={<Icon name="camera" tint={color.onPrimary} />} />
-              <TextLink testID="what-fits-button" label={copy.home.firstMealIdeas} onPress={onWhatFits} />
+              <TextLink testID={dinnerShows ? 'eat-button' : 'what-fits-button'} label={copy.home.firstMealIdeas} onPress={dinnerShows ? openEat : onWhatFits} />
             </>
+          ) : dinnerShows ? (
+            <PrimaryButton testID="eat-button" label={copy.eat.title} onPress={openEat} leading={<Icon name="sparkles" tint={color.onPrimary} />} />
           ) : (
             <PrimaryButton
               testID="what-fits-button"
@@ -1320,7 +1329,7 @@ export function HomeScreen() {
           name={profile.displayName}
           onTry={(key) => {
             closeUnlock();
-            openUnlock(key);
+            openUnlock(key, dinnerShows);
           }}
           onClose={closeUnlock}
         />

@@ -44,6 +44,9 @@ jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({
 const rpc = getSupabase().rpc as unknown as jest.Mock;
 const BANNED = /\b(left|remaining|budgets?|goals?)\b/i;
 
+/** A man's Today: "What fits next?" is his gold button. A woman's is "What should I eat?" (tests/ui/eat.test.tsx). */
+const man: Profile = { ...profile, sex: 'male' };
+
 let server: SwitchableServer;
 
 async function renderHome(snapshot: ReturnType<typeof snapshotJson>, who: Profile = profile) {
@@ -105,7 +108,7 @@ describe('Home', () => {
   });
 
   it('updates the orb, ring and streak the instant a meal is logged, then shows the first-meal milestone', async () => {
-    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    await renderHome(snapshotJson({ profile: man, momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }), man);
     (requestWhatFits as jest.Mock).mockResolvedValue({
       status: 'ok',
       suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
@@ -116,7 +119,7 @@ describe('Home', () => {
     expect(text()).toContain('+30g protein');
     await fireEvent.press(screen.getByTestId('what-fits-log'));
     // No waiting on the network: the numbers already reflect the meal.
-    expect(text()).toContain('1,370');
+    expect(text()).toContain('1,600'); // his max is 1,820
     expect(text()).toContain('82g to go');
     expect(screen.getByTestId('streak').props.accessibilityLabel).toContain('1 day');
     expect(text()).toContain('Greek yogurt bowl');
@@ -161,7 +164,7 @@ describe('Home', () => {
   }, 15_000); // Headroom for a slow machine; the clock above keeps it from running away.
 
   it('Stage 15: What fits next shows how to make it, and cooking it in Chef mode logs it', async () => {
-    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    await renderHome(snapshotJson({ profile: man, momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }), man);
     (requestWhatFits as jest.Mock).mockResolvedValue({
       status: 'ok',
       suggestion: {
@@ -188,7 +191,7 @@ describe('Home', () => {
   });
 
   it('Stage 15: no How to make it when the suggestion came without a recipe', async () => {
-    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    await renderHome(snapshotJson({ profile: man, momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }), man);
     (requestWhatFits as jest.Mock).mockResolvedValue({
       status: 'ok',
       suggestion: { name: 'Greek yogurt bowl', portion: '1 cup', kind: 'snack', calories: 220, protein_g: 30 },
@@ -239,7 +242,7 @@ describe('Home', () => {
   });
 
   it('says "Still saving" after 3 seconds, and offers Retry when a save fails, without losing the meal', async () => {
-    await renderHome(snapshotJson({ momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }));
+    await renderHome(snapshotJson({ profile: man, momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] }), man);
     server.hang = true;
     (requestWhatFits as jest.Mock).mockResolvedValue({
       status: 'ok',
@@ -298,10 +301,12 @@ describe('Home', () => {
     const today = [1, 2, 3].map((i) => meal({ loggedAt: `2026-11-30T1${i}:00:00.000Z` }));
     await renderHome(
       snapshotJson({
+        profile: man,
         meals: today,
         milestones: ['first_meal', 'first_protein_hit'],
         momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }],
       }),
+      man,
     );
     expect(screen.queryByTestId('moment')).toBeNull();
     (requestWhatFits as jest.Mock).mockResolvedValue({
@@ -465,7 +470,6 @@ describe('Morning check-in', () => {
   it('after "Not now", Home still offers the sleep check-in (Stage 23)', async () => {
     jest.setSystemTime(MORNING);
     // Women part 1: the feel-good check-in asks about sleep instead, when it's on.
-    const man: Profile = { ...profile, sex: 'male' };
     await renderHome(snapshotJson({ milestones: ['first_meal'], momentsSeen: [recapSeen], profile: man }), man);
     await fireEvent.press(screen.getByTestId('checkin-not-now'));
     await flush();
@@ -535,7 +539,7 @@ describe('Home: workouts (Stage 3)', () => {
   });
 
   it('shows the level with its XP, and a log earns XP right away', async () => {
-    await renderHome(snapshotJson({ ...seen, meals: [meal({ proteinGPerServing: 120, proteinGAtLog: 120 })] }));
+    await renderHome(snapshotJson({ profile: man, ...seen, meals: [meal({ proteinGPerServing: 120, proteinGAtLog: 120 })] }), man);
     // 20 for the day, 10 for the meal, 24 for 120g of protein.
     expect(screen.getByTestId('level-badge').props.accessibilityLabel).toBe('Level 1, Sprout. 54 of 100 XP to the next level.');
     (requestWhatFits as jest.Mock).mockResolvedValue({
@@ -638,7 +642,7 @@ describe('Home: workouts (Stage 3)', () => {
     });
     resetSoundsForTests();
     soundsOnStore.set(false);
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     await fireEvent.press(screen.getByTestId('what-fits-button'));
     await fireEvent.press(screen.getByTestId('what-fits-log'));
     expect(played()).toBe(0);
@@ -650,7 +654,7 @@ describe('Home: workouts (Stage 3)', () => {
   });
 
   it('the very first time, the one button is the first meal, with what fits right under it', async () => {
-    await renderHome(snapshotJson({ ...seen, milestones: [] }));
+    await renderHome(snapshotJson({ profile: man, ...seen, milestones: [] }), man);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
     expect(text()).toContain('Your meals land here, with the photos you take.');
     await fireEvent.press(screen.getByTestId('first-meal'));
@@ -885,7 +889,7 @@ describe('Home: workouts (Stage 3)', () => {
   it('Cook this: shuffles recipes for the meal, cooks one step by step, and logs it', async () => {
     const { cookStore, currentRecipe } = jest.requireActual('@/screens/home/CookCard.tsx');
     cookStore.set({ meal: null, offset: 0 });
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     // Noon: lunch.
     expect(screen.getByTestId('cook-meal-lunch').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
     const first = currentRecipe('lunch', 0, '2026-11-30');
@@ -937,7 +941,7 @@ describe('Home: workouts (Stage 3)', () => {
   it('Cook this follows how they eat, and says why a pick is for them', async () => {
     const { cookStore } = jest.requireActual('@/screens/home/CookCard.tsx');
     cookStore.set({ meal: 'dinner', offset: 0 });
-    const vegan = { ...profile, diet: 'vegan' as const, focus: 'strength' as const };
+    const vegan = { ...man, diet: 'vegan' as const, focus: 'strength' as const };
     await renderHome(snapshotJson({ ...seen, profile: vegan }), vegan);
     const { RECIPES } = jest.requireActual('@core/recipes.ts');
     const name = screen.getByTestId('cook-name').props.children;
@@ -978,14 +982,14 @@ describe('Home: workouts (Stage 3)', () => {
   });
 
   it("sends today's workout bonus with What fits next", async () => {
-    await renderHome(snapshotJson({ ...seen, workouts: [workout()] }));
+    await renderHome(snapshotJson({ profile: man, ...seen, workouts: [workout()] }), man);
     (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'fallback' });
     await fireEvent.press(screen.getByTestId('what-fits-button'));
     expect(requestWhatFits).toHaveBeenCalledWith({ kcal: 0, proteinG: 0, workoutBonusKcal: 160 });
   });
 
   it("answers What fits next with the app's own recipe when the AI can't, and logs it in one tap", async () => {
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, profile: man }), man);
     (requestWhatFits as jest.Mock).mockResolvedValue({ status: 'limit', scope: 'user_daily' });
     await fireEvent.press(screen.getByTestId('what-fits-button'));
     expect(screen.getByTestId('what-fits-protein')).toBeTruthy();
@@ -1104,7 +1108,6 @@ describe('Plant garden on Home (Stage 43)', () => {
 
 // Women part 1: women get the feel-good check-in instead (feelGood.test.tsx). For men, this card stays.
 describe('Food and feel on Home (Stage 44)', () => {
-  const man: Profile = { ...profile, sex: 'male' };
   const seen = { milestones: ['first_meal'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
   beforeEach(async () => {
     await AsyncStorage.clear();

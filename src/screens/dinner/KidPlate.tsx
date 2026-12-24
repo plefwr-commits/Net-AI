@@ -10,7 +10,6 @@ import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
-import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, size, spacing } from '@/theme/tokens.ts';
@@ -29,27 +28,25 @@ export function kidLines(recipe: Recipe | null, table: Table, prefs: RecipePrefs
 export function KidPlate({ recipe, table, prefs, today }: { recipe: Recipe | null; table: Table; prefs: RecipePrefs; today: LocalDate }) {
   const { plate, sure } = kidLines(recipe, table, prefs, today);
   return (
-    <Section title={t.kidPlate(table.kids)}>
-      <Card testID="dinner-kid" style={styles.card}>
-        <Point icon="restaurant-outline" text={plate} testID="dinner-kid-plate" />
-        {sure ? <Point icon="heart-outline" text={sure} testID="dinner-kid-sure" /> : null}
-        {table.small ? (
-          <View style={styles.small} testID="dinner-kid-small">
-            <AppText variant="small" weight="semibold" tone="accent">
-              {t.smallTitle}
-            </AppText>
-            <Point icon="cut-outline" text={t.smallAll} />
-            {recipe ? cutsFor(recipe).map((cut) => <Point key={cut} icon="cut-outline" text={t.cuts[cut]} />) : null}
-            <AppText variant="small" tone="secondary">
-              {t.smallBaby}
-            </AppText>
-          </View>
-        ) : null}
-        <AppText variant="small" tone="secondary" testID="dinner-kid-rule">
-          {t.kidRule}
-        </AppText>
-      </Card>
-    </Section>
+    <Card testID="dinner-kid" style={styles.card}>
+      <Point icon="restaurant-outline" text={plate} testID="dinner-kid-plate" />
+      {sure ? <Point icon="heart-outline" text={sure} testID="dinner-kid-sure" /> : null}
+      {table.small ? (
+        <View style={styles.small} testID="dinner-kid-small">
+          <AppText variant="small" weight="semibold" tone="accent">
+            {t.smallTitle}
+          </AppText>
+          <Point icon="cut-outline" text={t.smallAll} />
+          {recipe ? cutsFor(recipe).map((cut) => <Point key={cut} icon="cut-outline" text={t.cuts[cut]} />) : null}
+          <AppText variant="small" tone="secondary">
+            {t.smallBaby}
+          </AppText>
+        </View>
+      ) : null}
+      <AppText variant="small" tone="secondary" testID="dinner-kid-rule">
+        {t.kidRule}
+      </AppText>
+    </Card>
   );
 }
 

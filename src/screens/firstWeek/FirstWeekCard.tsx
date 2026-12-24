@@ -41,8 +41,9 @@ export const UNLOCK_ROUTE: Record<UnlockKey, Href | null> = {
   wrapped: '/season',
 };
 
-export function openUnlock(key: UnlockKey): void {
-  const route = UNLOCK_ROUTE[key];
+/** `eat`: for the people who have "What should I eat?", which is where Cook this is. */
+export function openUnlock(key: UnlockKey, eat: boolean): void {
+  const route: Href | null = key === 'cook' && eat ? { pathname: '/eat', params: { when: 'now' } } : UNLOCK_ROUTE[key];
   if (route) router.push(route);
 }
 
@@ -73,7 +74,7 @@ function trackDays(view: FirstWeekView): Day[] {
   });
 }
 
-export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: FirstWeekView; onOpenEarly: () => void; onEverything: () => void }) {
+export function FirstWeekCard({ view, eat, onOpenEarly, onEverything }: { view: FirstWeekView; eat: boolean; onOpenEarly: () => void; onEverything: () => void }) {
   const day = view.day ?? FIRST_WEEK_DAYS;
   const days = trackDays(view);
   const done = view.next === null && day >= FIRST_WEEK_DAYS;
@@ -101,7 +102,7 @@ export function FirstWeekCard({ view, onOpenEarly, onEverything }: { view: First
         onPress={() => {
           if (!todayKey) return;
           playHaptic('select');
-          openUnlock(todayKey);
+          openUnlock(todayKey, eat);
         }}
         style={styles.titleBlock}
       >

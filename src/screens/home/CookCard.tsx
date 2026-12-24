@@ -1,7 +1,9 @@
 // Cook this (Stage 10), on Home: a high-protein recipe for the meal of the
 // moment from the built-in library. Shuffle flips the card to the next one (a
 // different first pick each day), the chips switch meals, and Let's cook opens
-// the recipe to cook step by step. More ideas opens the AI deck on the Ideas tab.
+// the recipe to cook step by step. More ideas opens the AI deck. `inside` is the
+// same card on "What should I eat?", where the row over it has its name and the
+// rows under it go to the ideas and the cookbook.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -42,6 +44,7 @@ export function CookCard({
   prefs,
   onOpen,
   showCalories = true,
+  inside = false,
 }: {
   mealNow: MealKind;
   today: LocalDate;
@@ -51,6 +54,7 @@ export function CookCard({
   onOpen: (recipe: Recipe) => void;
   /** Off in "Protein only" (Stage 29). */
   showCalories?: boolean;
+  inside?: boolean;
 }) {
   const reduceMotion = useReduceMotion();
   const state = useStore(cookStore);
@@ -80,9 +84,13 @@ export function CookCard({
   return (
     <View style={styles.wrap} testID="cook-card">
       <View style={styles.head}>
-        <AppText weight="semibold" style={styles.flex}>
-          {copy.cook.title}
-        </AppText>
+        {inside ? (
+          <View style={styles.flex} />
+        ) : (
+          <AppText weight="semibold" style={styles.flex}>
+            {copy.cook.title}
+          </AppText>
+        )}
         <Pressable
           testID="cook-shuffle"
           accessibilityRole="button"
@@ -176,8 +184,12 @@ export function CookCard({
         ) : (
           <View style={styles.flex} />
         )}
-        <TextLink inline label={copy.cookbook.open} onPress={() => router.push('/cookbook')} testID="cook-cookbook" />
-        <TextLink inline label={copy.cook.moreIdeas} onPress={() => router.navigate('/ideas')} testID="cook-more" />
+        {inside ? null : (
+          <>
+            <TextLink inline label={copy.cookbook.open} onPress={() => router.push('/cookbook')} testID="cook-cookbook" />
+            <TextLink inline label={copy.cook.moreIdeas} onPress={() => router.navigate('/ideas')} testID="cook-more" />
+          </>
+        )}
       </View>
     </View>
   );

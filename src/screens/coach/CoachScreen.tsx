@@ -136,7 +136,7 @@ const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | 'why' 
   safe: '/safe-food',
   support: { pathname: '/support', params: { from: 'coach' } },
   visit: '/visit',
-  dinner: '/dinner',
+  dinner: { pathname: '/eat', params: { when: 'tonight' } },
   log: '/log',
   ideas: '/ideas',
   flip: '/swap',

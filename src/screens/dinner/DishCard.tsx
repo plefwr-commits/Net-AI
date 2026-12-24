@@ -1,12 +1,12 @@
-// Tonight's dish: the photo the person took of it, or its drawing, what it is,
-// why it was picked, and what it takes. When it has just been picked, a few
-// dinners turn past first and it lands on this one. Still, with Reduce Motion.
+// The one dish that answers "What should I eat?", for now or for tonight: the
+// photo the person took of it, or its drawing, what it is, why it was picked,
+// and what it takes. When it has just been picked, a few others turn past first
+// and it lands on this one. Still, with Reduce Motion.
 
 import { type ReactNode, useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
-import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
@@ -23,12 +23,14 @@ import { color, duration, radius, size, spacing, tileFor } from '@/theme/tokens.
 const t = copy.dinner;
 
 export interface DishFacts {
+  /** Over its name: what it's for, or who. */
+  eyebrow: ReactNode;
   name: string;
   hook: string | null;
   /** The need of hers it answers ("One of our quickest."). */
   reason: string | null;
-  minutes: number | null;
-  proteinG: number;
+  /** What it takes and what it brings ("25 min, 34g protein on your plate"). */
+  facts: readonly string[];
 }
 
 function Drawing({ name }: { name: string }) {
@@ -46,10 +48,18 @@ export function DishPicture({ name }: { name: string }) {
   return photo ? <PhotoFrame uri={photo.uri} label={copy.photos.of(name)} height={size.photoCard} testID="dinner-photo" /> : <Drawing name={name} />;
 }
 
-/** `turning`: the names that go by before it lands (none: it's simply there). */
-export function DishCard({ dish, turning, children }: { dish: DishFacts; turning: readonly string[]; children?: ReactNode }) {
+/** The small gold words over a dish's name. */
+export function Eyebrow({ children }: { children: string }) {
+  return (
+    <AppText variant="small" weight="semibold" tone="accent">
+      {children}
+    </AppText>
+  );
+}
+
+/** `turning`: the names that go by before it lands (none: it's simply there). `id` starts its test IDs. */
+export function DishCard({ id, dish, turning, children }: { id: 'dinner' | 'eat'; dish: DishFacts; turning: readonly string[]; children?: ReactNode }) {
   const reduceMotion = useReduceMotion();
-  const numbersOff = useNumbersOff();
   const [turn, setTurn] = useState(0);
   const passing = reduceMotion ? undefined : turning[turn];
   useEffect(() => {
@@ -63,42 +73,37 @@ export function DishCard({ dish, turning, children }: { dish: DishFacts; turning
 
   if (passing !== undefined) {
     return (
-      <Card testID="dinner-deciding">
+      <Card testID={`${id}-deciding`}>
         <Drawing name={passing} />
-        <AppText variant="small" weight="semibold" tone="accent">
-          {t.deciding}
-        </AppText>
+        <Eyebrow>{t.deciding}</Eyebrow>
         <AppText variant="title" weight="bold" tone="secondary" numberOfLines={1}>
           {passing}
         </AppText>
       </Card>
     );
   }
-  const facts = [dish.minutes === null ? null : t.minutes(dish.minutes), numbersOff ? null : t.onYourPlate(dish.proteinG)].filter((x): x is string => x !== null);
   return (
-    <Card testID="dinner-dish">
+    <Card testID={`${id}-dish`}>
       <FadeIn style={styles.block}>
         <DishPicture name={dish.name} />
         <View style={styles.words} accessibilityLiveRegion="polite">
-          <AppText variant="small" weight="semibold" tone="accent">
-            {t.tonight}
-          </AppText>
-          <AppText variant="title" weight="bold" testID="dinner-name" accessibilityRole="header">
+          {dish.eyebrow}
+          <AppText variant="title" weight="bold" testID={`${id}-name`} accessibilityRole="header">
             {dish.name}
           </AppText>
           {dish.hook ? <AppText tone="secondary">{dish.hook}</AppText> : null}
         </View>
         {dish.reason ? (
-          <View style={styles.fact} testID="dinner-reason">
+          <View style={styles.fact} testID={`${id}-reason`}>
             <Icon name="heart-outline" tint={color.accent} small />
             <AppText weight="semibold" style={styles.flex}>
               {dish.reason}
             </AppText>
           </View>
         ) : null}
-        {facts.length > 0 ? (
-          <AppText variant="small" weight="semibold" tone="protein" testID="dinner-facts">
-            {facts.join(copy.dinner.factJoin)}
+        {dish.facts.length > 0 ? (
+          <AppText variant="small" weight="semibold" tone="protein" testID={`${id}-facts`}>
+            {dish.facts.join(t.factJoin)}
           </AppText>
         ) : null}
         {children}

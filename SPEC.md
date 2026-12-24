@@ -289,7 +289,9 @@ optimistically and goes through the outbox like logging.
 "What fits next?" is the primary button. It returns ONE suggestion (a snack or
 meal) that fits what's open in the max and helps close the protein gap. For Gain
 users it helps reach the target. Lead with the protein ("+30g protein"),
-calories second. One tap logs it. If the user is already at or over their max,
+calories second. One tap logs it. (Since WOMEN.md Part 14, women, anyone who would
+rather not say and anyone with the check-in on have "What should I eat?" as that
+button. For everyone else it is still this one.) If the user is already at or over their max,
 still return one suggestion: the most protein-dense light option, with the line
 "At your max. If you're still hungry, this fits best."
 

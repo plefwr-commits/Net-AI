@@ -7,6 +7,7 @@ import { Pressable, ScrollView, View } from 'react-native';
 import { mealCalories, mealProtein } from '@core/meals.ts';
 import type { Usual } from '@core/usuals.ts';
 
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { DishPhoto } from '@/components/DishPhoto.tsx';
 import { Icon } from '@/components/Icon.tsx';
@@ -15,6 +16,7 @@ import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: (usual: Usual) => void }) {
+  const numbersOff = useNumbersOff();
   if (usuals.length === 0) return null;
   return (
     <View style={styles.wrap} testID="usuals">
@@ -44,16 +46,18 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
             <AppText variant="caption" tone="secondary" numberOfLines={1}>
               {copy.home.servings(u.servings, u.portion)}
             </AppText>
-            <View style={styles.numbers} accessible accessibilityLabel={copy.usuals.numbers(mealProtein(u), mealCalories(u))}>
-              <View style={styles.chip}>
-                <AppText variant="caption" weight="semibold" tone="protein" numberOfLines={1}>
-                  {copy.swap.proteinChip(mealProtein(u))}
+            {numbersOff ? null : (
+              <View style={styles.numbers} accessible accessibilityLabel={copy.usuals.numbers(mealProtein(u), mealCalories(u))}>
+                <View style={styles.chip}>
+                  <AppText variant="caption" weight="semibold" tone="protein" numberOfLines={1}>
+                    {copy.swap.proteinChip(mealProtein(u))}
+                  </AppText>
+                </View>
+                <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
+                  {copy.swap.caloriesChip(mealCalories(u))}
                 </AppText>
               </View>
-              <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
-                {copy.swap.caloriesChip(mealCalories(u))}
-              </AppText>
-            </View>
+            )}
             <AppText variant="caption" weight="semibold" tone="accent">
               {copy.usuals.times(u.count)}
             </AppText>

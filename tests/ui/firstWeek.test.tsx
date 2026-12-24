@@ -57,6 +57,8 @@ const rpc = getSupabase().rpc as unknown as jest.Mock;
 // Icons render as glyphs from the icon font; leave them out.
 const words = (id: string) => allText(screen.getByTestId(id)).join('').replace(/[^\x20-\x7E]/g, '');
 const text = () => allText(screen.toJSON()).join(' | ');
+/** Cook this is a card on a man's Today; a woman's is inside "What should I eat?". */
+const man: Profile = { ...profile, sex: 'male' };
 const BANNED = /\b(left|remaining|budgets?|goals?|ate less|eating less|skip(ped)?|guilt|cheat)\b/i;
 const seen = { milestones: ['first_meal', 'first_protein_hit'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
 // Monday 2026-11-30, noon in Chicago.
@@ -163,7 +165,7 @@ afterEach(() => {
 
 describe('The first week on Home (Stage 54)', () => {
   it('leaves everything open for anyone without a first week', async () => {
-    await renderHome();
+    await renderHome([eat(TODAY)], man);
     expect(screen.queryByTestId('first-week-card')).toBeNull();
     expect(screen.getByTestId('coach-open')).toBeTruthy();
     expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'power', 'cook', 'stats']));
@@ -251,7 +253,7 @@ describe('The first week on Home (Stage 54)', () => {
 
   it('finishes the week on day 7 with a trophy', async () => {
     await startedDaysAgo(6, { seen: ['quests', 'coach', 'power', 'cook', 'feel'] });
-    await renderHome([eat(TODAY), eat(addDays(TODAY, -1)), eat(addDays(TODAY, -3)), eat(addDays(TODAY, -5))], { ...profile, displayName: 'Sam' });
+    await renderHome([eat(TODAY), eat(addDays(TODAY, -1)), eat(addDays(TODAY, -3)), eat(addDays(TODAY, -5))], { ...man, displayName: 'Sam' });
     await waitForUnlock();
     expect(words('unlock-eyebrow')).toBe('First week done');
     expect(words('unlock-title')).toBe('You did your first week, Sam!');
@@ -267,9 +269,28 @@ describe('The first week on Home (Stage 54)', () => {
     for (const key of ['quests', 'power', 'cook']) expect(feedKeys()).toContain(key);
   });
 
+  it("opens Cook this where it is: its own ideas for a man, What should I eat? for a woman", async () => {
+    await startedDaysAgo(4, { seen: ['quests', 'coach', 'power'] });
+    await renderHome();
+    await waitForUnlock();
+    expect(words('unlock-title')).toBe('New: Cook this and your garden');
+    await fireEvent.press(screen.getByTestId('unlock-try'));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/eat', params: { when: 'now' } });
+    expect(feedKeys()).toContain('garden');
+    expect(feedKeys()).not.toContain('cook');
+    await fireEvent.press(screen.getByTestId('first-week-today'));
+    expect(router.push).toHaveBeenCalledTimes(2);
+    await screen.unmount();
+    (router.push as jest.Mock).mockClear();
+    await renderHome([eat(TODAY)], man);
+    await fireEvent.press(screen.getByTestId('first-week-today'));
+    expect(router.push).toHaveBeenLastCalledWith('/ideas');
+    expect(feedKeys()).toContain('cook');
+  });
+
   it('opens everything at once', async () => {
     await startedDaysAgo(0);
-    await renderHome();
+    await renderHome([eat(TODAY)], man);
     await fireEvent.press(screen.getByTestId('first-week-everything'));
     expect(screen.queryByTestId('first-week-card')).toBeNull();
     expect(screen.getByTestId('coach-open')).toBeTruthy();

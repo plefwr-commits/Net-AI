@@ -90,7 +90,7 @@ export function FoodsTodayScreen() {
       ) : null}
 
       <LinkGroup>
-        {dinnerShows ? <LinkRow testID="foods-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={() => router.push('/dinner')} /> : null}
+        {dinnerShows ? <LinkRow testID="foods-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={() => router.push({ pathname: '/eat', params: { when: 'tonight' } })} /> : null}
         <LinkRow testID="foods-coach" icon="chatbubble-ellipses-outline" title={copy.feelGood.coachTitle} line={copy.feelGood.coachLine} onPress={() => router.push({ pathname: '/coach', params: { ask: need } })} />
         <LinkRow testID="foods-flip" icon="swap-horizontal-outline" title={copy.feelGood.flipTitle} line={copy.feelGood.flipLine} onPress={() => router.push('/swap')} />
         <LinkRow

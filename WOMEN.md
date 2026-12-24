@@ -531,7 +531,7 @@ answers it.
   stay ticked. Another dish, or a night off, takes the old one's things off the list.
 - **Good to know:** what to start first, when meat is done, two pans for a crowd, how long it keeps.
 - **Send it** to whoever is cooking: the dish, the amounts and the steps, and nothing about her day.
-- **Where it is.** On Today from 2pm to 10pm until dinner is decided or logged, in Foods for today, and on
+- **Where it is.** Since Part 14, the Tonight page of "What should I eat?". On Today from 2pm to 10pm until dinner is decided or logged, in Foods for today, and on
   the week's plan, which now fills, shops and cooks for the whole table. Coach answers "What's for dinner?"
   with it, and "My kid won't eat anything" with what helps and when to call their doctor.
 
@@ -547,3 +547,30 @@ was before. The rules are in `core/dinner.ts`, the amounts in `core/dinnerAmount
 
 While testing Coach with this, a gap turned up: "I haven't eaten in 3 days" got a food idea. Now it gets
 the caring answer and the way to someone to talk to, in both languages.
+
+## Part 14: what should I eat?
+
+The app had seven places that answered this one question: What fits next, Cook this, Meal ideas, Plan
+your week, Dinner is handled, Eating out and the cookbook. A tired person shouldn't have to know which.
+Now Today has one gold button, "What should I eat?", and one page behind it with four ways to ask.
+
+- **Now.** One dish for the meal of the hour, or a snack between meals. It starts with the dishes Today's
+  check-in already shows, so the pages agree, and says why: how she feels, or how far it gets her on
+  protein. "Something else" goes to the next, twelve or so before it comes around. A dish she planned for
+  this meal comes first. A tempo is offered only when it narrows the dishes down.
+- **Tonight.** Dinner is handled (Part 13). With the table known, opening the page is the tap: dinner is
+  picked as it opens. The kids' plates, the shopping list and the cooking tips open in place.
+- **This week and Eating out.** The two pages the app already had, under the same title.
+- **Which one opens.** Tonight at dinner time, once it knows the table and until dinner is logged. Now the
+  rest of the day. While dinner waits on Tonight, Now answers with a bite before it.
+- **Under the answer:** her usuals, logged again in one tap, then every recipe, Meal ideas and the
+  cookbook. Nothing was taken away. The Cook this card and the week's link moved here from Today.
+- **Numbers off** takes the grams and calories off the usuals too, here and in Log food.
+
+The dishes come from the app's own recipes, so it answers at once, offline, and uses none of the day's AI.
+
+Men keep Today as it was, with "What fits next?" and Cook this, unless they turned the check-in on.
+
+Private: the page is worked out on the phone each time. No usage event says it was opened, which page was
+picked or what it answered. The rules are in `core/eat.ts`, the dishes in `src/eat/dishesNow.ts`. An old
+link to `/dinner` lands on Tonight.

@@ -41,6 +41,8 @@ export interface FoodsToday {
   today: LocalDate;
   minutes: number;
   now: FoodsNow;
+  /** Today's protein so far, and what the day is after. */
+  protein: { eatenG: number; targetG: number };
   /** The meals and workouts it was worked out from (the last five weeks). */
   meals: readonly MealRecord[];
   workouts: readonly WorkoutRecord[];
@@ -87,6 +89,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     nowMs,
     today,
     minutes,
+    protein: { eatenG: state.today.proteinG, targetG: state.targets.proteinG },
     meals,
     workouts: [...merged.workouts.values()],
     timeZone,

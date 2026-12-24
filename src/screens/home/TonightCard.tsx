@@ -1,7 +1,7 @@
 // Home's "Tonight" card (Stage 22): what's planned for the meal now, with one
 // tap into Chef mode. With nothing planned yet, a quiet link to plan the week.
-// Dinner is handled: the same card for dinner opens its page, cooks for the whole
-// table, and asks "What's for dinner?" when nothing is decided yet.
+// Dinner is handled: the same card for dinner opens the Tonight page, cooks for the
+// whole table, and asks "What's for dinner?" when nothing is decided yet.
 
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -25,12 +25,14 @@ import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-/** `table`: her dinner page, for the people who have it (null inside: no table yet). */
+const TONIGHT = { pathname: '/eat', params: { when: 'tonight' } } as const;
+
+/** `dinner`: her dinner record, for the people who have it (null inside: no table yet). */
 export function TonightCard({ dish, today, dinner = null }: { dish: PlannedDish; today: LocalDate; dinner?: DinnerRecord | null }) {
   const r = dish.recipe;
   return (
     <View style={styles.card} testID="tonight-card">
-      <Pressable accessibilityRole="button" onPress={() => router.push(dinner ? '/dinner' : '/week')} style={({ pressed }) => [styles.head, { opacity: pressed ? opacity.pressed : opacity.full }]}>
+      <Pressable accessibilityRole="button" onPress={() => router.push(dinner ? TONIGHT : '/week')} style={({ pressed }) => [styles.head, { opacity: pressed ? opacity.pressed : opacity.full }]}>
         <Icon name="calendar" tint={color.protein} small />
         <AppText variant="small" weight="semibold" tone="protein" style={styles.flex}>
           {copy.weekPlan.tonight(dish.slot)}
@@ -57,7 +59,7 @@ export function DinnerAskCard({ ask, record }: { ask: Omit<DinnerAsk, 'speed'>; 
   const [busy, setBusy] = useState(false);
   async function decide() {
     if (!record.table) {
-      router.push('/dinner');
+      router.push(TONIGHT);
       return;
     }
     if (busy) return;
@@ -65,7 +67,7 @@ export function DinnerAskCard({ ask, record }: { ask: Omit<DinnerAsk, 'speed'>; 
     playHaptic('milestone');
     await decideTonight(ask, 'any');
     setBusy(false);
-    router.push({ pathname: '/dinner', params: { fresh: '1' } });
+    router.push({ pathname: '/eat', params: { when: 'tonight', fresh: '1' } });
   }
   return (
     <Card testID="dinner-ask-card" style={styles.askCard}>

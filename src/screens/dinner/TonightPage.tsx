@@ -1,45 +1,44 @@
-// Dinner is handled. One tap picks tonight's dinner for everyone at the table,
-// and "Something else" brings another. Then: how to plate it for a child, what
-// to have in the kitchen (the rest goes on the shopping list), what helps while
-// cooking, and a way to hand it all to whoever's cooking.
+// Dinner is handled: the Tonight page of "What should I eat?". One dinner for
+// everyone at the table, picked as the page opens, and "Something else" brings
+// another. Under it, each a tap away: how to plate it for a child, what to have
+// in the kitchen (the rest goes on the shopping list), what helps while cooking,
+// and a way to hand it all to whoever's cooking.
 //
 // Made on the phone from what it already has. Who's at the table and what they
 // eat is never sent, and never counted.
 
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { router } from 'expo-router';
+import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { Platform, Pressable, Share } from 'react-native';
 
 import { clashWith, type DinnerRecord, dinnerNamed, fitsSpeed, NEW_TABLE, platesFor, prefsForTable, rankDinners, type Speed, speedsFor, type Table, tipsFor, tonightOf } from '@core/dinner.ts';
-import { dishOn } from '@core/weekPlan.ts';
+import { dishOn, type PlannedDish } from '@core/weekPlan.ts';
 
 import type { FoodArtName } from '@/art/foodArt.ts';
 import { foodArtFor } from '@/art/foodArtFor.ts';
+import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { EmptyState } from '@/components/EmptyState.tsx';
-import { HoldingScreen } from '@/components/Holding.tsx';
 import { Icon } from '@/components/Icon.tsx';
-import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
+import { FoldRow, LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
-import { usePlan, usePlanLoaded } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { cookTonight, decideTonight, nightOff, saveTable, setSpeed, thingsOn, useDinner } from '@/dinner/dinner.ts';
+import { cookTonight, decideTonight, nightOff, saveTable, setSpeed, thingsOn } from '@/dinner/dinner.ts';
 import { dinnerText } from '@/dinner/dinnerText.ts';
-import { dinnerAsk, useDinnerShows } from '@/dinner/useDinnerAsk.ts';
-import { type FoodsToday, useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { dinnerAsk } from '@/dinner/useDinnerAsk.ts';
+import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { goBack } from '@/screens/feelGood/FoodsTodayScreen.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { Chips } from './Chips.tsx';
-import { DishCard, type DishFacts, DishPicture } from './DishCard.tsx';
+import { DishCard, type DishFacts, DishPicture, Eyebrow } from './DishCard.tsx';
 import { KidPlate, kidLines } from './KidPlate.tsx';
-import { NeedSection, Point, TipCard } from './Kitchen.tsx';
+import { Point, ShoppingFold, TipCard } from './Kitchen.tsx';
 import { TableForm } from './TableForm.tsx';
 
 const t = copy.dinner;
@@ -56,49 +55,33 @@ function threeOf(names: readonly string[]): [FoodArtName, FoodArtName, FoodArtNa
   return [a, b, c];
 }
 
-export function DinnerScreen() {
-  const foods = useFoodsNow();
-  const { record, loaded } = useDinner();
-  const shows = useDinnerShows(foods?.profile ?? null);
-  if (!foods) return <Redirect href="/" />;
-  if (foods.waiting || !loaded) return <HoldingScreen />;
-  if (!shows) return <Redirect href="/home" />;
-  return <Dinner foods={foods} record={record} />;
-}
-
-function WeekRow() {
-  return <LinkRow testID="dinner-week" icon="calendar-outline" title={copy.weekPlan.planLink} line={t.weekLine} onPress={() => router.push('/week')} />;
-}
-
-/** Who it's for, and the way to change it. */
-function TableRow({ table, onPress }: { table: Table; onPress: () => void }) {
+/** Who it's for, and the way to change it: over the dish's name, or on its own while there's no dish. */
+function TableRow({ table, alone = false, onPress }: { table: Table; alone?: boolean; onPress: () => void }) {
+  const words = t.forTable(table.grownups, table.kids);
   return (
-    <Pressable testID="dinner-table" accessibilityRole="button" accessibilityLabel={`${t.forTable(table.grownups, table.kids)}. ${t.changeTable}`} onPress={onPress} style={({ pressed }) => [styles.table, { opacity: pressed ? opacity.pressed : opacity.full }]}>
-      <Icon name="people-outline" tint={color.accent} small />
-      <AppText weight="semibold" tone="accent">
-        {t.forTable(table.grownups, table.kids)}
-      </AppText>
+    <Pressable testID="dinner-table" accessibilityRole="button" accessibilityLabel={`${words}. ${t.changeTable}`} hitSlop={size.hitSlop} onPress={onPress} style={({ pressed }) => [styles.table, alone ? styles.alone : null, { opacity: pressed ? opacity.pressed : opacity.full }]}>
+      {alone ? <Icon name="people-outline" tint={color.accent} small /> : null}
+      <Eyebrow>{words}</Eyebrow>
       <Icon name="create-outline" tint={color.accent} small />
     </Pressable>
   );
 }
 
-function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) {
-  const params = useLocalSearchParams<{ fresh?: string }>();
+/** `fresh`: its dinner was picked a moment ago, on Today, so it turns up here. `had`: dinner has been eaten already. */
+export function TonightPage({ foods, record, plan, had, fresh, head, back }: { foods: FoodsToday; record: DinnerRecord; plan: readonly PlannedDish[]; had: boolean; fresh: boolean; head: ReactNode; back: () => void }) {
   const { today, prefs, now, change } = foods;
-  const plan = usePlan(today);
-  const planLoaded = usePlanLoaded();
-  const [draft, setDraft] = useState<Table | null>(null);
-  const [asked, setAsked] = useState<Speed>('any');
-  // The dish there was before a pick (null: none). A new one turns up once; one that was already there is simply there.
-  const [before, setBefore] = useState<string | null | undefined>(params.fresh === '1' ? null : undefined);
-  const [none, setNone] = useState(false);
-  if (!planLoaded) return <HoldingScreen />;
-
+  const numbersOff = useNumbersOff();
   const { table } = record;
   const tonight = tonightOf(record, today);
   const dish = dishOn(plan, today, 'dinner');
   const ask = dinnerAsk({ record, prefs, now, mild: change?.mildToday ?? false, plan, today });
+  // With the table known and nothing in the way, opening the page is asking.
+  const [atOnce, setAtOnce] = useState(() => table !== null && !dish && !tonight.off && !had && rankDinners({ ...ask, speed: tonight.speed }).length > 0);
+  const [draft, setDraft] = useState<Table | null>(null);
+  const [asked, setAsked] = useState<Speed>('any');
+  // The dish there was before a pick (null: none). A new one turns up once; one that was already there is simply there.
+  const [before, setBefore] = useState<string | null | undefined>(fresh || atOnce ? null : undefined);
+  const [none, setNone] = useState(false);
 
   async function decide(speed: Speed, forTable: Table = ask.table) {
     playHaptic('milestone');
@@ -106,12 +89,24 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
     setNone((await decideTonight({ ...ask, table: forTable }, speed)) === null);
   }
 
+  const started = useRef(false);
+  const decideAtOnce = useEffectEvent(async () => {
+    if (!atOnce || started.current) return;
+    started.current = true;
+    await decideTonight(ask, tonight.speed);
+    setAtOnce(false);
+  });
+  useEffect(() => {
+    void decideAtOnce();
+  }, []);
+
+  // ---------- who's at the table: once, and again whenever she changes it
   if (!table || draft) {
     const form = draft ?? table ?? NEW_TABLE;
     const first = !table;
     return (
       <Screen
-        back={first ? goBack : () => setDraft(null)}
+        back={first ? back : () => setDraft(null)}
         leaveID="dinner-back"
         page={first ? 'first' : 'table'}
         footer={
@@ -120,15 +115,28 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
             label={first && !dish ? t.decide : t.saveTable}
             onPress={() => {
               void (async () => {
+                const deciding = first && !dish;
+                // From the form straight to the dish, with nothing in between.
+                setAtOnce(deciding);
                 await saveTable(today, form);
                 setDraft(null);
-                if (first && !dish) await decide('any', form);
+                if (deciding) await decide('any', form);
+                setAtOnce(false);
               })();
             }}
           />
         }
       >
-        <ScreenHeader title={first ? t.title : t.changeTable} line={first ? t.lineFirst : null} testID="dinner-title" />
+        {first ? (
+          <>
+            {head}
+            <AppText tone="secondary" testID="dinner-first">
+              {t.lineFirst}
+            </AppText>
+          </>
+        ) : (
+          <ScreenHeader title={t.changeTable} testID="dinner-title" />
+        )}
         <TableForm table={form} prefs={prefs} onChange={setDraft} />
         <AppText variant="small" tone="secondary">
           {t.privateNote}
@@ -145,47 +153,54 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
   const speedChips = (speed: Speed, onPick: (speed: Speed) => void) =>
     speeds.length > 1 ? <Chips testID="dinner-speed" label={t.speedLabel} options={speeds.map((s) => ({ value: s, label: t.speed[s] }))} picked={[speed]} onPick={onPick} /> : null;
 
-  // ---------- nothing picked yet, or nobody's cooking
+  // ---------- a dinner is on its way, a night off, dinner had already, or nothing of ours fits
   if (!dish) {
-    const ideas = rankDinners({ ...ask, speed: asked });
-    if (none || ideas.length === 0) {
+    if (atOnce) {
       return (
-        <Screen back={goBack} leaveID="dinner-back" footer={<PrimaryButton testID="dinner-coach" label={t.askCoach} onPress={() => router.push({ pathname: '/coach', params: { ask: 'dinner' } })} />}>
-          <ScreenHeader title={t.noneTitle} line={t.noneLine} testID="dinner-title" />
-          <TableRow table={table} onPress={editTable} />
-          <LinkGroup>
-            <WeekRow />
-          </LinkGroup>
+        <Screen back={back} leaveID="dinner-back" page="ask">
+          {head}
         </Screen>
       );
     }
+    const ideas = rankDinners({ ...ask, speed: asked });
+    if (none || ideas.length === 0) {
+      return (
+        <Screen back={back} leaveID="dinner-back" page="ask" footer={<PrimaryButton testID="dinner-coach" label={t.askCoach} onPress={() => router.push({ pathname: '/coach', params: { ask: 'dinner' } })} />}>
+          {head}
+          <Section title={t.noneTitle} line={t.noneLine} testID="dinner-none">
+            <TableRow alone table={table} onPress={editTable} />
+          </Section>
+        </Screen>
+      );
+    }
+    const title = tonight.off ? t.offTitle : had ? t.doneTitle : t.homeTitle;
+    const line = tonight.off ? t.offLine : had ? t.hadLine : t.homeLine;
     return (
-      <Screen back={goBack} leaveID="dinner-back" footer={<PrimaryButton testID="dinner-decide" label={t.decide} onPress={() => void decide(asked)} />}>
-        <ScreenHeader title={tonight.off ? t.offTitle : t.homeTitle} line={tonight.off ? t.offLine : t.homeLine} testID="dinner-title" />
-        <TableRow table={table} onPress={editTable} />
+      <Screen back={back} leaveID="dinner-back" page="ask" footer={<PrimaryButton testID="dinner-decide" label={t.decide} onPress={() => void decide(asked)} />}>
+        {head}
+        <Section title={title} line={line} testID="dinner-ask">
+          <TableRow alone table={table} onPress={editTable} />
+        </Section>
         {tonight.off ? null : <EmptyState art={threeOf(ideas.map((p) => p.recipe.name))} />}
         {speedChips(asked, setAsked)}
-        <LinkGroup>
-          <WeekRow />
-        </LinkGroup>
       </Screen>
     );
   }
 
   const recipe = dinnerNamed(dish.recipe.name);
+  const name = recipe?.name ?? dish.recipe.name;
 
   // ---------- cooked
   if (dish.cooked) {
     return (
-      <Screen back={goBack} leaveID="dinner-back">
-        <ScreenHeader title={t.doneTitle} line={t.doneLine(recipe?.name ?? dish.recipe.name)} testID="dinner-title" />
-        <Card testID="dinner-done">
-          <DishPicture name={recipe?.name ?? dish.recipe.name} />
-          <Point icon="snow-outline" text={t.tips.keep} />
-        </Card>
-        <LinkGroup>
-          <WeekRow />
-        </LinkGroup>
+      <Screen back={back} leaveID="dinner-back" page="done">
+        {head}
+        <Section title={t.doneTitle} line={t.doneLine(name)} testID="dinner-finished">
+          <Card testID="dinner-done">
+            <DishPicture name={name} />
+            <Point icon="snow-outline" text={t.tips.keep} />
+          </Card>
+        </Section>
       </Screen>
     );
   }
@@ -194,26 +209,26 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
   const plates = platesFor(table);
   const ranked = rankDinners({ ...ask, speed: 'any' });
   const why = recipe ? (ranked.find((p) => p.recipe.key === recipe.key)?.why ?? null) : null;
+  const minutes = recipe?.minutes ?? dish.recipe.minutes ?? null;
   const facts: DishFacts = {
-    name: recipe?.name ?? dish.recipe.name,
+    eyebrow: <TableRow table={table} onPress={editTable} />,
+    name,
     hook: recipe?.hook ?? null,
     reason: why && why !== 'good' ? copy.feelGood.why[why] : null,
-    minutes: recipe?.minutes ?? dish.recipe.minutes ?? null,
-    proteinG: recipe?.proteinG ?? dish.recipe.proteinG,
+    facts: [...(minutes === null ? [] : [t.minutes(minutes)]), ...(numbersOff ? [] : [t.onYourPlate(recipe?.proteinG ?? dish.recipe.proteinG)])],
   };
   const turning = before !== undefined && before !== dish.id ? ranked.filter((p) => p.recipe.key !== recipe?.key).slice(0, TURNS).map((p) => p.recipe.name) : [];
   const clash = recipe ? clashWith(recipe, prefs, table) : null;
   const pickedHere = recipe !== null && tonight.seen.includes(recipe.key);
   const careful = table.avoid.length > 0 || prefsForTable(prefs, table).avoid.length > 0 || table.noMeat;
   const things = thingsOn(dish, record);
-  const forWho = t.forTable(table.grownups, table.kids);
 
   function send() {
     if (!dish || !table) return;
     const kid = table.kids > 0 ? kidLines(recipe, table, prefs, today) : null;
     const message = dinnerText({
-      title: t.shareTonight(facts.name),
-      forWho,
+      title: t.shareTonight(name),
+      forWho: t.forTable(table.grownups, table.kids),
       needTitle: t.shareNeed,
       lines: things.map((thing) => thing.line),
       stepsTitle: t.shareSteps,
@@ -226,14 +241,13 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
 
   return (
     <Screen
-      back={goBack}
+      back={back}
       leaveID="dinner-back"
+      page="dish"
       footer={<PrimaryButton testID="dinner-cook" label={t.cook} leading={<Icon name="flame" tint={color.onPrimary} />} onPress={() => cookTonight(today, dish)} />}
     >
-      <ScreenHeader title={t.title} testID="dinner-title" />
-      <TableRow table={table} onPress={editTable} />
-
-      <DishCard key={dish.id} dish={facts} turning={turning}>
+      {head}
+      <DishCard key={dish.id} id="dinner" dish={facts} turning={turning}>
         {clash ? (
           <Point icon="alert-circle-outline" text={t.clash[clash]} testID="dinner-clash" />
         ) : !recipe && careful ? (
@@ -247,21 +261,18 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
       </DishCard>
       {speedChips(tonight.speed, (speed) => void (recipe && fitsSpeed(recipe, speed) ? setSpeed(today, speed) : decide(speed)))}
 
-      {table.kids > 0 ? <KidPlate recipe={recipe} table={table} prefs={prefs} today={today} /> : null}
-      <NeedSection dish={dish} things={things} record={record} today={today} own={recipe === null} />
-      <Section title={t.goodTitle}>
-        <TipCard tips={recipe ? tipsFor(recipe, plates) : ['keep']} />
-      </Section>
-
-      <LinkGroup>
+      <LinkGroup testID="dinner-more">
+        {table.kids > 0 ? (
+          <FoldRow testID="dinner-open-kids" icon="happy-outline" title={t.kidPlate(table.kids)} line={t.kidLine(table.small)}>
+            <KidPlate recipe={recipe} table={table} prefs={prefs} today={today} />
+          </FoldRow>
+        ) : null}
+        <ShoppingFold dish={dish} things={things} record={record} today={today} own={recipe === null} />
+        <FoldRow testID="dinner-open-tips" icon="bulb-outline" title={t.goodTitle} line={t.goodLine}>
+          <TipCard tips={recipe ? tipsFor(recipe, plates) : ['keep']} />
+        </FoldRow>
         {canShare ? <LinkRow testID="dinner-send" icon="paper-plane-outline" title={t.send} line={t.sendLine} onPress={send} /> : null}
-        <WeekRow />
-        <LinkRow
-          testID="dinner-off"
-          icon="moon-outline"
-          title={t.off}
-          onPress={() => void nightOff(today)}
-        />
+        <LinkRow testID="dinner-off" icon="moon-outline" title={t.off} onPress={() => void nightOff(today)} />
       </LinkGroup>
       <AppText variant="small" tone="secondary" testID="dinner-private">
         {t.privateNote}
@@ -271,5 +282,6 @@ function Dinner({ foods, record }: { foods: FoodsToday; record: DinnerRecord }) 
 }
 
 const styles = sheet(() => ({
-  table: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.sm, minHeight: size.touchMin, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: color.borderGold, backgroundColor: color.surface },
+  table: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.sm },
+  alone: { minHeight: size.touchMin, paddingHorizontal: spacing.md, borderRadius: radius.pill, borderWidth: size.hairline, borderColor: color.borderGold, backgroundColor: color.surface },
 }));

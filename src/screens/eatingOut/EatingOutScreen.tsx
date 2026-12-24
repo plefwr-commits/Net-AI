@@ -3,10 +3,11 @@
 // order: the orders there with the most protein, best first, each with
 // power-ups that add more. The top one starts in your order, so logging is one
 // tap; the bar shows where it gets today. Logging goes back to Home, which
-// celebrates the whole order at once.
+// celebrates the whole order at once. It's also one of the pages of "What should
+// I eat?", with that page's title and tabs on top until a place is picked.
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
 import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '@core/eatingOut.ts';
@@ -61,7 +62,8 @@ function goHome() {
   else router.replace('/home');
 }
 
-export function EatingOutScreen() {
+/** `head`: the title and tabs of the page it's on, in place of its own. */
+export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
   const params = useLocalSearchParams<{ from?: string; place?: string }>();
   const profile = useProfile();
   // Stage 45: numbers off hides calories here too.
@@ -282,8 +284,8 @@ export function EatingOutScreen() {
 
   // ---------- Where are you eating? ----------
   return (
-    <Screen key="pick" close={goHome} leaveID="out-back">
-      <ScreenHeader title={copy.eatingOut.title} kicker={copy.eatingOut.kicker} />
+    <Screen key="pick" back={head ? goHome : undefined} close={goHome} leaveID="out-back">
+      {head ?? <ScreenHeader title={copy.eatingOut.title} kicker={copy.eatingOut.kicker} />}
       {phase.notice ? (
         <AppText tone="secondary" testID="out-notice">
           {phase.notice}

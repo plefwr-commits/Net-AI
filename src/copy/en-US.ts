@@ -40,6 +40,7 @@ import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { safeFoodCopy } from './safeFoodCopy.ts';
 import { visitCopy } from './visitCopy.ts';
 import { dinnerCopy } from './dinnerCopy.ts';
+import { eatCopy } from './eatCopy.ts';
 import { whyCopy } from './whyCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
@@ -1253,7 +1254,7 @@ const en = {
     move: (activity: string, minutes: number) => `Your go-to is ${activity}, usually ${formatNumber(minutes)} min.`,
     cookedTitle: 'Your signature dish',
     cooked: (name: string, n: number) => `${name}: cooked ${formatNumber(n)} times.`,
-    usingIt: 'Using it in your meal ideas, What fits next, Cook this and workout ideas.',
+    usingIt: 'Using it in your meal ideas, recipes and workout ideas.',
     useSwitch: 'Use what I learn',
     useSwitchDetail: 'Suggestions lean toward what you love. Nothing new leaves your phone but a few food and workout types.',
     off: "Learning is off. Turn it on and I'll tailor your suggestions again.",
@@ -2294,6 +2295,7 @@ const en = {
   /** Why do I feel like this? */
   why: whyCopy,
   dinner: dinnerCopy,
+  eat: eatCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

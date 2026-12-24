@@ -50,7 +50,6 @@ export const dinnerCopyEs: Widen<typeof dinnerCopy> = {
   avoidYours: (list: string) => `Lo que tú evitas ya cuenta: ${list}.`,
   meat: 'Carne',
 
-  tonight: 'Esta noche',
   minutes: (n: number) => `${n} min`,
   onYourPlate: (grams: number) => `${grams}g de proteína en tu plato`,
   factJoin: ', ',
@@ -72,6 +71,7 @@ export const dinnerCopyEs: Widen<typeof dinnerCopy> = {
   ownDish: 'Esta no es de nuestras cenas, así que revisa si lleva algo que alguien no puede comer.',
 
   kidPlate: (kids: number) => (kids === 1 ? 'El plato de tu niño o niña' : 'Los platos de los niños'),
+  kidLine: (small: boolean) => (small ? 'Cómo servirlo y qué cortar en trozos pequeños' : 'Cómo servirlo para que se animen a probar'),
   plates: {
     'turkey-meatball-spaghetti': 'Aparta espagueti solo, con unas albóndigas al lado y la salsa en un tazón pequeño para remojar.',
     'chicken-quesadillas': 'Haz la suya solo con queso, o con queso y pollo. Los frijoles y la salsa van aparte.',
@@ -150,16 +150,17 @@ export const dinnerCopyEs: Widen<typeof dinnerCopy> = {
   },
   smallBaby: 'Los bebés de menos de 1 año necesitan su propia comida.',
 
-  needTitle: 'Lo que necesitas',
+  listTitle: 'Lista de compras',
+  toGet: (n: number) => (n === 0 ? 'Lo tienes todo' : n === 1 ? '1 cosa por comprar' : `${n} cosas por comprar`),
+  listReady: 'Todo lo que necesitas está ahí',
   needLine: 'Marca lo que tienes en casa. Los aceites, las especias y lo seco siguen con su marca la próxima vez.',
   asWritten: 'Estas cantidades son las de tu receta.',
   addRest: (n: number) => (n === 1 ? 'Poner 1 cosa en mi lista' : `Poner ${n} cosas en mi lista`),
-  allHome: 'Lo tienes todo. No hay nada que comprar.',
-  listed: 'Lo demás está en tu lista de compras.',
   openList: 'Abrir mi lista',
 
   cook: 'Empezar a cocinar',
   goodTitle: 'Bueno saberlo',
+  goodLine: 'Lo que ayuda mientras cocinas',
   tips: {
     rice: 'Empieza por el arroz. 1 taza seca rinde unas 3 tazas cocidas.',
     quinoa: 'Empieza por la quinoa. 1 taza seca rinde unas 3 tazas cocidas.',
@@ -174,12 +175,12 @@ export const dinnerCopyEs: Widen<typeof dinnerCopy> = {
 
   send: 'Mandársela a quien cocina',
   sendLine: 'El plato, las cantidades y los pasos',
-  weekLine: 'Elige una cena para cada noche',
   weekFor: (grownups: number, kids: number) => `Las cenas y las compras son para ${people(grownups, kids)}.`,
   off: 'Hoy no voy a cocinar',
   offTitle: 'La noche libre',
   offLine: 'Que cocine alguien más, o nadie. Puedes cambiar de idea cuando quieras.',
   doneTitle: 'La cena está lista',
+  hadLine: '¿Alguien más va a cenar? Un toque elige una cena.',
   doneLine: (dish: string) => `${dish}. Una cosa menos en tu cabeza.`,
   noneTitle: 'Ninguna de nuestras cenas les va bien a todos todavía',
   noneLine: 'El Coach puede inventar una. Dile quién come y qué evitar.',
