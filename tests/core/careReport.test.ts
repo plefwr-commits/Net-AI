@@ -4,6 +4,7 @@ import {
   cleanReportPrefs,
   defaultParts,
   EMPTY_REPORT_PREFS,
+  isVisitPageReminderId,
   isVisitReminderId,
   NAME_MAX_CHARS,
   NOTE_MAX_CHARS,
@@ -276,6 +277,7 @@ describe('prefs', () => {
         notes: 'x'.repeat(NOTE_MAX_CHARS + 50),
         name: 'y'.repeat(NAME_MAX_CHARS + 5),
         visit: '2026-12-20',
+        visitPage: true,
         lastMadeAt: '2026-12-10T10:00:00.000Z',
         made: 3,
       }),
@@ -286,6 +288,7 @@ describe('prefs', () => {
       notes: 'x'.repeat(NOTE_MAX_CHARS),
       name: 'y'.repeat(NAME_MAX_CHARS),
       visit: '2026-12-20',
+      visitPage: true,
       lastMadeAt: '2026-12-10T10:00:00.000Z',
       made: 3,
     });
@@ -304,5 +307,11 @@ describe('prefs', () => {
     expect(id.startsWith(REMINDER_ID_PREFIX)).toBe(true);
     expect(isVisitReminderId(id)).toBe(true);
     expect(isVisitReminderId(`${REMINDER_ID_PREFIX}2026-12-11`)).toBe(false);
+    expect(isVisitPageReminderId(id)).toBe(false);
+    // The page for her doctor has its own, which is still a visit's.
+    const hers = visitReminderId('2026-12-11', true);
+    expect(hers).not.toBe(id);
+    expect(isVisitReminderId(hers)).toBe(true);
+    expect(isVisitPageReminderId(hers)).toBe(true);
   });
 });

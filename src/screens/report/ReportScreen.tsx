@@ -9,7 +9,7 @@
 
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import {
   availableParts,
@@ -29,9 +29,8 @@ import {
   type ReportPrefs,
   type ReportRange,
   reportSpan,
-  VISIT_DAYS_AHEAD,
 } from '@core/careReport.ts';
-import { addDays, daysBetween, isoWeekday, toAppDay } from '@core/days.ts';
+import { daysBetween, toAppDay } from '@core/days.ts';
 import { feelPatterns } from '@core/feel.ts';
 import { fiberTargetG } from '@core/plants.ts';
 import type { LocalDate } from '@core/types.ts';
@@ -72,6 +71,7 @@ import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { PART_ICON, PART_TONE, ReportPaper } from './ReportPaper.tsx';
+import { VisitDay } from './VisitDay.tsx';
 
 const MINUTE_MS = 60_000;
 const t = copy.report;
@@ -111,53 +111,6 @@ function PartChip({ part, on, line, empty, onToggle }: { part: ReportPart; on: b
       </View>
       <Icon name={on ? 'checkmark-circle' : 'add-circle-outline'} tint={on ? color.accent : color.textMuted} small />
     </Pressable>
-  );
-}
-
-/** The next four weeks as day chips, and "Not set" to clear it. */
-function VisitPicker({ today, visit, onPick }: { today: LocalDate; visit: LocalDate | null; onPick: (day: LocalDate | null) => void }) {
-  const days = Array.from({ length: VISIT_DAYS_AHEAD }, (_, i) => addDays(today, i));
-  return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.visitRow} testID="report-visit-days">
-      <Pressable
-        testID="report-visit-none"
-        accessibilityRole="radio"
-        accessibilityState={{ selected: visit === null }}
-        accessibilityLabel={t.visitClear}
-        onPress={() => onPick(null)}
-        style={({ pressed }) => [styles.visitDay, visit === null ? styles.visitOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
-      >
-        <Icon name="close" tint={visit === null ? color.onPrimary : color.textMuted} small />
-        <AppText variant="caption" weight="semibold" tone={visit === null ? 'onPrimary' : 'muted'}>
-          {t.visitNone}
-        </AppText>
-      </Pressable>
-      {days.map((day) => {
-        const on = day === visit;
-        const [, m, d] = day.split('-').map(Number);
-        return (
-          <Pressable
-            key={day}
-            testID={`report-visit-${day}`}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: on }}
-            accessibilityLabel={t.visitDayLabel(longDay(day))}
-            onPress={() => onPick(day)}
-            style={({ pressed }) => [styles.visitDay, on ? styles.visitOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
-          >
-            <AppText variant="caption" weight="semibold" tone={on ? 'onPrimary' : 'muted'}>
-              {t.weekdaysShort[isoWeekday(day) - 1]}
-            </AppText>
-            <AppText variant="bodyLarge" weight="semibold" tone={on ? 'onPrimary' : 'default'}>
-              {String(d)}
-            </AppText>
-            <AppText variant="caption" tone={on ? 'onPrimary' : 'muted'}>
-              {copy.months[m - 1]}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
   );
 }
 
@@ -210,7 +163,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
   }
 
   function pickVisit(day: LocalDate | null) {
-    choose({ visit: day });
+    choose({ visit: day, visitPage: false });
     track('report_visit_set', day === null ? { cleared: true } : { days: daysBetween(today, day) });
     void resyncReminders();
   }
@@ -447,7 +400,7 @@ function ReportBody({ profile, prefs, report, today, numbersOff, glp1On, hasFull
         <AppText variant="small" tone="secondary">
           {t.visitBody}
         </AppText>
-        <VisitPicker today={today} visit={visit} onPick={pickVisit} />
+        <VisitDay testID="report-visit" today={today} visit={visit} onPick={pickVisit} />
         {visit ? (
           <AppText variant="small" weight="semibold" tone={remindersOff ? 'muted' : 'accent'} testID="report-visit-line">
             {visit === today ? t.visitToday : remindersOff ? t.visitRemindersOff : t.visitSet(longDay(visit))}
@@ -565,18 +518,6 @@ const styles = sheet(() => ({
     borderColor: color.border,
     borderStyle: 'dashed',
   },
-  visitRow: { gap: spacing.xs, paddingVertical: spacing.xs },
-  visitDay: {
-    width: size.reportVisitDay,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-  },
-  visitOn: { backgroundColor: color.chosen, borderColor: color.chosen },
   doneTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   doneIcon: { width: size.touchMin, height: size.touchMin, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accent },
   doneActions: { gap: spacing.xs },

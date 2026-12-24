@@ -418,12 +418,14 @@ export interface ReportPrefs {
   name: string;
   /** The next visit, for a reminder the evening before. */
   visit: LocalDate | null;
+  /** Better help 4: the day was set on the page for her visit, so the reminder opens that one. */
+  visitPage: boolean;
   /** When the last report was made (ISO), and how many have been made. */
   lastMadeAt: string | null;
   made: number;
 }
 
-export const EMPTY_REPORT_PREFS: ReportPrefs = { audience: 'dietitian', range: 28, parts: null, notes: '', name: '', visit: null, lastMadeAt: null, made: 0 };
+export const EMPTY_REPORT_PREFS: ReportPrefs = { audience: 'dietitian', range: 28, parts: null, notes: '', name: '', visit: null, visitPage: false, lastMadeAt: null, made: 0 };
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -439,6 +441,7 @@ export function cleanReportPrefs(raw: unknown): ReportPrefs {
     notes: typeof r.notes === 'string' ? r.notes.slice(0, NOTE_MAX_CHARS) : '',
     name: typeof r.name === 'string' ? r.name.slice(0, NAME_MAX_CHARS) : '',
     visit: typeof r.visit === 'string' && DATE.test(r.visit) ? r.visit : null,
+    visitPage: r.visitPage === true,
     lastMadeAt: typeof r.lastMadeAt === 'string' && !Number.isNaN(Date.parse(r.lastMadeAt)) ? r.lastMadeAt : null,
     made: typeof r.made === 'number' && Number.isInteger(r.made) && r.made >= 0 ? r.made : 0,
   };
@@ -452,12 +455,18 @@ export function upcomingVisit(prefs: Pick<ReportPrefs, 'visit'>, today: LocalDat
 /** The evening before a visit, at 7pm, the reminder says the report is one tap away. */
 export const VISIT_REMINDER_MINUTES = 19 * 60;
 export const VISIT_REMINDER_TAG = '-visit';
-/** How far ahead a visit can be set. */
-export const VISIT_DAYS_AHEAD = 28;
+/** The one that opens the page for her visit. The phone lists its notes by id, so it doesn't say more than that. */
+const VISIT_PAGE_TAG = '-page';
+/** How far ahead a visit can be set: three months, since many are booked that early. */
+export const VISIT_DAYS_AHEAD = 90;
 
-/** The reminder's id, on the evening before the visit. */
-export function visitReminderId(eve: LocalDate): string {
-  return `${REMINDER_ID_PREFIX}${eve}${VISIT_REMINDER_TAG}`;
+/** The reminder's id, on the evening before the visit. `page`: it opens the page for her visit, not the report. */
+export function visitReminderId(eve: LocalDate, page = false): string {
+  return `${REMINDER_ID_PREFIX}${eve}${page ? VISIT_PAGE_TAG : ''}${VISIT_REMINDER_TAG}`;
+}
+
+export function isVisitPageReminderId(id: string): boolean {
+  return isVisitReminderId(id) && id.endsWith(`${VISIT_PAGE_TAG}${VISIT_REMINDER_TAG}`);
 }
 
 export function isVisitReminderId(id: string): boolean {

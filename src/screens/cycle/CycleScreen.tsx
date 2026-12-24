@@ -57,8 +57,10 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { openPhoneSettings, setMonthNote } from '@/reminders/index.ts';
+import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, readable, size, spacing } from '@/theme/tokens.ts';
+import { visitApplies } from '@/visit/visitPrefs.ts';
 
 import { BledLine, daysSinceLast, FocusChips, LongSince, nextLine, PHASE_ICON, ReadyList, StartButton, SymptomCheck } from './CycleParts.tsx';
 
@@ -91,7 +93,7 @@ export function CycleScreen() {
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
   const memory = useCoachMemory();
-  const { topics, days: felt } = useFeelGood();
+  const { topics, days: felt, on: checkinOn } = useFeelGood();
   const [noteBlocked, setNoteBlocked] = useState(false);
   const [turnedOn, setTurnedOn] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -557,6 +559,7 @@ export function CycleScreen() {
             </View>
           ))}
         </Card>
+        {visitApplies(profile.sex, checkinOn, cycle.on) ? <VisitLink testID="cycle-visit" /> : null}
       </Section>
 
       <View style={styles.note}>

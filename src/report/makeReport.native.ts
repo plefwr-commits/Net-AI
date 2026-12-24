@@ -4,7 +4,7 @@
 // crashing.
 
 import { requireOptionalNativeModule } from 'expo';
-import { File, Paths } from 'expo-file-system';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
@@ -24,10 +24,14 @@ interface PrintModuleLike {
 
 const printer = requireOptionalNativeModule<PrintModuleLike>('ExpoPrint');
 
+/** The PDFs made here, in one place so they can all be deleted. */
+const folder = () => new Directory(Paths.cache, 'pages');
+
 /** The PDF under a readable name; the printed file as it is if that fails. */
 async function named(uri: string, fileName: string): Promise<string> {
   try {
-    const target = new File(Paths.cache, `${fileName}.pdf`);
+    folder().create({ intermediates: true, idempotent: true });
+    const target = new File(folder(), `${fileName}.pdf`);
     if (target.exists) target.delete();
     await new File(uri).move(target);
     return target.uri;
@@ -70,6 +74,14 @@ export const reportMaker: ReportMaker = {
       return true;
     } catch {
       return false;
+    }
+  },
+  forget() {
+    try {
+      const pages = folder();
+      if (pages.exists) pages.delete();
+    } catch {
+      // The phone empties its cache by itself.
     }
   },
 };

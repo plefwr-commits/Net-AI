@@ -230,6 +230,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    mchb.hrsa.gov/national-maternal-mental-health-hotline.
    Ask an OB, a midwife or a registered dietitian to read the Pregnancy and new baby page
    and the answers in "Is it safe to eat?" (src/copy/safeFoodCopy.ts, and es/ for Spanish).
+   Ask a doctor or midwife to read the questions on the page for a doctor's visit too
+   (src/copy/visitCopy.ts, `ask`).
    They follow US advice, but a professional should check them before anyone relies on them.
 6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
    that AI estimates are not medical advice, that the GLP-1 and cycle modes never give

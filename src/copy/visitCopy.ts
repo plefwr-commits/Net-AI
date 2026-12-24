@@ -1,0 +1,178 @@
+// Better help 4: the page she takes to her doctor. Plain data and small
+// functions, no imports. Every function takes plain numbers or strings (the copy
+// guard calls them that way).
+//
+// `page` is what's on the page itself, in her voice, since she is the one who
+// hands it over. It has its own month names, so the page can be in English while
+// the app speaks Spanish. It says what she noted and never why.
+
+const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
+
+export const visitCopy = {
+  // ---------- ways in
+  rowTitle: "For your doctor's visit",
+  rowLine: 'Your dates, how you have felt and your questions on one page',
+  rowSoon: (day: string) => `Visit ${day}. Your page is ready.`,
+  rowToday: 'Your visit is today. Your page is ready.',
+  helpRow: 'Take it to your doctor',
+  helpLine: 'What you have noted, on one page',
+
+  // ---------- the screen
+  title: 'For your visit',
+  line: 'One page to hand over or read from, so nothing slips your mind in the room.',
+  emptyTitle: 'Your page fills in as you go',
+  emptyLine: 'Each day you check in adds to it. You can start with what you want help with and your questions.',
+  whole: 'Show it on my phone',
+  share: 'Share or save',
+  shareWeb: 'Print or save',
+  making: 'Making your page',
+  shareTitle: 'Share your page',
+  opened: 'Your print window is open. You can save it as a PDF there.',
+  fileName: (date: string) => `My visit ${date}`,
+
+  mainTitle: 'What do you want help with most?',
+  mainLine: 'It goes at the top. Say this one first, since visits go fast.',
+  mainPlaceholder: 'In your own words',
+
+  questionsTitle: 'Questions to ask',
+  questionsLine: 'Tap to put one on your page or take it off. Three is a good number for one visit.',
+  fromDays: 'From your days',
+  anyTime: 'Good to ask',
+  ownPlaceholder: 'Write your own question',
+  ownAdd: 'Add',
+  ownFull: 'That is a lot of questions already. Take one off to add another.',
+  ownRemove: (q: string) => `Take off: ${q}`,
+
+  careTitle: 'What you take',
+  careLine: 'Medicines, vitamins, birth control, teas. Allergies too.',
+  carePlaceholder: 'Name, how much, how often',
+
+  partsTitle: 'What goes on the page',
+  partsLine: 'Take off anything you would rather keep to yourself.',
+  parts: {
+    name: 'My name',
+    stage: 'Pregnancy or baby',
+    periods: 'My periods',
+    signs: 'How my body felt',
+    changes: 'Hot flashes and more',
+    triggers: 'What goes with them',
+    days: 'Sleep, energy and mood',
+  },
+  datesFix: 'Fix my period dates',
+  datesAdd: 'Add my last period',
+  datesLine: 'It is the first thing most doctors ask about.',
+
+  languageTitle: 'The language of your page',
+  languageLine: 'What you type stays as you wrote it.',
+  languages: { es: 'Spanish', en: 'English' },
+
+  dayTitle: 'When is your visit?',
+  dayBody: 'Pick the day, and your phone reminds you the evening before.',
+  dayBodyWeb: 'Pick the day, and it shows on your Health tab.',
+  daySet: (day: string) => `Visit ${day}. A reminder comes the evening before at 7pm.`,
+  daySetWeb: (day: string) => `Visit ${day}.`,
+  dayToday: 'Your visit is today. You have your page, and that is most of the work.',
+  /** On the lock screen, where anyone can read it. */
+  reminderTitle: 'Your visit is tomorrow',
+  reminderBody: 'Your page is one tap away. Add anything you still want to ask.',
+
+  foodRow: 'Seeing a dietitian?',
+  foodLine: 'Your food report has what you eat',
+  /** The food report's line on the Health tab, next to this one. */
+  reportLine: 'What you eat, as a PDF for a dietitian or trainer',
+
+  privacy: 'This page stays on your phone. Nobody gets it unless you share it.',
+
+  // ---------- Coach
+  coach: 'Go in with one page. It has your dates, how you have felt and your questions, and you can hand over your phone or share it. Put what you want help with most at the top, and say that first.',
+
+  // ---------- the page itself
+  page: {
+    title: 'For my visit',
+    made: (date: string) => `Made ${date}`,
+    date: (month: number, day: number, year: number) => (year > 0 ? `${MONTHS[(month + 11) % 12]} ${day}, ${year}` : `${MONTHS[(month + 11) % 12]} ${day}`),
+    main: 'What I want help with most',
+    questions: 'My questions',
+    stage: 'Right now',
+    pregnant: 'Pregnant',
+    pregnantWeeks: (n: number) => `${n} ${plural(n, 'week', 'weeks')} pregnant`,
+    due: 'Due around',
+    noDue: 'No due date yet',
+    either: 'Pregnant or breastfeeding',
+    born: (date: string) => `My baby was born ${date}`,
+    weeksAgo: (n: number) => (n < 1 ? 'Less than a week ago' : `${n} ${plural(n, 'week', 'weeks')} ago`),
+    monthsAgo: (n: number) => `${n} ${plural(n, 'month', 'months')} ago`,
+    feeding: 'Breastfeeding or pumping',
+    periods: 'My periods',
+    last: 'Last one I noted started',
+    daysAgo: (n: number) => (n === 0 ? 'Today' : `${n} ${plural(n, 'day', 'days')} ago`),
+    before: 'Before that',
+    apart: 'From one to the next',
+    days: (n: number) => `${n} ${plural(n, 'day', 'days')}`,
+    range: (a: number, b: number) => `${a} to ${b} days`,
+    length: 'One usually lasts',
+    felt: 'How I have felt',
+    since: (from: string, to: string) => `${from} to ${to}, out of the days I noted`,
+    of: (n: number, of: number) => `${n} of ${of} days`,
+    rows: {
+      heavy: 'Heavy flow',
+      cramps: 'Cramps',
+      headache: 'Headaches',
+      swelling: 'Swelling',
+      queasy: 'Nausea',
+      heartburn: 'Heartburn',
+      backedUp: 'Constipation',
+      sore: 'Soreness',
+      bloating: 'Bloating',
+      tender: 'Sore breasts',
+      flashes: 'Hot flashes',
+      sweats: 'Night sweats',
+      achy: 'Achy joints',
+      foggy: 'Foggy head',
+      sleep: 'Slept badly',
+      energy: 'Low energy',
+      mood: 'Low mood',
+      calm: 'A lot of stress',
+      gut: 'Upset stomach',
+    },
+    timing: { before: 'Mostly in the week before my period', during: 'Mostly during my period' },
+    most: (n: number) => `Up to ${n} in one day`,
+    triggers: { caffeine: 'caffeine', alcohol: 'alcohol', spicy: 'spicy food' },
+    goes: (list: string) => `More hot flashes on days with ${list}`,
+    and: (a: string, b: string) => `${a} and ${b}`,
+    care: 'What I take, and allergies',
+    foot: 'I noted these myself in the Net AI app. They are notes, not a diagnosis.',
+    ask: {
+      bled: 'I bled after a year or more without a period. What should we check?',
+      pressure: 'I have had headaches or swelling. Can we check my blood pressure?',
+      heavy: 'My periods are heavy. What can help, and should we check my iron?',
+      missing: 'I have not had a period in over three months. What could be the reason?',
+      shifting: 'My periods have changed. Is this perimenopause, and what comes next?',
+      close: 'My periods often come less than 21 days apart. What could be the reason?',
+      far: 'My periods often come more than 35 days apart. What could be the reason?',
+      uneven: 'My periods come at different times each month. What could be the reason?',
+      flashes: 'Hot flashes or night sweats come often. What can help, with hormones and without?',
+      cramps: 'I often have cramps. What can help, and should we look for a cause?',
+      headaches: 'My headaches come around my period. What can help?',
+      moodBefore: 'My mood drops in the week before my period. What can help?',
+      mood: 'I have felt low a lot lately. Can we talk about it?',
+      nausea: 'I feel sick on many days. What is safe to take?',
+      tired: 'I am often tired. Should we check my iron and my thyroid?',
+      sleep: 'I often sleep badly. What can help?',
+      stress: 'I have been under a lot of stress. What kind of support is there?',
+      gut: 'My stomach is often upset. What could be behind it?',
+      tests: 'Which tests come next, and what are they for?',
+      safeMeds: 'Is everything I take safe right now?',
+      nightCall: 'Who do I call at night or on a weekend?',
+      birth: 'What are my choices for the birth, and what if plans change?',
+      healing: 'Am I healing the way I should?',
+      moving: 'When can I exercise again, and what should I start with?',
+      feedMeds: 'Which medicines are safe while I breastfeed?',
+      feelings: 'Can we talk about how I have been feeling since the birth?',
+      screenings: 'Am I due for any tests, screenings or vaccines?',
+      results: 'How and when will I get my results?',
+      comeBack: 'What should I watch for, and when should I come back?',
+    },
+  },
+};

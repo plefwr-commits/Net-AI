@@ -206,7 +206,7 @@ describe('Health hub', () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('A PDF for your dietitian, doctor or trainer');
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('What you eat, as a PDF for a dietitian or trainer');
     await fireEvent.press(screen.getByTestId('health-report'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/report', params: { from: 'health' } });
 
@@ -219,5 +219,33 @@ describe('Health hub', () => {
     // A visit that has passed is forgotten.
     await act(async () => setReportPrefs({ visit: '2026-12-01' }));
     expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('Last made Nov 28');
+  });
+
+  it("has the page for her doctor's visit next to it, and says each visit once (Better help 4)", async () => {
+    await open(profile);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    const line = (id: string) => allText(screen.getByTestId(id)).join('');
+    expect(line('health-visit-line')).toBe('Your dates, how you have felt and your questions on one page');
+    await fireEvent.press(screen.getByTestId('health-visit'));
+    expect(router.push).toHaveBeenCalledWith('/visit');
+    await act(async () => setReportPrefs({ visit: '2026-12-08', visitPage: true }));
+    expect(line('health-visit-line')).toBe('Visit Tue, Dec 8. Your page is ready.');
+    expect(line('health-report-line')).toBe('What you eat, as a PDF for a dietitian or trainer');
+    // Set from the food report, it's said there.
+    await act(async () => setReportPrefs({ visit: '2026-12-08', visitPage: false }));
+    expect(line('health-visit-line')).toBe('Your dates, how you have felt and your questions on one page');
+    expect(line('health-report-line')).toBe('Visit Tue, Dec 8. Your report is one tap away.');
+  });
+
+  it('is unchanged for a man', async () => {
+    await clearFeelGood('user-1', { erase: true });
+    await open({ ...profile, sex: 'male' });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(screen.queryByTestId('health-visit')).toBeNull();
+    expect(allText(screen.getByTestId('health-report-line')).join('')).toBe('A PDF for your dietitian, doctor or trainer');
   });
 });

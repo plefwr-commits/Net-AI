@@ -36,6 +36,7 @@ import { playSound } from '@/lib/sounds.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
 import { colorMap } from '@/theme/perLook.ts';
+import { VisitRow } from '@/screens/visit/VisitLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -360,11 +361,13 @@ function CycleEntry({ today }: { today: LocalDate }) {
 }
 
 /** Stage 51: the way into the report for a dietitian, doctor or trainer, with the next visit once there is one. */
-function ReportEntry({ today, timeZone }: { today: LocalDate; timeZone: string }) {
+function ReportEntry({ today, timeZone, beside }: { today: LocalDate; timeZone: string; /** The page for her doctor's visit is on this tab too. */ beside: boolean }) {
   const prefs = useReportPrefs();
   const t = copy.report;
-  const visit = prefs.visit !== null && prefs.visit >= today ? prefs.visit : null;
-  const line = visit === today ? t.entryVisitToday : visit ? t.entryVisit(weekdayDay(visit)) : prefs.lastMadeAt ? t.lastMade(shortDay(toAppDay(prefs.lastMadeAt, timeZone).date)) : t.entryLine;
+  // One visit is said once: on the row it was set from.
+  const visit = prefs.visit !== null && prefs.visit >= today && !(beside && prefs.visitPage) ? prefs.visit : null;
+  const line =
+    visit === today ? t.entryVisitToday : visit ? t.entryVisit(weekdayDay(visit)) : prefs.lastMadeAt ? t.lastMade(shortDay(toAppDay(prefs.lastMadeAt, timeZone).date)) : beside ? copy.visit.reportLine : t.entryLine;
   return (
     <LinkRow
       testID="health-report"
@@ -404,6 +407,7 @@ function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; 
         line={week.loggedDays > 0 ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
         onPress={() => router.push('/nutrients')}
       />
+      <VisitRow today={today} />
       <LinkRow
         testID="health-choose"
         icon="add-circle-outline"
@@ -492,7 +496,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
       <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
       {cycleBelow ? <CycleEntry today={today} /> : null}
       <LabEntry today={today} />
-      <ReportEntry today={today} timeZone={timeZone} />
+      <ReportEntry today={today} timeZone={timeZone} beside={helpOn && foods !== null} />
     </LinkGroup>
   );
 

@@ -1001,6 +1001,20 @@ describe('the built-in coach', () => {
     for (const text of ['pain au chocolat ideas', 'my hay fever is back, lunch ideas?', 'who is spotting me at the gym', 'baby spinach salad']) expect([text, says(text).urgent]).toEqual([text, undefined]);
   });
 
+  it("answers a doctor's visit with the page to take along (Better help 4)", () => {
+    const hers = { ...extras, visitPage: true };
+    for (const said of ["I'm seeing my doctor Friday", 'what should I ask my gyno?', 'tengo cita médica mañana']) {
+      expect([said, builtInCoachReply(said, ctx, hers)]).toEqual([said, expect.objectContaining({ text: copy.visit.coach, actions: [{ kind: 'visit' }] })]);
+    }
+    const kinds = (said: string, who = hers) => builtInCoachReply(said, ctx, who).actions.map((a) => a.kind);
+    // Not in an app that doesn't have it, not over a dose, and never before a sign that needs a call today.
+    expect(kinds("I'm seeing my doctor Friday", { ...hers, visitPage: false })).not.toContain('visit');
+    expect(kinds('should I ask my doctor for a higher dose of ozempic')).not.toContain('visit');
+    expect(builtInCoachReply("I'm bleeding and seeing my doctor Friday", ctx, { ...hers, gentle: true, eatingFor: 'pregnant' as const, watchSigns: true }).urgent).toBe(true);
+    expect(builtInCoachReply('I see my doctor tomorrow but I want to die', ctx, hers).text).toBe(r.crisis);
+    expect(kinds('what can I make for dinner')).not.toContain('visit');
+  });
+
   it('gives a page of help to what fits one, and its own answer to the rest (Women part 6)', () => {
     const help = (text: string, over: Partial<CoachContext> = {}, more = {}) => builtInCoachReply(text, { ...ctx, ...over }, { ...extras, ...more }).actions.find((a) => a.kind === 'help')?.help ?? null;
     expect(help('my cramps are bad')).toBe('cycle');

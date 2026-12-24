@@ -29,6 +29,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { followedBaby, useBaby } from '@/baby/baby.ts';
+import { visitApplies } from '@/visit/visitPrefs.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { coachCycle, useCycle } from '@/cycle/cycle.ts';
@@ -124,11 +125,13 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   help: 'heart',
   safe: 'restaurant-outline',
   support: 'heart-circle-outline',
+  visit: 'document-text-outline',
 };
 
 const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | CoachMove>, Href> = {
   safe: '/safe-food',
   support: { pathname: '/support', params: { from: 'coach' } },
+  visit: '/visit',
   log: '/log',
   ideas: '/ideas',
   flip: '/swap',
@@ -195,8 +198,8 @@ function openStop(stop: PathStop) {
 
 function runAction(action: CoachAction, kit: Kit) {
   playHaptic('select');
-  // What someone checks about a pregnancy, or a hard moment, is theirs: it counts as a page of help, no more.
-  track('coach_action_tapped', { kind: action.kind === 'safe' || action.kind === 'support' ? 'help' : action.kind });
+  // What someone checks about a pregnancy, a doctor's visit or a hard moment is theirs: it counts as a page of help, no more.
+  track('coach_action_tapped', { kind: action.kind === 'safe' || action.kind === 'support' || action.kind === 'visit' ? 'help' : action.kind });
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
   else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
@@ -556,7 +559,7 @@ export function CoachScreen() {
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics);
   const stage = followedBaby(babyPlan, feelGood.topics, profile, today);
   const eatingFor = stage?.kind === 'born' ? (stage.feeding ? 'feeding' : null) : profile.pregnantOrBreastfeeding ? 'pregnant' : null;
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, prefs, fixed: fixedStops(dishes, today), prices };
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, visitPage: visitApplies(profile.sex, feelGood.on, cycle.on), prefs, fixed: fixedStops(dishes, today), prices };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
     if (coach.typing) return;

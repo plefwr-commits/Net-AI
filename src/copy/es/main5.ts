@@ -54,6 +54,7 @@ export const esPart5: Part5 = {
       help: 'Más ayuda',
       safe: '¿Se puede comer?',
       support: 'Buscar apoyo',
+      visit: 'Abrir mi página',
       cook: (dish: string) => `Cocinar ${dish}`,
     },
     reply: {

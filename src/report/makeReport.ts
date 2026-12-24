@@ -37,4 +37,5 @@ export const reportMaker: ReportMaker = {
   async print() {
     return false;
   },
+  forget() {},
 };

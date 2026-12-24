@@ -14,6 +14,8 @@ export interface ReportMaker {
   make(html: string, page: PageSize, fileName: string): Promise<MakeResult>;
   share(uri: string, dialogTitle: string): Promise<ShareOutcome>;
   print(uri: string): Promise<boolean>;
+  /** Deletes the PDFs made on this phone. */
+  forget(): void;
 }
 
 export interface PageSize {

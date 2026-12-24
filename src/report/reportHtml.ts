@@ -50,7 +50,8 @@ const px = (n: number) => `${n}px`;
 /** The full width of the page's column. */
 const FULL = '100%';
 
-function css(page: ReportDoc['page']): string {
+/** The paper every printed page of the app shares. */
+export function printCss(page: ReportDoc['page']): string {
   const C = color;
   return `
 @page { size: ${px(page.width)} ${px(page.height)}; margin: ${px(L.margin)}; }
@@ -395,7 +396,7 @@ export function reportHtml(doc: ReportDoc): string {
     }
   }
   return `<!DOCTYPE html>
-<html lang="${currentLanguage()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(r().docTitle)}</title><style>${css(doc.page)}</style></head>
+<html lang="${currentLanguage()}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${escapeHtml(r().docTitle)}</title><style>${printCss(doc.page)}</style></head>
 <body>
 <div class="band"></div>
 <div class="head"><div><div class="brand">Net AI</div><h1>${escapeHtml(r().docTitle)}</h1><div class="for">${escapeHtml(r().docFor[doc.audience])}${

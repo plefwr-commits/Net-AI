@@ -48,12 +48,14 @@ import { clearFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearComeback } from '@/comeback/comeback.ts';
 import { clearFreezes } from '@/freezes/freezes.ts';
 import { clearInvites } from '@/invites/invites.ts';
+import { reportMaker } from '@/report/makeReport';
 import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
 import { clearMealExtras } from '@/meals/mealExtras.ts';
 import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 import { clearAppLook } from '@/theme/appLook.ts';
 import { clearVoice } from '@/copy/voice.ts';
+import { clearVisitPrefs } from '@/visit/visitPrefs.ts';
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -87,6 +89,9 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearFreezes(userId, { erase: options.eraseOutbox });
   await clearInvites(userId, { erase: options.eraseOutbox });
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
+  await clearVisitPrefs(userId, { erase: options.eraseOutbox });
+  // The PDFs of either page are copies, so they go whoever signs in next.
+  reportMaker.forget();
   await clearSiriRequests({ erase: options.eraseOutbox });
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearComebackNotePrefs(userId, { erase: options.eraseOutbox });

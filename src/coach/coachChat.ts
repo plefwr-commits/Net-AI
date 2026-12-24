@@ -70,6 +70,7 @@ import { findLink, isOpenableLink } from '@core/recipeLink.ts';
 import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
 import { alreadyHad, asksIfSafe, type EatingFor, eatingForIn, riskyDish, safeFoodNamed } from '@core/safeFoods.ts';
 import type { LocalDate } from '@core/types.ts';
+import { asksAboutVisit } from '@core/visit.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId, sessionStore } from '@/auth/session.ts';
@@ -92,7 +93,7 @@ const KEY = 'net-ai/coach/v1';
 export const COACH_KEEP = 60;
 
 export interface CoachAction {
-  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support';
+  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support' | 'visit';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
@@ -168,6 +169,8 @@ export interface CoachExtras {
   eatingFor?: EatingFor | null;
   /** Better help 3: pregnant, or in the first year after a birth, when some signs need a call today. */
   watchSigns?: boolean;
+  /** Better help 4: the page for a doctor's visit is for them. */
+  visitPage?: boolean;
   prefs: RecipePrefs;
   /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
   fixed?: readonly FixedStop[];
@@ -278,7 +281,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
         }
         if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
         if (y.kind === 'help') return HELP_TOPICS.some((t) => t === y.help) ? [{ kind: 'help', help: y.help as HelpTopic }] : [];
-        if (y.kind === 'safe' || y.kind === 'support') return [{ kind: y.kind }];
+        if (y.kind === 'safe' || y.kind === 'support' || y.kind === 'visit') return [{ kind: y.kind }];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -488,6 +491,9 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
     return { ...out(both ? `${call} ${safe}` : call, [{ kind: 'help', help: 'baby' }, ...(both ? [{ kind: 'safe' as const }] : [])]), urgent: true };
   }
   if (safe) return { ...out(safe, [{ kind: 'safe' }]), urgent: true };
+
+  // Better help 4: "I'm seeing my doctor Friday" gets the page to take along. A dose is still the prescriber's.
+  if (extras.visitPage && topic !== 'care' && !DOSE_ASK.test(text) && asksAboutVisit(text)) return out(copy.visit.coach, [{ kind: 'visit' }]);
 
   // Stage 46: with the GLP-1 companion on, a tummy question gets a food tip (never medicine advice).
   const tummy = ctx.glp1 && topic !== 'care' && topic !== 'medical' ? tummyKindIn(text) : null;
@@ -839,7 +845,7 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
       // An eating-out button opens the power order at the place they named.
       const place = placeIn(text);
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
-      const page = local.actions.find((a) => a.kind === 'help');
+      const page = local.actions.find((a) => a.kind === 'help' || a.kind === 'visit');
       if (page) actions.push(page);
       const card: CoachCard | undefined = ai.dish && !(extras.prefs.expecting && riskyDish(ai.dish)) ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
       return [withRemembered(msg('coach', ai.reply, withSupport(actions), card), kept)];

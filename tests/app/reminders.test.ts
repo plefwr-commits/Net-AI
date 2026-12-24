@@ -1,5 +1,5 @@
 import { localTimeToInstant } from '@core/days.ts';
-import { isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
+import { isVisitPageReminderId, isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
 import { COMEBACK_XP, comebackNoteId, isComebackNoteId } from '@core/comeback.ts';
 import { monthNoteId, NOTE_MINUTES } from '@core/cycle.ts';
 import { type FirstWeekRecord, firstWeekReminderId, isFirstWeekReminderId, newFirstWeek, unlockOn } from '@core/firstWeek.ts';
@@ -7,6 +7,8 @@ import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
 
 import { copy } from '@/copy/en-US.ts';
+import { visitCopyEs } from '@/copy/es/visitCopy.ts';
+import { visitCopy } from '@/copy/visitCopy.ts';
 import { cycleCopyEs } from '@/copy/es/cycleCopy.ts';
 import { speakForTests } from '@/copy/languageState.ts';
 import {
@@ -447,6 +449,17 @@ describe('visit reminders (Stage 51)', () => {
     expect(item).toEqual({ at: localTimeToInstant('2026-12-09', VISIT_REMINDER_MINUTES, TZ), title: 'Your visit is tomorrow', body: copy.report.reminderBody });
     expect(item?.at.toISOString()).toBe('2026-12-10T01:00:00.000Z');
     expect([...notifier.items.keys()].filter(isVisitReminderId)).toEqual([id]);
+  });
+
+  it("says the same for the page for her doctor, under an id that opens it (Better help 4)", async () => {
+    const { deps, notifier } = setup('2026-12-07T14:00:00Z', { visit: () => ({ date: '2026-12-10', title: copy.visit.reminderTitle, body: copy.visit.reminderBody, page: true }) });
+    await syncReminders(deps);
+    const id = visitReminderId('2026-12-09', true);
+    expect([...notifier.items.keys()].filter(isVisitReminderId)).toEqual([id]);
+    expect(isVisitPageReminderId(id)).toBe(true);
+    expect(reminderDateFromId(id)).toBe('2026-12-09');
+    // Anyone can read a lock screen, so it never says what the visit is about.
+    for (const words of [visitCopy, visitCopyEs]) expect(`${words.reminderTitle} ${words.reminderBody}`).not.toMatch(/doctor|médic|period|pregnan|embaraz|baby|bebé|cycle|ciclo|gyn|ginec/i);
   });
 
   it('skips an evening that has passed, and takes the reminder back when the visit is cleared', async () => {

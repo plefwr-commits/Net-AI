@@ -56,7 +56,7 @@ export interface ReminderDeps {
   /** Stage 54: on a first-week unlock day, its first meal reminder says what opens (ahead of the coach's words). */
   firstWeek?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   /** Stage 51: the next visit (today or later), for a reminder at 7pm the evening before. */
-  visit?(): { date: string; title: string; body: string } | null;
+  visit?(): { date: string; title: string; body: string; page?: boolean } | null;
   /**
    * Stage 55: the come-back notes' words (first, then second), and whether
    * there's anything to come back to; null while the notes are off or the
@@ -141,11 +141,11 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         : deps.streakMessages[reminder.messageIndex % deps.streakMessages.length](reminder.streakDays);
     return { reminder, id: words?.id ?? reminder.id, title: words?.title, body, coach: nudge !== null };
   });
-  // Stage 51: the evening before a visit, the report is one tap away.
+  // Stage 51: the evening before a visit, the report (or Better help 4's page) is one tap away.
   const visit = allowed ? (deps.visit?.() ?? null) : null;
   if (visit) {
     const eve = addDays(visit.date, -1);
-    const id = visitReminderId(eve);
+    const id = visitReminderId(eve, visit.page);
     ready.push({ reminder: { id, date: eve, minutes: VISIT_REMINDER_MINUTES, messageIndex: 0 }, id, title: visit.title, body: visit.body, coach: false });
   }
   // Stage 55: two come-back notes, after the meal reminders run out.

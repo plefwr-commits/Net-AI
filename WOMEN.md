@@ -417,3 +417,46 @@ Private: the dates and the signs stay on the phone (`net-ai/baby/v1`), go with t
 usage event mentions them. What she looks up isn't kept. Her plan on the server says "pregnant or
 breastfeeding", as it always has. The rules are in `core/baby.ts`, `core/babyDishes.ts` and
 `core/safeFoods.ts`.
+
+## Part 11: a page for the doctor's visit
+
+Visits are short, and "when was your last period?" is hard to answer from memory. She had been
+noting all of it in the app, with no way to bring it. The report the app already had is about food,
+for a dietitian or a trainer.
+
+- **For your doctor's visit** is one page in her own voice: what she wants help with most, her
+  questions, where she is (weeks and due date, or a new baby), her last periods and how far apart
+  they come, how she has felt over eight weeks as "10 of 45 days", and what she takes. It is filled
+  in from the days she noted, and it says when something came mostly in the week before a period or
+  during one.
+- **It counts and never explains.** No cause, no diagnosis, no weight, no calories, nothing about
+  birth control or getting pregnant. One day of something is left out, apart from a heavy flow.
+- **Questions to tap.** The ones from her own days come first, and the first three are on the page
+  to start with: three months without a period, cycles under 21 or over 35 days, headaches
+  that follow her period, hot flashes on many days. Then the ones for her stage, and three that fit
+  any visit. She can write her own.
+- **She decides what is on it.** Every part comes off with one tap, her name included.
+- **Hand it over or share it.** "Show it on my phone" opens the page by itself, large, with nothing
+  else of hers on the screen. Share makes a PDF on the phone. In the Spanish app the page can be in
+  English, for a doctor who reads English.
+- **Something that shouldn't wait** is said above the page: a headache or swelling while pregnant,
+  or bleeding after a year without a period. A hard line in her own words brings up 988 and Find
+  support.
+- **After a pregnancy ends,** only the date of her last period shows, with nothing around it that
+  would tell. After a birth, earlier periods and signs stay off. With a new baby the page doesn't
+  ask why she sleeps badly, and if she has felt low, that question comes first.
+- **The day of the visit** brings a reminder at 7pm the evening before, which only says that a
+  visit is tomorrow. It is the same day the food report uses, and it can be three months out.
+- **Ways in:** the Health tab, under "When to call your doctor" on each help page and in cycle
+  mode, and Coach, who answers "I'm seeing my doctor Friday" with it.
+
+What it rests on: ACOG on what is typical (21 to 35 days between periods, up to 7 days each) and on
+what to bring to a visit, womenshealth.gov for the first day of the last period, and the AHRQ for
+choosing three questions. A doctor or midwife should read the questions before launch (LAUNCH.md).
+
+Women, anyone who'd rather not say, and anyone who turned on the check-in or cycle mode see it.
+Men see no change.
+
+Private: what she writes stays on the phone (`net-ai/visit/v1`) and goes with the account, along
+with the PDFs. No usage event says that the page was opened, filled in or shared; when Coach's
+button opens it, that counts as a page of help and no more. The rules are in `core/visit.ts`.

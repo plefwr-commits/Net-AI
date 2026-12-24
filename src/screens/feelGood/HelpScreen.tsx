@@ -31,8 +31,10 @@ import { foodCheckFits, SafeFoodRow } from '@/screens/baby/BabyCard.tsx';
 import { EndedPage } from '@/screens/baby/EndedPage.tsx';
 import { StageCard } from '@/screens/baby/StageCard.tsx';
 import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
+import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
+import { visitApplies } from '@/visit/visitPrefs.ts';
 
 import { goBack } from './FoodsTodayScreen.tsx';
 import { PickRows } from './parts.tsx';
@@ -167,6 +169,7 @@ export function HelpScreen() {
             </View>
           ))}
         </Card>
+        {visitApplies(profile.sex, data.on, cycle.on) ? <VisitLink testID="help-visit" /> : null}
       </Section>
       {onTop ? null : keep}
       {onTop ? null : keptNote}

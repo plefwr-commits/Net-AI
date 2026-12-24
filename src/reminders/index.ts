@@ -17,7 +17,7 @@ import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
 import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
 import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
-import { isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
+import { isVisitPageReminderId, isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
 import { COMEBACK_XP, isComebackNoteId } from '@core/comeback.ts';
 import { isMonthNoteId, noteDay } from '@core/cycle.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
@@ -201,8 +201,10 @@ function deps(): ReminderDeps {
       return { id: firstWeekReminderId(reminder.id, key), title: copy.firstWeek.reminderTitle(copy.firstWeek.names[key]), body: copy.firstWeek.reminderBodies[key] };
     },
     visit: () => {
-      const date = upcomingVisit(currentReportPrefs(), toAppDay(Date.now(), timeZone).date);
-      return date ? { date, title: copy.report.reminderTitle, body: copy.report.reminderBody } : null;
+      const prefs = currentReportPrefs();
+      const date = upcomingVisit(prefs, toAppDay(Date.now(), timeZone).date);
+      const words = prefs.visitPage ? copy.visit : copy.report;
+      return date ? { date, title: words.reminderTitle, body: words.reminderBody, page: prefs.visitPage } : null;
     },
     // Stage 55: with the switch on, two notes for someone who has logged before; null until Home's data loads.
     comeback: () => {
@@ -314,6 +316,11 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   // The quiet note opens Today and is never counted, not even as a tap.
   if (isMonthNoteId(id)) {
     if (bootStore.get().hasProfile) router.navigate('/home');
+    return;
+  }
+  // Neither is the one for her doctor's visit: it opens her page.
+  if (isVisitPageReminderId(id)) {
+    if (bootStore.get().hasProfile) router.push('/visit');
     return;
   }
   const date = reminderDateFromId(id);

@@ -1143,6 +1143,8 @@ export const printLayout = {
   heading: 13,
   tileValue: 17,
   text: 10,
+  /** Better help 4: the page for a doctor's visit is read across a desk. */
+  visitText: 12,
   textSmall: 8.5,
   textTiny: 7,
   lineHeight: 1.35,
