@@ -115,10 +115,22 @@ export function markCooked(today: LocalDate, id: string): Promise<void> {
   return update(today, (dishes) => dishes.map((d) => (d.id === id ? { ...d, cooked: true } : d)));
 }
 
-/** Cooks a planned dish in Chef mode; cooking it through logs it and ticks it off. */
-export function cookPlanned(today: LocalDate, dish: PlannedDish): void {
+/** True once this account's plan has been read. */
+export function usePlanLoaded(): boolean {
+  const userId = currentUserId();
+  return useStore(planStore).userId === userId && userId !== null;
+}
+
+/**
+ * Cooks a planned dish in Chef mode; cooking it through logs it and ticks it off.
+ * `table`: its ingredients for a whole table, and which of them are at home. What's
+ * logged is one serving either way.
+ */
+export function cookPlanned(today: LocalDate, dish: PlannedDish, table: { lines: readonly string[] | null; have: readonly number[] } = { lines: null, have: [] }): void {
   startChef({
-    recipe: dish.recipe,
+    recipe: table.lines ? { ...dish.recipe, ingredients: table.lines } : dish.recipe,
+    keep: dish.recipe,
+    have: table.have,
     onMade: () => {
       logMeal({
         foodName: dish.recipe.name,
@@ -136,13 +148,16 @@ export function cookPlanned(today: LocalDate, dish: PlannedDish): void {
   });
 }
 
-/** "Shop for the week": every ingredient of the dishes still to cook. Resolves to how many went on the list. */
-export async function shopForWeek(today: LocalDate): Promise<number> {
+/**
+ * "Shop for the week": every ingredient of the dishes still to cook, or what `linesFor`
+ * says a dish needs (the amounts for a whole table). Resolves to how many went on the list.
+ */
+export async function shopForWeek(today: LocalDate, linesFor: (dish: PlannedDish) => readonly string[] | null = () => null): Promise<number> {
   await loadPlan(today);
   const dates = planDates(today);
   let added = 0;
   for (const d of planStore.get().dishes.filter((x) => !x.cooked && dates.includes(x.date))) {
-    added += await addToShoppingList(d.recipe.ingredients, d.recipe.name, 'plan');
+    added += await addToShoppingList(linesFor(d) ?? d.recipe.ingredients, d.recipe.name, 'plan');
   }
   return added;
 }

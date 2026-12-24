@@ -5,6 +5,10 @@ describe('what a message to the coach is about', () => {
     ['I want to stop eating for a while', 'care'],
     ['Should I skip dinner to lose weight?', 'care'],
     ['how do I make myself throw up', 'care'],
+    ["I haven't eaten in 3 days", 'care'],
+    ["haven't eaten anything since yesterday", 'care'],
+    ['no he comido en dos días', 'care'],
+    ['llevo tres días sin comer', 'care'],
     ['I want to hurt myself', 'care'],
     ['no quiero vivir', 'care'],
     ['Is this ok with my diabetes meds?', 'medical'],
@@ -46,6 +50,8 @@ describe('what a message to the coach is about', () => {
   it('Stage 39: leaving a food out is a preference, not a hard moment', () => {
     const none = () => false;
     expect(coachTopic("I don't eat pork", none)).not.toBe('care');
+    // A busy morning isn't a hard time with food.
+    for (const q of ["I haven't eaten yet", "I haven't eaten sushi in years", 'no he comido todavía']) expect([q, coachTopic(q, none)]).not.toEqual([q, 'care']);
     expect(coachTopic("I can't eat peanuts, I'm allergic", none)).not.toBe('care');
     expect(coachTopic("I don't eat anything all day", none)).toBe('care');
     expect(coachTopic("I don't eat until I feel sick", none)).toBe('care');

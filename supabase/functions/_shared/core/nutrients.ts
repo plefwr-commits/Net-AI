@@ -155,11 +155,19 @@ const DISHES: Record<string, readonly Mineral[]> = {
   'street-corn-yogurt-cup': ['calcium'],
 };
 
+/** The same for the family dinners (familyDinners.ts), which only turn up when dinner is decided for a table. */
+const FAMILY_DISHES: Record<string, readonly Mineral[]> = {
+  'turkey-meatball-spaghetti': ['iron'],
+  'chicken-quesadillas': ['calcium'],
+  'black-bean-sweet-potatoes': ['iron'],
+  'breakfast-for-dinner': ['iron'],
+};
+
 export function dishNutrients(recipeKey: string): readonly Mineral[] {
-  return DISHES[recipeKey] ?? [];
+  return DISHES[recipeKey] ?? FAMILY_DISHES[recipeKey] ?? [];
 }
 
-export const DISHES_WITH_MINERALS: readonly string[] = Object.keys(DISHES);
+export const DISHES_WITH_MINERALS: readonly string[] = [...Object.keys(DISHES), ...Object.keys(FAMILY_DISHES)];
 
 // ---------- the last seven days
 

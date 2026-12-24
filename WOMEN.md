@@ -508,3 +508,42 @@ While checking that it goes with the account, a gap turned up: after Delete acco
 glasses, the level, the badges shown and the reminder times stayed on the phone. Now everything saved
 for the account goes, and `tests/ui/deleteAccount.test.tsx` reads the names from the code, so a new
 one is checked by itself.
+
+## Part 13: dinner is handled
+
+"What's for dinner?" comes back every day, and it is often one person who has to answer it. This page
+answers it.
+
+- **The table, once.** How many grown-ups and kids, whether one is 1 to 3 or picky, what the kids always
+  eat, and what someone can't have. After that it is one tap.
+- **One tap decides.** 33 dinners are ranked for tonight: nothing anyone at the table can't have, nothing
+  risky while pregnant, nothing heavy or spicy on an upset day, what fits how she feels, iron, calcium or
+  fiber when the week is short on it, what the kids know, and not what they had lately. "Something else"
+  brings another each time. 20 minutes or less, or no cooking, are one tap too.
+- **Six new dinners** families know: meatball spaghetti, quesadillas, sheet-pan fajitas, stuffed sweet
+  potatoes, breakfast for dinner, and chicken noodle soup. They show only here, so nobody else's ideas change.
+- **Amounts for the table,** the way a kitchen says them: 1 1/4 lb, 3 cloves, half a lemon. A kid counts as
+  half a plate. The food she logs is still one plate, and the cookbook keeps the recipe as it was written.
+- **The kids' plates.** For each dish, how to plate it for a child without cooking twice, something they
+  already know, and for ages 1 to 3 what to cut small. No numbers for children, and nothing about how much
+  they should eat: she picks what goes on the plate, they pick how much.
+- **What you need.** Tick what's at home and the rest goes on the shopping list. Oils, spices and dry goods
+  stay ticked. Another dish, or a night off, takes the old one's things off the list.
+- **Good to know:** what to start first, when meat is done, two pans for a crowd, how long it keeps.
+- **Send it** to whoever is cooking: the dish, the amounts and the steps, and nothing about her day.
+- **Where it is.** On Today from 2pm to 10pm until dinner is decided or logged, in Foods for today, and on
+  the week's plan, which now fills, shops and cooks for the whole table. Coach answers "What's for dinner?"
+  with it, and "My kid won't eat anything" with what helps and when to call their doctor.
+
+What it rests on: the Ellyn Satter Institute for feeding children without pressure (its own method, not
+independent research), the CDC, the AAP and WIC for choking under 4, and the USDA for temperatures and
+the fridge. A pediatric dietitian should read the kids' plates before launch (LAUNCH.md).
+
+Men see no change unless they turned the check-in on.
+
+Private: the table, what the kids eat, what someone can't have and what is at home stay on the phone
+(`net-ai/dinner/v1`), and go with the account. The one thing counted is that a dinner was planned, as it
+was before. The rules are in `core/dinner.ts`, the amounts in `core/dinnerAmounts.ts`.
+
+While testing Coach with this, a gap turned up: "I haven't eaten in 3 days" got a food idea. Now it gets
+the caring answer and the way to someone to talk to, in both languages.

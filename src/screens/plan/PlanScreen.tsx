@@ -19,12 +19,15 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
 import { useCookbook } from '@/cook/cookbook.ts';
 import { cookPlanned, fillMyWeek, planChoices, planDish, removeDish, shopForWeek, swapPlanned, usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
+import { cookTonight, tableChoices, toBuy, useDinner } from '@/dinner/dinner.ts';
+import { dinnerAsk, useDinnerShows } from '@/dinner/useDinnerAsk.ts';
 import { carefulFood, useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -59,13 +62,20 @@ export function PlanScreen() {
   const cookbook = useCookbook();
   const learning = useTaste();
   const { topics } = useFeelGood();
+  const dinner = useDinner();
+  const dinnerShows = useDinnerShows(profile);
   const [slot, setSlot] = useState<PlanSlot>('dinner');
   const [picking, setPicking] = useState<LocalDate | null>(null);
   const [note, setNote] = useState<string | null>(null);
 
   if (!profile) return <Redirect href="/" />;
   const prefs = { diet: profile.diet, avoid: profile.avoid, focus: profile.focus, practices: profile.practices, kitchens: profile.kitchens, expecting: carefulFood(profile, topics), likes: learning.on ? learning.taste.proteins.map((p) => p.key) : [] };
-  const choices = planChoices(slot, prefs, cookbook);
+  // Dinner is handled: with a table set, dinners suit everyone at it and are sized for it.
+  const table = dinnerShows ? dinner.record.table : null;
+  const forTable = table !== null && slot === 'dinner';
+  const everyone = planChoices(slot, prefs, cookbook);
+  const choices = forTable ? tableChoices(everyone, dinnerAsk({ record: dinner.record, prefs, now: null, mild: false, plan, today })) : everyone;
+  const askTonight = dinnerShows && dinner.loaded && slot === 'dinner' && !dishOn(plan, today, 'dinner');
   const all = [...choices.favorites, ...choices.recipes];
   const dates = planDates(today);
   const progress = weekProgress(plan, today, slot);
@@ -74,14 +84,15 @@ export function PlanScreen() {
 
   async function fill() {
     playHaptic('stepDone');
-    const n = await fillMyWeek(today, slot, choices);
+    // For a table they're in order already, best first; without one, the recipes turn over by the day.
+    const n = await fillMyWeek(today, slot, forTable ? { favorites: [...choices.favorites, ...choices.recipes], recipes: [] } : choices);
     if (n > 0) playSound('quest');
     setNote(copy.weekPlan.filled(n));
   }
 
   async function shop() {
     playHaptic('stepDone');
-    const n = await shopForWeek(today);
+    const n = await shopForWeek(today, (dish) => (table ? toBuy(dish, dinner.record) : null));
     track('plan_shopped', { count: n });
     setNote(copy.weekPlan.shopped(n));
   }
@@ -150,6 +161,17 @@ export function PlanScreen() {
         </AppText>
       ) : null}
 
+      {askTonight ? (
+        <LinkGroup>
+          <LinkRow testID="plan-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={() => router.push('/dinner')} />
+        </LinkGroup>
+      ) : null}
+      {table && forTable ? (
+        <AppText variant="small" tone="secondary" testID="plan-for-table">
+          {copy.dinner.weekFor(table.grownups, table.kids)}
+        </AppText>
+      ) : null}
+
       <View style={styles.days}>
         {dates.map((date) => {
           const dish = dishOn(plan, date, slot);
@@ -160,7 +182,7 @@ export function PlanScreen() {
                 {label}
               </AppText>
               {dish ? (
-                <DishRow dish={dish} today={today} candidates={all} canSwap={swapDish(plan, dish, all, today) !== null} />
+                <DishRow dish={dish} today={today} candidates={all} canSwap={swapDish(plan, dish, all, today) !== null} forTable={table !== null} />
               ) : picking === date ? (
                 <Picker
                   title={copy.weekPlan.pickTitle(label)}
@@ -197,7 +219,7 @@ export function PlanScreen() {
   );
 }
 
-function DishRow({ dish, today, candidates, canSwap }: { dish: PlannedDish; today: LocalDate; candidates: readonly PlanRecipe[]; canSwap: boolean }) {
+function DishRow({ dish, today, candidates, canSwap, forTable }: { dish: PlannedDish; today: LocalDate; candidates: readonly PlanRecipe[]; canSwap: boolean; /** Cooks for everyone at the table. */ forTable: boolean }) {
   const r = dish.recipe;
   return (
     <View style={[styles.dish, dish.cooked && styles.dishCooked]} testID={`plan-dish-${dish.date}`}>
@@ -247,7 +269,7 @@ function DishRow({ dish, today, candidates, canSwap }: { dish: PlannedDish; toda
           <Pressable
             testID={`plan-cook-${dish.date}`}
             accessibilityRole="button"
-            onPress={() => cookPlanned(today, dish)}
+            onPress={() => (forTable ? cookTonight(today, dish) : cookPlanned(today, dish))}
             style={({ pressed }) => [styles.cookButton, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
             <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.cookFill}>

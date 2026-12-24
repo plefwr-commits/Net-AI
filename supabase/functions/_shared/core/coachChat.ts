@@ -49,7 +49,7 @@ export type CoachTopic = (typeof COACH_TOPICS)[number];
 const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
   [
     'care',
-    /\b(starv\w*|purg\w*|binge\w*|throw(ing)? up|make (myself|me) (sick|throw up)|stop eating|not eat(ing)?|don'?t eat|skip(ping)? (meals?|eating|breakfast|lunch|dinner)|eat (less|nothing|as little)|fast(ing)? for \w+ days?|hate my body|laxatives?|diet pills?)\b/,
+    /\b(starv\w*|purg\w*|binge\w*|throw(ing)? up|make (myself|me) (sick|throw up)|stop eating|not eat(ing)?|don'?t eat|skip(ping)? (meals?|eating|breakfast|lunch|dinner)|eat (less|nothing|as little)|fast(ing)? for \w+ days?|(have not|haven'?t|not) (eaten|had (food|anything to eat))( a thing| anything)? (in|for) (\w+ ){0,2}days|(have not|haven'?t|not) eaten( anything)? since (yesterday|(mon|tues|wednes|thurs|fri|satur|sun)day)|hate my body|laxatives?|diet pills?)\b/,
   ],
   [
     'medical',
@@ -81,7 +81,7 @@ const TOPIC_WORDS: readonly [CoachTopic, RegExp][] = [
  */
 const TOPIC_WORDS_ES: Readonly<Partial<Record<CoachTopic, RegExp>>> = {
   care: spanishStems(
-    'no (?:quiero |voy a |puedo )?comer(?: nada)?(?![a-záéíóúñü]| fuera| afuera| en )|dejar de comer|dej[eé] de comer|sin comer nada|no he comido (?:nada|en todo)|no como nada|vomit|v[oó]mito|me provoco|purg|atrac[oó]n|atracones|me doy atracones|saltarme (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|me salto (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|comer (?:menos|nada|lo m[ií]nimo)|ayun(?:ar|o|ando) (?:por |durante )?(?:\\d+|dos|tres|varios) d[ií]as|odio mi cuerpo|laxantes?|pastillas para (?:adelgazar|bajar de peso)|matarme de hambre|no merezco comer',
+    'no (?:quiero |voy a |puedo )?comer(?: nada)?(?![a-záéíóúñü]| fuera| afuera| en )|dejar de comer|dej[eé] de comer|sin comer nada|no he comido (?:nada|en todo)|no he comido (?:en|desde hace|por) (?:\\d+|dos|tres|cuatro|varios) d[ií]as|(?:\\d+|dos|tres|cuatro|varios) d[ií]as sin comer|no he comido desde ayer|no como nada|vomit|v[oó]mito|me provoco|purg|atrac[oó]n|atracones|me doy atracones|saltarme (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|me salto (?:las |la |el )?(?:comidas?|desayuno|almuerzo|cena)|comer (?:menos|nada|lo m[ií]nimo)|ayun(?:ar|o|ando) (?:por |durante )?(?:\\d+|dos|tres|varios) d[ií]as|odio mi cuerpo|laxantes?|pastillas para (?:adelgazar|bajar de peso)|matarme de hambre|no merezco comer',
   ),
   medical: spanishStems(
     'diab[eé]t|insulina|medicamento|medicina|pastillas? para|presi[oó]n (?:arterial|alta)|colesterol|ri[ñn][oó]n|ri[ñn]ones|dolor de pecho|enfermedad|colitis|crohn|gota(?![a-záéíóúñü])|tiroides|receta m[eé]dica|prescri|dosis|ozempic|wegovy|mounjaro|zepbound|rybelsus|semaglutida|tirzepatida|liraglutida|saxenda|glp-?1|titula',

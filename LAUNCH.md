@@ -233,6 +233,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    Ask a doctor or midwife to read the questions on the page for a doctor's visit too
    (src/copy/visitCopy.ts, `ask`), and the clues and the "when to call" lines on "Why do I feel
    like this?" (src/copy/whyCopy.ts).
+   Ask a pediatric dietitian or a pediatrician to read the kids' plates on "Dinner is handled"
+   (src/copy/dinnerCopy.ts, `plates`, `cuts` and `coachPicky`), above all what to cut for ages 1 to 3.
    They follow US advice, but a professional should check them before anyone relies on them.
 6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
    that AI estimates are not medical advice, that the GLP-1 and cycle modes never give

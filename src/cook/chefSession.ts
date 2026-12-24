@@ -24,6 +24,10 @@ export interface ChefRecipe {
 
 export interface ChefSession {
   recipe: ChefRecipe;
+  /** The recipe as it was written, for the cookbook, when `recipe` has the amounts for a whole table. */
+  keep?: ChefRecipe;
+  /** Ingredients already at home, ticked from the start. */
+  have?: readonly number[];
   /** The last button's words ("I made it! Log it", or "Flip it!" for a flip). */
   madeLabel?: string;
   /** Logs the dish the way the screen that opened Chef mode does. */

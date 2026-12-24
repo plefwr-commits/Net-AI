@@ -60,6 +60,8 @@ export function ChefScreen() {
   return (
     <ChefMode
       recipe={session.recipe}
+      keep={session.keep}
+      atHome={session.have}
       madeLabel={session.madeLabel ?? copy.chef.made}
       onMade={session.onMade}
       homeAfter={session.homeAfter === true}
@@ -67,19 +69,25 @@ export function ChefScreen() {
   );
 }
 
+const NONE: readonly number[] = [];
+
 export function ChefMode({
   recipe,
+  keep = recipe,
+  atHome = NONE,
   madeLabel,
   onMade,
   homeAfter = false,
 }: {
   recipe: ChefRecipe;
+  keep?: ChefRecipe;
+  atHome?: readonly number[];
   madeLabel: string;
   onMade: () => void;
   homeAfter?: boolean;
 }) {
   const [stage, setStage] = useState<Stage>(recipe.ingredients.length > 0 ? 'gather' : 'cook');
-  const [have, setHave] = useState<ReadonlySet<number>>(new Set());
+  const [have, setHave] = useState<ReadonlySet<number>>(() => new Set(atHome));
   // Stage 18: how many went on the shopping list from here (null: none yet).
   const [shopped, setShopped] = useState<number | null>(null);
   const [step, setStep] = useState(0);
@@ -91,7 +99,7 @@ export function ChefMode({
   const saved = cookbook.some((e) => e.slug === slug && e.saved);
   const toggleSaved = () => {
     playHaptic(saved ? 'tick' : 'stepDone');
-    setRecipeSaved(recipe, !saved);
+    setRecipeSaved(keep, !saved);
   };
   const handsFree = useHandsFree();
   const total = recipe.steps.length;
@@ -150,7 +158,7 @@ export function ChefMode({
     playHaptic('stepDone');
     playSound('quests');
     // Into the cookbook: the dish counts toward the chef rank, here and on any phone.
-    recordCook(recipe);
+    recordCook(keep);
     const dish = dishes + 1;
     const rankUp = chefRank(dishes).key !== chefRank(dish).key;
     if (rankUp) playSound('badge');

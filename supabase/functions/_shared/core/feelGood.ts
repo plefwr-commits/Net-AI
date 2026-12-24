@@ -239,6 +239,8 @@ const has = (text: string, words: RegExp) => words.test(text);
 const GENTLE = /\b(rice|banana|oats|yogurt|ginger|egg|eggs|toast|plantain|potato)\b/;
 /** Spice, beans and raw onion can sit heavy on an unsettled tummy. */
 const HEAVY = /\b(gochujang|sriracha|jalapeno|jerk|chili|beans?|chickpeas|lentils|onion|cabbage|broccoli|garam masala)\b/;
+/** Milder spice: fine on a bloated day, too much for an upset or queasy one. */
+const SPICED = /\b(curry|salsa|pico de gallo|taco seasoning|shawarma seasoning)\b/;
 const SWEET = /\b(berries|banana|honey|pineapple|pancakes)\b/;
 const SALTY = /\b(sea salt|soy sauce|feta|cotija|queso fresco|cheddar|string cheese|tuna|capers|ranch|teriyaki|tostadas)\b/;
 /** What brings a lot of salt in one go: left out on a bloated day. */
@@ -288,7 +290,7 @@ export function needScore(recipe: Recipe, need: Need): number {
     case 'foggy':
       return needScore(recipe, 'calm');
     case 'gut':
-      return has(text, HEAVY) ? 0 : has(text, GENTLE) ? 3 : 0;
+      return has(text, HEAVY) || has(text, SPICED) ? 0 : has(text, GENTLE) ? 3 : 0;
     case 'sleep':
       // Nobody wants a project after a rough night. At dinner the quickest ones take 20 minutes, and those lead.
       return recipe.minutes <= 5 ? 3 : recipe.minutes <= 10 ? 2 : recipe.minutes <= 15 ? 1 : recipe.minutes <= 20 ? 0.5 : 0;
@@ -309,6 +311,22 @@ export function needScore(recipe: Recipe, need: Need): number {
     case 'good':
       return 0;
   }
+}
+
+/** An unsettled, bloated or queasy tummy never gets a dish that sits heavy. */
+function settles(recipe: Recipe, needs: readonly Need[]): boolean {
+  const upset = needs.includes('gut') || needs.includes('queasy');
+  const text = recipeEnglish(recipe).toLowerCase();
+  return !((upset || needs.includes('bloated')) && has(text, HEAVY)) && !(upset && has(text, SPICED));
+}
+
+/** Whether a dish sits well with today: nothing heavy on an unsettled tummy, less salt when bloated, no spice when queasy or `mild`, nothing that brings heartburn on. */
+export function sitsWell(recipe: Recipe, needs: readonly Need[], mild = false): boolean {
+  if (!settles(recipe, needs)) return false;
+  const text = recipeEnglish(recipe).toLowerCase();
+  if (needs.includes('bloated') && !needs.includes('salty') && has(text, VERY_SALTY)) return false;
+  if ((mild || needs.includes('queasy')) && isSpicyDish(recipeEnglish(recipe))) return false;
+  return !needs.includes('heartburn') || !has(text, BURNS);
 }
 
 /** What a chosen topic leans toward, on top of the day's needs. */
@@ -374,11 +392,7 @@ export function foodsForNeeds(input: {
   const { needs, topics, short, meal, prefs, dayNumber, count, mild = false } = input;
   const all = recipesFor(meal, prefs);
   if (all.length === 0) return [];
-  const queasy = needs.includes('queasy');
-  const notHeavy = needs.includes('gut') || needs.includes('bloated') || queasy;
-  const lessSalt = needs.includes('bloated') && !needs.includes('salty');
-  const settles = (r: Recipe) => !notHeavy || !has(recipeEnglish(r).toLowerCase(), HEAVY);
-  const suits = (r: Recipe) => settles(r) && (!lessSalt || !has(recipeEnglish(r).toLowerCase(), VERY_SALTY)) && (!(mild || queasy) || !isSpicyDish(recipeEnglish(r))) && (!needs.includes('heartburn') || !has(recipeEnglish(r).toLowerCase(), BURNS));
+  const suits = (r: Recipe) => sitsWell(r, needs, mild);
   const fit = all.filter(suits);
   const other = meal === 'lunch' ? 'dinner' : meal === 'dinner' ? 'lunch' : null;
   if (other && fit.length < Math.min(count, all.length)) fit.push(...recipesFor(other, prefs).filter((r) => suits(r) && !all.includes(r)));
@@ -389,7 +403,7 @@ export function foodsForNeeds(input: {
     if (!needs.includes(need) || meal === 'snack' || fit.filter((r) => needScore(r, need) >= 2).length >= count) continue;
     for (const kind of MEALS) fit.push(...recipesFor(kind, prefs).filter((r) => needScore(r, need) >= 2 && suits(r) && !fit.includes(r)));
   }
-  const settled = all.filter(settles);
+  const settled = all.filter((r) => settles(r, needs));
   const pool = fit.length > 0 ? fit : settled.length > 0 ? settled : all;
   // Each dish is scored once, before any sorting.
   const scored = pool.map((recipe) => {

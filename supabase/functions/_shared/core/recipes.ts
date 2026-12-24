@@ -5,6 +5,7 @@
 
 import { mentionsFood } from './coachMemory.ts';
 import { english, inSpanish, speaking } from './contentLanguage.ts';
+import { FAMILY_DINNERS_ES } from './es/familyDinners.ts';
 import { RECIPES_ES } from './es/recipes.ts';
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
@@ -869,7 +870,7 @@ export function needsNoHeat(recipe: Pick<Recipe, 'steps'>): boolean {
 /** The same in English and Spanish, for foods someone named in either ("sin camarón", "love salmon"). */
 export function recipeWords(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
   const en = english(recipe);
-  const spanish = [en.name, ...en.ingredients].map((line) => inSpanish(line, RECIPES_ES)).join(' ');
+  const spanish = [en.name, ...en.ingredients].map((line) => inSpanish(inSpanish(line, RECIPES_ES), FAMILY_DINNERS_ES)).join(' ');
   return `${recipeEnglish(en)} ${spanish}`;
 }
 
@@ -918,19 +919,20 @@ const ORDER: Record<Focus, (a: Recipe, b: Recipe) => number> = {
   confidence: () => 0,
 };
 
+/** Whether a dish fits the eating style, allergies, foods left out and a pregnancy. */
+export function suitsEater(r: Recipe, prefs: RecipePrefs): boolean {
+  return (
+    !(prefs.expecting && NOT_EXPECTING.has(r.key)) &&
+    suitsDiet(r.diet, prefs.diet) &&
+    !r.contains.some((c) => prefs.avoid.includes(c)) &&
+    suitsPractices(english(r).name, english(r).ingredients, prefs.practices ?? []) &&
+    !(prefs.leaveOut ?? []).some((food) => mentionsFood(recipeWords(r), food))
+  );
+}
+
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
-  const leaveOut = prefs.leaveOut ?? [];
-  const words = recipeWords;
-  const fit = RECIPES.filter(
-    (r) =>
-      r.meal === meal &&
-      !(prefs.expecting && NOT_EXPECTING.has(r.key)) &&
-      suitsDiet(r.diet, prefs.diet) &&
-      !r.contains.some((c) => prefs.avoid.includes(c)) &&
-      suitsPractices(english(r).name, english(r).ingredients, prefs.practices ?? []) &&
-      !leaveOut.some((food) => mentionsFood(words(r), food)),
-  );
+  const fit = RECIPES.filter((r) => r.meal === meal && suitsEater(r, prefs));
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
   if ((prefs.likes ?? []).length === 0 && (prefs.loves ?? []).length === 0 && (prefs.kitchens ?? []).length === 0) return ordered;
   // What they love first. The sort is stable, so the focus order holds within each.
@@ -938,7 +940,7 @@ export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recip
 }
 
 /** A loved food and a loved kitchen count one each, so a recipe with both leads. */
-function loveScore(r: Recipe, prefs: RecipePrefs): number {
+export function loveScore(r: Recipe, prefs: RecipePrefs): number {
   const words = recipeWords(r);
   const lovedFood = mentionsProtein(words, prefs.likes ?? []) !== null || (prefs.loves ?? []).some((food) => mentionsFood(words, food));
   return (lovedFood ? 1 : 0) + (fromLovedKitchen(r.kitchens, prefs.kitchens ?? []) ? 1 : 0);

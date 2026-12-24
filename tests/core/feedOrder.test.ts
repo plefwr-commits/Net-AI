@@ -7,6 +7,14 @@ describe("Home's Now feed (Stage 25)", () => {
     expect([7 * 60, 13 * 60, 19 * 60, 23 * 60, 25 * 60].map(dayPart)).toEqual(['morning', 'midday', 'evening', 'night', 'night']);
   });
 
+  it("brings tonight's dinner to second place from 2pm, for the people who have it", () => {
+    const afternoon = { appMinutes: 15 * 60, present: all, newInsight: false };
+    expect(feedOrder(afternoon).now.indexOf('tonight')).toBe(feedOrder({ ...afternoon, dinnerTime: false }).now.indexOf('tonight'));
+    expect(feedOrder({ ...afternoon, dinnerTime: true }).now[1]).toBe('tonight');
+    expect(feedOrder({ ...afternoon, dinnerTime: true, present: new Set<FeedKey>(['tonight']) }).now).toEqual(['tonight']);
+    expect(feedOrder({ ...afternoon, dinnerTime: true, present: new Set<FeedKey>(['checkin', 'quests']) }).now).not.toContain('tonight');
+  });
+
   it('leads mornings with the check-in, evenings with tonight and the recap, nights with the recap', () => {
     expect(feedOrder({ appMinutes: 8 * 60, present: all, newInsight: false }).now).toEqual(['checkin', 'tonight', 'cook']);
     expect(feedOrder({ appMinutes: 13 * 60, present: all, newInsight: false }).now).toEqual(['checkin', 'tonight', 'quests']);

@@ -39,6 +39,7 @@ import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { safeFoodCopy } from './safeFoodCopy.ts';
 import { visitCopy } from './visitCopy.ts';
+import { dinnerCopy } from './dinnerCopy.ts';
 import { whyCopy } from './whyCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
@@ -1392,6 +1393,7 @@ const en = {
       support: 'Find support',
       visit: 'Open my page',
       why: 'See what may be behind it',
+      dinner: 'Decide dinner for me',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {
@@ -2291,6 +2293,7 @@ const en = {
   visit: visitCopy,
   /** Why do I feel like this? */
   why: whyCopy,
+  dinner: dinnerCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

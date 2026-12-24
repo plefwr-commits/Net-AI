@@ -58,6 +58,7 @@ import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 import { clearAppLook } from '@/theme/appLook.ts';
 import { clearVoice } from '@/copy/voice.ts';
 import { clearVisitPrefs } from '@/visit/visitPrefs.ts';
+import { clearDinner } from '@/dinner/dinner.ts';
 import { clearWhy } from '@/why/why.ts';
 
 /** With the account gone, nothing kept for it stays on the phone, however small: a day's water glasses, a level, a reminder time. */
@@ -100,6 +101,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
   await clearVisitPrefs(userId, { erase: options.eraseOutbox });
   await clearWhy(userId, { erase: options.eraseOutbox });
+  await clearDinner(userId, { erase: options.eraseOutbox });
   // The PDFs of either page are copies, so they go whoever signs in next.
   reportMaker.forget();
   await clearSiriRequests({ erase: options.eraseOutbox });

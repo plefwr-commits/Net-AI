@@ -22,6 +22,7 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useDinnerShows } from '@/dinner/useDinnerAsk.ts';
 import { answerFor } from '@/feelGood/answer.ts';
 import { bodyToday } from '@/feelGood/body.ts';
 import { chosenTopics } from '@/feelGood/feelGood.ts';
@@ -44,6 +45,7 @@ export function FoodsTodayScreen() {
   const foods = useFoodsNow();
   const checkins = useCheckins();
   const [editing, setEditing] = useState(false);
+  const dinnerShows = useDinnerShows(foods?.profile ?? null);
   if (!foods) return <Redirect href="/" />;
   if (foods.waiting) return <HoldingScreen />;
 
@@ -88,6 +90,7 @@ export function FoodsTodayScreen() {
       ) : null}
 
       <LinkGroup>
+        {dinnerShows ? <LinkRow testID="foods-dinner" icon="restaurant-outline" title={copy.dinner.row} line={copy.dinner.rowLine} onPress={() => router.push('/dinner')} /> : null}
         <LinkRow testID="foods-coach" icon="chatbubble-ellipses-outline" title={copy.feelGood.coachTitle} line={copy.feelGood.coachLine} onPress={() => router.push({ pathname: '/coach', params: { ask: need } })} />
         <LinkRow testID="foods-flip" icon="swap-horizontal-outline" title={copy.feelGood.flipTitle} line={copy.feelGood.flipLine} onPress={() => router.push('/swap')} />
         <LinkRow

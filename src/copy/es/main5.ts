@@ -56,6 +56,7 @@ export const esPart5: Part5 = {
       support: 'Buscar apoyo',
       visit: 'Abrir mi página',
       why: 'Ver qué puede haber detrás',
+      dinner: 'Decide la cena por mí',
       cook: (dish: string) => `Cocinar ${dish}`,
     },
     reply: {

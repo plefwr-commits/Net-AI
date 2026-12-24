@@ -71,6 +71,7 @@ import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '
 import { alreadyHad, asksIfSafe, type EatingFor, eatingForIn, riskyDish, safeFoodNamed } from '@core/safeFoods.ts';
 import type { LocalDate } from '@core/types.ts';
 import { asksAboutVisit } from '@core/visit.ts';
+import { asksDinner, besidesPicky } from '@core/dinner.ts';
 import { asksWhy } from '@core/why.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -94,7 +95,7 @@ const KEY = 'net-ai/coach/v1';
 export const COACH_KEEP = 60;
 
 export interface CoachAction {
-  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support' | 'visit' | 'why';
+  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support' | 'visit' | 'why' | 'dinner';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
@@ -176,6 +177,8 @@ export interface CoachExtras {
   visitPage?: boolean;
   /** The feel-good check-in is on, so "Why do I feel like this?" has days to look at. */
   whyPage?: boolean;
+  /** Dinner is handled is theirs to open, so "What's for dinner?" and a picky kid get it. */
+  dinnerPage?: boolean;
   prefs: RecipePrefs;
   /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
   fixed?: readonly FixedStop[];
@@ -288,7 +291,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
         }
         if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
         if (y.kind === 'help') return HELP_TOPICS.some((t) => t === y.help) ? [{ kind: 'help', help: y.help as HelpTopic }] : [];
-        if (y.kind === 'safe' || y.kind === 'support' || y.kind === 'visit') return [{ kind: y.kind }];
+        if (y.kind === 'safe' || y.kind === 'support' || y.kind === 'visit' || y.kind === 'dinner') return [{ kind: y.kind }];
         if (y.kind === 'why') return [whyAction(FEEL_GOOD_DIMS.find((d) => d === y.feel) ?? null)];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
@@ -506,6 +509,13 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
   // Better help 4: "I'm seeing my doctor Friday" gets the page to take along. A dose is still the prescriber's.
   if (extras.visitPage && topic !== 'care' && !DOSE_ASK.test(text) && asksAboutVisit(text)) return out(copy.visit.coach, [{ kind: 'visit' }]);
 
+  // "What's for dinner?" gets it decided. A kid who won't eat gets what helps, and when to call, in these exact words.
+  // It's the child who isn't eating there, so only the rest of the message can say it's about her.
+  const besides = extras.dinnerPage ? besidesPicky(text) : null;
+  const about = besides === null ? topic : coachTopic(besides);
+  const dinner = extras.dinnerPage && about !== 'care' && about !== 'medical' ? asksDinner(text) : null;
+  if (dinner === 'picky') return { ...out(copy.dinner.coachPicky, [{ kind: 'dinner' }]), urgent: true };
+
   // "Why am I so tired?" gets the page that looks at her own days, next to whatever tip fits.
   const asked = extras.whyPage && !WHY_ELSEWHERE.includes(topic) ? asksWhy(text) : null;
   const why = asked ? [whyAction(asked.dim)] : [];
@@ -529,6 +539,7 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
   }
 
   if (asked) return out(copy.why.coach, why);
+  if (dinner) return out(copy.dinner.coachDinner, [{ kind: 'dinner' }]);
 
   switch (topic) {
     case 'care':
@@ -863,7 +874,7 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
       // An eating-out button opens the power order at the place they named.
       const place = placeIn(text);
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
-      const page = local.actions.find((a) => a.kind === 'help' || a.kind === 'visit' || a.kind === 'why');
+      const page = local.actions.find((a) => a.kind === 'help' || a.kind === 'visit' || a.kind === 'why' || a.kind === 'dinner');
       if (page) actions.push(page);
       const card: CoachCard | undefined = ai.dish && !(extras.prefs.expecting && riskyDish(ai.dish)) ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
       return [withRemembered(msg('coach', ai.reply, withSupport(actions), card), kept)];

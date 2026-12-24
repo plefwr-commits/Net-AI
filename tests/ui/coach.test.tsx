@@ -541,6 +541,15 @@ describe('Ask Coach (Stage 32)', () => {
     await fireEvent.changeText(screen.getByTestId('coach-input'), "What's for dinner?");
     await press('coach-send');
     expect(invoke).not.toHaveBeenCalled();
+    expect(text()).toContain(copy.dinner.coachDinner);
+
+    // In a man's app it's ideas, as before.
+    screen.unmount();
+    await clearCoach(null, { erase: false });
+    await open({ ...sam, sex: 'male' });
+    await fireEvent.changeText(screen.getByTestId('coach-input'), "What's for dinner?");
+    await press('coach-send');
+    expect(invoke).not.toHaveBeenCalled();
     expect(text()).toContain('For dinner:');
 
     sessionStore.set({ status: 'ready', userId: 'user-1', isGuest: false });

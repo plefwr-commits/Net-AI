@@ -670,6 +670,9 @@ export const size = {
   foodArt: 40,
   foodArtRow: 30,
   foodArtBig: 72,
+  /** Tonight's dinner: the drawing, and the panel it sits on. */
+  dinnerArt: 104,
+  dinnerPanel: 148,
   swapCard: 320,
   optionCardMinHeight: 76,
   segmentHeight: 44,
@@ -1218,6 +1221,8 @@ export const duration = {
   /** A photo still being read after this gets a word about it, and a way to search instead. */
   scanSlow: 7000,
   flipShuffle: 1100,
+  /** Tonight's dinner being picked: how long each dish shows on the way. */
+  dinnerTurn: 110,
   flipWobble: 140,
   flipDoneHold: 3400,
   /** A mastered craving's second confetti burst waits this long (Stage 13). */

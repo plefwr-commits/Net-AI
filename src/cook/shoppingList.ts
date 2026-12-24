@@ -86,6 +86,15 @@ export function removeShopping(id: string): Promise<void> {
   return update((items) => removeShoppingItem(items, id));
 }
 
+/** A dish that isn't happening: what it had on the list and isn't in the cart comes off. Resolves to how many. */
+export async function dropFromShoppingList(dish: string): Promise<number> {
+  await loadShoppingList();
+  const items = shoppingStore.get().items;
+  const kept = items.filter((i) => i.checked || i.dish !== dish);
+  if (kept.length < items.length) save(kept);
+  return items.length - kept.length;
+}
+
 /** Cart Run (Stage 31): these went in the cart at the store. */
 export function checkShopping(ids: readonly string[]): Promise<void> {
   return update((items) => checkShoppingItems(items, ids));

@@ -66,6 +66,10 @@ WITH YOU IN EVERY PHASE
 - Why do I feel like this? One tap on a rough day shows what may be behind it
 - Your doctor's visit: your dates, how you have felt and your questions on one page
 
+DINNER IS HANDLED
+One tap picks tonight's dinner for everyone at your table: the amounts for grown-ups and
+kids, a plate for a picky one, and the shopping list. Want another? Tap again.
+
 LOG IT WITH A PHOTO
 Snap your plate and Net AI estimates the protein, calories and fiber in seconds. You can
 also say it out loud, scan a barcode, or tap a meal you eat all the time. Prefer to see
@@ -168,6 +172,10 @@ CONTIGO EN CADA ETAPA
 - Hierro, calcio y fibra: cada cuánto aparecen en tus días y qué es fácil agregar
 - ¿Por qué me siento así? Un toque en un día difícil muestra qué puede haber detrás
 - Tu consulta médica: tus fechas, cómo te has sentido y tus preguntas en una página
+
+LA CENA ESTÁ RESUELTA
+Un toque elige la cena para toda tu mesa: las cantidades para adultos y niños, un plato
+para quien es especial para comer y la lista del súper. ¿Prefieres otra? Toca de nuevo.
 
 REGISTRA CON UNA FOTO
 Toma una foto de tu plato y Net AI calcula la proteína, las calorías y la fibra en

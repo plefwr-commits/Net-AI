@@ -12,6 +12,7 @@ import { mineralFoodsToAdd, NUTRIENT_FOODS } from '@core/nutrients.ts';
 import { DIETS } from '@core/personal.ts';
 import { EASY_ADDS, easyAddsFor, gardenFor, PLANTS, plantsAvoided } from '@core/plants.ts';
 import { proteinShelf } from '@core/proteinValue.ts';
+import { FAMILY_DINNERS } from '@core/familyDinners.ts';
 import { NOT_EXPECTING, RECIPES, recipesFor } from '@core/recipes.ts';
 import { findSafeFoods, riskyWhilePregnant, SAFE_FOODS, SAFE_GROUPS, VERDICTS } from '@core/safeFoods.ts';
 
@@ -28,7 +29,7 @@ describe('nothing risky is suggested while pregnant', () => {
   afterEach(() => setContentLanguage('en'));
 
   it('recipes', () => {
-    const found = RECIPES.filter((r) => risky(words(english(r)))).map((r) => r.key);
+    const found = [...RECIPES, ...FAMILY_DINNERS].filter((r) => risky(words(english(r)))).map((r) => r.key);
     expect(found.filter((key) => !NOT_EXPECTING.has(key))).toEqual([]);
     const keys = new Set(RECIPES.map((r) => r.key));
     expect([...NOT_EXPECTING].filter((key) => !keys.has(key))).toEqual([]);

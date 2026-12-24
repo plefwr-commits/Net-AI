@@ -38,7 +38,7 @@ const DISHES: readonly Rule[] = [
   ['icecream', /ice cream|\bhelado|nice cream|gelato|sundae|sorbet|frozen yogurt|blizzard/],
   ['chocolate', /chocolate|protein bar|granola bar|\bbarra|\bbar\b|cocoa|cacao/],
   ['rice', /stir fry|stir-fry|salteado|fried rice|arroz frito|risotto|paella|rice bowl|jambalaya/],
-  ['egg', /omelet|frittata|scramble|\beggs?\b|huevo|quiche|shakshuka|tortilla espanola/],
+  ['egg', /breakfast for dinner|desayuno para cenar|omelet|frittata|scramble|\beggs?\b|huevo|quiche|shakshuka|tortilla espanola/],
   ['skewer', /skewer|kebab|kabob|brocheta|satay|\bbbq\b|barbecue|asado|\bribs?\b|costilla/],
   ['salad', /salad|ensalada|\bbowl\b|tazon|slaw/],
   ['fries', /fries|papas fritas|tater|nugget/],

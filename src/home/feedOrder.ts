@@ -29,6 +29,8 @@
 // cycle card, in a week that has had one.
 // Better help 3: a pregnancy or a new baby has its week and the food check right there too.
 // Women part 6: the one question about extra help sits where the cycle card would.
+// Dinner is handled: from 2pm, tonight's dinner (or "What's for dinner?") sits second for
+// the people who have it.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
 export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'baby' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
@@ -53,7 +55,7 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean; periodSoon?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean; periodSoon?: boolean; dinnerTime?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
@@ -70,6 +72,10 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
   if (order.includes('plus')) {
     order = order.filter((k) => k !== 'plus');
     order.splice(Math.min(1, order.length), 0, 'plus');
+  }
+  if (input.dinnerTime && order.includes('tonight')) {
+    order = order.filter((k) => k !== 'tonight');
+    order.splice(Math.min(1, order.length), 0, 'tonight');
   }
   if (input.periodSoon && order.includes('cycle')) order = ['cycle', ...order.filter((k) => k !== 'cycle')];
   if (input.hardDay && order.includes('kind')) order = ['kind', ...order.filter((k) => k !== 'kind')];

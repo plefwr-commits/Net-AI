@@ -22,7 +22,8 @@ import type { CalorieState } from '@core/status.ts';
 import { chooseCoach } from '@core/coach.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { slotName } from '@core/mealSlots.ts';
-import { slotForMeal } from '@core/weekPlan.ts';
+import { tonightOf } from '@core/dinner.ts';
+import { dishOn, slotForMeal } from '@core/weekPlan.ts';
 import { missionFor, missionProgress, sleepNeed } from '@core/dayCheckin.ts';
 import { babyNeeds } from '@core/baby.ts';
 import { ageOn, pregnancyQuestionApplies } from '@core/eligibility.ts';
@@ -125,7 +126,9 @@ import { ScorePeek } from '@/screens/health/ScoreCard.tsx';
 
 import { CookCard } from './CookCard.tsx';
 import { PowerRow } from './PowerRow.tsx';
-import { usePlan } from '@/cook/weekPlan.ts';
+import { usePlan, usePlanLoaded } from '@/cook/weekPlan.ts';
+import { useDinner } from '@/dinner/dinner.ts';
+import { dinnerAsk, useDinnerShows } from '@/dinner/useDinnerAsk.ts';
 import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { stepsOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useWrappedSeen, wrappedCardDue, wrappedFor } from '@/wrapped/weekWrapped.ts';
@@ -146,7 +149,7 @@ import { CheckinPromptCard, MissionCard } from './MissionCard.tsx';
 import { HealthConnectCard } from '@/screens/health/HealthSync.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
 import { NowFeed } from './NowFeed.tsx';
-import { PlanLink, TonightCard } from './TonightCard.tsx';
+import { DinnerAskCard, PlanLink, TonightCard } from './TonightCard.tsx';
 import { QuestsCard } from './QuestsCard.tsx';
 import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
@@ -181,6 +184,9 @@ const reactedMealStore = createStore<string | null>(null);
 /** Freeze weeks already recorded from this phone. */
 const recordedFreezes = new Set<string>();
 /** The Pace Dial card appears after this many days with a log. */
+/** Dinner is handled: when Today brings up dinner, in app-day minutes. */
+const DINNER_FROM = 14 * 60;
+const DINNER_UNTIL = 22 * 60;
 const PACE_CARD_AFTER_DAYS = 3;
 /** Freezes older than this are history, not news. */
 const FREEZE_RECORD_DAYS = 14;
@@ -568,7 +574,14 @@ export function HomeScreen() {
   // Stage 22: the plan's dish for this meal today, not cooked yet.
   const weekPlan = usePlan(appTime.date);
   const planSlot = slotForMeal(slotName(appTime.minutes));
-  const tonight = planSlot ? weekPlan.find((d) => d.date === appTime.date && d.slot === planSlot && !d.cooked) ?? null : null;
+  const plannedNow = planSlot ? weekPlan.find((d) => d.date === appTime.date && d.slot === planSlot && !d.cooked) ?? null : null;
+  // Dinner is handled: from 2pm, tonight's dinner, or the question while nothing is decided, cooked or logged.
+  const dinnerShows = useDinnerShows(profile);
+  const { record: dinnerRecord, loaded: dinnerLoaded } = useDinner();
+  const planLoaded = usePlanLoaded();
+  const dinnerTime = dinnerShows && dinnerLoaded && planLoaded && appTime.minutes >= DINNER_FROM && appTime.minutes < DINNER_UNTIL;
+  const dinnerDish = dinnerTime ? dishOn(weekPlan, appTime.date, 'dinner') : null;
+  const tonight = plannedNow ?? (dinnerDish && !dinnerDish.cooked ? dinnerDish : null);
   const noticed = learning.on ? (insightsFor(learning.taste).find((i) => isNew(i, learning.unseen)) ?? null) : null;
   // Stage 19: yesterday's recap in the morning; today's live score once a meal is in.
   const dayCard = (() => {
@@ -690,6 +703,7 @@ export function HomeScreen() {
   const nudge =
     state.nudge ?? (shownNudge && isUnderfueled(dayOf(shownNudge.day), floor) ? shownNudge : null);
   const todayMeals = mealsOnDay([...merged.meals.values()], appTime.date, timeZone);
+  const hadDinner = todayMeals.some((m) => slotName(toAppDay(m.loggedAt, timeZone).minutes) === 'dinner');
   const burnShare = profile.burnShare ?? DEFAULT_BURN_SHARE;
   const todayWorkouts = [...merged.workouts.values()]
     .filter((w) => w.date === appTime.date)
@@ -854,7 +868,11 @@ export function HomeScreen() {
           // The feel-good check-in asks about the night itself.
           <CheckinPromptCard />
         ) : null,
-    tonight: tonight ? <TonightCard dish={tonight} today={appTime.date} /> : null,
+    tonight: tonight ? (
+      <TonightCard dish={tonight} today={appTime.date} dinner={dinnerShows && tonight.slot === 'dinner' ? dinnerRecord : null} />
+    ) : dinnerTime && !dinnerDish && !tonightOf(dinnerRecord, appTime.date).off && !hadDinner ? (
+      <DinnerAskCard ask={dinnerAsk({ record: dinnerRecord, prefs: recipePrefs, now: foods, mild: change?.mildToday ?? false, plan: weekPlan, today: appTime.date })} record={dinnerRecord} />
+    ) : null,
     cook: (
       <View style={styles.feedGroup}>
         <CookCard
@@ -977,7 +995,7 @@ export function HomeScreen() {
     comeback: comebackOn ? <ComebackCard view={comeback} today={appDate} name={profile.displayName} onLog={() => quickAddStore.set(true)} /> : null,
   };
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null), periodSoon: month !== null && periodSoon(month) });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null), periodSoon: month !== null && periodSoon(month), dinnerTime });
   // Known for sure only once this account's history has been read (or setup was just finished here).
   const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
