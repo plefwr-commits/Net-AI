@@ -43,6 +43,8 @@ export interface FoodsToday {
   now: FoodsNow;
   /** Today's protein so far, and what the day is after. */
   protein: { eatenG: number; targetG: number };
+  /** Calories stay tucked away with "Protein only", and while Today shows "Go easy on yourself". */
+  showCalories: boolean;
   /** The meals and workouts it was worked out from (the last five weeks). */
   meals: readonly MealRecord[];
   workouts: readonly WorkoutRecord[];
@@ -90,6 +92,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     today,
     minutes,
     protein: { eatenG: state.today.proteinG, targetG: state.targets.proteinG },
+    showCalories: profile.calorieView !== 'protein_only' && state.care === null,
     meals,
     workouts: [...merged.workouts.values()],
     timeZone,

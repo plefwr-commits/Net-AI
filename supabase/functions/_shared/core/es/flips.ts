@@ -413,7 +413,7 @@ const FLIPS_ONLY: Dictionary = {
   'Blend into a batter.': 'Licúa hasta tener una masa.',
   'Cook in a hot waffle iron until crisp.': 'Cocina en una wafflera caliente hasta que esté crujiente.',
   'Top with berries.': 'Cubre con frutos rojos.',
-  'Banana oat pea-protein pancakes': 'Panqueques de avena y plátano con proteína de chícharo',
+  'Banana oat pea protein pancakes': 'Panqueques de avena y plátano con proteína de chícharo',
   '+16g protein, same pancake stack': '+16g de proteína, la misma torre de panqueques',
   '1 banana': '1 plátano',
   '1/2 cup oat milk': '1/2 taza de leche de avena',

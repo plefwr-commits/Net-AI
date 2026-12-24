@@ -305,7 +305,7 @@ export const RECIPES_ES: Dictionary = {
   'Simmer the lentils, garlic and marinara for 10 minutes.': 'Cocina a fuego lento las lentejas, el ajo y la marinara por 10 minutos.',
   'Toss with the pasta and top with the nutritional yeast.': 'Mezcla con la pasta y cubre con la levadura nutricional.',
 
-  'Berry pea-protein smoothie': 'Smoothie de frutos rojos con proteína de chícharo',
+  'Berry pea protein smoothie': 'Smoothie de frutos rojos con proteína de chícharo',
   'Thick, fruity, plant-powered.': 'Espeso, afrutado y con poder vegetal.',
   '1 cup water': '1 taza de agua',
   '1 cup frozen berries': '1 taza de frutos rojos congelados',

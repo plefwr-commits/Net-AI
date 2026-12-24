@@ -874,7 +874,7 @@ const WRITTEN: readonly LibraryCraving[] = [
         },
       },
       {
-        name: 'Banana oat pea-protein pancakes',
+        name: 'Banana oat pea protein pancakes',
         portion: '3 pancakes',
         calories: 430,
         protein_g: 28,

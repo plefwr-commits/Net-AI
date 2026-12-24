@@ -272,6 +272,24 @@ describe('Now', () => {
     expect(text()).not.toMatch(/\bcal\b/i);
   });
 
+  it('keeps calories away with Protein only, and while Today says to go easy', async () => {
+    // Three plates of eggs a day, for the four days before today.
+    const eggs = (kcal: number) =>
+      [26, 27, 28, 29].flatMap((d) => [14, 18, 23].map((h) => meal({ foodName: 'Eggs and toast', loggedAt: `2026-11-${d}T${h}:00:00.000Z`, caloriesPerServing: kcal })));
+    const calm = async (who: typeof profile, kcal: number) => {
+      await open(<EatScreen />, who, eggs(kcal));
+      await press('eat-library');
+      const calories = /\bcal\b/i.test(text());
+      expect(words('usuals')).toMatch(/\d+g protein/);
+      await screen.unmount();
+      return calories;
+    };
+    expect(await calm(profile, 600)).toBe(true);
+    expect(await calm({ ...profile, calorieView: 'protein_only' }, 600)).toBe(false);
+    // Several days that ran light on food.
+    expect(await calm(profile, 200)).toBe(false);
+  });
+
   it('logs a usual again in one tap, and goes back to Today', async () => {
     const eggs = Array.from({ length: 5 }, (_, i) => meal({ foodName: 'Eggs and toast', loggedAt: `2026-11-2${i + 3}T18:00:00.000Z` }));
     await open(<EatScreen />, profile, eggs);

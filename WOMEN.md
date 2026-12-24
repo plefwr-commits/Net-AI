@@ -566,6 +566,7 @@ Now Today has one gold button, "What should I eat?", and one page behind it with
 - **Under the answer:** her usuals, logged again in one tap, then every recipe, Meal ideas and the
   cookbook. Nothing was taken away. The Cook this card and the week's link moved here from Today.
 - **Numbers off** takes the grams and calories off the usuals too, here and in Log food.
+  "Protein only", and a stretch of days that ran light on food, keep the calories off this page as on Today.
 
 The dishes come from the app's own recipes, so it answers at once, offline, and uses none of the day's AI.
 

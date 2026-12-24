@@ -15,7 +15,7 @@ import { copy } from '@/copy/en-US.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: (usual: Usual) => void }) {
+export function UsualsRow({ usuals, onLog, showCalories = true }: { usuals: readonly Usual[]; onLog: (usual: Usual) => void; showCalories?: boolean }) {
   const numbersOff = useNumbersOff();
   if (usuals.length === 0) return null;
   return (
@@ -47,15 +47,17 @@ export function UsualsRow({ usuals, onLog }: { usuals: readonly Usual[]; onLog: 
               {copy.home.servings(u.servings, u.portion)}
             </AppText>
             {numbersOff ? null : (
-              <View style={styles.numbers} accessible accessibilityLabel={copy.usuals.numbers(mealProtein(u), mealCalories(u))}>
+              <View style={styles.numbers} accessible accessibilityLabel={showCalories ? copy.usuals.numbers(mealProtein(u), mealCalories(u)) : copy.swap.proteinChip(mealProtein(u))}>
                 <View style={styles.chip}>
                   <AppText variant="caption" weight="semibold" tone="protein" numberOfLines={1}>
                     {copy.swap.proteinChip(mealProtein(u))}
                   </AppText>
                 </View>
-                <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
-                  {copy.swap.caloriesChip(mealCalories(u))}
-                </AppText>
+                {showCalories ? (
+                  <AppText variant="caption" weight="semibold" tone="secondary" numberOfLines={1}>
+                    {copy.swap.caloriesChip(mealCalories(u))}
+                  </AppText>
+                ) : null}
               </View>
             )}
             <AppText variant="caption" weight="semibold" tone="accent">

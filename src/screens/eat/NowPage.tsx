@@ -71,7 +71,7 @@ export function NowPage({
   speed: Speed;
   onSpeed: (speed: Speed) => void;
 }) {
-  const { profile, prefs, today, minutes, meals, timeZone, nowMs, now, protein } = foods;
+  const { prefs, today, minutes, meals, timeZone, nowMs, now, protein, showCalories } = foods;
   const numbersOff = useNumbersOff();
   const cookOpen = useFirstWeek(today).open.has('cook');
   // Ranked once, so the row never reshuffles under a finger.
@@ -189,7 +189,7 @@ export function NowPage({
         />
       ) : null}
 
-      <UsualsRow usuals={usuals} onLog={logAgain} />
+      <UsualsRow usuals={usuals} onLog={logAgain} showCalories={showCalories} />
 
       <LinkGroup testID="eat-more">
         {cookOpen ? (
@@ -201,7 +201,7 @@ export function NowPage({
               cookedLately={meals.filter((m) => m.source === 'idea').length}
               prefs={prefs}
               onOpen={cookRecipe}
-              showCalories={profile.calorieView !== 'protein_only' && !numbersOff}
+              showCalories={showCalories && !numbersOff}
             />
           </FoldRow>
         ) : null}

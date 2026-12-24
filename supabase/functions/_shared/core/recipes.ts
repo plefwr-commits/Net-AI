@@ -482,7 +482,7 @@ const WRITTEN: readonly Recipe[] = [
     diet: 'vegan',
     contains: [],
     meal: 'snack',
-    name: 'Berry pea-protein smoothie',
+    name: 'Berry pea protein smoothie',
     hook: 'Thick, fruity, plant-powered.',
     minutes: 3,
     calories: 280,
