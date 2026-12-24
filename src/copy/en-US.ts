@@ -41,6 +41,7 @@ import { safeFoodCopy } from './safeFoodCopy.ts';
 import { visitCopy } from './visitCopy.ts';
 import { dinnerCopy } from './dinnerCopy.ts';
 import { eatCopy } from './eatCopy.ts';
+import { scanCopy } from './scanCopy.ts';
 import { whyCopy } from './whyCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
@@ -1259,7 +1260,7 @@ const en = {
     cooked: (name: string, n: number) => `${name}: cooked ${formatNumber(n)} times.`,
     usingIt: 'Using it in your meal ideas, recipes and workout ideas.',
     useSwitch: 'Use what I learn',
-    useSwitchDetail: 'Suggestions lean toward what you love. Nothing new leaves your phone but a few food and workout types.',
+    useSwitchDetail: 'Suggestions lean toward what you love, and photo scans remember your fixes. Nothing new leaves your phone but a few food and workout types.',
     off: "Learning is off. Turn it on and I'll tailor your suggestions again.",
     open: "What I've learned",
     noticedTitle: 'I noticed something',
@@ -2299,6 +2300,7 @@ const en = {
   why: whyCopy,
   dinner: dinnerCopy,
   eat: eatCopy,
+  scan: scanCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

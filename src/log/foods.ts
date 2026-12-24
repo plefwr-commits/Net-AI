@@ -5,8 +5,11 @@ import type { PhotoGuess } from '@core/aiSchemas.ts';
 import { contentLanguage } from '@core/contentLanguage.ts';
 import { portionInSpanish } from '@core/es/portions.ts';
 import type { BarcodeFood } from '@core/openFoodFacts.ts';
+import { type FoodFix, type PlateSize, sameDish, type ScanLogged, SIZE_NAMES, sizedLabel, sizedNumbers } from '@core/scanFixes.ts';
 import type { MealSource } from '@core/types.ts';
 import type { Usual } from '@core/usuals.ts';
+
+import { copy } from '@/copy/en-US.ts';
 
 export interface PortionOption {
   label: string;
@@ -24,7 +27,19 @@ export interface ConfirmItem {
   portions: PortionOption[];
   /** Plant names Claude saw (Stage 43); the meal maps them to the plant garden. */
   plants?: readonly string[];
+  /** The photo scan's best guess, just as it came. */
+  own?: boolean;
 }
+
+export interface ConfirmChoice {
+  portionIndex: number;
+  /** How much of it they had. */
+  servings: number;
+  /** How big the plate was next to what the scan thought (photos only). */
+  size: PlateSize;
+}
+
+export const FIRST_CHOICE: ConfirmChoice = { portionIndex: 0, servings: 1, size: 1 };
 
 export interface FoodSearchResult {
   id: number;
@@ -58,12 +73,13 @@ export function aiPlantBits(answer: { fiber_g?: unknown; plants?: unknown }): { 
   return { ...(fiber === null ? {} : { fiberGPerServing: fiber }), ...(plants === null ? {} : { plants }) };
 }
 
-export function fromPhotoGuess(guess: PhotoGuess): ConfirmItem {
+export function fromPhotoGuess(guess: PhotoGuess, own = false): ConfirmItem {
   const { fiberGPerServing, plants } = aiPlantBits(guess);
   return {
     name: guess.food_name,
     source: 'photo',
     isEstimate: true,
+    ...(own ? { own } : {}),
     portions: [
       {
         label: guess.portion,
@@ -73,6 +89,75 @@ export function fromPhotoGuess(guess: PhotoGuess): ConfirmItem {
       },
     ],
     ...(plants === undefined ? {} : { plants }),
+  };
+}
+
+/** What they fixed last time the scan read this dish, ready to log again. */
+export function fromFix(fix: FoodFix): ConfirmItem {
+  return {
+    name: fix.name,
+    source: 'photo',
+    isEstimate: fix.isEstimate,
+    portions: [
+      {
+        label: fix.portion,
+        caloriesPerServing: fix.calories,
+        proteinGPerServing: fix.proteinG,
+        ...(fix.fiberG === null ? {} : { fiberGPerServing: fix.fiberG }),
+      },
+    ],
+    ...(fix.plants === null ? {} : { plants: fix.plants }),
+  };
+}
+
+/** The chosen portion at the size they said the plate was: what gets logged. */
+export function chosenPortion(item: ConfirmItem, choice: ConfirmChoice): PortionOption {
+  const portion = item.portions[choice.portionIndex] ?? item.portions[0];
+  if (choice.size === 1) return portion;
+  const { calories, proteinG, fiberG } = sizedNumbers({ calories: portion.caloriesPerServing, proteinG: portion.proteinGPerServing, fiberG: portion.fiberGPerServing }, choice.size);
+  return {
+    label: sizedLabel(portion.label, choice.size, copy.scan.compared[SIZE_NAMES[choice.size]]),
+    caloriesPerServing: calories,
+    proteinGPerServing: proteinG,
+    ...(fiberG === null ? {} : { fiberGPerServing: fiberG }),
+  };
+}
+
+/** The name and numbers they typed over the scan's. The numbers are for the whole plate. */
+export function withDetails(item: ConfirmItem, choice: ConfirmChoice, typed: { name: string; calories: number; proteinG: number }): { item: ConfirmItem; choice: ConfirmChoice } {
+  const name = typed.name.trim() || item.name;
+  const portion = chosenPortion(item, choice);
+  const sameNumbers = typed.calories === portion.caloriesPerServing && typed.proteinG === portion.proteinGPerServing;
+  if (name === item.name && sameNumbers) return { item, choice };
+  // Another dish has other plants: its name finds them.
+  const { own: _, plants, ...rest } = item;
+  const sameFood = sameDish(name, item.name);
+  const kept = { ...rest, name, ...(sameFood && plants ? { plants } : {}) };
+  const without = (p: PortionOption): PortionOption => (sameFood ? p : { label: p.label, caloriesPerServing: p.caloriesPerServing, proteinGPerServing: p.proteinGPerServing });
+  if (sameNumbers) return { item: { ...kept, portions: item.portions.map(without) }, choice };
+  return {
+    item: { ...kept, isEstimate: false, portions: [{ ...without(portion), caloriesPerServing: typed.calories, proteinGPerServing: typed.proteinG }] },
+    choice: { ...choice, portionIndex: 0, size: 1 },
+  };
+}
+
+/**
+ * A meal logged from a scanned photo, as the phone remembers it: the whole
+ * plate. For something picked from the search, the amount is the plate ("1 1/2 x
+ * 1 cup"); for the scan's own answer, how much they had of it is left out.
+ */
+export function plateLogged(item: ConfirmItem, choice: ConfirmChoice): ScanLogged {
+  const portion = item.portions[choice.portionIndex] ?? item.portions[0];
+  const per = { calories: portion.caloriesPerServing, proteinG: portion.proteinGPerServing, fiberG: portion.fiberGPerServing };
+  const whole = item.source === 'photo';
+  return {
+    own: item.own === true,
+    name: item.name,
+    portion: whole ? portion.label : copy.home.servings(choice.servings, portion.label),
+    ...sizedNumbers(per, whole ? 1 : choice.servings),
+    plants: item.plants ?? null,
+    isEstimate: item.isEstimate,
+    size: whole ? choice.size : 1,
   };
 }
 

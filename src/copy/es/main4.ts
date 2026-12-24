@@ -137,7 +137,7 @@ export const esPart4: Part4 = {
     cooked: (name: string, n: number) => `${name}: cocinado ${formatNumber(n)} veces.`,
     usingIt: 'Lo uso en tus ideas de comida, las recetas y las ideas de entrenamiento.',
     useSwitch: 'Usar lo que aprendo',
-    useSwitchDetail: 'Las sugerencias se inclinan hacia lo que te encanta. Nada nuevo sale de tu teléfono más que algunos tipos de comida y entrenamiento.',
+    useSwitchDetail: 'Las sugerencias se inclinan hacia lo que te encanta, y las fotos recuerdan lo que corriges. Nada nuevo sale de tu teléfono más que algunos tipos de comida y entrenamiento.',
     off: 'El aprendizaje está apagado. Actívalo y vuelvo a ajustar tus sugerencias.',
     open: 'Lo que aprendí',
     noticedTitle: 'Noté algo',

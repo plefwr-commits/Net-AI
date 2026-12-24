@@ -300,12 +300,12 @@ describe('Logging with numbers off (Stage 45)', () => {
 
   it('confirms a food with no calories or grams', async () => {
     await setCalm({ numbersOff: true });
-    await render(<ConfirmMeal item={bowl} choice={{ portionIndex: 0, servings: 1 }} onChange={jest.fn()} />);
+    await render(<ConfirmMeal item={bowl} choice={{ portionIndex: 0, servings: 1, size: 1 }} onChange={jest.fn()} />);
     expect(words('confirm-totals')).toBe('Numbers are off. Log it and notice how it feels.');
     expect(text()).not.toMatch(/550|40g/);
     await screen.unmount();
     await setCalm({ numbersOff: false });
-    await render(<ConfirmMeal item={bowl} choice={{ portionIndex: 0, servings: 1 }} onChange={jest.fn()} />);
+    await render(<ConfirmMeal item={bowl} choice={{ portionIndex: 0, servings: 1, size: 1 }} onChange={jest.fn()} />);
     expect(words('confirm-totals')).toContain('550');
   });
 

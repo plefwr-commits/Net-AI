@@ -7,6 +7,7 @@ import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { lookupBarcode, preparePhoto, scanPhoto, searchFoods } from '@/log/api.ts';
+import { clearScanFixes } from '@/log/scanFixes.ts';
 import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealActions.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
@@ -68,8 +69,10 @@ const banana = {
   ],
 };
 
-beforeEach(() => {
+beforeEach(async () => {
   jest.clearAllMocks();
+  // Nothing remembered from the photos of the test before.
+  await clearScanFixes('user-1', { erase: true });
   mockParams = {};
   mockCamera.props = null;
   mockPermission.now = { granted: true, canAskAgain: true };

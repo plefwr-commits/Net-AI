@@ -1,14 +1,18 @@
 // The confirm step for every way in: the estimated portion to confirm or adjust
 // in one tap, then "Log it". Nothing is logged until the user taps it. A snapped
-// meal leads with its photo, which says where it stays and can be left out.
+// meal leads with its photo, which says where it stays and can be left out. The
+// scan's answer can be made right here: bigger or smaller, how much of it they
+// had, or Edit for the name and the numbers. It says when it remembered a fix.
 
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { SERVING_STEPS } from '@core/meals.ts';
+import { sameDish, type ScanFix } from '@core/scanFixes.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { FreshLightChip } from '@/components/FreshLight.tsx';
@@ -18,22 +22,22 @@ import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-import type { ConfirmItem } from '@/log/foods.ts';
+import { chosenPortion, type ConfirmChoice, type ConfirmItem, FIRST_CHOICE } from '@/log/foods.ts';
 
-export interface ConfirmChoice {
-  portionIndex: number;
-  servings: number;
-}
+import { PlateSizer } from './PlateSizer.tsx';
+
+/** How much of a plate they had: one row, since the size of the plate is its own question. */
+const HAD_STEPS: readonly number[] = [0.25, 0.5, 0.75, 1, 2];
 
 export function confirmTotals(item: ConfirmItem, choice: ConfirmChoice) {
-  const portion = item.portions[choice.portionIndex] ?? item.portions[0];
+  const portion = chosenPortion(item, choice);
   return {
     calories: Math.round(portion.caloriesPerServing * choice.servings),
     protein: Math.round(portion.proteinGPerServing * choice.servings * 10) / 10,
   };
 }
 
-function Chip({ label, selected, onPress, testID, quarter = false }: { label: string; selected: boolean; onPress: () => void; testID?: string; quarter?: boolean }) {
+function Chip({ label, selected, onPress, testID, quarter = false, fifth = false }: { label: string; selected: boolean; onPress: () => void; testID?: string; quarter?: boolean; fifth?: boolean }) {
   return (
     <Pressable
       testID={testID}
@@ -41,7 +45,7 @@ function Chip({ label, selected, onPress, testID, quarter = false }: { label: st
       accessibilityState={{ selected }}
       aria-checked={selected}
       onPress={onPress}
-      style={[styles.chip, quarter ? styles.quarter : null, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
+      style={[styles.chip, quarter ? styles.quarter : null, fifth ? styles.fifth : null, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
     >
       <AppText variant="small" weight={selected ? 'semibold' : 'medium'}>
         {label}
@@ -77,6 +81,22 @@ function Totals({ calories, protein }: { calories: number; protein: number }) {
   );
 }
 
+/** What it remembered from last time, and the way back to what the scan says today. */
+function LastTime({ fix, item, onUseScan }: { fix: ScanFix; item: ConfirmItem; onUseScan: () => void }) {
+  const line = fix.kind === 'size' ? copy.scan.sameSize : sameDish(fix.seen, item.name) ? copy.scan.same : copy.scan.changed(fix.seen);
+  return (
+    <View style={styles.last} testID="confirm-last">
+      <Icon name="repeat" tint={color.accent} small />
+      <View style={styles.lastWords}>
+        <AppText variant="small" weight="semibold">
+          {line}
+        </AppText>
+        <TextLink inline testID="confirm-use-scan" label={copy.scan.useScan} onPress={onUseScan} />
+      </View>
+    </View>
+  );
+}
+
 export function ConfirmMeal({
   item,
   choice,
@@ -84,6 +104,10 @@ export function ConfirmMeal({
   photo = null,
   photoKept = true,
   onLeavePhotoOut,
+  onEdit,
+  last = null,
+  onUseScan,
+  willRemember = false,
 }: {
   item: ConfirmItem;
   choice: ConfirmChoice;
@@ -93,11 +117,21 @@ export function ConfirmMeal({
   /** Off when photos aren't kept: it shows here, then it's gone. */
   photoKept?: boolean;
   onLeavePhotoOut?: () => void;
+  /** Opens the name and the numbers to fix (photos only). */
+  onEdit?: () => void;
+  /** The fix from last time it opened with. */
+  last?: ScanFix | null;
+  onUseScan?: () => void;
+  /** What they changed will be there next time. */
+  willRemember?: boolean;
 }) {
   // Stage 45: with numbers off, no calories or grams before it's logged.
   const numbersOff = useNumbersOff();
   const totals = confirmTotals(item, choice);
   const freshLight = useFreshLight();
+  const scanned = item.source === 'photo';
+  const portion = chosenPortion(item, choice);
+  const steps = scanned && HAD_STEPS.includes(choice.servings) ? HAD_STEPS : SERVING_STEPS;
   return (
     <View style={styles.wrap} testID="confirm-meal">
       {photo ? (
@@ -125,9 +159,33 @@ export function ConfirmMeal({
           ) : null}
         </PhotoFrame>
       ) : null}
-      <AppText variant="title" weight="bold">
-        {item.name}
-      </AppText>
+      <View style={styles.name}>
+        <View style={styles.title}>
+          <AppText variant="title" weight="bold">
+            {item.name}
+          </AppText>
+          {scanned ? (
+            <AppText tone="secondary" testID="confirm-portion">
+              {portion.label}
+            </AppText>
+          ) : null}
+        </View>
+        {onEdit ? (
+          <Pressable
+            testID="confirm-edit"
+            accessibilityRole="button"
+            accessibilityLabel={numbersOff ? copy.scan.editLabelQuiet : copy.scan.editLabel}
+            onPress={onEdit}
+            style={({ pressed }) => [styles.edit, { opacity: pressed ? opacity.pressed : opacity.full }]}
+          >
+            <Icon name="pencil" tint={color.accent} small />
+            <AppText variant="small" weight="semibold">
+              {copy.scan.edit}
+            </AppText>
+          </Pressable>
+        ) : null}
+      </View>
+      {last && onUseScan ? <LastTime fix={last} item={item} onUseScan={onUseScan} /> : null}
       {item.isEstimate ? (
         <AppText variant="small" tone="secondary" testID="confirm-estimate">
           {copy.log.estimate}
@@ -135,7 +193,9 @@ export function ConfirmMeal({
       ) : null}
       {numbersOff ? null : <Totals calories={totals.calories} protein={totals.protein} />}
 
-      {item.portions.length > 1 ? (
+      {scanned ? <PlateSizer name={item.name} size={choice.size} onChange={(next) => onChange({ ...choice, size: next })} /> : null}
+
+      {scanned ? null : item.portions.length > 1 ? (
         <View style={styles.group}>
           <AppText variant="small" weight="semibold">
             {copy.log.portionLabel}
@@ -158,21 +218,31 @@ export function ConfirmMeal({
 
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
-          {copy.log.howMuch}
+          {scanned ? copy.scan.had : copy.log.howMuch}
         </AppText>
         <View style={[styles.chips, styles.steps]}>
-          {SERVING_STEPS.map((step) => (
+          {steps.map((step) => (
             <Chip
               key={step}
               testID={`confirm-servings-${step}`}
-              quarter
-              label={formatServings(step)}
+              quarter={steps === SERVING_STEPS}
+              fifth={steps === HAD_STEPS}
+              label={steps === SERVING_STEPS || step < 1 ? formatServings(step) : step === 1 ? copy.scan.hadAll : copy.scan.hadTwice}
               selected={step === choice.servings}
               onPress={() => onChange({ ...choice, servings: step })}
             />
           ))}
         </View>
       </View>
+
+      {willRemember ? (
+        <View style={styles.remember} testID="confirm-remember" accessibilityLiveRegion="polite">
+          <Icon name="bookmark" tint={color.accent} small />
+          <AppText variant="small" weight="semibold" tone="secondary" style={styles.lastWords}>
+            {copy.scan.willRemember}
+          </AppText>
+        </View>
+      ) : null}
 
       {numbersOff ? (
         <AppText weight="semibold" tone="secondary" testID="confirm-totals">
@@ -185,13 +255,39 @@ export function ConfirmMeal({
 
 /** Keeps a confirm choice per item; resets when the item changes. */
 export function useConfirmChoice(): [ConfirmChoice, (c: ConfirmChoice) => void, () => void] {
-  const [choice, setChoice] = useState<ConfirmChoice>({ portionIndex: 0, servings: 1 });
-  return [choice, setChoice, () => setChoice({ portionIndex: 0, servings: 1 })];
+  const [choice, setChoice] = useState<ConfirmChoice>(FIRST_CHOICE);
+  return [choice, setChoice, () => setChoice(FIRST_CHOICE)];
 }
 
 const styles = sheet(() => ({
   wrap: { gap: spacing.md },
   group: { gap: spacing.sm },
+  name: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  title: { flex: 1, gap: spacing.xxs },
+  edit: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    minHeight: size.touchMin,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.surface,
+  },
+  last: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    borderRadius: radius.box,
+    borderWidth: size.hairline,
+    borderColor: color.border,
+    backgroundColor: color.goldSoft,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  lastWords: { flex: 1 },
+  remember: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   stays: {
     position: 'absolute',
     left: spacing.md,
@@ -225,6 +321,7 @@ const styles = sheet(() => ({
   steps: { gap: spacing.xs },
   /** Eight steps in two even rows of four. */
   quarter: { flexGrow: 1, flexBasis: '22%', paddingHorizontal: spacing.xs },
+  fifth: { flex: 1, paddingHorizontal: spacing.xs },
   chip: {
     minHeight: size.touchMin,
     borderRadius: radius.md,

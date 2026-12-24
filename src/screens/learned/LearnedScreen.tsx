@@ -2,7 +2,8 @@
 // with every meal logged, then what it noticed: your go-to proteins, your kind
 // of food, your favorites, your rhythm, where your protein comes from, how you
 // move and your signature dish. New ones wear a "New" badge the first time.
-// A switch turns learning off (suggestions stop leaning on it).
+// Then the photo scans they fixed, which come up right the next time. A switch
+// turns learning off (suggestions and photo scans stop leaning on it).
 
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -23,6 +24,8 @@ import { copy } from '@/copy/en-US.ts';
 import { markInsightsSeen, setLearning, useTaste } from '@/learn/taste.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { PhotoFixes } from './PhotoFixes.tsx';
 
 function goBack() {
   if (router.canGoBack()) router.back();
@@ -173,6 +176,8 @@ export function LearnedScreen() {
           {copy.learned.usingIt}
         </AppText>
       ) : null}
+
+      <PhotoFixes />
 
       <Toggle testID="learned-switch" label={copy.learned.useSwitch} detail={copy.learned.useSwitchDetail} value={on} onChange={(v) => void setLearning(v)} />
     </Screen>

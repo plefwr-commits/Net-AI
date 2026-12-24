@@ -4,7 +4,8 @@
 // 3 guesses plus a search box, with the photo still there to look at. A guess is
 // never logged without the user's tap, and the photo goes with whatever they pick.
 // If it never got read, the same photo can be read again in one tap; a slow one
-// can be left for the search.
+// can be left for the search. A dish they fixed before comes up the way they
+// left it (log/scanFixes.ts).
 
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
@@ -12,14 +13,17 @@ import { Pressable, View } from 'react-native';
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
 import { type AiLimitScope, limitMessageKey } from '@core/aiLimits.ts';
+import { findFix, type FoodFix, type PlateSize, sameDish, type ScanFix } from '@core/scanFixes.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { preparePhoto, scanPhoto } from '@/log/api.ts';
-import { type ConfirmItem, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
+import { chosenPortion, type ConfirmItem, FIRST_CHOICE, fromFix, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
+import { fixesForScan } from '@/log/scanFixes.ts';
 import { freshenPhoto } from '@/photos/freshen.ts';
 import { dropPhoto, type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import type { Picture } from '@/photos/pickPhoto.ts';
@@ -35,7 +39,8 @@ import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 type PhotoState =
   | { kind: 'camera' }
   | { kind: 'reading'; still: string }
-  | { kind: 'unsure'; guesses: PhotoGuess[] }
+  /** `kept` is what they fixed last time the scan made one of these guesses. */
+  | { kind: 'unsure'; best: PhotoGuess; guesses: PhotoGuess[]; kept: { fix: FoodFix; read: PhotoGuess } | null; fixes: readonly ScanFix[] }
   /** It never got read (no signal, a busy server). The photo is still here, so it can be read again. */
   | { kind: 'failed'; image: string }
   /** It was read, and there's no meal in it to see. */
@@ -46,8 +51,30 @@ type PhotoState =
   | { kind: 'searching' }
   | { kind: 'limit'; scope: AiLimitScope };
 
+/** What the scan came back with, and how it opens on the confirm step. */
+export interface ScanPick {
+  /** The guess that gets remembered with what they log. */
+  read: PhotoGuess;
+  item: ConfirmItem;
+  size: PlateSize;
+  /** The fix it was opened with, or null. */
+  fix: ScanFix | null;
+}
+
+/** One of the scan's guesses, at the size they set last time if they did. Picking another than the best says the best was wrong. */
+function asRead(guess: PhotoGuess, best: PhotoGuess, fix: ScanFix | null): ScanPick {
+  const item = fromPhotoGuess(guess, guess === best);
+  return fix?.kind === 'size' ? { read: best, item, size: fix.size, fix } : { read: best, item, size: 1, fix: null };
+}
+
+const asFixed = (read: PhotoGuess, fix: FoodFix): ScanPick => ({ read, item: fromFix(fix), size: fix.size, fix });
+const fixFor = (fixes: readonly ScanFix[], guess: PhotoGuess) => findFix(fixes, { name: guess.food_name, calories: guess.calories });
+
 export interface PhotoPanelProps {
   onPick: (item: ConfirmItem) => void;
+  onScan: (pick: ScanPick) => void;
+  /** The best guess for the photo they're holding, or null once there isn't one. */
+  onRead: (best: PhotoGuess | null) => void;
   /** The small picture that goes with the meal; null when they start over. */
   photo: SnappedPhoto | null;
   onPhoto: (photo: SnappedPhoto | null) => void;
@@ -57,7 +84,7 @@ export interface PhotoPanelProps {
   search: SearchExtras;
 }
 
-export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }: PhotoPanelProps) {
+export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, isGuest, search }: PhotoPanelProps) {
   const numbersOff = useNumbersOff();
   const freshLight = useFreshLight();
   const [state, setState] = useState<PhotoState>({ kind: 'camera' });
@@ -84,13 +111,23 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
 
   async function ask(image: string, alongside?: Promise<void>) {
     const mine = ++request.current;
-    const [result] = await Promise.all([scanPhoto(image), alongside]);
+    const [result, fixes] = await Promise.all([scanPhoto(image), fixesForScan(), alongside]);
     if (mine !== request.current) return;
     if (result.status === 'limit') setState({ kind: 'limit', scope: result.scope });
     else if (result.status === 'fallback') setState({ kind: 'failed', image });
     else if (result.guesses.length === 0) setState({ kind: 'no_food' });
-    else if (result.confident) onPick(fromPhotoGuess(result.guesses[0]));
-    else setState({ kind: 'unsure', guesses: result.guesses.slice(0, 3) });
+    else {
+      const guesses = result.guesses.slice(0, 3);
+      onRead(guesses[0]);
+      const found = guesses.map((read) => ({ read, fix: fixFor(fixes, read) }));
+      if (result.confident) {
+        const fix = found[0].fix;
+        onScan(fix?.kind === 'food' ? asFixed(guesses[0], fix) : asRead(guesses[0], guesses[0], fix));
+        return;
+      }
+      const kept = found.flatMap(({ read, fix }) => (fix?.kind === 'food' ? [{ read, fix }] : []))[0] ?? null;
+      setState({ kind: 'unsure', best: guesses[0], guesses: guesses.filter((g) => !kept || !sameDish(g.food_name, kept.fix.name)), kept, fixes });
+    }
   }
 
   async function read(picture: Picture) {
@@ -98,6 +135,7 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
     setState({ kind: 'reading', still: picture.uri });
     try {
       const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
+      onRead(null);
       onPhoto({ uri: prepared.uri });
       setState({ kind: 'reading', still: prepared.uri });
       const lighting = freshenPhoto(picture.uri, picture.width, picture.height).then((fresh) => {
@@ -117,9 +155,14 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
     void ask(image);
   }
 
+  function leaveOut() {
+    onRead(null);
+    onPhoto(null);
+  }
+
   function startOver() {
     request.current += 1;
-    onPhoto(null);
+    leaveOut();
     setState({ kind: 'camera' });
   }
 
@@ -151,16 +194,17 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
 
   return (
     <View style={styles.wrap}>
-      {photo ? <PhotoStrip photo={photo} onLeaveOut={() => onPhoto(null)} onAgain={state.kind === 'no_food' || state.kind === 'broken' ? undefined : startOver} /> : null}
+      {photo ? <PhotoStrip photo={photo} onLeaveOut={leaveOut} onAgain={state.kind === 'no_food' || state.kind === 'broken' ? undefined : startOver} /> : null}
       {state.kind === 'unsure' ? (
         <>
           <AppText tone="secondary">{copy.log.pickClosest}</AppText>
+          {state.kept ? <KeptRow kept={state.kept.fix} numbersOff={numbersOff} onPress={() => state.kept && onScan(asFixed(state.kept.read, state.kept.fix))} /> : null}
           {state.guesses.map((guess, i) => (
             <Pressable
               key={`${guess.food_name}-${i}`}
               testID={`guess-${i}`}
               accessibilityRole="button"
-              onPress={() => onPick(fromPhotoGuess(guess))}
+              onPress={() => onScan(asRead(guess, state.best, fixFor(state.fixes, guess)))}
               style={({ pressed }) => [styles.guess, { opacity: pressed ? opacity.pressed : opacity.full }]}
             >
               <AppText variant="body" weight="semibold">
@@ -205,8 +249,31 @@ export function PhotoPanel({ onPick, photo, onPhoto, onFresh, isGuest, search }:
   );
 }
 
+/** What they fixed it to last time, first in the list. */
+function KeptRow({ kept, numbersOff, onPress }: { kept: FoodFix; numbersOff: boolean; onPress: () => void }) {
+  const portion = chosenPortion(fromFix(kept), { ...FIRST_CHOICE, size: kept.size });
+  return (
+    <Pressable testID="guess-kept" accessibilityRole="button" onPress={onPress} style={({ pressed }) => [styles.guess, styles.kept, { opacity: pressed ? opacity.pressed : opacity.full }]}>
+      <View style={styles.words}>
+        <AppText variant="body" weight="semibold">
+          {kept.name}
+        </AppText>
+        <AppText variant="small" tone="secondary">
+          {numbersOff ? portion.label : `${portion.label}, ${copy.home.mealNumbers(portion.caloriesPerServing, portion.proteinGPerServing)}`}
+        </AppText>
+        <AppText variant="caption" weight="semibold" tone="accent">
+          {copy.scan.fromLast}
+        </AppText>
+      </View>
+      <Icon name="repeat" tint={color.accent} />
+    </Pressable>
+  );
+}
+
 const styles = sheet(() => ({
   wrap: { gap: spacing.md },
+  kept: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  words: { flex: 1, gap: spacing.xxs },
   guess: { backgroundColor: color.surface, borderRadius: radius.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md, gap: spacing.xxs },
   limit: { gap: spacing.xs, alignItems: 'flex-start' },
 }));

@@ -38,6 +38,7 @@ import { safeFoodCopyEs } from './safeFoodCopy.ts';
 import { visitCopyEs } from './visitCopy.ts';
 import { dinnerCopyEs } from './dinnerCopy.ts';
 import { eatCopyEs } from './eatCopy.ts';
+import { scanCopyEs } from './scanCopy.ts';
 import { whyCopyEs } from './whyCopy.ts';
 import { photosCopyEs } from './photosCopy.ts';
 import { valueCopyEs } from './valueCopy.ts';
@@ -70,6 +71,7 @@ export const spanishCopy: Widen<Copy> = {
   why: whyCopyEs,
   dinner: dinnerCopyEs,
   eat: eatCopyEs,
+  scan: scanCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

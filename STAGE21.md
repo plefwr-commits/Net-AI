@@ -35,6 +35,7 @@ phone whenever it's needed (nothing new is stored on the server):
 - **Cook this** puts recipes with a loved protein first (within the eating style and
   focus) and says "Picked because you love chicken".
 - **Workout ideas** starts on your usual length, place and focus.
+- **Photo scans** come up the way you fixed them last time (SCAN.md). Nothing about that leaves the phone.
 
 Kept on the phone per user: the switch and which insights were seen (cleared on sign
 out from memory, and from the phone when the account is deleted).

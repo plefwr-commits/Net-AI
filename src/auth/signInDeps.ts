@@ -12,6 +12,7 @@ import { bootStore } from '@/boot/boot.ts';
 import { moveFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
+import { moveScanFixes } from '@/log/scanFixes.ts';
 import { forgetOutbox, getOutbox, outboxReady, takeStoredOps } from '@/offline/index.ts';
 import { moveMealPhotos } from '@/photos/mealPhotos.ts';
 import { loadBaby } from '@/baby/baby.ts';
@@ -71,6 +72,8 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
   await moveFirstWeek(guestId, userId, profile?.createdAt ?? null);
   // Their meal photos live on this phone, so they come along too.
   await moveMealPhotos(guestId, userId);
+  // And what they fixed in the photo scan.
+  await moveScanFixes(guestId, userId);
   bootStore.set({ ready: true, hasProfile: profile !== null });
 }
 

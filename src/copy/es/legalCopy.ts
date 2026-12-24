@@ -6,7 +6,7 @@
 import type { LegalDoc, legalCopy } from '../legalCopy.ts';
 import type { Widen } from '../types.ts';
 
-const UPDATED = 'Actualizado el 23 de diciembre de 2026';
+const UPDATED = 'Actualizado el 24 de diciembre de 2026';
 const ENGLISH_APPLIES = 'Esta es una traducción. Si algo difiere, aplica la versión en inglés.';
 
 const privacy: LegalDoc = {
@@ -55,6 +55,7 @@ const privacy: LegalDoc = {
       points: [
         'Los pasos y el sueño de Apple Salud o Health Connect. Net AI solo los lee y nunca los sube.',
         'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. El acabado de restaurante, que muestra tu comida en un plato blanco que dibuja la app, o limpia el tuyo, también se hace en tu teléfono, sin IA. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
+        'Lo que corriges después de una foto: lo que decía la lectura, y el nombre, el tamaño y los números que registraste, para que la próxima foto de la misma comida salga bien. Nada de eso se envía nunca, ni a la IA ni como un evento de uso. Mira la lista u olvida lo que quieras en Lo que aprendí.',
         'Los chats de Pregúntale al Coach y lo que el Coach recuerda de ti. Apaga Deja que el Coach recuerde cuando quieras, y no guarda ni envía nada nuevo.',
         'Las revisiones de ánimo (energía, ánimo y estómago) y los experimentos del laboratorio de Comida y ánimo. Si le preguntas algo al Coach, también ve tu experimento y tu patrón más claro, nunca las revisiones en sí.',
         'Las preguntas de Cómo estás hoy: cómo dormiste, tu energía, ánimo, estrés, estómago y antojos, la ayuda que pediste y qué tan seguido tus comidas traen hierro, calcio y fibra. Tus respuestas no se envían nunca, ni siquiera como nota de uso. Si le preguntas algo al Coach, solo conoce tu patrón más claro de comida y ánimo, nunca las respuestas. Si sigues tu ciclo o elegiste ayuda con la perimenopausia, también te pregunta cómo se siente tu cuerpo, y esa respuesta se guarda junto con eso. Comidas para hoy puede escribir una pregunta para el Coach, y solo sale si tú la envías.',

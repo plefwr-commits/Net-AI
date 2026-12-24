@@ -54,6 +54,7 @@ import { reportMaker } from '@/report/makeReport';
 import { clearReportPrefs } from '@/report/reportPrefs.ts';
 import { clearSiriRequests } from '@/siri/handled.ts';
 import { clearMealExtras } from '@/meals/mealExtras.ts';
+import { clearScanFixes } from '@/log/scanFixes.ts';
 import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 import { clearAppLook } from '@/theme/appLook.ts';
 import { clearVoice } from '@/copy/voice.ts';
@@ -73,6 +74,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   if (userId) await forgetOutbox(userId, { erase: options.eraseOutbox });
   await clearShoppingList(userId, { erase: options.eraseOutbox });
   await clearMealExtras(userId, { erase: options.eraseOutbox });
+  await clearScanFixes(userId, { erase: options.eraseOutbox });
   await clearPlan(userId, { erase: options.eraseOutbox });
   await clearCheckins(userId, { erase: options.eraseOutbox });
   await clearHealth(userId, { erase: options.eraseOutbox });

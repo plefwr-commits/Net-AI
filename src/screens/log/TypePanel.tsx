@@ -8,87 +8,28 @@ import { readTypedNumbers } from '@core/typedMeal.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton } from '@/components/Buttons.tsx';
-import { NumberField } from '@/components/NumberField.tsx';
-import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { type ConfirmItem, fromTyped } from '@/log/foods.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { spacing } from '@/theme/tokens.ts';
 
-export interface TypedDraft {
-  name: string;
-  calories: string;
-  protein: string;
-}
-
-export const EMPTY_DRAFT: TypedDraft = { name: '', calories: '', protein: '' };
+import { type TypedDraft, TypedFields } from './TypedFields.tsx';
 
 /** The draft lives with the screen, so Back from the confirm step keeps what was typed. */
 export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDraft: (draft: TypedDraft) => void; onPick: (item: ConfirmItem) => void }) {
-  const { name, calories, protein } = draft;
-  const setName = (text: string) => onDraft({ ...draft, name: text });
-  const setCalories = (text: string) => onDraft({ ...draft, calories: text });
-  const setProtein = (text: string) => onDraft({ ...draft, protein: text });
-  const read = readTypedNumbers(calories, protein);
-  const note = read.kind === 'tooMuch' ? copy.log.typeTooMuch[read.field] : read.kind === 'ok' && read.proteinLooksHigh ? copy.log.typeProteinHigh : null;
-
+  const read = readTypedNumbers(draft.calories, draft.protein);
   return (
     <View style={styles.wrap} testID="type-panel">
       <AppText variant="small" tone="secondary">
         {copy.log.typeHint}
       </AppText>
-      <TextField
-        testID="type-name"
-        value={name}
-        onChangeText={setName}
-        placeholder={copy.log.typeNamePlaceholder}
-        maxLength={120}
-        returnKeyType="next"
-        accessibilityLabel={copy.log.typeNameLabel}
-      />
-      <View style={styles.row}>
-        <View style={styles.field}>
-          <AppText variant="small" weight="semibold">
-            {copy.log.typeCalories}
-          </AppText>
-          <NumberField
-            testID="type-calories"
-            value={calories}
-            onChangeText={setCalories}
-            placeholder="0"
-            suffix={copy.log.typeCaloriesUnit}
-            accessibilityLabel={copy.log.typeCalories}
-            maxLength={6}
-            decimal
-          />
-        </View>
-        <View style={styles.field}>
-          <AppText variant="small" weight="semibold">
-            {copy.log.typeProtein}
-          </AppText>
-          <NumberField
-            testID="type-protein"
-            value={protein}
-            onChangeText={setProtein}
-            placeholder="0"
-            suffix={copy.log.typeProteinUnit}
-            accessibilityLabel={copy.log.typeProtein}
-            maxLength={5}
-            decimal
-          />
-        </View>
-      </View>
-      {note ? (
-        <AppText variant="small" tone="secondary" testID="type-note">
-          {note}
-        </AppText>
-      ) : null}
+      <TypedFields testID="type" draft={draft} onDraft={onDraft} />
       <PrimaryButton
         testID="type-next"
         label={copy.log.typeNext}
         disabled={read.kind !== 'ok'}
         onPress={() => {
-          if (read.kind === 'ok') onPick(fromTyped({ name, calories: read.calories, proteinG: read.proteinG }, copy.log.typeDefaultName));
+          if (read.kind === 'ok') onPick(fromTyped({ name: draft.name, calories: read.calories, proteinG: read.proteinG }, copy.log.typeDefaultName));
         }}
       />
     </View>
@@ -97,6 +38,4 @@ export function TypePanel({ draft, onDraft, onPick }: { draft: TypedDraft; onDra
 
 const styles = sheet(() => ({
   wrap: { gap: spacing.md },
-  row: { flexDirection: 'row', gap: spacing.md },
-  field: { flex: 1, gap: spacing.xs },
 }));

@@ -666,6 +666,11 @@ export const size = {
   foodArt: 40,
   foodArtRow: 30,
   foodArtBig: 72,
+  /** A scanned meal's plate: at its own size, its well, and the room it has to grow into. */
+  plate: 64,
+  plateWell: 48,
+  plateStage: 92,
+  plateArt: 36,
   /** Tonight's dinner: the drawing, and the panel it sits on. */
   dinnerArt: 104,
   dinnerPanel: 148,

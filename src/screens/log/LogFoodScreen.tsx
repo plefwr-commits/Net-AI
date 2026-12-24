@@ -2,7 +2,8 @@
 // It opens on the camera. Your usuals sit right under it, then Talk to log
 // (Stage 34, its own screen, since it logs several foods at once) and Eating out. ?q= starts a search (from a food Talk to log couldn't find).
 // A snapped photo stays with the search until something is picked, then goes on
-// the meal it's logged as (only on this phone, see photos/mealPhotos).
+// the meal it's logged as (only on this phone, see photos/mealPhotos). What they
+// change about a scan is remembered for the next photo of the same dish.
 // Logging is optimistic: the meal is on Home the moment "Log it" is tapped,
 // and saves in the background through the outbox. Opened with ?day= (from a
 // day sheet, Stage 8) it adds a forgotten meal to that earlier day instead.
@@ -11,10 +12,11 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { MEAL_KINDS, type MealKind } from '@core/aiSchemas.ts';
+import { MEAL_KINDS, type MealKind, type PhotoGuess } from '@core/aiSchemas.ts';
 import { isoWeekday, toAppDay } from '@core/days.ts';
 import { canLogEarlierDay, earlierMealInstant } from '@core/earlierDay.ts';
 import { emptyServerSnapshot, mergeLocal } from '@core/homeSnapshot.ts';
+import type { ScanFix } from '@core/scanFixes.ts';
 import type { LocalDate } from '@core/types.ts';
 import { findUsuals, MAX_USUALS, type Usual } from '@core/usuals.ts';
 
@@ -29,7 +31,8 @@ import { Segmented } from '@/components/Segmented.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
-import { type ConfirmItem, fromPast, fromSearchResult } from '@/log/foods.ts';
+import { chosenPortion, type ConfirmChoice, type ConfirmItem, FIRST_CHOICE, fromPast, fromPhotoGuess, fromSearchResult, plateLogged } from '@/log/foods.ts';
+import { rememberScan, useScanFixes } from '@/log/scanFixes.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useMealPhotos } from '@/photos/mealPhotos.ts';
@@ -40,10 +43,12 @@ import { spacing } from '@/theme/tokens.ts';
 
 import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
-import { PhotoPanel } from './PhotoPanel.tsx';
+import { draftOf, FixDetails } from './FixDetails.tsx';
+import { PhotoPanel, type ScanPick } from './PhotoPanel.tsx';
 import { PhotoStrip } from './PhotoStrip.tsx';
 import { type SearchExtras, SearchPanel } from './SearchPanel.tsx';
-import { EMPTY_DRAFT, TypePanel } from './TypePanel.tsx';
+import { EMPTY_DRAFT, type TypedDraft } from './TypedFields.tsx';
+import { TypePanel } from './TypePanel.tsx';
 import { UsualsRow } from './UsualsRow.tsx';
 
 export type LogMode = 'photo' | 'search' | 'barcode' | 'type';
@@ -78,6 +83,11 @@ export function LogFoodScreen() {
   const { keep: keepsPhotos } = useMealPhotos();
   const [typed, setTyped] = useState(EMPTY_DRAFT);
   const [choice, setChoice, resetChoice] = useConfirmChoice();
+  // What the scan said about the photo they're holding, and the fix from last time it opened with.
+  const [read, setRead] = useState<PhotoGuess | null>(null);
+  const [last, setLast] = useState<ScanFix | null>(null);
+  const [fixing, setFixing] = useState<TypedDraft | null>(null);
+  const { on: remembers } = useScanFixes();
   const data = useHomeData();
   const ops = useOutboxOps();
   const earlier = earlierDay ? { day: earlierDay, atMs: earlierMealInstant(earlierDay, mealKind, timeZone) } : undefined;
@@ -97,14 +107,42 @@ export function LogFoodScreen() {
 
   function pick(next: ConfirmItem) {
     resetChoice();
+    setLast(null);
     setItem(next);
+  }
+
+  function pickScan(scan: ScanPick) {
+    setRead(scan.read);
+    setChoice({ ...FIRST_CHOICE, size: scan.size });
+    setLast(scan.fix);
+    setItem(scan.item);
+  }
+
+  /** Not this time: back to what the scan says today. */
+  function backToScan() {
+    if (!item || !read) return;
+    if (last?.kind === 'food') setItem(fromPhotoGuess(read, true));
+    setChoice({ ...choice, size: 1 });
+    setLast(null);
+  }
+
+  /** The photo isn't going with anything, so neither is what the scan said about it. */
+  function leavePhoto() {
+    setPhoto(null);
+    setRead(null);
+  }
+
+  /** The scan got it wrong and this is what it was. */
+  function learnFrom(logged: ConfirmItem, as: ConfirmChoice) {
+    if (read) void rememberScan({ name: read.food_name, calories: read.calories }, plateLogged(logged, as));
   }
 
   const search: SearchExtras = {
     past,
     // As much as last time, ready to change.
     onPast: (food) => {
-      setChoice({ portionIndex: 0, servings: food.servings });
+      setChoice({ ...FIRST_CHOICE, servings: food.servings });
+      setLast(null);
       setItem(fromPast(food));
     },
     onType: (name) => {
@@ -115,7 +153,7 @@ export function LogFoodScreen() {
 
   function logIt() {
     if (!item) return;
-    const portion = item.portions[choice.portionIndex] ?? item.portions[0];
+    const portion = chosenPortion(item, choice);
     const meal = logMeal({
       foodName: item.name,
       portion: portion.label,
@@ -128,11 +166,12 @@ export function LogFoodScreen() {
       fiberGPerServing: portion.fiberGPerServing,
     }, earlier);
     if (!meal) return;
+    learnFrom(item, choice);
     keepSnapped({ mealId: meal.id, name: meal.foodName, at: meal.loggedAt });
     goHome();
   }
 
-  /** A usual, logged again exactly as last time. */
+  /** A usual, logged again exactly as last time. A photo they're holding goes with it, like with anything else they pick. */
   function logUsual(usual: Usual) {
     const meal = logMeal({
       foodName: usual.foodName,
@@ -145,10 +184,33 @@ export function LogFoodScreen() {
       plants: usual.plants,
       fiberGPerServing: usual.fiberGPerServing,
     }, earlier);
-    if (meal) goHome();
+    if (!meal) return;
+    learnFrom(fromPast(usual), { ...FIRST_CHOICE, servings: usual.servings });
+    keepSnapped({ mealId: meal.id, name: meal.foodName, at: meal.loggedAt });
+    goHome();
+  }
+
+  if (item && fixing) {
+    return (
+      <FixDetails
+        item={item}
+        choice={choice}
+        draft={fixing}
+        onDraft={setFixing}
+        onBack={() => setFixing(null)}
+        onDone={(fixed) => {
+          if (fixed.item !== item) setLast(null);
+          setItem(fixed.item);
+          setChoice(fixed.choice);
+          setFixing(null);
+        }}
+      />
+    );
   }
 
   if (item) {
+    // Something here isn't what the scan (or last time's fix) said, so it's new to the phone.
+    const changed = item.source !== 'photo' || (last?.kind === 'food' ? choice.size !== last.size : item.own ? choice.size !== (last?.size ?? 1) && choice.size !== 1 : true);
     return (
       // Its own key, so it always opens at the top.
       <Screen
@@ -174,7 +236,18 @@ export function LogFoodScreen() {
             {copy.log.addingTo(weekdayOf(earlierDay), copy.ideas.meals[mealKind].toLowerCase())}
           </AppText>
         ) : null}
-        <ConfirmMeal item={item} choice={choice} onChange={setChoice} photo={photo} photoKept={keepsPhotos} onLeavePhotoOut={() => setPhoto(null)} />
+        <ConfirmMeal
+          item={item}
+          choice={choice}
+          onChange={setChoice}
+          photo={photo}
+          photoKept={keepsPhotos}
+          onLeavePhotoOut={() => setPhoto(null)}
+          onEdit={item.source === 'photo' ? () => setFixing(draftOf(item, choice)) : undefined}
+          last={last}
+          onUseScan={backToScan}
+          willRemember={read !== null && remembers && changed}
+        />
       </Screen>
     );
   }
@@ -199,8 +272,8 @@ export function LogFoodScreen() {
         value={mode}
         onChange={setMode}
       />
-      {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={() => setPhoto(null)} /> : null}
-      {mode === 'photo' ? <PhotoPanel onPick={pick} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} search={search} /> : null}
+      {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={leavePhoto} /> : null}
+      {mode === 'photo' ? <PhotoPanel onPick={pick} onScan={pickScan} onRead={setRead} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} search={search} /> : null}
       {mode === 'search' ? <SearchPanel {...search} onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} search={search} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}
