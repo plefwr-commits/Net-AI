@@ -42,6 +42,7 @@ import { rewardsCopy } from './rewardsCopy.ts';
 import { eatCopy } from './eatCopy.ts';
 import { scanCopy } from './scanCopy.ts';
 import { whyCopy } from './whyCopy.ts';
+import { weekTestCopy } from './weekTestCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
@@ -2226,6 +2227,7 @@ const en = {
   visit: visitCopy,
   /** Why do I feel like this? */
   why: whyCopy,
+  weekTest: weekTestCopy,
   dinner: dinnerCopy,
   rewards: rewardsCopy,
   eat: eatCopy,

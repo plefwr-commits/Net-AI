@@ -60,6 +60,7 @@ import { clearVoice } from '@/copy/voice.ts';
 import { clearVisitPrefs } from '@/visit/visitPrefs.ts';
 import { clearDinner } from '@/dinner/dinner.ts';
 import { clearWhy } from '@/why/why.ts';
+import { clearWeekTests } from '@/why/weekTests.ts';
 import { clearGifts } from '@/rewards/gifts.ts';
 
 /** With the account gone, nothing kept for it stays on the phone, however small: a day's water glasses, a level, a reminder time. */
@@ -103,6 +104,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
   await clearVisitPrefs(userId, { erase: options.eraseOutbox });
   await clearWhy(userId, { erase: options.eraseOutbox });
+  await clearWeekTests(userId, { erase: options.eraseOutbox });
   await clearGifts(userId, { erase: options.eraseOutbox });
   await clearDinner(userId, { erase: options.eraseOutbox });
   // The PDFs of either page are copies, so they go whoever signs in next.

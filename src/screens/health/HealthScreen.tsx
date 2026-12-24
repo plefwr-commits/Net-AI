@@ -15,6 +15,7 @@ import { LAB_DAYS } from '@core/feel.ts';
 import { type HelpTopic, helpTopicsFor } from '@core/feelGood.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, type HealthStatus } from '@core/health.ts';
 import { KG_PER_LB, kgToLb } from '@core/units.ts';
+import { currentTest, testNow } from '@core/weekTest.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -50,6 +51,9 @@ import { useNewHere } from '@/firstWeek/firstWeek.ts';
 import { appScore, daysToScore } from '@/health/score.ts';
 import { useKind } from '@/kind/kind.ts';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
+import { openTest, testStatus } from '@/screens/why/TestParts.tsx';
+import { openWhy } from '@/screens/why/WhyLink.tsx';
+import { useWeekTests } from '@/why/weekTests.ts';
 import { TOPIC_ICON, topicLine } from '@/screens/feelGood/parts.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
 import { useReportPrefs } from '@/report/reportPrefs.ts';
@@ -388,11 +392,32 @@ function ReportEntry({ today, timeZone, beside }: { today: LocalDate; timeZone: 
  * Women part 1 and 6: the pages of help they chose come first, then a minute for
  * themselves, and iron, calcium and fiber. The last row says what else there is.
  */
+/** "Why do I feel like this?", with her 7 days on it while she's testing something. */
+function WhyEntry({ foods }: { foods: FoodsToday }) {
+  const { tests } = useWeekTests();
+  const test = currentTest(tests);
+  if (!test) return <LinkRow testID="health-why" icon="search-outline" title={copy.why.open} line={copy.weekTest.rowLine} onPress={() => openWhy()} />;
+  const now = testNow(test, { today: foods.today, feels: foods.data.days, days: [], breaths: new Set(), cycle: null });
+  const ready = now.state === 'ready';
+  return (
+    <LinkRow
+      testID="health-why"
+      icon="flask-outline"
+      iconTone={ready ? 'accent' : 'default'}
+      title={copy.why.open}
+      line={now.state === 'on' ? `${testStatus(now)}: ${copy.weekTest.changes[test.change].title}` : testStatus(now)}
+      lineTone={ready ? 'accent' : 'secondary'}
+      onPress={() => openTest()}
+    />
+  );
+}
+
 function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; topics: readonly HelpTopic[]; chosen: boolean; today: LocalDate }) {
   const { week } = foods.now;
   const others = !chosen && helpTopicsFor(foods.profile).includes('perimenopause');
   return (
     <LinkGroup testID="health-feel-good">
+      <WhyEntry foods={foods} />
       {topics.map((t) =>
         t === 'cycle' ? (
           <CycleEntry key={t} today={today} />
@@ -432,6 +457,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const feelGood = useFeelGood();
   const foods = useFoodsNow();
   const kind = useKind();
+  const lab = useFeel();
   const mornings = useCheckins();
 
   const day = toAppDay(nowMs, timeZone).date;
@@ -497,7 +523,8 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
     <LinkGroup>
       <Glp1Entry done={glp1.glp1.on ? glp1.now.shield.done.length : null} full={glp1.now.shield.full} />
       {cycleBelow ? <CycleEntry today={today} /> : null}
-      <LabEntry today={today} />
+      {/* With the check-in on, tests live in "Why do I feel like this?". An experiment that was going keeps its way in. */}
+      {helpOn && foods && !currentRun(lab.runs, today) ? null : <LabEntry today={today} />}
       <ReportEntry today={today} timeZone={timeZone} beside={helpOn && foods !== null} />
     </LinkGroup>
   );

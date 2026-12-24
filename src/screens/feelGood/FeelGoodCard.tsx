@@ -17,6 +17,7 @@ import { type Craving, CRAVINGS, FEEL_GOOD_DIMS, FEEL_LEVELS, type FeelGoodDay, 
 import { hardDay } from '@core/kindness.ts';
 import { CHANGE_SIGNS, type ChangeDay, type ChangeSign, hadOn, MAX_FLASHES, type Trigger } from '@core/perimenopause.ts';
 import type { LocalDate } from '@core/types.ts';
+import type { TestNow } from '@core/weekTest.ts';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
 import type { FoodArtName } from '@/art/foodArt.ts';
@@ -40,6 +41,7 @@ import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { SignChip } from '@/screens/cycle/CycleParts.tsx';
 import { LabLine } from '@/screens/feel/FeelCard.tsx';
 import { HadAsk } from '@/screens/perimenopause/ChangeParts.tsx';
+import { TestLine } from '@/screens/why/TestParts.tsx';
 import { WhyButton } from '@/screens/why/WhyLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -333,6 +335,7 @@ export function FeelGoodCard({
   sleep,
   body,
   canPlanDay,
+  test = null,
   lab,
   labName,
 }: {
@@ -347,6 +350,9 @@ export function FeelGoodCard({
   body: BodyToday | null;
   /** The good morning check-in hasn't been done yet, and there's day enough to plan. */
   canPlanDay: boolean;
+  /** "Test this for 7 days", while one is going. */
+  test?: TestNow | null;
+  /** An experiment from the Food and feel lab that was still going when the test took its place. */
   lab: LabProgress | null;
   labName: string | null;
 }) {
@@ -355,6 +361,7 @@ export function FeelGoodCard({
     return (
       <Card testID="feel-good-card">
         <FeelGoodQuestions today={today} slot={slot} sleep={sleep} body={body} onDone={() => setEditing(false)} />
+        {test?.state === 'ready' ? <TestLine now={test} today={today} /> : null}
       </Card>
     );
   }
@@ -387,6 +394,7 @@ export function FeelGoodCard({
         <SecondaryButton testID="feel-good-open" label={copy.feelGood.seeFoods} onPress={openFoods} />
         <WhyButton day={day} testID="feel-good-why" />
       </FadeIn>
+      {test ? <TestLine now={test} today={today} /> : null}
       {lab ? <LabLine lab={lab} labName={labName} /> : null}
       <View style={styles.links}>
         {hardDay(day) ? <TextLink inline testID="feel-good-breathe" label={copy.kind.breatheLink} onPress={() => router.push({ pathname: '/breathe', params: { kind: 'quick' } })} /> : null}

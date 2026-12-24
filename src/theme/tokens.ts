@@ -992,6 +992,11 @@ export const size = {
   flowerSmall: 148,
   flowerEnd: 184,
   flowerBig: 264,
+  /** "Test this for 7 days": a day's face, the answer's chart, its dots, and the faces beside it. */
+  testFace: 34,
+  testChart: 96,
+  testDot: 9,
+  testAxisFace: 20,
   feelPopScale: 1.22,
   labTubeWidth: 30,
   labTubeHeight: 88,

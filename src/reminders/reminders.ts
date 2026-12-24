@@ -17,6 +17,7 @@ import { isMonthNoteId, monthNoteId, NOTE_MINUTES } from '@core/cycle.ts';
 import { addDays, localTimeToInstant, toAppDay } from '@core/days.ts';
 import type { AnalyticsEvent } from '@core/events.ts';
 import { type MealSlot, sameSlots, slotKeys } from '@core/mealSlots.ts';
+import { isTestNoteId, testNoteId } from '@core/weekTest.ts';
 import { isStreakSaverId, type PlannedReminder, planReminders, REMINDER_ID_PREFIX, type StreakForReminders } from '@core/reminders.ts';
 
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined';
@@ -65,6 +66,8 @@ export interface ReminderDeps {
   comeback?(): { hasLogged: boolean; words: readonly { title: string; body: string }[] } | null;
   /** Better help 1: the quiet note before a likely period. Only when asked for, whether meal reminders are on or not, and never counted. */
   monthNote?(): { date: string; title: string; body: string } | null;
+  /** "Test this for 7 days": one quiet note a day while it goes. Only when asked for, whether meal reminders are on or not, and never counted. */
+  testNotes?(): { date: string; minutes: number; title: string; body: string }[];
   track(event: AnalyticsEvent, props?: Record<string, string | number | boolean>): void;
 }
 
@@ -158,9 +161,16 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
     }
   }
   const quiet = deps.monthNote?.() ?? null;
-  if (quiet && (allowed || (await deps.notifier.permission()) === 'granted')) {
-    const id = monthNoteId(quiet.date);
-    ready.push({ reminder: { id, date: quiet.date, minutes: NOTE_MINUTES, messageIndex: 0 }, id, title: quiet.title, body: quiet.body, coach: false });
+  const daily = deps.testNotes?.() ?? [];
+  if ((quiet || daily.length > 0) && (allowed || (await deps.notifier.permission()) === 'granted')) {
+    if (quiet) {
+      const id = monthNoteId(quiet.date);
+      ready.push({ reminder: { id, date: quiet.date, minutes: NOTE_MINUTES, messageIndex: 0 }, id, title: quiet.title, body: quiet.body, coach: false });
+    }
+    for (const { date, minutes, title, body } of daily) {
+      const id = testNoteId(date);
+      ready.push({ reminder: { id, date, minutes, messageIndex: 0 }, id, title, body, coach: false });
+    }
   }
   const wanted = new Set(ready.map((r) => r.id));
   // While the streak isn't known (a cold start before the logs load), a saver already set stays, and so do come-back notes until new ones are planned.
@@ -177,7 +187,7 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
     if (at.getTime() <= deps.now()) continue;
     if (title === undefined) await deps.notifier.schedule(id, at, body);
     else await deps.notifier.schedule(id, at, body, title);
-    if (isMonthNoteId(id)) continue;
+    if (isMonthNoteId(id) || isTestNoteId(id)) continue;
     added += 1;
     if (coach) nudges += 1;
     if (reminder.streakDays !== undefined) saverDays = reminder.streakDays;

@@ -599,3 +599,44 @@ woman with a full day doesn't need five more. Now there's **Today's gift**: one 
 she is today, and a gift with a food card inside when it's done. On a hard day it only asks for something
 small, while she's expecting it never asks for a workout, and a day without one costs nothing. Everything
 she has earned is still hers, on one page called Rewards (REWARDS.md).
+
+## Part 17: test this for 7 days
+
+"Why do I feel like this?" gives her a guess. This lets her find out: she picks one small change, does it for
+a week, and her own check-ins say how those days felt next to the ones before. It takes the place of the Food
+and feel lab for everyone with the check-in, so there is one place for "what helps me" and not two.
+
+- **It starts from a guess.** A clue a week can settle has a button, Test this for 7 days, with one to three
+  small changes that fit it: in bed 30 minutes earlier, last caffeine before 2pm, a cooler bedroom, small meals
+  more often, asking someone for one thing. When no clue can be tested, she starts from the feeling. Iron (it
+  builds over weeks) and a period (it passes by itself) are never offered as a test.
+- **Every change adds something or is kind.** None is about eating less. Walks are left to her doctor while she
+  is expecting, and on several heavy days in a row no test is offered: people to talk to come first.
+- **While it goes:** the day and one tick, on Today under her answers and on the page itself, with seven faces for
+  how each day felt. What she already logged (a meal, a workout, a slow breath) ticks itself, and she can change
+  any day. One quiet phone note a day if she wants it, which never says what it is about.
+- **The answer** opens with a tap: Looks like it helped (a flower opens), A little better, No clear difference,
+  It did not help this time, or Too soon to say. Under it, every check-in is a dot, before and during, with a
+  line for the average. "7 more days" when a week couldn't settle it.
+- **Then it's remembered:** the clue says what she found the next time, and What helps you keeps every test, the
+  experiments from the old lab and what her better days share.
+
+How it stays honest (`core/weekTest.ts`):
+
+- The day she asked isn't counted. People ask on a bad day, and most days after a bad one are better anyway.
+- With fewer than four check-ins from the two weeks before, a few normal days come first, and then it starts by
+  itself.
+- "Helped" needs a rise of at least 0.6 on the 1 to 5 scale that is clearly bigger than her days' own ups and
+  downs. From 0.4 it's "a little". It takes four check-ins on each side and four days done to say anything.
+- If her period was closer on one side than on the other, it says so, and it warns her before she starts.
+- Still low on half her days, before and during: the line about when to call a doctor, and her page for the visit.
+
+What the changes rest on: the NHS, the Sleep Foundation and the National Institute on Aging (sleep, caffeine,
+warm nights), ACOG (small meals while pregnant) and the APA (stress). A doctor should read them before launch
+(LAUNCH.md).
+
+Men see no change: the Feel check and the lab are where they were, unless they turned the check-in on. An
+experiment that was going in the lab can be finished.
+
+Private: the tests stay on the phone (`net-ai/week-tests/v1`) and go with the account. Coach doesn't see them, and
+no usage event says that one was started, stopped or finished.

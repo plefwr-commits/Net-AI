@@ -232,7 +232,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    and the answers in "Is it safe to eat?" (src/copy/safeFoodCopy.ts, and es/ for Spanish).
    Ask a doctor or midwife to read the questions on the page for a doctor's visit too
    (src/copy/visitCopy.ts, `ask`), and the clues and the "when to call" lines on "Why do I feel
-   like this?" (src/copy/whyCopy.ts).
+   like this?" (src/copy/whyCopy.ts), with the small changes in "Test this for 7 days"
+   (src/copy/weekTestCopy.ts, `changes`).
    Ask a pediatric dietitian or a pediatrician to read the kids' plates on "Dinner is handled"
    (src/copy/dinnerCopy.ts, `plates`, `cuts` and `coachPicky`), above all what to cut for ages 1 to 3.
    They follow US advice, but a professional should check them before anyone relies on them.

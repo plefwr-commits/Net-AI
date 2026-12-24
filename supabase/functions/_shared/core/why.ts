@@ -119,7 +119,7 @@ const NEW_BABY_DAYS = 365;
 const lowOn = (day: FeelGoodDay | undefined, dim: FeelGoodDim) => day !== undefined && day[dim] <= LOW;
 
 /** Whether a day was in a period, or in the week before one. Null when the dates can't say. */
-function monthOn(date: LocalDate, cycle: NonNullable<WhyInput['cycle']>): 'period' | 'before' | 'other' | null {
+export function monthOn(date: LocalDate, cycle: NonNullable<WhyInput['cycle']>): 'period' | 'before' | 'other' | null {
   const starts = cleanStarts(cycle.starts);
   const start = starts.find((s) => s <= date);
   const next = [...starts].reverse().find((s) => s > date);

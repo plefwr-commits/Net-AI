@@ -228,8 +228,8 @@ describe('Food and feel lab on the Health tab (Stage 44)', () => {
     resetWaterForTests();
   });
 
-  it('opens the lab, and shows the day of the experiment running', async () => {
-    await cacheProfile(profile);
+  it('opens the lab for a man, and shows the day of the experiment running', async () => {
+    await cacheProfile({ ...profile, sex: 'male' });
     await render(<HealthScreen />);
     await flush();
     expect(words('health-lab-line')).toBe('Find out what lifts your energy, mood and tummy.');

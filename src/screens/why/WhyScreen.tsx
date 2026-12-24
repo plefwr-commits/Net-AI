@@ -16,12 +16,13 @@ import { feelSlot } from '@core/feel.ts';
 import { FEEL_GOOD_DIMS, type FeelGoodDim, type FeelLevel, helpTopicsFor, roughPatch } from '@core/feelGood.ts';
 import { bouquetOf, kindDay } from '@core/kindness.ts';
 import type { LocalDate } from '@core/types.ts';
+import { changesFor, currentTest, lastTestOf, testNow, type WeekTest } from '@core/weekTest.ts';
 import { type Clue, type ClueKey, feelsOff, OWN_DAYS, type OwnDays, type SmallThing, type Why, whyFor } from '@core/why.ts';
 
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Bouquet } from '@/components/Bouquet.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
@@ -45,8 +46,12 @@ import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
+import { testInput, useBetterDays } from '@/why/testInput.ts';
 import { useWhy } from '@/why/useWhy.ts';
+import { useWeekTests } from '@/why/weekTests.ts';
 import { saveVote } from '@/why/why.ts';
+
+import { openTest, TestLine } from './TestParts.tsx';
 
 const t = copy.why;
 
@@ -161,7 +166,8 @@ function clueLine(clue: Pick<Clue, 'key' | 'n' | 'of'>, dim: FeelGoodDim): strin
   return fact ? `${fact} ${line}` : line;
 }
 
-function ClueCard({ clue, dim, today }: { clue: Clue; dim: FeelGoodDim; today: LocalDate }) {
+/** `test`: she can test this guess for 7 days, or is testing it now. `last`: what it said the last time. */
+function ClueCard({ clue, dim, today, test, last }: { clue: Clue; dim: FeelGoodDim; today: LocalDate; test: 'can' | 'now' | null; last: WeekTest | null }) {
   const { title } = t.clues[clue.key];
   const say = (yes: boolean | null) => {
     playHaptic('select');
@@ -203,6 +209,26 @@ function ClueCard({ clue, dim, today }: { clue: Clue; dim: FeelGoodDim; today: L
             </Pressable>
           )}
         </View>
+        {last && last.verdict ? (
+          <AppText variant="small" tone="secondary" testID={`why-tested-${clue.key}`}>
+            {copy.weekTest.tested(copy.weekTest.changes[last.change].title, copy.weekTest.verdicts[last.verdict])}
+          </AppText>
+        ) : null}
+        {test === 'can' ? (
+          <SecondaryButton
+            testID={`why-test-${clue.key}`}
+            label={copy.weekTest.button}
+            leading={<Icon name="flask-outline" tint={color.accent} small />}
+            onPress={() => openTest({ feel: dim, clue: clue.key })}
+          />
+        ) : test === 'now' ? (
+          <View style={styles.testing} testID={`why-testing-${clue.key}`}>
+            <Icon name="flask-outline" tint={color.accent} small />
+            <AppText variant="small" weight="semibold" tone="accent">
+              {copy.weekTest.testing}
+            </AppText>
+          </View>
+        ) : null}
       </Card>
     </FadeIn>
   );
@@ -272,9 +298,11 @@ export function WhyScreen() {
   const params = useLocalSearchParams<{ feel?: string }>();
   const now = useWhy();
   const checkins = useCheckins();
+  const { tests, loaded } = useWeekTests();
+  const better = useBetterDays(now);
   const [picked, setPicked] = useState<FeelGoodDim | null>(() => FEEL_GOOD_DIMS.find((d) => d === params.feel) ?? null);
   if (!now) return <Redirect href="/" />;
-  if (now.waiting) return <HoldingScreen />;
+  if (now.waiting || !loaded) return <HoldingScreen />;
 
   const { foods, input, votes, kind, anyThing } = now;
   const { profile, data, today, minutes, cycle, cycleNow, change, baby } = foods;
@@ -301,6 +329,11 @@ export function WhyScreen() {
   const heavyHeart = dim === 'mood' || dim === 'calm';
   // Several heavy days in a row: people to talk to come first, whatever she picked.
   const rough = roughPatch(data.days, today);
+  const testing = currentTest(tests);
+  // One test at a time, and on several heavy days in a row none is offered: people to talk to come first.
+  const canTest = testing === null && !(rough && heavyHeart);
+  const testFor = (clue: ClueKey) => (dim && testing?.clue === clue && testing.dim === dim ? 'now' : canTest && dim && changesFor(clue, dim).length > 0 ? 'can' : null);
+  const nothingToTest = canTest && why !== null && !why.clues.some((c) => testFor(c.key) !== null);
   const doctor = dim === 'mood' ? (withBaby ? t.doctor.moodBaby : input.cycle ? t.doctor.mood : t.doctor.mood.slice(0, 1)) : dim ? t.doctor[dim] : [];
 
   return (
@@ -311,11 +344,19 @@ export function WhyScreen() {
         <OffChips value={dim} onPick={setPicked} />
       </Section>
       {rough ? <RoughPatchCard testID="why" /> : null}
+      {testing ? (
+        <Card testID="why-test-going">
+          <TestLine now={testNow(testing, testInput(now))} today={today} first />
+        </Card>
+      ) : null}
 
       {why && dim ? (
         <>
           <Section title={t.cluesTitle} testID="why-clues">
-            {why.clues.length > 0 ? why.clues.map((clue) => <ClueCard key={`${dim}-${clue.key}`} clue={clue} dim={dim} today={today} />) : <NothingCard dim={dim} putAway={why.putAway > 0} />}
+            {why.clues.length > 0 ? why.clues.map((clue) => <ClueCard key={`${dim}-${clue.key}`} clue={clue} dim={dim} today={today} test={testFor(clue.key)} last={lastTestOf(tests, clue.key, dim)} />) : <NothingCard dim={dim} putAway={why.putAway > 0} />}
+            {nothingToTest ? (
+              <SecondaryButton testID="why-test-any" label={copy.weekTest.buttonAny} leading={<Icon name="flask-outline" tint={color.accent} small />} onPress={() => openTest({ feel: dim })} />
+            ) : null}
             {why.clues.length === 0 && offerCycle ? (
               <LinkGroup>
                 <LinkRow testID="why-cycle" icon="sync-outline" title={t.cycleRow} line={t.cycleLine} onPress={() => router.push('/cycle')} />
@@ -377,6 +418,10 @@ export function WhyScreen() {
       <LinkGroup>
         {withBaby ? <LinkRow testID="why-baby" icon="heart-outline" title={t.babyRow} line={t.babyLine} onPress={() => router.push({ pathname: '/help', params: { topic: 'baby' } })} /> : null}
         {heavyHeart && !rough ? <LinkRow testID="why-support" icon="heart-circle-outline" title={copy.kind.support} line={copy.kind.supportLine} onPress={() => router.push('/support')} /> : null}
+        {/* The test that's going has its own card above, and with nothing to show yet there's no page to open. */}
+        {!testing && better && (tests.length > 0 || better.past.length > 0 || better.patterns.length > 0) ? (
+          <LinkRow testID="why-helps" icon="flask-outline" title={copy.weekTest.idleTitle} line={copy.weekTest.pastRow} onPress={() => openTest()} />
+        ) : null}
         <LinkRow testID="why-coach" icon="chatbubble-ellipses-outline" title={t.coachTitle} line={copy.feelGood.coachLine} onPress={() => router.push({ pathname: '/coach', params: { ask: dim ?? 'good' } })} />
       </LinkGroup>
       <AppText variant="small" tone="secondary">
@@ -410,5 +455,6 @@ const styles = sheet(() => ({
   fill: { borderRadius: radius.pill, backgroundColor: color.textMuted },
   fillStrong: { backgroundColor: color.accent },
   done: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  testing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   point: { flexDirection: 'row', gap: spacing.sm },
 }));

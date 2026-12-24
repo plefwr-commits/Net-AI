@@ -8,7 +8,7 @@ const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', '
 
 export const visitCopyEs: Widen<typeof visitCopy> = {
   rowTitle: 'Para tu consulta médica',
-  rowLine: 'Tus fechas, cómo te has sentido y tus preguntas en una página',
+  rowLine: 'Tus fechas, tus días y tus preguntas, en una página',
   rowSoon: (day) => `Consulta: ${day}. Tu página está lista.`,
   rowToday: 'Tu consulta es hoy. Tu página está lista.',
   helpRow: 'Llévalo a tu consulta',

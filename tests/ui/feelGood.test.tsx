@@ -350,8 +350,9 @@ describe('Extra help (Women part 1)', () => {
 
   it('names the cycle first on the Health tab for a woman who chose nothing, and says what else there is (Women part 6)', async () => {
     await open(<HealthScreen />);
-    const rows = screen.getAllByTestId(/^health-(cycle|for-you|nutrients|choose|glp1|lab|report)$/).map((r) => r.props.testID);
-    expect(rows).toEqual(['health-cycle', 'health-for-you', 'health-nutrients', 'health-choose', 'health-glp1', 'health-lab', 'health-report']);
+    const rows = screen.getAllByTestId(/^health-(why|cycle|for-you|nutrients|choose|glp1|lab|report)$/).map((r) => r.props.testID);
+    // Testing what helps lives in "Why do I feel like this?", so there is no second way in to a lab.
+    expect(rows).toEqual(['health-why', 'health-cycle', 'health-for-you', 'health-nutrients', 'health-choose', 'health-glp1', 'health-report']);
     expect(words('health-choose')).toContain('perimenopause');
     await fireEvent.press(screen.getByTestId('health-choose'));
     expect(router.push).toHaveBeenCalledWith('/settings/feel-good');

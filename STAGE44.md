@@ -2,6 +2,9 @@
 
 Every earlier rule still applies (SPEC.md through STAGE43.md).
 
+> For everyone with the feel-good check-in, tests now live in "Why do I feel like this?" (WOMEN.md, part 17).
+> The feel check and the lab below are what men have, and an experiment that was going can be finished.
+
 Big apps track what you eat. Almost none ask how it makes you feel, and none let you
 test it. Stage 44 adds quick feel checks (energy, mood and tummy) and a lab where you run
 7-day experiments on one habit and see, from your own taps, whether it lifted you.

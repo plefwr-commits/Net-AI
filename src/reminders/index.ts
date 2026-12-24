@@ -22,6 +22,7 @@ import { COMEBACK_XP, isComebackNoteId } from '@core/comeback.ts';
 import { isMonthNoteId, noteDay } from '@core/cycle.ts';
 import { isStreakSaverId } from '@core/reminders.ts';
 import { computeStreak } from '@core/streak.ts';
+import { currentTest, isTestNoteId, testNotes, testNow } from '@core/weekTest.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
@@ -37,7 +38,7 @@ import { copy } from '@/copy/en-US.ts';
 import { onLanguageChange } from '@/copy/languageState.ts';
 import { onVoiceChange } from '@/copy/voiceState.ts';
 import { cycleStore, followedCycle, loadCycle, setCycle } from '@/cycle/cycle.ts';
-import { loadFeelGood } from '@/feelGood/feelGood.ts';
+import { feelGoodStore, loadFeelGood } from '@/feelGood/feelGood.ts';
 import { showsDinner } from '@/dinner/useDinnerAsk.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { openGuide } from '@/firstWeek/tour.ts';
@@ -50,6 +51,7 @@ import { onMealLogged } from '@/meals/mealActions.ts';
 import { getOutbox } from '@/offline/index.ts';
 import { profileStore } from '@/profile/profile.ts';
 import { savePreferences } from '@/settings/preferences.ts';
+import { loadWeekTests, remindOfTest, weekTestStore } from '@/why/weekTests.ts';
 
 import {
   askAfterFirstMeal,
@@ -235,6 +237,17 @@ function deps(): ReminderDeps {
       const now = followedCycle(cycle, at.date, profile.pregnantOrBreastfeeding === true);
       return now && !now.late ? { date: noteDay(now, at.date, at.minutes), title: copy.cycle.noteTitle, body: copy.cycle.noteBody } : null;
     },
+    // "Test this for 7 days": what she's testing isn't named, and never leaves the phone.
+    testNotes: () => {
+      const { tests, userId: whose } = weekTestStore.get();
+      const test = whose === userId ? currentTest(tests) : null;
+      const feels = feelGoodStore.get();
+      if (!test || feels.userId !== userId) return [];
+      const at = toAppDay(Date.now(), timeZone);
+      const now = testNow(test, { today: at.date, feels: feels.days, days: [], breaths: new Set(), cycle: null });
+      const words = copy.weekTest;
+      return testNotes(now, at.date, at.minutes).map((n) => ({ date: n.date, minutes: n.minutes, title: n.say === 'answer' ? words.ready : words.noteTitle, body: words.notes[n.say] }));
+    },
     track: (event, props) => track(event, props),
   };
 }
@@ -248,7 +261,7 @@ export function resyncReminders(): Promise<unknown> {
       const userId = currentUserId();
       const today = toAppDay(Date.now(), deviceTimeZone()).date;
       // The nudges name the coach's dishes, so the coach's day, the week plan and what's been learned load first.
-      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadBaby(), loadFirstWeek(), loadCycle(), loadReportPrefs(), loadComebackNotePrefs(userId)]);
+      await Promise.all([loadSlotPrefs(userId), loadCoachNudgePrefs(userId), loadLearning(), loadPlan(today), loadCoach(today), loadCoachMemory(), loadFeelGood(), loadBaby(), loadFirstWeek(), loadCycle(), loadReportPrefs(), loadComebackNotePrefs(userId), loadWeekTests()]);
       applyStage(today);
       const result = await syncReminders(deps());
       nextNudgeStore.set(result.nextNudge);
@@ -279,6 +292,14 @@ export async function turnOnReminders(): Promise<'on' | 'blocked'> {
 /** The cycle page's switch for the quiet note. 'blocked': the phone says no to notes. */
 export async function setMonthNote(on: boolean): Promise<'on' | 'blocked'> {
   await setCycle({ note: on });
+  if (on) return turnOnReminders();
+  await resyncReminders();
+  return 'on';
+}
+
+/** The 7-day page's switch for one quiet note a day. 'blocked': the phone says no to notes. */
+export async function setTestNote(on: boolean): Promise<'on' | 'blocked'> {
+  await remindOfTest(on);
   if (on) return turnOnReminders();
   await resyncReminders();
   return 'on';
@@ -320,6 +341,11 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   // The quiet note opens Today and is never counted, not even as a tap.
   if (isMonthNoteId(id)) {
     if (bootStore.get().hasProfile) router.navigate('/home');
+    return;
+  }
+  // Neither is the 7-day test's: it opens the test.
+  if (isTestNoteId(id)) {
+    if (bootStore.get().hasProfile) router.push('/seven-days');
     return;
   }
   // Neither is the one for her doctor's visit: it opens her page.

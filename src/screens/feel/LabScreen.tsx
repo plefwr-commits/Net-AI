@@ -15,7 +15,6 @@ import {
   FEEL_DIMS,
   FEEL_MAX,
   type FeelDim,
-  type FeelPattern,
   LAB_DAYS,
   LAB_KEYS,
   type LabKey,
@@ -53,6 +52,7 @@ import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { FEEL_COLOR } from './FeelCard.tsx';
+import { PatternCard } from './PatternCard.tsx';
 
 const MINUTE_MS = 60_000;
 
@@ -215,44 +215,6 @@ function VerdictStamp({ result }: { result: LabResult }) {
       </AppText>
       <AppText testID="lab-verdict-body">{body}</AppText>
     </Animated.View>
-  );
-}
-
-function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() => void) | null }) {
-  const dim = copy.feel.dimWords[pattern.dim];
-  return (
-    <Card testID={`lab-pattern-${pattern.key}`}>
-      <View style={styles.resultHead}>
-        <View style={[styles.dimDot, { backgroundColor: FEEL_COLOR[pattern.dim] }]} />
-        <AppText weight="semibold" style={styles.flex}>
-          {copy.feel.patternNames[pattern.key]}
-        </AppText>
-        <AppText weight="semibold" tone="accent">
-          {`${copy.feel.dims[pattern.dim]} ${copy.feel.changeBy(pattern.diff)}`}
-        </AppText>
-      </View>
-      <AppText>{copy.feel.patternLine(copy.feel.patternOn[pattern.key], dim, pattern.withAvg, pattern.withoutAvg)}</AppText>
-      <View style={styles.barRow}>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, { backgroundColor: FEEL_COLOR[pattern.dim], width: `${Math.round((pattern.withAvg / FEEL_MAX) * 100)}%` }]} />
-        </View>
-        <AppText variant="caption" weight="semibold" style={styles.barValue}>
-          {String(pattern.withAvg)}
-        </AppText>
-      </View>
-      <View style={styles.barRow}>
-        <View style={styles.barTrack}>
-          <View style={[styles.barFill, styles.barBefore, { width: `${Math.round((pattern.withoutAvg / FEEL_MAX) * 100)}%` }]} />
-        </View>
-        <AppText variant="caption" weight="semibold" style={styles.barValue}>
-          {String(pattern.withoutAvg)}
-        </AppText>
-      </View>
-      <AppText variant="caption" tone="secondary">
-        {copy.feel.patternDays(pattern.withDays, pattern.withoutDays)}
-      </AppText>
-      {onTest ? <TextLink inline testID={`lab-pattern-${pattern.key}-test`} label={copy.feel.testIt} onPress={onTest} /> : null}
-    </Card>
   );
 }
 

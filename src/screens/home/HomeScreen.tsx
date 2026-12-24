@@ -114,6 +114,7 @@ import { color, duration, gradient, radius, size, spacing, type ThemeName, theme
 
 import { savePreferences } from '@/settings/preferences.ts';
 
+import { useWeekTests } from '@/why/weekTests.ts';
 import { deleteWorkout, lastWorkoutStore, newBestStore } from '@/workouts/workoutActions.ts';
 
 import { MealRow } from './MealRow.tsx';
@@ -168,6 +169,7 @@ import { ComebackCard } from '@/screens/comeback/ComebackCard.tsx';
 import { RelightMoment } from '@/screens/comeback/RelightMoment.tsx';
 import { earnedDue, savedDue, towardNext } from '@core/freezes.ts';
 import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
+import { currentTest, testNow } from '@core/weekTest.ts';
 import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { earnedShown, savedShown, useFreezeRecord } from '@/freezes/freezes.ts';
 import { FreezeSavedMoment } from '@/screens/freezes/FreezeSavedMoment.tsx';
@@ -237,6 +239,7 @@ export function HomeScreen() {
   // Women part 1: the feel-good check-in, on for women until they turn it off.
   const feelGood = useFeelGood();
   const kind = useKind();
+  const weekTests = useWeekTests();
   const feelGoodShows = profile !== null && feelGoodOn(feelGood.on, profile.sex);
   const calm = useCalm();
   const trophyWon = useStore(trophyStore);
@@ -693,6 +696,13 @@ export function HomeScreen() {
           change,
           baby: babyAt ? babyNeeds(babySaid(babyData.days, appTime.date)) : [],
         })
+      : null;
+
+  // "Test this for 7 days", while one is going (kept on the phone).
+  const weekTest = weekTests.loaded ? currentTest(weekTests.tests) : null;
+  const testing =
+    weekTest && foods
+      ? testNow(weekTest, { today: appTime.date, feels: feelGood.days, days: feel?.days ?? [], breaths: new Set(kind.days.filter((d) => d.breath).map((d) => d.date)), cycle: null })
       : null;
 
   async function onWhatFits() {
@@ -1154,6 +1164,7 @@ export function HomeScreen() {
             sleep={todayCheckin?.quality ?? null}
             body={bodyToday(cycle, month, change, baby, appTime.date)}
             canPlanDay={askSleep}
+            test={testing}
             lab={feel?.lab ?? null}
             labName={feel?.lab ? copy.feel.experiments[feel.lab.run.key].name : null}
           />
