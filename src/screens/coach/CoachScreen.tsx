@@ -30,6 +30,7 @@ import type { PlannedDish } from '@core/weekPlan.ts';
 import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { followedBaby, useBaby } from '@/baby/baby.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
 import { openWhy } from '@/screens/why/WhyLink.tsx';
 import { useCalm } from '@/calm/calm.ts';
@@ -422,6 +423,7 @@ function CoachBubble({ message, animate, kit, vibe, children }: { message: Coach
 }
 
 export function CoachScreen() {
+  useTried('coach');
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();

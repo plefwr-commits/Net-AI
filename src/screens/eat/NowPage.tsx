@@ -23,7 +23,6 @@ import { cookPlanned } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { builtIn, dishesNow, speedsAmong } from '@/eat/dishesNow.ts';
 import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
-import { useFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { Chips } from '@/screens/dinner/Chips.tsx';
@@ -73,7 +72,6 @@ export function NowPage({
 }) {
   const { prefs, today, minutes, meals, timeZone, nowMs, now, protein, showCalories } = foods;
   const numbersOff = useNumbersOff();
-  const cookOpen = useFirstWeek(today).open.has('cook');
   // Ranked once, so the row never reshuffles under a finger.
   const [usuals] = useState(() => findUsuals([...meals], nowMs, timeZone, USUALS));
   const [turning, setTurning] = useState(false);
@@ -192,19 +190,17 @@ export function NowPage({
       <UsualsRow usuals={usuals} onLog={logAgain} showCalories={showCalories} />
 
       <LinkGroup testID="eat-more">
-        {cookOpen ? (
-          <FoldRow testID="eat-library" icon="restaurant-outline" title={copy.cook.title} line={t.libraryLine}>
-            <CookCard
-              inside
-              mealNow={moment.meal}
-              today={today}
-              cookedLately={meals.filter((m) => m.source === 'idea').length}
-              prefs={prefs}
-              onOpen={cookRecipe}
-              showCalories={showCalories && !numbersOff}
-            />
-          </FoldRow>
-        ) : null}
+        <FoldRow testID="eat-library" icon="restaurant-outline" title={copy.cook.title} line={t.libraryLine}>
+          <CookCard
+            inside
+            mealNow={moment.meal}
+            today={today}
+            cookedLately={meals.filter((m) => m.source === 'idea').length}
+            prefs={prefs}
+            onOpen={cookRecipe}
+            showCalories={showCalories && !numbersOff}
+          />
+        </FoldRow>
         <LinkRow testID="eat-ideas" icon="albums-outline" title={copy.ideas.title} line={t.ideasLine} onPress={() => router.push('/ideas')} />
         <LinkRow testID="eat-book" icon="book-outline" title={copy.cookbook.title} line={t.bookLine} onPress={() => router.push('/cookbook')} />
       </LinkGroup>

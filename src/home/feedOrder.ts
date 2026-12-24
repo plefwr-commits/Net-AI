@@ -20,7 +20,7 @@
 // muscle streak sits right after the quests.
 // Stage 50: a Plus price drop to claim sits second, like something new the app
 // noticed (it only shows until it's claimed or put off for the day).
-// Stage 54: during the first week, "Your first week" always leads.
+// Stage 54: a first-week game that's just arrived leads (after a hard day's kind thing). "Your first week" itself has its own place above the meals.
 // Women part 1: with the feel-good check-in on, it has its own place above the
 // meals, so the feel check isn't in the feed.
 // Women part 2: one kind thing comes after what someone's body is doing today, and on a
@@ -33,7 +33,7 @@
 // the people who have it.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
-export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'baby' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'firstWeek' | 'comeback';
+export type FeedKey = 'wrapped' | 'season' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'quests' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'baby' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'challenge' | 'stats' | 'plus' | 'comeback';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
@@ -55,7 +55,7 @@ export function dayPart(appMinutes: number): DayPart {
 }
 
 /** The cards there are, in order for now; the first NOW_COUNT are the Now feed. */
-export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; newSeason?: boolean; labReady?: boolean; hardDay?: boolean; periodSoon?: boolean; dinnerTime?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
+export function feedOrder(input: { appMinutes: number; present: ReadonlySet<FeedKey>; newInsight: boolean; arrived?: 'quests' | 'season' | null; newSeason?: boolean; labReady?: boolean; hardDay?: boolean; periodSoon?: boolean; dinnerTime?: boolean }): { now: FeedKey[]; more: FeedKey[] } {
   let order = ORDER[dayPart(input.appMinutes)].filter((k) => input.present.has(k));
   if (input.newInsight && order.includes('noticed')) {
     order = order.filter((k) => k !== 'noticed');
@@ -77,9 +77,10 @@ export function feedOrder(input: { appMinutes: number; present: ReadonlySet<Feed
     order = order.filter((k) => k !== 'tonight');
     order.splice(Math.min(1, order.length), 0, 'tonight');
   }
+  const { arrived } = input;
+  if (arrived && order.includes(arrived)) order = [arrived, ...order.filter((k) => k !== arrived)];
   if (input.periodSoon && order.includes('cycle')) order = ['cycle', ...order.filter((k) => k !== 'cycle')];
   if (input.hardDay && order.includes('kind')) order = ['kind', ...order.filter((k) => k !== 'kind')];
   if (input.present.has('comeback')) order = ['comeback', ...order];
-  if (input.present.has('firstWeek')) order = ['firstWeek', ...order];
   return { now: order.slice(0, NOW_COUNT), more: order.slice(NOW_COUNT) };
 }

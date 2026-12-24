@@ -33,6 +33,7 @@ import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { bodyToday } from '@/feelGood/body.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { doKindThing, type KindData, undoKindThing } from '@/kind/kind.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { CallLine } from '@/screens/baby/CallLine.tsx';
@@ -267,6 +268,7 @@ function NothingCard({ dim, putAway }: { dim: FeelGoodDim; putAway: boolean }) {
 }
 
 export function WhyScreen() {
+  useTried('why');
   const params = useLocalSearchParams<{ feel?: string }>();
   const now = useWhy();
   const checkins = useCheckins();

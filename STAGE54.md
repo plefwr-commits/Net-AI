@@ -2,85 +2,95 @@
 
 Every earlier rule still applies (SPEC.md through STAGE50.md).
 
-A new account doesn't get the whole app at once. Day 1 is the basics, and one new thing
-opens every day for a week, so every day has a reason to come back:
+Everything that helps someone is open from day 1. The week is a tour: each day points at one
+thing worth trying. Only the games come later, once logging has become a habit.
 
-| Day | What opens |
-| --- | --- |
-| 1 | Logging, the protein ring, the streak and levels (a first win on day one) |
-| 2 | Quests and this week's challenge |
-| 3 | Ask Coach (the coach button on Home) |
-| 4 | Craving Flip, Power Up and the health score |
-| 5 | Cook this and the plant garden (the garden strip under the rings, too) |
-| 6 | Food and feel, crews and the muscle streak |
-| 7 | Seasons and Week Wrapped, and the first week is done |
+| Day | Her tour | Without those pages (a man's Today) |
+| --- | --- | --- |
+| 1 | Your first meal | Your first meal |
+| 2 | Dinner is handled | Cook this |
+| 3 | Ask Coach | Ask Coach |
+| 4 | **Quests arrive**, with this week's challenge and the muscle streak | The same |
+| 5 | Craving Flip | Craving Flip |
+| 6 | Why do I feel like this? | Food and feel |
+| 7 | **Seasons, crews and Week Wrapped arrive**, and the first week is done | The same |
 
-Nothing that looks after someone ever waits: the morning check-in, recovery days, the
-gentle safety net, numbers-off mode, the GLP-1 and cycle companions, the hunger check,
-the under-fueled nudge and the coach's line are there from day 1. Someone invited to a
-crew keeps the crew card the moment they join.
+In the warm voice Quests are called Small wins. Someone invited to a crew keeps the crew card
+the moment they join.
 
-## On Home
+(Before this, one feature opened each day, and Coach, recipes and the garden waited for days 3
+to 5. That kept help from the people who came for it.)
 
-- **Your first week** leads the Now feed for days 1 to 7: a seven-day track where open
-  days glow lime with what they opened, today glows gold and breathes, and the days to
-  come wait behind a lock. Under it, what opens next ("Tomorrow: Quests").
-- **Can't wait? Open it now** opens the next thing a day early, one a day. It gets its
-  own celebration, and the next one waits for tomorrow.
-- **Open everything now** ends the first week on the spot.
-- **The unlock**: when a new day's thing opens, the screen dims, a gold vault rocks a few
-  times, then pops open with a haptic and a chime. The lock turns into what opened, gold
-  rays turn behind it and confetti flies. Then what it is and a button straight to it.
-  Several at once (back after a few days away) are listed together. It waits for the
-  day's full-screen moment (like the morning check-in), and the level-up and badge cards
-  wait for it.
-- **Day 7** is a trophy: "You did your first week", with how many days they showed up
-  when it's 3 or more.
-- With Reduce Motion the track and the vault are simply there, already open.
+## On Today
+
+- **Your first week** has its own place above the day's meals for days 1 to 7: seven beads on a
+  gold thread. What's been tried has a tick, today is bigger and breathes, and the two games are
+  wrapped as gifts. Under it, the day's one thing and a button straight to it. Tap any bead to look
+  ahead or back.
+- **A tick** comes from opening the page, from the tour or any other way.
+- **Can't wait? Open it now** opens the next game early, with its own celebration.
+- **I know my way around, hide this** puts the tour away and opens both games.
+- **A game arriving**: the screen dims, a gold gift rocks a few times, then pops open with a haptic
+  and a chime. The gift turns into what arrived, gold rays turn behind it and confetti flies. Then
+  what it is and a button to it. It waits for the day's full-screen moment (like the morning
+  check-in), and the level-up and badge cards wait for it. The new card then leads the Now feed.
+- **Day 7** is a trophy: "You did your first week", with how many days they showed up when it's 3
+  or more, and what arrived. Back after day 7, both games are listed.
+- The day the tour points at dinner, the dinner card doesn't ask as well.
+- With Reduce Motion the beads and the gift are simply there, already open.
+
+## No low numbers for a new person
+
+- Before the first meal, Today has no health score, no garden and no streak and flip tiles: they
+  would all be zero.
+- A new account's health score waits for **three days with a meal**. It looks at the last seven
+  days, so on day 1 it can only come out low, however well someone ate. Until then the Health tab
+  says how many more days, with the ring filling. This holds for the first seven days, with the tour
+  hidden too (`daysToScore` in `src/health/score.ts`).
 
 ## Reminders
 
-With meal reminders on, the first meal reminder on each unlock day says what opens
-("New today: Quests"). It goes ahead of a coach nudge that day, it's not counted as a
-nudge, and tapping it opens Home, where the unlock plays. Something opened early isn't
-announced again.
+With meal reminders on, the first meal reminder on days 2 to 7 carries the day's part of the
+tour: "Worth a try: Ask Coach" for something that's been open all along, "New today: Quests" for a
+game. It goes ahead of a coach nudge that day and isn't counted as one. Tapping it opens the thing to
+try, or Home for a game, where it's celebrated. What was already tried or opened early isn't
+mentioned.
 
 ## Who gets it
 
-- It starts when setup's reveal shows. Setup only runs for a new profile, so nobody who
-  set up before Stage 54 is affected: **no record means everything is open.**
-- Kept on this phone for each account (`net-ai/first-week/v1/<user>`), read at app start
-  so a card never flashes in and out. Signing in on a new phone opens everything.
-- A guest's first week moves with them to the account they join, unless that account was
-  set up before the guest's week started (someone who already knows the app).
-- A first week nobody came back for ends quietly after day 10: everything open, nothing
-  to celebrate.
+- It starts when setup's reveal shows. Setup only runs for a new profile, so **no record means
+  everything is open.**
+- Someone in the middle of the old first week keeps the games that had opened, and joins the tour
+  on their day.
+- Kept on this phone for each account (`net-ai/first-week/v1/<user>`), read at app start so a card
+  never flashes in and out. Signing in on a new phone opens everything.
+- A guest's first week moves with them to the account they join, unless that account was set up
+  before the guest's week started (someone who already knows the app).
+- A first week nobody came back for ends quietly after day 10: everything open, nothing to celebrate.
 - Sign out and Delete account clear it like every other phone-only store.
 
 ## Events
 
-`first_week_started`, `first_week_unlocked` (`key`, `early`), `first_week_done`
-(`early`: how many opened early) and `first_week_skipped` (`day`). Migration
-`20270103000100_stage54_first_week.sql` adds them to the events check. Nothing else is
-stored on the server.
+`first_week_started`, `first_week_unlocked` (`key`, `early`), `first_week_done` (`early`: how many
+opened early) and `first_week_skipped` (`day`), all from migration
+`20270103000100_stage54_first_week.sql`. **What someone tried is never sent**, only kept on the phone.
 
 ## Testing on a phone
 
-1. Delete the account (Settings) or sign out, and go through setup again.
-2. Home shows "Your first week", day 1 of 7, with no coach button, quests, Craving Flip,
-   Cook this or garden.
-3. Tap **Can't wait? Open it now**: the vault opens on Quests, and Quests appear on Home.
-   The link is gone until tomorrow.
-4. To see a day's unlock without waiting, change the phone's date ahead a day or two
-   (after 2am) and open the app. Back several days, the unlocks are listed together.
-5. **Open everything now** brings everything back at once.
+1. Delete the account (Settings), or open the web link in a private window, and go through setup.
+2. Today shows "Your first week", day 1 of 7, with the coach button, Craving Flip and recipes already
+   there. There's no quests card yet.
+3. Tap **Can't wait? Open it now**: the gift opens on Quests, and they lead the cards on Today.
+4. Tap a bead, then its button, and come back: the bead has a tick.
+5. To see a later day, change the phone's date ahead (after 2am) and open the app.
+6. **I know my way around, hide this** puts it away.
 
 ## Tests
 
-- `tests/core/firstWeek.test.ts`: the schedule, early opens, celebrations, day 7, the
-  quiet end after day 10, open everything, time-zone safety, the stored record.
-- `tests/ui/firstWeek.test.tsx`: Home on days 1, 3, 4 and 7, opening early, opening
-  everything, Reduce Motion, setup starting day 1 once, and a guest's week moving.
-- `tests/app/reminders.test.ts`: the unlock-day reminder words, ahead of the coach, and
-  none once opened early.
-- `tests/core/feedOrder.test.ts`: the first-week card leads the feed.
+- `tests/core/firstWeek.test.ts`: the tour, only the games waiting, what's been tried, early opens,
+  celebrations, day 7, the quiet end after day 10, the old week's records, the stored record.
+- `tests/ui/firstWeek.test.tsx`: Today on days 1 to 7, the button and its tick, looking ahead, opening
+  early, hiding, no low numbers on day 1, Reduce Motion, setup starting day 1 once, a guest's week moving.
+- `tests/ui/health.test.tsx`: the Health tab waiting with a new account's score.
+- `tests/app/reminders.test.ts`: the day's reminder words, ahead of the coach, quiet about what was tried.
+- `tests/core/feedOrder.test.ts`: a game that just arrived leads the feed.

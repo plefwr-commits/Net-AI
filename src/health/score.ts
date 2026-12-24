@@ -33,6 +33,14 @@ export interface AppScore {
   startLine: string;
 }
 
+/** Days with a meal before a new account's score is fair: it looks at the last seven. */
+export const SCORE_FROM_DAYS = 3;
+
+/** Days with a meal still to come before a new account sees its score (0: it's there). Someone past the first week always does. */
+export function daysToScore(inFirstWeek: boolean, days: readonly { mealCount: number }[]): number {
+  return inFirstWeek ? Math.max(0, SCORE_FROM_DAYS - days.filter((d) => d.mealCount > 0).length) : 0;
+}
+
 export interface WellData {
   foods: Pick<FoodsNow, 'week' | 'fiberTarget' | 'garden'>;
   prefs: RecipePrefs;

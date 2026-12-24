@@ -27,10 +27,7 @@ export const gardenCopy = {
           : n < 30
             ? `Budding! ${n} plants. ${30 - n} more for a full bloom.`
             : `Full bloom! ${n} different plants this week.`,
-  tryNext: (idea: string) => {
-    const text = String(idea);
-    return `Try next: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
-  },
+  tryNext: (food: string, idea: string) => `Try next: ${String(food).toLowerCase()}. ${idea}.`,
   // ---------- celebrations
   stageTitle: (stage: number) => (stage >= 30 ? 'Full bloom!' : `${stage} plants this week`),
   stageBody: (stage: number) =>

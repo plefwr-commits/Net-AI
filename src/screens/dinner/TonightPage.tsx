@@ -31,6 +31,7 @@ import { cookTonight, decideTonight, nightOff, saveTable, setSpeed, thingsOn } f
 import { dinnerText } from '@/dinner/dinnerText.ts';
 import { dinnerAsk } from '@/dinner/useDinnerAsk.ts';
 import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -69,6 +70,7 @@ function TableRow({ table, alone = false, onPress }: { table: Table; alone?: boo
 
 /** `fresh`: its dinner was picked a moment ago, on Today, so it turns up here. `had`: dinner has been eaten already. */
 export function TonightPage({ foods, record, plan, had, fresh, head, back }: { foods: FoodsToday; record: DinnerRecord; plan: readonly PlannedDish[]; had: boolean; fresh: boolean; head: ReactNode; back: () => void }) {
+  useTried('dinner');
   const { today, prefs, now, change } = foods;
   const numbersOff = useNumbersOff();
   const { table } = record;

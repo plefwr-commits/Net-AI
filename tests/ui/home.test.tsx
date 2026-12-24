@@ -951,7 +951,7 @@ describe('Home: workouts (Stage 3)', () => {
   });
 
   it('Stage 11: peeks at their health score and opens the Health hub', async () => {
-    await renderHome(snapshotJson(seen));
+    await renderHome(snapshotJson({ ...seen, meals: [meal()] }));
     expect(screen.getByTestId('health-peek')).toBeTruthy();
     expect(screen.getByTestId('health-peek-score').props.children).toMatch(/^\d+$/);
     await fireEvent.press(screen.getByTestId('health-peek'));

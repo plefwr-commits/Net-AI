@@ -53,7 +53,7 @@ export interface ReminderDeps {
   streakMessages: readonly ((streakDays: number) => string)[];
   /** Stage 35: the coach's words for a meal reminder, with their own id; null keeps the plain line. */
   nudge?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
-  /** Stage 54: on a first-week unlock day, its first meal reminder says what opens (ahead of the coach's words). */
+  /** Stage 54: in the first week, the day's first meal reminder says what to try or what arrives (ahead of the coach's words). */
   firstWeek?(reminder: PlannedReminder): { id: string; title: string; body: string } | null;
   /** Stage 51: the next visit (today or later), for a reminder at 7pm the evening before. */
   visit?(): { date: string; title: string; body: string; page?: boolean } | null;
@@ -128,12 +128,12 @@ export async function syncReminders(deps: ReminderDeps): Promise<SyncResult> {
         streak,
       })
     : [];
-  // Each reminder with its words: what opens today on a first-week unlock day, else the coach's next stop on a meal reminder when there is one.
+  // Each reminder with its words: the day's part of the first week, else the coach's next stop on a meal reminder when there is one.
   const ready = plan.map((reminder) => {
     const meal = reminder.streakDays === undefined;
-    const unlock = meal ? (deps.firstWeek?.(reminder) ?? null) : null;
-    const nudge = meal && !unlock ? (deps.nudge?.(reminder) ?? null) : null;
-    const words = unlock ?? nudge;
+    const tour = meal ? (deps.firstWeek?.(reminder) ?? null) : null;
+    const nudge = meal && !tour ? (deps.nudge?.(reminder) ?? null) : null;
+    const words = tour ?? nudge;
     const body = words
       ? words.body
       : reminder.streakDays === undefined

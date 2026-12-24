@@ -737,6 +737,9 @@ const en = {
     waterHow: 'About 35 ml per kg of body weight, plus about 500 ml per hour of exercise. Food and other drinks count too.',
     scoreTitle: 'Health score',
     scoreStart: 'It starts with your first meal',
+    /** A new account: the score looks at a week, so it waits until it has a few days to go on. */
+    scoreSoon: 'On its way',
+    scoreSoonLine: (days: number) => `${days} more ${days === 1 ? 'day' : 'days'} with a meal and it's ready.`,
     scoreStartLine: 'Show up, get your protein, move. How much you eat never counts.',
     scoreLabels: { building: 'Building', onTheWay: 'On the way', strong: 'Strong', thriving: 'Thriving' } as Record<ScoreLabel, string>,
     parts: { showingUp: 'Showing up', protein: 'Protein', moving: 'Moving', spread: 'Protein spread' } as Record<ScorePart, string>,

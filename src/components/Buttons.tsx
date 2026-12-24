@@ -168,5 +168,6 @@ const styles = sheet(() => ({
     paddingHorizontal: spacing.sm,
   },
   // Still a full-size target, but it takes a line's worth of room: no hole under the last link in a card.
-  linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0, marginVertical: -spacing.sm },
+  // The padding makes up for that when a longer label takes two lines, so it never climbs onto the line above.
+  linkInline: { alignSelf: 'flex-start', alignItems: 'flex-start', paddingHorizontal: 0, paddingVertical: spacing.sm, marginVertical: -spacing.sm },
 }));

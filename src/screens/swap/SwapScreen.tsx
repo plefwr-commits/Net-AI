@@ -32,6 +32,7 @@ import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { startChef } from '@/cook/chefSession.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -108,6 +109,7 @@ function tagsFor(options: SwapOption[], shown: number[]): Map<number, CardTag> {
 }
 
 export function SwapScreen() {
+  useTried('power');
   const reduceMotion = useReduceMotion();
   const profile = useProfile();
   const diet = profile?.diet ?? 'any';

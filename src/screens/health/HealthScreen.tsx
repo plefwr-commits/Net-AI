@@ -46,7 +46,8 @@ import { useCycle } from '@/cycle/cycle.ts';
 import { chosenTopics, feelGoodOn, healthTopics, isExpecting, useFeelGood } from '@/feelGood/feelGood.ts';
 import { type FoodsToday, useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
-import { appScore } from '@/health/score.ts';
+import { useNewHere } from '@/firstWeek/firstWeek.ts';
+import { appScore, daysToScore } from '@/health/score.ts';
 import { useKind } from '@/kind/kind.ts';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
 import { TOPIC_ICON, topicLine } from '@/screens/feelGood/parts.tsx';
@@ -434,6 +435,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
   const mornings = useCheckins();
 
   const day = toAppDay(nowMs, timeZone).date;
+  const newHere = useNewHere(day);
   useEffect(() => {
     track('health_viewed');
   }, []);
@@ -509,7 +511,7 @@ export function HealthScreen({ inTab = false }: { inTab?: boolean }) {
           </AppText>
         ) : null}
       </ScreenHeader>
-      <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} />
+      <ScoreCard score={score} started={merged.days.length > 0 || merged.meals.size > 0} toGo={daysToScore(newHere, merged.days)} />
       {helpOn && foods ? (
         <Section title={copy.feelGood.helpTitle}>
           <FeelGoodEntries foods={foods} topics={topics} chosen={chosen.length > 0} today={today} />

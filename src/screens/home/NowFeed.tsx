@@ -43,7 +43,6 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   challenge: 'trophy',
   stats: 'flame',
   plus: 'trending-down',
-  firstWeek: 'lock-open',
   comeback: 'arrow-redo',
 };
 

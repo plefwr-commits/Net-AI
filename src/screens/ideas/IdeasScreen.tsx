@@ -27,6 +27,7 @@ import { coachPrefs } from '@/coach/nextStop.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useFeelGood } from '@/feelGood/feelGood.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { todayState } from '@/home/today.ts';
 import { useHomeData } from '@/home/homeData.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
@@ -81,6 +82,7 @@ const skipStamp = deckDrag.interpolate({ inputRange: [-size.ideaSwipeThreshold, 
 const FAN = ['egg', 'salad', 'fish'] as const;
 
 export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
+  useTried('cook');
   const profile = useProfile();
   const data = useHomeData();
   const ops = useOutboxOps();

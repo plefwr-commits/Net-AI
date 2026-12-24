@@ -39,6 +39,7 @@ import { HoldingScreen } from '@/components/Holding.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { feelNow, PATTERN_NEED_DAYS, seeLab, startLab, stopLab, useFeel } from '@/feel/feel.ts';
 import { nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
@@ -256,6 +257,7 @@ function PatternCard({ pattern, onTest }: { pattern: FeelPattern; onTest: (() =>
 }
 
 export function LabScreen() {
+  useTried('feel');
   const profile = useProfile();
   const data = useHomeData();
   const waiting = useWaitingForHome();

@@ -6,7 +6,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 
-import { FULL_BLOOM, type Garden, type EasyAdd } from '@core/plants.ts';
+import { type EasyAdd, FULL_BLOOM, type Garden, plantByKey } from '@core/plants.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Card } from '@/components/Card.tsx';
@@ -112,7 +112,7 @@ export function GardenCard({ garden, next }: { garden: Garden; next: EasyAdd | n
         </AppText>
         {next && garden.count < FULL_BLOOM ? (
           <AppText variant="small" weight="semibold" tone="accent" testID="garden-card-next">
-            {copy.garden.tryNext(next.idea)}
+            {copy.garden.tryNext(plantByKey(next.key)?.name ?? next.shop, next.idea)}
           </AppText>
         ) : null}
       </Card>

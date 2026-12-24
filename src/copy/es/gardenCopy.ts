@@ -28,10 +28,7 @@ export const gardenCopyEs: Widen<typeof gardenCopy> = {
           : n < 30
             ? `¡En capullo! ${n} plantas. ${30 - n} más para la floración completa.`
             : `¡Floración completa! ${n} plantas distintas esta semana.`,
-  tryNext: (idea: string) => {
-    const text = String(idea);
-    return `Prueba después: ${text.charAt(0).toLowerCase()}${text.slice(1)}`;
-  },
+  tryNext: (food: string, idea: string) => `Prueba después: ${String(food).toLowerCase()}. ${idea}.`,
   stageTitle: (stage: number) => (stage >= 30 ? '¡Floración completa!' : `${stage} plantas esta semana`),
   stageBody: (stage: number) =>
     stage >= 30

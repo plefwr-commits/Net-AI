@@ -1,78 +1,92 @@
-// Stage 54: the first week. Plain data and small functions, no imports. Every
-// function takes plain numbers or strings (the copy guard calls them with
-// numbers), and the unlock names arrive already looked up by the screen.
+// The first week: a tour of what's already open, and the two games that come
+// later. Plain data and small functions, no imports. Every function takes plain
+// numbers or strings (the copy guard calls them with numbers), and the names
+// arrive already looked up by the screen.
 
 export const firstWeekCopy = {
-  // ---------- What opens, by unlock
+  // ---------- What each day is about
   names: {
-    quests: 'Quests',
+    start: 'Your first meal',
+    dinner: 'Dinner is handled',
+    cook: 'Cook this',
     coach: 'Ask Coach',
-    power: 'Craving Flip and Power Up',
-    cook: 'Cook this and your garden',
-    feel: 'Food and feel and crews',
+    quests: 'Quests',
+    power: 'Craving Flip',
+    why: 'Why do I feel like this?',
+    feel: 'Food and feel',
     wrapped: 'Seasons and Week Wrapped',
   },
-  /** What each one is, said once when it opens. */
+  /** What each one does, in a line or two. */
   blurbs: {
-    quests: 'Three small wins every day, and a bigger one each week. They tick off on their own as you log.',
+    dinner: "One tap picks dinner for everyone at your table, with the kids' plates and the shopping list.",
+    cook: 'Recipes that fit your day, with timers that cook along with you.',
     coach: 'A coach in your pocket. Ask anything about food, protein or your day, any time.',
-    power: 'Flip a craving into something that hits the spot, turn a workout into a Power Up, and meet your health score.',
-    cook: 'Recipes that fit your day, and a garden that grows with every new plant you eat this week.',
-    feel: 'See how food makes you feel, start a crew with friends, and build your muscle streak.',
-    wrapped: 'A new season to climb every month, and your week told as a story every Sunday.',
+    quests: 'Three small wins every day, and a bigger one each week. They tick off on their own as you log.',
+    power: 'Name a craving and get a version that hits the spot and keeps you full.',
+    why: 'Tap what feels off. It looks at your own days and gives you one small thing to try.',
+    feel: 'See how food makes you feel, and test one change for seven days.',
+    wrapped: 'A new season to climb, friends to team up with, and your week told as a story every Sunday.',
   },
   /** The button that takes them there. */
   tryIt: {
-    quests: 'See my quests',
-    coach: 'Ask Coach something',
-    power: 'Flip a craving',
+    dinner: 'Decide dinner for me',
     cook: 'Find something to cook',
+    coach: 'Ask Coach something',
+    quests: 'See my quests',
+    power: 'Flip a craving',
+    why: 'Find out why',
     feel: 'Open the food and feel lab',
     wrapped: 'See my season',
   },
-  dayOneName: 'Logging and the protein ring',
 
   // ---------- The Home card
   eyebrow: 'Your first week',
   dayOf: (day: number) => `Day ${day} of 7`,
-  dayOneTitle: 'Day 1: your first win',
-  dayOneBody: 'Log a meal and watch your protein ring fill. Something new opens every day this week.',
-  newToday: (name: string) => `New today: ${name}`,
-  newTodayBody: 'Tap to see what it does.',
-  doneTitle: 'Your first week is done',
-  doneBody: 'Everything is open. It is all yours now.',
-  tomorrow: (name: string) => `Tomorrow: ${name}`,
-  onDay: (day: number, name: string) => `Day ${day}: ${name}`,
+  dayOneTitle: 'Your first win',
+  dayOneBody: 'Log a meal and watch your protein ring fill. The whole app is open, and each day brings one thing to try.',
+  dayOneDoneTitle: 'First meal logged',
+  dayOneDoneBody: 'The whole app is open, so look around. Tap a day to see what it brings.',
+  today: 'Worth a try today',
+  day: (day: number) => `Day ${day}`,
+  tried: 'You gave it a try',
+  newToday: 'New today',
+  comesOn: (day: number) => `Comes on day ${day}`,
+  comesTomorrow: 'Comes tomorrow',
+  coming: (day: number, name: string) => `Coming on day ${day}: ${name}`,
+  comingTomorrow: (name: string) => `Coming tomorrow: ${name}`,
   openNow: "Can't wait? Open it now",
-  openedEarly: 'Opened early. The next one opens tomorrow.',
-  everything: 'Open everything now',
-  nodeOpen: (day: number, name: string) => `Day ${day}, ${name}, open`,
-  nodeLocked: (day: number, name: string) => `Day ${day}, ${name}, opens on day ${day}`,
+  hide: 'I know my way around, hide this',
+  doneTitle: 'Your first week is done',
+  doneBody: 'That was the tour. From here, keep doing what works for you.',
   nodeToday: (day: number, name: string) => `Day ${day}, today, ${name}`,
+  nodeOpen: (day: number, name: string) => `Day ${day}, ${name}`,
+  nodeTried: (day: number, name: string) => `Day ${day}, ${name}, done`,
+  nodeComing: (day: number, name: string) => `Day ${day}, ${name}, comes on day ${day}`,
 
-  // ---------- The unlock celebration
+  // ---------- A game arrives
   unlockedEyebrow: (day: number) => `Day ${day} unlock`,
   earlyEyebrow: 'Opened early',
   newTitle: (name: string) => `New: ${name}`,
-  manyTitle: (n: number) => `${n} new things just opened`,
-  manyBody: 'You were away for a bit, so they all opened at once.',
   letsGo: "Let's go",
   later: 'Later',
   gradEyebrow: 'First week done',
   gradTitle: 'You did your first week',
-  gradBody: 'Everything is open now. This is the whole app, and it is all yours.',
+  gradBody: 'That was the tour, and your first season is on. From here, keep doing what works for you.',
   gradDays: (days: number) => `You showed up on ${days} days this week.`,
   gradKeep: 'Keep going',
-  lockLabel: 'Something new is opening',
+  arriving: 'Something new is here',
 
-  // ---------- The morning reminder on an unlock day
+  // ---------- The day's first meal reminder
   reminderTitle: (name: string) => `New today: ${name}`,
+  tipTitle: (name: string) => `Worth a try: ${name}`,
   reminderBodies: {
-    quests: 'Your first quests are waiting. Log a meal to tick one off.',
+    dinner: 'One tap picks dinner for everyone at your table.',
+    cook: 'Recipes that fit your day, one step at a time.',
     coach: 'Coach is ready for your first question.',
+    quests: 'Your first quests are waiting. Log a meal to tick one off.',
     power: 'Got a craving? Flip it into something that hits the spot.',
-    cook: 'Recipes that fit your day, and a garden to grow.',
-    feel: 'See how food makes you feel, and bring a friend along.',
+    why: 'Feeling off? See what may be behind it.',
+    feel: 'See how food makes you feel.',
     wrapped: 'Day 7. Open the app to finish your first week.',
   },
 };

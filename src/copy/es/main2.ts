@@ -241,6 +241,8 @@ export const esPart2: Part2 = {
     waterHow: 'Unos 35 ml por kg de peso, más unos 500 ml por hora de ejercicio. La comida y otras bebidas también cuentan.',
     scoreTitle: 'Puntaje de salud',
     scoreStart: 'Empieza con tu primera comida',
+    scoreSoon: 'En camino',
+    scoreSoonLine: (days: number) => `${days} ${days === 1 ? 'día' : 'días'} más con una comida y estará listo.`,
     scoreStartLine: 'Hazte presente, come tu proteína, muévete. Cuánto comes nunca cuenta.',
     scoreLabels: { building: 'Construyendo', onTheWay: 'En camino', strong: 'Fuerte', thriving: 'Brillando' },
     parts: { showingUp: 'Constancia', protein: 'Proteína', moving: 'Movimiento', spread: 'Proteína repartida' },

@@ -1,20 +1,25 @@
 // Stage 54: the first week, kept on this phone for each account. It starts when
 // setup finishes; with no record (anyone who set up before Stage 54, or signed
 // in on a new phone) everything is open. Read at app start, so Home never shows
-// a locked card for a moment and then takes it away.
+// a game for a moment and then takes it away. What someone has tried is only
+// ever kept here, never sent.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
 
 import {
   cleanFirstWeek,
+  FIRST_WEEK_DAYS,
+  firstWeekDay,
   type FirstWeekRecord,
   firstWeekNow,
   type FirstWeekView,
   markCelebrated,
+  markTried,
   newFirstWeek,
   openEarly,
   skipFirstWeek,
+  type TipKey,
   type UnlockKey,
 } from '@core/firstWeek.ts';
 import { toAppDay } from '@core/days.ts';
@@ -34,17 +39,12 @@ export interface FirstWeekState {
   record: FirstWeekRecord | null;
 }
 
-/** The Home cards each unlock opens. Everything else on Home is there from day 1. */
+/** The Home cards that arrive with each game. Everything else on Home is there from day 1. */
 export const CARD_UNLOCK: Partial<Record<FeedKey, UnlockKey>> = {
   quests: 'quests',
   challenge: 'quests',
-  power: 'power',
-  score: 'power',
-  cook: 'cook',
-  garden: 'cook',
-  feel: 'feel',
-  crew: 'feel',
-  muscle: 'feel',
+  muscle: 'quests',
+  crew: 'wrapped',
   wrapped: 'wrapped',
   season: 'wrapped',
 };
@@ -105,7 +105,33 @@ export function useFirstWeek(today: LocalDate): FirstWeekView {
   return firstWeekNow(state.userId === userId ? state.record : null, today);
 }
 
-/** "Can't wait? Open it now": the next thing opens a day early. */
+/** Whether this account is in its first seven days, with the tour showing or hidden. */
+export function useNewHere(today: LocalDate): boolean {
+  const state = useStore(firstWeekStore);
+  const userId = currentUserId();
+  useEffect(() => {
+    void loadFirstWeek();
+  }, [userId]);
+  const record = state.userId === userId ? state.record : null;
+  return record !== null && firstWeekDay(record, today) <= FIRST_WEEK_DAYS;
+}
+
+/** A screen the tour points at was opened, from the tour or any other way. */
+export function noteTried(tip: TipKey, today: LocalDate = appNow().date): void {
+  const record = current();
+  if (!record) return;
+  const next = markTried(record, tip, today);
+  if (next !== record) save(next);
+}
+
+/** For the screens the tour points at. */
+export function useTried(tip: TipKey): void {
+  useEffect(() => {
+    void loadFirstWeek().then(() => noteTried(tip));
+  }, [tip]);
+}
+
+/** "Can't wait? Open it now": the next game opens before its day. */
 export function openNextEarly(today: LocalDate): UnlockKey | null {
   const record = current();
   if (!record) return null;
@@ -127,7 +153,7 @@ export function celebrateFirstWeek(today: LocalDate): void {
   if (view.graduate) track('first_week_done', { early: record.early.length });
 }
 
-/** "Open everything now". */
+/** "I know my way around": the tour goes away and the games are open. */
 export function skipToEverything(today: LocalDate): void {
   const record = current();
   if (!record || record.skipped) return;

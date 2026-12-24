@@ -8,7 +8,7 @@ import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
 
-import { feelGoodOn, useFeelGood } from '@/feelGood/feelGood.ts';
+import { feelGoodOn, feelGoodStore, useFeelGood } from '@/feelGood/feelGood.ts';
 import type { FoodsNow } from '@/feelGood/today.ts';
 import type { Profile } from '@/profile/profile.ts';
 
@@ -40,4 +40,9 @@ export function dinnerAsk(input: {
 export function useDinnerShows(profile: Profile | null): boolean {
   const { on } = useFeelGood();
   return profile !== null && dinnerApplies(profile.sex, feelGoodOn(on, profile.sex));
+}
+
+/** The same outside a screen, once the check-in's choice is read (loadFeelGood). */
+export function showsDinner(profile: Profile): boolean {
+  return dinnerApplies(profile.sex, feelGoodOn(feelGoodStore.get().on, profile.sex));
 }

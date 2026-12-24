@@ -1,10 +1,12 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
+import { newFirstWeek } from '@core/firstWeek.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { clearFirstWeek, skipToEverything } from '@/firstWeek/firstWeek.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
@@ -113,6 +115,21 @@ describe('Health hub', () => {
     expect(screen.getByTestId('health-protein-status').props.children).toBe('Log to see it');
     expect(screen.queryByTestId('health-protein-value')).toBeNull();
     expect(allText(screen.toJSON())).not.toContain('-');
+  });
+
+  it("waits with a new account's score until it has a few days to go on, instead of a low number", async () => {
+    await clearFirstWeek('user-1', { erase: true });
+    await AsyncStorage.setItem('net-ai/first-week/v1/user-1', JSON.stringify(newFirstWeek('2026-12-01')));
+    const { server } = homeDataStore.get();
+    homeDataStore.set({ server: { ...server!, recentMeals: [at('2026-12-01', 8, 30)] }, status: 'ready', loads: 1 });
+    await open({ ...profile, sex: 'male' });
+    await screen.findByTestId('health-score-start');
+    expect(screen.queryByTestId('health-score')).toBeNull();
+    expect(allText(screen.getByTestId('health-score-start')).join(' ')).toContain("On its way 2 more days with a meal and it's ready.");
+    // Hiding the tour doesn't bring it back early.
+    await act(async () => skipToEverything('2026-12-02'));
+    expect(screen.queryByTestId('health-score')).toBeNull();
+    await clearFirstWeek('user-1', { erase: true });
   });
 
   it('opens on a health score with their quickest win', async () => {

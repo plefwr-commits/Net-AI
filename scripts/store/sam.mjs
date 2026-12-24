@@ -131,7 +131,7 @@ export const hers = (lang, { checked = true, topics = ['cycle', 'energy', 'calm'
 /** What the phone itself would have kept by now. `extra` adds to it for one picture. */
 export function phoneStorage(lang, moment, extra = {}) {
   const mine = {
-    'net-ai/first-week/v1': { start: dateAgo(DAYS + 1), early: [], earlyOn: null, seen: [], graduated: true, skipped: true },
+    'net-ai/first-week/v1': { start: dateAgo(DAYS + 1), early: [], seen: [], tried: [], graduated: true, skipped: true },
     'net-ai/profile/v1': {
       goal: 'lose', sex: 'female', birthDate: '1996-06-15', heightCm: 165.1, weightKg: 69.9, pregnantOrBreastfeeding: false, unitPreference: 'imperial',
       reminderEnabled: true, targetWeightKg: null, pace: 'steady', paceCardDismissed: true, activityLevel: 'light', burnShare: 50, homeStyle: 'rings',

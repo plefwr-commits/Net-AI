@@ -1,6 +1,6 @@
-// Stage 54: the first week on Home. Day 1 is the basics with "Your first week"
-// leading; each day after opens something new with a vault that pops open;
-// one thing a day can open early; everything can open at once; day 7 is a
+// Stage 54: the first week on Home. Everything that helps is there from day 1;
+// "Your first week" points at one thing a day; the two games arrive later as
+// gifts that pop open (or early, for someone who can't wait); day 7 is a
 // trophy. No record (anyone who set up before) means everything is open.
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -19,7 +19,8 @@ import { clearCalm } from '@/calm/calm.ts';
 import { clearCheckins } from '@/checkin/dayCheckin.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { clearFeel } from '@/feel/feel.ts';
-import { clearFirstWeek, firstWeekStore, moveFirstWeek } from '@/firstWeek/firstWeek.ts';
+import { clearFeelGood } from '@/feelGood/feelGood.ts';
+import { clearFirstWeek, firstWeekStore, moveFirstWeek, noteTried } from '@/firstWeek/firstWeek.ts';
 import { resetGardenState } from '@/garden/garden.ts';
 import { clearGlp1 } from '@/glp1/glp1.ts';
 import { resetShieldUpForTests } from '@/glp1/shieldUp.ts';
@@ -57,15 +58,15 @@ const rpc = getSupabase().rpc as unknown as jest.Mock;
 // Icons render as glyphs from the icon font; leave them out.
 const words = (id: string) => allText(screen.getByTestId(id)).join('').replace(/[^\x20-\x7E]/g, '');
 const text = () => allText(screen.toJSON()).join(' | ');
-/** Cook this is a card on a man's Today; a woman's is inside "What should I eat?". */
+/** A man's Today: his meal cards sit in the feed, and his tour has Cook this and Food and feel. */
 const man: Profile = { ...profile, sex: 'male' };
 const BANNED = /\b(left|remaining|budgets?|goals?|ate less|eating less|skip(ped)?|guilt|cheat)\b/i;
 const seen = { milestones: ['first_meal', 'first_protein_hit'], momentsSeen: [{ kind: 'weekly_recap', period_key: '2026-11-23' }] };
 // Monday 2026-11-30, noon in Chicago.
 const TODAY = '2026-11-30';
 const KEY = 'net-ai/first-week/v1/user-1';
-/** Cards that wait for their day in the first week. */
-const WAITING = ['quests', 'challenge', 'power', 'score', 'cook', 'garden', 'feel', 'crew', 'muscle', 'wrapped', 'season'];
+/** The games' cards: the only ones that wait for their day. */
+const GAMES = ['quests', 'challenge', 'muscle', 'crew', 'wrapped', 'season'];
 
 async function flush() {
   await act(async () => {
@@ -156,6 +157,7 @@ beforeEach(async () => {
   await clearGlp1('user-1', { erase: true });
   await clearCheckins('user-1', { erase: true });
   await clearRecovery('user-1', { erase: true });
+  await clearFeelGood('user-1', { erase: true });
 });
 
 afterEach(() => {
@@ -173,32 +175,84 @@ describe('The first week on Home (Stage 54)', () => {
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
   });
 
-  it('starts day 1 with the basics, and "Your first week" leading', async () => {
+  it('has everything that helps on day 1, with the tour above the meals and only the games to come', async () => {
     await startedDaysAgo(0);
-    await renderHome();
-    expect(feedKeys()[0]).toBe('firstWeek');
-    for (const key of WAITING) expect(feedKeys()).not.toContain(key);
-    expect(feedKeys()).toContain('stats');
-    expect(screen.queryByTestId('coach-open')).toBeNull();
-    // The rings, the protein line and the streak are all there.
-    expect(screen.getByTestId('protein-line')).toBeTruthy();
-    expect(screen.getByTestId('streak')).toBeTruthy();
+    await renderHome([eat(TODAY)], man);
+    expect(screen.getByTestId('coach-open')).toBeTruthy();
+    expect(feedKeys()).toEqual(expect.arrayContaining(['power', 'cook', 'garden', 'feel', 'stats']));
+    for (const key of GAMES) expect(feedKeys()).not.toContain(key);
 
     expect(words('first-week-day')).toBe('Day 1 of 7');
-    expect(words('first-week-title')).toBe('Day 1: your first win');
-    expect(words('first-week-next')).toContain('Tomorrow: Quests');
-    expect(screen.getByTestId('first-week-node-1-today')).toBeTruthy();
-    for (let d = 2; d <= 7; d += 1) expect(screen.getByTestId(`first-week-node-${d}-locked`)).toBeTruthy();
-    expect(screen.getByTestId('first-week-node-3-locked').props.accessibilityLabel).toBe('Day 3, Ask Coach, opens on day 3');
+    expect(words('first-week-title')).toBe('First meal logged');
+    expect(words('first-week-next')).toBe("Coming on day 4: QuestsCan't wait? Open it now");
+    const beads = [1, 2, 3, 4, 5, 6, 7].map((d) => String(screen.getByTestId(`first-week-day-${d}`).props.accessibilityLabel));
+    expect(beads).toEqual([
+      'Day 1, Your first meal, done',
+      'Day 2, Cook this',
+      'Day 3, Ask Coach',
+      'Day 4, Quests, comes on day 4',
+      'Day 5, Craving Flip',
+      'Day 6, Food and feel',
+      'Day 7, Seasons and Week Wrapped, comes on day 7',
+    ]);
     expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
     expect(text()).not.toMatch(BANNED);
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
   });
 
-  it("opens tomorrow's thing early with its own celebration, once a day", async () => {
+  it('never meets a new person with a low score or an empty garden', async () => {
     await startedDaysAgo(0);
+    await renderHome([]);
+    expect(words('first-week-title')).toBe('Your first win');
+    for (const key of ['score', 'garden', 'stats']) expect(feedKeys()).not.toContain(key);
+    await screen.unmount();
+    // One meal in: the garden has something in it, and the score waits for a few days.
+    await renderHome([eat(TODAY)]);
+    expect(feedKeys()).toContain('garden');
+    expect(feedKeys()).not.toContain('score');
+    await screen.unmount();
+    await renderHome([eat(TODAY), eat(addDays(TODAY, -1)), eat(addDays(TODAY, -2))]);
+    expect(feedKeys()).toContain('score');
+  });
+
+  it("points at the day's thing, goes there, and ticks it off once it's been opened", async () => {
+    await startedDaysAgo(1);
     await renderHome();
+    expect(words('first-week-when')).toBe('Worth a try today');
+    expect(words('first-week-title')).toBe('Dinner is handled');
+    // Dinner is asked once: here, not on its own card as well.
+    expect(screen.queryByTestId('dinner-ask')).toBeNull();
+    await fireEvent.press(screen.getByTestId('first-week-try'));
+    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/eat', params: { when: 'tonight' } });
+
+    await act(async () => noteTried('dinner'));
+    expect(words('first-week-when')).toBe('You gave it a try');
+    expect(String(screen.getByTestId('first-week-day-2').props.accessibilityLabel)).toBe('Day 2, Dinner is handled, done');
+    expect((await stored()).tried).toEqual(['dinner']);
+  });
+
+  it('looks ahead and back with a tap on any day', async () => {
+    await startedDaysAgo(2);
+    await renderHome();
+    expect(words('first-week-title')).toBe('Ask Coach');
+    await fireEvent.press(screen.getByTestId('first-week-day-6'));
+    expect(words('first-week-when')).toBe('Day 6');
+    expect(words('first-week-title')).toBe('Why do I feel like this?');
+    // It's open already, so it can be opened from here.
+    await fireEvent.press(screen.getByTestId('first-week-try'));
+    expect(router.push).toHaveBeenLastCalledWith('/why');
+    await fireEvent.press(screen.getByTestId('first-week-day-4'));
+    expect(words('first-week-when')).toBe('Comes tomorrow');
+    expect(screen.queryByTestId('first-week-try')).toBeNull();
+    // Its own button says it, so the gift below doesn't say it again.
+    expect(screen.queryByTestId('first-week-next')).toBeNull();
+    expect(screen.getByTestId('first-week-open-now')).toBeTruthy();
+  });
+
+  it("opens the games early with their own celebration, for someone who can't wait", async () => {
+    await startedDaysAgo(0);
+    await renderHome([eat(TODAY)], man);
     await fireEvent.press(screen.getByTestId('first-week-open-now'));
     expect(screen.getByTestId('unlock-moment')).toBeTruthy();
     expect(words('unlock-eyebrow')).toBe('Opened early');
@@ -209,50 +263,35 @@ describe('The first week on Home (Stage 54)', () => {
     await fireEvent.press(screen.getByTestId('unlock-later'));
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
     expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'challenge']));
-    expect(screen.getByTestId('first-week-node-2-open')).toBeTruthy();
-    expect(screen.queryByTestId('first-week-open-now')).toBeNull();
-    expect(words('first-week-opened-early')).toBe('Opened early. The next one opens tomorrow.');
-    expect(words('first-week-next')).toContain('Day 3: Ask Coach');
-    expect(await stored()).toEqual(expect.objectContaining({ early: ['quests'], earlyOn: TODAY, seen: ['quests'] }));
+    // What just came is right there, first.
+    expect(feedKeys()[0]).toBe('quests');
+    expect(words('first-week-next')).toContain('Coming on day 7: Seasons and Week Wrapped');
+    expect(await stored()).toEqual(expect.objectContaining({ early: ['quests'], seen: ['quests'] }));
   });
 
-  it('celebrates everything that opened while they were away, all at once', async () => {
-    await startedDaysAgo(2);
-    await renderHome();
+  it('celebrates Quests on day 4', async () => {
+    await startedDaysAgo(3);
+    await renderHome([eat(TODAY)], man);
     await waitForUnlock();
-    expect(words('unlock-eyebrow')).toBe('Day 3 unlock');
-    expect(words('unlock-title')).toBe('2 new things just opened');
-    expect(screen.getByTestId('unlock-row-quests')).toBeTruthy();
-    expect(screen.getByTestId('unlock-row-coach')).toBeTruthy();
+    expect(words('unlock-eyebrow')).toBe('Day 4 unlock');
+    expect(words('unlock-title')).toBe('New: Quests');
+    expect(words('unlock-try')).toBe('See my quests');
     expect(text()).not.toMatch(BANNED);
-
-    await fireEvent.press(screen.getByTestId('unlock-go'));
+    await fireEvent.press(screen.getByTestId('unlock-try'));
+    // They're right here on Home.
+    expect(router.push).not.toHaveBeenCalled();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
     expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'quests', early: false });
-    expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'coach', early: false });
-    expect(screen.getByTestId('coach-open')).toBeTruthy();
-    expect(words('first-week-title')).toBe('New today: Ask Coach');
-    expect((await stored()).seen).toEqual(['quests', 'coach']);
+    expect(words('first-week-when')).toBe('New today');
+    expect(words('first-week-title')).toBe('Quests');
+    expect(feedKeys()[0]).toBe('quests');
+    expect((await stored()).seen).toEqual(['quests']);
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
   });
 
-  it("takes them straight to a single new thing", async () => {
-    await startedDaysAgo(3, { seen: ['quests', 'coach'] });
-    await renderHome();
-    await waitForUnlock();
-    expect(words('unlock-eyebrow')).toBe('Day 4 unlock');
-    expect(words('unlock-title')).toBe('New: Craving Flip and Power Up');
-    expect(words('unlock-try')).toBe('Flip a craving');
-    await fireEvent.press(screen.getByTestId('unlock-try'));
-    expect(router.push).toHaveBeenCalledWith('/swap');
-    expect(screen.queryByTestId('unlock-moment')).toBeNull();
-    expect(feedKeys()).toEqual(expect.arrayContaining(['power', 'score']));
-    expect(feedKeys()).not.toContain('cook');
-  });
-
   it('finishes the week on day 7 with a trophy', async () => {
-    await startedDaysAgo(6, { seen: ['quests', 'coach', 'power', 'cook', 'feel'] });
+    await startedDaysAgo(6, { seen: ['quests'] });
     await renderHome([eat(TODAY), eat(addDays(TODAY, -1)), eat(addDays(TODAY, -3)), eat(addDays(TODAY, -5))], { ...man, displayName: 'Sam' });
     await waitForUnlock();
     expect(words('unlock-eyebrow')).toBe('First week done');
@@ -266,50 +305,50 @@ describe('The first week on Home (Stage 54)', () => {
     expect((await stored()).graduated).toBe(true);
     expect(words('first-week-title')).toBe('Your first week is done');
     expect(screen.queryByTestId('first-week-next')).toBeNull();
-    for (const key of ['quests', 'power', 'cook']) expect(feedKeys()).toContain(key);
+    expect(screen.queryByTestId('first-week-hide')).toBeNull();
+    expect(feedKeys()).toContain('quests');
   });
 
-  it("opens Cook this where it is: its own ideas for a man, What should I eat? for a woman", async () => {
-    await startedDaysAgo(4, { seen: ['quests', 'coach', 'power'] });
-    await renderHome();
-    await waitForUnlock();
-    expect(words('unlock-title')).toBe('New: Cook this and your garden');
-    await fireEvent.press(screen.getByTestId('unlock-try'));
-    expect(router.push).toHaveBeenLastCalledWith({ pathname: '/eat', params: { when: 'now' } });
-    expect(feedKeys()).toContain('garden');
-    expect(feedKeys()).not.toContain('cook');
-    await fireEvent.press(screen.getByTestId('first-week-today'));
-    expect(router.push).toHaveBeenCalledTimes(2);
-    await screen.unmount();
-    (router.push as jest.Mock).mockClear();
+  it('lists both games when someone comes back after day 7', async () => {
+    await startedDaysAgo(8);
     await renderHome([eat(TODAY)], man);
-    await fireEvent.press(screen.getByTestId('first-week-today'));
-    expect(router.push).toHaveBeenLastCalledWith('/ideas');
-    expect(feedKeys()).toContain('cook');
+    await waitForUnlock();
+    expect(words('unlock-eyebrow')).toBe('First week done');
+    expect(screen.getByTestId('unlock-row-quests')).toBeTruthy();
+    expect(screen.getByTestId('unlock-row-wrapped')).toBeTruthy();
   });
 
-  it('opens everything at once', async () => {
+  it('puts the tour away, with everything open, for someone who knows their way around', async () => {
     await startedDaysAgo(0);
     await renderHome([eat(TODAY)], man);
-    await fireEvent.press(screen.getByTestId('first-week-everything'));
+    expect(words('first-week-hide')).toBe('I know my way around, hide this');
+    await fireEvent.press(screen.getByTestId('first-week-hide'));
     expect(screen.queryByTestId('first-week-card')).toBeNull();
-    expect(screen.getByTestId('coach-open')).toBeTruthy();
     expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'power', 'cook']));
+    // The score still waits until it's fair.
+    expect(feedKeys()).not.toContain('score');
     expect(track).toHaveBeenCalledWith('first_week_skipped', { day: 1 });
     expect((await stored()).skipped).toBe(true);
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
   });
 
-  it('with Reduce Motion, the vault is simply open', async () => {
+  it("keeps a game that had already opened in someone's old first week", async () => {
+    await AsyncStorage.setItem(KEY, JSON.stringify({ start: addDays(TODAY, -2), early: [], earlyOn: null, seen: ['quests', 'coach'], graduated: false, skipped: false }));
+    await renderHome([eat(TODAY)], man);
+    await settle();
+    expect(screen.queryByTestId('unlock-moment')).toBeNull();
+    expect(feedKeys()).toContain('quests');
+    expect(words('first-week-next')).toContain('Coming on day 7');
+  });
+
+  it('with Reduce Motion, the gift is simply open', async () => {
     setReduceMotion(true);
-    await startedDaysAgo(1);
+    await startedDaysAgo(3);
     await renderHome();
     await waitForUnlock();
     expect(words('unlock-title')).toBe('New: Quests');
-    expect(words('unlock-try')).toBe('See my quests');
     await fireEvent.press(screen.getByTestId('unlock-try'));
-    expect(router.push).not.toHaveBeenCalled();
     expect(feedKeys()).toContain('quests');
   });
 });

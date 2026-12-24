@@ -13,7 +13,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ProteinRing } from '@/components/ProteinRing.tsx';
 import { copy } from '@/copy/en-US.ts';
-import type { AppScore } from '@/health/score.ts';
+import { type AppScore, SCORE_FROM_DAYS } from '@/health/score.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -27,12 +27,20 @@ const GO: Record<WellPart, () => void> = {
   showingUp: () => router.push('/log'),
 };
 
-export function ScoreCard({ score, started = true }: { score: AppScore; /** Something has been logged: before that there is no score to show, only where it begins. */ started?: boolean }) {
+interface ScoreCardProps {
+  score: AppScore;
+  /** Something has been logged: before that there is no score to show, only where it begins. */
+  started?: boolean;
+  /** A new account: days with a meal before its score is fair to show. */
+  toGo?: number;
+}
+
+export function ScoreCard({ score, started = true, toGo = 0 }: ScoreCardProps) {
   const [how, setHow] = useState(false);
-  if (!started) {
+  if (!started || toGo > 0) {
     return (
       <View style={[styles.card, styles.top]} testID="health-score-start">
-        <ProteinRing fill={0} diameter={size.badge} stroke={size.proteinRingStroke}>
+        <ProteinRing fill={started ? 1 - toGo / SCORE_FROM_DAYS : 0} diameter={size.badge} stroke={size.proteinRingStroke}>
           <Icon name="heart-outline" tint={color.accent} big />
         </ProteinRing>
         <View style={styles.flex}>
@@ -40,10 +48,10 @@ export function ScoreCard({ score, started = true }: { score: AppScore; /** Some
             {copy.health.scoreTitle}
           </AppText>
           <AppText variant="bodyLarge" weight="semibold">
-            {copy.health.scoreStart}
+            {started ? copy.health.scoreSoon : copy.health.scoreStart}
           </AppText>
           <AppText variant="small" tone="secondary">
-            {score.startLine}
+            {started ? copy.health.scoreSoonLine(toGo) : score.startLine}
           </AppText>
         </View>
       </View>

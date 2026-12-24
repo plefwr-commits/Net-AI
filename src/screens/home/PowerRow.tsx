@@ -63,7 +63,7 @@ function Tile({
           ) : null}
         </View>
         <AppText weight="semibold">{title}</AppText>
-        <AppText variant="caption" tone="secondary" numberOfLines={2}>
+        <AppText variant="caption" tone="secondary" numberOfLines={3}>
           {tagline}
         </AppText>
         <AppText variant="small" weight="semibold" tone="accent" testID={`${testID}-stat`}>

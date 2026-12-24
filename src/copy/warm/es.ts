@@ -796,28 +796,27 @@ export const warmCopyEs: Part<Copy> = {
   firstWeek: {
     names: {
       quests: 'Pequeños logros',
-      power: 'Voltea el antojo y movimiento',
     },
     blurbs: {
-      quests: 'Tres pequeños logros cada día y algo más grande cada semana. Se marcan solos mientras registras.',
       coach: 'Alguien a quien preguntarle sobre comida, energía o antojos, a cualquier hora.',
-      power: 'Convierte un antojo en algo que te dura más, registra una caminata y conoce tu puntaje de salud.',
-      feel: 'Descubre cómo te hace sentir la comida, arma un grupo con amigos y conserva tu fuerza.',
-      wrapped: 'Una temporada nueva cada cuatro semanas y tu semana contada como historia cada domingo.',
+      quests: 'Tres pequeños logros cada día y algo más grande cada semana. Se marcan solos mientras registras.',
+      power: 'Di qué se te antoja y recibe una versión que te dura más.',
+      wrapped: 'Una temporada nueva cada cuatro semanas, amistades que te animan y tu semana contada como historia cada domingo.',
     },
     tryIt: {
       quests: 'Ver mis pequeños logros',
     },
-    dayOneName: 'Tus primeras comidas',
-    dayOneTitle: 'Día 1: tu primera comida',
-    dayOneBody: 'Registra una comida y mira lo que te da. Algo nuevo se abre cada día de esta semana.',
+    dayOneTitle: 'Tu primera comida',
+    dayOneBody: 'Registra una comida y mira lo que te da. Toda la app está abierta, y cada día trae una cosa pequeña para probar.',
+    dayOneDoneTitle: 'Tu primera comida ya está',
+    dayOneDoneBody: 'Toda la app está abierta, así que explora a tu ritmo. Toca un día para ver qué trae.',
     unlockedEyebrow: (day: number) => `Nuevo en el día ${day}`,
     letsGo: 'Muéstrame',
+    gradBody: 'Ese fue el recorrido, y tu primera temporada también ya está aquí. Ahora sigue con lo que te funciona.',
     gradDays: (count: number) => `Estuviste aquí ${count} días esta semana.`,
     reminderBodies: {
       quests: 'Tres pequeños logros te esperan. Registra una comida para marcar uno.',
       power: '¿Tienes un antojo? Voltéalo en algo que te dura más.',
-      feel: 'Descubre cómo te hace sentir la comida, y trae a alguien contigo.',
     },
   },
   comeback: {

@@ -115,21 +115,15 @@ describe("Home's Now feed (Stage 25)", () => {
     expect([...none.now, ...none.more]).not.toContain('plus');
   });
 
-  it('leads with "Your first week" during the first week, at every part of the day, ahead of anything new (Stage 54)', () => {
-    for (const minutes of [8 * 60, 13 * 60, 19 * 60, 23 * 60]) {
-      const order = feedOrder({
-        appMinutes: minutes,
-        present: new Set<FeedKey>(['checkin', 'noticed', 'plus', 'stats', 'firstWeek']),
-        newInsight: true,
-        newSeason: true,
-        labReady: true,
-      });
-      expect(order.now[0]).toBe('firstWeek');
-      expect(order.now).toHaveLength(3);
-      expect([...order.now, ...order.more].filter((k) => k === 'firstWeek')).toHaveLength(1);
+  it("puts a first-week game that's just arrived first, at every part of the day (Stage 54)", () => {
+    const cards = new Set<FeedKey>(['checkin', 'noticed', 'garden', 'quests', 'season', 'plus', 'stats']);
+    for (const appMinutes of [8 * 60, 13 * 60, 19 * 60, 23 * 60]) {
+      expect(feedOrder({ appMinutes, present: cards, newInsight: true, labReady: true, arrived: 'quests' }).now[0]).toBe('quests');
+      expect(feedOrder({ appMinutes, present: cards, newInsight: true, labReady: true, arrived: 'season' }).now[0]).toBe('season');
     }
-    const none = feedOrder({ appMinutes: 8 * 60, present: new Set<FeedKey>(['checkin', 'quests']), newInsight: false });
-    expect([...none.now, ...none.more]).not.toContain('firstWeek');
+    // Not there: nothing changes.
+    const none = new Set<FeedKey>(['checkin', 'stats']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false, arrived: 'quests' })).toEqual(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false }));
   });
 
   it('puts one kind thing right after a recovery day, and first on a hard day (women part 2)', () => {
@@ -137,8 +131,8 @@ describe("Home's Now feed (Stage 25)", () => {
     expect(feedOrder({ appMinutes: 8 * 60, present: cards, newInsight: false }).now).toEqual(['checkin', 'recovery', 'kind']);
     expect(feedOrder({ appMinutes: 19 * 60, present: cards, newInsight: false }).now).toEqual(['wrapped', 'recovery', 'kind']);
     expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false, hardDay: true }).now).toEqual(['kind', 'wrapped', 'recovery']);
-    // The first week still leads, and without the card a hard day changes nothing.
-    expect(feedOrder({ appMinutes: 13 * 60, present: new Set<FeedKey>([...cards, 'firstWeek']), newInsight: false, hardDay: true }).now).toEqual(['firstWeek', 'kind', 'wrapped']);
+    // Ahead of a game that's just arrived, and without the card a hard day changes nothing.
+    expect(feedOrder({ appMinutes: 13 * 60, present: cards, newInsight: false, hardDay: true, arrived: 'quests' }).now.slice(0, 2)).toEqual(['kind', 'quests']);
     const none = new Set<FeedKey>(['checkin', 'quests', 'stats']);
     expect(feedOrder({ appMinutes: 8 * 60, present: none, newInsight: false, hardDay: true }).now).toEqual(['checkin', 'quests', 'stats']);
   });

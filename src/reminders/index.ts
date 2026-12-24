@@ -16,7 +16,7 @@ import { toAppDay } from '@core/days.ts';
 import { mergeLocal } from '@core/homeSnapshot.ts';
 import { detectSlots } from '@core/mealSlots.ts';
 import { baseReroll, type NudgeDay, nudgeFor, nudgeIdFor, nudgeSlotFromId } from '@core/coachNudges.ts';
-import { firstWeekReminderId, isFirstWeekReminderId, unlockOn } from '@core/firstWeek.ts';
+import { firstWeekReminderId, guideOn, isFirstWeekReminderId, isTipKey, tipFromReminderId } from '@core/firstWeek.ts';
 import { isVisitPageReminderId, isVisitReminderId, upcomingVisit } from '@core/careReport.ts';
 import { COMEBACK_XP, isComebackNoteId } from '@core/comeback.ts';
 import { isMonthNoteId, noteDay } from '@core/cycle.ts';
@@ -38,7 +38,9 @@ import { onLanguageChange } from '@/copy/languageState.ts';
 import { onVoiceChange } from '@/copy/voiceState.ts';
 import { cycleStore, followedCycle, loadCycle, setCycle } from '@/cycle/cycle.ts';
 import { loadFeelGood } from '@/feelGood/feelGood.ts';
+import { showsDinner } from '@/dinner/useDinnerAsk.ts';
 import { firstWeekStore, loadFirstWeek } from '@/firstWeek/firstWeek.ts';
+import { openGuide } from '@/firstWeek/tour.ts';
 import { currentReportPrefs, loadReportPrefs } from '@/report/reportPrefs.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -150,10 +152,10 @@ function deps(): ReminderDeps {
   const userId = currentUserId();
   const timeZone = deviceTimeZone();
   let day: NudgeDay | null | undefined;
-  // Stage 54: one "New today" reminder per unlock day, on its first meal reminder.
+  // Stage 54: the first week's day (something to try, or a game that arrives), once a day, on its first meal reminder.
   const firstWeek = firstWeekStore.get();
   const record = firstWeek.userId === userId ? firstWeek.record : null;
-  const unlockDays = new Set<string>();
+  const toured = new Set<string>();
   return {
     notifier: expoNotifier,
     now: () => Date.now(),
@@ -195,10 +197,12 @@ function deps(): ReminderDeps {
       return { id: nudgeIdFor(reminder.id, nudge.slot, `${words.title}|${words.body}`), ...words };
     },
     firstWeek: (reminder) => {
-      const key = unlockOn(record, reminder.date);
-      if (!key || unlockDays.has(reminder.date)) return null;
-      unlockDays.add(reminder.date);
-      return { id: firstWeekReminderId(reminder.id, key), title: copy.firstWeek.reminderTitle(copy.firstWeek.names[key]), body: copy.firstWeek.reminderBodies[key] };
+      const profile = profileStore.get();
+      const key = profile ? guideOn(record, reminder.date, showsDinner(profile)) : null;
+      if (!key || toured.has(reminder.date)) return null;
+      toured.add(reminder.date);
+      const words = copy.firstWeek;
+      return { id: firstWeekReminderId(reminder.id, key), title: (isTipKey(key) ? words.tipTitle : words.reminderTitle)(words.names[key]), body: words.reminderBodies[key] };
     },
     visit: () => {
       const prefs = currentReportPrefs();
@@ -326,7 +330,7 @@ function handleTap(response: Notifications.NotificationResponse | null) {
   const date = reminderDateFromId(id);
   if (!date) return;
   const slot = nudgeSlotFromId(id);
-  const unlock = isFirstWeekReminderId(id);
+  const firstWeek = isFirstWeekReminderId(id);
   const visit = isVisitReminderId(id);
   const back = isComebackNoteId(id);
   track(
@@ -335,7 +339,7 @@ function handleTap(response: Notifications.NotificationResponse | null) {
       ? { date, kind: 'coach' }
       : isStreakSaverId(id)
         ? { date, kind: 'streak' }
-        : unlock
+        : firstWeek
           ? { date, kind: 'first_week' }
           : visit
             ? { date, kind: 'visit' }
@@ -344,9 +348,10 @@ function handleTap(response: Notifications.NotificationResponse | null) {
               : { date },
   );
   if (!bootStore.get().hasProfile) return;
-  // A nudge opens its stop; a first-week unlock or a come-back note opens Home (where it's celebrated); a visit opens the report; any other reminder opens Log food.
+  // A nudge opens its stop; the first week's day opens what it says to try, and a game or a come-back note opens Home (where it's celebrated); a visit opens the report; any other reminder opens Log food.
   if (slot) router.push({ pathname: '/stop', params: { slot, from: 'nudge' } });
-  else if (unlock || back) router.navigate('/home');
+  else if (firstWeek && tipFromReminderId(id)) openGuide(tipFromReminderId(id)!);
+  else if (firstWeek || back) router.navigate('/home');
   else if (visit) router.push({ pathname: '/report', params: { from: 'reminder' } });
   else router.push('/log');
 }

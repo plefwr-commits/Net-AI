@@ -2,7 +2,7 @@ import { localTimeToInstant } from '@core/days.ts';
 import { isVisitPageReminderId, isVisitReminderId, VISIT_REMINDER_MINUTES, visitReminderId } from '@core/careReport.ts';
 import { COMEBACK_XP, comebackNoteId, isComebackNoteId } from '@core/comeback.ts';
 import { monthNoteId, NOTE_MINUTES } from '@core/cycle.ts';
-import { type FirstWeekRecord, firstWeekReminderId, isFirstWeekReminderId, newFirstWeek, unlockOn } from '@core/firstWeek.ts';
+import { type FirstWeekRecord, firstWeekReminderId, guideOn, isFirstWeekReminderId, isTipKey, newFirstWeek } from '@core/firstWeek.ts';
 import type { MealSlot } from '@core/mealSlots.ts';
 import { isStreakSaverId, reminderIdFor, streakSaverIdFor } from '@core/reminders.ts';
 
@@ -357,48 +357,53 @@ describe('coach nudges (Stage 35)', () => {
   });
 });
 
-describe('first-week unlock reminders (Stage 54)', () => {
-  /** Day 1 was Monday 2026-12-07: Quests open Tuesday, Ask Coach Wednesday. */
+describe('first-week reminders (Stage 54)', () => {
+  /** Day 1 was Monday 2026-12-07: something to try on Tuesday and Wednesday, and Quests arrive on Thursday. */
   const week = newFirstWeek('2026-12-07');
+  const words = copy.firstWeek;
   const firstWeek = (record: FirstWeekRecord | null) => {
     const days = new Set<string>();
     return (reminder: { id: string; date: string }) => {
-      const key = unlockOn(record, reminder.date);
+      const key = guideOn(record, reminder.date, true);
       if (!key || days.has(reminder.date)) return null;
       days.add(reminder.date);
-      return { id: firstWeekReminderId(reminder.id, key), title: copy.firstWeek.reminderTitle(copy.firstWeek.names[key]), body: copy.firstWeek.reminderBodies[key] };
+      return { id: firstWeekReminderId(reminder.id, key), title: (isTipKey(key) ? words.tipTitle : words.reminderTitle)(words.names[key]), body: words.reminderBodies[key] };
     };
   };
 
-  it("says what opens that day on the day's first meal reminder, ahead of the coach, and never counts it as a nudge", async () => {
+  it("says the day's part of the tour on its first meal reminder, ahead of the coach, and never counts it as a nudge", async () => {
     const { deps, notifier, events } = setup('2026-12-07T14:00:00Z', {
       detectedSlots: () => [BREAKFAST, DINNER],
       firstWeek: firstWeek(week),
       nudge: (reminder) => ({ id: `${reminder.id}-coach-lunch-x`, title: 'Lunch is up!', body: 'Turkey hummus wrap, +30g protein.' }),
     });
     const result = await syncReminders(deps);
-    const tuesday = [...notifier.items.entries()].filter(([id]) => id.includes('2026-12-08')).sort(([, a], [, b]) => a.at.getTime() - b.at.getTime());
+    const on = (date: string) => [...notifier.items.entries()].filter(([id]) => id.includes(date)).sort(([, a], [, b]) => a.at.getTime() - b.at.getTime());
+    const tuesday = on('2026-12-08');
     expect(tuesday).toHaveLength(2);
-    expect(tuesday[0][0]).toBe(`${reminderIdFor('2026-12-08', BREAKFAST.start)}-new-quests`);
+    expect(tuesday[0][0]).toBe(`${reminderIdFor('2026-12-08', BREAKFAST.start)}-new-dinner`);
     expect(isFirstWeekReminderId(tuesday[0][0])).toBe(true);
     expect(reminderDateFromId(tuesday[0][0])).toBe('2026-12-08');
-    expect(tuesday[0][1]).toEqual(expect.objectContaining({ title: 'New today: Quests', body: 'Your first quests are waiting. Log a meal to tick one off.' }));
+    // It's been open all along, so it's worth a try, not new.
+    expect(tuesday[0][1]).toEqual(expect.objectContaining({ title: 'Worth a try: Dinner is handled', body: 'One tap picks dinner for everyone at your table.' }));
     // The day's later reminder keeps the coach's words.
     expect(tuesday[1][1].title).toBe('Lunch is up!');
-    // Day 1 opens nothing; days 2 to 7 each say what opens.
-    const unlocks = [...notifier.items.keys()].filter(isFirstWeekReminderId).sort();
-    expect(unlocks.map((id) => id.split('-new-')[1])).toEqual(['quests', 'coach', 'power', 'cook', 'feel', 'wrapped']);
-    // 13 meal reminders (this morning's breakfast time has come), 6 say what opens: the other 7 are the coach's.
+    // A game really is new.
+    expect(on('2026-12-10')[0][1]).toEqual(expect.objectContaining({ title: 'New today: Quests', body: 'Your first quests are waiting. Log a meal to tick one off.' }));
+    // Day 1 says nothing of its own; days 2 to 7 each do.
+    const tour = [...notifier.items.keys()].filter(isFirstWeekReminderId).sort();
+    expect(tour.map((id) => id.split('-new-')[1])).toEqual(['dinner', 'coach', 'quests', 'power', 'why', 'wrapped']);
+    // 13 meal reminders (this morning's breakfast time has come), 6 are the tour's: the other 7 are the coach's.
     expect(events).toContainEqual(['reminder_scheduled', { count: 13 }]);
     expect(events).toContainEqual(['coach_nudge_scheduled', { count: 7 }]);
     expect(result.nextNudge?.title).toBe('Lunch is up!');
   });
 
-  it('drops the morning line once that thing was opened early, and says nothing without a first week', async () => {
-    const early = { ...week, early: ['quests' as const], earlyOn: '2026-12-07', seen: ['quests' as const] };
+  it('keeps quiet about what was already tried or opened early, and says nothing without a first week', async () => {
+    const early: FirstWeekRecord = { ...week, early: ['quests'], seen: ['quests'], tried: ['dinner'] };
     const { deps, notifier } = setup('2026-12-07T14:00:00Z', { firstWeek: firstWeek(early) });
     await syncReminders(deps);
-    expect([...notifier.items.keys()].filter(isFirstWeekReminderId).map((id) => id.split('-new-')[1])).toEqual(['coach', 'power', 'cook', 'feel', 'wrapped']);
+    expect([...notifier.items.keys()].filter(isFirstWeekReminderId).map((id) => id.split('-new-')[1])).toEqual(['coach', 'power', 'why', 'wrapped']);
     expect(notifier.items.get(reminderIdFor('2026-12-08'))?.title).toBeUndefined();
 
     const none = setup('2026-12-07T14:00:00Z', { firstWeek: firstWeek(null) });

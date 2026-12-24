@@ -778,28 +778,27 @@ export const warmCopy: Part<Copy> = {
   firstWeek: {
     names: {
       quests: 'Small wins',
-      power: 'Craving Flip and movement',
     },
     blurbs: {
-      quests: 'Three small wins every day, and one bigger thing each week. They tick off on their own as you log.',
       coach: 'Someone to ask about food, energy or cravings, any time of day.',
-      power: 'Flip a craving into something that lasts you longer, log a walk, and meet your health score.',
-      feel: 'See how food makes you feel, start a crew with friends, and keep your muscles strong.',
-      wrapped: 'A new season every four weeks, and your week told as a story every Sunday.',
+      quests: 'Three small wins every day, and one bigger thing each week. They tick off on their own as you log.',
+      power: 'Name a craving and get a version of it that lasts you longer.',
+      wrapped: 'A new season every four weeks, friends to cheer you on, and your week told as a story every Sunday.',
     },
     tryIt: {
       quests: 'See my small wins',
     },
-    dayOneName: 'Your first meals',
-    dayOneTitle: 'Day 1: your first meal',
-    dayOneBody: 'Log a meal and see what it gives you. Something new opens every day this week.',
+    dayOneTitle: 'Your first meal',
+    dayOneBody: 'Log a meal and see what it gives you. The whole app is open, and each day brings one small thing to try.',
+    dayOneDoneTitle: 'Your first meal is in',
+    dayOneDoneBody: 'The whole app is open, so look around as much as you like. Tap a day to see what it brings.',
     unlockedEyebrow: (day: number) => `New on day ${day}`,
     letsGo: 'Show me',
+    gradBody: 'That was the tour, and your first season is here too. From now on, keep doing what works for you.',
     gradDays: (days: number) => `You were here on ${days} days this week.`,
     reminderBodies: {
       quests: 'Three small wins are waiting. Log a meal to tick one off.',
       power: 'Got a craving? Flip it into something that lasts you longer.',
-      feel: 'See how food makes you feel, and bring a friend along.',
     },
   },
   comeback: {

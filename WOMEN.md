@@ -575,3 +575,20 @@ Men keep Today as it was, with "What fits next?" and Cook this, unless they turn
 Private: the page is worked out on the phone each time. No usage event says it was opened, which page was
 picked or what it answered. The rules are in `core/eat.ts`, the dishes in `src/eat/dishesNow.ts`. An old
 link to `/dinner` lands on Tonight.
+
+## Part 15: the first week, open from day 1
+
+A new account used to get the app a piece a day: the coach on day 3, recipes on day 5. Someone who comes
+because she's tired today shouldn't have to wait until Wednesday to be helped. Now everything that helps is
+open from the first minute, and the week is a tour that points at one thing a day.
+
+- **Her tour:** her first meal, Dinner is handled, Ask Coach, Small wins, Craving Flip, Why do I feel like
+  this? (by then it has a few check-ins to go on), and Seasons with Week Wrapped.
+- **Only the games wait**, for day 4 and day 7, and either can be opened early. "I know my way around, hide
+  this" puts the tour away.
+- **No low numbers on day 1.** Before the first meal there's no score, no empty garden and no zeros. After it, a
+  new account's health score waits until there are three days with a meal: it looks at the last seven, so on
+  day 1 it could only have come out low, however well she ate.
+
+Men's first week works the same way, with Cook this and Food and feel in place of the two pages they don't
+have. What someone tried stays on the phone (STAGE54.md).

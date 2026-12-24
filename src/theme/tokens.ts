@@ -343,15 +343,11 @@ function paintColors(p: Palette) {
     plusFaint: withOpacity(p.goldBright, opacity.track),
     plusClaimed: p.amber,
     plusStairTrack: withOpacity(p.edge, opacity.track),
-    // Stage 54: the first week. Open days are gold, today is the brighter gold, locked days wait in pale stone.
+    // Stage 54: a first-week game arriving, in the brighter gold.
     unlock: p.goldBright,
     unlockSoft: withOpacity(p.goldBright, opacity.soft),
     unlockFaint: withOpacity(p.goldBright, opacity.track),
     unlockRay: withOpacity(p.goldBright, opacity.ambient),
-    weekNodeLocked: withOpacity(p.edge, opacity.track),
-    weekNodeLockedIcon: withOpacity(p.ink, opacity.muted),
-    weekLine: withOpacity(p.edge, opacity.track),
-    weekLineDone: p.gold,
     // Stage 55: welcome back. The comeback run burns amber; the welcome's sparks and ring are gold.
     comeback: p.amber,
     comebackSoft: withOpacity(p.amber, opacity.soft),
@@ -1320,13 +1316,11 @@ export const duration = {
   grabSpin: 1800,
   grabHeart: 520,
   grabGotIt: 650,
-  /** Stage 54: the first-week track filling in day by day, today's slow glow, the lock's rocks, the vault popping open, and the rays' slow turn. */
-  weekNodeIn: 360,
+  /** Stage 54: the first-week beads arriving one by one, today's slow glow, the gift's rocks and the wait before it opens, and the rays' slow turn. */
   weekNodeStagger: 80,
   weekNodeGlow: 1600,
   unlockShake: 80,
   unlockWait: 350,
-  unlockPop: 520,
   unlockRaysTurn: 14000,
   /** Stage 55: the ember glowing, sparks rising one after another, the flame catching, its ring bursting out, and a comeback day filling. */
   relightEmber: 700,

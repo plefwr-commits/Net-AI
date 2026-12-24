@@ -36,6 +36,7 @@ import { addToShoppingList } from '@/cook/shoppingList.ts';
 import { cancelTimerAlert, scheduleTimerAlert } from '@/cook/timerAlert.ts';
 import { copy } from '@/copy/en-US.ts';
 import { currentLanguage, localeTag } from '@/copy/languageState.ts';
+import { useTried } from '@/firstWeek/firstWeek.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
@@ -55,6 +56,7 @@ function leave() {
 }
 
 export function ChefScreen() {
+  useTried('cook');
   const session = useChefSession();
   if (!session) return <Redirect href="/home" />;
   return (
