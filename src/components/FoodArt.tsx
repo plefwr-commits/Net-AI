@@ -5,7 +5,7 @@ import { memo } from 'react';
 import { View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
-import { FOOD_ART, FOOD_ART_GRID, type FoodArtName, type FoodPaint } from '@/art/foodArt.ts';
+import { FOOD_ART, FOOD_ART_GRID, type FoodArtName, type FoodPaint, type FoodShape } from '@/art/foodArt.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, foodArt, radius, size, tileFor } from '@/theme/tokens.ts';
 
@@ -36,16 +36,23 @@ function Shape({ paint, d }: { paint: FoodPaint; d: string }) {
   return flat ? <Path d={d} fill={fill} /> : <Path d={d} fill={fill} stroke={foodArt.line} strokeWidth={foodArt.lineWidth} strokeLinejoin="round" strokeLinecap="round" />;
 }
 
+/** Any drawing made of these shapes (the gift box is one). */
+export const Drawing = memo(function Drawing({ shapes, width }: { shapes: readonly FoodShape[]; width: number | '100%' }) {
+  return (
+    <Svg width={width} height={width} viewBox={`0 0 ${FOOD_ART_GRID} ${FOOD_ART_GRID}`}>
+      {shapes.map(([paint, d], i) => (
+        <Shape key={i} paint={paint} d={d} />
+      ))}
+    </Svg>
+  );
+});
+
 /** `width` sets its size; `fill` takes whatever room its parent gives it. */
 export const FoodArt = memo(function FoodArt({ name, width = size.foodArt, fill = false }: { name: FoodArtName; width?: number; fill?: boolean }) {
   const side = fill ? '100%' : width;
   return (
     <View testID={`food-art-${name}`} style={fill ? styles.fill : null} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden>
-      <Svg width={side} height={side} viewBox={`0 0 ${FOOD_ART_GRID} ${FOOD_ART_GRID}`}>
-        {FOOD_ART[name].map(([paint, d], i) => (
-          <Shape key={i} paint={paint} d={d} />
-        ))}
-      </Svg>
+      <Drawing shapes={FOOD_ART[name]} width={side} />
     </View>
   );
 });

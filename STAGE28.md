@@ -1,5 +1,8 @@
 # Net AI: Stage 28, Seasons
 
+**Changed (Dec 24):** seasons, their points and their trophies are the same, but the twelve tiers, stickers and
+ranks are gone from view, and the season is part of the Rewards page (`/season` goes there). See REWARDS.md.
+
 Every earlier rule still applies (SPEC.md through STAGE27.md). Points only ever come from
 doing things (logging, protein, Power Ups, flips, cooking); nothing rewards eating less.
 Never calories or weight. No new requests: everything is built on the phone from Home's data.

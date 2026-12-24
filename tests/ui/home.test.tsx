@@ -8,7 +8,7 @@ import { track } from '@/analytics/index.ts';
 import { requestWhatFits } from '@/home/whatFitsApi.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { earlierLogStore, lastLogStore, logMeal, logMeals, momentTriggerStore } from '@/meals/mealActions.ts';
-import { resetQuestState, weekDoneStore } from '@/quests/questState.ts';
+import { clearGifts, giftReadyStore } from '@/rewards/gifts.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
 import { createAudioPlayer } from 'expo-audio';
@@ -62,7 +62,9 @@ async function renderHome(snapshot: ReturnType<typeof snapshotJson>, who: Profil
 
 const text = () => allText(screen.toJSON()).join(' | ');
 
-beforeEach(() => {
+const GIFT_KEY = 'net-ai/gift/v1/user-1';
+
+beforeEach(async () => {
   jest.clearAllMocks();
   // 12pm in Chicago, Monday 2026-11-30. Only the clock is faked.
   jest.useFakeTimers({
@@ -87,7 +89,10 @@ beforeEach(() => {
   resetBadgeState();
   resetSeasonState();
   resetGardenState();
-  return clearFeel('user-1', { erase: true });
+  // A gift for something these tests don't do, so none arrives in the middle of one.
+  await clearGifts('user-1', { erase: true });
+  await AsyncStorage.setItem(GIFT_KEY, JSON.stringify({ today: { date: '2026-11-30', thing: 'swap' }, waiting: [], opened: [{ date: '2026-11-20', thing: 'plant', card: 'egg' }] }));
+  await clearFeel('user-1', { erase: true });
 });
 
 afterEach(() => {
@@ -571,24 +576,24 @@ describe('Home: workouts (Stage 3)', () => {
     expect(await AsyncStorage.getItem('net-ai/level-seen/v1/user-1')).toBe('2');
   });
 
-  it('celebrates a new season tier once, after any level-up (Stage 28)', async () => {
-    const meals = [
-      meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: '2026-11-28T18:00:00.000Z' }),
-      ...Array.from({ length: 6 }, (_, i) => meal({ proteinGPerServing: 35, proteinGAtLog: 35, loggedAt: `2026-11-29T1${i}:00:00.000Z` })),
-    ]; // 37 + 122 points, +20 for a day in a row: tier 1 of Streak Summit
-    await AsyncStorage.setItem('net-ai/level-seen/v1/user-1', '10');
-    await AsyncStorage.setItem('net-ai/season-seen/v1/user-1', JSON.stringify({ season: 12, tier: 0 }));
-    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit'], meals }));
+  it('celebrates a new trophy once, after any level-up, and a smaller step not at all (Stage 28)', async () => {
+    // Two full weeks, Nov 16 to 29: past the first 600 points, short of 1,200.
+    const meals = Array.from({ length: 14 }, (_, i) => meal({ proteinGPerServing: 112, proteinGAtLog: 112, loggedAt: `2026-11-${16 + i}T18:00:00.000Z` }));
+    await AsyncStorage.setItem('net-ai/level-seen/v1/user-1', '50');
+    await AsyncStorage.setItem('net-ai/season-seen/v1/user-1', JSON.stringify({ season: 12, tier: 3 }));
+    await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit', 'streak_7'], meals }));
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.getByTestId('season-tier-up')).toBeTruthy();
-    expect(text()).toContain('You unlocked the Spark sticker.');
-    expect(track).toHaveBeenCalledWith('season_tier_reached', { season: 12, tier: 1 });
-    expect(screen.getByTestId('season-home')).toBeTruthy();
-    await fireEvent.press(screen.getByTestId('season-tier-up'));
-    expect(screen.queryByTestId('season-tier-up')).toBeNull();
-    expect(JSON.parse((await AsyncStorage.getItem('net-ai/season-seen/v1/user-1'))!)).toEqual({ season: 12, tier: 1 });
+    await act(async () => {
+      badgeQueueStore.set([]);
+      momentStore.set(null);
+    });
+    expect(screen.getByTestId('trophy-won')).toBeTruthy();
+    expect(text()).toContain('Bronze trophy');
+    await fireEvent.press(screen.getByTestId('trophy-won'));
+    expect(screen.queryByTestId('trophy-won')).toBeNull();
+    expect(JSON.parse((await AsyncStorage.getItem('net-ai/season-seen/v1/user-1'))!).season).toBe(12);
   });
 
   it('waits for a full-screen moment to close before celebrating the level', async () => {
@@ -662,50 +667,54 @@ describe('Home: workouts (Stage 3)', () => {
     expect(screen.getByTestId('what-fits-button')).toHaveTextContent('Not sure what to eat? See what fits');
   });
 
-  it('opens Your progress from the level badge', async () => {
+  it('opens Rewards from the level badge', async () => {
     await renderHome(snapshotJson(seen));
     await fireEvent.press(screen.getByTestId('level-badge'));
-    expect(router.push).toHaveBeenCalledWith({ pathname: '/progress', params: { view: 'wins', at: expect.any(String) } });
+    expect(router.push).toHaveBeenCalledWith('/rewards');
   });
 
-  it("shows today's quests ticking off, and celebrates all three once", async () => {
-    resetQuestState();
-    await AsyncStorage.clear(); // no Home cache from another test as the baseline
-    // Monday's quests: log before 11am, 56g of protein by 2pm, and a meal idea.
-    await renderHome(snapshotJson({ ...seen, meals: [meal({ proteinGPerServing: 60, proteinGAtLog: 60, loggedAt: '2026-11-30T15:00:00.000Z' })] }));
-    expect(screen.getByTestId('quests-count').props.children).toBe('2 of 3');
-    expect(screen.getByTestId('quest-log_early').props.accessibilityLabel).toBe('Log something before 11am, done');
-    expect(screen.getByTestId('quest-protein_half_by_2').props.accessibilityLabel).toBe('Get 56g of protein by 2pm, done');
-    expect(screen.getByTestId('quest-idea').props.accessibilityLabel).toBe('Log a meal idea');
-    expect(screen.queryByTestId('quest-dot-2026-11-30')).toBeNull();
-    expect(track).not.toHaveBeenCalledWith('quest_done', expect.anything()); // the first look is the baseline
+  it("asks for one small thing, and opens a gift with a food card inside once it's done (Rewards)", async () => {
+    await AsyncStorage.clear(); // no Home cache from another test
+    await AsyncStorage.setItem(GIFT_KEY, JSON.stringify({ today: { date: '2026-11-30', thing: 'two_meals' }, waiting: [], opened: [] }));
+    await setReduceMotion(true);
+    await renderHome(snapshotJson({ ...seen, meals: [meal()] }));
+    expect(allText(screen.getByTestId('gift-thing')).join('')).toBe('Log two meals');
+    expect(allText(screen.getByTestId('gift-progress')).join('')).toBe('1 of 2');
+    expect(screen.queryByTestId('gift-dot-2026-11-30')).toBeNull();
+    expect(screen.queryByTestId('level-badge-gift')).toBeNull();
+    await fireEvent.press(screen.getByTestId('gift-go'));
+    expect(router.push).toHaveBeenCalledWith('/log');
 
     await act(async () => {
-      logMeal({ foodName: 'Salmon bowl', portion: '1 bowl', servings: 1, caloriesPerServing: 500, proteinGPerServing: 40, isEstimate: true, source: 'idea' });
+      logMeal({ foodName: 'Salmon bowl', portion: '1 bowl', servings: 1, caloriesPerServing: 500, proteinGPerServing: 40, isEstimate: true, source: 'search' });
     });
-    expect(screen.getByTestId('quests-count').props.children).toBe('3 of 3');
-    expect(screen.getByTestId('quests-line').props.children).toBe('All three done. What a day.');
-    expect(track).toHaveBeenCalledWith('quest_done', { quest: 'idea' });
+    await act(async () => {
+      levelUpStore.set(null);
+      badgeQueueStore.set([]);
+      momentStore.set(null);
+    });
+    expect(screen.getByTestId('gift-ready')).toBeTruthy();
+    expect(screen.getByTestId('gift-ready-toast')).toBeTruthy();
+    expect(screen.getByTestId('level-badge-gift')).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('quest_done', { quest: 'two_meals' });
+    expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
+
+    await fireEvent.press(screen.getByTestId('gift-open'));
+    expect(screen.getByTestId('gift-moment')).toBeTruthy();
+    expect(allText(screen.getByTestId('gift-moment-title')).join('')).toBe('A new food card');
+    expect(allText(screen.getByTestId('gift-moment-count')).join('')).toBe('1 of 27 cards found');
     expect(track).toHaveBeenCalledWith('quests_all_done');
-    expect(screen.getByTestId('quest-dot-2026-11-30')).toBeTruthy();
-    expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
-  });
-
-  it("shows this week's challenge filling up, and celebrates it once when done", async () => {
-    resetQuestState();
-    await AsyncStorage.clear();
-    // The week of Nov 30 asks for 3 workouts.
-    await renderHome(snapshotJson({ ...seen, workouts: [workout(), workout({ loggedAt: '2026-11-30T17:00:00.000Z' })] }));
-    expect(screen.getByTestId('week-challenge-title').props.children).toBe('Log 3 workouts');
-    expect(text()).toContain('2 of 3');
-    expect(screen.queryByTestId('week-done')).toBeNull();
-
-    await act(async () => {
-      logWorkout({ activity: 'walk', intensity: 'easy', minutes: 30, weightKg: profile.weightKg });
-    });
-    expect(screen.getByTestId('week-challenge-line').props.children).toBe('Done. What a week.');
-    expect(screen.getByTestId('week-done')).toBeTruthy();
-    expect(track).toHaveBeenCalledWith('week_challenge_done', { challenge: 'workouts' });
+    expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
+    expect(text()).not.toMatch(BANNED);
+    await fireEvent.press(screen.getByTestId('gift-keep'));
+    expect(screen.queryByTestId('gift-moment')).toBeNull();
+    expect(screen.getByTestId('gift-opened')).toBeTruthy();
+    expect(screen.queryByTestId('level-badge-gift')).toBeNull();
+    expect(screen.getByTestId('gift-dot-2026-11-30')).toBeTruthy();
+    const kept = JSON.parse((await AsyncStorage.getItem(GIFT_KEY))!);
+    expect(kept.waiting).toEqual([]);
+    expect(kept.opened).toEqual([{ date: '2026-11-30', thing: 'two_meals', card: expect.any(String) }]);
+    await setReduceMotion(false);
   });
 
   it('shows the day as rings by default, or as the liquid orb when picked', async () => {
@@ -875,7 +884,6 @@ describe('Home: workouts (Stage 3)', () => {
       // One celebration card at a time: clear anything an earlier card left queued.
       levelUpStore.set(null);
       badgeQueueStore.set([]);
-      weekDoneStore.set(null);
       logWorkout({ activity: 'run', intensity: 'moderate', minutes: 50, weightKg: 70 });
     });
     expect(screen.getByTestId('new-best')).toBeTruthy();
@@ -1007,7 +1015,7 @@ describe("Home's Now feed (Stage 25)", () => {
     await renderHome(snapshotJson({ milestones: ['first_meal'] }));
     await act(async () => moreOpenStore.set(false));
     expect(screen.getByTestId('now-title').props.children).toBe('Your afternoon'); // noon
-    expect(screen.getAllByTestId(/^now-(season|help|kind|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/)).toHaveLength(3);
+    expect(screen.getAllByTestId(/^now-(help|kind|checkin|tonight|cook|gift|garden|feel|noticed|power|day|score|stats)$/)).toHaveLength(3);
     expect(screen.queryByTestId('streak')).toBeNull(); // in More, closed
     expect(allText(screen.toJSON()).join(' ')).toMatch(/\d+ more for today/);
     await fireEvent.press(screen.getByTestId('more-toggle'));
@@ -1039,7 +1047,7 @@ describe('Plant garden on Home (Stage 43)', () => {
     await act(async () => {
       levelUpStore.set(null);
       badgeQueueStore.set([]);
-      weekDoneStore.set(null);
+      giftReadyStore.set(null);
       momentStore.set(null);
     });
   }
@@ -1156,7 +1164,7 @@ describe('Food and feel on Home (Stage 44)', () => {
     expect(screen.getByTestId('feel-result-ready')).toBeTruthy();
     expect(allText(screen.getByTestId('feel-open-lab')).join('')).toBe('See your result');
     await act(async () => moreOpenStore.set(false));
-    const now = screen.getAllByTestId(/^now-(wrapped|season|crew|checkin|tonight|cook|quests|garden|feel|noticed|power|day|score|challenge|stats)$/).map((n) => n.props.testID);
+    const now = screen.getAllByTestId(/^now-(wrapped|crew|checkin|tonight|cook|gift|garden|feel|noticed|power|day|score|stats)$/).map((n) => n.props.testID);
     expect(now).toHaveLength(3);
     expect(now[1]).toBe('now-feel');
   });

@@ -99,14 +99,14 @@ describe('which voice is on', () => {
 
 describe('what follows the voice', () => {
   it('says the same thing in its own words, in both languages', async () => {
-    const quests = () => copy.quests.title;
-    expect(quests()).toBe("Today's small wins");
+    const button = () => copy.rewards.gift.go.workout;
+    expect(button()).toBe('Log some movement');
     speakForTests('es');
-    expect(quests()).toBe('Pequeños logros de hoy');
+    expect(button()).toBe('Registrar movimiento');
     await pickVoice('sporty');
-    expect(quests()).toBe('Misiones de hoy');
+    expect(button()).toBe('Empezar un Power Up');
     speakForTests('en');
-    expect(quests()).toBe("Today's quests");
+    expect(button()).toBe('Start a Power Up');
   });
 
   it('keeps the words that are the same in both, like the safety and privacy ones', async () => {
@@ -176,7 +176,7 @@ describe('picking a voice in Settings', () => {
     await fireEvent.press(screen.getByTestId('app-voice-sporty'));
     expect(screen.getByTestId('app-voice-sporty').props.accessibilityState).toMatchObject({ selected: true });
     expect(await kept()).toEqual({ voice: 'sporty', from: 'picked' });
-    expect(copy.quests.title).toMatch(GAME);
+    expect(copy.rewards.gift.go.workout).toMatch(GAME);
     expect(track).not.toHaveBeenCalled();
   });
 });

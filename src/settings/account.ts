@@ -16,7 +16,6 @@ import { forgetOutbox, getOutbox } from '@/offline/index.ts';
 import { clearCachedProfile } from '@/profile/profile.ts';
 import { resetBadgeState } from '@/badges/badgeState.ts';
 import { resetLevelState } from '@/levels/levelState.ts';
-import { resetQuestState } from '@/quests/questState.ts';
 import { clearCoachNudgePrefs } from '@/reminders/coachNudgePrefs.ts';
 import { clearComebackNotePrefs } from '@/reminders/comebackNotePrefs.ts';
 import { clearSpots } from '@/eatingOut/spots.ts';
@@ -61,6 +60,7 @@ import { clearVoice } from '@/copy/voice.ts';
 import { clearVisitPrefs } from '@/visit/visitPrefs.ts';
 import { clearDinner } from '@/dinner/dinner.ts';
 import { clearWhy } from '@/why/why.ts';
+import { clearGifts } from '@/rewards/gifts.ts';
 
 /** With the account gone, nothing kept for it stays on the phone, however small: a day's water glasses, a level, a reminder time. */
 async function sweep(userId: string): Promise<void> {
@@ -103,6 +103,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
   await clearVisitPrefs(userId, { erase: options.eraseOutbox });
   await clearWhy(userId, { erase: options.eraseOutbox });
+  await clearGifts(userId, { erase: options.eraseOutbox });
   await clearDinner(userId, { erase: options.eraseOutbox });
   // The PDFs of either page are copies, so they go whoever signs in next.
   reportMaker.forget();
@@ -124,7 +125,6 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   resetSlotPrefs();
   resetLevelState();
   resetBadgeState();
-  resetQuestState();
   await Promise.all([clearAppLook({ erase: options.eraseOutbox }), clearVoice({ erase: options.eraseOutbox })]);
   if (userId && options.eraseOutbox) await sweep(userId);
   // Back to the start: Setup, or sign in again.

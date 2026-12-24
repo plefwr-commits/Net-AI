@@ -1,6 +1,5 @@
 import { bestScoreBefore, scoreDay, tierFor } from '@core/dayScore.ts';
 import type { MealRecord } from '@core/meals.ts';
-import type { Quest } from '@core/quests.ts';
 
 const DATE = '2026-12-02';
 let n = 0;
@@ -21,8 +20,7 @@ const meal = (protein: number, kcal: number, over: Partial<MealRecord> = {}): Me
   timezone: 'UTC',
   ...over,
 });
-const quest = (done: boolean): Quest => ({ key: 'two_meals', current: done ? 2 : 0, need: 2, progress: done ? 1 : 0, done });
-const base = { date: DATE, proteinTargetG: 120, floorKcal: 1200, workouts: [], quests: [] as Quest[] };
+const base = { date: DATE, proteinTargetG: 120, floorKcal: 1200, workouts: [] };
 
 describe('the day score', () => {
   it('is 0 and a fresh start with nothing logged', () => {
@@ -33,14 +31,14 @@ describe('the day score', () => {
     expect(day.boost).toEqual({ part: 'protein', points: 40 });
   });
 
-  it('gives every point for a full day: protein, three meals, fueled, a workout and all quests', () => {
+  it('gives every point for a full day: protein, three meals, fueled, a workout and five plants', () => {
     const day = scoreDay({
       ...base,
-      meals: [meal(40, 500), meal(45, 600), meal(40, 400, { foodName: 'Steak and eggs', countsAsSwap: true })],
+      meals: [meal(40, 500, { plants: ['oats', 'banana'] }), meal(45, 600, { plants: ['banana', 'corn', 'beans'] }), meal(40, 400, { foodName: 'Steak and eggs', countsAsSwap: true, plants: ['spinach'] })],
       workouts: [{ date: DATE, minutes: 30 }],
-      quests: [quest(true), quest(true), quest(true)],
     });
-    expect(day.parts).toEqual({ protein: 40, logging: 20, fuel: 15, move: 15, quests: 10 });
+    expect(day.parts).toEqual({ protein: 40, logging: 20, fuel: 15, move: 15, plants: 10 });
+    expect(day.plants).toBe(5);
     expect(day.score).toBe(100);
     expect(day.tier).toBe('legendary');
     expect(day.boost).toBeNull();
@@ -59,9 +57,9 @@ describe('the day score', () => {
   });
 
   it('scores part of each piece, and points the boost at the biggest gap', () => {
-    const day = scoreDay({ ...base, meals: [meal(60, 1300)], workouts: [{ date: DATE, minutes: 14 }], quests: [quest(true), quest(false), quest(false)] });
-    expect(day.parts).toEqual({ protein: 20, logging: 8, fuel: 15, move: 11, quests: 3 });
-    expect(day.score).toBe(57);
+    const day = scoreDay({ ...base, meals: [meal(60, 1300, { plants: ['oats', 'banana'] })], workouts: [{ date: DATE, minutes: 14 }] });
+    expect(day.parts).toEqual({ protein: 20, logging: 8, fuel: 15, move: 11, plants: 4 });
+    expect(day.score).toBe(58);
     expect(day.tier).toBe('solid');
     expect(day.boost).toEqual({ part: 'protein', points: 20 });
   });

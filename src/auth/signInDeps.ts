@@ -13,6 +13,7 @@ import { moveFirstWeek } from '@/firstWeek/firstWeek.ts';
 import { clearCachedHome } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
 import { moveScanFixes } from '@/log/scanFixes.ts';
+import { moveGifts } from '@/rewards/gifts.ts';
 import { forgetOutbox, getOutbox, outboxReady, takeStoredOps } from '@/offline/index.ts';
 import { moveMealPhotos } from '@/photos/mealPhotos.ts';
 import { loadBaby } from '@/baby/baby.ts';
@@ -74,6 +75,8 @@ async function adoptGuest(guestId: string, userId: string): Promise<void> {
   await moveMealPhotos(guestId, userId);
   // And what they fixed in the photo scan.
   await moveScanFixes(guestId, userId);
+  // And their gifts and food cards.
+  await moveGifts(guestId, userId);
   bootStore.set({ ready: true, hasProfile: profile !== null });
 }
 

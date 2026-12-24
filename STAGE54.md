@@ -10,13 +10,12 @@ thing worth trying. Only the games come later, once logging has become a habit.
 | 1 | Your first meal | Your first meal |
 | 2 | Dinner is handled | Cook this |
 | 3 | Ask Coach | Ask Coach |
-| 4 | **Quests arrive**, with this week's challenge and the muscle streak | The same |
+| 4 | **Today's gift arrives**, with this week's challenge and the muscle streak | The same |
 | 5 | Craving Flip | Craving Flip |
 | 6 | Why do I feel like this? | Food and feel |
-| 7 | **Seasons, crews and Week Wrapped arrive**, and the first week is done | The same |
+| 7 | **Trophies, crews and Week Wrapped arrive**, and the first week is done | The same |
 
-In the warm voice Quests are called Small wins. Someone invited to a crew keeps the crew card
-the moment they join.
+Someone invited to a crew keeps the crew card the moment they join.
 
 (Before this, one feature opened each day, and Coach, recipes and the garden waited for days 3
 to 5. That kept help from the people who came for it.)
@@ -51,7 +50,7 @@ to 5. That kept help from the people who came for it.)
 ## Reminders
 
 With meal reminders on, the first meal reminder on days 2 to 7 carries the day's part of the
-tour: "Worth a try: Ask Coach" for something that's been open all along, "New today: Quests" for a
+tour: "Worth a try: Ask Coach" for something that's been open all along, "New: Today's gift" for a
 game. It goes ahead of a coach nudge that day and isn't counted as one. Tapping it opens the thing to
 try, or Home for a game, where it's celebrated. What was already tried or opened early isn't
 mentioned.
@@ -79,8 +78,8 @@ opened early) and `first_week_skipped` (`day`), all from migration
 
 1. Delete the account (Settings), or open the web link in a private window, and go through setup.
 2. Today shows "Your first week", day 1 of 7, with the coach button, Craving Flip and recipes already
-   there. There's no quests card yet.
-3. Tap **Can't wait? Open it now**: the gift opens on Quests, and they lead the cards on Today.
+   there. There's no gift card yet.
+3. Tap **Can't wait? Open it now**: the box opens on Today's gift, and it leads the cards on Today.
 4. Tap a bead, then its button, and come back: the bead has a tick.
 5. To see a later day, change the phone's date ahead (after 2am) and open the app.
 6. **I know my way around, hide this** puts it away.

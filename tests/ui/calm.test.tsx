@@ -8,7 +8,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { Linking } from 'react-native';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
-import { PROTEIN_QUESTS } from '@core/quests.ts';
+import { GIFT_THINGS } from '@core/gift.ts';
 import { wrapWeek } from '@core/weekWrapped.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -16,7 +16,7 @@ import { sessionStore } from '@/auth/session.ts';
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
 import { calmStore, clearCalm, type CalmData } from '@/calm/calm.ts';
-import { copy, questProgress, questTitle } from '@/copy/en-US.ts';
+import { copy } from '@/copy/en-US.ts';
 import { clearFeel } from '@/feel/feel.ts';
 import { resetGardenState } from '@/garden/garden.ts';
 import { homeDataStore, shownNudgeStore } from '@/home/homeData.ts';
@@ -26,7 +26,6 @@ import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealA
 import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
 import { SupportScreen, TEXT_LINK } from '@/screens/calm/SupportScreen.tsx';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
 import { moreOpenStore } from '@/screens/home/NowFeed.tsx';
@@ -34,6 +33,8 @@ import { ConfirmMeal } from '@/screens/log/ConfirmMeal.tsx';
 import { ProgressScreen } from '@/screens/progress/ProgressScreen.tsx';
 import { VoiceItemCard } from '@/screens/voice/VoiceItemCard.tsx';
 import { slidesFor, StoryCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
+import { clearGifts } from '@/rewards/gifts.ts';
+import { giftProgress, giftTitle } from '@/rewards/giftWords.ts';
 import { resetSeasonState } from '@/seasons/seasonState.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -63,7 +64,6 @@ async function quietToasts() {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }
@@ -139,16 +139,20 @@ describe('Numbers off on Home (Stage 45)', () => {
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
   });
 
-  it('asks for protein in the quests without grams', async () => {
-    for (const key of PROTEIN_QUESTS) {
-      const quest = { key, current: 20, need: 56, progress: 0.4, done: false };
-      expect(questTitle(quest)).toContain('56g');
-      expect(questTitle(quest, true)).not.toMatch(/\d+g/);
-      expect(questProgress(quest, true)).toBeNull();
+  it("asks for protein in today's gift without grams", async () => {
+    for (const thing of GIFT_THINGS.filter((t) => t.startsWith('protein'))) {
+      const step = { thing, current: 20, need: 56, progress: 0.4, done: false };
+      expect(giftTitle(step)).toContain('56g');
+      expect(giftProgress(step)).toBe('20 of 56g');
+      expect(giftTitle(step, true)).not.toMatch(/\d+g/);
+      expect(giftProgress(step, true)).toBeNull();
     }
+    await AsyncStorage.setItem('net-ai/gift/v1/user-1', JSON.stringify({ today: { date: '2026-11-30', thing: 'protein_target' }, waiting: [], opened: [] }));
+    await clearGifts(null, { erase: false });
     await setCalm({ numbersOff: true });
     await renderHome(snapshotJson({ ...seen, meals: [meal()] }));
-    expect(screen.getAllByTestId(/^quest-/).map((q) => q.props.accessibilityLabel).join(' ')).not.toMatch(/\d+g/);
+    expect(allText(screen.getByTestId('gift-todo')).join(' ')).toContain('Fill up on protein today');
+    expect(allText(screen.getByTestId('gift-todo')).join(' ')).not.toMatch(/\d/);
   });
 
   it('tells the day by its meals in the day sheet, with no grams', async () => {

@@ -1,5 +1,5 @@
 // The daily recap's numbers (Stage 19), from the same data as Home: a day's
-// meals, workouts and quests, scored with core/dayScore.ts. Days back to the
+// meals and workouts, scored with core/dayScore.ts. Days back to the
 // recent window (about five weeks) can be scored; that's also how far "your
 // best day" looks.
 
@@ -9,7 +9,6 @@ import type { HomeState } from '@core/homeState.ts';
 import type { MergedHome } from '@core/homeSnapshot.ts';
 import { mealsOnDay } from '@core/meals.ts';
 import { safeFloorKcal } from '@core/nutrition.ts';
-import { evaluateQuests } from '@core/quests.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import type { Profile } from '@/profile/profile.ts';
@@ -26,7 +25,6 @@ export function scoreOn(date: LocalDate, profile: Profile, merged: MergedHome, s
     workouts,
     proteinTargetG: state.targets.proteinG,
     floorKcal: safeFloorKcal(profile.sex),
-    quests: evaluateQuests({ date, meals, workouts, proteinTargetG: state.targets.proteinG, timeZone }),
   });
 }
 

@@ -162,7 +162,6 @@ two ways of talking, and the first one is a kind friend who knows food.
 | | Warm | Sporty |
 | --- | --- | --- |
 | A full protein day | "Protein done" / "You ate well today." | "Protein hit" |
-| Small daily things | Today's small wins | Today's quests |
 | What they earn | points | XP |
 | Moving | Log a workout; a walk counts | Power Up |
 | Levels | Seed, Sprout, up to Evergreen | the names it always had |
@@ -582,8 +581,8 @@ A new account used to get the app a piece a day: the coach on day 3, recipes on 
 because she's tired today shouldn't have to wait until Wednesday to be helped. Now everything that helps is
 open from the first minute, and the week is a tour that points at one thing a day.
 
-- **Her tour:** her first meal, Dinner is handled, Ask Coach, Small wins, Craving Flip, Why do I feel like
-  this? (by then it has a few check-ins to go on), and Seasons with Week Wrapped.
+- **Her tour:** her first meal, Dinner is handled, Ask Coach, Today's gift, Craving Flip, Why do I feel like
+  this? (by then it has a few check-ins to go on), and trophies with Week Wrapped.
 - **Only the games wait**, for day 4 and day 7, and either can be opened early. "I know my way around, hide
   this" puts the tour away.
 - **No low numbers on day 1.** Before the first meal there's no score, no empty garden and no zeros. After it, a
@@ -592,3 +591,11 @@ open from the first minute, and the week is a tour that points at one thing a da
 
 Men's first week works the same way, with Cook this and Food and feel in place of the two pages they don't
 have. What someone tried stays on the phone (STAGE54.md).
+
+## Part 16: one thing a day
+
+Three small wins, a weekly challenge, stickers, levels and badges were five things to keep up with, and a
+woman with a full day doesn't need five more. Now there's **Today's gift**: one small thing, picked for how
+she is today, and a gift with a food card inside when it's done. On a hard day it only asks for something
+small, while she's expecting it never asks for a workout, and a day without one costs nothing. Everything
+she has earned is still hers, on one page called Rewards (REWARDS.md).

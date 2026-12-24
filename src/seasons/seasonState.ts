@@ -1,5 +1,6 @@
 // Seasons on the phone (Stage 28): the season and its points from Home's data,
-// and each new tier celebrated once. The highest tier celebrated this season
+// and each trophy celebrated once (every 4 of its 12 steps wins one). The highest
+// step seen this season
 // is kept on the device per user, so a cold start never celebrates an old
 // tier again (the first look ever is recorded quietly instead). A new season
 // starts from tier 0, so its first tier is celebrated.
@@ -8,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { HomeState } from '@core/homeState.ts';
 import type { MergedHome } from '@core/homeSnapshot.ts';
-import { pastSeasons, type PastSeason, type Season, seasonOf, type SeasonPoints, seasonPoints, type TierProgress, tierFor } from '@core/seasons.ts';
+import { pastSeasons, type PastSeason, type Season, seasonOf, type SeasonPoints, seasonPoints, type TierProgress, tierFor, trophyFor, type TrophyRank } from '@core/seasons.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -40,8 +41,8 @@ export function seasonHistory(today: LocalDate, merged: MergedHome, state: HomeS
   return pastSeasons(today, inputOf(merged, state, timeZone));
 }
 
-/** A tier waiting to be celebrated. */
-export const seasonTierStore = createStore<{ season: number; tier: number } | null>(null);
+/** A trophy waiting to be celebrated. */
+export const trophyStore = createStore<{ season: number; trophy: TrophyRank } | null>(null);
 
 let seen: { userId: string; season: number; tier: number } | null = null;
 
@@ -64,7 +65,7 @@ async function store(userId: string, season: number, tier: number): Promise<void
   await AsyncStorage.setItem(`${KEY}/${userId}`, JSON.stringify({ season, tier })).catch(() => {});
 }
 
-/** Called with the tier from Home's real data. Celebrates each new tier once. */
+/** Called with the step from Home's real data. Celebrates each new trophy once. */
 export async function noteSeasonTier(userId: string | null, season: number, tier: number): Promise<void> {
   if (!userId) return;
   const before = await stored(userId);
@@ -78,18 +79,19 @@ export async function noteSeasonTier(userId: string | null, season: number, tier
     return;
   }
   await store(userId, season, tier);
-  seasonTierStore.set({ season, tier });
+  const trophy = trophyFor(tier);
+  if (trophy && trophy !== trophyFor(from)) trophyStore.set({ season, trophy });
   track('season_tier_reached', { season, tier });
 }
 
 export async function clearSeasonState(userId: string | null, options: { erase: boolean }): Promise<void> {
   seen = null;
-  seasonTierStore.set(null);
+  trophyStore.set(null);
   if (userId && options.erase) await AsyncStorage.removeItem(`${KEY}/${userId}`).catch(() => {});
 }
 
 /** Forget the in-memory copy (tests, and a new sign-in). */
 export function resetSeasonState(): void {
   seen = null;
-  seasonTierStore.set(null);
+  trophyStore.set(null);
 }

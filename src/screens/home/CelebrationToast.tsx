@@ -22,10 +22,12 @@ export interface CelebrationToastProps {
   tint?: string;
   sound?: SoundName;
   testID?: string;
+  /** A tap does this and puts the card away (without it, a tap only puts it away). */
+  onPress?: () => void;
   onDone: () => void;
 }
 
-export function CelebrationToast({ title, body, icon, tint = color.gold, sound = 'level', testID, onDone }: CelebrationToastProps) {
+export function CelebrationToast({ title, body, icon, tint = color.gold, sound = 'level', testID, onPress, onDone }: CelebrationToastProps) {
   const reduceMotion = useReduceMotion();
   const [drop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
   const done = useEffectEvent(() => onDone());
@@ -46,7 +48,7 @@ export function CelebrationToast({ title, body, icon, tint = color.gold, sound =
     <View style={styles.wrap} pointerEvents="box-none">
       <Confetti play={!reduceMotion} />
       <Animated.View style={{ transform: [{ translateY }], opacity: drop }}>
-        <Pressable testID={testID} accessibilityRole="button" accessibilityLiveRegion="polite" onPress={onDone} style={styles.card}>
+        <Pressable testID={testID} accessibilityRole="button" accessibilityLiveRegion="polite" onPress={() => { onPress?.(); onDone(); }} style={styles.card}>
           <View style={[styles.medal, { backgroundColor: tint }]}>
             <Icon name={icon} tint={color.onPrimary} />
           </View>

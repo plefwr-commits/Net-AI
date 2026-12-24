@@ -14,7 +14,7 @@ Points only ever come from doing things. Eating less never scores more.
 | Logged | 20 | 1 meal 8, 2 meals 14, 3 or more 20 |
 | Fueled | 15 | Eating at least the safe floor earns all 15 (less earns a share; more never adds) |
 | Moved | 15 | Any Power Up earns half; 28 minutes or more earns all 15 |
-| Quests | 10 | Share of the day's three quests done |
+| Plants | 10 | Different plants eaten, 5 for all of it (until Dec 24: the day's quests) |
 
 Tiers: Fresh start (0), Warm-up day (1+), Solid day (40+), Strong day (60+), On fire
 (75+), Legendary day (90+). "New best day!" when a day beats every day with meals in

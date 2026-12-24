@@ -14,8 +14,6 @@ import type { ActivityLevel } from '@core/types.ts';
 import type { Intensity, WorkoutActivity } from '@core/workouts.ts';
 import type { MealKind } from '@core/aiSchemas.ts';
 import type { BadgeKey } from '@core/badges.ts';
-import type { Quest } from '@core/quests.ts';
-import type { WeekChallengeKey } from '@core/weekChallenge.ts';
 
 import type { HealthKey, HealthStatus, ScoreLabel, ScorePart } from '@core/health.ts';
 import type { Avoid, Diet, Practice, Focus } from '@core/personal.ts';
@@ -40,6 +38,7 @@ import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { safeFoodCopy } from './safeFoodCopy.ts';
 import { visitCopy } from './visitCopy.ts';
 import { dinnerCopy } from './dinnerCopy.ts';
+import { rewardsCopy } from './rewardsCopy.ts';
 import { eatCopy } from './eatCopy.ts';
 import { scanCopy } from './scanCopy.ts';
 import { whyCopy } from './whyCopy.ts';
@@ -324,35 +323,6 @@ const en = {
     added: 'Just added',
     mealHint: 'Change the portion or delete it',
   },
-  quests: {
-    title: "Today's quests",
-    count: (done: number, total: number) => `${done} of ${total}`,
-    allDone: 'All three done. What a day.',
-    fresh: 'New quests every day.',
-    grams: (current: number, need: number) => `${current} of ${need}g`,
-    meals: (current: number, need: number) => `${Math.min(current, need)} of ${need}`,
-    done: 'Done',
-    row: (title: string, done: boolean) => `${title}${done ? ', done' : ''}`,
-    weekDot: 'All quests done',
-    /** Each quest's line, with its number where it has one. */
-    titles: {
-      log_early: 'Log something before 11am',
-      two_meals: 'Log 2 meals',
-      three_meals: 'Log 3 meals',
-      protein_target: (need: number) => `Reach ${need}g of protein`,
-      protein_half_by_2: (need: number) => `Get ${need}g of protein by 2pm`,
-      protein_30_meal: (need: number) => `Have a meal with ${need}g of protein`,
-      swap: 'Flip a craving',
-      workout: 'Log a workout',
-      idea: 'Log a meal idea',
-    },
-    /** The protein ones with numbers off: the same quest, said without grams. */
-    quiet: {
-      protein_target: 'Fill up on protein today',
-      protein_half_by_2: 'Have some protein by 2pm',
-      protein_30_meal: 'Make one meal big on protein',
-    },
-  },
   /** Stage 53: times and dates as words. */
   time: {
     /** "12:30pm", "1pm": minutes after midnight. */
@@ -444,22 +414,6 @@ const en = {
     newBody: 'New badge. That took showing up.',
     unlocked: (themeName: string) => `New look unlocked: ${themeName}. Find it in Settings.`,
   },
-  weekChallenge: {
-    title: "This week's challenge",
-    titles: {
-      protein_days: (n: number) => `Reach your protein on ${n} days`,
-      days_logged: (n: number) => `Log on ${n} days`,
-      swaps: (n: number) => `Flip ${n} cravings`,
-      quests: (n: number) => `Finish ${n} quests`,
-      early: (n: number) => `Log before 9am on ${n} days`,
-      workouts: (n: number) => `Log ${n} workouts`,
-    } as Record<WeekChallengeKey, (n: number) => string>,
-    progress: (current: number, need: number) => `${Math.min(current, need)} of ${need}`,
-    ends: 'A new one every Monday.',
-    done: 'Done. What a week.',
-    toastTitle: 'Week challenge done',
-    label: (title: string, progress: string, done: boolean) => `${title}. ${done ? 'Done' : progress}.`,
-  },
   levels: {
     names: ['Sprout', 'Spark', 'Steady', 'Fueled', 'Strong', 'Charged', 'Powerhouse', 'Unstoppable', 'Legend'] as const,
     badge: (level: number) => `Level ${level}`,
@@ -481,13 +435,13 @@ const en = {
   progress: {
     title: 'Your progress',
     subtitle: 'Everything you showed up for.',
-    views: { week: 'Week', wins: 'Wins', moves: 'Moves' } as Record<'week' | 'wins' | 'moves', string>,
+    views: { week: 'Week', moves: 'Moves' } as Record<'week' | 'moves', string>,
     startTitle: 'Your story starts with one meal',
     startLine: 'Log it and today lights up. Here is what grows from there.',
     startThings: {
       protein: { title: 'Your protein, day by day', line: 'Seven bars that fill as you eat.' },
       streak: { title: 'A streak that forgives', line: 'Streak freezes hold it on the days life gets busy.' },
-      wins: { title: 'Levels and badges', line: 'Every meal, plant and workout earns XP.' },
+      gift: { title: 'A gift a day', line: 'One small thing opens it, and there is something good to know inside.' },
     },
     startButton: 'Log your first meal',
     daysLogged: 'Days logged',
@@ -896,7 +850,7 @@ const en = {
       fire: 'You were on fire. Look at that.',
       legendary: 'Legendary. It does not get better than this.',
     },
-    parts: { protein: 'Protein', logging: 'Logged', fuel: 'Fueled', move: 'Moved', quests: 'Quests' },
+    parts: { protein: 'Protein', logging: 'Logged', fuel: 'Fueled', move: 'Moved', plants: 'Plants' },
     partPoints: (points: number, max: number) => `${formatNumber(points)} of ${formatNumber(max)}`,
     breakdown: 'How you scored',
     highlights: 'Highlights',
@@ -904,7 +858,7 @@ const en = {
     meals: (n: number) => (n === 1 ? '1 meal logged' : `${formatNumber(n)} meals logged`),
     bestMeal: (name: string, grams: number) => `Top protein: ${name}, ${formatGrams(grams)}`,
     moved: (minutes: number) => `${formatNumber(minutes)} min Power Up`,
-    quests: (done: number, total: number) => `${formatNumber(done)} of ${formatNumber(total)} quests`,
+    plants: (n: number) => (n === 1 ? '1 plant' : `${formatNumber(n)} different plants`),
     flips: (n: number) => (n === 1 ? '1 flip made' : `${formatNumber(n)} flips made`),
     streak: (n: number) => `${formatNumber(n)}-day streak`,
     newBest: 'New best day!',
@@ -915,7 +869,7 @@ const en = {
       logging: (points: number) => `Log every meal for +${formatNumber(points)} points.`,
       fuel: (points: number) => `Eat enough to feel strong for +${formatNumber(points)} points.`,
       move: (points: number) => `A 30 minute Power Up adds up to +${formatNumber(points)} points.`,
-      quests: (points: number) => `Finish the day's quests for +${formatNumber(points)} points.`,
+      plants: (points: number) => `Five different plants in a day add up to +${formatNumber(points)} points.`,
     },
     perfect: 'A perfect 100. Nothing to add.',
     done: 'Keep it going',
@@ -1043,7 +997,6 @@ const en = {
     proteinPct: (pct: number) => `${formatNumber(pct)}% protein`,
     streak: (n: number) => `${formatNumber(n)} day streak`,
     level: (n: number) => `Lv ${formatNumber(n)}`,
-    tier: (n: number) => `Tier ${formatNumber(n)}`,
     cheerKinds: { high_five: 'High five', fire: 'Fire', flex: 'Flex' },
     sendCheer: (kind: string, name: string) => `${kind} for ${name}`,
     cheerSent: (kind: string, name: string) => `${kind} sent to ${name}`,
@@ -1061,46 +1014,21 @@ const en = {
     toastBody: 'Your crew sees you showing up. Keep it going.',
     back: 'Back',
   },
-  /** Seasons (Stage 28): four weeks, a theme, twelve tiers, trophies. */
+  /** Seasons (Stage 28): four weeks, a theme and three trophies. The rest of the words are in rewardsCopy.ts. */
   seasons: {
     number: (n: number) => `Season ${formatNumber(n)}`,
     themes: {
-      protein: { name: 'Protein Power', bonus: 'Every protein day earns +30', line: 'Hit your protein and climb fast.' },
-      move: { name: 'Move Mode', bonus: 'Every Power Up earns +25 (2 a day)', line: 'Every workout pushes you up the track.' },
-      chef: { name: 'Chef Season', bonus: 'Every recipe you cook earns +25 (2 a day)', line: 'Cook along and level up your kitchen.' },
-      flip: { name: 'Flip Fest', bonus: 'Every craving flipped earns +25', line: 'Flip your cravings, double the points.' },
-      early: { name: 'Early Bird Season', bonus: 'Breakfast logged before 9am earns +25', line: 'Strong mornings, fast climbing.' },
-      streak: { name: 'Streak Summit', bonus: 'Every day in a row earns +20', line: 'Show up day after day and watch it stack.' },
+      protein: { name: 'Protein Power', bonus: 'Every protein day earns +30' },
+      move: { name: 'Move Mode', bonus: 'Every Power Up earns +25 (2 a day)' },
+      chef: { name: 'Chef Season', bonus: 'Every recipe you cook earns +25 (2 a day)' },
+      flip: { name: 'Flip Fest', bonus: 'Every craving flipped earns +25' },
+      early: { name: 'Early Bird Season', bonus: 'Breakfast logged before 9am earns +25' },
+      streak: { name: 'Streak Summit', bonus: 'Every day in a row earns +20' },
     },
     daysToGo: (n: number) => (n === 0 ? 'Last day!' : n === 1 ? '1 day to go' : `${formatNumber(n)} days to go`),
-    tier: (n: number) => `Tier ${formatNumber(n)}`,
-    tierOf: (n: number, total: number) => `Tier ${formatNumber(n)} of ${formatNumber(total)}`,
-    notStarted: 'Log a meal to start climbing',
-    points: (n: number) => `${formatNumber(n)} pts`,
-    toNext: (n: number, tier: number) => `${formatNumber(n)} pts to tier ${formatNumber(tier)}`,
-    top: 'Top tier! You are the Season Champion.',
-    ranks: { start: 'Ready to climb', rookie: 'Rookie', contender: 'Contender', pro: 'Pro', champion: 'Season Champion' },
-    stickers: ['Spark', 'Sprout', 'Star', 'Bronze trophy', 'Rocket', 'Diamond', 'Planet', 'Silver trophy', 'Flame', 'Lightning', 'Ribbon', 'Gold trophy'],
     trophies: { bronze: 'Bronze trophy', silver: 'Silver trophy', gold: 'Gold trophy' },
-    bonusTitle: "This season's bonus",
-    bonusEarned: (n: number, points: number) => (n === 0 ? 'Not earned yet this season' : `Earned ${formatNumber(n)} ${n === 1 ? 'time' : 'times'}: +${formatNumber(points)} pts`),
-    trackTitle: 'The track',
-    reached: 'Unlocked',
-    at: (points: number) => `at ${formatNumber(points)} pts`,
-    nextReward: (name: string, tier: number) => `Next: ${name} at tier ${formatNumber(tier)}`,
-    earnTitle: 'How to earn points',
-    earn: ['Log a day: +20', 'Each meal: +10 (up to 6 a day)', 'Every 5g of protein: +1', 'Each craving flipped: +25', 'Each Power Up: +15 (up to 2 a day)'],
-    earnNote: 'Points only ever come from doing things. A new season starts every 4 weeks.',
-    shelfTitle: 'Trophy shelf',
-    trophyCount: (n: number) => (n === 1 ? '1 trophy' : `${formatNumber(n)} trophies`),
-    shelfEmpty: 'Reach tier 4 this season to win your first trophy.',
-    pastSeason: (n: number, theme: string, tier: number) => `Season ${formatNumber(n)}, ${theme}: tier ${formatNumber(tier)}`,
-    tierUpTitle: (n: number) => `Season tier ${formatNumber(n)}!`,
-    tierUpBody: (sticker: string) => `You unlocked the ${sticker} sticker.`,
     trophyBody: (trophy: string) => `You won the ${trophy}. It is yours forever.`,
     cardTitle: (n: number, theme: string) => `Season ${formatNumber(n)}: ${theme}`,
-    feedNew: 'New season',
-    back: 'Back',
   },
   /** Week Wrapped (Stage 27): the week told as a story, with a title and a card to share. */
   wrapped: {
@@ -1132,7 +1060,7 @@ const en = {
     minutesLabel: 'of Power Up',
     workoutDays: (n: number) => (n === 1 ? 'on 1 day' : `on ${formatNumber(n)} days`),
     /** Under a big number, so these never say the number again. */
-    quests: (n: number) => (n === 1 ? 'quest done' : 'quests done'),
+    plants: (n: number) => (n === 1 ? 'plant eaten' : 'different plants'),
     flips: (n: number) => (n === 1 ? 'craving flipped' : 'cravings flipped'),
     sleep: 'of sleep a night',
     personaTeaser: "Your week's title is...",
@@ -1151,7 +1079,7 @@ const en = {
     cardProtein: 'protein',
     cardBest: 'best day',
     cardMoves: 'moving',
-    cardQuests: 'quests done',
+    cardPlants: 'plants',
     cardMeals: 'meals logged',
     cardDish: (name: string) => `Signature dish: ${name}`,
     cardBrand: 'Net AI',
@@ -2299,6 +2227,7 @@ const en = {
   /** Why do I feel like this? */
   why: whyCopy,
   dinner: dinnerCopy,
+  rewards: rewardsCopy,
   eat: eatCopy,
   scan: scanCopy,
   recovery: recoveryCopy,
@@ -2371,27 +2300,6 @@ export function reminderLine(messageIndex: number): string {
 /** "mid-March", "early April", "late January 2028" (the year only when it isn't this one). */
 export function arrivalWhen(part: 'early' | 'mid' | 'late', month: number, year: number, thisYear: number): string {
   return copy.time.arrival(part, month, year, thisYear);
-}
-
-/** A quest's line, with its numbers where it has them (and none with numbers off). */
-export function questTitle(q: Quest, numbersOff = false): string {
-  const { titles, quiet } = copy.quests;
-  switch (q.key) {
-    case 'protein_target':
-    case 'protein_half_by_2':
-    case 'protein_30_meal':
-      return numbersOff ? quiet[q.key] : titles[q.key](q.need);
-    default:
-      return titles[q.key];
-  }
-}
-
-/** A quest's progress, or nothing for a one-step quest. */
-export function questProgress(q: Quest, numbersOff = false): string | null {
-  if (q.done) return copy.quests.done;
-  if (q.key === 'protein_target' || q.key === 'protein_half_by_2' || q.key === 'protein_30_meal') return numbersOff ? null : copy.quests.grams(q.current, q.need);
-  if (q.key === 'two_meals' || q.key === 'three_meals') return copy.quests.meals(q.current, q.need);
-  return null;
 }
 
 /** A level's name; past the last name, Legend 2, Legend 3, and so on. */

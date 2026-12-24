@@ -820,12 +820,26 @@ export const size = {
   wrappedBadge: 128,
   wrappedCardAspect: 9 / 16,
   wrappedRevealTurn: 90,
-  /** Seasons (Stage 28). */
-  seasonEmblem: 120,
-  seasonSticker: 60,
+  /** Rewards: the gift on Today and in its big moment, how far its lid flies and tips, and how much it rocks (degrees). */
+  giftBox: 84,
+  giftBoxBig: 190,
+  giftLidRise: 150,
+  giftLidTip: 24,
+  giftRock: 7,
+  /** A food card: opened big, its gold rim and its drawing, and the same in the collection (how tall one is). */
+  foodCard: 268,
+  foodCardRim: 6,
+  foodCardArt: 116,
+  foodCardStage: 176,
+  foodCardSmall: 104,
+  foodCardSmallRim: 2,
+  foodCardSmallArt: 44,
+  /** Cart Run's trophy when the list is done. */
+  cartTrophy: 120,
+  /** The season's bar, and a trophy on its shelf. */
   seasonBar: 14,
-  seasonDot: 40,
-  seasonPulse: 1.1,
+  trophyDot: 44,
+  shelfItem: 84,
   /** Crews (Stage 30). */
   crewAvatar: 48,
   crewAvatarSmall: 32,
@@ -1327,6 +1341,12 @@ export const duration = {
   unlockShake: 80,
   unlockWait: 350,
   unlockRaysTurn: 14000,
+  /** Rewards: a waiting gift's wiggle (one rock, and the rest between two), its lid coming off, the card rising out, and one rock before it opens. */
+  giftRock: 90,
+  giftRest: 2600,
+  giftWait: 450,
+  giftLid: 620,
+  giftRise: 720,
   /** Stage 55: the ember glowing, sparks rising one after another, the flame catching, its ring bursting out, and a comeback day filling. */
   relightEmber: 700,
   relightSpark: 900,

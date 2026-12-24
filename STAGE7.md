@@ -28,6 +28,8 @@ less; no new AI calls; no new request per screen.
 
 ## 3. This week's challenge
 
+**Changed (Dec 24):** gone, with the quests. Today's gift is the one thing to do. See REWARDS.md.
+
 - Home shows one challenge for the week (Monday to Sunday), picked by the week so it's
   the same all week and rotates through six kinds: reach your protein on 4 days, log on
   6 days, make 3 swaps, finish 10 quests, log before 9am on 4 days, or log 3 workouts.

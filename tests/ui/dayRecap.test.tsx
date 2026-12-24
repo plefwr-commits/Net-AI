@@ -87,7 +87,7 @@ describe('The daily recap (Stage 19)', () => {
   });
 
   it("opens a day's recap from Home's card", async () => {
-    const day = scoreDay({ date: '2026-12-01', meals: [on('2026-12-01', 60)], workouts: [], proteinTargetG: 112, floorKcal: 1200, quests: [] });
+    const day = scoreDay({ date: '2026-12-01', meals: [on('2026-12-01', 60)], workouts: [], proteinTargetG: 112, floorKcal: 1200 });
     await render(<DayScoreCard day={day} yesterday />);
     expect(text()).toContain("Yesterday's recap");
     expect(screen.getByTestId('day-score-tier').props.children).toBe('Warm-up day');

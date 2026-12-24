@@ -30,7 +30,6 @@ import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealA
 import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
 import { CycleScreen } from '@/screens/cycle/CycleScreen.tsx';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -84,7 +83,6 @@ async function quietToasts() {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }

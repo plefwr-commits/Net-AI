@@ -236,6 +236,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    Ask a pediatric dietitian or a pediatrician to read the kids' plates on "Dinner is handled"
    (src/copy/dinnerCopy.ts, `plates`, `cuts` and `coachPicky`), above all what to cut for ages 1 to 3.
    They follow US advice, but a professional should check them before anyone relies on them.
+   The one-line facts on the food cards (src/copy/rewardsCopy.ts, sources in REWARDS.md) are worth the
+   same read.
 6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
    that AI estimates are not medical advice, that the GLP-1 and cycle modes never give
    dose or fertility advice and keep their data on the phone, and how Plus's price steps

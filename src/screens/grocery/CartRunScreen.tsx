@@ -739,7 +739,7 @@ const styles = sheet(() => ({
     backgroundColor: color.goldSoft,
     padding: spacing.lg,
   },
-  trophy: { width: size.seasonEmblem, height: size.seasonEmblem, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  trophy: { width: size.cartTrophy, height: size.cartTrophy, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   stats: { flexDirection: 'row', gap: spacing.sm },
   stat: { flex: 1, alignItems: 'flex-start', gap: spacing.xs },
   entry: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, borderRadius: radius.xl, padding: spacing.md },

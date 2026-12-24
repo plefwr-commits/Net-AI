@@ -152,6 +152,14 @@ export function trophyFor(tier: number): TrophyRank | null {
   return tier >= 12 ? 'gold' : tier >= 8 ? 'silver' : tier >= 4 ? 'bronze' : null;
 }
 
+/** The points that win each trophy. */
+export const TROPHIES = TROPHY_TIERS.map((tier) => ({ rank: trophyFor(tier)!, points: tier * POINTS_PER_TIER }));
+
+/** The next trophy to win, or null once the season has all three. */
+export function nextTrophy(points: number): { rank: TrophyRank; points: number } | null {
+  return TROPHIES.find((t) => points < t.points) ?? null;
+}
+
 export interface PastSeason {
   season: Season;
   tier: number;

@@ -57,7 +57,7 @@ const TIER_COLORS: Record<DayTier, readonly [string, string]> = colorMap(() => (
   legendary: gradient.flame,
 }));
 
-const PART_ICONS: Record<ScorePart, IconName> = { protein: 'barbell', logging: 'restaurant', fuel: 'flash', move: 'flame', quests: 'flag' };
+const PART_ICONS: Record<ScorePart, IconName> = { protein: 'barbell', logging: 'restaurant', fuel: 'flash', move: 'flame', plants: 'leaf' };
 
 function dayTitle(date: LocalDate): string {
   const [, month, day] = date.split('-').map(Number);
@@ -242,7 +242,7 @@ function Reveal({
             <Chip icon="restaurant" text={copy.dayRecap.meals(day.mealCount)} />
             {day.bestMeal ? <Chip icon="star" text={copy.dayRecap.bestMeal(day.bestMeal.name, day.bestMeal.proteinG)} tone="gold" /> : null}
             {day.workoutMinutes > 0 ? <Chip icon="flame" text={copy.dayRecap.moved(day.workoutMinutes)} /> : null}
-            {day.questsTotal > 0 ? <Chip icon="flag" text={copy.dayRecap.quests(day.questsDone, day.questsTotal)} /> : null}
+            {day.plants > 0 ? <Chip icon="leaf" text={copy.dayRecap.plants(day.plants)} /> : null}
             {day.swaps > 0 ? <Chip icon="swap-horizontal" text={copy.dayRecap.flips(day.swaps)} tone="swap" /> : null}
             {isToday && streak > 1 ? <Chip icon="flame" text={copy.dayRecap.streak(streak)} tone="gold" /> : null}
           </View>

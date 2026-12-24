@@ -32,7 +32,7 @@ import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealA
 import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
+import { clearGifts } from '@/rewards/gifts.ts';
 import { resetCelebrationsForTests } from '@/recovery/celebrate.ts';
 import { clearRecovery } from '@/recovery/recovery.ts';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -66,7 +66,7 @@ const seen = { milestones: ['first_meal', 'first_protein_hit'], momentsSeen: [{ 
 const TODAY = '2026-11-30';
 const KEY = 'net-ai/first-week/v1/user-1';
 /** The games' cards: the only ones that wait for their day. */
-const GAMES = ['quests', 'challenge', 'muscle', 'crew', 'wrapped', 'season'];
+const GAMES = ['gift', 'muscle', 'crew', 'wrapped'];
 
 async function flush() {
   await act(async () => {
@@ -78,7 +78,6 @@ async function quietToasts() {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }
@@ -152,6 +151,7 @@ beforeEach(async () => {
   resetShieldUpForTests();
   resetCelebrationsForTests();
   await clearFirstWeek('user-1', { erase: true });
+  await clearGifts('user-1', { erase: true });
   await clearFeel('user-1', { erase: true });
   await clearCalm('user-1', { erase: true });
   await clearGlp1('user-1', { erase: true });
@@ -170,7 +170,7 @@ describe('The first week on Home (Stage 54)', () => {
     await renderHome([eat(TODAY)], man);
     expect(screen.queryByTestId('first-week-card')).toBeNull();
     expect(screen.getByTestId('coach-open')).toBeTruthy();
-    expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'power', 'cook', 'stats']));
+    expect(feedKeys()).toEqual(expect.arrayContaining(['gift', 'power', 'cook', 'stats']));
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
   });
@@ -184,16 +184,16 @@ describe('The first week on Home (Stage 54)', () => {
 
     expect(words('first-week-day')).toBe('Day 1 of 7');
     expect(words('first-week-title')).toBe('First meal logged');
-    expect(words('first-week-next')).toBe("Coming on day 4: QuestsCan't wait? Open it now");
+    expect(words('first-week-next')).toBe("Coming on day 4: Today's giftCan't wait? Open it now");
     const beads = [1, 2, 3, 4, 5, 6, 7].map((d) => String(screen.getByTestId(`first-week-day-${d}`).props.accessibilityLabel));
     expect(beads).toEqual([
       'Day 1, Your first meal, done',
       'Day 2, Cook this',
       'Day 3, Ask Coach',
-      'Day 4, Quests, comes on day 4',
+      "Day 4, Today's gift, comes on day 4",
       'Day 5, Craving Flip',
       'Day 6, Food and feel',
-      'Day 7, Seasons and Week Wrapped, comes on day 7',
+      'Day 7, Trophies and Week Wrapped, comes on day 7',
     ]);
     expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
     expect(text()).not.toMatch(BANNED);
@@ -256,35 +256,35 @@ describe('The first week on Home (Stage 54)', () => {
     await fireEvent.press(screen.getByTestId('first-week-open-now'));
     expect(screen.getByTestId('unlock-moment')).toBeTruthy();
     expect(words('unlock-eyebrow')).toBe('Opened early');
-    expect(words('unlock-title')).toBe('New: Quests');
+    expect(words('unlock-title')).toBe("New: Today's gift");
     expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'quests', early: true });
     expect(countPrimaryButtons(screen.toJSON())).toBeLessThanOrEqual(1);
 
     await fireEvent.press(screen.getByTestId('unlock-later'));
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
-    expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'challenge']));
+    expect(feedKeys()).toEqual(expect.arrayContaining(['gift']));
     // What just came is right there, first.
-    expect(feedKeys()[0]).toBe('quests');
-    expect(words('first-week-next')).toContain('Coming on day 7: Seasons and Week Wrapped');
+    expect(feedKeys()[0]).toBe('gift');
+    expect(words('first-week-next')).toContain('Coming on day 7: Trophies and Week Wrapped');
     expect(await stored()).toEqual(expect.objectContaining({ early: ['quests'], seen: ['quests'] }));
   });
 
-  it('celebrates Quests on day 4', async () => {
+  it('celebrates the daily gift on day 4', async () => {
     await startedDaysAgo(3);
     await renderHome([eat(TODAY)], man);
     await waitForUnlock();
     expect(words('unlock-eyebrow')).toBe('Day 4 unlock');
-    expect(words('unlock-title')).toBe('New: Quests');
-    expect(words('unlock-try')).toBe('See my quests');
+    expect(words('unlock-title')).toBe("New: Today's gift");
+    expect(words('unlock-try')).toBe("See today's gift");
     expect(text()).not.toMatch(BANNED);
     await fireEvent.press(screen.getByTestId('unlock-try'));
-    // They're right here on Home.
+    // It's right here on Home.
     expect(router.push).not.toHaveBeenCalled();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
     expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'quests', early: false });
     expect(words('first-week-when')).toBe('New today');
-    expect(words('first-week-title')).toBe('Quests');
-    expect(feedKeys()[0]).toBe('quests');
+    expect(words('first-week-title')).toBe("Today's gift");
+    expect(feedKeys()[0]).toBe('gift');
     expect((await stored()).seen).toEqual(['quests']);
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
@@ -298,7 +298,7 @@ describe('The first week on Home (Stage 54)', () => {
     expect(words('unlock-title')).toBe('You did your first week, Sam!');
     expect(words('unlock-grad-days')).toBe('You showed up on 4 days this week.');
     expect(screen.getByTestId('unlock-row-wrapped')).toBeTruthy();
-    expect(words('unlock-try')).toBe('See my season');
+    expect(words('unlock-try')).toBe('See my rewards');
     await fireEvent.press(screen.getByTestId('unlock-later'));
     expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'wrapped', early: false });
     expect(track).toHaveBeenCalledWith('first_week_done', { early: 0 });
@@ -306,7 +306,7 @@ describe('The first week on Home (Stage 54)', () => {
     expect(words('first-week-title')).toBe('Your first week is done');
     expect(screen.queryByTestId('first-week-next')).toBeNull();
     expect(screen.queryByTestId('first-week-hide')).toBeNull();
-    expect(feedKeys()).toContain('quests');
+    expect(feedKeys()).toContain('gift');
   });
 
   it('lists both games when someone comes back after day 7', async () => {
@@ -324,7 +324,7 @@ describe('The first week on Home (Stage 54)', () => {
     expect(words('first-week-hide')).toBe('I know my way around, hide this');
     await fireEvent.press(screen.getByTestId('first-week-hide'));
     expect(screen.queryByTestId('first-week-card')).toBeNull();
-    expect(feedKeys()).toEqual(expect.arrayContaining(['quests', 'power', 'cook']));
+    expect(feedKeys()).toEqual(expect.arrayContaining(['gift', 'power', 'cook']));
     // The score still waits until it's fair.
     expect(feedKeys()).not.toContain('score');
     expect(track).toHaveBeenCalledWith('first_week_skipped', { day: 1 });
@@ -338,7 +338,7 @@ describe('The first week on Home (Stage 54)', () => {
     await renderHome([eat(TODAY)], man);
     await settle();
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
-    expect(feedKeys()).toContain('quests');
+    expect(feedKeys()).toContain('gift');
     expect(words('first-week-next')).toContain('Coming on day 7');
   });
 
@@ -347,9 +347,9 @@ describe('The first week on Home (Stage 54)', () => {
     await startedDaysAgo(3);
     await renderHome();
     await waitForUnlock();
-    expect(words('unlock-title')).toBe('New: Quests');
+    expect(words('unlock-title')).toBe("New: Today's gift");
     await fireEvent.press(screen.getByTestId('unlock-try'));
-    expect(feedKeys()).toContain('quests');
+    expect(feedKeys()).toContain('gift');
   });
 });
 

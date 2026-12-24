@@ -6,6 +6,7 @@
 import { addDays, toAppDay } from './days.ts';
 import type { DayScore, DayTier } from './dayScore.ts';
 import { mealProtein, type MealRecord } from './meals.ts';
+import { mealPlants } from './plants.ts';
 import type { LocalDate } from './types.ts';
 
 export const PERSONAS = ['protein_machine', 'mover', 'chef', 'flipper', 'early_bird', 'dreamer', 'steady', 'fresh_start'] as const;
@@ -45,7 +46,8 @@ export interface WeekWrapped {
   mealCount: number;
   workoutMinutes: number;
   workoutDays: number;
-  questsDone: number;
+  /** Different plants this week. */
+  plants: number;
   flips: number;
   earlyDays: number;
   ideaMeals: number;
@@ -113,7 +115,7 @@ export function wrapWeek(input: WeekWrappedInput): WeekWrapped {
     mealCount: scores.reduce((n, s) => n + s.mealCount, 0),
     workoutMinutes: scores.reduce((n, s) => n + s.workoutMinutes, 0),
     workoutDays: scores.filter((s) => s.workoutMinutes > 0).length,
-    questsDone: scores.reduce((n, s) => n + s.questsDone, 0),
+    plants: new Set(weekMeals.flatMap(({ meal }) => mealPlants({ plants: meal.plants ?? null, foodName: meal.foodName }))).size,
     flips: scores.reduce((n, s) => n + s.swaps, 0),
     earlyDays,
     ideaMeals: weekMeals.filter((m) => m.meal.source === 'idea').length,

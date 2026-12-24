@@ -34,7 +34,6 @@ import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import * as plusModule from '@/plus/plus.ts';
 import { cacheProfile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
 import { FoodsTodayScreen } from '@/screens/feelGood/FoodsTodayScreen.tsx';
 import { HelpScreen } from '@/screens/feelGood/HelpScreen.tsx';
 import { NutrientsScreen } from '@/screens/feelGood/NutrientsScreen.tsx';
@@ -91,7 +90,6 @@ async function quietToasts() {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }

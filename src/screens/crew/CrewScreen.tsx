@@ -30,6 +30,7 @@ import {
   showedUpToday,
 } from '@core/crews.ts';
 import { toAppDay } from '@core/days.ts';
+import { trophyFor } from '@core/seasons.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -418,6 +419,7 @@ function MemberCard({ member, me, today, snapshot }: { member: CrewMember; me: b
   const day = memberToday(member, today);
   const streak = memberStreak(member, today);
   const s = member.status;
+  const trophy = s ? trophyFor(s.seasonTier) : null;
   return (
     <Card style={[styles.card, me ? styles.meCard : null]} testID={`crew-member-${member.userId}`}>
       <View style={styles.row}>
@@ -434,7 +436,7 @@ function MemberCard({ member, me, today, snapshot }: { member: CrewMember; me: b
           <View style={styles.chips}>
             {streak > 0 ? <Chip icon="flame" text={copy.crews.streak(streak)} tint={color.flameTip} /> : null}
             {s ? <Chip icon="star" text={copy.crews.level(s.level)} tint={color.accent} /> : null}
-            {s && s.seasonTier > 0 ? <Chip icon="ribbon" text={copy.crews.tier(s.seasonTier)} tint={color.gold} /> : null}
+            {trophy ? <Chip icon="trophy" text={copy.seasons.trophies[trophy]} tint={color.gold} /> : null}
           </View>
         </View>
       </View>
@@ -612,7 +614,7 @@ const styles = sheet(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  dot: { width: size.seasonDot, height: size.seasonDot, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
+  dot: { width: size.iconTile, height: size.iconTile, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   dotSmall: { width: size.crewAvatarSmall, height: size.crewAvatarSmall, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segments: { flexDirection: 'row', height: size.seasonBar, borderRadius: radius.pill, overflow: 'hidden', gap: spacing.xxs },
   segment: { height: '100%' },

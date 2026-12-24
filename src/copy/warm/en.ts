@@ -96,17 +96,6 @@ export const warmCopy: Part<Copy> = {
       logged: 'You took a moment for yourself. That counts.',
     },
   },
-  quests: {
-    title: "Today's small wins",
-    allDone: 'All three. What a good day.',
-    fresh: 'Three new ones every day.',
-    weekDot: 'All small wins done',
-    titles: {
-      protein_target: (need: number) => `Have ${need}g of protein today`,
-      protein_half_by_2: (need: number) => `Have ${need}g of protein by 2pm`,
-      workout: 'Move a little, and log it',
-    },
-  },
   quickAdd: { workout: 'Log a workout' },
   share: { tagline: 'Looking after me, one meal at a time.' },
   badges: {
@@ -131,16 +120,6 @@ export const warmCopy: Part<Copy> = {
     newTitle: (tier: string, name: string) => `${name}, ${tier.toLowerCase()}`,
     newBody: 'A new badge, for all the days you kept coming back.',
   },
-  weekChallenge: {
-    title: 'One thing for this week',
-    titles: {
-      protein_days: (count: number) => `Get all your protein on ${count} days`,
-      quests: (count: number) => `Finish ${count} small wins`,
-      workouts: (count: number) => `Log ${count} workouts or walks`,
-    },
-    done: 'Done. That was a good week.',
-    toastTitle: 'You did your one thing this week',
-  },
   levels: {
     names: ['Seed', 'Sprout', 'Leaf', 'Bud', 'Petal', 'Blossom', 'Rose', 'Peony', 'Evergreen'],
     badgeLabel: (level: number, name: string, into: number, forNext: number) => `Level ${level}, ${name}. ${into} of ${forNext} points to the next level.`,
@@ -153,9 +132,6 @@ export const warmCopy: Part<Copy> = {
   },
   progress: {
     subtitle: 'Everything you did for yourself.',
-    startThings: {
-      wins: { line: 'Every meal, plant and walk adds to them.' },
-    },
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${g(grams)} protein${hit ? ', all of it' : ''}`,
     legendProtein: 'Protein done',
     cell: (day: string, state: 'none' | 'logged' | 'protein') => `${day}: ${state === 'protein' ? 'all your protein' : state === 'logged' ? 'logged' : 'nothing logged yet'}`,
@@ -233,6 +209,18 @@ export const warmCopy: Part<Copy> = {
       night: 'Three small things before bed.',
     },
   },
+  rewards: {
+    gift: {
+      things: {
+        protein_target: (need: number) => `Have ${need}g of protein today`,
+        workout: 'Move a little, and log it',
+        swap: 'Turn a craving into something that lasts you longer',
+      },
+      go: { workout: 'Log some movement' },
+    },
+    moment: { complete: 'You found every card. What a beautiful set.' },
+    season: { allWon: 'All three trophies. That was a beautiful season.' },
+  },
   dayRecap: {
     tiers: { warm: 'A gentle day', solid: 'A good day', strong: 'A very good day', fire: 'A beautiful day', legendary: 'A day to remember' },
     tierLines: {
@@ -243,10 +231,9 @@ export const warmCopy: Part<Copy> = {
       fire: 'Look at everything you did for yourself.',
       legendary: 'You looked after yourself all day long.',
     },
-    parts: { fuel: 'Fed well', quests: 'Wins' },
+    parts: { fuel: 'Fed well' },
     breakdown: 'Where it came from',
     moved: (minutes: number) => `${n(minutes)} min of movement`,
-    quests: (done: number, total: number) => `${n(done)} of ${n(total)} small wins`,
     newBest: 'Your best day yet',
     boostTitle: (isToday: boolean) => (isToday ? "If you'd like more today" : 'For tomorrow'),
     boosts: {
@@ -254,7 +241,6 @@ export const warmCopy: Part<Copy> = {
       logging: (points: number) => `Logging every meal adds +${n(points)} points.`,
       fuel: (points: number) => `Eating enough adds +${n(points)} points.`,
       move: (points: number) => `A 30-minute walk adds up to +${n(points)} points.`,
-      quests: (points: number) => `The day's small wins add +${n(points)} points.`,
     },
   },
   goodMorning: {
@@ -314,20 +300,13 @@ export const warmCopy: Part<Copy> = {
   },
   seasons: {
     themes: {
-      protein: { name: 'Well Fed', line: 'Get your protein, and watch the season fill up.' },
-      move: { name: 'On the Move', bonus: 'Every workout or walk earns +25 (2 a day)', line: 'Walks, yoga, dancing. All of it counts.' },
-      chef: { name: 'In the Kitchen', line: 'Cook something you love.' },
-      flip: { name: 'Sweet and Salty', line: 'Have what you want. Flips count double.' },
-      early: { name: 'Good Mornings', line: 'Breakfast first, everything else after.' },
-      streak: { name: 'Day by Day', line: 'A little every day adds up.' },
+      protein: { name: 'Well Fed' },
+      move: { name: 'On the Move', bonus: 'Every workout or walk earns +25 (2 a day)' },
+      chef: { name: 'In the Kitchen' },
+      flip: { name: 'Sweet and Salty' },
+      early: { name: 'Good Mornings' },
+      streak: { name: 'Day by Day' },
     },
-    notStarted: 'Log a meal to begin',
-    top: 'The whole season, finished. Beautiful.',
-    ranks: { start: 'Ready to begin', rookie: 'Settling in', contender: 'In your rhythm', pro: 'Nearly there', champion: 'All the way' },
-    trackTitle: 'Your path',
-    reached: 'Yours',
-    earn: ['Log a day: +20', 'Each meal: +10 (up to 6 a day)', 'Every 5g of protein: +1', 'Each craving flipped: +25', 'Each workout or walk: +15 (up to 2 a day)'],
-    tierUpBody: (sticker: string) => `The ${sticker} sticker is yours.`,
     trophyBody: (trophy: string) => `The ${trophy} is yours to keep.`,
   },
   wrapped: {
@@ -341,7 +320,6 @@ export const warmCopy: Part<Copy> = {
     heroTitle: 'Your best plate for protein',
     movesTitle: 'You made time to move',
     minutesLabel: 'of movement',
-    quests: (count: number) => (count === 1 ? 'small win' : 'small wins'),
     personaTeaser: 'This week, you were...',
     personas: {
       protein_machine: { name: 'The Well-Fed One', line: 'All your protein, day after day. You fed yourself well.' },
@@ -353,7 +331,6 @@ export const warmCopy: Part<Copy> = {
       steady: { name: 'The Steady One', line: 'Every single day, in your own way.' },
       fresh_start: { name: 'The Fresh Start' },
     },
-    cardQuests: 'small wins',
     homeLine: (persona: string) => `This week you were ${persona}. Tap to see your story.`,
   },
   healthSync: {
@@ -776,17 +753,10 @@ export const warmCopy: Part<Copy> = {
     settingsClaim: (price: string) => `Your lower price is ready: claim ${price}`,
   },
   firstWeek: {
-    names: {
-      quests: 'Small wins',
-    },
     blurbs: {
       coach: 'Someone to ask about food, energy or cravings, any time of day.',
-      quests: 'Three small wins every day, and one bigger thing each week. They tick off on their own as you log.',
       power: 'Name a craving and get a version of it that lasts you longer.',
-      wrapped: 'A new season every four weeks, friends to cheer you on, and your week told as a story every Sunday.',
-    },
-    tryIt: {
-      quests: 'See my small wins',
+      wrapped: 'A trophy to fill every four weeks, friends to cheer you on, and your week told as a story every Sunday.',
     },
     dayOneTitle: 'Your first meal',
     dayOneBody: 'Log a meal and see what it gives you. The whole app is open, and each day brings one small thing to try.',
@@ -794,10 +764,9 @@ export const warmCopy: Part<Copy> = {
     dayOneDoneBody: 'The whole app is open, so look around as much as you like. Tap a day to see what it brings.',
     unlockedEyebrow: (day: number) => `New on day ${day}`,
     letsGo: 'Show me',
-    gradBody: 'That was the tour, and your first season is here too. From now on, keep doing what works for you.',
+    gradBody: 'That was the tour, and your first trophy has started to fill. From now on, keep doing what works for you.',
     gradDays: (days: number) => `You were here on ${days} days this week.`,
     reminderBodies: {
-      quests: 'Three small wins are waiting. Log a meal to tick one off.',
       power: 'Got a craving? Flip it into something that lasts you longer.',
     },
   },

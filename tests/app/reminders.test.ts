@@ -389,7 +389,7 @@ describe('first-week reminders (Stage 54)', () => {
     // The day's later reminder keeps the coach's words.
     expect(tuesday[1][1].title).toBe('Lunch is up!');
     // A game really is new.
-    expect(on('2026-12-10')[0][1]).toEqual(expect.objectContaining({ title: 'New today: Quests', body: 'Your first quests are waiting. Log a meal to tick one off.' }));
+    expect(on('2026-12-10')[0][1]).toEqual(expect.objectContaining({ title: "New: Today's gift", body: 'Your first gift is waiting. One small thing opens it.' }));
     // Day 1 says nothing of its own; days 2 to 7 each do.
     const tour = [...notifier.items.keys()].filter(isFirstWeekReminderId).sort();
     expect(tour.map((id) => id.split('-new-')[1])).toEqual(['dinner', 'coach', 'quests', 'power', 'why', 'wrapped']);

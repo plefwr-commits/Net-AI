@@ -30,12 +30,10 @@ import { ageOn, pregnancyQuestionApplies } from '@core/eligibility.ts';
 import { partOfDay, withName } from '@core/personal.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { levelFor, allXp } from '@core/levels.ts';
-import { allDone, evaluateQuests } from '@core/quests.ts';
 import { riskyDish } from '@core/safeFoods.ts';
 import { periodSoon } from '@core/cycle.ts';
 import { hardDay } from '@core/kindness.ts';
 import { steadyDishes } from '@core/recovery.ts';
-import { evaluateWeekChallenge } from '@core/weekChallenge.ts';
 import { paceApplies } from '@core/pace.ts';
 import { targetRangeKg } from '@core/targetWeight.ts';
 import { isUnderfueled, type UnderfueledNudge } from '@core/underfueled.ts';
@@ -61,7 +59,8 @@ import { calorieLine, copy, distanceBestLine, formatNumber, levelName, proteinLi
 import { levelUpStore, noteLevel, noteXp, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, keptBadgesStore, noteBadges, shiftBadgeQueue } from '@/badges/badgeState.ts';
 import { THEME_UNLOCK_LEVEL } from '@/theme/look.ts';
-import { noteQuests, noteWeekChallenge, questPopStore, questsCelebrateStore, weekDoneStore } from '@/quests/questState.ts';
+import { giftReadyStore, openedDays, openNext } from '@/rewards/gifts.ts';
+import { useGift } from '@/rewards/useGift.ts';
 import { gardenNow, gardenStageStore, newPlantCount, noteGarden } from '@/garden/garden.ts';
 import { GardenCard, GardenStrip } from '@/screens/garden/GardenHome.tsx';
 import { feelNow, useFeel } from '@/feel/feel.ts';
@@ -133,13 +132,13 @@ import { checkinStore, useCheckins } from '@/checkin/dayCheckin.ts';
 import { stepsOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useWrappedSeen, wrappedCardDue, wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { WrappedHomeCard } from '@/screens/wrapped/WeekWrappedScreen.tsx';
-import { SeasonHomeCard, STICKER_ICON } from '@/screens/seasons/SeasonScreen.tsx';
-import { noteSeasonTier, seasonNow, seasonTierStore } from '@/seasons/seasonState.ts';
+import { GiftCard } from '@/screens/rewards/GiftCard.tsx';
+import { GiftMomentHost } from '@/screens/rewards/GiftMoment.tsx';
+import { noteSeasonTier, seasonNow, trophyStore } from '@/seasons/seasonState.ts';
 import { CHEER_ICON, CrewHomeCard } from '@/screens/crew/CrewScreen.tsx';
 import { CoachButton } from '@/screens/coach/CoachScreen.tsx';
 import { crewCheerStore, loadCrewMemory, pushCrewStatus, refreshCrew, useCrew } from '@/crews/crews.ts';
 import { myCrewStatus } from '@/crews/myStatus.ts';
-import { daysToGo, trophyFor } from '@core/seasons.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { dayPart, type FeedKey, feedOrder } from '@/home/feedOrder.ts';
 import { scoreOn } from '@/recap/dayRecap.ts';
@@ -150,8 +149,6 @@ import { HealthConnectCard } from '@/screens/health/HealthSync.tsx';
 import { NoticedCard } from './NoticedCard.tsx';
 import { NowFeed } from './NowFeed.tsx';
 import { DinnerAskCard, PlanLink, TonightCard } from './TonightCard.tsx';
-import { QuestsCard } from './QuestsCard.tsx';
-import { WeekChallengeCard } from './WeekChallengeCard.tsx';
 import { CelebrationToast } from './CelebrationToast.tsx';
 import { WeekOrbs } from './WeekOrbs.tsx';
 import { PaceCard } from './PaceCard.tsx';
@@ -198,9 +195,6 @@ const MINUTE_MS = 60_000;
 const CREW_REFRESH_MS = 5 * 60_000;
 /** How long after a log its "+XP" chip may still join the floating numbers. */
 const XP_CHIP_MS = 3000;
-/** How long a ticked quest pops, and how long the all-done confetti plays. */
-const QUEST_POP_MS = 1500;
-const QUESTS_CONFETTI_MS = 4000;
 
 /** "What should I eat?", for the people who have it. It works out which of its pages to open on. */
 const openEat = () => router.push('/eat');
@@ -235,11 +229,9 @@ export function HomeScreen() {
   const shownDay = daySheet.shownDay;
   const xpGain = useStore(xpGainStore);
   const levelUp = useStore(levelUpStore);
-  const questPop = useStore(questPopStore);
   const keptBadges = useStore(keptBadgesStore);
   const badgeQueue = useStore(badgeQueueStore);
-  const questsCelebrate = useStore(questsCelebrateStore);
-  const weekDone = useStore(weekDoneStore);
+  const giftReady = useStore(giftReadyStore);
   const gardenStage = useStore(gardenStageStore);
   const feelData = useFeel();
   // Women part 1: the feel-good check-in, on for women until they turn it off.
@@ -247,7 +239,7 @@ export function HomeScreen() {
   const kind = useKind();
   const feelGoodShows = profile !== null && feelGoodOn(feelGood.on, profile.sex);
   const calm = useCalm();
-  const seasonTierUp = useStore(seasonTierStore);
+  const trophyWon = useStore(trophyStore);
   const crewCheers = useStore(crewCheerStore);
   const crew = useCrew();
   // Stage 50: a Plus price drop to claim.
@@ -256,7 +248,7 @@ export function HomeScreen() {
   const appDate = appTime.date;
   const firstWeek = useFirstWeek(appDate);
   const newHere = useNewHere(appDate);
-  const questsOpen = firstWeek.open.has('quests');
+  const giftsOpen = firstWeek.open.has('quests');
   const wrappedOpen = firstWeek.open.has('wrapped');
   const [earlyKey, setEarlyKey] = useState<UnlockKey | null>(null);
   const newBest = useStore(newBestStore);
@@ -484,7 +476,7 @@ export function HomeScreen() {
     if (serverReady) void noteLevel(currentUserId(), level);
   }, [level, serverReady]);
 
-  // Stage 28: this season's tier, from the same days. Each new tier is celebrated once, from real data.
+  // Stage 28: this season's points, from the same days. Each new trophy is celebrated once, from real data.
   const season = state ? seasonNow(appTime.date, merged, state, timeZone) : null;
   const seasonNumber = season?.season.number ?? 0;
   const seasonTier = season?.tier.tier ?? 0;
@@ -533,16 +525,6 @@ export function HomeScreen() {
     if (serverReady) recordBadges();
   }, [badgesKey, serverReady]);
 
-  // Today's quests, from today's meals and workouts. Ticks pop; all three, confetti.
-  const questsOn = (date: string) =>
-    evaluateQuests({
-      date,
-      meals: mealsOnDay([...merged.meals.values()], date, timeZone),
-      workouts: [...merged.workouts.values()].filter((w) => w.date === date),
-      proteinTargetG: state?.targets.proteinG ?? 0,
-      timeZone,
-    });
-  const quests = state ? questsOn(appTime.date) : [];
   // Stage 21: what the app learned, and the first insight not seen yet.
   const learning = useTaste();
   // Stage 23: today's check-in and its mission, or the question if it isn't done yet.
@@ -595,36 +577,9 @@ export function HomeScreen() {
     if (appTime.minutes < YESTERDAY_UNTIL_MINUTES && yesterdayDay.mealCount > 0 && todayDay.mealCount === 0) return { day: yesterdayDay, yesterday: true };
     return todayDay.mealCount > 0 ? { day: todayDay, yesterday: false } : null;
   })();
-  // Only from loaded data: the empty first frame must not be the baseline, or
-  // the morning's quests would "tick off" again on every open.
   const hasData = data.server !== null;
-  // Stage 54: not before Quests arrive (the first look after that is the baseline).
-  const questsKey = `${appTime.date}:${hasData ? 1 : 0}:${questsOpen ? 1 : 0}:${quests.map((q) => (q.done ? 1 : 0)).join('')}`;
-  const recordQuests = useEffectEvent(() => {
-    if (hasData && questsOpen && quests.length > 0) noteQuests(appTime.date, quests);
-  });
-  useEffect(() => {
-    recordQuests();
-  }, [questsKey]);
-
-  // This week's challenge: celebrated once when it finishes (from loaded data).
-  const challenge = state
-    ? evaluateWeekChallenge({
-        today: appTime.date,
-        days: merged.days,
-        meals: [...merged.meals.values()],
-        workouts: [...merged.workouts.values()],
-        proteinTargetG: state.targets.proteinG,
-        timeZone,
-      })
-    : null;
-  const challengeKey = challenge && hasData && questsOpen ? `${challenge.weekStart}:${challenge.done ? 1 : 0}` : '';
-  const recordChallenge = useEffectEvent(() => {
-    if (challenge && hasData && questsOpen) noteWeekChallenge(challenge);
-  });
-  useEffect(() => {
-    recordChallenge();
-  }, [challengeKey]);
+  // Rewards: the day's one small thing and the gift it opens (only from loaded data, and not before the first week brings it).
+  const gift = useGift({ profile, merged, state, now: appTime, timeZone, on: hasData && giftsOpen });
 
   // Stage 43: the week's plant garden and today's fiber. Reaching 10, 20 or 30
   // plants celebrates once (from loaded data; the first look is the baseline).
@@ -808,7 +763,6 @@ export function HomeScreen() {
     <OrbLabel calorie={state.calorie} />
   );
   const orbs = weekOrbs(merged.days, appTime.date, state.targets.proteinG);
-  const questDays = new Set(orbs.filter((o) => !o.future && allDone(questsOn(o.date))).map((o) => o.date));
   const proteinByDate = new Map(merged.days.map((d) => [d.date, Math.round(d.proteinG)]));
   const [, monthNumber, dayNumber] = appTime.date.split('-').map(Number);
   const dateLine = copy.home.dateLine(copy.weekdays[isoWeekday(appTime.date) - 1], copy.monthsLong[monthNumber - 1], dayNumber);
@@ -830,13 +784,12 @@ export function HomeScreen() {
   // once this account's history has been read (or setup was just finished here). A new account's score waits a few days
   // more, until it's fair: it looks at the last seven.
   const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
-  // The day the tour points at dinner, its card asks, so dinner isn't asked twice.
-  const tourAsksDinner = tipNow(firstWeek, dinnerShows) === 'dinner';
+  // The day the tour or the gift points at dinner, that card asks, so dinner isn't asked twice.
+  const askedAbove = tipNow(firstWeek, dinnerShows) === 'dinner' || (gift.view?.state === 'todo' && gift.view.step.thing === 'dinner');
   const cards: Partial<Record<FeedKey, ReactNode>> = {
     wrapped: weekWrapped ? <WrappedHomeCard wrapped={weekWrapped} /> : null,
     plus: plusDrop !== null ? <PriceDropCard view={plus} step={plusDrop} today={appTime.date} /> : null,
     crew: <CrewHomeCard snapshot={crew.snapshot} today={appTime.date} />,
-    season: season ? <SeasonHomeCard now={season} toGo={daysToGo(season.season, appTime.date)} /> : null,
     score: neverLogged || daysToScore(newHere, merged.days) > 0 ? null : (
         <ScorePeek
           score={appScore(
@@ -880,7 +833,7 @@ export function HomeScreen() {
         ) : null,
     tonight: tonight ? (
       <TonightCard dish={tonight} today={appTime.date} dinner={dinnerShows && tonight.slot === 'dinner' ? dinnerRecord : null} />
-    ) : dinnerTime && !tourAsksDinner && !dinnerDish && !tonightOf(dinnerRecord, appTime.date).off && !hadDinner ? (
+    ) : dinnerTime && !askedAbove && !dinnerDish && !tonightOf(dinnerRecord, appTime.date).off && !hadDinner ? (
       <DinnerAskCard ask={dinnerAsk({ record: dinnerRecord, prefs: recipePrefs, now: foods, mild: change?.mildToday ?? false, plan: weekPlan, today: appTime.date })} record={dinnerRecord} />
     ) : null,
     // The people with "What should I eat?" find it, the week and the ideas there.
@@ -919,15 +872,7 @@ export function HomeScreen() {
     muscle: muscle ? <MuscleCard today={appTime.date} muscle={muscle} numbersOff={numbersOff} glp1On={glp1On} /> : null,
     fullness: fullnessMeal ? <FullnessCard meal={fullnessMeal} entry={calm.fullness.find((e) => e.mealId === fullnessMeal.id) ?? null} /> : null,
     day: dayCard ? <DayScoreCard day={dayCard.day} yesterday={dayCard.yesterday} /> : null,
-    quests: (
-        <QuestsCard
-          quests={quests}
-          numbersOff={numbersOff}
-          poppedKey={questPop && nowMs - questPop.at < QUEST_POP_MS ? questPop.key : null}
-          celebrate={!!questsCelebrate && questsCelebrate.date === appTime.date && nowMs - questsCelebrate.at < QUESTS_CONFETTI_MS}
-        />
-    ),
-    challenge: challenge ? <WeekChallengeCard challenge={challenge} /> : null,
+    gift: gift.view ? <GiftCard now={gift} numbersOff={numbersOff} home /> : null,
     // With the feel-good check-in on, that card asks instead, above the meals.
     feel: !feelGoodShows && feel ? (
       <FeelCard
@@ -999,7 +944,7 @@ export function HomeScreen() {
   const present = new Set((Object.keys(shown) as FeedKey[]).filter((k) => shown[k]));
   /** A game that arrived today, or was opened before its day. */
   const justHere = (key: UnlockKey) => firstWeek.day !== null && firstWeek.day <= unlockDay(key) && firstWeek.open.has(key);
-  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, arrived: justHere('wrapped') ? 'season' : justHere('quests') ? 'quests' : null, newSeason: season !== null && appTime.date < addDays(season.season.start, 2), labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null), periodSoon: month !== null && periodSoon(month), dinnerTime });
+  const order = feedOrder({ appMinutes: appTime.minutes, present, newInsight: noticed !== null, gift: gift.view?.state ?? null, arrived: justHere('quests') && gift.view?.state !== 'opened' ? 'gift' : null, labReady: !!feel?.lab?.finished, hardDay: hardDay(foods?.day ?? null), periodSoon: month !== null && periodSoon(month), dinnerTime });
   const unlockShowing = !moment && !shownDay && (earlyKey !== null || ((firstWeek.fresh.length > 0 || firstWeek.graduate) && unlockGate === open.openId));
   const welcomeShowing = welcomeWaiting && !moment && !shownDay && unlockGate === open.openId;
   const savedShowing = savedWaiting && !moment && !shownDay && unlockGate === open.openId;
@@ -1044,7 +989,7 @@ export function HomeScreen() {
           </View>
           <View style={styles.headerButtons}>
             <CoachButton notes={notesDue(coachMemory, appTime.date, appTime.minutes, merged.days) !== null} />
-            <LevelBadge progress={levelFor(xp)} onPress={() => router.push({ pathname: '/progress', params: { view: 'wins', at: String(Date.now()) } })} />
+            <LevelBadge progress={levelFor(xp)} gift={gift.view?.state === 'ready'} onPress={() => router.push('/rewards')} />
           </View>
         </View>
 
@@ -1064,7 +1009,7 @@ export function HomeScreen() {
         <WeekOrbs
           orbs={orbs}
           proteinByDate={proteinByDate}
-          questDays={questDays}
+          giftDays={openedDays(gift.record)}
           onOpen={(date) => {
             daySheet.open(date);
             track('day_orb_opened', { today: date === appTime.date });
@@ -1376,15 +1321,16 @@ export function HomeScreen() {
           body={copy.badges.newBody}
           onDone={shiftBadgeQueue}
         />
-      ) : !moment && !shownDay && weekDone ? (
+      ) : !moment && !shownDay && giftReady ? (
         <CelebrationToast
-          key={`week-${weekDone.weekStart}`}
-          testID="week-done"
-          icon="trophy"
+          key={`gift-${giftReady.date}`}
+          testID="gift-ready-toast"
+          icon="gift"
           sound="quests"
-          title={withName(copy.weekChallenge.toastTitle, profile.displayName)}
-          body={copy.weekChallenge.done}
-          onDone={() => weekDoneStore.set(null)}
+          title={copy.rewards.gift.readyTitle}
+          body={copy.rewards.gift.readyLine}
+          onPress={() => openNext(gift.set)}
+          onDone={() => giftReadyStore.set(null)}
         />
       ) : !moment && !shownDay && gardenStage ? (
         <CelebrationToast
@@ -1410,18 +1356,15 @@ export function HomeScreen() {
           ].join(' ')}
           onDone={() => newBestStore.set(null)}
         />
-      ) : !moment && !shownDay && seasonTierUp !== null ? (
+      ) : !moment && !shownDay && trophyWon !== null ? (
         <CelebrationToast
-          key={`season-${seasonTierUp.season}-${seasonTierUp.tier}`}
-          testID="season-tier-up"
-          icon={STICKER_ICON[seasonTierUp.tier - 1] ?? 'ribbon'}
-          sound={trophyFor(seasonTierUp.tier) ? 'badge' : 'level'}
-          title={withName(copy.seasons.tierUpTitle(seasonTierUp.tier), profile.displayName)}
-          body={(() => {
-            const trophy = trophyFor(seasonTierUp.tier);
-            return trophy ? copy.seasons.trophyBody(copy.seasons.trophies[trophy]) : copy.seasons.tierUpBody(copy.seasons.stickers[seasonTierUp.tier - 1] ?? '');
-          })()}
-          onDone={() => seasonTierStore.set(null)}
+          key={`trophy-${trophyWon.season}-${trophyWon.trophy}`}
+          testID="trophy-won"
+          icon="trophy"
+          sound="badge"
+          title={withName(copy.seasons.trophies[trophyWon.trophy], profile.displayName)}
+          body={copy.seasons.trophyBody(copy.seasons.trophies[trophyWon.trophy])}
+          onDone={() => trophyStore.set(null)}
         />
       ) : !moment && !shownDay && crewCheers.length > 0 ? (
         <CelebrationToast
@@ -1438,6 +1381,7 @@ export function HomeScreen() {
           onDone={() => crewCheerStore.set([])}
         />
       ) : null}
+      <GiftMomentHost set={gift.set} />
       <DaySheetHost sheet={daySheet} merged={merged} today={appTime.date} timeZone={timeZone} proteinTargetG={state.targets.proteinG} showCalories={showCalories} />
       {editing ? (
         <PortionSheet

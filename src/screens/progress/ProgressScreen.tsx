@@ -1,6 +1,7 @@
 // Your progress: the last 7 days and the last 4 weeks, from the data Home
 // already has (no request). Only what's worth repeating: days logged, protein,
-// swaps, streaks and milestones. Never calories, weight or "days under max".
+// swaps and streaks. Never calories, weight or "days under max". Levels, badges
+// and trophies are on the Rewards page, one tap from here.
 // Each day of the 4-week grid opens its day sheet (Stage 9). Your moves (Stage
 // 10) shows Power Up minutes, bests and your workouts to repeat.
 
@@ -13,7 +14,7 @@ import { fullnessWeek } from '@core/fullness.ts';
 import { badgesFor, badgeStats } from '@core/badges.ts';
 import { distanceBests } from '@core/distanceBests.ts';
 import { levelFor, allXp } from '@core/levels.ts';
-import { MILESTONE_KEYS } from '@core/milestones.ts';
+import { cardsHeld } from '@core/foodCards.ts';
 import { weekOrbs } from '@core/dayOrbs.ts';
 import { buildMoves, favoriteWorkouts } from '@core/moves.ts';
 import { buildProgress, type GridState, PROGRESS_DAYS } from '@core/progress.ts';
@@ -22,8 +23,8 @@ import { ageOn } from '@core/eligibility.ts';
 import { track } from '@/analytics/index.ts';
 import { useCalm } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { LinkGroup } from '@/components/LinkRow.tsx';
-import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
@@ -35,8 +36,7 @@ import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { towardNext } from '@core/freezes.ts';
 import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
-import { copy, formatNumber, levelName } from '@/copy/en-US.ts';
-import { LevelBadge } from '@/components/LevelBadge.tsx';
+import { copy, formatNumber } from '@/copy/en-US.ts';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { useDaySheet } from '@/days/useDaySheet.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
@@ -48,8 +48,7 @@ import { useProfile } from '@/profile/profile.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { PlatesEntry } from '@/screens/photos/PlatesEntry.tsx';
 import { WrappedEntry } from '@/screens/wrapped/WeekWrappedScreen.tsx';
-import { SeasonEntry } from '@/screens/seasons/SeasonScreen.tsx';
-import { seasonHistory, seasonNow } from '@/seasons/seasonState.ts';
+import { useGifts } from '@/rewards/gifts.ts';
 import { wrappedFor } from '@/wrapped/weekWrapped.ts';
 import { keptBadgesStore } from '@/badges/badgeState.ts';
 import { useStore } from '@/state/store.ts';
@@ -62,7 +61,6 @@ import { useRecovery } from '@/recovery/recovery.ts';
 import { muscleNow } from '@/recovery/recoveryNow.ts';
 import { MuscleWeeks } from '@/screens/recovery/MuscleCard.tsx';
 
-import { BadgeGrid } from './BadgeGrid.tsx';
 import { MovesCard } from './MovesCard.tsx';
 import { ShareSheet } from './ShareSheet.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
@@ -74,14 +72,14 @@ const CELL: Record<GridState, string> = colorMap(() => ({
   protein: color.protein,
 }));
 
-/** One view at a time, so each is a screen or two long. ?view= opens one (your level opens Wins). */
-const PROGRESS_VIEWS = ['week', 'wins', 'moves'] as const;
+/** One view at a time, so each is a screen or two long. ?view= opens one. */
+const PROGRESS_VIEWS = ['week', 'moves'] as const;
 type ProgressView = (typeof PROGRESS_VIEWS)[number];
 
-const START: { key: 'protein' | 'streak' | 'wins'; icon: IconName }[] = [
+const START: { key: 'protein' | 'streak' | 'gift'; icon: IconName }[] = [
   { key: 'protein', icon: 'bar-chart-outline' },
   { key: 'streak', icon: 'flame-outline' },
-  { key: 'wins', icon: 'medal-outline' },
+  { key: 'gift', icon: 'gift-outline' },
 ];
 
 function dayTitle(date: string) {
@@ -145,7 +143,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const [picked, setPicked] = useState<{ asked: string | undefined; view: ProgressView } | null>(null);
   const asked = PROGRESS_VIEWS.find((v) => v === params.view) ?? 'week';
   const view = picked && picked.asked === params.at ? picked.view : asked;
-  const [how, setHow] = useState(false);
+  const { record: gifts } = useGifts();
   const checkins = useCheckins();
   const daySheet = useDaySheet(useIsFocused());
   const calm = useCalm();
@@ -166,7 +164,6 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
     today,
     proteinTargetG: state.targets.proteinG,
   });
-  const earned = MILESTONE_KEYS.filter((k) => merged.milestonesShown.has(k));
   const level = levelFor(allXp(merged));
   const badges = badgesFor(
     badgeStats({
@@ -321,64 +318,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
             </Section>
             <LinkGroup>
               <WrappedEntry weekStart={wrappedWeekStart} />
-            </LinkGroup>
-          </>
-        ) : null}
-
-        {view === 'wins' ? (
-          <>
-            <Card style={styles.card}>
-              <View style={styles.levelRow} testID="progress-level">
-                <LevelBadge progress={level} />
-                <View style={styles.flex}>
-                  <AppText variant="bodyLarge" weight="semibold">
-                    {`${copy.levels.badge(level.level)}: ${levelName(level.level)}`}
-                  </AppText>
-                  <AppText variant="small" tone="secondary">
-                    {copy.levels.toNext(level.intoLevel, level.forNext, level.level + 1)}
-                  </AppText>
-                </View>
-              </View>
-              <View style={styles.xpTrack}>
-                <View style={[styles.xpFill, { width: `${Math.round(level.progress * 100)}%` }]} />
-              </View>
-              <AppText variant="caption" weight="semibold" tone="secondary">
-                {copy.levels.total(level.xp)}
-              </AppText>
-              <TextLink inline testID="xp-how" label={copy.levels.howTitle} onPress={() => setHow((on) => !on)} />
-              {how ? (
-                <View style={styles.how} testID="xp-how-list">
-                  {copy.levels.how.map((line) => (
-                    <AppText key={line} variant="small" tone="secondary">
-                      {line}
-                    </AppText>
-                  ))}
-                </View>
-              ) : null}
-            </Card>
-
-            <Section title={copy.badges.title}>
-              <Card style={styles.card}>
-                <BadgeGrid badges={badges} />
-              </Card>
-            </Section>
-
-            {earned.length > 0 ? (
-              <Section title={copy.progress.milestonesTitle}>
-                <View style={styles.badges}>
-                  {earned.map((key) => (
-                    <View key={key} style={styles.badge} testID={`earned-${key}`}>
-                      <Icon name="medal" tint={color.gold} />
-                      <AppText variant="small" weight="semibold">
-                        {copy.milestones[key].title}
-                      </AppText>
-                    </View>
-                  ))}
-                </View>
-              </Section>
-            ) : null}
-            <LinkGroup>
-              <SeasonEntry now={seasonNow(today, merged, state, timeZone)} trophies={seasonHistory(today, merged, state, timeZone).filter((h) => h.trophy !== null).length} />
+              <LinkRow testID="rewards-entry" icon="gift-outline" title={copy.rewards.title} line={copy.rewards.entry(copy.levels.badge(level.level), cardsHeld(gifts.opened).length)} onPress={() => router.push('/rewards')} />
               <PlatesEntry />
             </LinkGroup>
           </>
@@ -459,30 +399,5 @@ const styles = sheet(() => ({
     height: size.pageDot * 2,
     borderRadius: radius.sm,
   },
-  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  levelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-  xpTrack: {
-    height: size.pageDot,
-    borderRadius: radius.pill,
-    backgroundColor: color.ringTrack,
-    overflow: 'hidden',
-  },
-  xpFill: {
-    height: '100%',
-    borderRadius: radius.pill,
-    backgroundColor: color.gold,
-  },
-  how: { gap: spacing.xxs },
-  badge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderRadius: radius.pill,
-    borderWidth: size.borderWidth,
-    borderColor: color.proteinSoft,
-    backgroundColor: color.surface,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-  },
 }));

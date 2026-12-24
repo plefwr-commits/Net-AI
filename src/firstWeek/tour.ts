@@ -11,14 +11,14 @@ export const GUIDE_ICON: Record<GuideKey, IconName> = {
   dinner: 'home',
   cook: 'flame',
   coach: 'chatbubbles',
-  quests: 'flag',
+  quests: 'gift',
   power: 'swap-horizontal',
   why: 'search',
   feel: 'pulse',
   wrapped: 'trophy',
 };
 
-/** The first meal has Home's own gold button, and Quests are right there on Home. */
+/** The first meal has Home's own gold button, and today's gift is right there on Home. */
 const GUIDE_ROUTE: Record<GuideKey, Href | null> = {
   start: null,
   dinner: { pathname: '/eat', params: { when: 'tonight' } },
@@ -28,7 +28,7 @@ const GUIDE_ROUTE: Record<GuideKey, Href | null> = {
   power: '/swap',
   why: '/why',
   feel: '/lab',
-  wrapped: '/season',
+  wrapped: '/rewards',
 };
 
 export function goesSomewhere(key: GuideKey): boolean {

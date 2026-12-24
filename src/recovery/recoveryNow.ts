@@ -63,6 +63,12 @@ export interface RecoveryNow {
   lockedNow: LocalDate[];
 }
 
+/** Last night: the check-in's answer, or what Apple Health or Health Connect saw. */
+export function lastSleep(checkin: DayCheckin | null, healthSleep: { date: LocalDate; minutes: number } | null, today: LocalDate): { hours: number; quality: DayCheckin['quality'] | null } | null {
+  if (checkin) return { hours: checkin.hours, quality: checkin.quality };
+  return healthSleep && healthSleep.date === today && usableNight(healthSleep.minutes) ? { hours: healthSleep.minutes / 60, quality: null } : null;
+}
+
 export function recoveryNow(input: {
   profile: Pick<Profile, 'birthDate' | 'weightKg' | 'unitPreference'>;
   meals: Iterable<MealRecord>;
@@ -86,11 +92,7 @@ export function recoveryNow(input: {
   const age = ageOn(profile.birthDate, today);
 
   // ---- recovery
-  const sleep = input.checkin
-    ? { hours: input.checkin.hours, quality: input.checkin.quality }
-    : input.healthSleep && input.healthSleep.date === today && usableNight(input.healthSleep.minutes)
-      ? { hours: input.healthSleep.minutes / 60, quality: null }
-      : null;
+  const sleep = lastSleep(input.checkin, input.healthSleep, today);
   const recovery = recoveryDay({ today, sleep, sleepNeed: sleepNeed(age), workouts });
   const todays = mealsOnDay(allMeals, today, input.timeZone);
   const fiberById = new Map(gardenMeals(todays, input.timeZone).map((m) => [m.id, mealFiber(m)]));

@@ -27,7 +27,6 @@ import { levelUpStore } from '@/levels/levelState.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
 import { HelpScreen } from '@/screens/feelGood/HelpScreen.tsx';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
@@ -87,7 +86,6 @@ async function renderHome(who = profile) {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }
@@ -157,7 +155,7 @@ describe('One kind thing on Today (Women part 2)', () => {
     expect(words('kind-back')).toContain(NOTE);
     expect(words('kind-back')).toContain('Nov 24');
     const order = page();
-    expect(order.indexOf(NOTE)).toBeLessThan(order.indexOf("Today's quests"));
+    expect(order.indexOf(NOTE)).toBeLessThan(order.indexOf("Today's gift"));
     const key = (Object.keys(copy.kind.things) as (keyof typeof KIND_THINGS)[]).find((k) => copy.kind.things[k].title === words('kind-title'));
     expect(KIND_THINGS[key!].for as readonly string[]).toContain('calm');
     await press('feel-good-breathe');

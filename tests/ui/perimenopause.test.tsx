@@ -36,7 +36,6 @@ import { setOutboxForTests } from '@/offline/index.ts';
 import { changeNow } from '@/perimenopause/changeNow.ts';
 import { changeStore, clearChanges } from '@/perimenopause/perimenopause.ts';
 import { cacheProfile } from '@/profile/profile.ts';
-import { weekDoneStore } from '@/quests/questState.ts';
 import { CycleScreen } from '@/screens/cycle/CycleScreen.tsx';
 import { FoodsTodayScreen } from '@/screens/feelGood/FoodsTodayScreen.tsx';
 import { HelpScreen } from '@/screens/feelGood/HelpScreen.tsx';
@@ -114,7 +113,6 @@ async function quietToasts() {
   await act(async () => {
     levelUpStore.set(null);
     badgeQueueStore.set([]);
-    weekDoneStore.set(null);
     momentStore.set(null);
   });
 }

@@ -99,17 +99,6 @@ export const warmCopyEs: Part<Copy> = {
       logged: 'Te diste un momento para ti. Eso cuenta.',
     },
   },
-  quests: {
-    title: 'Pequeños logros de hoy',
-    allDone: 'Los tres. Qué buen día.',
-    fresh: 'Tres nuevos cada día.',
-    weekDot: 'Todos los pequeños logros listos',
-    titles: {
-      protein_target: (need: number) => `Come ${need}g de proteína hoy`,
-      protein_half_by_2: (need: number) => `Come ${need}g de proteína antes de las 2\u00A0p.\u00A0m.`,
-      workout: 'Muévete un poco y regístralo',
-    },
-  },
   quickAdd: { workout: 'Registrar entrenamiento' },
   share: { tagline: 'Cuidándome, una comida a la vez.' },
   badges: {
@@ -134,16 +123,6 @@ export const warmCopyEs: Part<Copy> = {
     newTitle: (tier: string, name: string) => `${name}, ${tier.toLowerCase()}`,
     newBody: 'Una insignia nueva, por todos los días en que volviste.',
   },
-  weekChallenge: {
-    title: 'Una cosa para esta semana',
-    titles: {
-      protein_days: (count: number) => `Come toda tu proteína ${count} días`,
-      quests: (count: number) => `Termina ${count} pequeños logros`,
-      workouts: (count: number) => `Registra ${count} entrenamientos o caminatas`,
-    },
-    done: 'Listo. Fue una buena semana.',
-    toastTitle: 'Hiciste tu cosa de esta semana',
-  },
   levels: {
     names: ['Semilla', 'Brote', 'Hoja', 'Capullo', 'Pétalo', 'Flor', 'Rosa', 'Peonía', 'Siempreviva'],
     badgeLabel: (level: number, name: string, into: number, forNext: number) => `Nivel ${level}, ${name}. ${into} de ${forNext} puntos para el siguiente nivel.`,
@@ -162,9 +141,6 @@ export const warmCopyEs: Part<Copy> = {
   },
   progress: {
     subtitle: 'Todo lo que hiciste por ti.',
-    startThings: {
-      wins: { line: 'Cada comida, planta y caminata suma.' },
-    },
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${g(grams)} de proteína${hit ? ', completa' : ''}`,
     legendProtein: 'Proteína lista',
     cell: (day: string, state: 'none' | 'logged' | 'protein') => `${day}: ${state === 'protein' ? 'toda tu proteína' : state === 'logged' ? 'registrado' : 'nada registrado todavía'}`,
@@ -242,6 +218,18 @@ export const warmCopyEs: Part<Copy> = {
       night: 'Tres cosas pequeñas antes de dormir.',
     },
   },
+  rewards: {
+    gift: {
+      things: {
+        protein_target: (need: number) => `Come ${need}g de proteína hoy`,
+        workout: 'Muévete un poco y regístralo',
+        swap: 'Convierte un antojo en algo que te dure más',
+      },
+      go: { workout: 'Registrar movimiento' },
+    },
+    moment: { complete: 'Encontraste todas las tarjetas. Qué bonita colección.' },
+    season: { allWon: 'Los tres trofeos. Fue una temporada preciosa.' },
+  },
   dayRecap: {
     tiers: { warm: 'Un día suave', solid: 'Un buen día', strong: 'Un muy buen día', fire: 'Un día precioso', legendary: 'Un día para recordar' },
     tierLines: {
@@ -252,10 +240,9 @@ export const warmCopyEs: Part<Copy> = {
       fire: 'Mira todo lo que hiciste por ti.',
       legendary: 'Te cuidaste de la mañana a la noche.',
     },
-    parts: { fuel: 'Comer bien', quests: 'Logros' },
+    parts: { fuel: 'Comer bien' },
     breakdown: 'De dónde salió',
     moved: (minutes: number) => `${n(minutes)} min de movimiento`,
-    quests: (done: number, total: number) => `${n(done)} de ${n(total)} pequeños logros`,
     newBest: 'Tu mejor día hasta ahora',
     boostTitle: (isToday: boolean) => (isToday ? 'Si quieres sumar algo hoy' : 'Para mañana'),
     boosts: {
@@ -263,7 +250,6 @@ export const warmCopyEs: Part<Copy> = {
       logging: (points: number) => `Registrar cada comida suma +${n(points)} puntos.`,
       fuel: (points: number) => `Comer lo suficiente suma +${n(points)} puntos.`,
       move: (points: number) => `Una caminata de 30 minutos suma hasta +${n(points)} puntos.`,
-      quests: (points: number) => `Los pequeños logros del día suman +${n(points)} puntos.`,
     },
   },
   goodMorning: {
@@ -323,20 +309,13 @@ export const warmCopyEs: Part<Copy> = {
   },
   seasons: {
     themes: {
-      protein: { name: 'Buen Comer', line: 'Llega a tu proteína y mira cómo se llena la temporada.' },
-      move: { name: 'En Movimiento', bonus: 'Cada entrenamiento o caminata gana +25 (2 al día)', line: 'Caminatas, yoga, baile. Todo cuenta.' },
-      chef: { name: 'En la Cocina', line: 'Cocina algo que te encante.' },
-      flip: { name: 'Dulce y Salado', line: 'Come lo que quieres. Los antojos volteados cuentan doble.' },
-      early: { name: 'Buenos Días', line: 'Primero el desayuno, luego todo lo demás.' },
-      streak: { name: 'Día a Día', line: 'Un poco cada día va sumando.' },
+      protein: { name: 'Buen Comer' },
+      move: { name: 'En Movimiento', bonus: 'Cada entrenamiento o caminata gana +25 (2 al día)' },
+      chef: { name: 'En la Cocina' },
+      flip: { name: 'Dulce y Salado' },
+      early: { name: 'Buenos Días' },
+      streak: { name: 'Día a Día' },
     },
-    notStarted: 'Registra una comida para empezar',
-    top: 'Toda la temporada, completa. Qué bonito.',
-    ranks: { start: 'Por empezar', rookie: 'Primeros pasos', contender: 'Buen ritmo', pro: 'Ya casi', champion: 'Hasta el final' },
-    trackTitle: 'Tu camino',
-    reached: 'Tuya',
-    earn: ['Registra un día: +20', 'Cada comida: +10 (hasta 6 al día)', 'Cada 5g de proteína: +1', 'Cada antojo volteado: +25', 'Cada entrenamiento o caminata: +15 (hasta 2 al día)'],
-    tierUpBody: (sticker: string) => `La estampa ${sticker} es tuya.`,
     trophyBody: (trophy: string) => `El ${trophy} es tuyo para siempre.`,
   },
   wrapped: {
@@ -350,7 +329,6 @@ export const warmCopyEs: Part<Copy> = {
     heroTitle: 'Tu mejor plato de proteína',
     movesTitle: 'Te diste tiempo para moverte',
     minutesLabel: 'de movimiento',
-    quests: (count: number) => (count === 1 ? 'pequeño logro' : 'pequeños logros'),
     personaTeaser: 'Tu semana fue...',
     personas: {
       protein_machine: { name: 'Semana Bien Comida', line: 'Toda tu proteína, día tras día. Te alimentaste bien.' },
@@ -362,7 +340,6 @@ export const warmCopyEs: Part<Copy> = {
       steady: { name: 'Semana Constante', line: 'Todos los días, a tu manera.' },
       fresh_start: { name: 'Nuevo Comienzo' },
     },
-    cardQuests: 'pequeños logros',
     homeLine: (persona: string) => `Así fue: ${persona}. Toca para ver tu historia.`,
   },
   healthSync: {
@@ -794,17 +771,10 @@ export const warmCopyEs: Part<Copy> = {
     settingsClaim: (price: string) => `Tu precio más bajo está listo: reclama ${price}`,
   },
   firstWeek: {
-    names: {
-      quests: 'Pequeños logros',
-    },
     blurbs: {
       coach: 'Alguien a quien preguntarle sobre comida, energía o antojos, a cualquier hora.',
-      quests: 'Tres pequeños logros cada día y algo más grande cada semana. Se marcan solos mientras registras.',
       power: 'Di qué se te antoja y recibe una versión que te dura más.',
-      wrapped: 'Una temporada nueva cada cuatro semanas, amistades que te animan y tu semana contada como historia cada domingo.',
-    },
-    tryIt: {
-      quests: 'Ver mis pequeños logros',
+      wrapped: 'Un trofeo que llenar cada cuatro semanas, amistades que te animan y tu semana contada como historia cada domingo.',
     },
     dayOneTitle: 'Tu primera comida',
     dayOneBody: 'Registra una comida y mira lo que te da. Toda la app está abierta, y cada día trae una cosa pequeña para probar.',
@@ -812,10 +782,9 @@ export const warmCopyEs: Part<Copy> = {
     dayOneDoneBody: 'Toda la app está abierta, así que explora a tu ritmo. Toca un día para ver qué trae.',
     unlockedEyebrow: (day: number) => `Nuevo en el día ${day}`,
     letsGo: 'Muéstrame',
-    gradBody: 'Ese fue el recorrido, y tu primera temporada también ya está aquí. Ahora sigue con lo que te funciona.',
+    gradBody: 'Ese fue el recorrido, y tu primer trofeo ya se empezó a llenar. Ahora sigue con lo que te funciona.',
     gradDays: (count: number) => `Estuviste aquí ${count} días esta semana.`,
     reminderBodies: {
-      quests: 'Tres pequeños logros te esperan. Registra una comida para marcar uno.',
       power: '¿Tienes un antojo? Voltéalo en algo que te dura más.',
     },
   },

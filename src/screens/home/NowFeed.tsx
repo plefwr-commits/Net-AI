@@ -18,13 +18,12 @@ import { sheet } from '@/theme/sheet.ts';
 import { color, duration, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const FEED_ICON: Record<FeedKey, IconName> = {
-  wrapped: 'gift',
-  season: 'ribbon',
+  wrapped: 'albums',
   crew: 'people',
   checkin: 'sunny',
   tonight: 'calendar',
   cook: 'restaurant',
-  quests: 'flag',
+  gift: 'gift',
   garden: 'flower',
   feel: 'pulse',
   fullness: 'restaurant',
@@ -40,7 +39,6 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   power: 'flash',
   day: 'sparkles',
   score: 'heart',
-  challenge: 'trophy',
   stats: 'flame',
   plus: 'trending-down',
   comeback: 'arrow-redo',

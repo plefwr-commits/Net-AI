@@ -16,6 +16,8 @@ less; no new AI calls; no new request per screen.
 
 ## 2. Today's quests
 
+**Changed (Dec 24):** one thing a day, Today's gift, took their place. See REWARDS.md.
+
 - Home has "Today's quests": three small things to do today, one from each group,
   picked by the date (the same all day, different day to day):
   - logging: log something before 11am, log 2 meals, or log 3 meals;

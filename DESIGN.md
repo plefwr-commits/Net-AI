@@ -30,7 +30,7 @@ same in both, and so is every size, space, word and picture.
 
 The app also talks in two ways, picked apart from the look. **Warm** is what everyone hears
 first and what women keep: a friend who knows food, calm and plain. **Sporty** is the voice
-the app had before, with its quests, XP and Power Ups, for men and anyone who prefers it.
+the app had before, with its XP and Power Ups, for men and anyone who prefers it.
 
 - `en-US.ts` and `es/` are the sporty voice and hold every string the app has. The warm one
   lies over it (`src/copy/warm/en.ts` and `es.ts`, key for key) and only holds what it says

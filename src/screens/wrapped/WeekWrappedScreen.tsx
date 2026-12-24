@@ -93,7 +93,7 @@ export function slidesFor(w: WeekWrapped, numbersOff = false): SlideKey[] {
   if (w.totalProteinG > 0 && !numbersOff) slides.push('protein');
   if (w.bestDay) slides.push('best');
   if (w.signatureDish || w.topMeal) slides.push('dish');
-  if (w.workoutMinutes > 0 || w.questsDone > 0 || w.flips > 0 || w.averageSleep !== null) slides.push('moves');
+  if (w.workoutMinutes > 0 || w.plants > 0 || w.flips > 0 || w.averageSleep !== null) slides.push('moves');
   slides.push('persona', 'card');
   return slides;
 }
@@ -389,7 +389,7 @@ function DishSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
 function MovesSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   const tiles: { key: string; icon: IconName; big: string; small: string }[] = [];
   if (w.workoutMinutes > 0) tiles.push({ key: 'minutes', icon: 'flash', big: copy.wrapped.minutes(w.workoutMinutes), small: `${copy.wrapped.minutesLabel} ${copy.wrapped.workoutDays(w.workoutDays)}` });
-  if (w.questsDone > 0) tiles.push({ key: 'quests', icon: 'flag', big: String(w.questsDone), small: copy.wrapped.quests(w.questsDone) });
+  if (w.plants > 0) tiles.push({ key: 'plants', icon: 'leaf', big: String(w.plants), small: copy.wrapped.plants(w.plants) });
   if (w.flips > 0) tiles.push({ key: 'flips', icon: 'swap-horizontal', big: String(w.flips), small: copy.wrapped.flips(w.flips) });
   if (w.averageSleep !== null) tiles.push({ key: 'sleep', icon: 'moon', big: copy.goodMorning.hoursValue(w.averageSleep), small: copy.wrapped.sleep });
   return (
@@ -513,11 +513,11 @@ export function StoryCard({ wrapped: w, cardRef, width }: { wrapped: WeekWrapped
       ? { key: 'meals', value: String(w.mealCount), label: copy.wrapped.cardMeals }
       : { key: 'protein', value: copy.wrapped.proteinGrams(w.totalProteinG), label: copy.wrapped.cardProtein },
     { key: 'best', value: String(w.bestDay?.score ?? 0), label: copy.wrapped.cardBest },
-    // The fourth: minutes moving, or (in a week without Power Ups) quests, or meals.
+    // The fourth: minutes moving, or (in a week without Power Ups) plants, or meals.
     w.workoutMinutes > 0
       ? { key: 'moves', value: copy.wrapped.minutes(w.workoutMinutes), label: copy.wrapped.cardMoves }
-      : w.questsDone > 0 || numbersOff
-        ? { key: 'quests', value: String(w.questsDone), label: copy.wrapped.cardQuests }
+      : w.plants > 0 || numbersOff
+        ? { key: 'plants', value: String(w.plants), label: copy.wrapped.cardPlants }
         : { key: 'meals', value: String(w.mealCount), label: copy.wrapped.cardMeals },
   ];
   const dish = w.signatureDish?.name ?? w.topMeal?.name ?? null;

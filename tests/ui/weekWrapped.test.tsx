@@ -196,8 +196,8 @@ describe('Week Wrapped (Stage 27)', () => {
     expect(wrappedCardDue(8 * 60, 1)).toBe(true);
     expect(wrappedCardDue(23 * 60, 2)).toBe(true);
     expect(wrappedCardDue(9 * 60, 3)).toBe(false);
-    expect(feedOrder({ appMinutes: 13 * 60, present: new Set(['checkin', 'wrapped', 'quests']), newInsight: false }).now).toEqual(['wrapped', 'checkin', 'quests']);
-    expect(feedOrder({ appMinutes: 8 * 60, present: new Set(['checkin', 'wrapped', 'quests']), newInsight: false }).now).toEqual(['checkin', 'wrapped', 'quests']);
+    expect(feedOrder({ appMinutes: 13 * 60, present: new Set(['checkin', 'wrapped', 'gift']), newInsight: false }).now).toEqual(['wrapped', 'checkin', 'gift']);
+    expect(feedOrder({ appMinutes: 8 * 60, present: new Set(['checkin', 'wrapped', 'gift']), newInsight: false }).now).toEqual(['checkin', 'wrapped', 'gift']);
 
     const w = wrapWeek({ weekStart: '2026-11-23', through: '2026-11-29', scores: [], meals: [], timeZone: 'America/Chicago', sleep: [], sleepMin: 7 });
     await render(<WrappedHomeCard wrapped={{ ...w, persona: 'mover' }} />);

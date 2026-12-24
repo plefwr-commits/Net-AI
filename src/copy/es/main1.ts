@@ -9,8 +9,8 @@ import type { Widen } from '../types.ts';
 type Part1 = Pick<
   Widen<Copy>,
   | 'calories' | 'protein' | 'streak' | 'swaps' | 'nudge' | 'milestones' | 'months' | 'weekdays' | 'monthsLong'
-  | 'recap' | 'moments' | 'reminders' | 'streakSaver' | 'ai' | 'welcome' | 'setup' | 'days' | 'quests' | 'time' | 'nav' | 'tabs'
-  | 'quickAdd' | 'share' | 'badges' | 'weekChallenge' | 'levels' | 'progress'
+  | 'recap' | 'moments' | 'reminders' | 'streakSaver' | 'ai' | 'welcome' | 'setup' | 'days' | 'time' | 'nav' | 'tabs'
+  | 'quickAdd' | 'share' | 'badges' | 'levels' | 'progress'
 >;
 
 const SHORT_MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'] as const;
@@ -249,33 +249,6 @@ export const esPart1: Part1 = {
     added: 'Recién agregado',
     mealHint: 'Cambia la porción o bórrala',
   },
-  quests: {
-    title: 'Misiones de hoy',
-    count: (done: number, total: number) => `${done} de ${total}`,
-    allDone: 'Las tres listas. Qué día.',
-    fresh: 'Misiones nuevas cada día.',
-    grams: (current: number, need: number) => `${current} de ${need}g`,
-    meals: (current: number, need: number) => `${Math.min(current, need)} de ${need}`,
-    done: 'Lista',
-    row: (title: string, done: boolean) => `${title}${done ? ', lista' : ''}`,
-    weekDot: 'Todas las misiones listas',
-    titles: {
-      log_early: 'Registra algo antes de las 11\u00A0a.\u00A0m.',
-      two_meals: 'Registra 2 comidas',
-      three_meals: 'Registra 3 comidas',
-      protein_target: (need: number) => `Llega a ${need}g de proteína`,
-      protein_half_by_2: (need: number) => `Consigue ${need}g de proteína antes de las 2\u00A0p.\u00A0m.`,
-      protein_30_meal: (need: number) => `Come algo con ${need}g de proteína`,
-      swap: 'Voltea un antojo',
-      workout: 'Registra un entrenamiento',
-      idea: 'Registra una idea de comida',
-    },
-    quiet: {
-      protein_target: 'Llénate de proteína hoy',
-      protein_half_by_2: 'Come algo con proteína antes de las 2\u00A0p.\u00A0m.',
-      protein_30_meal: 'Haz una comida con mucha proteína',
-    },
-  },
   time: {
     clock: (minutes: number) => clockTime(minutes),
     sleep: (minutes: number) => sleepTime(minutes),
@@ -359,22 +332,6 @@ export const esPart1: Part1 = {
     newBody: 'Insignia nueva. Eso fue por aparecer.',
     unlocked: (themeName: string) => `Look nuevo desbloqueado: ${themeName}. Búscalo en Ajustes.`,
   },
-  weekChallenge: {
-    title: 'El reto de esta semana',
-    titles: {
-      protein_days: (n: number) => `Logra tu proteína ${n} días`,
-      days_logged: (n: number) => `Registra ${n} días`,
-      swaps: (n: number) => `Voltea ${n} antojos`,
-      quests: (n: number) => `Termina ${n} misiones`,
-      early: (n: number) => `Registra antes de las 9\u00A0a.\u00A0m. ${n} días`,
-      workouts: (n: number) => `Registra ${n} entrenamientos`,
-    },
-    progress: (current: number, need: number) => `${Math.min(current, need)} de ${need}`,
-    ends: 'Uno nuevo cada lunes.',
-    done: 'Listo. Qué semana.',
-    toastTitle: 'Reto de la semana listo',
-    label: (title: string, progress: string, done: boolean) => `${title}. ${done ? 'Listo' : progress}.`,
-  },
   levels: {
     names: ['Brote', 'Chispa', 'Constante', 'Con energía', 'Fuerte', 'Cargado', 'Potencia', 'Imparable', 'Leyenda'],
     badge: (level: number) => `Nivel ${level}`,
@@ -397,13 +354,13 @@ export const esPart1: Part1 = {
   progress: {
     title: 'Tu progreso',
     subtitle: 'Todo por lo que estuviste presente.',
-    views: { week: 'Semana', wins: 'Logros', moves: 'Movimiento' },
+    views: { week: 'Semana', moves: 'Movimiento' },
     startTitle: 'Tu historia empieza con una comida',
     startLine: 'Regístrala y hoy se ilumina. Esto es lo que crece desde ahí.',
     startThings: {
       protein: { title: 'Tu proteína, día a día', line: 'Siete barras que se llenan mientras comes.' },
       streak: { title: 'Una racha que perdona', line: 'Los protectores de racha la cuidan en los días ocupados.' },
-      wins: { title: 'Niveles e insignias', line: 'Cada comida, planta y entrenamiento suma XP.' },
+      gift: { title: 'Un regalo al día', line: 'Una cosa pequeña lo abre, y dentro hay algo bueno que saber.' },
     },
     startButton: 'Registra tu primera comida',
     daysLogged: 'Días registrados',

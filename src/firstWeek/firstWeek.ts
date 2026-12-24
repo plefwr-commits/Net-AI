@@ -41,12 +41,10 @@ export interface FirstWeekState {
 
 /** The Home cards that arrive with each game. Everything else on Home is there from day 1. */
 export const CARD_UNLOCK: Partial<Record<FeedKey, UnlockKey>> = {
-  quests: 'quests',
-  challenge: 'quests',
+  gift: 'quests',
   muscle: 'quests',
   crew: 'wrapped',
   wrapped: 'wrapped',
-  season: 'wrapped',
 };
 
 export const firstWeekStore = createStore<FirstWeekState>({ userId: null, record: null });

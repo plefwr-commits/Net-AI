@@ -32,7 +32,7 @@ const day = (n: number) => addDays(START, n - 1);
 const week = newFirstWeek(START);
 
 describe('the first week (Stage 54)', () => {
-  it('only ever makes the games wait: Quests on day 4, Seasons on day 7', () => {
+  it('only ever makes the games wait: the daily gift on day 4, trophies on day 7', () => {
     expect(UNLOCKS.map((u) => [u.key, u.day])).toEqual([
       ['quests', 4],
       ['wrapped', 7],

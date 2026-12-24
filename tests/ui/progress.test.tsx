@@ -40,6 +40,7 @@ afterEach(() => {
   jest.useRealTimers();
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   earlierLogStore.set(null);
+  (useLocalSearchParams as jest.Mock).mockReturnValue({});
 });
 
 describe('Your progress', () => {
@@ -63,17 +64,11 @@ describe('Your progress', () => {
     expect(screen.getByTestId('bar-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 60g protein');
     expect(screen.getByTestId('best-day').props.children).toBe('Best protein day: Wednesday, 130g');
     expect(text()).toContain('Target 112g');
-    // One view at a time: levels and badges wait under Wins.
+    // Levels, badges and trophies are on their own page, one tap away.
     expect(screen.queryByTestId('badge-grid')).toBeNull();
-    await fireEvent.press(screen.getByTestId('progress-view-wins'));
-    expect(screen.getByTestId('earned-first_protein_hit')).toBeTruthy();
+    expect(screen.queryByTestId('progress-view-wins')).toBeNull();
     // 3 days: 20 + 10 each, plus 24 + 12 + 26 for protein = 152 XP, level 2.
-    expect(text()).toContain('Level 2: Spark');
-    expect(text()).toContain('52 of 150 XP to Level 3');
-    expect(text()).toContain('How you earn XP');
-    // Badges: 3 days logged is short of Logger's first tier (7).
-    expect(screen.getByTestId('badge-logger').props.accessibilityLabel).toBe('Logger, Not yet. Log on 7 days: 3 of 7');
-    expect(screen.getByTestId('badge-peak').props.accessibilityLabel).toBe('Protein peak, Bronze. Have a 150g protein day: 130 of 150');
+    expect(allText(screen.getByTestId('rewards-entry')).join(' ')).toContain('Level 2');
   });
 
   it('never shows calories, and its one amber button shares', async () => {
@@ -94,15 +89,15 @@ describe('Your progress', () => {
     expect(router.push).toHaveBeenCalledWith('/log');
   });
 
-  it('opens on Wins from your level, and a tap picks another view', async () => {
+  it('opens the view it was asked for, a tap picks another, and Rewards is one tap away', async () => {
     homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentMeals: [on('2026-12-02', 40)] }, status: 'ready', loads: 1 });
-    (useLocalSearchParams as jest.Mock).mockReturnValue({ view: 'wins', at: '1' });
+    (useLocalSearchParams as jest.Mock).mockReturnValue({ view: 'moves', at: '1' });
     await render(<ProgressScreen />);
-    expect(screen.getByTestId('badge-grid')).toBeTruthy();
+    expect(screen.queryByTestId('progress-grid')).toBeNull();
     await fireEvent.press(screen.getByTestId('progress-view-week'));
     expect(screen.getByTestId('progress-grid')).toBeTruthy();
-    expect(screen.queryByTestId('badge-grid')).toBeNull();
-    (useLocalSearchParams as jest.Mock).mockReturnValue({});
+    await fireEvent.press(screen.getByTestId('rewards-entry'));
+    expect(router.push).toHaveBeenCalledWith('/rewards');
   });
 });
 
@@ -222,12 +217,6 @@ describe('Share your progress', () => {
     expect(text()).toContain('Personal bests');
     expect(screen.getByTestId('best-longest-new')).toBeTruthy();
     expect(text()).toContain('2 times'); // best week
-    // How levels work opens on a tap.
-    expect(text()).not.toContain('Each Power Up: +15 (up to 2 a day)');
-    await fireEvent.press(screen.getByTestId('progress-view-wins'));
-    await fireEvent.press(screen.getByTestId('xp-how'));
-    expect(text()).toContain('Each Power Up: +15 (up to 2 a day)');
-    expect(screen.getByTestId('badge-mover').props.accessibilityLabel).toContain('Mover');
     expect(text()).not.toMatch(BANNED);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });

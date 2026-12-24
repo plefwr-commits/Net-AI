@@ -17,13 +17,13 @@ import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.
 export function WeekOrbs({
   orbs,
   proteinByDate,
-  questDays,
+  giftDays,
   onOpen,
 }: {
   orbs: readonly DayOrb[];
   proteinByDate: ReadonlyMap<string, number>;
-  /** Days whose three quests were all done: a gold dot under the letter. */
-  questDays: ReadonlySet<string>;
+  /** Days whose gift was opened: a gold dot under the letter. */
+  giftDays: ReadonlySet<string>;
   onOpen: (date: string) => void;
 }) {
   // Stage 45: with numbers off, an orb is read out by its day only (no grams).
@@ -51,9 +51,9 @@ export function WeekOrbs({
               {weekday.slice(0, 1)}
             </AppText>
             <View
-              style={[styles.dot, { backgroundColor: questDays.has(orb.date) ? color.accent : 'transparent' }]}
-              testID={questDays.has(orb.date) ? `quest-dot-${orb.date}` : undefined}
-              accessibilityLabel={questDays.has(orb.date) ? copy.quests.weekDot : undefined}
+              style={[styles.dot, { backgroundColor: giftDays.has(orb.date) ? color.accent : 'transparent' }]}
+              testID={giftDays.has(orb.date) ? `gift-dot-${orb.date}` : undefined}
+              accessibilityLabel={giftDays.has(orb.date) ? copy.rewards.gift.dayDot : undefined}
             />
           </Pressable>
         );

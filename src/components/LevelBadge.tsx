@@ -10,13 +10,15 @@ import type { LevelProgress } from '@core/levels.ts';
 import { copy, levelName } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, duration, opacity, radius, size } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { AppText } from './AppText.tsx';
+import { Icon } from './Icon.tsx';
 
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 
-export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onPress?: () => void }) {
+/** `gift`: a gift is waiting to be opened, so a small one sits on the ring. */
+export function LevelBadge({ progress, gift = false, onPress }: { progress: LevelProgress; gift?: boolean; onPress?: () => void }) {
   const reduceMotion = useReduceMotion();
   const d = size.levelBadge;
   const stroke = size.levelStroke;
@@ -38,7 +40,9 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
     <Pressable
       testID="level-badge"
       accessibilityRole="button"
-      accessibilityLabel={copy.levels.badgeLabel(progress.level, levelName(progress.level), progress.intoLevel, progress.forNext)}
+      accessibilityLabel={`${copy.levels.badgeLabel(progress.level, levelName(progress.level), progress.intoLevel, progress.forNext)}${gift ? ` ${copy.rewards.gift.arrived}.` : ''}`}
+      accessibilityHint={onPress ? copy.rewards.open : undefined}
+      disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [styles.wrap, { width: d, height: d, opacity: pressed ? opacity.pressed : opacity.full }]}
     >
@@ -62,11 +66,29 @@ export function LevelBadge({ progress, onPress }: { progress: LevelProgress; onP
           {String(progress.level)}
         </AppText>
       </View>
+      {gift ? (
+        <View style={styles.gift} testID="level-badge-gift">
+          <Icon name="gift" tint={color.onPrimary} small />
+        </View>
+      ) : null}
     </Pressable>
   );
 }
 
 const styles = sheet(() => ({
   wrap: { alignItems: 'center', justifyContent: 'center' },
+  gift: {
+    position: 'absolute',
+    top: -spacing.xs,
+    right: -spacing.xs,
+    width: size.iconMd,
+    height: size.iconMd,
+    borderRadius: radius.pill,
+    borderWidth: size.borderWidth,
+    borderColor: color.background,
+    backgroundColor: color.gold,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   inner: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', borderRadius: radius.pill },
 }));
