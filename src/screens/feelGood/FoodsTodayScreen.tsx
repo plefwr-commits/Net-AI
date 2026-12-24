@@ -13,7 +13,7 @@ import { type FeelLevel, helpTopicsFor, roughPatch } from '@core/feelGood.ts';
 
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
+import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
@@ -28,28 +28,16 @@ import { chosenTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { nextLine } from '@/screens/cycle/CycleParts.tsx';
+import { WhyButton } from '@/screens/why/WhyLink.tsx';
 
 import { FeelGoodQuestions } from './FeelGoodCard.tsx';
 import { openTopic } from './openTopic.ts';
 import { FeelWeek, PickRows, TOPIC_ICON, topicLine } from './parts.tsx';
+import { RoughPatchCard } from './RoughPatchCard.tsx';
 
 export function goBack() {
   if (router.canGoBack()) router.back();
   else router.replace('/');
-}
-
-/** A few heavy days in a row: a kind word and people to talk to. */
-function RoughPatchCard() {
-  return (
-    <Card testID="foods-rough">
-      <AppText variant="bodyLarge" weight="semibold">
-        {copy.feelGood.roughTitle}
-      </AppText>
-      <AppText tone="secondary">{copy.feelGood.roughLine}</AppText>
-      {/* No "from" here: that these days were hard is never part of a usage event. */}
-      <SecondaryButton testID="foods-support" label={copy.feelGood.roughAction} onPress={() => router.push('/support')} />
-    </Card>
-  );
 }
 
 export function FoodsTodayScreen() {
@@ -82,12 +70,13 @@ export function FoodsTodayScreen() {
             </AppText>
             <AppText tone="secondary">{answer.line}</AppText>
             {baby.signs.some((s) => CALL_SIGNS.includes(s)) ? <CallLine /> : null}
+            <WhyButton day={day} testID="foods-why" />
             <TextLink inline testID="foods-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
           </Card>
         </FadeIn>
       ) : null}
 
-      {roughPatch(data.days, today) ? <RoughPatchCard /> : null}
+      {roughPatch(data.days, today) ? <RoughPatchCard testID="foods" /> : null}
 
       <Section title={copy.feelGood.meals[meal]} testID="foods-meal">
         {picks.length > 0 ? <PickRows picks={picks} /> : <AppText tone="secondary">{copy.feelGood.noDishes}</AppText>}

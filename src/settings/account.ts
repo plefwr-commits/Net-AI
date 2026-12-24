@@ -1,5 +1,7 @@
 // Sign out and Delete account, and clearing the user's data from the phone.
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { analytics } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { bootStore } from '@/boot/boot.ts';
@@ -56,6 +58,13 @@ import { clearMealPhotos } from '@/photos/mealPhotos.ts';
 import { clearAppLook } from '@/theme/appLook.ts';
 import { clearVoice } from '@/copy/voice.ts';
 import { clearVisitPrefs } from '@/visit/visitPrefs.ts';
+import { clearWhy } from '@/why/why.ts';
+
+/** With the account gone, nothing kept for it stays on the phone, however small: a day's water glasses, a level, a reminder time. */
+async function sweep(userId: string): Promise<void> {
+  const keys = await AsyncStorage.getAllKeys().catch(() => []);
+  await Promise.all(keys.filter((k) => k.startsWith('net-ai/') && k.split('/').includes(userId)).map((k) => AsyncStorage.removeItem(k).catch(() => {})));
+}
 
 async function clearLocalUserData(userId: string | null, options: { eraseOutbox: boolean }): Promise<void> {
   await clearCachedProfile(userId);
@@ -90,6 +99,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearInvites(userId, { erase: options.eraseOutbox });
   await clearReportPrefs(userId, { erase: options.eraseOutbox });
   await clearVisitPrefs(userId, { erase: options.eraseOutbox });
+  await clearWhy(userId, { erase: options.eraseOutbox });
   // The PDFs of either page are copies, so they go whoever signs in next.
   reportMaker.forget();
   await clearSiriRequests({ erase: options.eraseOutbox });
@@ -112,6 +122,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   resetBadgeState();
   resetQuestState();
   await Promise.all([clearAppLook({ erase: options.eraseOutbox }), clearVoice({ erase: options.eraseOutbox })]);
+  if (userId && options.eraseOutbox) await sweep(userId);
   // Back to the start: Setup, or sign in again.
   bootStore.set({ ready: true, hasProfile: false });
 }

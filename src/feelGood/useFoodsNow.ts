@@ -6,8 +6,10 @@ import { type BabyNow, type BabyPlan, type BabySign, babyNeeds } from '@core/bab
 import { toAppDay } from '@core/days.ts';
 import type { FeelGoodDay } from '@core/feelGood.ts';
 import type { CycleNow } from '@core/cycle.ts';
+import type { MealRecord } from '@core/meals.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
 import type { LocalDate } from '@core/types.ts';
+import type { WorkoutRecord } from '@core/workouts.ts';
 
 import { followedBaby, useBaby } from '@/baby/baby.ts';
 import { memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
@@ -39,6 +41,10 @@ export interface FoodsToday {
   today: LocalDate;
   minutes: number;
   now: FoodsNow;
+  /** The meals and workouts it was worked out from (the last five weeks). */
+  meals: readonly MealRecord[];
+  workouts: readonly WorkoutRecord[];
+  timeZone: string;
   cycle: CycleData;
   /** Where they are in their cycle, while they follow it. */
   cycleNow: CycleNow | null;
@@ -69,7 +75,8 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
   const { date: today, minutes } = toAppDay(nowMs, timeZone);
   const where = followedCycle(cycle, today, profile.pregnantOrBreastfeeding);
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics);
-  const change = followsChange(data.topics, profile) ? changeNow({ days: changes.days, meals: [...merged.meals.values()], timeZone, today }) : null;
+  const meals = [...merged.meals.values()];
+  const change = followsChange(data.topics, profile) ? changeNow({ days: changes.days, meals, timeZone, today }) : null;
   const babyAt = followedBaby(babyData.plan, data.topics, profile, today);
   const signs = babyAt ? babySaid(babyData.days, today) : [];
   return {
@@ -80,6 +87,9 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     nowMs,
     today,
     minutes,
+    meals,
+    workouts: [...merged.workouts.values()],
+    timeZone,
     cycle,
     cycleNow: where,
     change,
@@ -88,7 +98,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     now: foodsNow({
       days: days ?? data.days,
       topics: data.topics,
-      meals: [...merged.meals.values()],
+      meals,
       timeZone,
       today,
       minutes,

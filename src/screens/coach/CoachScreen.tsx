@@ -30,6 +30,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { followedBaby, useBaby } from '@/baby/baby.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
+import { openWhy } from '@/screens/why/WhyLink.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { coachGlp1, useGlp1 } from '@/glp1/glp1.ts';
 import { coachCycle, useCycle } from '@/cycle/cycle.ts';
@@ -81,7 +82,7 @@ import { startChef } from '@/cook/chefSession.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { coachFeel, feelNow, useFeel } from '@/feel/feel.ts';
-import { nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { feelGoodOn, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { waterStore } from '@/health/water.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
@@ -126,9 +127,10 @@ const ACTION_ICON: Record<Exclude<CoachAction['kind'], CoachMove>, IconName> = {
   safe: 'restaurant-outline',
   support: 'heart-circle-outline',
   visit: 'document-text-outline',
+  why: 'search-outline',
 };
 
-const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | CoachMove>, Href> = {
+const ACTION_ROUTE: Record<Exclude<CoachAction['kind'], 'cook' | 'help' | 'why' | CoachMove>, Href> = {
   safe: '/safe-food',
   support: { pathname: '/support', params: { from: 'coach' } },
   visit: '/visit',
@@ -198,12 +200,13 @@ function openStop(stop: PathStop) {
 
 function runAction(action: CoachAction, kit: Kit) {
   playHaptic('select');
-  // What someone checks about a pregnancy, a doctor's visit or a hard moment is theirs: it counts as a page of help, no more.
-  track('coach_action_tapped', { kind: action.kind === 'safe' || action.kind === 'support' || action.kind === 'visit' ? 'help' : action.kind });
+  // What someone checks about a pregnancy, a doctor's visit, a rough day or a hard moment is theirs: it counts as a page of help, no more.
+  track('coach_action_tapped', { kind: action.kind === 'safe' || action.kind === 'support' || action.kind === 'visit' || action.kind === 'why' ? 'help' : action.kind });
   if (isMoveAction(action.kind)) kit.move(action.kind);
   else if (action.kind === 'cook') cookRecipe(action.recipeKey);
   else if (action.kind === 'out') router.push({ pathname: '/out', params: action.place ? { from: 'coach', place: action.place } : { from: 'coach' } });
   else if (action.kind === 'help') openTopic(action.help ?? 'calm');
+  else if (action.kind === 'why') openWhy(action.feel);
   else if (action.kind === 'grab' && action.url) router.push({ pathname: '/grab', params: { from: 'coach', url: action.url } });
   else router.push(ACTION_ROUTE[action.kind]);
 }
@@ -559,7 +562,7 @@ export function CoachScreen() {
   const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics);
   const stage = followedBaby(babyPlan, feelGood.topics, profile, today);
   const eatingFor = stage?.kind === 'born' ? (stage.feeding ? 'feeding' : null) : profile.pregnantOrBreastfeeding ? 'pregnant' : null;
-  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, visitPage: visitApplies(profile.sex, feelGood.on, cycle.on), prefs, fixed: fixedStops(dishes, today), prices };
+  const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, visitPage: visitApplies(profile.sex, feelGood.on, cycle.on), whyPage: feelGoodOn(feelGood.on, profile.sex), prefs, fixed: fixedStops(dishes, today), prices };
   const suggestions = coach.suggestions.length > 0 ? coach.suggestions : coachSuggestions(ctx);
   const move = (m: CoachMove) => {
     if (coach.typing) return;

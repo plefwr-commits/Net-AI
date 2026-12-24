@@ -36,6 +36,7 @@ import { babyCopyEs } from './babyCopy.ts';
 import { perimenopauseCopyEs } from './perimenopauseCopy.ts';
 import { safeFoodCopyEs } from './safeFoodCopy.ts';
 import { visitCopyEs } from './visitCopy.ts';
+import { whyCopyEs } from './whyCopy.ts';
 import { photosCopyEs } from './photosCopy.ts';
 import { valueCopyEs } from './valueCopy.ts';
 import { widgetCopyEs } from './widgetCopy.ts';
@@ -64,6 +65,7 @@ export const spanishCopy: Widen<Copy> = {
   baby: babyCopyEs,
   safeFood: safeFoodCopyEs,
   visit: visitCopyEs,
+  why: whyCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

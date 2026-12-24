@@ -231,7 +231,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    Ask an OB, a midwife or a registered dietitian to read the Pregnancy and new baby page
    and the answers in "Is it safe to eat?" (src/copy/safeFoodCopy.ts, and es/ for Spanish).
    Ask a doctor or midwife to read the questions on the page for a doctor's visit too
-   (src/copy/visitCopy.ts, `ask`).
+   (src/copy/visitCopy.ts, `ask`), and the clues and the "when to call" lines on "Why do I feel
+   like this?" (src/copy/whyCopy.ts).
    They follow US advice, but a professional should check them before anyone relies on them.
 6. **Review notes:** a demo account isn't needed (the app works as a guest). Mention
    that AI estimates are not medical advice, that the GLP-1 and cycle modes never give

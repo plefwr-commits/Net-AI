@@ -63,6 +63,7 @@ WITH YOU IN EVERY PHASE
 - Pregnancy and a new baby: help for each stage, and a quick answer to "Is it safe to eat?"
 - Perimenopause and after: note hot flashes and rough nights, see what goes with yours, and get cool foods for a hot day
 - Iron, calcium and fiber: how often yours show up, and what is easy to add
+- Why do I feel like this? One tap on a rough day shows what may be behind it
 - Your doctor's visit: your dates, how you have felt and your questions on one page
 
 LOG IT WITH A PHOTO
@@ -165,6 +166,7 @@ CONTIGO EN CADA ETAPA
 - Embarazo y bebé en casa: ayuda en cada etapa y una respuesta rápida a "¿Se puede comer?"
 - Perimenopausia y después: anota bochornos y malas noches, mira qué los acompaña y recibe comidas frescas para un día de calor
 - Hierro, calcio y fibra: cada cuánto aparecen en tus días y qué es fácil agregar
+- ¿Por qué me siento así? Un toque en un día difícil muestra qué puede haber detrás
 - Tu consulta médica: tus fechas, cómo te has sentido y tus preguntas en una página
 
 REGISTRA CON UNA FOTO

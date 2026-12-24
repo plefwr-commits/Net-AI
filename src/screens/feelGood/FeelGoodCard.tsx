@@ -40,6 +40,7 @@ import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { SignChip } from '@/screens/cycle/CycleParts.tsx';
 import { LabLine } from '@/screens/feel/FeelCard.tsx';
 import { HadAsk } from '@/screens/perimenopause/ChangeParts.tsx';
+import { WhyButton } from '@/screens/why/WhyLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -384,6 +385,7 @@ export function FeelGoodCard({
           </Pressable>
         ) : null}
         <SecondaryButton testID="feel-good-open" label={copy.feelGood.seeFoods} onPress={openFoods} />
+        <WhyButton day={day} testID="feel-good-why" />
       </FadeIn>
       {lab ? <LabLine lab={lab} labName={labName} /> : null}
       <View style={styles.links}>

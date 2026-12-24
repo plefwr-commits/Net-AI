@@ -39,6 +39,7 @@ import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
 import { safeFoodCopy } from './safeFoodCopy.ts';
 import { visitCopy } from './visitCopy.ts';
+import { whyCopy } from './whyCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
 import { valueCopy } from './valueCopy.ts';
@@ -1390,6 +1391,7 @@ const en = {
       safe: 'Is it safe to eat?',
       support: 'Find support',
       visit: 'Open my page',
+      why: 'See what may be behind it',
       cook: (dish: string) => `Cook ${dish}`,
     },
     reply: {
@@ -2287,6 +2289,8 @@ const en = {
   safeFood: safeFoodCopy,
   /** Better help 4: the page she takes to her doctor. */
   visit: visitCopy,
+  /** Why do I feel like this? */
+  why: whyCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

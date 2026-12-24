@@ -63,7 +63,7 @@ import { cleanPlace, placeIn } from '@core/eatingOut.ts';
 import { matchCraving, CRAVINGS, type LibraryCraving, suitableFlips } from '@core/flips.ts';
 import { DOSE_ASK, GLP1_NAMES, tummyKindIn } from '@core/glp1.ts';
 import { symptomIn } from '@core/cycle.ts';
-import { callSignIn, HELP_TOPICS, type HelpTopic, helpTopicIn, worthACall } from '@core/feelGood.ts';
+import { callSignIn, FEEL_GOOD_DIMS, type FeelGoodDim, HELP_TOPICS, type HelpTopic, helpTopicIn, worthACall } from '@core/feelGood.ts';
 import { weekStart } from '@core/days.ts';
 import { type PriceOverrides, proteinShelf } from '@core/proteinValue.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
@@ -71,6 +71,7 @@ import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '
 import { alreadyHad, asksIfSafe, type EatingFor, eatingForIn, riskyDish, safeFoodNamed } from '@core/safeFoods.ts';
 import type { LocalDate } from '@core/types.ts';
 import { asksAboutVisit } from '@core/visit.ts';
+import { asksWhy } from '@core/why.ts';
 
 import { track } from '@/analytics/index.ts';
 import { currentUserId, sessionStore } from '@/auth/session.ts';
@@ -93,7 +94,7 @@ const KEY = 'net-ai/coach/v1';
 export const COACH_KEEP = 60;
 
 export interface CoachAction {
-  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support' | 'visit';
+  kind: CoachActionKind | 'cook' | 'help' | 'safe' | 'support' | 'visit' | 'why';
   /** For "cook": the built-in recipe. */
   recipeKey?: string;
   /** For "out" (Stage 36): the place named, when there was one. */
@@ -102,6 +103,8 @@ export interface CoachAction {
   url?: string;
   /** For "help" (Women part 6): the page of help that fits what they said. */
   help?: HelpTopic;
+  /** For "why": what feels off, when they said. */
+  feel?: FeelGoodDim;
 }
 
 /** A dish the AI made up, kept whole so it can be cooked later. */
@@ -171,6 +174,8 @@ export interface CoachExtras {
   watchSigns?: boolean;
   /** Better help 4: the page for a doctor's visit is for them. */
   visitPage?: boolean;
+  /** The feel-good check-in is on, so "Why do I feel like this?" has days to look at. */
+  whyPage?: boolean;
   prefs: RecipePrefs;
   /** Stage 35: today's dishes from Plan your week, which the path keeps in their place. */
   fixed?: readonly FixedStop[];
@@ -266,6 +271,8 @@ function parseCard(v: unknown): CoachCard | undefined {
   }
 }
 
+const whyAction = (feel: FeelGoodDim | null): CoachAction => (feel ? { kind: 'why', feel } : { kind: 'why' });
+
 function parseMessages(raw: unknown): CoachMessage[] {
   if (!Array.isArray(raw)) return [];
   return raw
@@ -282,6 +289,7 @@ function parseMessages(raw: unknown): CoachMessage[] {
         if (y.kind === 'grab') return [isOpenableLink(y.url) ? { kind: 'grab', url: y.url } : { kind: 'grab' }];
         if (y.kind === 'help') return HELP_TOPICS.some((t) => t === y.help) ? [{ kind: 'help', help: y.help as HelpTopic }] : [];
         if (y.kind === 'safe' || y.kind === 'support' || y.kind === 'visit') return [{ kind: y.kind }];
+        if (y.kind === 'why') return [whyAction(FEEL_GOOD_DIMS.find((d) => d === y.feel) ?? null)];
         return (COACH_ACTIONS as readonly unknown[]).includes(y.kind) ? [{ kind: y.kind as CoachActionKind }] : [];
       });
       const card = parseCard(x.card);
@@ -430,6 +438,9 @@ const OWN_ANSWER: Record<'body' | 'day', readonly CoachTopic[]> = {
   day: ['care', 'medical', 'craving', 'out', 'style', 'money', 'protein', 'calories', 'snack', 'workout', 'meal', 'week', 'streak', 'water', 'weight'],
 };
 
+/** Topics with their own answer, even when the question starts with "why". */
+const WHY_ELSEWHERE: readonly CoachTopic[] = [...OWN_ANSWER.body, 'workout', 'weight'];
+
 /**
  * Women part 6: the page of help a message is about (their cycle, a new baby,
  * perimenopause, feeling tired, stress). Pregnant or breastfeeding, cramps
@@ -495,22 +506,29 @@ export function builtInCoachReply(text: string, ctx: CoachContext, extras: Coach
   // Better help 4: "I'm seeing my doctor Friday" gets the page to take along. A dose is still the prescriber's.
   if (extras.visitPage && topic !== 'care' && !DOSE_ASK.test(text) && asksAboutVisit(text)) return out(copy.visit.coach, [{ kind: 'visit' }]);
 
+  // "Why am I so tired?" gets the page that looks at her own days, next to whatever tip fits.
+  const asked = extras.whyPage && !WHY_ELSEWHERE.includes(topic) ? asksWhy(text) : null;
+  const why = asked ? [whyAction(asked.dim)] : [];
+
   // Stage 46: with the GLP-1 companion on, a tummy question gets a food tip (never medicine advice).
   const tummy = ctx.glp1 && topic !== 'care' && topic !== 'medical' ? tummyKindIn(text) : null;
-  if (tummy) return out(copy.glp1.coachTummy(copy.glp1.tips[tummy]), [{ kind: 'ideas' }]);
+  if (tummy) return out(copy.glp1.coachTummy(copy.glp1.tips[tummy]), [...why, { kind: 'ideas' }]);
   // Stage 47: with cycle-aware mode on, a period symptom gets a food and comfort tip (never a diagnosis).
   const symptom = ctx.cycle && topic !== 'care' && topic !== 'medical' ? symptomIn(text) : null;
-  if (symptom) return out(copy.cycle.coachSymptom(copy.cycle.tips[symptom]), [{ kind: 'ideas' }]);
+  if (symptom) return out(copy.cycle.coachSymptom(copy.cycle.tips[symptom]), [...why, { kind: 'ideas' }]);
 
   // Women part 6: something the app has a page for gets that page.
   const help = coachHelp(text, topic, extras.gentle === true);
-  if (help && !(help === 'energy' && ctx.recovery)) {
+  if (help && (asked || !(help === 'energy' && ctx.recovery))) {
     const page: CoachAction[] = [{ kind: 'help', help }];
     if (worthACall(help, text)) return { ...out(help === 'baby' ? copy.feelGood.coachCall : copy.cycle.coachHeavy, page), urgent: true };
     // A symptom gets the tip for it first, even before cycle mode is on.
     const cramp = help === 'cycle' ? symptomIn(text) : null;
+    if (asked && !cramp) return out(help === 'energy' || help === 'calm' ? copy.why.coach : copy.feelGood.coachHelp[help], [...why, ...page]);
     return out(cramp ? copy.cycle.coachSymptom(copy.cycle.tips[cramp]) : copy.feelGood.coachHelp[help], page);
   }
+
+  if (asked) return out(copy.why.coach, why);
 
   switch (topic) {
     case 'care':
@@ -845,7 +863,7 @@ export async function askCoach(raw: string, day: CoachDay, extras: CoachExtras):
       // An eating-out button opens the power order at the place they named.
       const place = placeIn(text);
       const actions: CoachAction[] = ai.actions.map((kind) => (kind === 'out' && place ? { kind, place } : { kind }));
-      const page = local.actions.find((a) => a.kind === 'help' || a.kind === 'visit');
+      const page = local.actions.find((a) => a.kind === 'help' || a.kind === 'visit' || a.kind === 'why');
       if (page) actions.push(page);
       const card: CoachCard | undefined = ai.dish && !(extras.prefs.expecting && riskyDish(ai.dish)) ? { kind: 'dish', from: 'ai', options: [], index: 0, recipe: ai.dish, listed: false, spin: 0 } : undefined;
       return [withRemembered(msg('coach', ai.reply, withSupport(actions), card), kept)];

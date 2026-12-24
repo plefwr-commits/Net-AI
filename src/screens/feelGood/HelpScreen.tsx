@@ -32,6 +32,7 @@ import { EndedPage } from '@/screens/baby/EndedPage.tsx';
 import { StageCard } from '@/screens/baby/StageCard.tsx';
 import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
 import { VisitLink } from '@/screens/visit/VisitLink.tsx';
+import { WhyRow } from '@/screens/why/WhyLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
@@ -59,7 +60,8 @@ export function HelpScreen() {
   const stage = topic === 'baby' ? babyNow(babyPlan, today) : null;
   if (stage?.kind === 'ended') return <EndedPage profile={profile} onBack={goBack} />;
   // Opened from Coach or a link, the page can be kept on the Health tab, which shows help while the check-in is on.
-  const canKeep = feelGoodOn(data.on, profile.sex) && helpTopicsFor(profile).includes(topic);
+  const checkinOn = feelGoodOn(data.on, profile.sex);
+  const canKeep = checkinOn && helpTopicsFor(profile).includes(topic);
   const kept = data.topics.includes(topic);
   const page = copy.feelGood.pages[topic];
   const baby = topic === 'baby' ? copy.feelGood.pages.baby : null;
@@ -108,6 +110,12 @@ export function HelpScreen() {
         <LinkGroup testID="help-kind">
           <LinkRow testID="help-breathe" icon="flower-outline" title={copy.kind.breatheTitle} line={copy.kind.breaths.settle.detail} onPress={() => router.push('/breathe')} />
           <LinkRow testID="help-for-you" icon="heart-circle-outline" title={copy.kind.title} line={copy.kind.rowLine} onPress={() => router.push('/for-you')} />
+          {checkinOn ? <WhyRow dim="calm" testID="help-why" /> : null}
+        </LinkGroup>
+      ) : null}
+      {topic === 'energy' && checkinOn ? (
+        <LinkGroup>
+          <WhyRow dim="energy" testID="help-why" />
         </LinkGroup>
       ) : null}
       {onTop ? keptNote : null}

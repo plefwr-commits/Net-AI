@@ -1015,6 +1015,26 @@ describe('the built-in coach', () => {
     expect(kinds('what can I make for dinner')).not.toContain('visit');
   });
 
+  it('answers "why am I so tired" with the page that looks at her own days', () => {
+    const hers = { ...extras, whyPage: true };
+    const says = (said: string, who: Partial<Parameters<typeof builtInCoachReply>[2]> = {}, over: Partial<CoachContext> = {}) => builtInCoachReply(said, { ...ctx, ...over }, { ...hers, ...who });
+    const why = (feel?: string) => (feel ? { kind: 'why', feel } : { kind: 'why' });
+    expect(says('Why am I so moody today?')).toMatchObject({ text: copy.why.coach, actions: [why('mood')] });
+    expect(says('why do I feel like this')).toMatchObject({ text: copy.why.coach, actions: [why()] });
+    expect(says('¿Por qué estoy tan hinchada?').actions).toContainEqual(why('gut'));
+    // The page of help stays one tap away, and a cramp keeps its tip.
+    expect(says('Why am I always so tired?')).toMatchObject({ text: copy.why.coach, actions: [why('energy'), { kind: 'help', help: 'energy' }] });
+    const cycle = { day: 26, phase: 'luteal', symptom: null } as never;
+    expect(says('why am I so bloated', {}, { cycle })).toMatchObject({ text: copy.cycle.coachSymptom(copy.cycle.tips.bloating), actions: [why('gut'), { kind: 'ideas' }] });
+    // Not in an app without the check-in, and never before a sign that needs a call or someone who needs help now.
+    expect(says('Why am I so moody today?', { whyPage: false }).actions.map((a) => a.kind)).not.toContain('why');
+    expect(says('why am I so tired and dizzy and bleeding', { gentle: true, eatingFor: 'pregnant', watchSigns: true })).toMatchObject({ urgent: true, actions: [{ kind: 'help', help: 'baby' }] });
+    expect(says('why am I so tired, my periods are really heavy')).toMatchObject({ text: copy.cycle.coachHeavy, urgent: true });
+    expect(says('why am I so sad, I want to die').text).toBe(r.crisis);
+    // A question about food keeps its own answer.
+    for (const said of ['why is protein important', 'why am I craving chocolate', 'why am I not losing weight']) expect([said, says(said).actions.map((a) => a.kind).includes('why')]).toEqual([said, false]);
+  });
+
   it('gives a page of help to what fits one, and its own answer to the rest (Women part 6)', () => {
     const help = (text: string, over: Partial<CoachContext> = {}, more = {}) => builtInCoachReply(text, { ...ctx, ...over }, { ...extras, ...more }).actions.find((a) => a.kind === 'help')?.help ?? null;
     expect(help('my cramps are bad')).toBe('cycle');

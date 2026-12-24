@@ -460,3 +460,51 @@ Men see no change.
 Private: what she writes stays on the phone (`net-ai/visit/v1`) and goes with the account, along
 with the PDFs. No usage event says that the page was opened, filled in or shared; when Coach's
 button opens it, that counts as a page of help and no more. The rules are in `core/visit.ts`.
+
+## Part 12: why do I feel like this?
+
+On a rough day, what helps first is knowing it isn't for no reason. The app already had her nights,
+her stress, her cycle and her meals, each on its own screen. This page puts them next to how she
+feels today.
+
+- **One tap on a rough day.** After a low answer, the check-in on Today and in Foods for today has a
+  button: Why do I feel like this? On a good day it isn't there. The pages for feeling tired and for
+  stress and sleep lead to it too, and so does Coach, who answers "why am I so tired?" with it.
+- **What feels off** starts on her lowest answer: tired, low, stressed, tummy trouble or slept badly.
+  She can tap another.
+- **What may be behind it:** up to three things she noted herself. A rough night (or several), hot
+  flashes, a period, a heavy day or the days before one, stress, nothing logged yet or a long time
+  since a meal, late caffeine or a drink the day before, a hard workout, little water, iron or fiber,
+  a pregnancy or a new baby, the days after a weekly shot. Each says what is common, with "may" and
+  "often".
+- **Her own days next to it.** From ten check-ins on, a clue is held against her last 60 days: low
+  energy on 7 of 8 days like this, and on 3 of 16 others. It shows only when both sides have at least
+  four days and the difference is clear. When there are at least seven on each side and no difference
+  to speak of, that clue steps back to "Less likely today". A day that can't say is left out: no
+  meals logged isn't the same as no wine.
+- **She has the last word.** "Not this time" puts one away and brings the next. Said three times more
+  often than "Sounds right", a clue waits behind the others.
+- **One small thing** that fits the clue, the feeling and the time of day: lie down for ten minutes,
+  three slow breaths, something with iron. Doing it adds a flower to the week's bouquet.
+- **When to call a doctor** for that feeling, with her page for the visit. After several heavy days,
+  people to talk to come first. A headache or swelling while pregnant is said above everything.
+- **When nothing stands out,** it says so, says she did nothing wrong, and says what it often is.
+
+It never names a condition, never says that something causes something, and never points at eating
+less: a long time without food is a reason to eat.
+
+What it rests on: ACOG and MedlinePlus for the days before a period, womenshealth.gov for sleep,
+hormones, pregnancy and iron, the NHS for when tiredness is worth a visit, the NIMH for low mood that
+lasts two weeks, the Sleep Foundation for caffeine and alcohol, the APA and Harvard Health for stress
+and the tummy. A doctor should read it before launch (LAUNCH.md).
+
+Men see no change unless they turned the check-in on.
+
+Private: what she says about a clue stays on the phone (`net-ai/why/v1`). The page is worked out
+there each time and isn't kept, and no usage event says that it was opened. When Coach's button opens
+it, that counts as a page of help and no more. The rules are in `core/why.ts`.
+
+While checking that it goes with the account, a gap turned up: after Delete account, the day's water
+glasses, the level, the badges shown and the reminder times stayed on the phone. Now everything saved
+for the account goes, and `tests/ui/deleteAccount.test.tsx` reads the names from the code, so a new
+one is checked by itself.
