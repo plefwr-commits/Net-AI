@@ -353,7 +353,6 @@ export const esPart1: Part1 = {
   },
   progress: {
     title: 'Tu progreso',
-    subtitle: 'Todo por lo que estuviste presente.',
     views: { week: 'Semana', moves: 'Movimiento' },
     startTitle: 'Tu historia empieza con una comida',
     startLine: 'Regístrala y hoy se ilumina. Esto es lo que crece desde ahí.',
@@ -374,7 +373,6 @@ export const esPart1: Part1 = {
     target: (grams: number) => `Objetivo ${formatGrams(grams)}`,
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${formatGrams(grams)} de proteína${hit ? ', objetivo logrado' : ''}`,
     bestDay: (weekday: string, grams: number) => `Mejor día de proteína: ${weekday}, ${formatGrams(grams)}`,
-    noProteinYet: 'Registra una comida y tu proteína aparece aquí.',
     gridTitle: 'Últimas 4 semanas',
     legendLogged: 'Registrado',
     legendProtein: 'Proteína lograda',

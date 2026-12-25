@@ -342,6 +342,9 @@ function rise(a: readonly number[], b: readonly number[]): { by: number; size: n
 
 const isClear = (r: { by: number; size: number }) => r.by >= CLEAR && r.size >= SURE;
 
+/** Whether `now` is clearly higher than `before`, by the same rule a test's answer uses. */
+export const clearRise = (before: readonly number[], now: readonly number[]): boolean => isClear(rise(before, now));
+
 /** How the test's days felt next to the two weeks before it. */
 export function testResult(test: WeekTest, input: TestInput): TestResult | null {
   const start = testStart(test, input);

@@ -1,11 +1,16 @@
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Sharing from 'expo-sharing';
 import { captureRef } from 'react-native-view-shot';
 
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { track } from '@/analytics/index.ts';
+import { setNumbersOff } from '@/calm/calm.ts';
+import { clearFeelGood } from '@/feelGood/feelGood.ts';
+import { clearKind } from '@/kind/kind.ts';
+import { clearWeekTests } from '@/why/weekTests.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { earlierLogStore, logMeal } from '@/meals/mealActions.ts';
@@ -44,12 +49,13 @@ afterEach(() => {
 });
 
 describe('Your progress', () => {
-  it('shows the week from what Home already has: days logged, protein days, the streak and the best day', async () => {
+  it('shows the week from what Home already has: the sentence, the other numbers, the streak and the best day', async () => {
     homeDataStore.set({
       server: {
         ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'),
         recentFrom: '2026-10-28T18:00:00.000Z',
         recentMeals: [on('2026-11-30', 120), on('2026-12-01', 60), on('2026-12-02', 130)],
+        recentWorkouts: [workout({ id: 'w-1', date: '2026-12-01', minutes: 30 })],
         milestones: ['first_meal', 'first_protein_hit'],
       },
       status: 'ready',
@@ -57,8 +63,13 @@ describe('Your progress', () => {
     });
     await render(<ProgressScreen />);
     expect(track).toHaveBeenCalledWith('progress_viewed');
-    expect(screen.getByTestId('progress-days').props.accessibilityLabel).toBe('Days logged: 3 of 7');
+    // The sentence says the days logged, so the numbers beside it don't.
+    expect(screen.getByTestId('week-story-line').props.children).toBe('You logged 3 days, and each one counts.');
+    expect(screen.getByTestId('week-story-days').props.accessibilityLabel).toBe('The days: Monday; Tuesday; Wednesday');
+    expect(screen.queryByTestId('progress-days')).toBeNull();
     expect(screen.getByTestId('progress-protein').props.accessibilityLabel).toBe('Protein days: 2');
+    expect(screen.getByTestId('progress-moved').props.accessibilityLabel).toBe('Active days: 1');
+    expect(screen.queryByTestId('progress-swaps')).toBeNull(); // never a zero
     expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toBe('Streak: 3 days. Best: 3 days. 1 of 3 streak freezes');
     expect(screen.getByTestId('bar-2026-12-02').props.accessibilityLabel).toBe('Wednesday: 130g protein, target hit');
     expect(screen.getByTestId('bar-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 60g protein');
@@ -71,11 +82,12 @@ describe('Your progress', () => {
     expect(allText(screen.getByTestId('rewards-entry')).join(' ')).toContain('Level 2');
   });
 
-  it('never shows calories, and its one amber button shares', async () => {
+  it('never shows calories, and its one gold button is the next step', async () => {
     homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentMeals: [on('2026-12-02', 40)] }, status: 'ready', loads: 1 });
     await render(<ProgressScreen />);
     expect(text()).not.toMatch(BANNED);
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    expect(screen.getByTestId('week-step-go')).toBeTruthy();
   });
 
   it('starts with what grows here and one way to begin, never zeros or locks', async () => {
@@ -282,5 +294,105 @@ describe('Share your progress', () => {
     await fireEvent.press(screen.getByTestId('progress-view-moves'));
     expect(screen.getByTestId('moves-empty').props.children).toBe('Your first Power Up sets your first personal best.');
     expect(screen.getByTestId('moves-streak').props.accessibilityLabel).toBe('Power Up this week to start a streak');
+  });
+});
+
+describe('How your week went', () => {
+  const FEEL = 'net-ai/feel-good/v1/user-1';
+  const TESTS = 'net-ai/week-tests/v1/user-1';
+  const KIND = 'net-ai/kind/v1/user-1';
+  const day = (back: number) => new Date(Date.parse('2026-12-02T12:00:00Z') - back * 86_400_000).toISOString().slice(0, 10);
+  const felt = (now: number[], before: number[] = [], dim = 'energy') =>
+    [...now, ...before].map((v, i) => ({ date: day(i), sleep: 3, energy: 3, mood: 3, calm: 3, gut: 3, craving: null, at: `${day(i)}T14:00:00.000Z`, [dim]: v }));
+  const put = (key: string, value: unknown) => AsyncStorage.setItem(key, JSON.stringify(value));
+
+  const clear = async () => {
+    await Promise.all([clearFeelGood('user-1', { erase: true }), clearKind('user-1', { erase: true }), clearWeekTests('user-1', { erase: true })]);
+    await AsyncStorage.clear();
+  };
+  beforeEach(async () => {
+    await clear();
+    await cacheProfile(profile);
+  });
+  afterEach(() => act(clear));
+
+  async function open(meals = [0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12].map((b) => on(day(b), 60)), workouts: ReturnType<typeof workout>[] = []) {
+    homeDataStore.set({
+      server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), recentFrom: '2026-10-28T18:00:00.000Z', recentMeals: meals, recentWorkouts: workouts },
+      status: 'ready',
+      loads: 1,
+    });
+    await render(<ProgressScreen />);
+    await screen.findByTestId('week-story-line');
+  }
+  const line = () => screen.getByTestId('week-story-line').props.children;
+  const step = () => screen.getByTestId('week-step-title').props.children;
+
+  it('says a feeling that went up, with her own answers under it', async () => {
+    await put(FEEL, { on: null, topics: [], asked: true, days: felt([4, 4, 3, 4, 5], [2, 2, 3, 2, 3, 2, 2]).map((d, i) => (i > 4 ? { ...d, date: day(i + 2) } : d)) });
+    await open();
+    expect(line()).toBe('You had more energy than the week before.');
+    expect(screen.getByTestId('week-story-more').props.children).toBe('4 out of 5 on your check-ins, up from 2.3.');
+    expect(screen.getByTestId('week-story-days').props.accessibilityLabel).toBe('The days: Saturday, Great; Sunday, Good; Monday, Okay; Tuesday, Good; Wednesday, Good');
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('meets a heavy week with "Why do I feel like this?" and a way to support, and counts neither', async () => {
+    await put(FEEL, { on: null, topics: [], asked: true, days: felt([2, 2, 1, 2, 2], [], 'mood') });
+    await open();
+    expect(line()).toBe('It was a heavy week, and you still took care of yourself every day.');
+    await fireEvent.press(screen.getByTestId('week-step-go'));
+    expect(router.push).toHaveBeenCalledWith('/why');
+    await fireEvent.press(screen.getByTestId('week-step-support'));
+    expect(router.push).toHaveBeenCalledWith('/support');
+    expect((track as jest.Mock).mock.calls).toEqual([['progress_viewed']]);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+  });
+
+  it('brings a finished 7-day test forward', async () => {
+    await put(FEEL, { on: null, topics: [], asked: true, days: felt(Array.from({ length: 14 }, () => 3)) });
+    await put(TESTS, { tests: [{ change: 'bedEarly', dim: 'energy', clue: 'night', asked: day(9), more: null, did: {}, remind: false, verdict: null }] });
+    await open();
+    expect(step()).toBe('Your 7 days are done');
+    await fireEvent.press(screen.getByTestId('week-step-go'));
+    expect(router.push).toHaveBeenCalledWith('/seven-days');
+  });
+
+  it('puts the chart under a sentence about protein, once', async () => {
+    await open([0, 1, 2, 4, 5].map((b) => on(day(b), 120)).concat([8, 9, 11].map((b) => on(day(b), 60))));
+    expect(line()).toBe('You hit your protein on 5 of the last 7 days.');
+    expect(screen.getByTestId('week-story-more').props.children).toBe('5 more days than the week before.');
+    expect(screen.getAllByTestId(`bar-${day(0)}`)).toHaveLength(1);
+    expect(screen.getByTestId('best-day')).toBeTruthy();
+    expect(text()).not.toContain('Protein each day');
+    expect(screen.queryByTestId('progress-protein')).toBeNull();
+  });
+
+  it('never says a protein number with numbers off', async () => {
+    await act(async () => setNumbersOff(true, 'settings'));
+    await open([0, 1, 2, 4, 5].map((b) => on(day(b), 120)));
+    expect(line()).toBe('You showed up on 5 of the last 7 days.');
+    expect(screen.queryByTestId('progress-protein')).toBeNull();
+    await act(async () => setNumbersOff(false, 'settings'));
+  });
+
+  it('lets a quiet week be quiet: no empty chart, no zeros, and one easy way back', async () => {
+    await open([20, 21, 22].map((b) => on(day(b), 60)));
+    expect(line()).toBe('It was a quiet week, and that is okay.');
+    expect(screen.queryByTestId('progress-also')).toBeNull();
+    expect(screen.queryByTestId(`bar-${day(0)}`)).toBeNull();
+    expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toContain('Best streak: 3 days. One meal restarts it.');
+    await fireEvent.press(screen.getByTestId('week-step-go'));
+    expect(router.push).toHaveBeenCalledWith('/log');
+  });
+
+  it('keeps feelings and kind days off a page that does not check in', async () => {
+    await cacheProfile({ ...profile, sex: 'male' });
+    await put(FEEL, { on: null, topics: [], asked: true, days: felt([2, 2, 1, 2, 2], [], 'mood') });
+    await put(KIND, { days: [0, 1, 2].map((b) => ({ date: day(b), kind: 'sun', breath: false, note: null })), turn: null, shortBreaths: false });
+    await open(undefined, [workout({ id: 'w-1', date: day(0), minutes: 30 })]);
+    expect(line()).toBe('You showed up every day this week.');
+    expect(screen.queryByTestId('progress-kind')).toBeNull();
+    expect(screen.queryByTestId('week-step-support')).toBeNull();
   });
 });

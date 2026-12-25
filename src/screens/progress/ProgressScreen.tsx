@@ -1,12 +1,13 @@
-// Your progress: the last 7 days and the last 4 weeks, from the data Home
-// already has (no request). Only what's worth repeating: days logged, protein,
-// swaps and streaks. Never calories, weight or "days under max". Levels, badges
-// and trophies are on the Rewards page, one tap from here.
+// Your progress, from the data Home already has (no request). It opens with one
+// sentence about the last 7 days and one next step (WeekStoryCard.tsx); the
+// numbers, the chart and the last 4 weeks come after. Only what's worth
+// repeating: never calories, weight or "days under max". Levels, badges and
+// trophies are on the Rewards page, one tap from here.
 // Each day of the 4-week grid opens its day sheet (Stage 9). Your moves (Stage
 // 10) shows Power Up minutes, bests and your workouts to repeat.
 
 import { Redirect, router, useIsFocused, useLocalSearchParams } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { Fragment, type ReactNode, useEffect, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { addDays, isoWeekday, toAppDay, weekStart as weekStartOf } from '@core/days.ts';
@@ -26,6 +27,7 @@ import { AppText } from '@/components/AppText.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { IconTile } from '@/components/IconTile.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -36,7 +38,7 @@ import { FlameIcon, flameTier } from '@/components/StreakFlame.tsx';
 import { FreezeCrystals } from '@/components/FreezeCrystal.tsx';
 import { towardNext } from '@core/freezes.ts';
 import { FREEZE_EVERY, FREEZE_MAX } from '@core/streak.ts';
-import { copy, formatNumber } from '@/copy/en-US.ts';
+import { copy } from '@/copy/en-US.ts';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { useDaySheet } from '@/days/useDaySheet.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
@@ -45,6 +47,10 @@ import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
+import { useKind } from '@/kind/kind.ts';
+import { type WeekNow, weekNow } from '@/progress/weekNow.ts';
+import { useWeekTests } from '@/why/weekTests.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { PlatesEntry } from '@/screens/photos/PlatesEntry.tsx';
 import { WrappedEntry } from '@/screens/wrapped/WeekWrappedScreen.tsx';
@@ -55,7 +61,7 @@ import { useStore } from '@/state/store.ts';
 import { DaySheetHost } from '@/screens/home/DaySheetHost.tsx';
 import { colorMap } from '@/theme/perLook.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
 import { useRecovery } from '@/recovery/recovery.ts';
 import { muscleNow } from '@/recovery/recoveryNow.ts';
@@ -64,6 +70,7 @@ import { MuscleWeeks } from '@/screens/recovery/MuscleCard.tsx';
 import { MovesCard } from './MovesCard.tsx';
 import { ShareSheet } from './ShareSheet.tsx';
 import { ProteinBars } from './ProteinBars.tsx';
+import { WeekStepCard, WeekStoryCard } from './WeekStoryCard.tsx';
 
 const MINUTE_MS = 60_000;
 const CELL: Record<GridState, string> = colorMap(() => ({
@@ -103,6 +110,32 @@ function Stat({ label, value, testID }: { label: string; value: string; testID: 
         {label}
       </AppText>
     </View>
+  );
+}
+
+const ALSO: Record<WeekNow['also'][number]['key'], { testID: string; label: string }> = {
+  logged: { testID: 'progress-days', label: copy.progress.daysLogged },
+  protein: { testID: 'progress-protein', label: copy.progress.proteinDays },
+  moved: { testID: 'progress-moved', label: copy.weekStory.activeDays },
+  kind: { testID: 'progress-kind', label: copy.weekStory.kindDays },
+  flips: { testID: 'progress-swaps', label: copy.progress.swaps },
+};
+
+/** What else the week had, beside what the sentence says. Never a zero, and never one number on its own. */
+function AlsoThisWeek({ also, children }: { also: WeekNow['also']; /** The streak. */ children: ReactNode }) {
+  if (also.length < 2) return children;
+  return (
+    <Section title={copy.weekStory.also}>
+      <Card style={styles.stats} testID="progress-also">
+        {also.map(({ key, n }, i) => (
+          <Fragment key={key}>
+            {i > 0 ? <View style={styles.rule} /> : null}
+            <Stat testID={ALSO[key].testID} label={ALSO[key].label} value={key === 'logged' ? copy.progress.daysLoggedValue(n, PROGRESS_DAYS) : String(n)} />
+          </Fragment>
+        ))}
+      </Card>
+      {children}
+    </Section>
   );
 }
 
@@ -148,13 +181,17 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const daySheet = useDaySheet(useIsFocused());
   const calm = useCalm();
   const recoveryKept = useRecovery();
+  const foods = useFoodsNow();
+  const kind = useKind();
+  const { tests, loaded: testsLoaded } = useWeekTests();
 
   useEffect(() => {
     track('progress_viewed');
   }, []);
 
-  if (!profile) return <Redirect href="/" />;
-  if (waiting) return <HoldingScreen title={copy.progress.title} line={copy.progress.subtitle} tab={inTab} />;
+  if (!profile || !foods) return <Redirect href="/" />;
+  // The sentence waits for everything it could be about, so it never changes while it's being read.
+  if (waiting || foods.waiting || !kind.loaded || !testsLoaded) return <HoldingScreen title={copy.progress.title} tab={inTab} />;
 
   const { merged, state } = homeNow(profile, data.server, ops, timeZone, nowMs);
   const today = toAppDay(nowMs, timeZone).date;
@@ -175,8 +212,11 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
     }),
     kept,
   );
-  const streakValue = copy.progress.streakValue(state.streak.current);
-  const bestStreak = copy.progress.bestStreak(Math.max(state.streak.best, state.streak.current));
+  // Between streaks the best one is what there is to show: never a zero.
+  const best = Math.max(state.streak.best, state.streak.current);
+  const streakGoing = state.streak.current > 0;
+  const streakTitle = streakGoing ? `${copy.progress.streak}: ${copy.progress.streakValue(state.streak.current)}` : copy.weekStory.bestStreak(best);
+  const streakLine = streakGoing ? copy.progress.bestStreak(best) : copy.weekStory.newStreak;
   // Stage 48: the muscle streak's last eight weeks, once they've lifted lately (or have a streak).
   const { muscle } = muscleNow({
     workouts: [...merged.workouts.values()],
@@ -194,62 +234,66 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
   if (merged.days.length === 0 && merged.meals.size === 0 && merged.workoutDays.length === 0) return <ProgressStart tab={inTab} />;
 
+  const now = weekNow({ foods, merged, state, kind: kind.days, mornings: checkins, tests, numbersOff: calm.numbersOff, flips: progress.swaps });
+  // With no protein in seven days there's no chart to draw: the sentence says how the week was.
+  const chart = progress.bestDay ? (
+    <>
+      <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
+      <AppText variant="small" weight="semibold" tone="protein" testID="best-day">
+        {copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)}
+      </AppText>
+    </>
+  ) : null;
+
   return (
     <View style={styles.root}>
-      <Screen
-        tab={inTab}
-        back={inTab ? undefined : goBack}
-        footer={
-          <PrimaryButton
-            testID="open-share"
-            label={copy.share.button}
-            onPress={() => setSharing(true)}
-            leading={<Icon name="share-outline" tint={color.onPrimary} />}
-          />
-        }
-      >
-        <ScreenHeader title={copy.progress.title} line={copy.progress.subtitle} />
+      <Screen tab={inTab} back={inTab ? undefined : goBack}>
+        <ScreenHeader title={copy.progress.title} />
         <Segmented testID="progress-view" options={PROGRESS_VIEWS.map((v) => ({ value: v, label: copy.progress.views[v] }))} value={view} onChange={(v) => setPicked({ asked: params.at, view: v })} />
 
         {view === 'week' ? (
           <>
-            {/* The numbers come first: this week, then the streak. */}
-            <View style={styles.section}>
-              <Card style={styles.stats}>
-                <Stat testID="progress-days" label={copy.progress.daysLogged} value={copy.progress.daysLoggedValue(progress.daysLogged, PROGRESS_DAYS)} />
-                <View style={styles.rule} />
-                <Stat testID="progress-protein" label={copy.progress.proteinDays} value={String(progress.proteinDaysHit)} />
-                <View style={styles.rule} />
-                <Stat testID="progress-swaps" label={copy.progress.swaps} value={formatNumber(progress.swaps)} />
-              </Card>
-              <Pressable
-                testID="progress-streak"
-                accessibilityRole="button"
-                accessibilityLabel={`${copy.progress.streak}: ${streakValue}. ${bestStreak}. ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
-                accessibilityHint={copy.freezes.openHint}
-                onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
-                style={({ pressed }) => [styles.streak, { opacity: pressed ? opacity.pressed : opacity.full }]}
-              >
-                <FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />
-                <View style={styles.flex}>
-                  <AppText variant="bodyLarge" weight="semibold">
-                    {`${copy.progress.streak}: ${streakValue}`}
-                  </AppText>
-                  <AppText variant="small" tone="secondary">
-                    {bestStreak}
-                  </AppText>
-                </View>
-                <FreezeCrystals
-                  held={state.streak.freezes}
-                  max={FREEZE_MAX}
-                  toward={towardNext(state.streak, FREEZE_EVERY)}
-                  every={FREEZE_EVERY}
-                  accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
-                  testID="progress-freezes"
-                />
-                <Icon name="chevron-forward" tint={color.textMuted} small />
-              </Pressable>
+            {/* How the week went, then the one thing to do next. Numbers and charts come after. */}
+            <View style={styles.top}>
+              <FadeIn>
+                <WeekStoryCard story={now.story} today={today} numbersOff={calm.numbersOff} chart={chart} />
+              </FadeIn>
+              <FadeIn delayMs={duration.normal}>
+                <WeekStepCard now={now} wrappedWeek={wrappedWeekStart} />
+              </FadeIn>
             </View>
+
+            <AlsoThisWeek also={now.also}>
+              {best > 0 ? (
+                <Pressable
+                  testID="progress-streak"
+                  accessibilityRole="button"
+                  accessibilityLabel={`${streakTitle}. ${streakLine}${streakGoing ? '.' : ''} ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
+                  accessibilityHint={copy.freezes.openHint}
+                  onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
+                  style={({ pressed }) => [styles.streak, { opacity: pressed ? opacity.pressed : opacity.full }]}
+                >
+                  <FlameIcon lit={state.streak.current > 0} tier={flameTier(state.streak.current)} />
+                  <View style={styles.flex}>
+                    <AppText variant="bodyLarge" weight="semibold">
+                      {streakTitle}
+                    </AppText>
+                    <AppText variant="small" tone="secondary">
+                      {streakLine}
+                    </AppText>
+                  </View>
+                  <FreezeCrystals
+                    held={state.streak.freezes}
+                    max={FREEZE_MAX}
+                    toward={towardNext(state.streak, FREEZE_EVERY)}
+                    every={FREEZE_EVERY}
+                    accessibilityLabel={copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}
+                    testID="progress-freezes"
+                  />
+                  <Icon name="chevron-forward" tint={color.textMuted} small />
+                </Pressable>
+              ) : null}
+            </AlsoThisWeek>
 
             {/* Stage 45: with numbers off, the protein chart steps aside for hunger and fullness. */}
             {calm.numbersOff ? (
@@ -263,16 +307,9 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                   </AppText>
                 </Card>
               </Section>
-            ) : (
+            ) : now.story.key === 'protein' || !progress.bestDay ? null : (
               <Section title={copy.progress.chartTitle}>
-                <Card style={styles.card}>
-                  <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
-                  <AppText variant="small" weight="semibold" tone={progress.bestDay ? 'protein' : 'muted'} testID="best-day">
-                    {progress.bestDay
-                      ? copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)
-                      : copy.progress.noProteinYet}
-                  </AppText>
-                </Card>
+                <Card style={styles.card}>{chart}</Card>
               </Section>
             )}
 
@@ -317,9 +354,11 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
               </Card>
             </Section>
             <LinkGroup>
-              <WrappedEntry weekStart={wrappedWeekStart} />
+              {/* One way in is enough when the next step already opens it. */}
+              {now.step.key === 'story' ? null : <WrappedEntry weekStart={wrappedWeekStart} />}
               <LinkRow testID="rewards-entry" icon="gift-outline" title={copy.rewards.title} line={copy.rewards.entry(copy.levels.badge(level.level), cardsHeld(gifts.opened).length)} onPress={() => router.push('/rewards')} />
               <PlatesEntry />
+              <LinkRow testID="open-share" icon="share-outline" title={copy.share.button} line={copy.weekStory.shareLine} onPress={() => setSharing(true)} />
             </LinkGroup>
           </>
         ) : null}
@@ -364,7 +403,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
 const styles = sheet(() => ({
   root: { flex: 1 },
-  section: { gap: spacing.sm },
+  top: { gap: spacing.md },
   stats: { flexDirection: 'row', alignItems: 'stretch', gap: spacing.none, paddingHorizontal: spacing.sm },
   stat: { flex: 1, gap: spacing.xxs, paddingHorizontal: spacing.xs },
   rule: { width: size.hairline, backgroundColor: color.border },

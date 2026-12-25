@@ -42,6 +42,7 @@ import { rewardsCopy } from './rewardsCopy.ts';
 import { eatCopy } from './eatCopy.ts';
 import { scanCopy } from './scanCopy.ts';
 import { whyCopy } from './whyCopy.ts';
+import { weekStoryCopy } from './weekStoryCopy.ts';
 import { weekTestCopy } from './weekTestCopy.ts';
 import { perimenopauseCopy } from './perimenopauseCopy.ts';
 import { photosCopy } from './photosCopy.ts';
@@ -435,7 +436,6 @@ const en = {
   },
   progress: {
     title: 'Your progress',
-    subtitle: 'Everything you showed up for.',
     views: { week: 'Week', moves: 'Moves' } as Record<'week' | 'moves', string>,
     startTitle: 'Your story starts with one meal',
     startLine: 'Log it and today lights up. Here is what grows from there.',
@@ -456,7 +456,6 @@ const en = {
     target: (grams: number) => `Target ${formatGrams(grams)}`,
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${formatGrams(grams)} protein${hit ? ', target hit' : ''}`,
     bestDay: (weekday: string, grams: number) => `Best protein day: ${weekday}, ${formatGrams(grams)}`,
-    noProteinYet: 'Log a meal and your protein shows up here.',
     gridTitle: 'Last 4 weeks',
     legendLogged: 'Logged',
     legendProtein: 'Protein hit',
@@ -2228,6 +2227,7 @@ const en = {
   /** Why do I feel like this? */
   why: whyCopy,
   weekTest: weekTestCopy,
+  weekStory: weekStoryCopy,
   dinner: dinnerCopy,
   rewards: rewardsCopy,
   eat: eatCopy,

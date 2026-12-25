@@ -617,7 +617,7 @@ export function WrappedEntry({ weekStart }: { weekStart: LocalDate }) {
   return (
     <LinkRow
       testID="wrapped-entry"
-      icon="gift-outline"
+      icon="book-outline"
       iconTone="accent"
       title={copy.wrapped.progressTitle}
       line={copy.wrapped.progressLine}

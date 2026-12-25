@@ -131,7 +131,6 @@ export const warmCopy: Part<Copy> = {
     how: ['Each day you log: +20', 'Each meal: +10 (up to 6 a day)', 'Every 5g of protein: +1 (up to 200g a day)', 'Each flip: +25', 'Each workout or walk: +15 (up to 2 a day)'],
   },
   progress: {
-    subtitle: 'Everything you did for yourself.',
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${g(grams)} protein${hit ? ', all of it' : ''}`,
     legendProtein: 'Protein done',
     cell: (day: string, state: 'none' | 'logged' | 'protein') => `${day}: ${state === 'protein' ? 'all your protein' : state === 'logged' ? 'logged' : 'nothing logged yet'}`,
@@ -785,6 +784,16 @@ export const warmCopy: Part<Copy> = {
       best > 1 ? `Your level, badges and ${best}-day best streak are waiting. One meal is all it takes.` : 'Your level and badges are waiting. One meal is all it takes.',
     toastTitle: "You're back",
     toastBody: (points: number) => `+${points} points for coming back and keeping at it.`,
+  },
+  weekStory: {
+    protein: (days: number) => `You got all your protein ${days >= 7 ? 'every day this week' : `on ${days} of the last 7 days`}.`,
+    logged: (days: number) => `You logged your meals ${days >= 7 ? 'every day this week' : `on ${days} of the last 7 days`}.`,
+    steps: {
+      protein: { title: 'Add a protein-rich food to your next meal.' },
+      moving: { title: 'Take a short walk. Dancing counts too.', button: 'Log some movement' },
+      log: { title: 'Log one meal today.' },
+      story: { title: 'You looked after yourself today. See your week as a story.' },
+    },
   },
   freezes: { earnedTitle: 'You earned a freeze', nice: 'Nice' },
   invites: { friendGoing: '+1 month for you both', friendGoingFull: 'Settled in', openedGo: 'Start using it' },

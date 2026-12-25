@@ -640,3 +640,35 @@ experiment that was going in the lab can be finished.
 
 Private: the tests stay on the phone (`net-ai/week-tests/v1`) and go with the account. Coach doesn't see them, and
 no usage event says that one was started, stopped or finished.
+
+## Part 18: Progress starts with a sentence
+
+Progress opened with numbers and charts, and she had to work out what they meant. Now it says it: one sentence
+about her last seven days, one next step, and only then the numbers.
+
+- **The sentence** says the thing most worth hearing: a feeling that went up, one that was good on most days, or
+  what she did on most days (a minute for herself, protein, moving, showing up). The days it's true for are drawn
+  under it: a small flower a day in the blush look, a gold mark in the marble one, her own faces for a feeling,
+  the week's bars for protein.
+- **It meets the week she had.** A heavy one says she still took care of herself, a break says she came back, and
+  a quiet one says that is okay. A first week has its own words.
+- **One next step**, with the page's one gold button. Food first when her days ran light; "Why do I feel like
+  this?" and Find support in a heavy week; her 7-day test when it's going or done; one small change when a
+  feeling was low all week; otherwise the same next thing the Health score would say, so the two never disagree.
+  When today has it all, it opens Week Wrapped.
+- **Also this week** has the other numbers, never the one the sentence said, never a zero, never one on its own.
+  A chart with nothing in it isn't drawn, and between streaks the best streak shows instead of a zero.
+- Sharing is a row at the end now. On Moves, the gold button logs a workout.
+
+How it stays honest (`core/weekStory.ts`):
+
+- It never says a week had less than the one before, or what was missing from it.
+- "Better than the week before" uses the same test as her 7-day answers: four check-ins on each side, a rise
+  clearly bigger than her days' own ups and downs, and a week that was at least okay.
+- While her days run light, moving is never what it praises and food is the only step. With numbers off, protein
+  is never the sentence.
+
+Men get the same page in the sporty words, without feelings or kind days unless they turned the check-in on.
+
+Private: the sentence and the step are worked out on the phone from what's already there. Nothing new is kept,
+sent or counted.

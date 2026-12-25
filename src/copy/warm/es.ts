@@ -140,7 +140,6 @@ export const warmCopyEs: Part<Copy> = {
     ],
   },
   progress: {
-    subtitle: 'Todo lo que hiciste por ti.',
     bar: (weekday: string, grams: number, hit: boolean) => `${weekday}: ${g(grams)} de proteína${hit ? ', completa' : ''}`,
     legendProtein: 'Proteína lista',
     cell: (day: string, state: 'none' | 'logged' | 'protein') => `${day}: ${state === 'protein' ? 'toda tu proteína' : state === 'logged' ? 'registrado' : 'nada registrado todavía'}`,
@@ -803,6 +802,16 @@ export const warmCopyEs: Part<Copy> = {
       best > 1 ? `Tu nivel, tus insignias y tu mejor racha de ${best} días te esperan. Con una comida basta.` : 'Tu nivel y tus insignias te esperan. Con una comida basta.',
     toastTitle: 'Ya estás de vuelta',
     toastBody: (points: number) => `+${points} puntos por volver y seguir.`,
+  },
+  weekStory: {
+    protein: (days: number) => `Comiste toda tu proteína ${days >= 7 ? 'todos los días de esta semana' : `${days} de los últimos 7 días`}.`,
+    logged: (days: number) => `Registraste tus comidas ${days >= 7 ? 'todos los días de esta semana' : `${days} de los últimos 7 días`}.`,
+    steps: {
+      protein: { title: 'Agrega algo con mucha proteína a tu próxima comida.' },
+      moving: { title: 'Sal a caminar un poco. Bailar también cuenta.', button: 'Registrar movimiento' },
+      log: { title: 'Registra una comida hoy.' },
+      story: { title: 'Hoy cuidaste de ti. Mira tu semana como una historia.' },
+    },
   },
   freezes: { earnedTitle: 'Ganaste un protector', nice: 'Qué bien' },
   invites: { friendGoing: '+1 mes para los dos', friendGoingFull: 'Ya es parte', openedGo: 'Empezar a usarla' },

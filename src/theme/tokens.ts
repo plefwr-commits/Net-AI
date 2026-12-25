@@ -487,6 +487,8 @@ function paintFlower(p: Palette) {
     line: p.petalLine,
     lineWidth: 0.9,
     veinWidth: 0.6,
+    /** Around a day's small flower on Progress, which is drawn a third of the size. */
+    dayWidth: 2.4,
     /** Petals, outside in. */
     outer: p.petalOuter,
     middle: p.petalMiddle,
@@ -994,6 +996,8 @@ export const size = {
   flowerBig: 264,
   /** "Test this for 7 days": a day's face, the answer's chart, its dots, and the faces beside it. */
   testFace: 34,
+  /** Progress: a day's flower, gold mark or face under the week's sentence. */
+  storyMark: 34,
   testChart: 96,
   testDot: 9,
   testAxisFace: 20,

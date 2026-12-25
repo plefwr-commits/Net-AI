@@ -3,17 +3,20 @@
 
 import { addDays } from '@core/days.ts';
 import type { TestInput } from '@core/weekTest.ts';
+import type { WhyInput } from '@core/why.ts';
 
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { feelDays, type FeelNow, feelNow, useFeel } from '@/feel/feel.ts';
 import { nightsOf } from '@/feelGood/feelGood.ts';
+import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
+import type { KindData } from '@/kind/kind.ts';
 
 import type { WhyNow } from './useWhy.ts';
 
 /** Two weeks of test at most, a wait for normal days, and the two weeks before. */
 const LOOK_DAYS = 35;
 
-export function testInput({ foods, input, kind }: WhyNow): TestInput {
+export function testInput({ foods, input, kind }: { foods: FoodsToday; input: Pick<WhyInput, 'fiberTargetG' | 'cycle'>; kind: Pick<KindData, 'days'> }): TestInput {
   return {
     today: foods.today,
     feels: foods.data.days,

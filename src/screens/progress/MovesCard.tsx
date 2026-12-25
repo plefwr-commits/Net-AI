@@ -14,7 +14,7 @@ import type { BestKey, FavoriteWorkout, Moves } from '@core/moves.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { AppText } from '@/components/AppText.tsx';
-import { SecondaryButton } from '@/components/Buttons.tsx';
+import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ActivityIcon } from '@/components/ActivityIcon.tsx';
@@ -231,7 +231,7 @@ export function MovesCard({
         </AppText>
       )}
 
-      <SecondaryButton testID="moves-power-up" label={copy.moves.powerUp} onPress={() => router.push('/workout')} leading={<Icon name="flash" tint={color.energy} small />} />
+      <PrimaryButton testID="moves-power-up" label={copy.moves.powerUp} onPress={() => router.push('/workout')} leading={<Icon name="flash" tint={color.onPrimary} small />} />
     </Card>
   );
 }

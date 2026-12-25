@@ -5,6 +5,7 @@
 
 import { dayNumber } from '@core/days.ts';
 import { type HealthInput, healthScore, SCORE_PARTS, type ScoreLabel } from '@core/health.ts';
+import type { DishTag } from '@core/feelGood.ts';
 import { mineralFoodsToAdd } from '@core/nutrients.ts';
 import type { Focus } from '@core/personal.ts';
 import { easyAddsFor, plantByKey, plantsAvoided } from '@core/plants.ts';
@@ -53,6 +54,27 @@ export interface WellData {
 /** "Lentils" inside a sentence. Only the first letter: "nueces de la India" keeps its India. */
 const inside = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 
+/** Today's idea for iron, calcium or fiber ("lentils"), when there's one that fits how they eat. */
+export function nutrientFood(nutrient: DishTag, today: string, { foods: { week, garden }, prefs, expecting }: Pick<WellData, 'prefs' | 'expecting'> & { foods: Pick<FoodsNow, 'week' | 'garden'> }): string | null {
+  const turn = dayNumber(today);
+  const food =
+    nutrient === 'fiber'
+      ? easyAddsFor(garden, plantsAvoided(prefs.avoid, expecting), turn, Infinity).find((a) => (plantByKey(a.key)?.fiber ?? 0) >= FIBER_IDEA_G)?.shop
+      : mineralFoodsToAdd(nutrient, week[nutrient].foods, prefs, turn, 1).map((f) => (contentLanguage() === 'es' ? f.es : f.en))[0];
+  return food === undefined ? null : inside(food);
+}
+
+/** What the fuller score is worked out from. */
+export const wellInput = (input: HealthInput & { focus: Focus | null }, well: WellData): WellInput => ({
+  ...input,
+  mornings: Object.values(well.mornings),
+  feels: well.feels,
+  kind: well.kind,
+  week: well.foods.week,
+  fiberTargetG: well.foods.fiberTarget,
+  expecting: well.expecting,
+});
+
 function winLine(next: WellScore['next'], today: string, well: WellData): string {
   const t = copy.feelGood.score;
   if (next === null) return t.done;
@@ -67,14 +89,9 @@ function winLine(next: WellScore['next'], today: string, well: WellData): string
         return copy.health.wins[next.part];
       case 'nutrients': {
         const { nutrient } = next;
-        const turn = dayNumber(today);
         const name = t.nutrientNames[nutrient];
-        const { week, garden } = well.foods;
-        const food =
-          nutrient === 'fiber'
-            ? easyAddsFor(garden, plantsAvoided(well.prefs.avoid, well.expecting), turn, Infinity).find((a) => (plantByKey(a.key)?.fiber ?? 0) >= FIBER_IDEA_G)?.shop
-            : mineralFoodsToAdd(nutrient, week[nutrient].foods, well.prefs, turn, 1).map((f) => (contentLanguage() === 'es' ? f.es : f.en))[0];
-        return food === undefined ? t.nutrientWinAny(name) : t.nutrientWin(inside(food), name);
+        const food = nutrientFood(nutrient, today, well);
+        return food === null ? t.nutrientWinAny(name) : t.nutrientWin(food, name);
       }
     }
   })();
@@ -95,15 +112,7 @@ export function appScore(input: HealthInput & { focus: Focus | null }, well: Wel
       startLine: copy.health.scoreStartLine,
     };
   }
-  const s = wellScore({
-    ...input,
-    mornings: Object.values(well.mornings),
-    feels: well.feels,
-    kind: well.kind,
-    week: well.foods.week,
-    fiberTargetG: well.foods.fiberTarget,
-    expecting: well.expecting,
-  });
+  const s = wellScore(wellInput(input, well));
   const t = copy.feelGood.score;
   return {
     score: s.score,

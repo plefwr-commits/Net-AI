@@ -119,6 +119,15 @@ export function bloomParts(bloom: Bloom, place: Place): BloomPart[] {
 
 /** The drawing's own width and height. */
 export const BOUQUET_GRID = 160;
+
+/** One small flower for a day on Progress: few, wide petals, so it still reads as a flower at the size of a fingertip. */
+export const DAY_FLOWER_GRID = 104;
+const DAY_PLACE: Place = { x: 52, y: 52, scale: 1, turn: 0 };
+export const DAY_FLOWER: readonly BloomPart[] = [
+  ...ringPetals({ long: 49, wide: 25, count: 6, turn: 0 }, DAY_PLACE).map((d): BloomPart => ({ d, paint: 'outer' })),
+  ...ringPetals({ long: 28, wide: 15, count: 6, turn: 30 }, DAY_PLACE).map((d): BloomPart => ({ d, paint: 'inner' })),
+  { d: circle(DAY_PLACE.x, DAY_PLACE.y, 9), paint: 'eye' },
+];
 /** Where the stems are tied. */
 const TIE = { x: 80, y: 122 };
 

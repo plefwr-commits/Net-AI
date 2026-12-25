@@ -103,7 +103,7 @@ blush look has blush marble, rose marble and blush.
     place you went into, a cross for something that came up from below. Android's
     back button does the same. Once the title scrolls away, the bar carries it.
 11. **One screen, one job, short.** A tab is one to two phone heights. More than
-    that becomes views to pick between (Progress: Week, Wins, Moves), rows that
+    that becomes views to pick between (Progress: Week, Moves), rows that
     open (Health), or pages of their own (Settings).
 12. **Never an empty screen, never a wall of zeros.** Before there is anything
     to show, a list is an `EmptyState` (three drawn cards and how the first

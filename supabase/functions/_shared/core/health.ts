@@ -199,7 +199,8 @@ export interface HealthScore {
   quickestWin: ScorePart;
 }
 
-const TIE_ORDER: Record<Focus | 'none', readonly ScorePart[]> = {
+/** When two habits have as much room to grow, what matters most to them goes first. */
+export const TIE_ORDER: Record<Focus | 'none', readonly ScorePart[]> = {
   strength: ['protein', 'spread', 'moving', 'showingUp'],
   energy: ['showingUp', 'spread', 'protein', 'moving'],
   health: ['moving', 'showingUp', 'protein', 'spread'],
