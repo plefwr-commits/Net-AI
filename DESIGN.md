@@ -150,8 +150,9 @@ before what the app wants to show you. The rings shrink on a short screen
 
 ## The everyday moments
 
-The daily check-in, "What should I eat?", "Why do I feel like this?" and the photo
-scan are opened most, so each has a small moment of its own. None gives points for
+The daily check-in, "What should I eat?", "Why do I feel like this?", the photo
+scan, Progress and the shopping list are opened most, so each has a small moment of
+its own. None gives points for
 it, and none says a thing about what someone ate.
 
 - **The flower of the day** (`DayFlower`). A bud waits over the questions and opens a
@@ -174,9 +175,23 @@ it, and none says a thing about what someone ate.
   of light goes over it, and the line under it says what's being looked at: true
   steps of a scan, never made-up progress. The answer counts up once. With Numbers
   off no line is about protein.
+- **The week opening** (`WeekStoryCard`, `weekTold.ts`). The first time a week is seen,
+  its sentence comes up, its seven days open one after another out of small buds, and
+  the last one lets petals go. Then the next step, then the numbers, counting up from
+  one and never from a zero. All of it is in its place from the start, so nothing jumps
+  and the button works at once. A heavy or quiet week (`softWeek`) opens slowly, with
+  no buzz and no petals. It's told once while the app is open. A chart further down
+  waits until it's scrolled to (`SeenSection`).
+- **The shopping list** (`ShoppingRow`, `useLeaving`, `CartBar`, `AllShopped`). A tick
+  bursts and draws a line through the words, and is saved at the tap. The row stays
+  put until the ticking pauses, so nothing moves under a thumb going down the list;
+  then what's ticked slides off together. The cart rolls along its bar above the
+  button, in view from anywhere in the list. A finished aisle gets a gold tick, and
+  the last thing fills a basket with drawings of what was on the list.
 
-With Reduce Motion the flower is open, the dish is there, the clues are face up and
-the photo stands still, with nothing in between.
+With Reduce Motion the flower is open, the dish is there, the clues are face up, the
+photo stands still, the week is simply there and a ticked row goes straight to the
+cart, with nothing in between.
 
 Something that repeats uses `loopOf` when it's one animation, never `Animated.loop`
 straight around a timing: in a browser that plays once and stops

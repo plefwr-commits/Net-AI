@@ -1,5 +1,6 @@
 // Seven bars of protein, one per day, against a dashed target line. Days that
-// reach the target glow and carry a star. Bars grow in one after another;
+// reach the target glow and carry a star. Bars grow in one after another once
+// `go` says so (the chart is in view), and each star pops as its bar gets there;
 // with Reduce Motion they are simply there.
 
 import { LinearGradient } from 'expo-linear-gradient';
@@ -18,7 +19,7 @@ import { color, duration, gradient, opacity, radius, size, spacing } from '@/the
 /** The chart tops out this far above the target, so the target line sits inside it. */
 const TARGET_HEADROOM = 1.15;
 
-export function ProteinBars({ days, targetG, today }: { days: readonly ProgressDay[]; targetG: number; today: string }) {
+export function ProteinBars({ days, targetG, today, go = true, delayMs = 0 }: { days: readonly ProgressDay[]; targetG: number; today: string; go?: boolean; delayMs?: number }) {
   const reduceMotion = useReduceMotion();
   const [grow] = useState(() => days.map(() => new Animated.Value(reduceMotion ? 1 : 0)));
   // Bars grow in the space under the stars; the scale tops out a little above
@@ -32,13 +33,13 @@ export function ProteinBars({ days, targetG, today }: { days: readonly ProgressD
       for (const v of grow) v.setValue(1);
       return;
     }
-    const animation = Animated.stagger(
-      duration.barStagger,
-      grow.map((v) => Animated.timing(v, { toValue: 1, duration: duration.barGrow, easing: Easing.out(Easing.cubic), useNativeDriver: true })),
+    if (!go) return;
+    const animation = Animated.parallel(
+      grow.map((v, i) => Animated.timing(v, { toValue: 1, duration: duration.barGrow, delay: delayMs + i * duration.barStagger, easing: Easing.out(Easing.back(1.3)), useNativeDriver: true })),
     );
     animation.start();
     return () => animation.stop();
-  }, [grow, reduceMotion]);
+  }, [grow, reduceMotion, go, delayMs]);
 
   return (
     <View style={styles.wrap}>
@@ -62,7 +63,12 @@ export function ProteinBars({ days, targetG, today }: { days: readonly ProgressD
               accessibilityLabel={copy.progress.bar(copy.weekdays[day.weekday - 1], day.proteinG, day.hit)}
               testID={`bar-${day.date}`}
             >
-              {day.hit ? <Icon name="star" tint={color.gold} /> : null}
+              {day.hit ? (
+                // It comes up with the top of its bar, and pops as the bar gets there.
+                <Animated.View style={{ transform: [{ scale: grow[i].interpolate({ inputRange: [0, 0.75, 1, 1.1], outputRange: [0, 0.3, 1, 1.3] }) }] }}>
+                  <Icon name="star" tint={color.gold} />
+                </Animated.View>
+              ) : null}
               <Animated.View
                 style={[
                   styles.bar,

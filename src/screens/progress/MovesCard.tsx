@@ -16,11 +16,13 @@ import type { LocalDate } from '@core/types.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
+import { GrowUp } from '@/components/GrowUp.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { ActivityIcon } from '@/components/ActivityIcon.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy, distanceBestValue } from '@/copy/en-US.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
+import { color, duration, gradient, opacity, radius, size, spacing, withOpacity } from '@/theme/tokens.ts';
 
 const BESTS: BestKey[] = ['longest', 'bestDayMinutes', 'bestWeekCount'];
 const LOGGED_MS = 1800;
@@ -56,9 +58,7 @@ export function MovesCard({
     <Card style={styles.card}>
       <View style={styles.headRow}>
         <View style={styles.flex}>
-          <AppText variant="display" weight="bold" testID="moves-minutes">
-            {copy.moves.minutes(moves.thisWeek.minutes)}
-          </AppText>
+          <RollingNumber variant="display" weight="bold" testID="moves-minutes" value={moves.thisWeek.minutes} from={0} format={copy.moves.minutes} />
           <AppText variant="small" weight="semibold" tone="secondary">
             {copy.moves.thisWeek}
           </AppText>
@@ -79,7 +79,7 @@ export function MovesCard({
       </View>
 
       <View style={styles.bars} testID="moves-week">
-        {moves.week.map((d) => {
+        {moves.week.map((d, i) => {
           const future = d.date > today;
           const fill = d.minutes / peak;
           return (
@@ -92,7 +92,9 @@ export function MovesCard({
             >
               <View style={[styles.barTrack, d.date === today && styles.barToday]}>
                 {d.minutes > 0 ? (
-                  <LinearGradient colors={[gradient.protein[1], gradient.protein[0]]} style={[styles.barFill, { height: `${Math.max(12, Math.round(fill * 100))}%` }]} />
+                  <GrowUp delayMs={i * duration.barStagger} style={[styles.barFill, { height: `${Math.max(12, Math.round(fill * 100))}%` }]}>
+                    <LinearGradient colors={[gradient.protein[1], gradient.protein[0]]} style={styles.barGold} />
+                  </GrowUp>
                 ) : null}
               </View>
               <AppText variant="caption" weight={d.date === today ? 'bold' : 'semibold'} tone={future ? 'muted' : 'default'}>
@@ -253,7 +255,8 @@ const styles = sheet(() => ({
     overflow: 'hidden',
   },
   barToday: { borderWidth: size.borderWidth, borderColor: color.text },
-  barFill: { width: '100%', borderRadius: radius.md },
+  barFill: { width: '100%', borderRadius: radius.md, overflow: 'hidden' },
+  barGold: { flex: 1 },
   group: { gap: spacing.sm },
   bests: { flexDirection: 'row', gap: spacing.sm },
   best: {

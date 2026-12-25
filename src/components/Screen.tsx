@@ -9,6 +9,7 @@ import { color, gutter, size, spacing, wornLook } from '@/theme/tokens.ts';
 import { BringBackProvider } from './bringBack.ts';
 import { Marble } from './Material.tsx';
 import { CornerFlower } from './PageFlowers.tsx';
+import { SeenPage, SeenProvider } from './seen.ts';
 import { SoftEdges, useBeyond } from './SoftEdge.tsx';
 import { BesideFlowerProvider, PageNameProvider, TopBar } from './TopBar.tsx';
 
@@ -48,6 +49,7 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
   const [past, setPast] = useState(false);
   const [scrolled] = useState(() => new Animated.Value(0));
   const at = useRef(0);
+  const [inView] = useState(() => new SeenPage());
   const bringBack = (y: number) => {
     const to = Math.max(0, y - spacing.sm);
     if (at.current > to) scroller.current?.scrollTo?.({ y: to, animated: !reduceMotionNow() });
@@ -64,7 +66,9 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
     <View style={[styles.content, leave ? styles.underBar : null, scroll ? null : styles.flex, center ? styles.center : null]}>
       <PageNameProvider value={setName}>
         <BesideFlowerProvider value={blooming && !leave}>
-          <BringBackProvider value={bringBack}>{children}</BringBackProvider>
+          <BringBackProvider value={bringBack}>
+            <SeenProvider value={scroll ? inView.watchFor : null}>{children}</SeenProvider>
+          </BringBackProvider>
         </BesideFlowerProvider>
       </PageNameProvider>
     </View>
@@ -88,8 +92,13 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
               ref={scroller}
               testID="screen-scroll"
               style={styles.flex}
+              onLayout={(event) => {
+                watch.onLayout(event);
+                inView.look({ height: event.nativeEvent.layout.height });
+              }}
               onScroll={(event) => {
                 watch.onScroll(event);
+                inView.look({ top: event.nativeEvent.contentOffset.y });
                 at.current = event.nativeEvent.contentOffset.y;
                 setPast(event.nativeEvent.contentOffset.y > size.barNameAfter);
                 scrolled.setValue(event.nativeEvent.contentOffset.y);

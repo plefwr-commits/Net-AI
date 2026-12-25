@@ -702,6 +702,21 @@ export const size = {
   clueRock: 1.2,
   slideAway: 360,
   slideTilt: 5,
+  /** A tick's burst: how far its specks fly, how big they are and the ring that goes out with them. */
+  tickReach: 26,
+  tickSpeck: 5,
+  tickRing: 34,
+  /** The line drawn through something that's in the cart. */
+  strike: 2,
+  /** The cart that rides along the shopping bar, and the bar it rides on. */
+  cartDisc: 32,
+  cartTrack: 10,
+  /** The full basket at the end of a shop, what's in it, and how far that falls. */
+  basket: 148,
+  basketFood: 58,
+  basketDrop: 96,
+  /** How much of a part has to be on the screen before it comes to life. */
+  seenAfter: 110,
   lidGlintReach: 96,
   swapCard: 320,
   optionCardMinHeight: 76,
@@ -1305,6 +1320,29 @@ export const duration = {
   /** Something put away: sliding off, then the space it leaves closing up. */
   slideAway: 240,
   closeUp: 180,
+  /** The week told as a story: the sentence, then its days one after another (slower in a hard week), then the next step, then the numbers. */
+  weekWait: 420,
+  weekDay: 130,
+  weekDaySoft: 260,
+  weekStep: 1100,
+  weekNumbers: 1450,
+  /** All of it, the slow one too: after this it's been told. */
+  weekTold: 3400,
+  /** A part below the fold that never says where it is counts as seen after this. */
+  seenAnyway: 1500,
+  /** The last 4 weeks filling in, corner to corner. */
+  gridWave: 1100,
+  /** The shopping list: a tick's burst, the line drawn through it, how quiet it has to be before what's ticked leaves, the same after the last one, and one row after another. */
+  tickBurst: 520,
+  strike: 260,
+  shopQuiet: 1100,
+  shopLast: 650,
+  shopStagger: 60,
+  /** The cart rolling along its bar, and what was bought dropping into the basket. */
+  cartRoll: 520,
+  cartRock: 70,
+  basketWait: 220,
+  basketStagger: 150,
   /** A photo being read: how long each line about it stays, its corners breathing, and the glints on it. */
   scanLine: 1400,
   cornerBreath: 1300,

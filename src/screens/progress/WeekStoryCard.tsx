@@ -2,30 +2,40 @@
 // drawn under it, then one next step. The days are flowers in the blush look and
 // gold marks in the marble one; for a sentence about a feeling they're her own
 // check-ins, as faces, and for protein they're the week's bars.
+//
+// The first time it's seen it opens like a story: the sentence comes up, then the
+// days open one after another out of a row of small buds, and the last one lets a
+// few petals go. A hard or a quiet week opens slowly, with nothing flying
+// (progress/weekTold.ts). With Reduce Motion it's all simply there.
 
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
-import { View } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Animated, StyleSheet, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
+import { flowerOf } from '@core/dayFlower.ts';
 import { addDays, isoWeekday } from '@core/days.ts';
 import type { FeelGoodDim } from '@core/feelGood.ts';
 import type { LocalDate } from '@core/types.ts';
 import { type DayLevels, type DayMarks, STORY_DAYS, type WeekStep, type WeekStory } from '@core/weekStory.ts';
 
-import { DAY_FLOWER, DAY_FLOWER_GRID } from '@/art/flowers.ts';
+import { DAY_BLOOMS, DAY_FLOWER, DAY_FLOWER_GRID } from '@/art/flowers.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FeelFace } from '@/components/FeelFace.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PetalBurst } from '@/components/PetalBurst.tsx';
+import { TickBurst } from '@/components/TickBurst.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { playHaptic } from '@/lib/haptics.ts';
 import type { WeekNow } from '@/progress/weekNow.ts';
+import { softWeek, storyId, weekTold } from '@/progress/weekTold.ts';
 import { openTest } from '@/screens/why/TestParts.tsx';
 import { openWhy } from '@/screens/why/WhyLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
-import { color, duration, flower, radius, size, spacing, wornLook } from '@/theme/tokens.ts';
+import { color, duration, flower, opacity, radius, size, spacing, wornLook } from '@/theme/tokens.ts';
 
 const t = copy.weekStory;
 
@@ -82,44 +92,108 @@ function DayMark() {
   );
 }
 
+/** A day opening out of its bud: it turns as it grows. In a soft week it only comes up, slowly. */
+function Opening({ delayMs, soft, children }: { delayMs: number; soft: boolean; children: ReactNode }) {
+  const [open] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const opens = soft
+      ? Animated.timing(open, { toValue: 1, duration: duration.clueTurnSoft, delay: delayMs, useNativeDriver: true })
+      : Animated.spring(open, { toValue: 1, friction: 5, tension: 60, delay: delayMs, useNativeDriver: true });
+    opens.start();
+    return () => {
+      opens.stop();
+      open.setValue(1);
+    };
+  }, [open, delayMs, soft]);
+  return (
+    <Animated.View
+      style={{
+        opacity: open.interpolate({ inputRange: [0, soft ? 1 : 0.2], outputRange: [opacity.none, opacity.full], extrapolate: 'clamp' }),
+        transform: soft ? [] : [{ scale: open }, { rotate: open.interpolate({ inputRange: [0, 1], outputRange: ['-100deg', '0deg'] }) }],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/** How the strip arrives: opening like a story, slowly in a soft week, or simply there. */
+interface Arrives {
+  opens: boolean;
+  soft: boolean;
+}
+
 /** The story's seven days, oldest first. Each one appears after the one before it. */
-function DayStrip({ today, until, on, levels, dim }: { today: LocalDate; until: LocalDate } & ({ on: DayMarks; levels?: undefined; dim?: undefined } | { levels: DayLevels; dim: FeelGoodDim; on?: undefined })) {
+function DayStrip({ today, until, on, levels, dim, opens, soft }: { today: LocalDate; until: LocalDate } & Arrives & ({ on: DayMarks; levels?: undefined; dim?: undefined } | { levels: DayLevels; dim: FeelGoodDim; on?: undefined })) {
   const dates = Array.from({ length: STORY_DAYS }, (_, i) => addDays(until, i - (STORY_DAYS - 1)));
   const said = dates.flatMap((date, i) => {
     if (levels) return levels[i] ? [`${weekdayOf(date)}, ${copy.feelGood.levels[dim][levels[i] - 1]}`] : [];
     return on[i] ? [weekdayOf(date)] : [];
   });
+  const marked = dates.map((_, i) => Boolean(levels ? levels[i] : on[i]));
+  const step = soft ? duration.weekDaySoft : duration.weekDay;
+  const after = (i: number) => duration.weekWait + i * step;
+  const last = marked.lastIndexOf(true);
+  // One small buzz as each day opens.
+  const buzzes = opens && !soft ? marked.flatMap((is, i) => (is ? [after(i)] : [])).join() : '';
+  useEffect(() => {
+    const timers = buzzes === '' ? [] : buzzes.split(',').map((ms) => setTimeout(() => playHaptic('tick'), Number(ms)));
+    return () => timers.forEach(clearTimeout);
+  }, [buzzes]);
   const mark = (i: number): ReactNode => {
     const level = levels?.[i];
-    if (level) return <FeelFace level={level} side={size.storyMark} picked={level >= 4} />;
-    return on?.[i] ? <DayMark /> : <View style={styles.none} />;
+    const what = level ? <FeelFace level={level} side={size.storyMark} picked={level >= 4} /> : <DayMark />;
+    if (!opens) return <FadeIn delayMs={i * duration.barStagger}>{marked[i] ? what : <View style={styles.none} />}</FadeIn>;
+    return (
+      <>
+        <View style={styles.none} />
+        {marked[i] ? (
+          <View style={styles.over}>
+            {i === last && !soft ? wornLook() === 'blush' ? <PetalBurst art={DAY_BLOOMS[flowerOf(today)]} delayMs={after(i) + duration.petalsAfter} toLeft={i >= dates.length / 2} /> : <TickBurst delayMs={after(i) + duration.petalsAfter} /> : null}
+            <Opening delayMs={after(i)} soft={soft}>
+              {what}
+            </Opening>
+          </View>
+        ) : null}
+      </>
+    );
   };
   return (
     <View style={styles.strip} testID="week-story-days" accessible accessibilityRole="image" accessibilityLabel={t.strip(said.join('; '))}>
       {dates.map((date, i) => (
-        <View key={date} style={styles.day}>
+        <View key={date} style={[styles.day, i === last ? styles.last : null]}>
           <AppText variant="caption" weight={date === today ? 'bold' : 'semibold'} tone={date === today ? 'accent' : 'secondary'}>
             {weekdayOf(date).slice(0, 1)}
           </AppText>
-          <FadeIn delayMs={i * duration.barStagger} style={styles.mark}>
-            {mark(i)}
-          </FadeIn>
+          <View style={styles.mark}>{mark(i)}</View>
         </View>
       ))}
     </View>
   );
 }
 
-/** What the sentence is about, and the days it's true for. `chart` draws them for protein. */
-export function WeekStoryCard({ story, today, numbersOff, chart }: { story: WeekStory; today: LocalDate; numbersOff: boolean; chart: ReactNode }) {
+/** What the sentence is about, and the days it's true for. `chart` draws them for protein. `opens`: it hasn't been told yet. */
+export function WeekStoryCard({ story, today, numbersOff, chart, opens: untold }: { story: WeekStory; today: LocalDate; numbersOff: boolean; chart: ReactNode; opens: boolean }) {
   const more = moreLine(story, numbersOff);
+  // How it began is how it goes on: being told doesn't change it halfway.
+  const [opens] = useState(untold);
+  const soft = softWeek(story);
+  const id = storyId(today, story);
+  useEffect(() => {
+    if (!opens) return;
+    const told = setTimeout(() => weekTold(id), duration.weekTold);
+    return () => {
+      clearTimeout(told);
+      weekTold(id);
+    };
+  }, [opens, id]);
   const days =
     story.key === 'protein' ? (
       chart
     ) : story.key === 'better' || story.key === 'good' ? (
-      <DayStrip today={today} until={story.until} levels={story.levels} dim={story.dim} />
+      <DayStrip today={today} until={story.until} levels={story.levels} dim={story.dim} opens={opens} soft={soft} />
     ) : 'on' in story && !(story.key === 'heavy' && story.n < 2) ? (
-      <DayStrip today={today} until={story.until} on={story.on} />
+      <DayStrip today={today} until={story.until} on={story.on} opens={opens} soft={soft} />
     ) : null;
   return (
     <Card style={styles.story} testID="week-story">
@@ -127,13 +201,17 @@ export function WeekStoryCard({ story, today, numbersOff, chart }: { story: Week
         <AppText variant="small" weight="semibold" tone="accent">
           {t.kicker}
         </AppText>
-        <AppText variant="title" weight="bold" accessibilityRole="header" testID="week-story-line">
-          {storyLine(story)}
-        </AppText>
-        {more ? (
-          <AppText tone="secondary" testID="week-story-more">
-            {more}
+        <FadeIn delayMs={opens ? duration.fast : 0} rise={opens} slow={opens}>
+          <AppText variant="title" weight="bold" accessibilityRole="header" testID="week-story-line">
+            {storyLine(story)}
           </AppText>
+        </FadeIn>
+        {more ? (
+          <FadeIn delayMs={opens ? duration.weekStep : 0}>
+            <AppText tone="secondary" testID="week-story-more">
+              {more}
+            </AppText>
+          </FadeIn>
         ) : null}
       </View>
       {days}
@@ -201,12 +279,16 @@ export function WeekStepCard({ now, wrappedWeek }: { now: WeekNow; wrappedWeek: 
 }
 
 const styles = sheet(() => ({
-  story: { gap: spacing.lg },
+  // Petals fall past its edge.
+  story: { gap: spacing.lg, overflow: 'visible' },
   step: { gap: spacing.md },
   words: { gap: spacing.xxs },
   strip: { flexDirection: 'row' },
   day: { flex: 1, alignItems: 'center', gap: spacing.xs },
-  mark: { height: size.storyMark, alignItems: 'center', justifyContent: 'center' },
+  mark: { height: size.storyMark, minWidth: size.storyMark, alignItems: 'center', justifyContent: 'center' },
+  over: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  // Its petals fly over the days beside it.
+  last: { zIndex: 1 },
   gold: { width: size.storyMark - spacing.xs, height: size.storyMark - spacing.xs, borderRadius: radius.pill, backgroundColor: color.gold, alignItems: 'center', justifyContent: 'center' },
   none: { width: size.labBubbleDot, height: size.labBubbleDot, borderRadius: radius.pill, backgroundColor: color.borderStrong },
 }));
