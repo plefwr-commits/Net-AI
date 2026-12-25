@@ -153,9 +153,9 @@ before what the app wants to show you. The rings shrink on a short screen
 ## The everyday moments
 
 The daily check-in, "What should I eat?", "Why do I feel like this?", the photo
-scan, Progress and the shopping list are opened most, so each has a small moment of
-its own. None gives points for
-it, and none says a thing about what someone ate.
+scan, Progress, the shopping list, Craving Flip and Chef mode are opened most, so each
+has a small moment of its own. The moments give no points of their own, and none says a
+thing about what someone ate.
 
 - **The flower of the day** (`DayFlower`). A bud waits over the questions and opens a
   little with each answer. At the end it's that day's flower, one of seven, in a
@@ -190,10 +190,28 @@ it, and none says a thing about what someone ate.
   then what's ticked slides off together. The cart rolls along its bar above the
   button, in view from anywhere in the list. A finished aisle gets a gold tick, and
   the last thing fills a basket with drawings of what was on the list.
+- **Craving Flip** (`SwapScreen`, `FlipCard`, `FlipCoins`, `TurnOver`). One card. The
+  craving shows first, then the card turns over by itself and the flip is on the other
+  side, with its protein growing from where the craving's was. **Flip it again** turns it
+  to the next one, round and round; a coin for each flip says which is up and which were
+  made. The card keeps its height, so the button stays under the thumb. **Surprise me**
+  runs a light over the tiles, slower and slower, and flips the one it stops on
+  (`swap/surprise.ts`): one they've never flipped, that suits how they eat. Logging it
+  stamps its coin and names the next to try. Nothing leaves by itself.
+- **Chef mode** (`ChefScreen`). Each ingredient ticked drops into the bowl (`GatherBowl`):
+  its own drawing when there's one that's truly of it, or the small thing that stands for
+  its kind (`cook/bowl.ts`: a leaf, something round, a roll, a block, a bottle, a jar).
+  Each step has a moving picture of what it asks for (`StepScene`; `core/cookStep.ts`
+  reads the step in both languages), its times and heats in gold, and what comes next in
+  one quiet line. A timer keeps going when the cook moves on, waits as a small pill, and
+  a tap on it goes back to its step (`cook/stepTimers.ts`). The dish comes out under a lid
+  that hops three times and lifts (`PlatedDish`); the button to log it is there from the
+  start.
 
 With Reduce Motion the flower is open, the dish is there, the clues are face up, the
-photo stands still, the week is simply there and a ticked row goes straight to the
-cart, with nothing in between.
+photo stands still, the week is simply there, a ticked row goes straight to the cart,
+the flip is up, a step's picture holds still and the dish is on its plate, with nothing
+in between.
 
 Something that repeats uses `loopOf` when it's one animation, never `Animated.loop`
 straight around a timing: in a browser that plays once and stops

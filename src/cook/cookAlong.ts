@@ -41,12 +41,3 @@ function same(a: CookAlongState | null, b: CookAlongState | null): boolean {
 export function setCookAlong(next: CookAlongState | null): void {
   if (!same(cookAlongStore.get(), next)) cookAlongStore.set(next);
 }
-
-/**
- * The step's timer changed (StepTimer calls this on start, pause, +1 min, reset and done).
- * It only counts for the step being shown, so a step's timer can't land on the next one.
- */
-export function setCookTimer(stepText: string, timer: CookTimer | null): void {
-  const now = cookAlongStore.get();
-  if (now && !now.plated && now.stepText === stepText) setCookAlong({ ...now, timer });
-}

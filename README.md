@@ -91,6 +91,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | A photo scan that remembers: Smaller and Bigger in one tap on the scan's answer, how much of it you had, Edit for the name and the numbers, and the next photo of the same meal comes up the way you fixed it, with one tap back to today's scan; kept only on the phone, listed under What I've learned (see SCAN.md) | Done |
 | Rewards: quests, the weekly challenge and the season's stickers became one card, Today's gift: one small thing a day opens a gift with a food card inside (27 to find, each with a true fact, only foods the person eats). Levels, badges and season trophies moved to one Rewards page, with everything already earned still there (see REWARDS.md) | Done |
 | Menu Scan: photograph a restaurant menu, one to three pages, and three dishes that suit today turn over one at a time, picked by the app from the protein and energy the day still has room for. The whole menu is under them, searchable, and any dish logs as half, whole or another amount (see MENU.md) | Done, needs the server step in LAUNCH.md |
+| The everyday moments: the things opened most each got a small moment of their own, from the flower of the day to the photo scan, Progress and the shopping list. Last, Craving Flip became one card that turns over, with Surprise me and a coin for each flip, and Chef mode got a bowl that fills, a moving picture for every step, timers that keep going on other steps (in Spanish too) and a dish that comes out under a lid (see DESIGN.md) | Done |
 
 ## Web preview
 

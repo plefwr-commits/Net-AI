@@ -87,7 +87,7 @@ One left over from a closed app is ended the next time Net AI opens.
 
 - **`src/cook/cookAlong.ts`:** what Chef mode is doing (dish, protein, step, the step's
   timer, plated). Chef mode writes it as the cook goes and clears it on the way out.
-  `setCookTimer` only counts for the step being shown.
+  Only the timer of the step being shown is in it; the others keep their own alerts.
 - **`src/widget/cookShape.ts`:** what the Lock Screen is sent (`cookProps`):
   - every word, color and size, since its layouts can't import anything
   - the phase (cook, running, paused, timeUp, plated)

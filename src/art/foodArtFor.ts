@@ -20,18 +20,19 @@ const DISHES: readonly Rule[] = [
   ['bibimbap', /bibimbap|poke|bulgogi/],
   ['ramen', /ramen|\bpho\b|\budon\b|noodle soup|sopa de fideos|laksa/],
   ['padthai', /pad thai|lo mein|chow mein|noodle|fideo|\bsoba\b/],
-  ['mac', /mac and cheese|mac n cheese|mac & cheese|macarr/],
+  ['mac', /(?<!big )\bmac\b|mac and cheese|mac n cheese|mac & cheese|macarr/],
   ['pasta', /pasta|spaghetti|espagueti|lasagn|lasan|penne|fettuccine|ravioli|gnocchi|carbonara|bolognese|bolonesa|alfredo/],
   ['takeout', /orange chicken|pollo a la naranja|kung pao|general tso|sweet and sour|sesame chicken/],
-  ['curry', /curry|masala|tikka|korma|vindaloo|\bdal\b|biryani|chana/],
-  ['burger', /burger|hamburgues|slider/],
+  ['curry', /curry|butter chicken|pollo a la mantequilla|masala|tikka|korma|vindaloo|\bdal\b|biryani|chana/],
+  ['burger', /burger|big mac|whopper|hamburgues|slider/],
   ['wrap', /burrito(?! bowl)|\bwraps?\b|\brollo\b|spring roll|hot dog|perrito caliente/],
   ['sub', /sandwich|\bsub\b|hoagie|panini|\bblt\b|\btorta\b|\bmelt\b|bocadillo/],
   ['salad', /\bsalad\b|\bensalada\b/],
+  ['fries', /\bfries\b|papas (?:fritas|a la francesa)|\bwedges\b|\bgajos\b/],
   ['soup', /soup|\bsopa\b|stew|\bguiso|estofado|\bchili\b(?! lime)|\bcaldo\b|broth|pozole|bisque|chowder|lentej|gumbo/],
   ['shake', /shake|smoothie|batido|licuado|malteada/],
+  ['pancakes', /pancake|hotcake|panqueque|waffle|wafle|french toast|pan frances|crepe/],
   ['yogurt', /oatmeal|\bavena\b|\boats\b|porridge|yogurt|yogur|parfait|cereal|granola|\bchia\b|cottage|requeson/],
-  ['pancakes', /pancake|hotcake|panqueque|waffle|french toast|crepe/],
   ['cake', /\bcake|pastel|\btarta\b|cheesecake|brownie|cupcake|muffin|\bpie\b|\bflan\b|\bpay\b|tiramisu/],
   ['donut', /donut|doughnut|\bdona\b|\bdonas\b|churro/],
   ['cookie', /cookie|galleta|biscuit/],
@@ -39,7 +40,7 @@ const DISHES: readonly Rule[] = [
   ['chocolate', /chocolate|protein bar|granola bar|\bbarra|\bbar\b|cocoa|cacao/],
   ['rice', /stir fry|stir-fry|salteado|fried rice|arroz frito|risotto|paella|rice bowl|jambalaya/],
   ['egg', /breakfast for dinner|desayuno para cenar|omelet|frittata|scramble|\beggs?\b|huevo|quiche|shakshuka|tortilla espanola/],
-  ['skewer', /skewer|kebab|kabob|brocheta|satay|\bbbq\b|barbecue|asado|\bribs?\b|costilla/],
+  ['skewer', /skewer|kebab|kofta|kefta|kabob|brocheta|satay|\bbbq\b|barbecue|asado|\bribs?\b|costilla/],
   ['salad', /salad|ensalada|\bbowl\b|tazon|slaw/],
   ['fries', /fries|papas fritas|tater|nugget/],
   ['chips', /\bchips\b|crisps|pretzel|popcorn|palomitas|cracker/],
@@ -58,7 +59,7 @@ const INGREDIENTS: readonly Rule[] = [
   ['peanut', /peanut|cacahuate|almond|almendra|\bnuts?\b|nueces|\bnuez\b|cashew|pistach|hummus/],
   ['pod', /edamame|green beans|ejotes|snap peas|\bpeas\b|chicharos/],
   ['rice', /\brice\b|\barroz\b|quinoa|tofu|tempeh|\bbeans?\b|frijol|couscous/],
-  ['apple', /apple|manzana|\bpear\b|\bpera\b|peach|durazno|berry|berries|fresa|orange|naranja|grape|\buvas?\b|fruit|fruta|melon|kiwi|cherr/],
+  ['apple', /apple|manzana|\bpear\b|\bpera\b|peach|durazno|berry|berries|fresa|orange|naranja|grape|\buvas?\b|fruit|fruta|melon|kiwi|cherr(?!y tomato)/],
   ['carrot', /carrot|zanahoria|broccoli|brocoli|vegetable|verdura|spinach|espinaca|potato|\bpapas?\b|camote|avocado|aguacate|tomato|tomate|cucumber|pepino|pepper|corn\b/],
   ['drink', /\bwater\b|\bagua\b|juice|\bjugo\b|soda|\bcoke\b|\bcola\b|refresco|\bmilk\b|\bleche\b|\bbeer\b|cerveza|\bwine\b|\bvino\b|lemonade/],
 ];
@@ -130,3 +131,36 @@ export const CUISINE_ART: Readonly<Record<CuisineKey, FoodArtName>> = {
   bowls: 'salad',
   bbq: 'skewer',
 };
+
+/** One thing on an ingredient list, only when the drawing is truly of it ("3 oz cooked chicken"). */
+const ONE_THING: readonly Rule[] = [
+  ['drumstick', /\b(?:chicken|turkey|pollo|pavo)\b(?! (?:broth|stock|sausage))/],
+  ['fish', /\b(?:salmon|tuna|cod|tilapia|fish|shrimp|atun|bacalao|pescado|camaron(?:es)?)\b(?! sauce)/],
+  ['steak', /\b(?:beef|steak|res|bistec)\b(?! (?:broth|stock))/],
+  ['egg', /\b(?:eggs?|egg whites?|huevos?|claras?)\b(?! noodles)/],
+  ['yogurt', /\b(?:yogurt|yogur|skyr|cottage|requeson)\b/],
+  ['cheese', /\b(?:cheese|cheddar|mozzarella|feta|parmesan|queso|parmesano|panela)\b/],
+  ['peanut', /\b(?:peanuts?|cacahuates?)\b/],
+  ['banana', /\b(?:bananas?|platanos?)\b/],
+  ['pineapple', /\b(?:pineapple|pina)\b/],
+  ['apple', /\b(?:apples?|manzanas?)\b(?! (?:cider|vinegar))/],
+  ['pod', /\b(?:edamame|peas|chicharos)\b/],
+  ['carrot', /\b(?:carrots?|zanahorias?)\b/],
+  ['chocolate', /\b(?:chocolate|cocoa|cacao|cocoa powder)\b/],
+  ['rice', /\b(?:rice|arroz)\b(?! (?:vinegar|paper|noodles|wine))/],
+  ['pasta', /\b(?:pasta|spaghetti|macaroni|penne|espagueti|macarrones)\b(?! de )/],
+  ['toast', /\b(?:bread|toast|pan (?:integral|tostado|de caja))\b/],
+];
+
+/** The drawing of an ingredient, or null when there isn't one that's truly of it (a spice, a sauce). */
+export function ingredientArt(line: string): FoodArtName | null {
+  const all = plain(line);
+  if (/\b(?:vinegar|vinagre|leche de|caldo|milk|sauce|salsa|seasoning|sazonador|aceite|oil|extract|extracto)\b/.test(all)) return null;
+  return find(ONE_THING, all);
+}
+
+/** What goes in, each drawing once, without the one that's the dish itself. */
+export function drawnIngredients(lines: readonly string[], dish: FoodArtName | null): FoodArtName[] {
+  const drawn = lines.map(ingredientArt).filter((name): name is FoodArtName => name !== null && name !== dish);
+  return [...new Set(drawn)];
+}

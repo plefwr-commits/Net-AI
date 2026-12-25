@@ -82,6 +82,8 @@ export const esPart3: Part3 = {
     save: 'Guardar en tu recetario',
     saveHere: 'Guardar en tu recetario',
     savedHere: 'Guardada en tu recetario',
+    saveShort: 'Guardar receta',
+    savedShort: 'Receta guardada',
     cooked: (n: number) => (n === 1 ? 'Cocinado una vez' : `Cocinado ${formatNumber(n)} veces`),
     notYet: 'Sin cocinar todavía',
     cookAgain: 'Cocinarlo otra vez',

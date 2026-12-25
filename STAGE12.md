@@ -4,6 +4,9 @@ Every earlier rule still applies (SPEC.md through STAGE11.md): nothing rewards e
 less, never "left/remaining/budget/goal", one amber button per view, Reduce Motion
 respected, burn is never worked out by AI.
 
+Craving Flip has since become one card that turns over (DESIGN.md, "The everyday
+moments"). What a flip is, where it comes from and how it is logged still hold.
+
 ## 1. Power Up, in your own words
 
 - Power Up has two ways in: **Pick it** (the tiles, minutes and effort, as before) and

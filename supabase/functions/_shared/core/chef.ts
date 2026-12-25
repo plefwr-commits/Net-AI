@@ -7,23 +7,21 @@
 const TIMER_MIN_S = 10;
 const TIMER_MAX_S = 4 * 3600;
 
-const PATTERNS: readonly { re: RegExp; seconds: (m: RegExpExecArray) => number }[] = [
-  { re: /(\d+(?:\.\d+)?)\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*(?:minutes?|mins?)\b/i, seconds: (m) => Number(m[1]) * 60 },
-  { re: /(\d+(?:\.\d+)?)\s*(?:minutes?|mins?)\b/i, seconds: (m) => Number(m[1]) * 60 },
-  { re: /(\d+)\s*(?:to|-|–)\s*\d+\s*(?:seconds?|secs?)\b/i, seconds: (m) => Number(m[1]) },
-  { re: /(\d+)\s*(?:seconds?|secs?)\b/i, seconds: (m) => Number(m[1]) },
-  { re: /(\d+(?:\.\d+)?)\s*(?:to|-|–)\s*\d+(?:\.\d+)?\s*(?:hours?|hrs?)\b/i, seconds: (m) => Number(m[1]) * 3600 },
-  { re: /(\d+(?:\.\d+)?)\s*(?:hours?|hrs?)\b/i, seconds: (m) => Number(m[1]) * 3600 },
+/** A time in a step, in English or Spanish ("8 to 10 minutes", "8 a 10 minutos"): its low end, and its unit. */
+const TIMES: readonly { re: RegExp; seconds: number }[] = [
+  { re: /(\d+(?:[.,]\d+)?)\s*(?:(?:to|a|-|–)\s*\d+(?:[.,]\d+)?\s*)?(?:minutes?|minutos?|mins?)\b/i, seconds: 60 },
+  { re: /(\d+)\s*(?:(?:to|a|-|–)\s*\d+\s*)?(?:seconds?|segundos?|secs?|segs?)\b/i, seconds: 1 },
+  { re: /(\d+(?:[.,]\d+)?)\s*(?:(?:to|a|-|–)\s*\d+(?:[.,]\d+)?\s*)?(?:hours?|horas?|hrs?)\b/i, seconds: 3600 },
 ];
 
 /** The timer a step asks for, in seconds (a range starts at its low end), or null when it asks for none. */
 export function stepTimerSeconds(step: string): number | null {
   let best: { at: number; seconds: number } | null = null;
-  for (const p of PATTERNS) {
-    const m = p.re.exec(step);
+  for (const time of TIMES) {
+    const m = time.re.exec(step);
     if (!m) continue;
     // The earliest time in the step wins ("Bake 8 minutes, then rest 2 minutes" is 8).
-    if (best === null || m.index < best.at) best = { at: m.index, seconds: Math.round(p.seconds(m)) };
+    if (best === null || m.index < best.at) best = { at: m.index, seconds: Math.round(Number(m[1].replace(',', '.')) * time.seconds) };
   }
   if (best === null || best.seconds < TIMER_MIN_S || best.seconds > TIMER_MAX_S) return null;
   return best.seconds;

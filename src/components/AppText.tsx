@@ -63,7 +63,8 @@ export function AppText({ variant = 'body', tone = 'default', weight = 'regular'
       {...rest}
       style={[
         styles.base,
-        title ? EVEN : PRETTY,
+        // Either of these would let a one-line text wrap in a browser.
+        rest.numberOfLines === 1 ? null : title ? EVEN : PRETTY,
         {
           fontSize: fontSize[variant],
           lineHeight: lineHeight[variant],

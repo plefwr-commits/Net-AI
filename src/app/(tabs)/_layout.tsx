@@ -86,7 +86,8 @@ const styles = sheet(() => ({
     paddingTop: spacing.xs,
   },
   hidden: { display: 'none' },
-  label: { fontFamily: fontFamily.medium, fontSize: fontSize.caption },
+  // The words may use their tab's own padding: "Progreso" is whole on the smallest phone.
+  label: { fontFamily: fontFamily.medium, fontSize: fontSize.caption, maxWidth: '120%' },
   addSlot: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   addPress: { borderRadius: radius.pill },
   addOrb: {

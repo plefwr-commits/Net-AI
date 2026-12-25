@@ -150,7 +150,8 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
 
 const styles = sheet(() => ({
   flex: { flex: 1 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, justifyContent: 'space-between' },
+  // The space between the tiles is what their widths leave over, so four fit on any phone.
+  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.sm, justifyContent: 'space-between' },
   tileWrap: { width: '23%' },
   tile: {
     minHeight: size.cravingTile,
@@ -162,7 +163,7 @@ const styles = sheet(() => ({
     justifyContent: 'center',
     gap: spacing.xs,
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xxs,
+    paddingHorizontal: size.hairline,
   },
   lovedBadge: { position: 'absolute', top: spacing.xxs, right: spacing.xxs },
   reading: { alignItems: 'center', gap: spacing.xl, paddingVertical: spacing.xxl },

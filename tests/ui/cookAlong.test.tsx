@@ -157,6 +157,9 @@ describe('Chef mode on the iPhone Lock Screen', () => {
     await press('chef-timer-start');
     await press('chef-back');
     expect(lastUpdate()).toMatchObject({ stepOf: 'Step 2 of 3', phase: 'cook', timerTo: 0 });
+    // It kept going, so it's there again when they come back to it.
+    await press('chef-next');
+    expect(lastUpdate()).toMatchObject({ phase: 'running', timerTo: NOW + 480_000 });
   });
 
   it('plated shows the dish, and closing Chef mode ends it', async () => {

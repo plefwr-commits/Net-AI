@@ -6,6 +6,9 @@ calories.
 
 Every place the app suggests food now shows how to make it, and cooking it is a game.
 
+How Chef mode looks and moves has since changed (DESIGN.md, "The everyday moments"):
+the bowl, the moving pictures, timers that keep going, the lid. The rest still holds.
+
 ## 1. Chef mode
 
 One full-screen cook-along (`/cook`, `screens/cook/ChefScreen.tsx`) that every recipe

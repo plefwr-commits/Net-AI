@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 
 import type { RecipeSource } from '@core/recipeLink.ts';
 
+import type { FoodArtName } from '@/art/foodArt.ts';
 import { createStore, useStore } from '@/state/store.ts';
 
 export interface ChefRecipe {
@@ -28,8 +29,8 @@ export interface ChefSession {
   keep?: ChefRecipe;
   /** Ingredients already at home, ticked from the start. */
   have?: readonly number[];
-  /** The last button's words ("I made it! Log it", or "Flip it!" for a flip). */
-  madeLabel?: string;
+  /** Its drawing, when the screen that opened Chef mode knows better than its name says. */
+  art?: FoodArtName;
   /** Logs the dish the way the screen that opened Chef mode does. */
   onMade: () => void;
   /** After logging, go Home (where the log plays) rather than back to the opener. */

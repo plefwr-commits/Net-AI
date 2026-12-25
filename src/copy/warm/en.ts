@@ -539,7 +539,6 @@ export const warmCopy: Part<Copy> = {
   },
   swap: {
     tagline: 'The food you want, made to keep you full. Tap one, or type your own.',
-    xpChip: (points: number) => `+${n(points)} points a flip`,
     shuffleHint: 'Finding one that keeps you full',
     flipsHeader: (count: number) => (count === 1 ? '1 way to have it' : `${n(count)} ways to have it`),
     doneXp: (points: number) => `+${n(points)} points`,

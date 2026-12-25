@@ -3,7 +3,8 @@
 // Motion), and one tap starts the flip. Stage 13: a dot under each tile for
 // every flip that suits the user, lit once it's made; with all of them made
 // the tile turns gold with a star (mastered). Stage 53: a heart on the ones
-// from a kitchen they love (those come first).
+// from a kitchen they love (those come first). "Surprise me" runs a light over
+// them: the tile it's on lifts.
 
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, View } from 'react-native';
@@ -12,6 +13,7 @@ import type { CravingProgress, LibraryCraving } from '@core/flips.ts';
 import type { Kitchen } from '@core/kitchens.ts';
 
 import { cravingArt } from '@/art/foodArtFor.ts';
+import { useBringBack } from '@/components/bringBack.ts';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { TileLabel } from '@/components/TileLabel.tsx';
@@ -31,6 +33,7 @@ export function CravingTiles({
   started,
   loved = [],
   near = false,
+  lit = null,
   onPick,
 }: {
   cravings: readonly LibraryCraving[];
@@ -40,8 +43,17 @@ export function CravingTiles({
   loved?: readonly Kitchen[];
   /** The few that come close to a typed craving, in a row of their own. */
   near?: boolean;
+  /** The tile the light is on, by its craving. */
+  lit?: string | null;
   onPick: (craving: LibraryCraving) => void;
 }) {
+  // The light starts at the first tiles, so they come into view.
+  const bringBack = useBringBack();
+  const running = lit !== null;
+  useEffect(() => {
+    if (running) bringBack(0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [running]);
   const perRow = near ? NEAR_PER_ROW : PER_ROW;
   const rows: (LibraryCraving | null)[][] = [];
   for (let i = 0; i < cravings.length; i += perRow) {
@@ -62,6 +74,7 @@ export function CravingTiles({
                 started={started}
                 lovedKitchen={craving.kitchens?.find((k) => loved.includes(k)) ?? null}
                 order={r * perRow + c}
+                lit={craving.key === lit}
                 testID={`${near ? 'craving-near' : 'craving-tile'}-${craving.key}`}
                 onPick={onPick}
               />
@@ -81,6 +94,7 @@ function Tile({
   started,
   lovedKitchen,
   order,
+  lit,
   testID,
   onPick,
 }: {
@@ -89,6 +103,7 @@ function Tile({
   started: boolean;
   lovedKitchen: Kitchen | null;
   order: number;
+  lit: boolean;
   testID: string;
   onPick: (craving: LibraryCraving) => void;
 }) {
@@ -106,7 +121,16 @@ function Tile({
     anim.start();
     return () => anim.stop();
   }, [pop, order, reduceMotion]);
-  const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] });
+  const [lift] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!lit) {
+      const settle = Animated.timing(lift, { toValue: 1, duration: duration.pressIn, useNativeDriver: true });
+      settle.start();
+      return () => settle.stop();
+    }
+    lift.setValue(size.tileLift);
+  }, [lit, lift]);
+  const scale = Animated.multiply(pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }), lift);
   const label = progress.total > 0 ? copy.swap.tileLabel(craving.label, progress.made, progress.total) : craving.label;
 
   return (
@@ -116,7 +140,7 @@ function Tile({
         accessibilityRole="button"
         accessibilityLabel={lovedKitchen ? `${label}. ${copy.cook.reason({ kind: 'kitchen', kitchen: lovedKitchen })}` : label}
         onPress={() => onPick(craving)}
-        style={({ pressed }) => [styles.tile, progress.mastered ? styles.mastered : null, pressed ? styles.pressed : null]}
+        style={({ pressed }) => [styles.tile, progress.mastered ? styles.mastered : null, lit ? styles.lit : null, pressed ? styles.pressed : null]}
       >
         {progress.mastered ? (
           <View style={styles.star} testID={`craving-mastered-${craving.key}`}>
@@ -160,10 +184,12 @@ const styles = sheet(() => ({
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.xxs,
+    // Next to nothing, so the longest name fits whole on the smallest phone.
+    paddingHorizontal: size.hairline,
     gap: spacing.xs,
   },
   mastered: { borderColor: color.gold, backgroundColor: color.goldSoft },
+  lit: { borderColor: color.gold, backgroundColor: color.goldSoft },
   pressed: { opacity: opacity.pressed, transform: [{ scale: size.pressScale }], borderColor: color.swap },
   star: { position: 'absolute', top: spacing.xxs, right: spacing.xxs },
   heart: { position: 'absolute', top: spacing.xxs, left: spacing.xxs },

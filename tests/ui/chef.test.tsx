@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { sessionStore } from '@/auth/session.ts';
+import { calmStore, clearCalm } from '@/calm/calm.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 
 import { handsFreeStore } from '@/cook/chefStore.ts';
@@ -12,13 +13,17 @@ import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { ChefScreen } from '@/screens/cook/ChefScreen.tsx';
+import { profileStore } from '@/profile/profile.ts';
 import { useKeepAwake } from 'expo-keep-awake';
 import * as Notifications from 'expo-notifications';
 import * as Speech from 'expo-speech';
 
-import { SwitchableServer, testOutbox } from './fixtures.ts';
-import { allText, countPrimaryButtons } from './helpers.ts';
+import { duration } from '@/theme/tokens.ts';
 
+import { profile, SwitchableServer, testOutbox } from './fixtures.ts';
+import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
+
+jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
 jest.mock('expo-notifications', () => ({
   getPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true, canAskAgain: true })),
   requestPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
@@ -55,12 +60,22 @@ beforeEach(async () => {
   homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   onMade = jest.fn();
   chefSessionStore.set({ recipe, onMade });
+  profileStore.set(profile);
 });
 
 afterEach(() => {
   jest.useRealTimers();
   chefSessionStore.set(null);
+  profileStore.set(null);
 });
+
+/** The step as it reads, its gold parts and all. */
+const stepText = () => inOrder(screen.getByTestId('chef-step-text'));
+
+/** Everything a node says, in the order it's read, with plain spaces and without its icons. */
+function inOrder(node: { children: unknown[] }): string {
+  return node.children.map((c) => (typeof c === 'string' ? c : inOrder(c as { children: unknown[] }))).join('').replace(/\u00a0/g, ' ').replace(/[\ue000-\uf8ff]|[\u{f0000}-\u{ffffd}]/gu, '');
+}
 
 async function gatherAndStart() {
   await render(<ChefScreen />);
@@ -72,8 +87,7 @@ describe('Chef mode', () => {
   it('starts by gathering: each ingredient ticks, and all of them say so', async () => {
     await render(<ChefScreen />);
     expect(screen.getByTestId('chef-name').props.children).toBe(recipe.name);
-    expect(text()).toContain('42g protein');
-    expect(text()).toContain('3 steps');
+    expect(screen.getByTestId('chef-facts').props.children).toBe('42g protein, 15 min, 480 cal, 3 steps');
     expect(screen.getByTestId('chef-gathered').props.children).toBe('0 of 3 ready');
     await fireEvent.press(screen.getByTestId('chef-ingredient-1'));
     expect(screen.getByTestId('chef-ingredient-1').props.accessibilityState).toEqual(expect.objectContaining({ checked: true }));
@@ -84,14 +98,40 @@ describe('Chef mode', () => {
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
   });
 
+  it('drops each ticked ingredient into the bowl, and takes an unticked one out', async () => {
+    await render(<ChefScreen />);
+    const inBowl = () => screen.queryAllByTestId(/^bowl-/, { includeHiddenElements: true }).map((n) => n.props.testID);
+    expect(inBowl()).toEqual([]);
+    await fireEvent.press(screen.getByTestId('chef-ingredient-0'));
+    await fireEvent.press(screen.getByTestId('chef-ingredient-1'));
+    expect(inBowl().sort()).toEqual(['bowl-drumstick', 'bowl-roll']);
+    await fireEvent.press(screen.getByTestId('chef-ingredient-0'));
+    expect(inBowl()).toEqual(['bowl-drumstick']);
+  });
+
+  it('hides calories when they chose protein only, and with Numbers off', async () => {
+    profileStore.set({ ...profile, calorieView: 'protein_only' });
+    await render(<ChefScreen />);
+    expect(screen.getByTestId('chef-facts').props.children).toBe('42g protein, 15 min, 3 steps');
+    await act(async () => {
+      profileStore.set(profile);
+      calmStore.set({ userId: 'user-1', numbersOff: true, quietUntil: null, fullness: [] });
+    });
+    expect(screen.getByTestId('chef-facts').props.children).toBe('42g protein, 15 min, 3 steps');
+    await act(async () => clearCalm('user-1', { erase: true }));
+  });
+
   it('cooks one step at a time, cheering each one, and can go back', async () => {
     await gatherAndStart();
     expect(screen.getByTestId('chef-step-of').props.children).toBe('Step 1 of 3');
-    expect(screen.getByTestId('chef-step-text').props.children).toBe(recipe.steps[0]);
+    expect(stepText()).toBe(recipe.steps[0]);
+    expect(screen.getByTestId('chef-step-next').props.children).toBe(`Next: ${recipe.steps[1]}`);
+    expect(screen.getByTestId('step-scene-oven', { includeHiddenElements: true })).toBeTruthy();
     expect(screen.queryByTestId('chef-cheer')).toBeNull();
     await fireEvent.press(screen.getByTestId('chef-next'));
     expect(screen.getByTestId('chef-step-of').props.children).toBe('Step 2 of 3');
     expect(screen.getByTestId('chef-cheer').props.children).toBe('Nice work, chef!');
+    expect(screen.getByTestId('step-scene-build', { includeHiddenElements: true })).toBeTruthy();
     await fireEvent.press(screen.getByTestId('chef-back'));
     expect(screen.getByTestId('chef-step-of').props.children).toBe('Step 1 of 3');
     await fireEvent.press(screen.getByTestId('chef-back'));
@@ -105,7 +145,8 @@ describe('Chef mode', () => {
     await fireEvent.press(screen.getByTestId('chef-next'));
     await fireEvent.press(screen.getByTestId('chef-next'));
     expect(screen.getByTestId('chef-timer-time').props.children).toBe('8:00');
-    expect(text()).toContain('Start 8:00 timer');
+    expect(screen.getByTestId('chef-timer-start').props.accessibilityLabel).toBe('Start 8:00 timer');
+    expect(screen.queryByTestId('chef-step-next')).toBeNull(); // the last one
     jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
     await fireEvent.press(screen.getByTestId('chef-timer-start'));
     await act(async () => {
@@ -125,6 +166,66 @@ describe('Chef mode', () => {
     });
     expect(screen.getByTestId('chef-timer-done').props.children).toBe("Time's up! Check it.");
     expect(screen.getByTestId('chef-timer-time').props.children).toBe('0:00');
+  });
+
+  it('keeps a timer going when they move on, shows it there, and says when it is up', async () => {
+    const steps = ['Simmer the lentils 20 minutes.', 'Chop the onion.', 'Fry the onion for 5 minutes.', 'Serve it.'];
+    chefSessionStore.set({ recipe: { ...recipe, ingredients: [], steps }, onMade });
+    await render(<ChefScreen />);
+    jest.useFakeTimers({ doNotFake: ['nextTick', 'setImmediate', 'queueMicrotask'] });
+    await fireEvent.press(screen.getByTestId('chef-timer-start'));
+    expect(screen.queryByTestId('chef-other-timer-0')).toBeNull(); // it's the one showing
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    expect(screen.queryByTestId('chef-timer')).toBeNull();
+    await act(async () => jest.advanceTimersByTime(60_000));
+    expect(inOrder(screen.getByTestId('chef-other-timer-0'))).toBe('Step 1: 19:00');
+    expect(Notifications.cancelScheduledNotificationAsync).not.toHaveBeenCalled(); // the alert still waits for it
+
+    // A second one, on its own step, doesn't touch the first.
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await fireEvent.press(screen.getByTestId('chef-timer-start'));
+    await act(async () => jest.advanceTimersByTime(5 * 60_000));
+    expect(screen.getByTestId('chef-timer-done')).toBeTruthy();
+    expect(inOrder(screen.getByTestId('chef-other-timer-0'))).toBe('Step 1: 14:00');
+    await act(async () => jest.advanceTimersByTime(14 * 60_000));
+    expect(inOrder(screen.getByTestId('chef-other-timer-0'))).toBe("Step 1: time's up!");
+
+    // A tap goes back to it; resetting it puts it away.
+    await fireEvent.press(screen.getByTestId('chef-other-timer-0'));
+    expect(screen.getByTestId('chef-step-of').props.children).toBe('Step 1 of 4');
+    expect(screen.getByTestId('chef-timer-done')).toBeTruthy();
+    await fireEvent.press(screen.getByTestId('chef-timer-reset'));
+    expect(screen.getByTestId('chef-timer-time').props.children).toBe('20:00');
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    expect(screen.queryByTestId('chef-other-timer-0')).toBeNull();
+    expect(text()).not.toMatch(BANNED);
+  });
+
+  it('lets every timer go once the dish is plated', async () => {
+    chefSessionStore.set({ recipe: { ...recipe, ingredients: [], steps: ['Bake 10 minutes.', 'Serve it.'] }, onMade });
+    await render(<ChefScreen />);
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-timer-start'));
+    });
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    await act(async () => {
+      fireEvent.press(screen.getByTestId('chef-next'));
+    });
+    expect(screen.getByTestId('chef-plated')).toBeTruthy();
+    expect(Notifications.cancelScheduledNotificationAsync).toHaveBeenCalledWith('alert-1');
+  });
+
+  it('brings the dish out under the lid, and names it once the lid is off', async () => {
+    await setReduceMotion(false);
+    jest.useFakeTimers();
+    chefSessionStore.set({ recipe: { ...recipe, ingredients: [], steps: ['Serve it.'] }, onMade });
+    await render(<ChefScreen />);
+    await fireEvent.press(screen.getByTestId('chef-next'));
+    expect(screen.getByTestId('lid', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.queryByTestId('chef-done')).toBeNull();
+    expect(screen.getByTestId('chef-log')).toBeTruthy(); // nobody has to wait for it
+    for (let hop = 0; hop < 3; hop++) await act(async () => jest.advanceTimersByTimeAsync(duration.platedHop));
+    expect(screen.getByTestId('chef-done')).toBeTruthy();
   });
 
   it('plates up with the dish number and chef rank, then logs it the way the opener does', async () => {
@@ -250,9 +351,12 @@ describe('Your cookbook from Chef mode (Stage 17)', () => {
     await fireEvent.press(screen.getByTestId('chef-next'));
     await fireEvent.press(screen.getByTestId('chef-next'));
     await fireEvent.press(screen.getByTestId('chef-next'));
-    expect(text()).toContain('Save to your cookbook');
-    await fireEvent.press(screen.getByTestId('chef-save-plated'));
-    expect(text()).toContain('Saved to your cookbook');
+    const heart = () => screen.getByTestId('chef-save-plated');
+    expect(text()).toContain('Save recipe');
+    expect(heart().props.accessibilityLabel).toBe('Save to your cookbook');
+    await fireEvent.press(heart());
+    expect(text()).toContain('Recipe saved');
+    expect(heart().props.accessibilityLabel).toBe('Saved to your cookbook');
     expect(cookOps()).toHaveLength(1);
   });
 });

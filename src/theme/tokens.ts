@@ -589,7 +589,7 @@ export const fontSize = {
 } as const;
 
 /** A name in a small tile (TileLabel): how many letters fit at full size on a phone this wide, and how small a longer one may get. */
-export const tileLabel = { letters: 8, onWidth: 360, smallest: 0.7 } as const;
+export const tileLabel = { letters: 8, onWidth: 360, smallest: 0.6 } as const;
 
 export const lineHeight = {
   caption: 18,
@@ -715,6 +715,14 @@ export const size = {
   basket: 148,
   basketFood: 58,
   basketDrop: 96,
+  /** Chef mode: the bowl what's gathered drops into, how big each thing in it is, how far it falls and how high the full bowl jumps; the moving picture over a step; and a step's timer. */
+  bowl: 148,
+  bowlFood: 52,
+  bowlDrop: 90,
+  bowlJump: 1.08,
+  stepScene: 116,
+  stepTimer: 68,
+  stepTimerRing: 6,
   /** How much of a part has to be on the screen before it comes to life. */
   seenAfter: 110,
   lidGlintReach: 96,
@@ -822,16 +830,20 @@ export const size = {
   wheelItem: 44,
   wheelVisible: 5,
   stepIcon: 72,
-  /** Craving Flip (Stage 12): a craving tile, the big emoji while it flips, the craving's own chip, and the protein boost bar. */
+  /** Craving Flip (Stage 12): a craving tile, the plate on a page that isn't there, the protein bar, what's in a flip around its picture, and the ring around the coin that's showing. */
   cravingTile: 104,
+  tileLift: 1.07,
   flipArt: 112,
-  versusArt: 52,
   boostBar: 8,
-  /** How far the emoji rocks while it flips, in degrees. */
+  flipExtra: 46,
+  flipExtraRise: 14,
+  coin: 40,
+  coinRing: 50,
+  /** How far the craving rocks before it turns, in degrees. */
   flipWobble: 14,
   /** A craving tile's collection dot (Stage 13). */
   flipDot: 6,
-  /** Chef mode (Stage 15): the timer dial, a step's number orb, and the step progress bar. */
+  /** A big dial with a number in it (a workout's timer, the day's score), its ring, a bar's height, and a check in a list. */
   chefTimer: 148,
   /** Your meal photos: on a meal's row, on a card, at the top of a dish, and the one just snapped. */
   mealThumb: 52,
@@ -853,7 +865,6 @@ export const size = {
   photoGlint: 18,
   photoMat: 10,
   chefRing: 10,
-  chefStepOrb: 44,
   chefBar: 8,
   chefCheck: 28,
   /** The daily recap (Stage 19): the score ring and its stroke, and a part's bar. */
@@ -1256,7 +1267,6 @@ export const duration = {
   orbRipple: 650,
   countUp: 600,
   cardFlip: 450,
-  cardFlipStagger: 350,
   proteinBurst: 1400,
   swapCounterTick: 500,
   revealFill: 1600,
@@ -1299,10 +1309,16 @@ export const duration = {
   rulerSettle: 400,
   /** The longest a wheel or ruler may take to glide to a value by itself. */
   rulerGlide: 1500,
-  /** Craving Flip (Stage 12): the suspense before a built-in flip's cards, one rock of the emoji, and how long "Craving flipped!" stays. */
   /** A photo still being read after this gets a word about it, and a way to search instead. */
   scanSlow: 7000,
-  flipShuffle: 1100,
+  /** Craving Flip: how long the craving shows before its card turns, half a turn, and how long the winner of "Surprise me" glows before it does. */
+  flipHold: 950,
+  flipHalf: 190,
+  surpriseLand: 460,
+  /** A flip's bar growing, what's in it popping up around it, and the stamp landing on its coin. */
+  flipBar: 900,
+  flipExtras: 160,
+  flipStamp: 900,
   /** Tonight's dinner being picked: how long each dish shows on the way. */
   dinnerTurn: 110,
   /** The lid lifting off a dish. */
@@ -1359,11 +1375,15 @@ export const duration = {
   /** The shutter: the blink of light, and the picture settling into the window. */
   shutterBlink: 340,
   flipWobble: 140,
-  flipDoneHold: 3400,
   /** A mastered craving's second confetti burst waits this long (Stage 13). */
   confettiEncore: 650,
-  /** A mastered craving's payoff stays a little longer. */
-  flipMasteredHold: 5000,
+  /** One round of a step's moving picture. */
+  sceneQuick: 1100,
+  sceneSteady: 2400,
+  sceneSlow: 4200,
+  /** The finished dish: the beat between two hops of its lid, and the rank's bar growing. */
+  platedHop: 330,
+  rankGrow: 800,
   /** Chef mode: a step sliding in, and how often a running timer ticks. */
   chefStepIn: 280,
   chefTimerTick: 250,

@@ -1,23 +1,28 @@
-// "Craving flipped!" (Stage 12): the payoff after logging a flip. Confetti,
-// the craving's drawing turning into a check, a +25 XP pill that pops, the
-// protein it added and which flip number this is. It heads home on its own
-// after a moment, or on a tap. With Reduce Motion: no confetti, no pop.
+// "Craving flipped!": the payoff after logging a flip. The dish springs up under
+// confetti, the points and the protein count up, and the flip's coin is stamped
+// into the craving's collection. With the last one made the whole craving is
+// mastered, and there's a second burst. It stays until they're ready to go. With
+// Reduce Motion everything is simply there.
 
 import { LinearGradient } from 'expo-linear-gradient';
-import { useEffect, useState } from 'react';
-import { Animated, View } from 'react-native';
+import { View } from 'react-native';
 
 import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
-import { TextLink } from '@/components/Buttons.tsx';
+import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
+import { Card } from '@/components/Card.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
-import { FoodArt } from '@/components/FoodArt.tsx';
+import { DishPanel } from '@/components/DishPanel.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PopIn } from '@/components/PopIn.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens.ts';
+
+import { type FlipCoin, FlipCoins } from './FlipCoins.tsx';
 
 export interface FlipCollected {
   /** The craving as it reads mid-sentence ("pizza"), and as a title ("Pizza"). */
@@ -27,90 +32,101 @@ export interface FlipCollected {
   total: number;
   /** First time this flip was made. */
   isNew: boolean;
+  /** Every flip of it that suits them, with this one made. */
+  coins: readonly FlipCoin[];
 }
 
 export function FlipDone({
   art,
   name,
+  ingredients,
   xp,
   proteinGain,
   flipNumber,
+  option,
   collection = null,
   onHome,
+  onAgain,
 }: {
   art: FoodArtName;
   name: string;
+  ingredients?: readonly string[];
   xp: number;
   proteinGain: number;
-  /** Which flip this is, counting every flip so far; null when not known yet. */
+  /** Which flip this is, counting every flip so far; null when not known yet. Shown when there's no collection to say it. */
   flipNumber: number | null;
-  /** Stage 13, built-in flips only: where this flip leaves the craving's collection. */
+  /** The flip just made. */
+  option: number;
+  /** Built-in flips only: where this flip leaves the craving's collection. */
   collection?: FlipCollected | null;
   onHome: () => void;
+  onAgain: () => void;
 }) {
-  const reduceMotion = useReduceMotion();
-  const [pop] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
-  useEffect(() => {
-    if (reduceMotion) return;
-    const anim = Animated.spring(pop, { toValue: 1, friction: 4, tension: 120, delay: duration.stagger, useNativeDriver: true });
-    anim.start();
-    return () => anim.stop();
-  }, [pop, reduceMotion]);
-  const scale = pop.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] });
-
+  const mastered = collection !== null && collection.isNew && collection.made === collection.total;
+  const next = collection?.coins.find((c) => !c.made) ?? null;
   return (
-    <Screen center scroll={false} footer={<TextLink testID="flip-home" label={copy.swap.doneHome} onPress={onHome} />}>
+    <Screen
+      page="done"
+      close={onHome}
+      footer={
+        <>
+          <PrimaryButton testID="flip-home" label={copy.swap.doneHome} onPress={onHome} />
+          <TextLink testID="flip-another" label={copy.swap.anotherCraving} onPress={onAgain} />
+        </>
+      }
+    >
       <View style={styles.wrap} testID="flip-done" accessibilityLiveRegion="polite">
         <Confetti />
-        <View style={styles.swapRow}>
-          <View style={styles.from}>
-            <FoodArt name={art} />
-          </View>
-          <Icon name="arrow-forward" tint={color.swap} big />
-          <LinearGradient colors={gradient.swap} style={styles.to}>
-            <Icon name="checkmark" tint={color.onPrimary} big />
-          </LinearGradient>
+        <PopIn style={styles.picture}>
+          <DishPanel name={name} art={art} ingredients={ingredients} />
+        </PopIn>
+        <View style={styles.words}>
+          <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
+            {copy.swap.doneTitle}
+          </AppText>
+          <AppText variant="bodyLarge" weight="semibold" align="center">
+            {name}
+          </AppText>
+          {proteinGain > 0 ? (
+            <AppText tone="secondary" align="center">
+              {copy.swap.doneProtein(proteinGain)}
+            </AppText>
+          ) : null}
         </View>
-        <AppText variant="headline" weight="bold" align="center" accessibilityRole="header">
-          {copy.swap.doneTitle}
-        </AppText>
-        <AppText variant="bodyLarge" weight="semibold" align="center">
-          {name}
-        </AppText>
-        <Animated.View style={{ transform: [{ scale }], opacity: pop }}>
+        <PopIn delayMs={duration.popStagger * 3}>
           <LinearGradient colors={gradient.flame} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.xp}>
             <Icon name="flash" tint={color.onPrimary} />
-            <AppText variant="title" weight="bold" tone="onPrimary" testID="flip-xp">
-              {copy.swap.doneXp(xp)}
-            </AppText>
+            <RollingNumber variant="title" weight="bold" tone="onPrimary" testID="flip-xp" value={xp} from={0} format={copy.swap.doneXp} delayMs={duration.popStagger * 3} />
           </LinearGradient>
-        </Animated.View>
-        {proteinGain > 0 ? (
-          <AppText weight="semibold" tone="protein" align="center">
-            {copy.swap.doneProtein(proteinGain)}
-          </AppText>
-        ) : null}
-        {collection && collection.isNew && collection.made === collection.total ? (
-          <View style={styles.mastered} testID="flip-mastered">
-            <Confetti delayMs={duration.confettiEncore} />
-            <View style={styles.masteredHead}>
-              <Icon name="star" tint={color.gold} />
-              <AppText variant="title" weight="bold" tone="gold" align="center">
-                {copy.swap.mastered(collection.label)}
-              </AppText>
-            </View>
-            <AppText variant="small" tone="secondary" align="center">
-              {copy.swap.masteredLine}
+        </PopIn>
+        {collection ? (
+          <Card style={styles.collection} testID={mastered ? 'flip-mastered' : 'flip-collected'}>
+            {mastered ? (
+              <>
+                <Confetti delayMs={duration.confettiEncore + duration.flipStamp} />
+                <FadeIn delayMs={duration.flipStamp + duration.normal} style={styles.masteredHead}>
+                  <Icon name="star" tint={color.gold} />
+                  <AppText variant="title" weight="bold" tone="gold" align="center">
+                    {copy.swap.mastered(collection.label)}
+                  </AppText>
+                </FadeIn>
+              </>
+            ) : null}
+            <FlipCoins coins={collection.coins} stamped={collection.isNew ? option : null} />
+            <AppText variant="small" weight="semibold" tone="secondary" align="center">
+              {mastered
+                ? copy.swap.masteredLine
+                : collection.isNew
+                  ? copy.swap.collectedNew(collection.made, collection.total, collection.craving)
+                  : copy.swap.collectedAgain(collection.made, collection.total, collection.craving)}
             </AppText>
-          </View>
-        ) : collection ? (
-          <AppText weight="semibold" tone={collection.isNew ? 'swap' : 'muted'} align="center" testID="flip-collected">
-            {collection.isNew
-              ? copy.swap.collectedNew(collection.made, collection.total, collection.craving)
-              : copy.swap.collectedAgain(collection.made, collection.total, collection.craving)}
-          </AppText>
-        ) : null}
-        {flipNumber !== null ? (
+            {next ? (
+              <AppText variant="small" tone="secondary" align="center" testID="flip-next">
+                {copy.swap.tryNext(next.name)}
+              </AppText>
+            ) : null}
+          </Card>
+        ) : flipNumber !== null ? (
           <AppText variant="small" tone="secondary" align="center" testID="flip-number">
             {copy.swap.doneCount(flipNumber)}
           </AppText>
@@ -121,44 +137,18 @@ export function FlipDone({
 }
 
 const styles = sheet(() => ({
-  wrap: { alignItems: 'center', gap: spacing.md },
-  swapRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingBottom: spacing.sm },
-  from: {
-    width: size.versusArt,
-    height: size.versusArt,
-    borderRadius: radius.pill,
-    backgroundColor: color.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    opacity: opacity.muted,
-  },
-  to: {
-    width: size.versusArt,
-    height: size.versusArt,
-    borderRadius: radius.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: color.swap,
-    shadowOpacity: opacity.full,
-    shadowRadius: size.glowBlur,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  mastered: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    borderRadius: radius.lg,
-    borderWidth: size.borderWidth,
-    borderColor: color.gold,
-    backgroundColor: color.goldSoft,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-  },
+  wrap: { alignItems: 'center', gap: spacing.lg },
+  picture: { alignSelf: 'stretch' },
+  words: { alignSelf: 'stretch', gap: spacing.xxs },
+  collection: { alignSelf: 'stretch', alignItems: 'center', borderColor: color.borderGold },
   masteredHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   xp: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     borderRadius: radius.pill,
+    borderWidth: size.hairline,
+    borderColor: color.borderGold,
     paddingHorizontal: spacing.xl,
     paddingVertical: spacing.sm,
   },
