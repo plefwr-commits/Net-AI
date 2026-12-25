@@ -9,7 +9,7 @@ import { FOOD_ART, FOOD_ART_GRID, type FoodArtName, type FoodPaint, type FoodSha
 import { sheet } from '@/theme/sheet.ts';
 import { color, foodArt, radius, size, tileFor } from '@/theme/tokens.ts';
 
-function Shape({ paint, d }: { paint: FoodPaint; d: string }) {
+function Shape({ paint, d, lineWidth }: { paint: FoodPaint; d: string; lineWidth: number }) {
   if (paint === 'rope') {
     return (
       <>
@@ -25,7 +25,7 @@ function Shape({ paint, d }: { paint: FoodPaint; d: string }) {
         fill="none"
         stroke={foodArt.line}
         strokeOpacity={paint === 'line' ? undefined : foodArt.soft}
-        strokeWidth={foodArt.lineWidth}
+        strokeWidth={lineWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -33,15 +33,15 @@ function Shape({ paint, d }: { paint: FoodPaint; d: string }) {
   }
   const flat = paint.endsWith('Flat');
   const fill = foodArt[(flat ? paint.slice(0, -'Flat'.length) : paint) as 'marble' | 'cream' | 'bright' | 'amber' | 'dark'];
-  return flat ? <Path d={d} fill={fill} /> : <Path d={d} fill={fill} stroke={foodArt.line} strokeWidth={foodArt.lineWidth} strokeLinejoin="round" strokeLinecap="round" />;
+  return flat ? <Path d={d} fill={fill} /> : <Path d={d} fill={fill} stroke={foodArt.line} strokeWidth={lineWidth} strokeLinejoin="round" strokeLinecap="round" />;
 }
 
-/** Any drawing made of these shapes (the gift box is one). */
-export const Drawing = memo(function Drawing({ shapes, width }: { shapes: readonly FoodShape[]; width: number | '100%' }) {
+/** Any drawing made of these shapes (the gift box is one). A big one asks for a finer line, so it matches the drawings beside it. */
+export const Drawing = memo(function Drawing({ shapes, width, lineWidth = foodArt.lineWidth }: { shapes: readonly FoodShape[]; width: number | '100%'; lineWidth?: number }) {
   return (
     <Svg width={width} height={width} viewBox={`0 0 ${FOOD_ART_GRID} ${FOOD_ART_GRID}`}>
       {shapes.map(([paint, d], i) => (
-        <Shape key={i} paint={paint} d={d} />
+        <Shape key={i} paint={paint} d={d} lineWidth={lineWidth} />
       ))}
     </Svg>
   );

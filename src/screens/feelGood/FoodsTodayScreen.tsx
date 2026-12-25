@@ -16,7 +16,6 @@ import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
-import { FadeIn } from '@/components/FadeIn.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -32,7 +31,7 @@ import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { nextLine } from '@/screens/cycle/CycleParts.tsx';
 import { WhyButton } from '@/screens/why/WhyLink.tsx';
 
-import { FeelGoodQuestions } from './FeelGoodCard.tsx';
+import { FeelGoodQuestions, FlowerAnswer } from './FeelGoodCard.tsx';
 import { openTopic } from './openTopic.ts';
 import { FeelWeek, PickRows, TOPIC_ICON, topicLine } from './parts.tsx';
 import { RoughPatchCard } from './RoughPatchCard.tsx';
@@ -46,6 +45,8 @@ export function FoodsTodayScreen() {
   const foods = useFoodsNow();
   const checkins = useCheckins();
   const [editing, setEditing] = useState(false);
+  /** They have just answered here, so the day's flower opens now. */
+  const [fresh, setFresh] = useState(false);
   const dinnerShows = useDinnerShows(foods?.profile ?? null);
   if (!foods) return <Redirect href="/" />;
   if (foods.waiting) return <HoldingScreen />;
@@ -63,20 +64,24 @@ export function FoodsTodayScreen() {
       <ScreenHeader title={copy.feelGood.foodsTitle} line={asking ? copy.feelGood.foodsUnasked : null} testID="foods-title" />
       {asking ? (
         <Card testID="foods-ask">
-          <FeelGoodQuestions today={today} slot={feelSlot(minutes)} sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null} body={body} onDone={() => setEditing(false)} />
+          <FeelGoodQuestions
+            today={today}
+            slot={feelSlot(minutes)}
+            sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null}
+            body={body}
+            onDone={() => {
+              setEditing(false);
+              setFresh(true);
+            }}
+          />
         </Card>
       ) : answer ? (
-        <FadeIn>
-          <Card testID="foods-answer">
-            <AppText variant="bodyLarge" weight="semibold">
-              {answer.title}
-            </AppText>
-            <AppText tone="secondary">{answer.line}</AppText>
-            {baby.signs.some((s) => CALL_SIGNS.includes(s)) ? <CallLine /> : null}
-            <WhyButton day={day} testID="foods-why" />
-            <TextLink inline testID="foods-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
-          </Card>
-        </FadeIn>
+        <Card testID="foods-answer">
+          <FlowerAnswer today={today} day={day} title={answer.title} line={answer.line} fresh={fresh} testID="foods-day" />
+          {baby.signs.some((s) => CALL_SIGNS.includes(s)) ? <CallLine /> : null}
+          <WhyButton day={day} testID="foods-why" />
+          <TextLink inline testID="foods-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
+        </Card>
       ) : null}
 
       {roughPatch(data.days, today) ? <RoughPatchCard testID="foods" /> : null}

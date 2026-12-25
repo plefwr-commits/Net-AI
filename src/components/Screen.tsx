@@ -2,9 +2,11 @@ import { type ComponentRef, type ReactNode, useEffect, useRef, useState } from '
 import { Animated, KeyboardAvoidingView, type NativeScrollEvent, type NativeSyntheticEvent, Platform, RefreshControl, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { reduceMotionNow } from '@/hooks/useReduceMotion.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gutter, size, spacing, wornLook } from '@/theme/tokens.ts';
 
+import { BringBackProvider } from './bringBack.ts';
 import { Marble } from './Material.tsx';
 import { CornerFlower } from './PageFlowers.tsx';
 import { SoftEdges, useBeyond } from './SoftEdge.tsx';
@@ -45,6 +47,11 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
   const [name, setName] = useState<string | null>(null);
   const [past, setPast] = useState(false);
   const [scrolled] = useState(() => new Animated.Value(0));
+  const at = useRef(0);
+  const bringBack = (y: number) => {
+    const to = Math.max(0, y - spacing.sm);
+    if (at.current > to) scroller.current?.scrollTo?.({ y: to, animated: !reduceMotionNow() });
+  };
   const leave = back ?? close;
   const blooming = flower && !bar && !header && wornLook() === 'blush';
   useEffect(() => {
@@ -56,7 +63,9 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
     // (so a screen with an inner list, like Ask Coach, keeps its footer on screen).
     <View style={[styles.content, leave ? styles.underBar : null, scroll ? null : styles.flex, center ? styles.center : null]}>
       <PageNameProvider value={setName}>
-        <BesideFlowerProvider value={blooming && !leave}>{children}</BesideFlowerProvider>
+        <BesideFlowerProvider value={blooming && !leave}>
+          <BringBackProvider value={bringBack}>{children}</BringBackProvider>
+        </BesideFlowerProvider>
       </PageNameProvider>
     </View>
   );
@@ -81,6 +90,7 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
               style={styles.flex}
               onScroll={(event) => {
                 watch.onScroll(event);
+                at.current = event.nativeEvent.contentOffset.y;
                 setPast(event.nativeEvent.contentOffset.y > size.barNameAfter);
                 scrolled.setValue(event.nativeEvent.contentOffset.y);
                 onScroll?.(event);

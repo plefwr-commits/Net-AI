@@ -3,13 +3,13 @@
 // lifted by tone, never by a colored border or a glow.
 
 import type { ReactNode } from 'react';
-import { type StyleProp, View, type ViewStyle } from 'react-native';
+import { type StyleProp, View, type ViewProps, type ViewStyle } from 'react-native';
 
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function Card({ children, style, testID, raised = false }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; raised?: boolean }) {
-  return <View testID={testID} style={[styles.card, raised ? styles.raised : null, style]}>{children}</View>;
+export function Card({ children, style, testID, raised = false, onLayout }: { children: ReactNode; style?: StyleProp<ViewStyle>; testID?: string; raised?: boolean; onLayout?: ViewProps['onLayout'] }) {
+  return <View testID={testID} onLayout={onLayout} style={[styles.card, raised ? styles.raised : null, style]}>{children}</View>;
 }
 
 const styles = sheet(() => ({

@@ -73,6 +73,9 @@ export const feelGoodCopyEs: Widen<typeof feelGoodCopy> = {
   change: 'Cambiar mis respuestas',
   planDay: 'Planear el resto del día',
   saved: 'Gracias por contarnos.',
+  flowerHint: 'Tus respuestas abren la flor del día.',
+  flowerToday: (name: string) => `Tu flor de hoy: ${name}`,
+  flowers: { peony: 'peonía', daisy: 'margarita', sunflower: 'girasol', dahlia: 'dalia', lotus: 'loto', anemone: 'anémona', poppy: 'amapola' },
 
   foodsTitle: 'Comidas para hoy',
   foodsUnasked: 'Cuéntanos cómo te sientes y las comidas cambian contigo.',

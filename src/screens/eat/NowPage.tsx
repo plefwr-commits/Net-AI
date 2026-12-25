@@ -35,7 +35,8 @@ const t = copy.eat;
 /** The planned dish, among the keys of the recipes. */
 const PLANNED = 'planned';
 const USUALS = 6;
-const TURNS = 6;
+/** How many others go by under the lid. */
+const TURNS = 4;
 
 interface Answer {
   key: string;
@@ -55,6 +56,7 @@ export function NowPage({
   onShown,
   speed,
   onSpeed,
+  firstLook,
 }: {
   foods: FoodsToday;
   plan: readonly PlannedDish[];
@@ -69,6 +71,8 @@ export function NowPage({
   onShown: (key: string) => void;
   speed: Speed;
   onSpeed: (speed: Speed) => void;
+  /** She has just come to the page, so the dish comes under its lid. */
+  firstLook: boolean;
 }) {
   const { prefs, today, minutes, meals, timeZone, nowMs, now, protein, showCalories } = foods;
   const numbersOff = useNumbersOff();
@@ -120,6 +124,8 @@ export function NowPage({
   }
   const answer = answers.find((a) => a.key === shown) ?? answers[0] ?? null;
   const next = nextOf(answers.map((a) => a.key), answer?.key ?? null);
+  // Back from another tab, the dish she had is simply there.
+  const [known] = useState(firstLook ? null : (answer?.key ?? null));
 
   function logAgain(usual: Usual) {
     playHaptic('log');
@@ -151,7 +157,7 @@ export function NowPage({
     >
       {head}
       {answer ? (
-        <DishCard key={answer.key} id="eat" dish={answer.facts} turning={turning ? answers.filter((a) => a.key !== answer.key).slice(0, TURNS).map((a) => a.facts.name) : []}>
+        <DishCard key={answer.key} id="eat" dish={answer.facts} lid={answer.key !== known} turning={turning ? answers.filter((a) => a.key !== answer.key).slice(0, TURNS).map((a) => a.facts.name) : []}>
           {answer.planned ? (
             <AppText variant="small" tone="secondary" testID="eat-planned">
               {copy.dinner.planned}

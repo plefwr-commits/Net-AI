@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactElement } from 'react';
+import { ScrollView } from 'react-native';
 
 import type { DinnerRecord, Table } from '@core/dinner.ts';
 import { DINNERS, EMPTY_DINNER, NEW_TABLE } from '@core/dinner.ts';
@@ -376,6 +377,54 @@ describe('its four pages', () => {
     expect(screen.getByTestId('out-cuisine-mexican')).toBeTruthy();
     await press('eat-when-now');
     expect(words('eat-name')).toBe(name);
+  });
+
+  it('brings a dish under its lid once, and a new one under it again', async () => {
+    await setReduceMotion(false);
+    await open();
+    // Back from another page, the same dish is simply there.
+    await press('eat-when-week');
+    await press('eat-when-now');
+    expect(screen.queryByTestId('lid', { includeHiddenElements: true })).toBeNull();
+    const name = words('eat-name');
+    await press('eat-other');
+    expect(screen.getByTestId('lid', { includeHiddenElements: true })).toBeTruthy();
+    expect(words('eat-deciding')).toContain(copy.dinner.deciding);
+    // Its name waits for the lid, and the gold button never goes away.
+    expect(screen.queryByTestId('eat-name')).toBeNull();
+    expect(screen.getByTestId('eat-cook')).toBeTruthy();
+    for (let i = 0; i < 14; i++)
+      await act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      });
+    expect(words('eat-name')).not.toBe(name);
+  });
+
+  it('glides back to a new dish from further down, and stays put when it is in view', async () => {
+    await open();
+    const scrollTo = jest.mocked((ScrollView as unknown as { prototype: { scrollTo: (to: object) => void } }).prototype.scrollTo);
+    scrollTo.mockClear();
+    const at = (y: number) => ({ nativeEvent: { contentOffset: { x: 0, y }, contentSize: { width: 390, height: 1400 }, layoutMeasurement: { width: 390, height: 700 } } });
+    const place = () => fireEvent(screen.getByTestId('eat-dish'), 'layout', { nativeEvent: { layout: { x: 0, y: 120, width: 350, height: 400 } } });
+    await place();
+    await press('eat-other');
+    await place();
+    expect(scrollTo).not.toHaveBeenCalled();
+    await fireEvent(screen.getByTestId('screen-scroll'), 'scroll', at(300));
+    await press('eat-other');
+    await place();
+    // A photo that loads later doesn't pull the page.
+    await place();
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+    expect(scrollTo).toHaveBeenCalledWith({ y: expect.any(Number), animated: false });
+    expect((scrollTo.mock.calls[0]?.[0] as { y: number }).y).toBeLessThanOrEqual(120);
+  });
+
+  it('has no lid with Reduce Motion', async () => {
+    await open();
+    await press('eat-other');
+    expect(screen.queryByTestId('lid', { includeHiddenElements: true })).toBeNull();
+    expect(screen.getByTestId('eat-name')).toBeTruthy();
   });
 
   it('goes from the week to tonight without leaving the page', async () => {

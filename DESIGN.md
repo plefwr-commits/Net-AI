@@ -148,6 +148,25 @@ from the coach, today's meals, then what the app suggests. What you ate comes
 before what the app wants to show you. The rings shrink on a short screen
 (`heroDiameter`), so the main button is in view the moment the app opens.
 
+## The two everyday moments
+
+The daily check-in and "What should I eat?" are opened most, so they have a small
+moment of their own. Neither gives points for it, and neither says a thing about
+what someone ate.
+
+- **The flower of the day** (`DayFlower`). A bud waits over the questions and opens a
+  little with each answer. At the end it's that day's flower, one of seven, in a
+  new order each week (`dayFlower.ts`). A good day lets petals go. A hard day
+  (`hardDay`) opens slowly, with no petals and no chime. The flower is the same either way: it
+  comes from the date, never from the answers.
+- **The lid** (`Lid`). A new dish comes under a gold lid that rattles while others go
+  by, then lifts, and only then is the dish named. The card is its full size from the
+  start, so nothing under it moves, and the gold button stays. A dish that's been
+  seen is simply there. Scrolled further down, the page glides back to it
+  (`useBringBack`).
+
+With Reduce Motion the flower is open and the dish is there, with nothing in between.
+
 ## Components
 
 | Use | Component |
@@ -171,6 +190,7 @@ before what the app wants to show you. The rings shrink on a short screen
 | A name in a small tile | `TileLabel` (a long word gets smaller, never cut) |
 | A screen still waiting for its numbers | `HoldingScreen` (never zeros that aren't true) |
 | A milestone's medal | `Badge` |
+| Things that arrive one after another | `PopIn` (`soft` on a hard day) |
 
 Chosen is always champagne (blush in the blush look) with a gold edge (`color.chosen`, `color.borderGold`),
 on every chip, tile and option. The gold button keeps brushed gold to itself.

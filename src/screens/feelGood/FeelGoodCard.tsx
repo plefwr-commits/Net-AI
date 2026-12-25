@@ -1,18 +1,20 @@
 // Women part 1 on Today: the daily check-in. One small question at a time (sleep,
 // energy, mood, stress, tummy, then a craving), each answered with one tap on a
-// drawn face. While they follow their cycle, or chose help with perimenopause or a
+// drawn face. The face bounces, and a bud over the questions opens a little more
+// with each answer. While they follow their cycle, or chose help with perimenopause or a
 // pregnancy or new baby, it
-// also asks how their body feels, so nothing else on Today has to. The last tap saves it, and the card answers
-// with foods for today.
+// also asks how their body feels, so nothing else on Today has to. The last tap saves it, the bud blooms into
+// the flower of the day (quietly, on a hard day), and the card answers with foods for today.
 // Nothing here is sent anywhere. With Reduce Motion on, the questions just change.
 
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
+import { Animated, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { type BabySign, CALL_SIGNS } from '@core/baby.ts';
 import { BODY_SIGNS, type BodySign, canStart, signsToAsk } from '@core/cycle.ts';
 import type { FeelSlot, LabProgress } from '@core/feel.ts';
+import { flowerOf } from '@core/dayFlower.ts';
 import { type Craving, CRAVINGS, FEEL_GOOD_DIMS, FEEL_LEVELS, type FeelGoodDay, type FeelGoodDim, type FeelLevel, type FoodPick, type Need } from '@core/feelGood.ts';
 import { hardDay } from '@core/kindness.ts';
 import { CHANGE_SIGNS, type ChangeDay, type ChangeSign, hadOn, MAX_FLASHES, type Trigger } from '@core/perimenopause.ts';
@@ -25,15 +27,18 @@ import { AppText } from '@/components/AppText.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { CountStepper } from '@/components/CountStepper.tsx';
+import { DayFlower } from '@/components/DayFlower.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FeelFace } from '@/components/FeelFace.tsx';
 import { FoodTile } from '@/components/FoodArt.tsx';
+import { PopIn } from '@/components/PopIn.tsx';
 import { saveBabyDay } from '@/baby/baby.ts';
 import { copy } from '@/copy/en-US.ts';
 import { addStart, saveSigns } from '@/cycle/cycle.ts';
 import { answerFor } from '@/feelGood/answer.ts';
 import type { BodyToday } from '@/feelGood/body.ts';
 import { saveFeelGoodDay } from '@/feelGood/feelGood.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { saveChangeDay } from '@/perimenopause/perimenopause.ts';
@@ -44,35 +49,71 @@ import { HadAsk } from '@/screens/perimenopause/ChangeParts.tsx';
 import { TestLine } from '@/screens/why/TestParts.tsx';
 import { WhyButton } from '@/screens/why/WhyLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, flowerOpen, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 export const CRAVING_ART: Record<Craving, FoodArtName> = { sweet: 'chocolate', salty: 'chips', comfort: 'mac', fresh: 'salad' };
 
 type Answers = Partial<Record<FeelGoodDim, FeelLevel>>;
 
-/** Five faces in a row, each with its word. */
+const FACE_POP = 1.3;
+
+/** The tapped face jumps up and settles. */
+function Bounce({ on, children }: { on: boolean; children: ReactNode }) {
+  const [scale] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    if (!on) return;
+    const jump = Animated.sequence([
+      Animated.timing(scale, { toValue: FACE_POP, duration: duration.pressIn, useNativeDriver: true }),
+      Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
+    ]);
+    jump.start();
+    return () => jump.stop();
+  }, [on, scale]);
+  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
+}
+
+/** Five faces in a row, each with its word. The one that's tapped bounces before the next question comes. */
 function Faces({ dim, value, onPick }: { dim: FeelGoodDim; value: FeelLevel | undefined; onPick: (n: FeelLevel) => void }) {
+  const reduceMotion = useReduceMotion();
+  const [tapped, setTapped] = useState<FeelLevel | null>(null);
+  const next = useEffectEvent((n: FeelLevel) => onPick(n));
+  useEffect(() => {
+    if (tapped === null) return;
+    const timer = setTimeout(() => next(tapped), duration.faceBeat);
+    return () => clearTimeout(timer);
+  }, [tapped]);
+
+  function tap(n: FeelLevel) {
+    if (tapped !== null) return;
+    playHaptic('select');
+    if (reduceMotion) onPick(n);
+    else setTapped(n);
+  }
+
   return (
     <View style={styles.faces}>
-      {FEEL_LEVELS.map((n) => {
+      {FEEL_LEVELS.map((n, i) => {
         const word = copy.feelGood.levels[dim][n - 1];
-        const picked = value === n;
+        const picked = (tapped ?? value) === n;
         return (
-          <Pressable
-            key={n}
-            testID={`feel-good-${dim}-${n}`}
-            accessibilityRole="button"
-            accessibilityLabel={copy.feelGood.answerLabel(copy.feelGood.dims[dim], word)}
-            accessibilityState={{ selected: picked }}
-            aria-selected={picked}
-            onPress={() => onPick(n)}
-            style={({ pressed }) => [styles.face, { opacity: pressed ? opacity.pressed : opacity.full }]}
-          >
-            <FeelFace level={n} picked={picked} />
-            <AppText variant="caption" weight="semibold" tone={picked ? 'default' : 'secondary'} align="center">
-              {word}
-            </AppText>
-          </Pressable>
+          <PopIn key={n} delayMs={i * duration.faceStagger} style={styles.flex}>
+            <Pressable
+              testID={`feel-good-${dim}-${n}`}
+              accessibilityRole="button"
+              accessibilityLabel={copy.feelGood.answerLabel(copy.feelGood.dims[dim], word)}
+              accessibilityState={{ selected: picked }}
+              aria-selected={picked}
+              onPress={() => tap(n)}
+              style={({ pressed }) => [styles.face, { opacity: tapped !== null && !picked ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
+            >
+              <Bounce on={tapped === n}>
+                <FeelFace level={n} picked={picked} />
+              </Bounce>
+              <AppText variant="caption" weight="semibold" tone={picked ? 'default' : 'secondary'} align="center">
+                {word}
+              </AppText>
+            </Pressable>
+          </PopIn>
         );
       })}
     </View>
@@ -231,9 +272,10 @@ function BodyAsk({ body, onDone }: { body: BodyToday; onDone: (said: BodySaid) =
 /**
  * The questions. `sleep` is already answered on a day with a good morning
  * check-in, and `body` is only asked while they follow their cycle, or chose
- * help with perimenopause or a pregnancy or new baby.
+ * help with perimenopause or a pregnancy or new baby. `flower`: the page shows the
+ * day's flower open once they're done, so its bud waits over the questions.
  */
-export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today: LocalDate; slot: FeelSlot; sleep: FeelLevel | null; body: BodyToday | null; onDone?: () => void }) {
+export function FeelGoodQuestions({ today, slot, sleep, body, flower = true, onDone }: { today: LocalDate; slot: FeelSlot; sleep: FeelLevel | null; body: BodyToday | null; flower?: boolean; onDone?: () => void }) {
   const [answers, setAnswers] = useState<Answers>({});
   const [at, setAt] = useState(0);
   const dims = FEEL_GOOD_DIMS.filter((d) => !(d === 'sleep' && sleep !== null));
@@ -243,7 +285,6 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
 
   function pick(n: FeelLevel) {
     if (!dim) return;
-    playHaptic('select');
     setAnswers({ ...answers, [dim]: n });
     setAt(at + 1);
   }
@@ -268,8 +309,12 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
       craving,
       at: new Date().toISOString(),
     };
-    playHaptic('milestone');
-    playSound('quest');
+    // A hard day is met quietly.
+    if (hardDay(day)) playHaptic('select');
+    else {
+      playHaptic('milestone');
+      playSound('quest');
+    }
     void saveFeelGoodDay(day, slot);
     setAnswers({});
     setAt(0);
@@ -287,6 +332,7 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
             <View key={i} style={[styles.dot, i <= at ? styles.dotOn : null]} />
           ))}
         </View>
+        {flower ? <DayFlower date={today} open={at === 0 ? flowerOpen.bud : flowerOpen.almost * (at / (of - 1))} side={size.dayFlowerAsk} /> : null}
       </View>
       <FadeIn key={ask} style={styles.block}>
         <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header" testID="feel-good-ask">
@@ -304,6 +350,12 @@ export function FeelGoodQuestions({ today, slot, sleep, body, onDone }: { today:
             setAt(at - 1);
           }}
         />
+      ) : flower ? (
+        <View style={styles.hint}>
+          <AppText variant="small" tone="secondary" testID="feel-good-hint">
+            {copy.feelGood.flowerHint}
+          </AppText>
+        </View>
       ) : null}
     </View>
   );
@@ -318,6 +370,41 @@ function DishTile({ pick }: { pick: FoodPick }) {
         {pick.recipe.name}
       </AppText>
     </View>
+  );
+}
+
+/** The flower opens first, then its words arrive, then the dishes one by one. Any other time, they are simply there. */
+function Arrive({ fresh, soft, delayMs, style, children }: { fresh: boolean; soft: boolean; delayMs: number; style?: StyleProp<ViewStyle>; children: ReactNode }) {
+  return fresh ? (
+    <PopIn soft={soft} delayMs={delayMs} style={style}>
+      {children}
+    </PopIn>
+  ) : (
+    <View style={style}>{children}</View>
+  );
+}
+
+/** What the day asks for, beside the day's flower. `fresh`: they've just answered, so it blooms now, quietly on a hard day. */
+export function FlowerAnswer({ today, day, title, line, fresh, testID }: { today: LocalDate; day: FeelGoodDay; title: string; line: string; fresh: boolean; testID: string }) {
+  return (
+    <>
+      <View style={styles.bloomRow}>
+        <DayFlower date={today} open={1} bloom={fresh ? (hardDay(day) ? 'soft' : 'party') : null} />
+        <Arrive fresh={fresh} soft delayMs={duration.normal} style={styles.answer}>
+          <AppText variant="caption" weight="semibold" tone="accent" testID={`${testID}-flower`}>
+            {copy.feelGood.flowerToday(copy.feelGood.flowers[flowerOf(today)])}
+          </AppText>
+          <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header" testID={`${testID}-answer`}>
+            {title}
+          </AppText>
+        </Arrive>
+      </View>
+      <Arrive fresh={fresh} soft delayMs={duration.normal}>
+        <AppText variant="small" tone="secondary">
+          {line}
+        </AppText>
+      </Arrive>
+    </>
   );
 }
 
@@ -357,26 +444,31 @@ export function FeelGoodCard({
   labName: string | null;
 }) {
   const [editing, setEditing] = useState(false);
+  // They have just answered, so the flower opens now. Coming back to Today later, it's simply open.
+  const [fresh, setFresh] = useState(false);
   if (!day || editing) {
     return (
       <Card testID="feel-good-card">
-        <FeelGoodQuestions today={today} slot={slot} sleep={sleep} body={body} onDone={() => setEditing(false)} />
+        <FeelGoodQuestions
+          today={today}
+          slot={slot}
+          sleep={sleep}
+          body={body}
+          onDone={() => {
+            setEditing(false);
+            setFresh(true);
+          }}
+        />
         {test?.state === 'ready' ? <TestLine now={test} today={today} /> : null}
       </Card>
     );
   }
   const answer = answerFor(needs[0] ?? 'good', today);
+  const hard = hardDay(day);
   return (
     <Card testID="feel-good-card">
-      <FadeIn style={styles.block}>
-        <View style={styles.answer}>
-          <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header" testID="feel-good-answer">
-            {answer.title}
-          </AppText>
-          <AppText variant="small" tone="secondary">
-            {answer.line}
-          </AppText>
-        </View>
+      <View style={styles.block}>
+        <FlowerAnswer today={today} day={day} title={answer.title} line={answer.line} fresh={fresh} testID="feel-good" />
         {body?.baby?.signs.some((s) => CALL_SIGNS.includes(s)) ? <CallLine /> : null}
         {picks.length > 0 ? (
           <Pressable
@@ -386,18 +478,20 @@ export function FeelGoodCard({
             onPress={openFoods}
             style={({ pressed }) => [styles.dishes, { opacity: pressed ? opacity.pressed : opacity.full }]}
           >
-            {picks.map((p) => (
-              <DishTile key={p.recipe.key} pick={p} />
+            {picks.map((p, i) => (
+              <Arrive key={p.recipe.key} fresh={fresh} soft={hard} delayMs={duration.slow + i * duration.popStagger} style={styles.flex}>
+                <DishTile pick={p} />
+              </Arrive>
             ))}
           </Pressable>
         ) : null}
         <SecondaryButton testID="feel-good-open" label={copy.feelGood.seeFoods} onPress={openFoods} />
         <WhyButton day={day} testID="feel-good-why" />
-      </FadeIn>
+      </View>
       {test ? <TestLine now={test} today={today} /> : null}
       {lab ? <LabLine lab={lab} labName={labName} /> : null}
       <View style={styles.links}>
-        {hardDay(day) ? <TextLink inline testID="feel-good-breathe" label={copy.kind.breatheLink} onPress={() => router.push({ pathname: '/breathe', params: { kind: 'quick' } })} /> : null}
+        {hard ? <TextLink inline testID="feel-good-breathe" label={copy.kind.breatheLink} onPress={() => router.push({ pathname: '/breathe', params: { kind: 'quick' } })} /> : null}
         <TextLink inline testID="feel-good-change" label={copy.feelGood.change} onPress={() => setEditing(true)} />
         {canPlanDay ? (
           <TextLink inline testID="feel-good-plan" label={copy.feelGood.planDay} onPress={() => router.push({ pathname: '/checkin', params: { quality: String(day.sleep) } })} />
@@ -416,7 +510,9 @@ const styles = sheet(() => ({
   dot: { width: size.labBubbleDot, height: size.labBubbleDot, borderRadius: radius.pill, backgroundColor: color.track },
   dotOn: { backgroundColor: color.accent },
   faces: { flexDirection: 'row', justifyContent: 'space-between' },
-  face: { flex: 1, alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin },
+  face: { alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin },
+  // As tall as "Back", which takes its place, so the card doesn't move.
+  hint: { minHeight: size.touchMin - 2 * spacing.sm, justifyContent: 'center' },
   signs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   cravings: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   craving: {
@@ -433,7 +529,8 @@ const styles = sheet(() => ({
     backgroundColor: color.surface,
   },
   cravingNone: { flexBasis: '100%' },
-  answer: { gap: spacing.xxs },
+  bloomRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  answer: { flex: 1, gap: spacing.xxs },
   dishes: { flexDirection: 'row', gap: spacing.sm },
   dish: { flex: 1, alignItems: 'center', gap: spacing.sm },
   links: { gap: spacing.xxs, alignItems: 'flex-start' },

@@ -9,6 +9,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import type { ReactElement } from 'react';
 import { Linking } from 'react-native';
 
+import { flowerOf } from '@core/dayFlower.ts';
 import { type FeelGoodDay, type FeelLevel, HELP_TOPICS } from '@core/feelGood.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
@@ -21,6 +22,8 @@ import { clearCalm } from '@/calm/calm.ts';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 import { addStart, clearCycle, cycleStore, setCycle } from '@/cycle/cycle.ts';
 import { clearFeel, feelStore } from '@/feel/feel.ts';
+import { copy } from '@/copy/en-US.ts';
+import { playSound } from '@/lib/sounds.ts';
 import { clearFeelGood, feelGoodStore, type FeelGoodData } from '@/feelGood/feelGood.ts';
 import { resetGardenState } from '@/garden/garden.ts';
 import { clearGlp1 } from '@/glp1/glp1.ts';
@@ -46,7 +49,7 @@ import { coachPrefs } from '@/coach/nextStop.ts';
 import { shoppingStore } from '@/cook/shoppingList.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
-import { allText, countPrimaryButtons } from './helpers.ts';
+import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
   const rpc = jest.fn();
@@ -55,6 +58,7 @@ jest.mock('@/lib/supabase.ts', () => {
 jest.mock('@/home/whatFitsApi.ts', () => ({ requestWhatFits: jest.fn() }));
 jest.mock('@/profile/profileApi.ts', () => ({ saveProfile: jest.fn(async (_id: string, p: unknown) => p), fetchProfile: jest.fn() }));
 jest.mock('@/analytics/index.ts', () => ({ track: jest.fn(), analytics: () => ({ flush: jest.fn(), restore: jest.fn() }) }));
+jest.mock('@/lib/sounds.ts', () => ({ ...jest.requireActual('@/lib/sounds.ts'), playSound: jest.fn() }));
 jest.mock('expo-web-browser', () => ({ openBrowserAsync: jest.fn(async () => ({ type: 'opened' })) }));
 jest.mock('react-native-view-shot', () => ({ captureRef: jest.fn(async () => 'file:///tmp/card.png') }));
 
@@ -156,6 +160,66 @@ beforeEach(async () => {
 
 afterEach(() => {
   jest.useRealTimers();
+});
+
+/** Lets real time pass a little at a time, since each step sets the next one going. */
+async function later(ms: number) {
+  for (let i = 0; i < ms / 60; i++)
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    });
+}
+
+describe('The flower of the day', () => {
+  const flower = copy.feelGood.flowerToday(copy.feelGood.flowers[flowerOf('2026-11-30')]);
+
+  it('says what the answers do on the first question only, then names the flower', async () => {
+    await renderHome();
+    expect(words('feel-good-hint')).toBe('Your answers open the flower of the day.');
+    await answer('sleep-4');
+    expect(screen.queryByTestId('feel-good-hint')).toBeNull();
+    await answer('energy-4', 'mood-4', 'calm-4', 'gut-4', 'craving-none');
+    expect(words('feel-good-flower')).toBe(flower);
+    // With Reduce Motion it's simply open.
+    expect(screen.queryByTestId('petal-burst')).toBeNull();
+  });
+
+  it('bounces the tapped face, takes only that tap, and lets petals go at the end', async () => {
+    await setReduceMotion(false);
+    await open(<FoodsTodayScreen />);
+    await fireEvent.press(screen.getByTestId('feel-good-sleep-4'));
+    await fireEvent.press(screen.getByTestId('feel-good-sleep-1'));
+    expect(words('feel-good-ask')).toBe('How did you sleep?');
+    expect(screen.getByTestId('feel-good-sleep-4').props.accessibilityState).toEqual(expect.objectContaining({ selected: true }));
+    for (const id of ['energy-4', 'mood-4', 'calm-4', 'gut-4']) {
+      await later(360);
+      await fireEvent.press(screen.getByTestId(`feel-good-${id}`));
+    }
+    await later(360);
+    await answer('craving-none');
+    expect(feelGoodStore.get().days.at(-1)).toMatchObject({ sleep: 4, energy: 4, mood: 4, calm: 4, gut: 4 });
+    expect(screen.getByTestId('petal-burst')).toBeTruthy();
+    expect(playSound).toHaveBeenCalledWith('quest');
+    // Coming back later, the flower is just open.
+    await screen.unmount();
+    await open(<FoodsTodayScreen />);
+    expect(words('foods-day-flower')).toBe(flower);
+    expect(screen.queryByTestId('petal-burst')).toBeNull();
+  });
+
+  it('opens quietly on a hard day', async () => {
+    jest.mocked(playSound).mockClear();
+    await setReduceMotion(false);
+    await open(<FoodsTodayScreen />);
+    for (const id of ['sleep-3', 'energy-3', 'mood-1', 'calm-1', 'gut-3']) {
+      await fireEvent.press(screen.getByTestId(`feel-good-${id}`));
+      await later(360);
+    }
+    await answer('craving-none');
+    expect(words('foods-day-flower')).toBe(flower);
+    expect(screen.queryByTestId('petal-burst')).toBeNull();
+    expect(playSound).not.toHaveBeenCalled();
+  });
 });
 
 describe('The feel-good check-in on Today (Women part 1)', () => {

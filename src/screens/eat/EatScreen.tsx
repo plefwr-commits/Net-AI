@@ -57,11 +57,13 @@ function Eat({ foods, record, plan }: { foods: FoodsToday; record: DinnerRecord;
   // Kept here, so a look at tonight and back doesn't lose the dish she had got to.
   const [shown, setShown] = useState<string | null>(null);
   const [speed, setSpeed] = useState<Speed>('any');
+  const [firstLook, setFirstLook] = useState(true);
 
   function go(next: EatTab) {
     if (next === tab) return;
     playHaptic('select');
     setFresh(false);
+    setFirstLook(false);
     setTab(next);
   }
   const head = (
@@ -73,6 +75,6 @@ function Eat({ foods, record, plan }: { foods: FoodsToday; record: DinnerRecord;
 
   if (tab === 'week') return <PlanScreen head={head} onTonight={() => go('tonight')} />;
   if (tab === 'out') return <EatingOutScreen head={head} />;
-  if (tab === 'tonight') return <TonightPage foods={foods} record={record} plan={plan} had={had.has('dinner')} fresh={fresh} head={head} back={goBack} />;
-  return <NowPage foods={foods} plan={plan} had={had} tonight={tonight} head={head} back={goBack} shown={shown} onShown={setShown} speed={speed} onSpeed={setSpeed} />;
+  if (tab === 'tonight') return <TonightPage foods={foods} record={record} plan={plan} had={had.has('dinner')} fresh={fresh} firstLook={firstLook} head={head} back={goBack} />;
+  return <NowPage foods={foods} plan={plan} had={had} tonight={tonight} head={head} back={goBack} shown={shown} onShown={setShown} speed={speed} onSpeed={setSpeed} firstLook={firstLook} />;
 }

@@ -313,7 +313,7 @@ export function WhyScreen() {
       <Screen back={goBack} leaveID="why-back">
         <ScreenHeader title={t.title} line={t.lineAsk} testID="why-title" />
         <Card testID="why-ask">
-          <FeelGoodQuestions today={today} slot={feelSlot(minutes)} sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null} body={bodyToday(cycle, cycleNow, change, baby, today)} />
+          <FeelGoodQuestions flower={false} today={today} slot={feelSlot(minutes)} sleep={(checkins[today]?.quality as FeelLevel | undefined) ?? null} body={bodyToday(cycle, cycleNow, change, baby, today)} />
         </Card>
       </Screen>
     );

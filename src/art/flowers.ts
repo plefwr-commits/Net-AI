@@ -2,6 +2,7 @@
 // up; a flower is rings of petals turned around its middle. The points are worked
 // out here, so the drawings are plain paths that look the same on every phone.
 
+import type { DayFlower } from '@core/dayFlower.ts';
 import type { Bloom } from '@core/kindness.ts';
 
 export interface PetalRing {
@@ -10,6 +11,8 @@ export interface PetalRing {
   wide: number;
   count: number;
   turn: number;
+  /** Round like a peony's (the usual), pointed like a lotus's, or broad like a poppy's. */
+  tip?: 'round' | 'point' | 'broad';
 }
 
 /** The peony, outside in. Its outer petals reach 50 from the middle. */
@@ -60,9 +63,31 @@ const petal = (l: number, w: number) =>
     ['Z'],
   ] as const;
 
+/** One that ends in a point, like a sunflower's. */
+const pointed = (l: number, w: number) =>
+  [
+    ['M', 0, 0],
+    ['C', -w * 1.1, -l * 0.35, -w * 0.95, -l * 0.74, 0, -l],
+    ['C', w * 0.95, -l * 0.74, w * 1.1, -l * 0.35, 0, 0],
+    ['Z'],
+  ] as const;
+
+/** One that opens wide and waves at its edge, like a poppy's. */
+const broad = (l: number, w: number) =>
+  [
+    ['M', 0, 0],
+    ['C', -w * 0.45, -l * 0.2, -w * 1.4, -l * 0.6, -w * 0.85, -l * 0.92],
+    ['C', -w * 0.5, -l * 1.08, -w * 0.18, -l * 0.9, 0, -l * 0.98],
+    ['C', w * 0.18, -l * 0.9, w * 0.5, -l * 1.08, w * 0.85, -l * 0.92],
+    ['C', w * 1.4, -l * 0.6, w * 0.45, -l * 0.2, 0, 0],
+    ['Z'],
+  ] as const;
+
+const TIPS = { round: petal, point: pointed, broad } as const;
+
 /** A ring's petals one by one, so each lies over the one before it. */
 export function ringPetals(ring: PetalRing, place: Place): string[] {
-  return Array.from({ length: ring.count }, (_, i) => draw(petal(ring.long, ring.wide), { ...place, turn: place.turn + ring.turn + (i * 360) / ring.count }));
+  return Array.from({ length: ring.count }, (_, i) => draw(TIPS[ring.tip ?? 'round'](ring.long, ring.wide), { ...place, turn: place.turn + ring.turn + (i * 360) / ring.count }));
 }
 
 /** A leaf from its stem end, and its veins. */
@@ -114,6 +139,89 @@ export function bloomParts(bloom: Bloom, place: Place): BloomPart[] {
     { paint: 'eye', d: circle(x, y, 9 * scale) },
   ];
 }
+
+// ---------- the day's flower
+
+export interface OpeningArt {
+  /** Outside in, each with its paint. Its outer petals reach 50 from the middle, like the peony's. */
+  rings: readonly (PetalRing & { paint: 'outer' | 'middle' | 'inner' | 'heart' | 'sun' | 'sunSoft' })[];
+  /** The middle, back to front. */
+  eye: readonly { d: string; paint: 'eye' | 'seed' }[];
+}
+
+/** Small dots in a ring around the middle: a poppy's or an anemone's stamens. */
+const stamens = (count: number, reach: number, r: number) =>
+  Array.from({ length: count }, (_, i) => circle(round(Math.cos((i * 2 * Math.PI) / count) * reach), round(Math.sin((i * 2 * Math.PI) / count) * reach), r)).join('');
+
+export const PEONY: OpeningArt = {
+  rings: PEONY_RINGS.map((ring, i) => ({ ...ring, paint: (['outer', 'middle', 'inner', 'heart'] as const)[i] })),
+  eye: [{ d: circle(0, 0, PEONY_EYE), paint: 'eye' }],
+};
+
+export const DAY_BLOOMS: Record<DayFlower, OpeningArt> = {
+  peony: PEONY,
+  daisy: {
+    rings: [
+      { long: 50, wide: 8.5, count: 14, turn: 0, paint: 'outer' },
+      { long: 41, wide: 7.5, count: 14, turn: 12.86, paint: 'outer' },
+    ],
+    eye: [
+      { d: circle(0, 0, 12.5), paint: 'eye' },
+      { d: stamens(8, 6.5, 0.9), paint: 'seed' },
+    ],
+  },
+  sunflower: {
+    rings: [
+      { long: 50, wide: 8.5, count: 16, turn: 0, tip: 'point', paint: 'sun' },
+      { long: 42, wide: 8, count: 16, turn: 11.25, tip: 'point', paint: 'sunSoft' },
+    ],
+    eye: [
+      { d: circle(0, 0, 17), paint: 'seed' },
+      { d: stamens(14, 12.5, 1.3) + stamens(9, 7.5, 1.3) + circle(0, 0, 2.2), paint: 'eye' },
+    ],
+  },
+  dahlia: {
+    rings: [
+      { long: 50, wide: 9.5, count: 13, turn: 0, tip: 'point', paint: 'outer' },
+      { long: 41, wide: 9, count: 12, turn: 15, tip: 'point', paint: 'middle' },
+      { long: 31, wide: 8, count: 10, turn: 4, tip: 'point', paint: 'inner' },
+      { long: 20, wide: 6.5, count: 8, turn: 22, tip: 'point', paint: 'heart' },
+    ],
+    eye: [{ d: circle(0, 0, 4.5), paint: 'eye' }],
+  },
+  lotus: {
+    rings: [
+      { long: 50, wide: 15, count: 8, turn: 0, tip: 'point', paint: 'outer' },
+      { long: 43, wide: 14, count: 8, turn: 22.5, tip: 'point', paint: 'middle' },
+      { long: 29, wide: 11, count: 6, turn: 0, tip: 'point', paint: 'heart' },
+    ],
+    eye: [
+      { d: circle(0, 0, 8), paint: 'eye' },
+      { d: stamens(6, 4.6, 0.9) + circle(0, 0, 0.9), paint: 'seed' },
+    ],
+  },
+  anemone: {
+    rings: [
+      { long: 50, wide: 19, count: 8, turn: 0, paint: 'inner' },
+      { long: 38, wide: 16, count: 7, turn: 20, paint: 'outer' },
+    ],
+    eye: [
+      { d: circle(0, 0, 8), paint: 'seed' },
+      { d: stamens(16, 14, 1.4), paint: 'seed' },
+    ],
+  },
+  poppy: {
+    rings: [
+      { long: 47, wide: 27, count: 5, turn: 0, tip: 'broad', paint: 'heart' },
+      { long: 38, wide: 24, count: 4, turn: 30, tip: 'broad', paint: 'middle' },
+    ],
+    eye: [
+      { d: stamens(18, 14.5, 1.3), paint: 'seed' },
+      { d: circle(0, 0, 8), paint: 'eye' },
+      { d: stamens(6, 4.5, 0.9), paint: 'seed' },
+    ],
+  },
+};
 
 // ---------- the bouquet
 

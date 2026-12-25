@@ -43,7 +43,7 @@ import { Point, ShoppingFold, TipCard } from './Kitchen.tsx';
 import { TableForm } from './TableForm.tsx';
 
 const t = copy.dinner;
-const TURNS = 6;
+const TURNS = 4;
 
 /** Sharing as text: phones always; the web only where the browser can share. */
 const canShare = Platform.OS !== 'web' || (typeof navigator !== 'undefined' && typeof navigator.share === 'function');
@@ -68,8 +68,8 @@ function TableRow({ table, alone = false, onPress }: { table: Table; alone?: boo
   );
 }
 
-/** `fresh`: its dinner was picked a moment ago, on Today, so it turns up here. `had`: dinner has been eaten already. */
-export function TonightPage({ foods, record, plan, had, fresh, head, back }: { foods: FoodsToday; record: DinnerRecord; plan: readonly PlannedDish[]; had: boolean; fresh: boolean; head: ReactNode; back: () => void }) {
+/** `fresh`: its dinner was picked a moment ago, on Today, so it turns up here. `firstLook`: she has just come to the page. `had`: dinner has been eaten already. */
+export function TonightPage({ foods, record, plan, had, fresh, firstLook, head, back }: { foods: FoodsToday; record: DinnerRecord; plan: readonly PlannedDish[]; had: boolean; fresh: boolean; firstLook: boolean; head: ReactNode; back: () => void }) {
   useTried('dinner');
   const { today, prefs, now, change } = foods;
   const numbersOff = useNumbersOff();
@@ -249,7 +249,7 @@ export function TonightPage({ foods, record, plan, had, fresh, head, back }: { f
       footer={<PrimaryButton testID="dinner-cook" label={t.cook} leading={<Icon name="flame" tint={color.onPrimary} />} onPress={() => cookTonight(today, dish)} />}
     >
       {head}
-      <DishCard key={dish.id} id="dinner" dish={facts} turning={turning}>
+      <DishCard key={dish.id} id="dinner" dish={facts} lid={firstLook || turning.length > 0} turning={turning}>
         {clash ? (
           <Point icon="alert-circle-outline" text={t.clash[clash]} testID="dinner-clash" />
         ) : !recipe && careful ? (

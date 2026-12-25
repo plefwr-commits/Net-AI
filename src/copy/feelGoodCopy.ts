@@ -79,6 +79,10 @@ export const feelGoodCopy = {
   change: 'Change my answers',
   planDay: 'Plan the rest of my day',
   saved: 'Thanks for checking in.',
+  /** The flower that opens as they answer, a different one every day. */
+  flowerHint: 'Your answers open the flower of the day.',
+  flowerToday: (name: string) => `Today's flower: ${name}`,
+  flowers: { peony: 'peony', daisy: 'daisy', sunflower: 'sunflower', dahlia: 'dahlia', lotus: 'lotus', anemone: 'anemone', poppy: 'poppy' },
 
   // ---------- foods for today
   foodsTitle: 'Foods for today',

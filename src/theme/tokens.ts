@@ -489,6 +489,8 @@ function paintFlower(p: Palette) {
     veinWidth: 0.6,
     /** Around a day's small flower on Progress, which is drawn a third of the size. */
     dayWidth: 2.4,
+    /** Around the day's flower while it's still a small bud over the questions. */
+    smallWidth: 1.6,
     /** Petals, outside in. */
     outer: p.petalOuter,
     middle: p.petalMiddle,
@@ -496,6 +498,10 @@ function paintFlower(p: Palette) {
     heart: p.petalHeart,
     /** A daisy's or a peony's middle. */
     eye: p.petalEye,
+    /** A sunflower's petals and its seeds. */
+    sun: p.goldLight,
+    sunSoft: p.goldBright,
+    seed: p.umber,
     leaf: p.leaf,
     stem: p.umber,
     stemWidth: 1.6,
@@ -503,7 +509,12 @@ function paintFlower(p: Palette) {
   } as const;
 }
 /** How open the flower rests while someone chooses (0 is a bud, 1 is in full bloom). */
-export const flowerOpen = { resting: 0.7 } as const;
+export const flowerOpen = {
+  resting: 0.7,
+  /** The day's flower as the check-in starts, and at its last question. */
+  bud: 0,
+  almost: 0.72,
+} as const;
 
 function paintFoodArt(p: Palette) {
   return {
@@ -516,6 +527,8 @@ function paintFoodArt(p: Palette) {
     /** How much of the line a texture mark keeps. */
     soft: 0.55,
     lineWidth: 1.5,
+    /** Around the lid, which is drawn bigger than the dish under it. */
+    fineWidth: 1.1,
     rope: 5.4,
     ropeInside: 2.4,
   } as const;
@@ -676,6 +689,13 @@ export const size = {
   /** Tonight's dinner: the drawing, and the panel it sits on. */
   dinnerArt: 104,
   dinnerPanel: 148,
+  /** The lid over a dish: its size, how far it hops and tips while the dish is being picked, how far it tips as it lifts, and the glints it lets out. */
+  lid: 144,
+  lidHop: 7,
+  lidRock: 4,
+  lidTip: 18,
+  lidGlint: 14,
+  lidGlintReach: 96,
   swapCard: 320,
   optionCardMinHeight: 76,
   segmentHeight: 44,
@@ -990,6 +1010,12 @@ export const size = {
   bouquet: 168,
   bouquetCard: 96,
   bouquetSmall: 72,
+  /** The day's flower over the check-in's questions, beside its answer, and the petals it lets go. */
+  dayFlowerAsk: 44,
+  dayFlower: 84,
+  petal: 12,
+  petalReach: 112,
+  petalFall: 46,
   flowerRow: 76,
   flowerSmall: 148,
   flowerEnd: 184,
@@ -1249,6 +1275,16 @@ export const duration = {
   flipShuffle: 1100,
   /** Tonight's dinner being picked: how long each dish shows on the way. */
   dinnerTurn: 110,
+  /** The lid lifting off a dish. */
+  lidLift: 520,
+  /** The check-in: how long a tapped face bounces before the next question, the wave its faces arrive in, the day's flower opening a little, opening all the way on a hard day, its petals flying and drifting down, and the dishes popping in. */
+  faceBeat: 260,
+  faceStagger: 35,
+  flowerStep: 420,
+  dayBloomSoft: 2200,
+  petalsAfter: 260,
+  petalDrift: 1900,
+  popStagger: 110,
   flipWobble: 140,
   flipDoneHold: 3400,
   /** A mastered craving's second confetti burst waits this long (Stage 13). */
