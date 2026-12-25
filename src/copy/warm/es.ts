@@ -67,10 +67,10 @@ export const warmCopyEs: Part<Copy> = {
     },
     ageLine: (age: number) => `${age} años. Una buena edad.`,
     cards: {
-      name: { detail: 'Solo un nombre, para que la sientas tuya. Solo tú lo ves.' },
+      name: { detail: 'Solo un nombre, para que la sientas tuya. Se queda en privado.' },
       focus: { detail: 'La app se acomoda alrededor de eso.' },
       you: { title: 'Primero, un poco sobre ti' },
-      weight: { detail: 'Ayuda a calcular lo que tu cuerpo necesita. Solo tú lo ves.' },
+      weight: { detail: 'Ayuda a calcular lo que tu cuerpo necesita. Se queda en privado.' },
       activity: { title: '¿Cuánto te mueves en un día normal?', detail: 'Sin contar entrenamientos. Esos los agregas en el día.' },
     },
     cardDone: ['Qué bien.', 'Entendido.', 'Anotado.', 'Perfecto.', 'Listo.'],
@@ -78,7 +78,7 @@ export const warmCopyEs: Part<Copy> = {
     reactions: {
       name: (name: string) => `Hola, ${name}. Vamos a hacerla tuya.`,
       height: 'Entendido.',
-      weight: 'Gracias. Solo tú ves esto.',
+      weight: 'Gracias. Esto se queda en privado.',
       activity: 'Qué bien. Aquí cada paso cuenta.',
       focus: {
         energy: 'Energía, entonces. Comidas que te duran todo el día.',

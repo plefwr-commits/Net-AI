@@ -60,6 +60,9 @@ export const calmCopy = {
   supportTextTitle: 'Text a trained counselor',
   supportTextBody: 'In the US, text HOME to 741741 to reach Crisis Text Line. It is free and open any time.',
   supportTextAction: 'Text HOME to 741741',
+  /** Where that text goes and the word already typed in it. Spanish has its own: HOME reaches someone who writes in English. */
+  supportTextNumber: '741741',
+  supportTextWord: 'HOME',
   supportCallTitle: 'Call or text 988',
   supportCallBody: 'In the US, if you feel in crisis or unsafe, the 988 Suicide and Crisis Lifeline is free and open day and night.',
   supportCallAction: 'Call 988',

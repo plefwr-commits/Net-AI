@@ -51,9 +51,9 @@ export const glp1CopyEs: Widen<typeof glp1Copy> = {
   tummyAsk: '¿Cómo está tu estómago hoy?',
   tummyKinds: {
     nausea: 'Con náuseas',
-    full_fast: 'Lleno rápido',
+    full_fast: 'Me lleno rápido',
     heartburn: 'Acidez',
-    constipation: 'Estreñido',
+    constipation: 'Estreñimiento',
     low_appetite: 'Sin apetito',
     tired: 'Poca energía',
   },
@@ -63,7 +63,7 @@ export const glp1CopyEs: Widen<typeof glp1Copy> = {
   tummyDone: (words: string) => `Estómago hoy: ${words}`,
   change: 'Cambiar',
   tips: {
-    nausea: 'Prueba bocados pequeños y sencillos como galletas saladas, pan tostado o arroz, o toma té de jengibre a sorbos. Come despacio y para cuando estés satisfecho. Lo grasoso y lo frito puede empeorarlo.',
+    nausea: 'Prueba bocados pequeños y sencillos como galletas saladas, pan tostado o arroz, o toma té de jengibre a sorbos. Come despacio y para cuando ya no tengas hambre. Lo grasoso y lo frito puede empeorarlo.',
     full_fast: 'Come primero la proteína de tu plato. Los platos más pequeños y los bocados más lentos ayudan, y las bebidas van mejor entre comidas que con ellas.',
     heartburn: 'Quédate erguido un rato después de comer, baja un poco lo picante, lo grasoso y lo gaseoso, y cena un poco más temprano.',
     constipation: 'El agua y la fibra trabajan en equipo: agrega un vaso de agua y una planta como moras, frijoles, avena o verduras. Una caminata corta también ayuda.',

@@ -215,7 +215,7 @@ const en = {
     next: 'Next',
     stepDots: (step: number, total: number) => `Question ${step} of ${total}`,
     cards: {
-      name: { title: 'Hi! What should we call you?', detail: 'Just a first name, so Net AI can cheer you on. Only you see it.' },
+      name: { title: 'Hi! What should we call you?', detail: 'Just a first name, so Net AI can cheer you on. It stays private.' },
       focus: { title: 'What matters most to you?', detail: 'Net AI puts it first, from Home to your Health hub.' },
       help: { title: 'Want extra help with anything?', detail: 'Pick any, or none. It stays on your phone.' },
       eating: { title: 'How do you like to eat?', detail: 'Recipes and ideas will follow it.' },
@@ -223,7 +223,7 @@ const en = {
       you: { title: "First up: who's this plan for?", detail: 'It sets how much energy and protein your body needs.' },
       birth: { title: "When's your birthday?", detail: 'Your plan changes a little with every one.' },
       height: { title: 'How tall are you?', detail: 'Shoes off. Close enough is fine.' },
-      weight: { title: 'And your weight today?', detail: 'It only sets your numbers. Only you see it.' },
+      weight: { title: 'And your weight today?', detail: 'It only sets your numbers. It stays private.' },
       activity: { title: 'How active is a normal day?', detail: 'Not counting workouts: you log those with Power Up.' },
     },
     cardDone: ['Nice.', 'Got it.', 'Locked in.', 'Perfect.', 'Done.'],
@@ -237,7 +237,7 @@ const en = {
       youEmpty: 'Pick one to keep going.',
       birth: 'Perfect. Your plan fits your age.',
       height: 'Locked in.',
-      weight: 'Locked in. Only you see this.',
+      weight: 'Locked in. This stays private.',
       activity: 'Nice. Every step counts here.',
       focusEmpty: "Pick what matters most, and we'll put it first.",
       focus: {

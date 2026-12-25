@@ -53,6 +53,7 @@ describe('Launch metrics', () => {
   it('every block runs against the real schema', async () => {
     const all = blocks();
     expect([...all.keys()]).toEqual([
+      'testers_last_21_days',
       'retention_by_week',
       'funnel_last_30_days',
       'logging_methods_last_14_days',
@@ -78,6 +79,18 @@ describe('Launch metrics', () => {
     expect(step('logged a meal')).toBe(4);
     expect(step('scanned a photo')).toBe(3);
     expect(step('logged on 3 different days')).toBe(2);
+  });
+
+  it('shows each new tester as a number, never a name, a weight or how they feel', async () => {
+    const id = await person(5, [0, 1, 1, 3], { guest: true });
+    // They opened the app again on day 4 and logged nothing.
+    await db.query(`insert into public.events (user_id, event, occurred_at) select $1, 'progress_viewed', created_at + interval '4 days' from public.profiles where id = $1`, [id]);
+    const sql = blocks().get('testers_last_21_days')!.replace("interval '21 days'", `interval '21 days' and p.id = '${id}'`);
+    const { rows } = await db.query<Record<string, unknown>>(sql);
+    expect(rows).toHaveLength(1);
+    expect(Object.keys(rows[0]!)).toEqual(['person', 'started', 'days_used', 'meals', 'from_a_photo', 'last_used']);
+    expect(rows[0]).toMatchObject({ person: 'Person 1' });
+    expect([rows[0]!.days_used, rows[0]!.meals, rows[0]!.from_a_photo].map(Number)).toEqual([4, 4, 4]);
   });
 
   it('works out day 1 and day 7 rates exactly for one week of people', async () => {

@@ -249,7 +249,7 @@ export const feelGoodCopyEs: Widen<typeof feelGoodCopy> = {
       ],
       doctor: [
         'Sangrado abundante, fiebre, dolor en el pecho, dificultad para respirar, desmayo o un dolor de cabeza que no se quita. Llama de inmediato, hasta un año después del parto. Si parece una emergencia, llama al 911.',
-        'Pensamientos de hacerte daño o de hacerle daño a tu bebé. Llama o escribe al 988 de inmediato, de día o de noche.',
+        'Pensamientos de hacerte daño o de hacerle daño a tu bebé. Llama de inmediato al 988 y oprime 2, o envía AYUDA al 988, de día o de noche.',
         'Quieres volver a hacer ejercicio, o tienes dudas de si comes lo suficiente.',
       ],
       hotlineTitle: '¿Tristeza, miedo o no te reconoces?',

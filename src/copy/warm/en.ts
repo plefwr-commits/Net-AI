@@ -64,7 +64,7 @@ export const warmCopy: Part<Copy> = {
     },
     ageLine: (age: number) => `${age}. A good age.`,
     cards: {
-      name: { detail: 'Just a first name, so it feels like yours. Only you see it.' },
+      name: { detail: 'Just a first name, so it feels like yours. It stays private.' },
       focus: { detail: 'The app shapes itself around it.' },
       you: { title: 'First, a little about you' },
       weight: { detail: 'It helps work out what your body needs. Only you ever see it.' },
@@ -75,7 +75,7 @@ export const warmCopy: Part<Copy> = {
     reactions: {
       name: (name: string) => `Hi ${name}. Let's make this yours.`,
       height: 'Got it.',
-      weight: 'Thank you. Only you see this.',
+      weight: 'Thank you. This stays private.',
       activity: 'Nice. Every step counts here.',
       focus: {
         energy: 'Energy, then. Meals that last you all day.',

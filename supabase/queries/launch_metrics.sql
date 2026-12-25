@@ -8,6 +8,30 @@
 -- coming back. A rate only counts people whose day N has already passed.
 -- tests/db/launchMetrics.test.ts runs every block against the real schema.
 
+-- name: testers_last_21_days
+-- One row for each person who started in the last 21 days, newest first: how
+-- many days they opened the app, how many meals they logged and how many of
+-- those were photos. Never a name, a weight or anything about how they feel.
+with people as (
+  select p.id, p.created_at,
+         row_number() over (order by p.created_at) as number,
+         coalesce((select m.timezone from public.meals m where m.user_id = p.id order by m.logged_at limit 1), 'UTC') as tz
+    from public.profiles p
+   where p.created_at >= now() - interval '21 days'
+), used as (
+  select pe.id, m.logged_at as at from people pe join public.meals m on m.user_id = pe.id
+  union all
+  select pe.id, e.occurred_at from people pe join public.events e on e.user_id = pe.id
+)
+select 'Person ' || pe.number as person,
+       ((pe.created_at at time zone pe.tz) - interval '2 hours')::date as started,
+       (select count(distinct ((u.at at time zone pe.tz) - interval '2 hours')::date) from used u where u.id = pe.id) as days_used,
+       (select count(*) from public.meals m where m.user_id = pe.id) as meals,
+       (select count(*) from public.meals m where m.user_id = pe.id and m.source = 'photo') as from_a_photo,
+       (select ((max(u.at) at time zone pe.tz) - interval '2 hours')::date from used u where u.id = pe.id) as last_used
+  from people pe
+ order by pe.created_at desc;
+
 -- name: retention_by_week
 -- Each week's new people, and how many logged on day 0, day 1, day 7, any
 -- day in week 2 and day 30. Healthy for a nutrition app: day 1 above 40%,

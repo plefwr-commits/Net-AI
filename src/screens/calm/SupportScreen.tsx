@@ -1,7 +1,8 @@
 // Stage 45: Find support. Opened from the safety net's card, Settings and
-// Coach. Warm words, then real places to turn: a doctor or dietitian, Crisis
-// Text Line and 988 in the US, and findahelpline.com elsewhere. A way to turn
-// numbers off is here too. Nothing here is advice, and the app says so.
+// Coach. Warm words, then real places to turn: a doctor or dietitian, a text
+// (Crisis Text Line, or 988 with AYUDA in Spanish) and a call to 988 in the US,
+// and findahelpline.com elsewhere. A way to turn numbers off is here too.
+// Nothing here is advice, and the app says so.
 
 import * as WebBrowser from 'expo-web-browser';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -25,8 +26,8 @@ import { color, duration, gradient, radius, size, spacing } from '@/theme/tokens
 const FROM = ['care', 'settings', 'coach'] as const;
 type From = (typeof FROM)[number];
 
-/** A text to 741741 with HOME already typed (iOS and Android write the body differently). */
-export const TEXT_LINK = Platform.OS === 'ios' ? 'sms:741741&body=HOME' : 'sms:741741?body=HOME';
+/** A text with its first word already typed (iOS and Android write the body differently). */
+export const textLink = (number: string, word: string) => (Platform.OS === 'ios' ? `sms:${number}&body=${word}` : `sms:${number}?body=${word}`);
 export const CALL_LINK = 'tel:988';
 export const ABROAD_LINK = 'https://findahelpline.com';
 
@@ -84,7 +85,7 @@ export function SupportScreen() {
         title={copy.calm.supportTextTitle}
         body={copy.calm.supportTextBody}
         action={copy.calm.supportTextAction}
-        onPress={contact('text', () => Linking.openURL(TEXT_LINK))}
+        onPress={contact('text', () => Linking.openURL(textLink(copy.calm.supportTextNumber, copy.calm.supportTextWord)))}
       />
       <Place
         index={2}

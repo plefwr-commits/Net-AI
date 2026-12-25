@@ -186,7 +186,7 @@ export const reportCopyEs: Widen<typeof reportCopy> = {
   fullnessBefore: 'Hambre antes de comer',
   fullnessAfter: 'Saciedad después de comer',
   fullnessLine: (comfy: number, rated: number) =>
-    `${comfy} de ${rated} ${plural(rated, 'comida calificada', 'comidas calificadas')} terminaron cómodas (satisfecho o lleno).`,
+    `${comfy} de ${rated} ${plural(rated, 'comida calificada', 'comidas calificadas')} terminaron cómodas (satisfacción o llenura).`,
   feelTitle: 'Cómo me sentí',
   feelLine: (days: number) => `De revisiones de ánimo en ${days} ${plural(days, 'día', 'días')}, cada una del 1 al 5. Más oscuro es mejor.`,
   feelAvg: (name: string, avg: number) => `${name} ${avg} de 5`,

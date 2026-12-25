@@ -120,7 +120,7 @@ export const esPart3: Part3 = {
       fresh: 'Registra una comida y mira cómo sube.',
       warm: 'Llegaste. Cada punto cuenta.',
       solid: 'Un día sólido. Sigue sumándolos.',
-      strong: 'Buen trabajo. Es un día para sentirte orgulloso.',
+      strong: 'Buen trabajo. Es un día para sentir orgullo.',
       fire: 'Estuviste en llamas. Mira eso.',
       legendary: 'Legendario. No hay nada mejor que esto.',
     },

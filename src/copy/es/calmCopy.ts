@@ -24,11 +24,11 @@ export const calmCopyEs: Widen<typeof calmCopy> = {
     `${meals} ${plural(meals, 'comida', 'comidas')} y ${plants} ${plural(plants, 'planta', 'plantas')} hoy`,
   calmLine: (meals: number) =>
     meals <= 0
-      ? 'Come cuando estés listo.'
+      ? 'Come cuando quieras.'
       : meals === 1
         ? 'Buen comienzo.'
         : meals === 2
-          ? 'Dos comidas. Vas firme y tranquilo.'
+          ? 'Dos comidas. Vas con calma y constancia.'
           : 'Energía constante hoy. Tu cuerpo te lo agradece.',
   numbersOffChip: 'Sin números',
   logQuiet: 'Los números están apagados. Regístralo y nota cómo te sienta.',
@@ -37,8 +37,8 @@ export const calmCopyEs: Widen<typeof calmCopy> = {
   fullnessAsk: (name: string) => `¿Qué tal ${name}?`,
   before: 'Antes',
   after: 'Después',
-  beforeLevels: ['Muerto de hambre', 'Con hambre', 'Con un poco de hambre', 'Sin hambre', 'Nada de hambre'],
-  afterLevels: ['Todavía con hambre', 'Ligero', 'Satisfecho', 'Lleno', 'Demasiado lleno'],
+  beforeLevels: ['Muchísima hambre', 'Con hambre', 'Con un poco de hambre', 'Sin hambre', 'Nada de hambre'],
+  afterLevels: ['Todavía con hambre', 'Ligereza', 'Satisfacción', 'Llenura', 'Mucha llenura'],
   levelLabel: (side: string, word: string, n: number) => `${side}: ${word}, ${n} de 5`,
   fullnessSaved: 'Anotado. Escuchar a tu cuerpo es una habilidad.',
   fullnessHint: 'No hay respuesta correcta. Solo nota.',
@@ -53,15 +53,17 @@ export const calmCopyEs: Widen<typeof calmCopy> = {
   careOkay: 'Estoy bien',
   careOkayNote: 'Entendido. Aquí estamos si nos necesitas.',
   supportTitle: 'Mereces apoyo',
-  supportIntro: 'La comida y el comer a veces se sienten difíciles. No tienes que resolverlo solo.',
-  supportDoctorTitle: 'Habla con tu médico o un dietista registrado',
-  supportDoctorBody: 'Pueden ayudarte a encontrar una forma de comer que te haga sentir bien y te mantenga sano.',
-  supportTextTitle: 'Escríbele a un consejero capacitado',
-  supportTextBody: 'En EE. UU., envía HOME al 741741 para escribirle a Crisis Text Line. Es gratis y está abierto siempre.',
-  supportTextAction: 'Envía HOME al 741741',
-  supportCallTitle: 'Llama o escribe al 988',
+  supportIntro: 'La comida y el comer a veces se sienten difíciles. No tienes que resolverlo a solas.',
+  supportDoctorTitle: 'Habla con tu médico o tu nutriólogo',
+  supportDoctorBody: 'Pueden ayudarte a encontrar una forma de comer que te haga sentir bien y cuide tu salud.',
+  supportTextTitle: 'Escribe y te responden en español',
+  supportTextBody: 'En EE. UU., envía AYUDA al 988 y te responde alguien con capacitación. Es gratis, de día y de noche.',
+  supportTextAction: 'Enviar AYUDA al 988',
+  supportTextNumber: '988',
+  supportTextWord: 'AYUDA',
+  supportCallTitle: 'Llama al 988 y oprime 2',
   supportCallBody:
-    'En EE. UU., si estás en crisis o no te sientes seguro, la Línea 988 de Prevención del Suicidio y Crisis es gratis y está abierta día y noche. Para español, oprime 2.',
+    'En EE. UU., si estás en crisis o sientes peligro, la Línea 988 de Prevención del Suicidio y Crisis es gratis y está abierta día y noche. El 2 es para español.',
   supportCallAction: 'Llamar al 988',
   supportAbroadTitle: 'Fuera de EE. UU.',
   supportAbroadBody: 'findahelpline.com tiene líneas de ayuda gratuitas en muchos países.',
@@ -73,7 +75,7 @@ export const calmCopyEs: Widen<typeof calmCopy> = {
   coachRead: (meals: number) =>
     meals <= 0
       ? 'Los números están apagados, así que hoy se trata de cómo te sientes. Empieza con algo que llene cuando tengas hambre.'
-      : `${meals} ${plural(meals, 'comida', 'comidas')} hasta ahora. Los números están apagados, así que solo nota qué tan lleno y estable te sientes.`,
+      : `${meals} ${plural(meals, 'comida', 'comidas')} hasta ahora. Los números están apagados, así que solo nota cómo están tu hambre y tu energía.`,
   coachProtein: (dish: string) => `Los números están apagados, así que nada de contar. ${dish} es una buena opción que llena ahora, con proteína para mantenerte estable.`,
   coachProteinAny: 'Los números están apagados, así que nada de contar. Algo que llene como huevos, frijoles, yogur o pollo te mantiene estable.',
   progressNote: 'Los números están apagados, así que la gráfica de proteína está guardada. Tu racha, tus insignias y tus movimientos siguen aquí.',

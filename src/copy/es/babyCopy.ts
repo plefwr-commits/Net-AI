@@ -107,7 +107,7 @@ export const babyCopyEs: Widen<typeof babyCopy> = {
     'Sangrado, pérdida de líquido, dolor fuerte en el vientre, dolor en el pecho, dificultad para respirar o fiebre de 100.4°F (38°C) o más. Llama de inmediato. Si parece una emergencia, llama al 911.',
     'Un dolor de cabeza que no se quita, cambios en tu vista o hinchazón rápida de la cara o las manos. Llama de inmediato.',
     'Vomitas varias veces al día o no puedes retener ni agua.',
-    'Pensamientos de hacerte daño. Llama o escribe al 988 de inmediato, de día o de noche.',
+    'Pensamientos de hacerte daño. Llama de inmediato al 988 y oprime 2, o envía AYUDA al 988, de día o de noche.',
   ],
   doctorMoves: 'Tu bebé se mueve menos de lo normal. Llama de inmediato, también de noche.',
 };

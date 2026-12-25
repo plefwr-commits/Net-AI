@@ -195,6 +195,7 @@ Editor** and run it:
 
 | Block | Tells you | Good sign |
 | --- | --- | --- |
+| `testers_last_21_days` | One row for each tester: days they opened it, meals, photos | They're still opening it on day 5 |
 | `retention_by_week` | Who logs again on day 1, day 7, week 2 and day 30 | Day 1 above 40%, day 7 above 20% |
 | `funnel_last_30_days` | Setup, first meal, first scan, 3 days, Plus seen, Plus started, paid | The biggest drop is the next fix |
 | `logging_methods_last_14_days` | Photo, search, barcode and the rest | Photo on top |
@@ -224,8 +225,9 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
 4. **Age rating:** answer the questionnaire honestly (no mature content). The app itself
    stops anyone under 18 at setup; say so in the review notes.
 5. **Before you submit:** check the crisis and support lines on the Find support page
-   are right for the US, including the Spanish option on 988 ("Para español, oprime
-   2"), by calling or checking 988lifeline.org. Check the mothers' line on the
+   are right for the US, including Spanish on 988 (call and press 2, or text AYUDA),
+   by checking 988lifeline.org. (Checked against 988lifeline.org and fcc.gov through a
+   search on December 25, 2026; look once more yourself.) Check the mothers' line on the
    Pregnancy and new baby page too: 1-833-TLC-MAMA (1-833-852-6262), at
    mchb.hrsa.gov/national-maternal-mental-health-hotline.
    Ask an OB, a midwife or a registered dietitian to read the Pregnancy and new baby page

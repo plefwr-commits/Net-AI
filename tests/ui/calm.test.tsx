@@ -26,7 +26,7 @@ import { earlierLogStore, lastLogStore, momentTriggerStore } from '@/meals/mealA
 import { momentStore } from '@/moments/momentStore.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { cacheProfile, type Profile } from '@/profile/profile.ts';
-import { SupportScreen, TEXT_LINK } from '@/screens/calm/SupportScreen.tsx';
+import { SupportScreen } from '@/screens/calm/SupportScreen.tsx';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
 import { moreOpenStore } from '@/screens/home/NowFeed.tsx';
 import { ConfirmMeal } from '@/screens/log/ConfirmMeal.tsx';
@@ -276,8 +276,7 @@ describe('Find support (Stage 45)', () => {
     expect(allText(screen.toJSON()).filter((t) => BANNED.test(t))).toEqual([]);
 
     await fireEvent.press(screen.getByTestId('support-text-action'));
-    expect(openURL).toHaveBeenLastCalledWith(TEXT_LINK);
-    expect(TEXT_LINK).toBe('sms:741741&body=HOME');
+    expect(openURL).toHaveBeenLastCalledWith('sms:741741&body=HOME');
     expect(track).toHaveBeenCalledWith('support_contact', { kind: 'text' });
     await fireEvent.press(screen.getByTestId('support-call-action'));
     expect(openURL).toHaveBeenLastCalledWith('tel:988');

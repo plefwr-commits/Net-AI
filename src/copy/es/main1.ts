@@ -140,7 +140,7 @@ export const esPart1: Part1 = {
     next: 'Siguiente',
     stepDots: (step: number, total: number) => `Pregunta ${step} de ${total}`,
     cards: {
-      name: { title: '¡Hola! ¿Cómo te llamamos?', detail: 'Solo un nombre, para que Net AI te eche porras. Solo tú lo ves.' },
+      name: { title: '¡Hola! ¿Cómo te llamamos?', detail: 'Solo un nombre, para que Net AI te eche porras. Se queda en privado.' },
       focus: { title: '¿Qué es lo que más te importa?', detail: 'Net AI lo pone primero, desde Inicio hasta tu centro de Salud.' },
       help: { title: '¿Quieres ayuda extra con algo?', detail: 'Elige lo que quieras, o nada. Se queda en tu teléfono.' },
       eating: { title: '¿Cómo te gusta comer?', detail: 'Las recetas y las ideas lo van a seguir.' },
@@ -148,7 +148,7 @@ export const esPart1: Part1 = {
       you: { title: 'Primero: ¿para quién es este plan?', detail: 'Define cuánta energía y proteína necesita tu cuerpo.' },
       birth: { title: '¿Cuándo es tu cumpleaños?', detail: 'Tu plan cambia un poco con cada uno.' },
       height: { title: '¿Cuánto mides?', detail: 'Sin zapatos. Más o menos está bien.' },
-      weight: { title: '¿Y tu peso de hoy?', detail: 'Solo sirve para tus números. Solo tú lo ves.' },
+      weight: { title: '¿Y tu peso de hoy?', detail: 'Solo sirve para tus números. Se queda en privado.' },
       activity: { title: '¿Qué tan activo es un día normal?', detail: 'Sin contar entrenamientos: esos los registras con Power Up.' },
     },
     cardDone: ['Bien.', 'Entendido.', 'Listo.', 'Perfecto.', 'Hecho.'],
@@ -161,7 +161,7 @@ export const esPart1: Part1 = {
       youEmpty: 'Elige una para seguir.',
       birth: 'Perfecto. Tu plan va con tu edad.',
       height: 'Listo.',
-      weight: 'Listo. Solo tú ves esto.',
+      weight: 'Listo. Esto se queda en privado.',
       activity: 'Bien. Cada paso cuenta aquí.',
       focusEmpty: 'Elige lo que más te importa, y lo ponemos primero.',
       focus: {

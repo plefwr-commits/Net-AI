@@ -41,7 +41,7 @@ export const feelCopyEs: Widen<typeof feelCopy> = {
     fiber_up: {
       name: 'Más fibra',
       what: 'Logra tu objetivo de fibra',
-      why: 'La fibra alimenta tu intestino y te mantiene lleno por más tiempo.',
+      why: 'La fibra alimenta tu intestino y te quita el hambre por más tiempo.',
     },
     five_plants: {
       name: 'Cinco plantas al día',

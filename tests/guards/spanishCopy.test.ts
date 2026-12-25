@@ -55,6 +55,15 @@ describe('Spanish copy', () => {
     expect(strings.length).toBeGreaterThan(3000);
   });
 
+  it('sends someone in crisis to a person who speaks Spanish', () => {
+    // 988 answers in English unless they press 2, or text it AYUDA. HOME to 741741 is the English line.
+    const crisis = strings.filter((s) => /\b988\b/.test(s) && s.length > 30);
+    expect(crisis.length).toBeGreaterThanOrEqual(5);
+    expect(crisis.filter((s) => !/oprime 2|El 2 es para español|AYUDA al 988/.test(s))).toEqual([]);
+    expect(strings.filter((s) => /741741|\bHOME\b/.test(s))).toEqual([]);
+    expect([spanishCopy.calm.supportTextNumber, spanishCopy.calm.supportTextWord]).toEqual(['988', 'AYUDA']);
+  });
+
   it('never says what is left, a budget or a goal, in Spanish or English', () => {
     expect(strings.filter((s) => /(?:^|[^a-záéíóúñü])(te quedan?|quedan|restantes?|presupuestos?|metas?)(?![a-záéíóúñü])/i.test(s))).toEqual([]);
     expect(strings.filter((s) => /\b(left|remaining|budgets?|goals?)\b/.test(s))).toEqual([]);
