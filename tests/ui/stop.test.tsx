@@ -126,10 +126,9 @@ describe('the next stop (Stage 35)', () => {
     expect(label('stop-protein')).toBe(`+${lunch.proteinG}g protein`);
     expect(label('stop-gets-you')).toBe(60 + lunch.proteinG >= 112 ? copy.voice.hitsTarget(60 + lunch.proteinG, 112) : copy.voice.getsYouTo(60 + lunch.proteinG, 112));
     // The route: breakfast logged, lunch now, the rest of the path, and where it lands.
-    expect(label('stop-node-0')).toContain('Breakfast');
-    expect(label('stop-node-0')).toContain('Logged');
+    expect(label('stop-node-0')).toContain('Breakfast, logged');
     expect(label('stop-node-0')).toContain('Greek yogurt, Chicken wrap');
-    expect(label('stop-node-1')).toContain('Now');
+    expect(label('stop-node-1')).toContain('Now: lunch');
     expect(label('stop-node-1')).toContain(dish.name);
     expect(label('stop-lands')).toBe(copy.stop.lands(path.landsAtG, 112));
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);

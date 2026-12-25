@@ -18,21 +18,22 @@ export const GUIDE_ICON: Record<GuideKey, IconName> = {
   wrapped: 'trophy',
 };
 
-/** The first meal has Home's own gold button, and today's gift is right there on Home. */
+/** The first meal has Home's own gold button. */
 const GUIDE_ROUTE: Record<GuideKey, Href | null> = {
   start: null,
   dinner: { pathname: '/eat', params: { when: 'tonight' } },
   cook: '/ideas',
   coach: '/coach',
-  quests: null,
+  quests: '/rewards',
   power: '/swap',
   why: '/why',
   feel: '/lab',
   wrapped: '/rewards',
 };
 
+/** Whether the first-week card gets a button for it. Today's gift is a card of its own, right there on Home. */
 export function goesSomewhere(key: GuideKey): boolean {
-  return GUIDE_ROUTE[key] !== null;
+  return key !== 'quests' && GUIDE_ROUTE[key] !== null;
 }
 
 export function openGuide(key: GuideKey): void {

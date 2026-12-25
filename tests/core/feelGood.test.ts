@@ -22,7 +22,7 @@ import {
   withFeelGoodDay,
 } from '@core/feelGood.ts';
 import { DIETS } from '@core/personal.ts';
-import { NOT_EXPECTING, RECIPES, type RecipePrefs, recipesFor } from '@core/recipes.ts';
+import { loveScore, NOT_EXPECTING, RECIPES, type RecipePrefs, recipesFor } from '@core/recipes.ts';
 
 const anyone: RecipePrefs = { diet: 'any', avoid: [], focus: null };
 const day = (over: Partial<FeelGoodDay> = {}): FeelGoodDay => ({ date: '2026-12-22', sleep: 4, energy: 4, mood: 4, calm: 4, gut: 4, craving: null, at: '2026-12-22T15:00:00.000Z', ...over });
@@ -218,5 +218,32 @@ describe('the feel-good check-in (Women part 1)', () => {
     expect(dishTags(RECIPES.find((r) => r.key === 'turkey-roll-ups')!)).toEqual(['calcium']);
     expect(Object.keys(TOPIC_NEEDS).sort()).toEqual(HELP_TOPICS.filter((t) => t !== 'cycle').sort());
     expect(FEEL_GOOD_DIMS.every((d) => ([1, 2, 3, 4, 5] as FeelLevel[]).includes(day()[d]))).toBe(true);
+  });
+});
+
+describe('the kitchens and foods they love', () => {
+  const loves: RecipePrefs = { ...anyone, kitchens: ['mexican', 'italian'] };
+  const loved = (key: string) => {
+    const r = RECIPES.find((x) => x.key === key);
+    return r !== undefined && loveScore(r, loves) > 0;
+  };
+
+  it('come first when the day asks for nothing in particular', () => {
+    const week = (prefs: RecipePrefs, meal: 'breakfast' | 'lunch' | 'dinner') => Array.from({ length: 14 }, (_, dayNumber) => foodsForNeeds({ needs: ['good'], topics: [], short: [], meal, prefs, dayNumber, count: 3 }).map((p) => p.recipe.key));
+    for (const meal of ['breakfast', 'lunch', 'dinner'] as const) {
+      const leads = week(loves, meal).filter((keys) => loved(keys[0])).length;
+      // At breakfast there may only be one or two, and those come every other day.
+      expect(leads).toBeGreaterThanOrEqual(meal === 'breakfast' ? 7 : 14);
+      expect(leads).toBeGreaterThan(week(anyone, meal).filter((keys) => loved(keys[0])).length);
+    }
+  });
+
+  it('never push out what the day needs, and still take turns', () => {
+    for (const need of ['energy', 'sleep', 'calm'] as const) {
+      const first = (prefs: RecipePrefs) => foodsForNeeds({ needs: [need], topics: [], short: [], meal: 'lunch', prefs, dayNumber: 3, count: 3 })[0].recipe;
+      expect(needScore(first(loves), need)).toBe(needScore(first(anyone), need));
+    }
+    const week = new Set(Array.from({ length: 7 }, (_, dayNumber) => foodsForNeeds({ needs: ['good'], topics: ['energy'], short: [], meal: 'dinner', prefs: loves, dayNumber, count: 3 }).map((p) => p.recipe.key)).flat());
+    expect(week.size).toBeGreaterThanOrEqual(5);
   });
 });

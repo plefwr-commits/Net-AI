@@ -14,7 +14,7 @@ import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
 import { isSpicyDish } from './perimenopause.ts';
 import { plantsAndFiber } from './plants.ts';
-import { foodScore, needsNoHeat, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import { foodScore, loveScore, needsNoHeat, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
 import { spanishStems } from './spanishWords.ts';
 import type { LocalDate, Sex } from './types.ts';
 
@@ -366,6 +366,9 @@ export function dishTags(recipe: Recipe): DishTag[] {
   return tags;
 }
 
+/** How far below the day's best answer a dish they'd love can be and still go ahead of it (one point is one reason to pick a dish). */
+const LOVED_REACH = 1;
+
 /**
  * Dishes for a meal that answer how someone feels: each need in turn gets the
  * dish that suits it best, then the best of the rest fill in. `short` are
@@ -376,8 +379,11 @@ export function dishTags(recipe: Recipe): DishTag[] {
  * lunch or a dinner, the other one lends its gentle dishes. On a hot day
  * dinner has the lunches that need no cooking too, and a queasy or one-handed
  * day, or one with heartburn, has the dishes made for it at any meal (this meal's
- * own come first when both suit it as well). `mild` leaves out anything spicy. The
- * day turns ties over, so the same answers bring something new tomorrow.
+ * own come first when both suit it as well). `mild` leaves out anything spicy.
+ * The day turns ties over, so the same answers bring something new tomorrow.
+ * Dishes from the kitchens and with the foods they love go first, as setup
+ * promises, whenever they answer the need as well; the last of the row is
+ * anyone's, and one loved dish on its own isn't back every single day.
  */
 export function foodsForNeeds(input: {
   needs: readonly Need[];
@@ -410,23 +416,41 @@ export function foodsForNeeds(input: {
     const tags = dishTags(recipe);
     const byNeed = needs.map((need) => needScore(recipe, need));
     const all = byNeed.reduce((n, x) => n + x, 0) + topicScore(recipe, topics) + tags.filter((t) => short.includes(t)).length * 0.5;
-    return { recipe, tags, byNeed, all, lent: own.size > 0 && !own.has(recipe) ? 1 : 0, turn: (RECIPES.indexOf(recipe) + dayNumber) % 7 };
+    return {
+      recipe,
+      tags,
+      byNeed,
+      all,
+      lent: own.size > 0 && !own.has(recipe) ? 1 : 0,
+      turn: (RECIPES.indexOf(recipe) + dayNumber) % 7,
+      loved: prefs !== undefined && loveScore(recipe, prefs) > 0,
+    };
   });
   type Scored = (typeof scored)[number];
   const picks: FoodPick[] = [];
-  const best = (score: (s: Scored) => number, takeTurns = false) =>
-    scored
+  const lovedSpots = Math.max(1, count - 1);
+  /** `reach`: how much less than the best score is still as good, for a dish they'd love. */
+  const best = (score: (s: Scored) => number, { takeTurns = false, reach = 0 } = {}) => {
+    const able = scored
       .filter((s) => score(s) > 0 && !picks.some((p) => p.recipe.key === s.recipe.key))
-      .sort((a, b) => score(b) - score(a) || a.lent - b.lent || (takeTurns ? 0 : b.all - a.all) || a.turn - b.turn)[0] ?? null;
+      .sort((a, b) => score(b) - score(a) || a.lent - b.lent || (takeTurns ? 0 : b.all - a.all) || a.turn - b.turn);
+    const top = able[0];
+    if (!top || picks.length >= lovedSpots) return top ?? null;
+    const loved = able.filter((s) => s.loved && score(s) >= score(top) - reach && s.lent === top.lent && s.all >= top.all - LOVED_REACH);
+    if (loved.length === 0 || (loved.length <= lovedSpots && dayNumber % 2 !== 0)) return top;
+    // In the cookbook's own order, so each one has its day.
+    loved.sort((a, b) => RECIPES.indexOf(a.recipe) - RECIPES.indexOf(b.recipe));
+    return loved[(dayNumber * lovedSpots) % loved.length];
+  };
 
   needs.forEach((need, i) => {
     if (picks.length >= count || need === 'good') return;
     // Hot flashes can come every day for months: the dishes that suit a hot day take turns.
-    const pick = best((s) => s.byNeed[i], need === 'hot');
+    const pick = best((s) => s.byNeed[i], { takeTurns: need === 'hot' });
     if (pick) picks.push({ recipe: pick.recipe, why: need, tags: pick.tags });
   });
   while (picks.length < count) {
-    const pick = best((s) => 1 + s.all);
+    const pick = best((s) => 1 + s.all, { reach: LOVED_REACH });
     if (!pick) break;
     // Said by the need it suits best, or as a plain good pick.
     const top = Math.max(...pick.byNeed);

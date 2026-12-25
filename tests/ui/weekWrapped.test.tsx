@@ -103,7 +103,10 @@ describe('Week Wrapped (Stage 27)', () => {
 
     await next();
     expect(text()).toContain('You showed up');
-    expect(text()).toContain('5 of 7 days');
+    expect(screen.getByTestId('wrapped-days')).toBeTruthy();
+    expect(text()).toContain('of 7 days');
+    // The big number says it; the line under it doesn't say it again.
+    expect(text()).not.toContain('5 of 7 days');
     expect(text()).toContain('Most of the week. That is how habits are built.');
     expect(screen.getByTestId('wrapped-orb-0').props.style).toEqual(expect.arrayContaining([expect.objectContaining({ borderWidth: expect.any(Number) })]));
 
@@ -157,6 +160,17 @@ describe('Week Wrapped (Stage 27)', () => {
     expect(router.back).toHaveBeenCalled();
   });
 
+  it("doesn't say they moved in a week with no movement logged", async () => {
+    // Meals with plants, and no walk or workout.
+    seed([on('2026-11-23', 30, 'Lentil soup'), on('2026-11-24', 30, 'Greek yogurt with berries')]);
+    await render(<WeekWrappedScreen />);
+    await flush();
+    for (let i = 0; i < 8 && screen.queryByTestId('wrapped-moves-title') === null; i++) await next();
+    expect(screen.getByTestId('wrapped-moves-title').props.children).toBe('Also this week');
+    expect(screen.getByTestId('wrapped-move-plants')).toBeTruthy();
+    expect(text()).not.toMatch(/moving|time to move/i);
+  });
+
   it('a quiet week is a fresh start, never a failure', async () => {
     seed([]);
     await render(<WeekWrappedScreen />);
@@ -178,7 +192,7 @@ describe('Week Wrapped (Stage 27)', () => {
     await flush();
     expect(screen.getByTestId('wrapped-range').props.children).toBe('Nov 30 to Dec 6');
     await next();
-    expect(text()).toContain('1 of 3 days');
+    expect(text()).toContain('of 3 days');
   });
 
   it('remembers which weeks were watched', async () => {

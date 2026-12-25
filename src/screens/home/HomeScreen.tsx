@@ -281,14 +281,8 @@ export function HomeScreen() {
   // Stage 55: welcome back. Away or on a comeback run, from the days with a meal (real data only, never during the
   // first week). The welcome plays once per comeback, ahead of the open's moment, which waits for it.
   const comebackRecord = useComebackRecord();
-  const comeback = useMemo(
-    () =>
-      comebackNow(
-        merged.days.filter((d) => d.mealCount > 0).map((d) => d.date),
-        appDate,
-      ),
-    [merged.days, appDate],
-  );
+  const daysLogged = merged.days.filter((d) => d.mealCount > 0).map((d) => d.date);
+  const comeback = comebackNow(daysLogged, appDate);
   const comebackOn = data.status === 'ready' && !firstWeek.card && comeback.state !== 'none';
   const welcomeWaiting = comebackOn && comebackRecord !== null && welcomeDue(comeback, comebackRecord, appDate);
   // Stage 56: streak freezes. A freeze that just saved the streak gets its moment on the next open (from real data, ahead
@@ -991,7 +985,8 @@ export function HomeScreen() {
             <AppText variant="title" weight="bold" accessibilityRole="header" testID="home-title">
               {profile.displayName ? copy.home.greeting(partOfDay(appTime.minutes), profile.displayName) : copy.home.today}
             </AppText>
-            {profile.focus ? (
+            {/* A welcome for the first week. The same sentence every day after that would be wallpaper. */}
+            {profile.focus && newHere ? (
               <AppText variant="small" tone="secondary" testID="focus-line">
                 {copy.home.focusLine[profile.focus]}
               </AppText>
@@ -1283,7 +1278,8 @@ export function HomeScreen() {
           day={firstWeek.day ?? FIRST_WEEK_DAYS}
           early={earlyKey !== null}
           graduate={earlyKey === null && firstWeek.graduate}
-          daysLogged={merged.days.filter((d) => d.mealCount > 0 && d.date > addDays(appDate, -FIRST_WEEK_DAYS) && d.date <= appDate).length}
+          daysLogged={daysLogged}
+          today={appDate}
           name={profile.displayName}
           onTry={(key) => {
             closeUnlock();
@@ -1453,7 +1449,7 @@ function ProteinCenter({ grams, targetG, hit }: { grams: number; targetG: number
       {hit ? <Icon name="trophy" tint={color.protein} /> : null}
       <RollingNumber testID="protein-number" value={Math.round(grams)} format={(n) => `${formatNumber(n)}g`} variant="display" weight="bold" tone="protein" align="center" />
       <AppText variant="small" weight="semibold" tone={hit ? 'protein' : 'secondary'} align="center" testID="protein-center-label">
-        {hit ? copy.protein.centerHit : copy.protein.centerOf(targetG)}
+        {copy.protein.centerOf(targetG)}
       </AppText>
     </>
   );

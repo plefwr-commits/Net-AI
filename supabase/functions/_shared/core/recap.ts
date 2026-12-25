@@ -1,6 +1,7 @@
 // Weekly recap: shown on the first app open between Sunday 6pm and the end of
-// Monday (local time). Missed that window, the week is skipped. It always
-// covers the week that just ended, Monday to Sunday, even when viewed Monday.
+// Monday (local time). Missed that window, the week is skipped, and so is a week
+// with no meals (homeState.ts). It always covers the week that just ended,
+// Monday to Sunday, even when viewed Monday.
 // It never shows calories, weight or "days under max".
 
 import { addDays, isoWeekday, type LocalDateTime, weekStart } from './days.ts';

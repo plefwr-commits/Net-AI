@@ -65,6 +65,16 @@ describe('Home state', () => {
     expect(s.moment).toBeNull();
   });
 
+  it('has no recap for a week with nothing in it: the one before someone started, or a break', () => {
+    const monday = { date: '2026-11-30', minutes: 9 * 60 };
+    const eaten = (date: string) => ({ ...emptyDay(date), mealCount: 2, calories: 1100, proteinG: 60, rewardProteinG: 60 });
+    const shown = { milestonesShown: ['first_meal'] as const, signupDay: '2026-11-30' };
+    expect(computeHomeState(snap({ days: [], ...shown }), monday, open).moment).toBeNull();
+    // Today's first meal isn't last week's, and neither is one from before the break.
+    expect(computeHomeState(snap({ days: [eaten('2026-11-30'), eaten('2026-11-15')], ...shown }), monday, open).moment).toBeNull();
+    expect(computeHomeState(snap({ days: [eaten('2026-11-29')], ...shown }), monday, open).moment).toEqual({ type: 'weekly_recap', weekStart: '2026-11-23' });
+  });
+
   it('builds the recap when it is the moment', () => {
     const days = [{ ...emptyDay('2026-11-24'), mealCount: 3, calories: 1700, proteinG: 120, rewardProteinG: 120, swapsMade: 1 }];
     const s = computeHomeState(

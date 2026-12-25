@@ -32,7 +32,7 @@ export const SprayArt = memo(function SprayArt({ spray, width, look = wornLook()
 const QUIET = { pointerEvents: 'none', accessible: false, accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants', 'aria-hidden': true } as const;
 
 /** In the page's top right corner. It leaves as the page scrolls, before anything can pass over it. */
-export function CornerFlower({ scrolled }: { scrolled: Animated.Value }) {
+export function CornerFlower({ scrolled, besideTitle }: { scrolled: Animated.Value; besideTitle: boolean }) {
   const { top } = useSafeAreaInsets();
   const gone = size.barNameAfter;
   const leaving = {
@@ -41,7 +41,7 @@ export function CornerFlower({ scrolled }: { scrolled: Animated.Value }) {
   };
   return (
     // A little lower under a status bar. The top of the phone cuts it off, so it grows in from the corner.
-    <Animated.View {...QUIET} testID="corner-flower" style={[styles.corner, { top: top / 4 }, leaving]}>
+    <Animated.View {...QUIET} testID="corner-flower" style={[styles.corner, { top: top / 4 - (besideTitle ? size.cornerFlowerLift : 0) }, leaving]}>
       <SprayArt spray={CORNER_SPRAY} width={size.cornerFlowerWidth} whole />
     </Animated.View>
   );

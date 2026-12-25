@@ -191,6 +191,9 @@ export interface FiberWeek {
   averageG: number | null;
 }
 
+/** Fewer logged days than this say nothing about a week: "iron on 0 of 7 days" after one breakfast isn't true of anyone. */
+export const NUTRIENTS_SAID_FROM = 3;
+
 export interface NutrientWeek {
   iron: MineralWeek;
   calcium: MineralWeek;

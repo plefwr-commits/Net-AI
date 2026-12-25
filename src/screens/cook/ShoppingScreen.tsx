@@ -3,7 +3,9 @@
 // cart: a pop, a tick, and the bar fills; the last one is "All shopped!" with
 // confetti. Type anything else in at the top. "Clear the cart" takes away what's
 // checked off; the list can be shared as text (to a partner, or a notes app).
-// Stage 31: "Get it delivered" opens Cart Run with what's still to get.
+// Stage 31: "Get it delivered" opens Cart Run with what's still to get. The
+// button under it adds tonight's dinner when there's one planned, and never
+// sends anyone to an empty cookbook.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
@@ -11,6 +13,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Platform, Pressable, Share, View } from 'react-native';
 
 import { type ShoppingItem, shoppingByAisle, shoppingText } from '@core/shopping.ts';
+import { dishOn } from '@core/weekPlan.ts';
 
 import { track } from '@/analytics/index.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -23,12 +26,16 @@ import { Section } from '@/components/SectionLabel.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { CartRunEntry } from '@/screens/grocery/CartRunScreen.tsx';
+import { useCookbook } from '@/cook/cookbook.ts';
 import { addToShoppingList, clearShoppingCart, removeShopping, shoppingStore, toggleShopping, useShoppingList } from '@/cook/shoppingList.ts';
+import { usePlan } from '@/cook/weekPlan.ts';
+import { listTonight, toBuy, useDinner } from '@/dinner/dinner.ts';
 import { ShelfLink } from '@/screens/value/ShelfLink.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
+import { appNow } from '@/lib/time.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -61,6 +68,15 @@ export function ShoppingScreen() {
   const toGet = items.length - inCart;
   const allShopped = items.length > 0 && toGet === 0;
 
+  // Tonight's dinner, until what it takes is on the list.
+  const today = appNow().date;
+  const plan = usePlan(today);
+  const { record } = useDinner();
+  const cookbook = useCookbook();
+  const tonight = dishOn(plan, today, 'dinner');
+  const dinner = tonight && !tonight.cooked && !items.some((i) => i.dish === tonight.recipe.name) ? tonight : null;
+  const needs = dinner ? (toBuy(dinner, record) ?? dinner.recipe.ingredients).length : 0;
+
   async function addTyped() {
     const text = draft.trim();
     if (!text) return;
@@ -87,6 +103,18 @@ export function ShoppingScreen() {
             }}
             leading={<Icon name="cart" tint={color.onPrimary} />}
           />
+        ) : dinner && needs > 0 ? (
+          <PrimaryButton
+            testID="shopping-dinner"
+            label={copy.shopping.addDinner}
+            onPress={() => {
+              playHaptic('stepDone');
+              void listTonight(dinner);
+            }}
+            leading={<Icon name="restaurant" tint={color.onPrimary} />}
+          />
+        ) : cookbook.length === 0 ? (
+          <PrimaryButton testID="shopping-find" label={copy.cookbook.findSomething} onPress={() => router.push('/ideas')} leading={<Icon name="albums" tint={color.onPrimary} />} />
         ) : (
           <PrimaryButton
             testID="shopping-cookbook"
@@ -173,7 +201,7 @@ export function ShoppingScreen() {
         </Pressable>
       </View>
 
-      {items.length === 0 ? <EmptyState art={BASKET} testID="shopping-empty" line={copy.shopping.empty} /> : null}
+      {items.length === 0 ? <EmptyState art={BASKET} testID="shopping-empty" line={dinner && needs > 0 ? copy.shopping.emptyDinner(dinner.recipe.name, needs) : copy.shopping.empty} /> : null}
 
       {shoppingByAisle(items).map(({ aisle, items: inAisle }) => (
         <Section key={aisle} title={copy.shopping.aisles[aisle]} testID={`shopping-aisle-${aisle}`}>

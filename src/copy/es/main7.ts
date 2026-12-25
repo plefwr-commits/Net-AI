@@ -111,7 +111,7 @@ export const esPart7: Part7 = {
   },
   voice: {
     heroTitle: 'Solo dilo',
-    heroHint: 'Di todo lo que comiste de una vez.',
+    heroHint: 'Di todo lo que comiste de una vez',
     tapToTalk: 'Toca y di lo que comiste',
     listening: 'Escuchando',
     tapWhenDone: 'Toca el micrófono cuando termines',
@@ -201,9 +201,10 @@ export const esPart7: Part7 = {
     minutes: (min: number) => `${formatNumber(min)} min`,
     proteinWord: 'proteína',
     routeTitle: 'Tu día',
-    logged: 'Registrado',
+    logged: (meal: string) => `${meal}, en tu registro`,
+    later: (meal: string, time: string) => `${meal}, cerca de las ${time}`,
     grams: (g: number) => `${formatNumber(g)}g`,
-    nowTag: 'Ahora',
+    now: (meal: string) => `Ahora: ${String(meal).toLowerCase()}`,
     lands: (g: number, target: number) =>
       g >= target ? `Llegas a ${formatNumber(g)}g. ¡Objetivo logrado!` : `Llegas a ${formatNumber(g)}g de ${formatNumber(target)}g`,
     logIt: 'Registrarlo',

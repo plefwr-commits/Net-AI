@@ -52,7 +52,7 @@ describe('the sentence', () => {
 
   it('is kind about a heavy week, and counts the days she looked after herself', () => {
     const feels = row('mood', [2, 2, 3, 1, 2], [4, 4, 4, 4]);
-    expect(weekStory(input({ feels, days: many(1, 2, 20), kind: [kind(4)], movedOn: new Set([ago(1), ago(5)]) }))).toEqual({ key: 'heavy', n: 4, on: [false, true, true, false, true, true, false] });
+    expect(weekStory(input({ feels, days: many(1, 2, 20), kind: [kind(4)], movedOn: new Set([ago(1), ago(5)]) }))).toEqual({ key: 'heavy', until: ago(1), n: 4, on: [false, false, true, true, false, true, true] });
     // Protein is a number: it isn't what a heavy week is about.
     expect(weekStory(input({ feels, days: [eaten(20, 130)] }))).toMatchObject({ key: 'heavy', n: 0 });
   });
@@ -81,7 +81,7 @@ describe('the sentence', () => {
   });
 
   it('meets someone new where they are', () => {
-    expect(weekStory(input({ since: T, days: many(0) }))).toEqual({ key: 'first', on: [false, false, false, false, false, false, true] });
+    expect(weekStory(input({ since: T, days: many(0) }))).toEqual({ key: 'first', until: T, on: [false, false, false, false, false, false, true] });
     expect(weekStory(input({ since: ago(3), days: many(0, 1, 2, 3) }))).toMatchObject({ key: 'every', n: 4 });
     // Today isn't over, so it can't break it.
     expect(weekStory(input({ since: ago(3), days: many(1, 2, 3) }))).toMatchObject({ key: 'every', n: 3 });
@@ -101,15 +101,50 @@ describe('the sentence', () => {
   });
 });
 
+describe('while today is still going', () => {
+  const allButToday = Array.from({ length: 20 }, (_, i) => i + 1);
+
+  it('never greets someone who logs every day with "6 of the last 7 days"', () => {
+    const morning = weekStory(input({ days: many(...allButToday) }));
+    expect(morning).toEqual({ key: 'logged', until: ago(1), on: Array(7).fill(true), n: 7, more: 0 });
+    const afterBreakfast = weekStory(input({ days: many(0, ...allButToday) }));
+    expect(afterBreakfast).toEqual({ key: 'logged', until: T, on: Array(7).fill(true), n: 7, more: 0 });
+  });
+
+  it('waits for a check-in the same way', () => {
+    const slept = [1, 2, 3, 4, 5, 6, 7].map((b) => felt(b, { sleep: 5 }));
+    expect(weekStory(input({ feels: slept }))).toMatchObject({ key: 'good', dim: 'sleep', until: ago(1), n: 7, levels: [5, 5, 5, 5, 5, 5, 5] });
+    expect(weekStory(input({ feels: [felt(0, { sleep: 2 }), ...slept] }))).toMatchObject({ key: 'good', until: T, n: 6 });
+  });
+
+  it('gives each number beside the sentence its own seven days', () => {
+    const about = input({ days: many(...allButToday), movedOn: new Set([ago(0), ago(3)]) });
+    expect(alsoThisWeek({ ...about, flips: 0 }, { key: 'quiet' })).toEqual([
+      { key: 'logged', n: 7 },
+      { key: 'moved', n: 2 },
+    ]);
+  });
+});
+
+describe('comparing with the week before', () => {
+  it('needs them to have been here for all of it', () => {
+    const days = many(0, 1, 2, 3, 4, 5, 6, 7, 8);
+    // Nine days in: the "week before" is only two days old, so seven isn't five more than anything.
+    expect(weekStory(input({ days, since: ago(8) }))).toMatchObject({ key: 'logged', n: 7, more: 0 });
+    expect(weekStory(input({ days, since: ago(12) }))).toMatchObject({ key: 'logged', more: 0 });
+    expect(weekStory(input({ days, since: ago(13) }))).toMatchObject({ key: 'logged', more: 5 });
+  });
+});
+
 describe('the numbers beside it', () => {
   it('leave out what the sentence says, zeros, and anything past three', () => {
     const about = input({ days: [0, 1, 2, 3, 4].map((b) => eaten(b, 120)), movedOn: new Set([ago(1), ago(2)]), kind: [kind(0)] });
-    expect(alsoThisWeek({ ...about, flips: 2 }, { key: 'protein', on: [], n: 5, more: 0 })).toEqual([
+    expect(alsoThisWeek({ ...about, flips: 2 }, { key: 'protein', until: T, on: [], n: 5, more: 0 })).toEqual([
       { key: 'logged', n: 5 },
       { key: 'moved', n: 2 },
       { key: 'kind', n: 1 },
     ]);
-    expect(alsoThisWeek({ ...input({ days: many(0) }), flips: 0 }, { key: 'first', on: [] })).toEqual([]);
+    expect(alsoThisWeek({ ...input({ days: many(0) }), flips: 0 }, { key: 'first', until: T, on: [] })).toEqual([]);
     expect(alsoThisWeek({ ...about, numbersOff: true, light: true, flips: 1 }, { key: 'quiet' }).map((a) => a.key)).toEqual(['logged', 'kind', 'flips']);
   });
 });

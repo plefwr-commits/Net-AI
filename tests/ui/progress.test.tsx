@@ -70,7 +70,7 @@ describe('Your progress', () => {
     expect(screen.getByTestId('progress-protein').props.accessibilityLabel).toBe('Protein days: 2');
     expect(screen.getByTestId('progress-moved').props.accessibilityLabel).toBe('Active days: 1');
     expect(screen.queryByTestId('progress-swaps')).toBeNull(); // never a zero
-    expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toBe('Streak: 3 days. Best: 3 days. 1 of 3 streak freezes');
+    expect(screen.getByTestId('progress-streak').props.accessibilityLabel).toBe('Streak: 3 days. Your longest so far. 1 of 3 streak freezes');
     expect(screen.getByTestId('bar-2026-12-02').props.accessibilityLabel).toBe('Wednesday: 130g protein, target hit');
     expect(screen.getByTestId('bar-2026-12-01').props.accessibilityLabel).toBe('Tuesday: 60g protein');
     expect(screen.getByTestId('best-day').props.children).toBe('Best protein day: Wednesday, 130g');

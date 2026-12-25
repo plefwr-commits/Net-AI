@@ -147,7 +147,7 @@ function DayRoute({ nodes, landsAtG, targetG }: { nodes: RouteNode[]; landsAtG: 
             </View>
             <View style={styles.nodeBody} testID={`stop-node-${i}`}>
               <AppText variant="caption" weight="semibold" tone={n.kind === 'here' ? 'energy' : 'muted'}>
-                {n.kind === 'here' ? `${copy.stop.nowTag}  ${copy.coachNudge.slots[n.slot]}` : n.kind === 'done' ? `${copy.coachNudge.slots[n.slot]}  ${copy.stop.logged}` : `${copy.coachChat.path.times[n.slot]}  ${copy.coachNudge.slots[n.slot]}`}
+                {n.kind === 'here' ? copy.stop.now(copy.coachNudge.slots[n.slot]) : n.kind === 'done' ? copy.stop.logged(copy.coachNudge.slots[n.slot]) : copy.stop.later(copy.coachNudge.slots[n.slot], copy.coachChat.path.times[n.slot])}
               </AppText>
               <AppText weight={n.kind === 'here' ? 'bold' : 'semibold'} numberOfLines={2} tone={n.kind === 'done' ? 'muted' : 'default'}>
                 {n.name}

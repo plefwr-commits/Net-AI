@@ -151,14 +151,24 @@ describe('Plant garden (Stage 43)', () => {
     }
   });
 
-  it('shows the past weeks with the best one marked', async () => {
+  it('shows the past weeks that had plants, and says when this one is the best', async () => {
     await open();
     const past = within(screen.getByTestId('garden-past'));
     expect(past.getByText('Week of Nov 30')).toBeTruthy();
-    expect(past.getByText('Week of Nov 23')).toBeTruthy();
-    expect(past.getByText('Week of Nov 16')).toBeTruthy();
+    // Nothing planted, so nothing to show: never a row of zeros.
+    expect(past.queryByText('Week of Nov 23')).toBeNull();
+    expect(past.queryByText('Week of Nov 16')).toBeNull();
     expect(past.getByText('Best lately: 8 plants')).toBeTruthy();
     expect(past.queryByText('Best')).toBeNull();
+  });
+
+  it('marks one best week, the newest, when some tie', async () => {
+    serve(['2026-12-03', '2026-11-24', '2026-11-17'].map((day) => meal({ foodName: 'Apple and walnuts', loggedAt: `${day}T18:00:00.000Z` })));
+    await open();
+    const past = within(screen.getByTestId('garden-past'));
+    expect(past.getAllByText(/^Week of /)).toHaveLength(3);
+    expect(past.getAllByText('Best')).toHaveLength(1);
+    expect(past.queryByText(/^Best lately/)).toBeNull();
   });
 
   it('starts as seeds with a friendly line when nothing is planted', async () => {

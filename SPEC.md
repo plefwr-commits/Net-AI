@@ -166,7 +166,7 @@ US English in all app copy (fiber, color).
   Monday (local time). If not opened in that window, skip that week. It covers
   the week that just ended (Monday to Sunday), even when viewed on Monday. One
   screen: protein days hit, meals logged, swaps made, current streak. Never show
-  calories, weight, or "days under max".
+  calories, weight, or "days under max". A week with no meals logged has no recap.
 - Full-screen moments: show at most ONE per app open. **Changed in Stage 2:** the
   order is milestone, then weekly recap, then morning check-in, then protein win.
   Anything not shown waits for the next open (within its own window). An app open

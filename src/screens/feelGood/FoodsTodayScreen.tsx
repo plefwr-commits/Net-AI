@@ -10,6 +10,7 @@ import { useState } from 'react';
 import { CALL_SIGNS } from '@core/baby.ts';
 import { feelSlot } from '@core/feel.ts';
 import { type FeelLevel, helpTopicsFor, roughPatch } from '@core/feelGood.ts';
+import { NUTRIENTS_SAID_FROM } from '@core/nutrients.ts';
 
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -97,7 +98,7 @@ export function FoodsTodayScreen() {
           testID="foods-nutrients"
           icon="nutrition-outline"
           title={copy.feelGood.nutrientsTitle}
-          line={week.loggedDays > 0 ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
+          line={week.loggedDays >= NUTRIENTS_SAID_FROM ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
           onPress={() => router.push('/nutrients')}
         />
       </LinkGroup>

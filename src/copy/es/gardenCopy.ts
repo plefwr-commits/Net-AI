@@ -22,12 +22,12 @@ export const gardenCopyEs: Widen<typeof gardenCopy> = {
     n === 0
       ? 'Cada planta distinta que comes esta semana hace crecer una flor aquí.'
       : n < 10
-        ? `${n} ${plural(n, 'plantada', 'plantadas')}. Cada planta nueva hace crecer otra flor.`
+        ? 'Cada planta nueva hace crecer otra flor.'
         : n < 20
-          ? `¡Brotando! ${n} plantas esta semana.`
+          ? '¡Brotando! Cada planta nueva hace crecer otra flor.'
           : n < 30
-            ? `¡En capullo! ${n} plantas. ${30 - n} más para la floración completa.`
-            : `¡Floración completa! ${n} plantas distintas esta semana.`,
+            ? `¡En capullo! ${30 - n} más para la floración completa.`
+            : '¡Floración completa! Cada planta desde aquí es una flor extra.',
   tryNext: (food: string, idea: string) => `Prueba después: ${String(food).toLowerCase()}. ${idea}.`,
   stageTitle: (stage: number) => (stage >= 30 ? '¡Floración completa!' : `${stage} plantas esta semana`),
   stageBody: (stage: number) =>

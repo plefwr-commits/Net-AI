@@ -126,6 +126,9 @@ export function GardenScreen() {
     pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding,
   });
   const { garden } = now;
+  // A week with nothing in it isn't shown, and only one week is the best one (the newest, when some tie).
+  const past = now.pastWeeks.filter((w) => w.count > 0);
+  const bestPast = garden.count === now.best ? null : (past.find((w) => w.count === now.best) ?? null);
   const plots = Math.max(FULL_BLOOM, garden.count);
   const stageIndex = garden.stage === 0 ? 0 : GARDEN_STAGES.indexOf(garden.stage as (typeof GARDEN_STAGES)[number]) + 1;
   const pickedFlower = garden.flowers.find((f) => f.plant.key === picked) ?? null;
@@ -309,31 +312,35 @@ export function GardenScreen() {
         </Section>
       ) : null}
 
-      <Section title={copy.garden.pastTitle}>
-      <Card testID="garden-past">
-        {now.pastWeeks.map((w) => (
-          <View key={w.weekStart} style={styles.pastRow}>
-            <AppText variant="small" style={styles.pastLabel}>
-              {copy.garden.weekOf(shortDate(w.weekStart))}
-            </AppText>
-            <View style={styles.pastTrack}>
-              <View style={[styles.pastFill, { width: `${Math.round(Math.min(1, w.count / FULL_BLOOM) * 100)}%` }]} />
-            </View>
-            <AppText variant="small" weight="semibold">
-              {String(w.count)}
-            </AppText>
-            {w.count > 0 && w.count === now.best ? (
-              <AppText variant="caption" weight="semibold" tone="gold">
-                {copy.garden.bestBadge}
+      {past.length > 0 ? (
+        <Section title={copy.garden.pastTitle}>
+          <Card testID="garden-past">
+            {past.map((w) => (
+              <View key={w.weekStart} style={styles.pastRow}>
+                <AppText variant="small" style={styles.pastLabel}>
+                  {copy.garden.weekOf(shortDate(w.weekStart))}
+                </AppText>
+                <View style={styles.pastTrack}>
+                  <View style={[styles.pastFill, { width: `${Math.round(Math.min(1, w.count / FULL_BLOOM) * 100)}%` }]} />
+                </View>
+                <AppText variant="small" weight="semibold">
+                  {String(w.count)}
+                </AppText>
+                {w === bestPast ? (
+                  <AppText variant="caption" weight="semibold" tone="gold">
+                    {copy.garden.bestBadge}
+                  </AppText>
+                ) : null}
+              </View>
+            ))}
+            {bestPast ? null : (
+              <AppText variant="small" weight="semibold" tone="secondary">
+                {copy.garden.best(now.best)}
               </AppText>
-            ) : null}
-          </View>
-        ))}
-        <AppText variant="small" weight="semibold" tone="secondary">
-          {copy.garden.best(now.best)}
-        </AppText>
-      </Card>
-      </Section>
+            )}
+          </Card>
+        </Section>
+      ) : null}
 
       <Card>
         <AppText weight="semibold">{copy.garden.whyTitle}</AppText>

@@ -290,6 +290,15 @@ describe('Now', () => {
     expect(await calm(profile, 200)).toBe(false);
   });
 
+  it("doesn't call a meal logged once a usual", async () => {
+    const once = meal({ foodName: 'Chia pudding', loggedAt: '2026-11-29T14:00:00.000Z' });
+    await open(<EatScreen />, profile, [once]);
+    expect(screen.queryByTestId('usuals')).toBeNull();
+    await screen.unmount();
+    await open(<EatScreen />, profile, [once, meal({ foodName: 'Chia pudding', loggedAt: '2026-11-28T14:00:00.000Z' })]);
+    expect(words('usuals')).toContain('2 times lately');
+  });
+
   it('logs a usual again in one tap, and goes back to Today', async () => {
     const eggs = Array.from({ length: 5 }, (_, i) => meal({ foodName: 'Eggs and toast', loggedAt: `2026-11-2${i + 3}T18:00:00.000Z` }));
     await open(<EatScreen />, profile, eggs);

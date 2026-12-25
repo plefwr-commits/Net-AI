@@ -8,8 +8,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
-import type { UnlockKey } from '@core/firstWeek.ts';
+import { firstDaysLogged, type UnlockKey } from '@core/firstWeek.ts';
 import { withName } from '@core/personal.ts';
+import type { LocalDate } from '@core/types.ts';
 
 import { Ambient } from '@/components/Ambient.tsx';
 import { AppText } from '@/components/AppText.tsx';
@@ -42,15 +43,17 @@ export interface UnlockMomentProps {
   early: boolean;
   /** Day 7: the first week is done. */
   graduate: boolean;
-  /** Days with a meal logged this past week, for the week-done line. */
-  daysLogged: number;
+  /** Every day with a meal logged, for the week-done line. */
+  daysLogged: readonly LocalDate[];
+  today: LocalDate;
   name: string | null;
   onTry: (key: UnlockKey) => void;
   onClose: () => void;
 }
 
-export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onTry, onClose }: UnlockMomentProps) {
+export function UnlockMoment({ keys, day, early, graduate, daysLogged, today, name, onTry, onClose }: UnlockMomentProps) {
   useFullScreenMoment();
+  const shown = firstDaysLogged(day, today, daysLogged);
   const reduceMotion = useReduceMotion();
   const [shake] = useState(() => new Animated.Value(0));
   const [opened] = useState(() => new Animated.Value(reduceMotion ? 1 : 0));
@@ -136,9 +139,9 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, name, onT
           <AppText variant="bodyLarge" tone="secondary" align="center">
             {body}
           </AppText>
-          {graduate && daysLogged >= GRAD_DAYS_SAID_FROM ? (
+          {graduate && shown.count >= GRAD_DAYS_SAID_FROM ? (
             <AppText variant="body" weight="semibold" tone="gold" align="center" testID="unlock-grad-days">
-              {fw.gradDays(daysLogged)}
+              {shown.every ? fw.gradEvery : fw.gradDays(shown.count)}
             </AppText>
           ) : null}
           {graduate && keys.length > 0 ? (

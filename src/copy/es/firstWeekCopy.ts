@@ -68,6 +68,7 @@ export const firstWeekCopyEs: Widen<typeof firstWeekCopy> = {
   gradTitle: '¡Completaste tu primera semana!',
   gradBody: 'Ese fue el recorrido, y tu primer trofeo ya está en camino. Ahora sigue con lo que te funciona.',
   gradDays: (days: number) => `Apareciste ${days} días esta semana.`,
+  gradEvery: 'Apareciste todos los días.',
   gradKeep: 'Sigue adelante',
   arriving: 'Llegó algo nuevo',
 

@@ -67,6 +67,8 @@ export const weekStoryCopyEs: Widen<typeof weekStoryCopy> = {
   also: 'También esta semana',
   bestStreak: (n: number) => `Mejor racha: ${days(n)}`,
   newStreak: 'Una comida la reinicia.',
+  longestStreak: 'La más larga hasta ahora.',
+  youngStreak: 'Cualquier comida que registres la mantiene.',
   activeDays: 'Días activos',
   kindDays: 'Días para ti',
   shareLine: 'Una tarjeta con lo bueno, para tus amistades.',

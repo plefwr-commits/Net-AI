@@ -82,6 +82,9 @@ export const weekStoryCopy = {
   /** While no streak is going: the best one, and how easily the next one starts. */
   bestStreak: (n: number) => `Best streak: ${days(n)}`,
   newStreak: 'One meal restarts it.',
+  /** While this one is the best one, "Best: 4 days" would only say it twice. */
+  longestStreak: 'Your longest so far.',
+  youngStreak: 'Any meal you log keeps it going.',
   activeDays: 'Active days',
   kindDays: 'Days for you',
   shareLine: 'A card with the good parts, for friends.',

@@ -21,12 +21,12 @@ export const gardenCopy = {
     n === 0
       ? 'Every different plant you eat this week grows a flower here.'
       : n < 10
-        ? `${n} planted. Every new plant grows another flower.`
+        ? 'Every new plant grows another flower.'
         : n < 20
-          ? `Sprouting! ${n} plants this week.`
+          ? 'Sprouting! Every new plant grows another flower.'
           : n < 30
-            ? `Budding! ${n} plants. ${30 - n} more for a full bloom.`
-            : `Full bloom! ${n} different plants this week.`,
+            ? `Budding! ${30 - n} more for a full bloom.`
+            : 'Full bloom! Every plant from here is a bonus flower.',
   tryNext: (food: string, idea: string) => `Try next: ${String(food).toLowerCase()}. ${idea}.`,
   // ---------- celebrations
   stageTitle: (stage: number) => (stage >= 30 ? 'Full bloom!' : `${stage} plants this week`),

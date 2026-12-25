@@ -5,6 +5,7 @@ import {
   cleanFirstWeek,
   FIRST_WEEK_DAYS,
   FIRST_WEEK_ENDS_AFTER,
+  firstDaysLogged,
   firstWeekDay,
   firstWeekNow,
   firstWeekReminderId,
@@ -189,6 +190,18 @@ describe('the first week (Stage 54)', () => {
     for (const key of UNLOCK_KEYS) expect(tipFromReminderId(firstWeekReminderId(base, key))).toBeNull();
     expect(tipFromReminderId(base)).toBeNull();
     expect(isTipKey('start')).toBe(false);
+  });
+
+  it('counts her own first seven days, however late the week-done moment comes', () => {
+    const seven = [1, 2, 3, 4, 5, 6, 7].map((n) => day(n));
+    // Day 8, before breakfast: all seven were there.
+    expect(firstDaysLogged(8, day(8), seven)).toEqual({ count: 7, every: true });
+    expect(firstDaysLogged(9, day(9), [...seven, day(8), day(9)])).toEqual({ count: 7, every: true });
+    // Day 7, with today still to come: nothing has been missed yet.
+    expect(firstDaysLogged(7, day(7), seven.slice(0, 6))).toEqual({ count: 6, every: true });
+    expect(firstDaysLogged(7, day(7), [day(1), day(3), day(7)])).toEqual({ count: 3, every: false });
+    // A day before she started isn't part of it.
+    expect(firstDaysLogged(8, day(8), [day(0), day(2)])).toEqual({ count: 1, every: false });
   });
 
   it('reads a stored record carefully', () => {

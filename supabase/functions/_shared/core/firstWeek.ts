@@ -19,7 +19,7 @@
 // signed in on a new phone) means everything is open, and so does a first week
 // that ended more than a few days ago.
 
-import { daysBetween, isValidLocalDate } from './days.ts';
+import { addDays, daysBetween, isValidLocalDate } from './days.ts';
 import type { LocalDate } from './types.ts';
 
 /** The games: the only things that come later. */
@@ -146,6 +146,16 @@ export function firstWeekNow(record: FirstWeekRecord | null, today: LocalDate): 
     graduate: day >= FIRST_WEEK_DAYS && !record.graduated,
     card: day <= FIRST_WEEK_DAYS,
   };
+}
+
+/**
+ * How the first seven days went, seen from `day`: how many had a meal logged,
+ * and whether they all did. Today isn't over, so a day that's still empty
+ * doesn't count against it.
+ */
+export function firstDaysLogged(day: number, today: LocalDate, logged: readonly LocalDate[]): { count: number; every: boolean } {
+  const days = Array.from({ length: Math.min(day, FIRST_WEEK_DAYS) }, (_, i) => addDays(today, i + 1 - day));
+  return { count: days.filter((d) => logged.includes(d)).length, every: days.every((d) => d === today || logged.includes(d)) };
 }
 
 /** Opens the next game before its day. Unchanged when both are open. */

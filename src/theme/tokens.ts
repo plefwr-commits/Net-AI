@@ -1011,6 +1011,8 @@ export const size = {
   cornerFlowerWidth: 170,
   /** How far a page's first line keeps from the flower beside it. */
   cornerFlowerClear: 64,
+  /** How much higher it sits on a page with no back button, where the title starts beside it. */
+  cornerFlowerLift: 20,
   besideWidth: 120,
   besideHeight: 146,
   lookSample: 132,

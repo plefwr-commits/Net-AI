@@ -110,7 +110,9 @@ export function computeHomeState(
     targetG: targets.proteinG,
     celebratedDays: new Set(snapshot.proteinWinDays),
   });
-  const recapWeekStart = recapToShow(now, new Set(snapshot.recapWeeks));
+  const recapWeek = recapToShow(now, new Set(snapshot.recapWeeks));
+  // A week with nothing logged (the one before they started, or a break) has no story to tell: never four zeros.
+  const recapWeekStart = recapWeek && snapshot.days.some((d) => d.mealCount > 0 && d.date >= recapWeek && d.date <= addDays(recapWeek, 6)) ? recapWeek : null;
   const due = checkinDue({ now, signupDay: snapshot.signupDay ?? null, usedDays: snapshot.checkinDays ?? [] });
 
   const moment = pickMoment(

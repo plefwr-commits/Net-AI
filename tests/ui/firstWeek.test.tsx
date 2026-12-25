@@ -278,8 +278,8 @@ describe('The first week on Home (Stage 54)', () => {
     expect(words('unlock-try')).toBe("See today's gift");
     expect(text()).not.toMatch(BANNED);
     await fireEvent.press(screen.getByTestId('unlock-try'));
-    // It's right here on Home.
-    expect(router.push).not.toHaveBeenCalled();
+    // Straight to the gift, wherever its card is on Home.
+    expect(router.push).toHaveBeenCalledWith('/rewards');
     expect(screen.queryByTestId('unlock-moment')).toBeNull();
     expect(track).toHaveBeenCalledWith('first_week_unlocked', { key: 'quests', early: false });
     expect(words('first-week-when')).toBe('New today');
@@ -307,6 +307,13 @@ describe('The first week on Home (Stage 54)', () => {
     expect(screen.queryByTestId('first-week-next')).toBeNull();
     expect(screen.queryByTestId('first-week-hide')).toBeNull();
     expect(feedKeys()).toContain('gift');
+  });
+
+  it('counts the first seven days, not the last seven, when the moment comes the morning after', async () => {
+    await startedDaysAgo(7, { seen: ['quests'] });
+    await renderHome([1, 2, 3, 4, 5, 6, 7].map((n) => eat(addDays(TODAY, -n))), man);
+    await waitForUnlock();
+    expect(words('unlock-grad-days')).toBe('You showed up every single day.');
   });
 
   it('lists both games when someone comes back after day 7', async () => {

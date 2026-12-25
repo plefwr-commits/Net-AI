@@ -63,7 +63,7 @@ export function Screen({ children, back, close, leaveID, pageName, bar, footer, 
   return (
     <SafeAreaView style={styles.root} edges={tab ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}>
       <Marble />
-      {blooming ? <CornerFlower scrolled={scrolled} /> : null}
+      {blooming ? <CornerFlower scrolled={scrolled} besideTitle={!leave} /> : null}
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         {leave ? (
           <TopBar leave={{ kind: back ? 'back' : 'close', onPress: leave, testID: leaveID }} name={name ?? pageName ?? null} showName={past}>

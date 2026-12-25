@@ -73,7 +73,8 @@ export function NowPage({
   const { prefs, today, minutes, meals, timeZone, nowMs, now, protein, showCalories } = foods;
   const numbersOff = useNumbersOff();
   // Ranked once, so the row never reshuffles under a finger.
-  const [usuals] = useState(() => findUsuals([...meals], nowMs, timeZone, USUALS));
+  // One meal logged once isn't a usual yet, and it's no answer to "What should I eat?".
+  const [usuals] = useState(() => findUsuals([...meals], nowMs, timeZone, Infinity).filter((u) => u.count > 1).slice(0, USUALS));
   const [turning, setTurning] = useState(false);
   const moment = eatMoment({ minutes, had, tonight });
   const eyebrow = <Eyebrow>{moment.bite === null ? copy.feelGood.meals[moment.meal] : t.bites[moment.bite]}</Eyebrow>;

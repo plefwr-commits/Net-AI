@@ -215,8 +215,10 @@ export const esPart4: Part4 = {
     allShoppedDetail: 'Vacía el carrito y luego cocina algo genial.',
     clearCart: (n: number) => (n === 1 ? 'Quitar 1 del carrito' : `Quitar ${formatNumber(n)} del carrito`),
     fromCookbook: 'Agregar de tu recetario',
+    addDinner: 'Agregar la cena de hoy',
     share: 'Compartir la lista',
     empty: 'Todavía no hay nada. Agrega los ingredientes de una receta desde tu recetario o el Modo chef, o escribe los tuyos arriba.',
+    emptyDinner: (dish: string, n: number) => `Todavía no hay nada. Hoy la cena es ${dish}, con ${n === 1 ? '1 cosa' : `${formatNumber(n)} cosas`} por comprar.`,
     back: 'Atrás',
     open: 'Lista de compras',
     openDetail: (toGet: number) =>

@@ -3,9 +3,16 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 import { router } from 'expo-router';
 import { Share } from 'react-native';
 
+import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
+import { RECIPES } from '@core/recipes.ts';
+
 import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
+import { toCookbookRecipe } from '@/cook/cookbook.ts';
 import { addToShoppingList, clearShoppingList, loadShoppingList, shoppingStore } from '@/cook/shoppingList.ts';
+import { clearPlan, fromRecipe, planDish } from '@/cook/weekPlan.ts';
+import { homeDataStore } from '@/home/homeData.ts';
+import { appNow } from '@/lib/time.ts';
 import { ShoppingScreen } from '@/screens/cook/ShoppingScreen.tsx';
 
 import { allText, countPrimaryButtons } from './helpers.ts';
@@ -35,13 +42,34 @@ beforeEach(async () => {
 });
 
 describe('Shopping list (Stage 18)', () => {
-  it('starts empty, with one way to add from the cookbook', async () => {
+  it('starts empty, with one way on that leads somewhere: recipes, or the cookbook once it has some', async () => {
     await render(<ShoppingScreen />);
     await flush();
     expect(screen.getByTestId('shopping-empty')).toBeTruthy();
     expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    // Nobody is sent to an empty cookbook.
+    expect(screen.queryByTestId('shopping-cookbook')).toBeNull();
+    await fireEvent.press(screen.getByTestId('shopping-find'));
+    expect(router.push).toHaveBeenCalledWith('/ideas');
+    await act(async () => homeDataStore.set({ server: { ...emptyServerSnapshot('2026-12-02T17:00:00.000Z'), cookbook: [{ slug: 'tacos', recipe: toCookbookRecipe(RECIPES[0]), saved: true, updatedAt: '2026-12-01T08:00:00.000Z' }] }, status: 'ready', loads: 1 }));
     await fireEvent.press(screen.getByTestId('shopping-cookbook'));
     expect(router.push).toHaveBeenCalledWith('/cookbook');
+    await act(async () => homeDataStore.set({ server: null, status: 'idle', loads: 0 }));
+  });
+
+  it("adds what tonight's dinner takes, until it's on the list", async () => {
+    const tacos = RECIPES.find((r) => r.meal === 'dinner')!;
+    await planDish(appNow().date, appNow().date, 'dinner', fromRecipe(tacos));
+    await render(<ShoppingScreen />);
+    await flush();
+    expect(text()).toContain(`Tonight it's ${tacos.name}, with ${tacos.ingredients.length} things to get.`);
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+    await fireEvent.press(screen.getByTestId('shopping-dinner'));
+    await flush();
+    expect(items().map((i) => i.dish)).toEqual(tacos.ingredients.map(() => tacos.name));
+    expect(screen.queryByTestId('shopping-dinner')).toBeNull();
+    expect(text()).not.toMatch(BANNED);
+    await act(async () => clearPlan('user-1', { erase: true }));
   });
 
   it('sorts a recipe and typed items into aisles, each with its dish', async () => {

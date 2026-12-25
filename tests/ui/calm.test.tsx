@@ -341,7 +341,7 @@ describe('Progress and Week Wrapped with numbers off (Stage 45)', () => {
     await render(<ProgressScreen />);
     expect(words('progress-fullness')).toBe('1 of 2 rated meals this week ended comfortable');
     expect(text()).toContain(copy.calm.progressNote);
-    expect(screen.queryByTestId('best-day')).toBeNull();
+    expect(screen.queryAllByTestId(/^bar-/)).toHaveLength(0);
     expect(screen.getByTestId('progress-streak')).toBeTruthy();
     await screen.unmount();
 
@@ -352,7 +352,7 @@ describe('Progress and Week Wrapped with numbers off (Stage 45)', () => {
     await setCalm({ numbersOff: false });
     await render(<ProgressScreen />);
     expect(screen.queryByTestId('progress-calm')).toBeNull();
-    expect(screen.getByTestId('best-day')).toBeTruthy();
+    expect(screen.getAllByTestId(/^bar-/)).toHaveLength(7);
     await screen.unmount();
     homeDataStore.set({ server: null, status: 'idle', loads: 0 });
   });

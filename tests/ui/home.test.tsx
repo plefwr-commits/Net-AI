@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from '@testing-library/react-n
 
 import { sessionStore } from '@/auth/session.ts';
 import { appOpenStore } from '@/boot/appOpen.ts';
+import { firstWeekStore } from '@/firstWeek/firstWeek.ts';
 import { homeDataStore, shownNudgeStore } from '@/home/homeData.ts';
 import { momentStore } from '@/moments/momentStore.ts';
 import { track } from '@/analytics/index.ts';
@@ -18,6 +19,7 @@ import { router } from 'expo-router';
 import { chefSessionStore } from '@/cook/chefSession.ts';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { newFirstWeek } from '@core/firstWeek.ts';
 
 import { levelUpStore, resetLevelState, xpGainStore } from '@/levels/levelState.ts';
 import { badgeQueueStore, resetBadgeState } from '@/badges/badgeState.ts';
@@ -743,10 +745,13 @@ describe('Home: workouts (Stage 3)', () => {
     expect(text()).toContain('500 cal'); // the meal row still has its calories
   });
 
-  it('cheers in the middle when protein is hit', async () => {
+  it('says protein is done once: the ring keeps the grams, the line under it says the rest', async () => {
     const lead = { ...profile, calorieView: 'protein_first' as const };
     await renderHome(snapshotJson({ ...seen, milestones: ['first_meal', 'first_protein_hit'], profile: lead, meals: [meal({ proteinGPerServing: 120, proteinGAtLog: 120, loggedAt: '2026-11-30T15:00:00.000Z' })] }), lead);
-    expect(screen.getByTestId('protein-center-label').props.children).toBe('Protein hit!');
+    expect(screen.getByTestId('protein-center-label').props.children).toBe('of 112g protein');
+    expect(screen.getByTestId('protein-line').props.children).toBe('Protein hit');
+    // (The win's own celebration, over Home, isn't Home saying it again.)
+    expect(text().split('Protein hit. Strong day.')[0].match(/protein hit/gi)).toHaveLength(1);
   });
 
   it('"Protein only" shows no calorie numbers on Home at all', async () => {
@@ -924,8 +929,9 @@ describe('Home: workouts (Stage 3)', () => {
     cookStore.set({ meal: null, offset: 0 });
   });
 
-  it('Stage 11: greets them by name with a line for what matters most, and celebrates by name', async () => {
+  it('Stage 11: greets them by name, in the first week with a line for what matters most, and celebrates by name', async () => {
     const sam = { ...profile, displayName: 'Sam', focus: 'strength' as const };
+    firstWeekStore.set({ userId: 'user-1', record: { ...newFirstWeek('2026-11-28'), skipped: true } });
     await renderHome(snapshotJson({ ...seen, profile: sam }), sam);
     expect(screen.getByTestId('home-title').props.children).toBe('Good\u00A0afternoon, Sam'); // noon
     expect(screen.getByTestId('focus-line').props.children).toBe("Protein builds strength. Let's feed it.");
@@ -933,6 +939,9 @@ describe('Home: workouts (Stage 3)', () => {
     await act(async () => levelUpStore.set(4));
     expect(text()).toContain('Level 4, Sam!');
     levelUpStore.set(null);
+    // After the first week the same sentence every day would be wallpaper.
+    await act(async () => firstWeekStore.set({ userId: 'user-1', record: null }));
+    expect(screen.queryByTestId('focus-line')).toBeNull();
   });
 
   it('asks profiles from before Stage 11 to make it theirs, until they do or say not now', async () => {
@@ -1079,7 +1088,7 @@ describe('Plant garden on Home (Stage 43)', () => {
   it('shows the garden card in the feed with one easy plant to try next', async () => {
     await renderHome(snapshotJson({ ...seen, meals: planted(['oats', 'banana', 'apple']) }));
     expect(allText(screen.getByTestId('garden-card-count')).join('')).toBe('3 plants');
-    expect(allText(screen.getByTestId('garden-card-line')).join('')).toBe('3 planted. Every new plant grows another flower.');
+    expect(allText(screen.getByTestId('garden-card-line')).join('')).toBe('Every new plant grows another flower.');
     expect(allText(screen.getByTestId('garden-card-next')).join('')).toMatch(/^Try next: /);
     await fireEvent.press(screen.getByTestId('garden-card'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/garden', params: { from: 'card' } });

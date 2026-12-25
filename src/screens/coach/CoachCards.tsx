@@ -229,7 +229,7 @@ export function PathCard({
                 style={({ pressed }) => [styles.stopBody, { opacity: pressed ? opacity.pressed : opacity.full }]}
               >
                 <AppText variant="caption" weight="semibold" tone={s.now ? 'energy' : 'muted'}>
-                  {`${s.now ? c.path.now : c.path.times[s.slot]}  ${c.path.slots[s.slot]}`}
+                  {s.now ? copy.stop.now(c.path.slots[s.slot]) : copy.stop.later(c.path.slots[s.slot], c.path.times[s.slot])}
                 </AppText>
                 <AppText weight="semibold" numberOfLines={2}>
                   {dish.name}

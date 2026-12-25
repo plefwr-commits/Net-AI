@@ -82,9 +82,9 @@ function DayMark() {
   );
 }
 
-/** The seven days, oldest first, ending today. Each one appears after the one before it. */
-function DayStrip({ today, on, levels, dim }: { today: LocalDate } & ({ on: DayMarks; levels?: undefined; dim?: undefined } | { levels: DayLevels; dim: FeelGoodDim; on?: undefined })) {
-  const dates = Array.from({ length: STORY_DAYS }, (_, i) => addDays(today, i - (STORY_DAYS - 1)));
+/** The story's seven days, oldest first. Each one appears after the one before it. */
+function DayStrip({ today, until, on, levels, dim }: { today: LocalDate; until: LocalDate } & ({ on: DayMarks; levels?: undefined; dim?: undefined } | { levels: DayLevels; dim: FeelGoodDim; on?: undefined })) {
+  const dates = Array.from({ length: STORY_DAYS }, (_, i) => addDays(until, i - (STORY_DAYS - 1)));
   const said = dates.flatMap((date, i) => {
     if (levels) return levels[i] ? [`${weekdayOf(date)}, ${copy.feelGood.levels[dim][levels[i] - 1]}`] : [];
     return on[i] ? [weekdayOf(date)] : [];
@@ -117,9 +117,9 @@ export function WeekStoryCard({ story, today, numbersOff, chart }: { story: Week
     story.key === 'protein' ? (
       chart
     ) : story.key === 'better' || story.key === 'good' ? (
-      <DayStrip today={today} levels={story.levels} dim={story.dim} />
+      <DayStrip today={today} until={story.until} levels={story.levels} dim={story.dim} />
     ) : 'on' in story && !(story.key === 'heavy' && story.n < 2) ? (
-      <DayStrip today={today} on={story.on} />
+      <DayStrip today={today} until={story.until} on={story.on} />
     ) : null;
   return (
     <Card style={styles.story} testID="week-story">

@@ -650,7 +650,7 @@ describe('the coach leads (Stage 33)', () => {
     expect(path.stops.map((x) => x.slot)).not.toContain('breakfast');
     expect(label('path-lands')).toBe(`Lands at ${path.landsAtG}g`);
     expect(label('path-stop-0')).toContain(recipeName(path.stops[0].recipeKey));
-    expect(label('path-stop-0')).toContain('Now');
+    expect(label('path-stop-0')).toContain('Now: ');
 
     await press('path-reroll');
     const next = lastCard('path');

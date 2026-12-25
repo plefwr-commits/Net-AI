@@ -14,6 +14,7 @@ import type { LocalDate } from '@core/types.ts';
 import { LAB_DAYS } from '@core/feel.ts';
 import { type HelpTopic, helpTopicsFor } from '@core/feelGood.ts';
 import { computeHealth, type Health, type HealthKey, healthOrder, type HealthStatus } from '@core/health.ts';
+import { NUTRIENTS_SAID_FROM } from '@core/nutrients.ts';
 import { KG_PER_LB, kgToLb } from '@core/units.ts';
 import { currentTest, testNow } from '@core/weekTest.ts';
 
@@ -430,7 +431,7 @@ function FeelGoodEntries({ foods, topics, chosen, today }: { foods: FoodsToday; 
         testID="health-nutrients"
         icon="nutrition-outline"
         title={copy.feelGood.nutrientsTitle}
-        line={week.loggedDays > 0 ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
+        line={week.loggedDays >= NUTRIENTS_SAID_FROM ? copy.feelGood.nutrientsRow(week.iron.daysHad, week.calcium.daysHad) : copy.feelGood.nutrientsRowEmpty}
         onPress={() => router.push('/nutrients')}
       />
       <VisitRow today={today} />

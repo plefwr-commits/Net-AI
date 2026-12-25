@@ -300,13 +300,13 @@ function DaysSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
     <>
       <Title>{copy.wrapped.showedUp}</Title>
       <Hero value={w.daysLogged} testID="wrapped-days" />
-      <Line>{copy.wrapped.days(w.daysLogged, w.dayCount)}</Line>
+      <Line>{copy.wrapped.ofDays(w.dayCount)}</Line>
       <View style={styles.orbs}>
         {w.logged.map((on, i) => (
           <FadeIn key={copy.weekdays[i]} delayMs={duration.stagger + i * duration.quickStagger * 2}>
             <View style={styles.orbCol}>
               <View style={[styles.orb, on ? styles.orbOn : styles.orbOff]} testID={`wrapped-orb-${i}`}>
-                {on ? <Icon name="checkmark" tint={color.gold} small /> : null}
+                {on ? <Icon name="checkmark" tint={color.gold} small onDark /> : null}
               </View>
               <AppText variant="caption" weight="semibold" tone="onPrimary">
                 {copy.weekdays[i]?.slice(0, 1)}
@@ -394,8 +394,8 @@ function MovesSlide({ wrapped: w }: { wrapped: WeekWrapped }) {
   if (w.averageSleep !== null) tiles.push({ key: 'sleep', icon: 'moon', big: copy.goodMorning.hoursValue(w.averageSleep), small: copy.wrapped.sleep });
   return (
     <>
-      <Bubble name="rocket" />
-      <Title>{copy.wrapped.movesTitle}</Title>
+      <Bubble name={w.workoutMinutes > 0 ? 'rocket' : 'sparkles'} />
+      <Title testID="wrapped-moves-title">{w.workoutMinutes > 0 ? copy.wrapped.movesTitle : copy.wrapped.alsoTitle}</Title>
       <View style={styles.tiles}>
         {tiles.map((t, i) => (
           <FadeIn key={t.key} delayMs={duration.stagger * (i + 1)} style={styles.tileWrap}>

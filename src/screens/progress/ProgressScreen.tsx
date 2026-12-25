@@ -113,6 +113,9 @@ function Stat({ label, value, testID }: { label: string; value: string; testID: 
   );
 }
 
+/** A streak of this many days is worth calling her longest. */
+const LONG_ENOUGH = 3;
+
 const ALSO: Record<WeekNow['also'][number]['key'], { testID: string; label: string }> = {
   logged: { testID: 'progress-days', label: copy.progress.daysLogged },
   protein: { testID: 'progress-protein', label: copy.progress.proteinDays },
@@ -216,7 +219,14 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
   const best = Math.max(state.streak.best, state.streak.current);
   const streakGoing = state.streak.current > 0;
   const streakTitle = streakGoing ? `${copy.progress.streak}: ${copy.progress.streakValue(state.streak.current)}` : copy.weekStory.bestStreak(best);
-  const streakLine = streakGoing ? copy.progress.bestStreak(best) : copy.weekStory.newStreak;
+  const { current } = state.streak;
+  const streakLine = !streakGoing
+    ? copy.weekStory.newStreak
+    : best > current
+      ? copy.progress.bestStreak(best)
+      : current >= LONG_ENOUGH
+        ? copy.weekStory.longestStreak
+        : copy.weekStory.youngStreak;
   // Stage 48: the muscle streak's last eight weeks, once they've lifted lately (or have a streak).
   const { muscle } = muscleNow({
     workouts: [...merged.workouts.values()],
@@ -236,12 +246,17 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
 
   const now = weekNow({ foods, merged, state, kind: kind.days, mornings: checkins, tests, numbersOff: calm.numbersOff, flips: progress.swaps });
   // With no protein in seven days there's no chart to draw: the sentence says how the week was.
-  const chart = progress.bestDay ? (
+  // Under a sentence about protein, it draws the same seven days the sentence counts.
+  const drawn = now.story.key === 'protein' ? buildProgress({ days: merged.days, today: now.story.until, proteinTargetG: state.targets.proteinG }) : progress;
+  const chart = drawn.bestDay ? (
     <>
-      <ProteinBars days={progress.days} targetG={state.targets.proteinG} today={today} />
-      <AppText variant="small" weight="semibold" tone="protein" testID="best-day">
-        {copy.progress.bestDay(copy.weekdays[progress.bestDay.weekday - 1], progress.bestDay.proteinG)}
-      </AppText>
+      <ProteinBars days={drawn.days} targetG={state.targets.proteinG} today={today} />
+      {/* One day on its own isn't the best of anything. */}
+      {drawn.days.filter((d) => d.proteinG > 0).length > 1 ? (
+        <AppText variant="small" weight="semibold" tone="protein" testID="best-day">
+          {copy.progress.bestDay(copy.weekdays[drawn.bestDay.weekday - 1], drawn.bestDay.proteinG)}
+        </AppText>
+      ) : null}
     </>
   ) : null;
 
@@ -268,7 +283,7 @@ export function ProgressScreen({ inTab = false }: { inTab?: boolean }) {
                 <Pressable
                   testID="progress-streak"
                   accessibilityRole="button"
-                  accessibilityLabel={`${streakTitle}. ${streakLine}${streakGoing ? '.' : ''} ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
+                  accessibilityLabel={`${streakTitle}. ${streakLine.replace(/\.$/, '')}. ${copy.freezes.crystalsLabel(state.streak.freezes, FREEZE_MAX)}`}
                   accessibilityHint={copy.freezes.openHint}
                   onPress={() => router.push({ pathname: '/freezes', params: { from: 'progress' } })}
                   style={({ pressed }) => [styles.streak, { opacity: pressed ? opacity.pressed : opacity.full }]}

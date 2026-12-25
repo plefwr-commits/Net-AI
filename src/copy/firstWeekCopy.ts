@@ -73,6 +73,7 @@ export const firstWeekCopy = {
   gradTitle: 'You did your first week',
   gradBody: 'That was the tour, and your first trophy is on its way. From here, keep doing what works for you.',
   gradDays: (days: number) => `You showed up on ${days} days this week.`,
+  gradEvery: 'You showed up every single day.',
   gradKeep: 'Keep going',
   arriving: 'Something new is here',
 

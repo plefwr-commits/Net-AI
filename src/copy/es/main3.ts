@@ -322,7 +322,7 @@ export const esPart3: Part3 = {
     back: 'Atrás',
     slideOf: (n: number, total: number) => `${formatNumber(n)} de ${formatNumber(total)}`,
     showedUp: 'Apareciste',
-    days: (n: number, of: number) => `${formatNumber(n)} de ${formatNumber(of)} días`,
+    ofDays: (of: number) => (of === 1 ? 'de 1 día' : `de ${formatNumber(of)} días`),
     showedUpLines: {
       all: 'Cada. Uno. De. Los. Días. Increíble.',
       most: 'Casi toda la semana. Así se construyen los hábitos.',
@@ -345,6 +345,7 @@ export const esPart3: Part3 = {
     heroTitle: 'Tu héroe de proteína',
     heroGrams: (g: number) => `${formatGrams(g)} de proteína en una comida`,
     movesTitle: 'Te mantuviste en movimiento',
+    alsoTitle: 'También esta semana',
     minutes: (n: number) => `${formatNumber(n)} min`,
     minutesLabel: 'de Power Up',
     workoutDays: (n: number) => (n === 1 ? 'en 1 día' : `en ${formatNumber(n)} días`),

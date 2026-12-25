@@ -60,9 +60,11 @@ export function UsualsRow({ usuals, onLog, showCalories = true }: { usuals: read
                 ) : null}
               </View>
             )}
-            <AppText variant="caption" weight="semibold" tone="accent">
-              {copy.usuals.times(u.count)}
-            </AppText>
+            {u.count > 1 ? (
+              <AppText variant="caption" weight="semibold" tone="accent">
+                {copy.usuals.times(u.count)}
+              </AppText>
+            ) : null}
           </Pressable>
         ))}
       </ScrollView>

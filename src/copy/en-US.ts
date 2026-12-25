@@ -129,7 +129,6 @@ const en = {
     gainLead: (grams: number) => `+${formatGrams(grams)} protein`,
     /** Stage 29: the middle of Home when protein leads. */
     centerOf: (targetG: number) => `of ${formatGrams(targetG)} protein`,
-    centerHit: 'Protein hit!',
     centerHitLine: (targetG: number) => `${formatGrams(targetG)} done. Strong day.`,
     energySmall: (line: string) => `Energy: ${line}`,
   },
@@ -470,7 +469,7 @@ const en = {
     title: 'Your usuals',
     hint: 'Tap to log it again.',
     numbers: (protein: number, kcal: number) => `${formatGrams(protein)} protein, ${formatNumber(kcal)} cal`,
-    times: (n: number) => (n === 1 ? 'Once lately' : `${n} times lately`),
+    times: (n: number) => `${n} times lately`,
     logAgain: (name: string) => `Log ${name} again`,
   },
   log: {
@@ -1042,7 +1041,8 @@ const en = {
     back: 'Back',
     slideOf: (n: number, total: number) => `${formatNumber(n)} of ${formatNumber(total)}`,
     showedUp: 'You showed up',
-    days: (n: number, of: number) => `${formatNumber(n)} of ${formatNumber(of)} days`,
+    /** Under the big number of days, so it doesn't say that number again. */
+    ofDays: (of: number) => (of === 1 ? 'of 1 day' : `of ${formatNumber(of)} days`),
     showedUpLines: { all: 'Every. Single. Day. Incredible.', most: 'Most of the week. That is how habits are built.', some: 'You kept coming back. That counts.' },
     proteinTitle: 'Protein this week',
     proteinGrams: (g: number) => formatGrams(g),
@@ -1056,6 +1056,8 @@ const en = {
     heroTitle: 'Your protein hero',
     heroGrams: (g: number) => `${formatGrams(g)} protein in one meal`,
     movesTitle: 'You kept it moving',
+    /** The same slide in a week with no movement logged: plants, flips or sleep. */
+    alsoTitle: 'Also this week',
     minutes: (n: number) => `${formatNumber(n)} min`,
     minutesLabel: 'of Power Up',
     workoutDays: (n: number) => (n === 1 ? 'on 1 day' : `on ${formatNumber(n)} days`),
@@ -1267,8 +1269,10 @@ const en = {
     allShoppedDetail: 'Clear the cart, then cook something great.',
     clearCart: (n: number) => (n === 1 ? 'Clear 1 from the cart' : `Clear ${formatNumber(n)} from the cart`),
     fromCookbook: 'Add from your cookbook',
+    addDinner: "Add tonight's dinner",
     share: 'Share the list',
     empty: "Nothing on it yet. Add a recipe's ingredients from your cookbook or Chef mode, or type your own above.",
+    emptyDinner: (dish: string, n: number) => `Nothing on it yet. Tonight it's ${dish}, with ${n === 1 ? '1 thing' : `${formatNumber(n)} things`} to get.`,
     back: 'Back',
     open: 'Shopping list',
     openDetail: (toGet: number) => (toGet === 0 ? 'Ingredients for your recipes' : toGet === 1 ? '1 to get' : `${formatNumber(toGet)} to get`),
@@ -2013,7 +2017,7 @@ const en = {
   /** Talk to log (Stage 34). */
   voice: {
     heroTitle: 'Just say it',
-    heroHint: 'Say everything you ate in one go.',
+    heroHint: 'Say everything you ate in one go',
     tapToTalk: 'Tap and say what you ate',
     listening: 'Listening',
     tapWhenDone: 'Tap the mic when you are done',
@@ -2098,9 +2102,10 @@ const en = {
     minutes: (min: number) => `${formatNumber(min)} min`,
     proteinWord: 'protein',
     routeTitle: 'Your day',
-    logged: 'Logged',
+    logged: (meal: string) => `${meal}, logged`,
+    later: (meal: string, time: string) => `${meal}, around ${time}`,
     grams: (g: number) => `${formatNumber(g)}g`,
-    nowTag: 'Now',
+    now: (meal: string) => `Now: ${String(meal).toLowerCase()}`,
     lands: (g: number, target: number) => (g >= target ? `Lands at ${formatNumber(g)}g. Target hit!` : `Lands at ${formatNumber(g)}g of ${formatNumber(target)}g`),
     logIt: 'Log it',
     cookIt: 'Cook it',

@@ -31,7 +31,6 @@ export const warmCopy: Part<Copy> = {
   protein: {
     hit: 'Protein done',
     winLine: "That's your protein for today. You ate well.",
-    centerHit: 'Protein done',
     centerHitLine: (targetG: number) => `All ${g(targetG)}. You ate well today.`,
   },
   nudge: {
@@ -87,7 +86,7 @@ export const warmCopy: Part<Copy> = {
       },
       kitchens: 'Yum. Your menu just got a lot bigger.',
     },
-    startLogging: 'Start with a meal',
+    startLogging: 'See my day',
   },
   days: {
     orb: (weekday: string, grams: number, hit: boolean, future: boolean) => (future ? `${weekday}, still to come` : `${weekday}: ${g(grams)} protein${hit ? ', all of it' : ''}`),
@@ -765,6 +764,7 @@ export const warmCopy: Part<Copy> = {
     letsGo: 'Show me',
     gradBody: 'That was the tour, and your first trophy has started to fill. From now on, keep doing what works for you.',
     gradDays: (days: number) => `You were here on ${days} days this week.`,
+    gradEvery: 'You were here every single day.',
     reminderBodies: {
       power: 'Got a craving? Flip it into something that lasts you longer.',
     },

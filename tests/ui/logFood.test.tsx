@@ -131,7 +131,7 @@ describe('Log food: Just say it (Stage 34)', () => {
   it('opens Talk to log from Log food', async () => {
     await render(<LogFoodScreen />);
     expect(text()).toContain('Just say it');
-    expect(text()).toContain('Say everything you ate in one go.');
+    expect(text()).toContain('Say everything you ate in one go');
     await fireEvent.press(screen.getByTestId('log-say'));
     expect(router.push).toHaveBeenCalledWith('/say');
   });

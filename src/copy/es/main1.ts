@@ -59,7 +59,6 @@ export const esPart1: Part1 = {
     winLine: 'Proteína lograda. Día fuerte.',
     gainLead: (grams: number) => `+${formatGrams(grams)} de proteína`,
     centerOf: (targetG: number) => `de ${formatGrams(targetG)} de proteína`,
-    centerHit: '¡Proteína lograda!',
     centerHitLine: (targetG: number) => `${formatGrams(targetG)} listos. Día fuerte.`,
     energySmall: (line: string) => `Energía: ${line}`,
   },
