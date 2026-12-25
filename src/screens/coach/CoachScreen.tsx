@@ -80,6 +80,7 @@ import {
 import { type CoachMemoryState, loadCoachMemory, memoryPicks, notesDue, rememberWin, useCoachMemory } from '@/coach/coachMemory.ts';
 import { type CoachDay, myCoachDay } from '@/coach/myCoachContext.ts';
 import { coachPrefs, cookStop, fixedStops, stopDish } from '@/coach/nextStop.ts';
+import { loopOf } from '@/components/loopOf.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
@@ -256,7 +257,7 @@ function TypingDots({ vibe }: { vibe: CoachVibe }) {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(t, { toValue: 3, duration: duration.coachHop * 3, easing: Easing.linear, useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(t, { toValue: 3, duration: duration.coachHop * 3, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [t, reduceMotion]);

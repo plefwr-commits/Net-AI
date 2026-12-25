@@ -1,8 +1,8 @@
 // The one camera in the app: meals, menus and plates all start here. The live
 // picture fills the window, with a gold shutter on it, a photo you already took
 // on one side and the flash on the other. The picture holds still the moment
-// it's taken, then gets the restaurant finish. While a meal is being read, a
-// band of light runs down the photo (still, with Reduce Motion).
+// it's taken, then gets the restaurant finish. While a meal is being read, the
+// photo is something to watch (BeingRead), and the line on it says what's going on.
 
 import { CameraView } from 'expo-camera';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -10,6 +10,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AppText } from '@/components/AppText.tsx';
+import { BeingRead } from '@/components/BeingRead.tsx';
+import { FadeIn } from '@/components/FadeIn.tsx';
 import { FreshPicture } from '@/components/FreshLight.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -19,6 +21,9 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { type Picture, pickPhoto } from '@/photos/pickPhoto.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+
+/** How big the picture is as it lands, before it settles. */
+const SETTLE_FROM = 1.08;
 
 export function SnapWindow({
   still = null,
@@ -54,12 +59,15 @@ export function SnapWindow({
   const [ready, setReady] = useState(false);
   const [taking, setTaking] = useState(false);
   const [flash, setFlash] = useState(false);
+  const [snaps, setSnaps] = useState(0);
+  const reduceMotion = useReduceMotion();
   const height = cameraHeight(useWindowDimensions().height);
   const off = !ready || taking || busy;
 
   async function snap() {
     if (!camera.current) return;
     setTaking(true);
+    setSnaps((n) => n + 1);
     try {
       const picture = await camera.current.takePictureAsync({ quality: 0.8 });
       playHaptic('tick');
@@ -78,14 +86,21 @@ export function SnapWindow({
   return (
     <View style={[styles.window, { height }]}>
       <CameraView ref={camera} style={styles.fill} facing="back" flash={flash ? 'on' : 'off'} onCameraReady={() => setReady(true)} />
-      {still ? <Image testID="snap-still" source={{ uri: still }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
-      {still && fresh ? <FreshPicture uri={fresh} testID="snap-fresh" /> : null}
-      {still && reading ? <ReadingLight height={height} /> : null}
+      {still ? (
+        <Settle>
+          <Image testID="snap-still" source={{ uri: still }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+          {fresh ? <FreshPicture uri={fresh} testID="snap-fresh" /> : null}
+        </Settle>
+      ) : null}
+      {snaps > 0 && !reduceMotion ? <Blink key={snaps} /> : null}
+      {still && reading ? <BeingRead height={height} /> : null}
       {reading ? (
         <View style={styles.reading} pointerEvents="none" accessibilityLiveRegion="polite" testID="snap-reading">
-          <AppText variant="small" weight="semibold" align="center">
-            {reading}
-          </AppText>
+          <FadeIn key={reading}>
+            <AppText variant="small" weight="semibold" align="center">
+              {reading}
+            </AppText>
+          </FadeIn>
         </View>
       ) : null}
       {still || reading ? null : (
@@ -149,28 +164,37 @@ function Side({ testID, icon, label, on = false, disabled, onPress }: { testID: 
   );
 }
 
-function ReadingLight({ height }: { height: number }) {
-  const reduceMotion = useReduceMotion();
-  const [run] = useState(() => new Animated.Value(0));
+/** The shutter's blink of light, over the live picture. */
+function Blink() {
+  const [light] = useState(() => new Animated.Value(opacity.glass));
   useEffect(() => {
-    if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(run, { toValue: 1, duration: duration.shine, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
-    loop.start();
-    return () => loop.stop();
-  }, [run, reduceMotion]);
-  if (reduceMotion) return null;
-  const top = run.interpolate({ inputRange: [0, 1], outputRange: [-size.photoScan, height] });
-  return (
-    <Animated.View pointerEvents="none" testID="reading-light" style={[styles.light, { transform: [{ translateY: top }] }]}>
-      <LinearGradient colors={gradient.shine} style={styles.fill} />
-    </Animated.View>
-  );
+    const fade = Animated.timing(light, { toValue: opacity.none, duration: duration.shutterBlink, easing: Easing.out(Easing.quad), useNativeDriver: true });
+    fade.start();
+    return () => fade.stop();
+  }, [light]);
+  return <Animated.View pointerEvents="none" testID="snap-blink" style={[StyleSheet.absoluteFill, styles.blink, { opacity: light }]} />;
+}
+
+/** The picture just taken, settling into the window. */
+function Settle({ children }: { children: ReactNode }) {
+  const reduceMotion = useReduceMotion();
+  const [scale] = useState(() => new Animated.Value(reduceMotion ? 1 : SETTLE_FROM));
+  useEffect(() => {
+    if (reduceMotion) {
+      scale.setValue(1);
+      return;
+    }
+    const settle = Animated.spring(scale, { toValue: 1, friction: 7, tension: 50, useNativeDriver: true });
+    settle.start();
+    return () => settle.stop();
+  }, [scale, reduceMotion]);
+  return <Animated.View style={[StyleSheet.absoluteFill, { transform: [{ scale }] }]}>{children}</Animated.View>;
 }
 
 const styles = sheet(() => ({
   window: { borderRadius: radius.xl, overflow: 'hidden', backgroundColor: color.dark },
   fill: { flex: 1 },
-  light: { position: 'absolute', left: 0, right: 0, top: 0, height: size.photoScan },
+  blink: { backgroundColor: color.bright },
   reading: {
     position: 'absolute',
     alignSelf: 'center',

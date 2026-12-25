@@ -1,7 +1,8 @@
 // Why do I feel like this? What felt low today, up to three things she noted that
 // may be behind it (with her own days next to them, once they say something), one
-// small thing to do about it, and when it's one for a doctor. She has the last
-// word on each: "Not this time" puts one away and brings the next.
+// small thing to do about it, and when it's one for a doctor. Each clue comes on a
+// card to turn over (ClueCard), and she has the last word on it: "Not this time"
+// puts one away and brings the next.
 //
 // Made on the phone from what it already has. Nothing is sent, and opening it or
 // answering it is never counted.
@@ -14,11 +15,12 @@ import { CALL_SIGNS } from '@core/baby.ts';
 import { weekStart } from '@core/days.ts';
 import { feelSlot } from '@core/feel.ts';
 import { FEEL_GOOD_DIMS, type FeelGoodDim, type FeelLevel, helpTopicsFor, roughPatch } from '@core/feelGood.ts';
-import { bouquetOf, kindDay } from '@core/kindness.ts';
+import { bouquetOf, hardDay, kindDay } from '@core/kindness.ts';
 import type { LocalDate } from '@core/types.ts';
-import { changesFor, currentTest, lastTestOf, testNow, type WeekTest } from '@core/weekTest.ts';
-import { type Clue, type ClueKey, feelsOff, OWN_DAYS, type OwnDays, type SmallThing, type Why, whyFor } from '@core/why.ts';
+import { changesFor, currentTest, lastTestOf, testNow } from '@core/weekTest.ts';
+import { type ClueKey, feelsOff, OWN_DAYS, type SmallThing, type Why, whyFor } from '@core/why.ts';
 
+import { PEONY } from '@/art/flowers.ts';
 import { useCheckins } from '@/checkin/dayCheckin.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { Bouquet } from '@/components/Bouquet.tsx';
@@ -26,15 +28,17 @@ import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.t
 import { Card } from '@/components/Card.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { HoldingScreen } from '@/components/Holding.tsx';
-import { Icon, type IconName } from '@/components/Icon.tsx';
-import { IconTile } from '@/components/IconTile.tsx';
+import { Icon } from '@/components/Icon.tsx';
 import { LinkGroup, LinkRow } from '@/components/LinkRow.tsx';
+import { PetalBurst } from '@/components/PetalBurst.tsx';
+import { PopIn } from '@/components/PopIn.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Section } from '@/components/SectionLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { bodyToday } from '@/feelGood/body.ts';
 import { useTried } from '@/firstWeek/firstWeek.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { doKindThing, type KindData, undoKindThing } from '@/kind/kind.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { CallLine } from '@/screens/baby/CallLine.tsx';
@@ -44,43 +48,17 @@ import { RoughPatchCard } from '@/screens/feelGood/RoughPatchCard.tsx';
 import { doneLine } from '@/screens/kind/parts.tsx';
 import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { sheet } from '@/theme/sheet.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
 import { testInput, useBetterDays } from '@/why/testInput.ts';
 import { useWhy } from '@/why/useWhy.ts';
 import { useWeekTests } from '@/why/weekTests.ts';
-import { saveVote } from '@/why/why.ts';
+import { clueID, saveVote, useTurned } from '@/why/why.ts';
 
+import { ClueCard } from './ClueCard.tsx';
 import { openTest, TestLine } from './TestParts.tsx';
 
 const t = copy.why;
-
-const CLUE_ICON: Record<ClueKey, IconName> = {
-  nights: 'moon-outline',
-  night: 'moon-outline',
-  hot: 'flame-outline',
-  newborn: 'heart-outline',
-  first: 'heart-outline',
-  second: 'heart-outline',
-  third: 'heart-outline',
-  either: 'heart-outline',
-  heavy: 'water-outline',
-  period: 'water-outline',
-  before: 'sync-outline',
-  stress: 'cloud-outline',
-  dayBefore: 'cloud-outline',
-  noFood: 'restaurant-outline',
-  longGap: 'time-outline',
-  lateCaffeine: 'cafe-outline',
-  alcohol: 'wine-outline',
-  caffeine: 'cafe-outline',
-  spicy: 'flame-outline',
-  moved: 'walk-outline',
-  dose: 'medkit-outline',
-  water: 'water-outline',
-  iron: 'nutrition-outline',
-  fiber: 'leaf-outline',
-};
 
 const DIMS: readonly FeelGoodDim[] = ['energy', 'mood', 'calm', 'gut', 'sleep'];
 
@@ -113,142 +91,40 @@ function OffChips({ value, onPick }: { value: FeelGoodDim | null; onPick: (dim: 
   );
 }
 
-function OwnBar({ name, n, of, strong }: { name: string; n: number; of: number; strong: boolean }) {
-  const share = of > 0 ? n / of : 0;
-  return (
-    <View style={styles.barBlock} accessible accessibilityLabel={`${name}: ${t.ownDays(n, of)}`}>
-      <View style={styles.barWords}>
-        <AppText variant="small" weight="semibold" style={styles.flex}>
-          {name}
-        </AppText>
-        <AppText variant="small" weight="semibold" tone={strong ? 'accent' : 'secondary'}>
-          {t.ownDays(n, of)}
-        </AppText>
-      </View>
-      <View style={styles.track}>
-        <View style={[styles.fill, strong ? styles.fillStrong : null, { flex: share }]} />
-        <View style={{ flex: 1 - share }} />
-      </View>
-    </View>
-  );
-}
-
-/** Her own days: how often she felt this way on days like today, and on the others. */
-function Own({ dim, own }: { dim: FeelGoodDim; own: OwnDays }) {
-  return (
-    <View style={styles.own} testID="why-own">
-      <View>
-        <AppText variant="small" weight="semibold" tone="accent">
-          {t.ownTitle}
-        </AppText>
-        <AppText variant="small" tone="secondary">
-          {t.own[dim]}
-        </AppText>
-      </View>
-      <OwnBar name={t.ownWith} n={own.low} of={own.of} strong />
-      <OwnBar name={t.ownOthers} n={own.otherLow} of={own.others} strong={false} />
-    </View>
-  );
-}
-
-const FACTS: Partial<Record<ClueKey, (n: number, of: number) => string>> = {
-  nights: (n, of) => t.facts.nights(n, of),
-  longGap: (n) => t.facts.longGap(n),
-  water: (n) => t.facts.water(n),
-  iron: (n, of) => t.facts.iron(n, of),
-};
-
-/** What's said under a clue's name: her number first, then what's common. */
-function clueLine(clue: Pick<Clue, 'key' | 'n' | 'of'>, dim: FeelGoodDim): string {
-  const own: Partial<Record<ClueKey, string>> = dim === 'gut' ? t.gutLines : dim === 'mood' ? t.moodLines : {};
-  const line = own[clue.key] ?? t.clues[clue.key].line;
-  const fact = FACTS[clue.key]?.(clue.n, clue.of);
-  return fact ? `${fact} ${line}` : line;
-}
-
-/** `test`: she can test this guess for 7 days, or is testing it now. `last`: what it said the last time. */
-function ClueCard({ clue, dim, today, test, last }: { clue: Clue; dim: FeelGoodDim; today: LocalDate; test: 'can' | 'now' | null; last: WeekTest | null }) {
-  const { title } = t.clues[clue.key];
-  const say = (yes: boolean | null) => {
-    playHaptic('select');
-    void saveVote({ date: today, dim, clue: clue.key, yes });
-  };
-  return (
-    <FadeIn>
-      <Card testID={`why-clue-${clue.key}`}>
-        <View style={styles.clue}>
-          <IconTile name={CLUE_ICON[clue.key]} tone={clue.own ? 'accent' : 'default'} />
-          <View style={styles.words}>
-            <AppText variant="bodyLarge" weight="semibold">
-              {title}
-            </AppText>
-            <AppText tone="secondary">{clueLine(clue, dim)}</AppText>
-          </View>
-        </View>
-        {clue.own ? <Own dim={dim} own={clue.own} /> : null}
-        <View style={styles.chips}>
-          <Pressable
-            testID={`why-yes-${clue.key}`}
-            accessibilityRole="checkbox"
-            accessibilityLabel={`${title}: ${t.yes}`}
-            accessibilityState={{ checked: clue.yes }}
-            aria-checked={clue.yes}
-            onPress={() => say(clue.yes ? null : true)}
-            style={({ pressed }) => [styles.chip, clue.yes ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}
-          >
-            {clue.yes ? <Icon name="checkmark" tint={color.accent} small /> : null}
-            <AppText variant="small" weight="semibold">
-              {t.yes}
-            </AppText>
-          </Pressable>
-          {clue.yes ? null : (
-            <Pressable testID={`why-no-${clue.key}`} accessibilityRole="button" accessibilityLabel={`${title}: ${t.no}`} onPress={() => say(false)} style={({ pressed }) => [styles.chip, { opacity: pressed ? opacity.pressed : opacity.full }]}>
-              <AppText variant="small" weight="semibold">
-                {t.no}
-              </AppText>
-            </Pressable>
-          )}
-        </View>
-        {last && last.verdict ? (
-          <AppText variant="small" tone="secondary" testID={`why-tested-${clue.key}`}>
-            {copy.weekTest.tested(copy.weekTest.changes[last.change].title, copy.weekTest.verdicts[last.verdict])}
-          </AppText>
-        ) : null}
-        {test === 'can' ? (
-          <SecondaryButton
-            testID={`why-test-${clue.key}`}
-            label={copy.weekTest.button}
-            leading={<Icon name="flask-outline" tint={color.accent} small />}
-            onPress={() => openTest({ feel: dim, clue: clue.key })}
-          />
-        ) : test === 'now' ? (
-          <View style={styles.testing} testID={`why-testing-${clue.key}`}>
-            <Icon name="flask-outline" tint={color.accent} small />
-            <AppText variant="small" weight="semibold" tone="accent">
-              {copy.weekTest.testing}
-            </AppText>
-          </View>
-        ) : null}
-      </Card>
-    </FadeIn>
-  );
-}
-
 const eatFor = (clue: ClueKey | null): 'any' | 'iron' | 'fiber' => (clue === 'iron' || clue === 'heavy' ? 'iron' : clue === 'fiber' ? 'fiber' : 'any');
 
 /** One thing to do about it, with one button. A gesture adds a flower to the week's bouquet, like the ones on Time for you. */
-function SmallCard({ small, lead, today, kind }: { small: SmallThing; lead: ClueKey | null; today: LocalDate; kind: KindData }) {
+function SmallCard({ small, lead, today, kind, soft }: { small: SmallThing; lead: ClueKey | null; today: LocalDate; kind: KindData; soft: boolean }) {
+  // Done just now, so the bouquet arrives with a few petals. On a hard day it only fades in.
+  const [justDid, setJustDid] = useState(false);
   if (small.kind === 'gesture' && kindDay(kind.days, today).kind === small.key) {
     return (
       <Card testID="why-small-done">
         <View style={styles.done}>
-          <Bouquet blooms={bouquetOf(kind.days, weekStart(today)).blooms} side={size.bouquetSmall} />
+          {justDid ? (
+            <View>
+              {soft ? null : <PetalBurst art={PEONY} />}
+              <PopIn soft={soft}>
+                <Bouquet blooms={bouquetOf(kind.days, weekStart(today)).blooms} side={size.bouquetSmall} />
+              </PopIn>
+            </View>
+          ) : (
+            <Bouquet blooms={bouquetOf(kind.days, weekStart(today)).blooms} side={size.bouquetSmall} />
+          )}
           <View style={styles.words}>
             <AppText variant="bodyLarge" weight="semibold">
               {copy.kind.doneTitle}
             </AppText>
             <AppText tone="secondary">{doneLine(today)}</AppText>
-            <TextLink inline testID="why-undo" label={copy.kind.undo} onPress={() => void undoKindThing(today)} />
+            <TextLink
+              inline
+              testID="why-undo"
+              label={copy.kind.undo}
+              onPress={() => {
+                setJustDid(false);
+                void undoKindThing(today);
+              }}
+            />
           </View>
         </View>
       </Card>
@@ -269,6 +145,7 @@ function SmallCard({ small, lead, today, kind }: { small: SmallThing; lead: Clue
           label={copy.kind.did}
           onPress={() => {
             playHaptic('milestone');
+            setJustDid(true);
             void doKindThing(today, small.key);
           }}
         />
@@ -297,6 +174,8 @@ export function WhyScreen() {
   useTried('why');
   const params = useLocalSearchParams<{ feel?: string }>();
   const now = useWhy();
+  const turned = useTurned();
+  const reduceMotion = useReduceMotion();
   const checkins = useCheckins();
   const { tests, loaded } = useWeekTests();
   const better = useBetterDays(now);
@@ -329,6 +208,12 @@ export function WhyScreen() {
   const heavyHeart = dim === 'mood' || dim === 'calm';
   // Several heavy days in a row: people to talk to come first, whatever she picked.
   const rough = roughPatch(data.days, today);
+  // On a day like that nothing on this page waits for a tap.
+  const soft = rough || hardDay(day);
+  // What the page says about all of them waits until they're all face up.
+  const allUp = reduceMotion || (why !== null && dim !== null && why.clues.every((c) => c.yes || turned.has(clueID(today, dim, c.key))));
+  // Right away when one was put away: nothing is turning over then.
+  const afterTurn = why && why.putAway > 0 ? 0 : duration.clueTurn;
   const testing = currentTest(tests);
   // One test at a time, and on several heavy days in a row none is offered: people to talk to come first.
   const canTest = testing === null && !(rough && heavyHeart);
@@ -353,29 +238,33 @@ export function WhyScreen() {
       {why && dim ? (
         <>
           <Section title={t.cluesTitle} testID="why-clues">
-            {why.clues.length > 0 ? why.clues.map((clue) => <ClueCard key={`${dim}-${clue.key}`} clue={clue} dim={dim} today={today} test={testFor(clue.key)} last={lastTestOf(tests, clue.key, dim)} />) : <NothingCard dim={dim} putAway={why.putAway > 0} />}
-            {nothingToTest ? (
-              <SecondaryButton testID="why-test-any" label={copy.weekTest.buttonAny} leading={<Icon name="flask-outline" tint={color.accent} small />} onPress={() => openTest({ feel: dim })} />
+            {why.clues.length > 0 ? why.clues.map((clue, i) => <ClueCard key={`${dim}-${clue.key}`} place={i} soft={soft} clue={clue} dim={dim} today={today} test={testFor(clue.key)} last={lastTestOf(tests, clue.key, dim)} />) : <NothingCard dim={dim} putAway={why.putAway > 0} />}
+            {nothingToTest && allUp ? (
+              <FadeIn delayMs={afterTurn}>
+                <SecondaryButton testID="why-test-any" label={copy.weekTest.buttonAny} leading={<Icon name="flask-outline" tint={color.accent} small />} onPress={() => openTest({ feel: dim })} />
+              </FadeIn>
             ) : null}
             {why.clues.length === 0 && offerCycle ? (
               <LinkGroup>
                 <LinkRow testID="why-cycle" icon="sync-outline" title={t.cycleRow} line={t.cycleLine} onPress={() => router.push('/cycle')} />
               </LinkGroup>
             ) : null}
-            {why.ruledOut.length > 0 ? (
-              <Card testID="why-ruled-out">
-                <AppText weight="semibold">{t.ruledOutTitle}</AppText>
-                {why.ruledOut.map((key) => (
-                  <View key={key}>
-                    <AppText variant="small" weight="semibold">
-                      {t.clues[key].title}
-                    </AppText>
-                    <AppText variant="small" tone="secondary">
-                      {t.ruledOut}
-                    </AppText>
-                  </View>
-                ))}
-              </Card>
+            {why.ruledOut.length > 0 && allUp ? (
+              <FadeIn delayMs={afterTurn}>
+                <Card testID="why-ruled-out">
+                  <AppText weight="semibold">{t.ruledOutTitle}</AppText>
+                  {why.ruledOut.map((key) => (
+                    <View key={key}>
+                      <AppText variant="small" weight="semibold">
+                        {t.clues[key].title}
+                      </AppText>
+                      <AppText variant="small" tone="secondary">
+                        {t.ruledOut}
+                      </AppText>
+                    </View>
+                  ))}
+                </Card>
+              </FadeIn>
             ) : null}
             {why.putAway > 0 ? (
               <TextLink
@@ -398,7 +287,7 @@ export function WhyScreen() {
           </Section>
 
           <Section title={t.smallTitle}>
-            <SmallCard small={why.small} lead={lead} today={today} kind={kind} />
+            <SmallCard small={why.small} lead={lead} today={today} kind={kind} soft={soft} />
           </Section>
 
           <Section title={copy.feelGood.doctorTitle}>
@@ -446,15 +335,7 @@ const styles = sheet(() => ({
     backgroundColor: color.surface,
   },
   chipOn: { borderColor: color.borderGold, backgroundColor: color.chosen },
-  clue: { flexDirection: 'row', gap: spacing.md },
   words: { flex: 1, gap: spacing.xxs },
-  own: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: color.accentFaint },
-  barBlock: { gap: spacing.xxs },
-  barWords: { flexDirection: 'row', gap: spacing.sm },
-  track: { flexDirection: 'row', height: size.changeBar, borderRadius: radius.pill, backgroundColor: color.track, overflow: 'hidden' },
-  fill: { borderRadius: radius.pill, backgroundColor: color.textMuted },
-  fillStrong: { backgroundColor: color.accent },
   done: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  testing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   point: { flexDirection: 'row', gap: spacing.sm },
 }));

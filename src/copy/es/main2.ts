@@ -45,6 +45,8 @@ export const esPart2: Part2 = {
     retry: 'Reintentar',
     snap: 'Foto',
     reading: 'Leyendo tu comida',
+    readingSteps: ['Viendo todo el plato', 'Buscando el nombre del platillo', 'Calculando la porción'],
+    readingProtein: 'Sumando la proteína',
     pickClosest: 'Elige la opción más parecida, o búscala.',
     notRight: '¿No es? Mejor búscala',
     readingSlow: 'Sigo leyendo, un momento',

@@ -695,6 +695,13 @@ export const size = {
   lidRock: 4,
   lidTip: 18,
   lidGlint: 14,
+  /** A clue lying face down: the card, the bud and the stars on its back, and how far it rocks. Put away, how far it slides and tips. */
+  clueBack: 92,
+  clueFlower: 76,
+  clueStar: 14,
+  clueRock: 1.2,
+  slideAway: 360,
+  slideTilt: 5,
   lidGlintReach: 96,
   swapCard: 320,
   optionCardMinHeight: 76,
@@ -821,6 +828,10 @@ export const size = {
   photoSnapped: 216,
   /** The light that runs down a photo while it's read, and the white mat around a framed one. */
   photoScan: 72,
+  /** The corners around a photo being read: their arms and how thick they are. And the glints on it. */
+  readCorner: 34,
+  readLine: 3,
+  photoGlint: 18,
   photoMat: 10,
   chefRing: 10,
   chefStepOrb: 44,
@@ -1285,6 +1296,23 @@ export const duration = {
   petalsAfter: 260,
   petalDrift: 1900,
   popStagger: 110,
+  /** A clue's card: the wait before the top one turns over, turning (and slowly, on a hard day), the next one on a hard day, and the wait before one rocks to be tapped. */
+  clueWait: 550,
+  clueTurn: 620,
+  clueTurnSoft: 1000,
+  clueNextSoft: 1300,
+  clueBeckon: 2600,
+  /** Something put away: sliding off, then the space it leaves closing up. */
+  slideAway: 240,
+  closeUp: 180,
+  /** A photo being read: how long each line about it stays, its corners breathing, and the glints on it. */
+  scanLine: 1400,
+  cornerBreath: 1300,
+  glintIn: 260,
+  glintOut: 480,
+  glintStagger: 340,
+  /** The shutter: the blink of light, and the picture settling into the window. */
+  shutterBlink: 340,
   flipWobble: 140,
   flipDoneHold: 3400,
   /** A mastered craving's second confetti burst waits this long (Stage 13). */

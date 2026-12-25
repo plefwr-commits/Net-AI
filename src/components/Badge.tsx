@@ -12,6 +12,7 @@ import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, medal, medalShape, opacity, radius, size } from '@/theme/tokens.ts';
 
 import { Icon, type IconName } from './Icon.tsx';
+import { loopOf } from './loopOf.ts';
 import { Plate } from './Material.tsx';
 
 const C = size.badge / 2;
@@ -61,7 +62,7 @@ export function Badge({ icon }: { icon: IconName }) {
     }
     const show = Animated.sequence([
       Animated.spring(pop, { toValue: 1, friction: 5, tension: 90, useNativeDriver: true }),
-      Animated.loop(Animated.timing(shine, { toValue: 1, duration: duration.shine, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), { iterations: 2 }),
+      loopOf(Animated.timing(shine, { toValue: 1, duration: duration.shine, easing: Easing.inOut(Easing.quad), useNativeDriver: true }), { iterations: 2 }),
     ]);
     show.start();
     return () => show.stop();

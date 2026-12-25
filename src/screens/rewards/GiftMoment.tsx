@@ -17,6 +17,7 @@ import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Drawing } from '@/components/FoodArt.tsx';
 import { rockAngle, rocks } from '@/components/GiftBox.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -70,7 +71,7 @@ export function GiftMoment({ opening, set, onRewards }: { opening: OpeningGift; 
         Animated.spring(rise, { toValue: 1, friction: 7, tension: 45, useNativeDriver: true }),
       ]),
     ]);
-    const spin = Animated.loop(Animated.timing(turn, { toValue: 1, duration: duration.unlockRaysTurn, easing: Easing.linear, useNativeDriver: true }));
+    const spin = loopOf(Animated.timing(turn, { toValue: 1, duration: duration.unlockRaysTurn, easing: Easing.linear, useNativeDriver: true }));
     open.start();
     spin.start();
     const timer = setTimeout(ring, OPEN_AT);

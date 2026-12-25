@@ -12,6 +12,7 @@ import { hostLabel, type IngredientLine, type LinkPowerUp, type LinkSite, parseL
 
 import { AppText } from '@/components/AppText.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { PlateView } from '@/components/Material.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { copy } from '@/copy/en-US.ts';
@@ -97,7 +98,7 @@ export function GrabbingOrb({ done }: { done: boolean }) {
   const last = copy.grab.reading.length - 1;
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: duration.grabSpin, easing: Easing.linear, useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(spin, { toValue: 1, duration: duration.grabSpin, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [spin, reduceMotion]);

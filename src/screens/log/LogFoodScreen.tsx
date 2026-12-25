@@ -86,6 +86,8 @@ export function LogFoodScreen() {
   // What the scan said about the photo they're holding, and the fix from last time it opened with.
   const [read, setRead] = useState<PhotoGuess | null>(null);
   const [last, setLast] = useState<ScanFix | null>(null);
+  // The scan has just answered, so the meal arrives. Not again after Edit.
+  const [arrived, setArrived] = useState(false);
   const [fixing, setFixing] = useState<TypedDraft | null>(null);
   const { on: remembers } = useScanFixes();
   const data = useHomeData();
@@ -107,6 +109,7 @@ export function LogFoodScreen() {
 
   function pick(next: ConfirmItem) {
     resetChoice();
+    setArrived(false);
     setLast(null);
     setItem(next);
   }
@@ -115,6 +118,7 @@ export function LogFoodScreen() {
     setRead(scan.read);
     setChoice({ ...FIRST_CHOICE, size: scan.size });
     setLast(scan.fix);
+    setArrived(true);
     setItem(scan.item);
   }
 
@@ -143,6 +147,7 @@ export function LogFoodScreen() {
     onPast: (food) => {
       setChoice({ ...FIRST_CHOICE, servings: food.servings });
       setLast(null);
+      setArrived(false);
       setItem(fromPast(food));
     },
     onType: (name) => {
@@ -243,10 +248,18 @@ export function LogFoodScreen() {
           photo={photo}
           photoKept={keepsPhotos}
           onLeavePhotoOut={() => setPhoto(null)}
-          onEdit={item.source === 'photo' ? () => setFixing(draftOf(item, choice)) : undefined}
+          onEdit={
+            item.source === 'photo'
+              ? () => {
+                  setArrived(false);
+                  setFixing(draftOf(item, choice));
+                }
+              : undefined
+          }
           last={last}
           onUseScan={backToScan}
           willRemember={read !== null && remembers && changed}
+          arrived={arrived}
         />
       </Screen>
     );

@@ -18,6 +18,7 @@ import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon, type IconName } from '@/components/Icon.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { materialFor, Plate } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { GUIDE_ICON } from '@/firstWeek/tour.ts';
@@ -76,7 +77,7 @@ export function UnlockMoment({ keys, day, early, graduate, daysLogged, today, na
       rock(0),
       Animated.spring(opened, { toValue: 1, friction: 4, tension: 80, useNativeDriver: true }),
     ]);
-    const spin = Animated.loop(Animated.timing(turn, { toValue: 1, duration: duration.unlockRaysTurn, easing: Easing.linear, useNativeDriver: true }));
+    const spin = loopOf(Animated.timing(turn, { toValue: 1, duration: duration.unlockRaysTurn, easing: Easing.linear, useNativeDriver: true }));
     open.start();
     spin.start();
     const ding = setTimeout(() => {

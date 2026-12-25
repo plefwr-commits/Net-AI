@@ -15,6 +15,8 @@ import { useSvgId } from '@/hooks/useSvgId.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, type ThemeColors, themes } from '@/theme/tokens.ts';
 
+import { loopOf } from './loopOf.ts';
+
 const AnimatedCircle = Animated.createAnimatedComponent(Circle);
 const clamp01 = (n: number) => Math.min(Math.max(n, 0), 1);
 
@@ -36,7 +38,7 @@ function useLoop(ms: number, run: boolean, delayMs = 0) {
       t.setValue(0);
       return;
     }
-    const loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: ms, delay: delayMs, easing: Easing.linear, useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(t, { toValue: 1, duration: ms, delay: delayMs, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [t, ms, run, delayMs]);

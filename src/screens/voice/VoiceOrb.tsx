@@ -7,6 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, StyleSheet, View } from 'react-native';
 
+import { loopOf } from '@/components/loopOf.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size } from '@/theme/tokens.ts';
@@ -41,14 +42,14 @@ export function VoiceOrb({ mode, level, onPress, label, disabled = false }: { mo
         runs.push(
           Animated.sequence([
             Animated.delay(i * duration.voiceRingStagger),
-            Animated.loop(Animated.timing(ring, { toValue: 1, duration: duration.voiceRing, easing: Easing.out(Easing.quad), useNativeDriver: true })),
+            loopOf(Animated.timing(ring, { toValue: 1, duration: duration.voiceRing, easing: Easing.out(Easing.quad), useNativeDriver: true })),
           ]),
         );
       });
     }
     if (mode === 'reading') {
       spin.setValue(0);
-      runs.push(Animated.loop(Animated.timing(spin, { toValue: 1, duration: duration.voiceSpin, easing: Easing.linear, useNativeDriver: true })));
+      runs.push(loopOf(Animated.timing(spin, { toValue: 1, duration: duration.voiceSpin, easing: Easing.linear, useNativeDriver: true })));
     }
     for (const r of runs) r.start();
     return () => {

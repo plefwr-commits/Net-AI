@@ -25,6 +25,8 @@ export const whyCopy = {
   off: { energy: 'Tired', mood: 'Low', calm: 'Stressed', gut: 'Tummy trouble', sleep: 'Slept badly' },
 
   cluesTitle: 'What may be behind it',
+  /** The back of a card that hasn't been turned over: the next one, and the one after it. */
+  card: { next: 'Another clue', last: 'And one more', tap: 'Tap to turn it over' },
   clues: {
     nights: { title: 'A few rough nights', line: 'Tiredness adds up, and it makes everything else heavier too.' },
     night: { title: 'A rough night', line: 'One bad night is enough to make the next day feel heavier.' },

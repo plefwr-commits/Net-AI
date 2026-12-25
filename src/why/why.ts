@@ -6,7 +6,9 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
 
-import { cleanVote, type WhyVote, withVote } from '@core/why.ts';
+import type { FeelGoodDim } from '@core/feelGood.ts';
+import type { LocalDate } from '@core/types.ts';
+import { type ClueKey, cleanVote, type WhyVote, withVote } from '@core/why.ts';
 
 import { currentUserId } from '@/auth/session.ts';
 import { createStore, useStore } from '@/state/store.ts';
@@ -17,6 +19,12 @@ const key = (userId: string) => `${KEY}/${userId}`;
 export const whyStore = createStore<{ userId: string | null; votes: WhyVote[] }>({ userId: null, votes: [] });
 
 let loading: Promise<void> | null = null;
+
+/** The cards she turned over since the app was opened, so they stay face up when she comes back to the page. Never kept anywhere. */
+const turnedStore = createStore<ReadonlySet<string>>(new Set());
+export const clueID = (date: LocalDate, dim: FeelGoodDim, clue: ClueKey) => `${date}/${dim}/${clue}`;
+export const turnedOver = (id: string) => turnedStore.set((was) => new Set([...was, id]));
+export const useTurned = (): ReadonlySet<string> => useStore(turnedStore);
 
 function parse(raw: string | null): WhyVote[] {
   try {
@@ -61,5 +69,6 @@ export async function saveVote(vote: Omit<WhyVote, 'yes'> & { yes: boolean | nul
 
 export async function clearWhy(userId: string | null, options: { erase: boolean }): Promise<void> {
   whyStore.set({ userId: null, votes: [] });
+  turnedStore.set(new Set());
   if (userId && options.erase) await AsyncStorage.removeItem(key(userId)).catch(() => {});
 }

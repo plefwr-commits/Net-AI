@@ -20,6 +20,7 @@ import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { Screen } from '@/components/Screen.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
@@ -57,7 +58,7 @@ function OpenedBurst() {
       return;
     }
     const burst = Animated.spring(pop, { toValue: 1, friction: 4, tension: 70, useNativeDriver: true });
-    const spin = Animated.loop(Animated.timing(turn, { toValue: 1, duration: duration.ticketRaysTurn, easing: Easing.linear, useNativeDriver: true }));
+    const spin = loopOf(Animated.timing(turn, { toValue: 1, duration: duration.ticketRaysTurn, easing: Easing.linear, useNativeDriver: true }));
     burst.start();
     spin.start();
     return () => {

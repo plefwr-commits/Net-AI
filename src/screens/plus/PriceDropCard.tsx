@@ -13,6 +13,7 @@ import type { PlusStep } from '@core/plus.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { PlateView } from '@/components/Material.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -34,7 +35,7 @@ function Shine() {
   const [x] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(x, { toValue: 1, duration: duration.plusShine, useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(x, { toValue: 1, duration: duration.plusShine, useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [x, reduceMotion]);

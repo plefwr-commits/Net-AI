@@ -47,6 +47,7 @@ import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { type DayCheckin, saveCheckin, sleepEntries, useCheckins } from '@/checkin/dayCheckin.ts';
+import { loopOf } from '@/components/loopOf.ts';
 import { copy } from '@/copy/en-US.ts';
 import { sleepOn, useHealth, useHealthSync } from '@/health/health.ts';
 import { useHomeData } from '@/home/homeData.ts';
@@ -483,7 +484,7 @@ function ChargeStep({ charge, streak, average, checkins }: { charge: number; str
   const [shine] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(shine, { toValue: 1, duration: duration.checkinCharge, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(shine, { toValue: 1, duration: duration.checkinCharge, easing: Easing.inOut(Easing.quad), useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [shine, reduceMotion]);

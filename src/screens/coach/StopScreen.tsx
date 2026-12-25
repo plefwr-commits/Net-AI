@@ -33,6 +33,7 @@ import { DishArt } from '@/components/DishArt.tsx';
 import { type CoachExtras, loadCoach, rerollToday, useCoach } from '@/coach/coachChat.ts';
 import { myCoachDay } from '@/coach/myCoachContext.ts';
 import { coachPrefs, cookStop, fixedStops, logStop, type StopDish, stopDish } from '@/coach/nextStop.ts';
+import { loopOf } from '@/components/loopOf.ts';
 import { usePlan } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
 import { useFeelGood } from '@/feelGood/feelGood.ts';
@@ -66,7 +67,7 @@ function NowGlow() {
   const [t] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(t, { toValue: 1, duration: duration.stopGlow, easing: Easing.out(Easing.quad), useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(t, { toValue: 1, duration: duration.stopGlow, easing: Easing.out(Easing.quad), useNativeDriver: true }));
     loop.start();
     return () => loop.stop();
   }, [reduceMotion, t]);

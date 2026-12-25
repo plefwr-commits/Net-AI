@@ -498,6 +498,9 @@ const en = {
     retry: 'Retry',
     snap: 'Snap',
     reading: 'Reading your meal',
+    /** What comes after it, one line at a time, then the protein (not with numbers off). */
+    readingSteps: ['Looking at the whole plate', 'Naming the dish', 'Sizing up the portion'],
+    readingProtein: 'Adding up the protein',
     pickClosest: 'Pick the closest match, or search.',
     notRight: 'Not right? Search instead',
     readingSlow: 'Still reading, hang on',

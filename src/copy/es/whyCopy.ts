@@ -18,6 +18,7 @@ export const whyCopyEs: Widen<typeof whyCopy> = {
   off: { energy: 'Cansancio', mood: 'Ánimo bajo', calm: 'Estrés', gut: 'Estómago', sleep: 'Dormí mal' },
 
   cluesTitle: 'Qué puede haber detrás',
+  card: { next: 'Otra pista', last: 'Y una más', tap: 'Toca para darle la vuelta' },
   clues: {
     nights: { title: 'Varias noches difíciles', line: 'El cansancio se acumula, y hace más pesado todo lo demás.' },
     night: { title: 'Una noche difícil', line: 'Una sola mala noche basta para que el día siguiente pese más.' },

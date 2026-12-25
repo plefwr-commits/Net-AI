@@ -9,7 +9,7 @@
 
 import { router } from 'expo-router';
 import { type ReactNode, useEffect, useEffectEvent, useState } from 'react';
-import { Animated, Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
+import { Pressable, type StyleProp, View, type ViewStyle } from 'react-native';
 
 import { type BabySign, CALL_SIGNS } from '@core/baby.ts';
 import { BODY_SIGNS, type BodySign, canStart, signsToAsk } from '@core/cycle.ts';
@@ -24,6 +24,7 @@ import type { TestNow } from '@core/weekTest.ts';
 import { foodArtFor } from '@/art/foodArtFor.ts';
 import type { FoodArtName } from '@/art/foodArt.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { Bounce } from '@/components/Bounce.tsx';
 import { SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { CountStepper } from '@/components/CountStepper.tsx';
@@ -56,21 +57,6 @@ export const CRAVING_ART: Record<Craving, FoodArtName> = { sweet: 'chocolate', s
 type Answers = Partial<Record<FeelGoodDim, FeelLevel>>;
 
 const FACE_POP = 1.3;
-
-/** The tapped face jumps up and settles. */
-function Bounce({ on, children }: { on: boolean; children: ReactNode }) {
-  const [scale] = useState(() => new Animated.Value(1));
-  useEffect(() => {
-    if (!on) return;
-    const jump = Animated.sequence([
-      Animated.timing(scale, { toValue: FACE_POP, duration: duration.pressIn, useNativeDriver: true }),
-      Animated.spring(scale, { toValue: 1, friction: 4, tension: 160, useNativeDriver: true }),
-    ]);
-    jump.start();
-    return () => jump.stop();
-  }, [on, scale]);
-  return <Animated.View style={{ transform: [{ scale }] }}>{children}</Animated.View>;
-}
 
 /** Five faces in a row, each with its word. The one that's tapped bounces before the next question comes. */
 function Faces({ dim, value, onPick }: { dim: FeelGoodDim; value: FeelLevel | undefined; onPick: (n: FeelLevel) => void }) {
@@ -106,7 +92,7 @@ function Faces({ dim, value, onPick }: { dim: FeelGoodDim; value: FeelLevel | un
               onPress={() => tap(n)}
               style={({ pressed }) => [styles.face, { opacity: tapped !== null && !picked ? opacity.muted : pressed ? opacity.pressed : opacity.full }]}
             >
-              <Bounce on={tapped === n}>
+              <Bounce on={tapped === n} to={FACE_POP}>
                 <FeelFace level={n} picked={picked} />
               </Bounce>
               <AppText variant="caption" weight="semibold" tone={picked ? 'default' : 'secondary'} align="center">

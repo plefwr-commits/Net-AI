@@ -148,11 +148,11 @@ from the coach, today's meals, then what the app suggests. What you ate comes
 before what the app wants to show you. The rings shrink on a short screen
 (`heroDiameter`), so the main button is in view the moment the app opens.
 
-## The two everyday moments
+## The everyday moments
 
-The daily check-in and "What should I eat?" are opened most, so they have a small
-moment of their own. Neither gives points for it, and neither says a thing about
-what someone ate.
+The daily check-in, "What should I eat?", "Why do I feel like this?" and the photo
+scan are opened most, so each has a small moment of its own. None gives points for
+it, and none says a thing about what someone ate.
 
 - **The flower of the day** (`DayFlower`). A bud waits over the questions and opens a
   little with each answer. At the end it's that day's flower, one of seven, in a
@@ -165,7 +165,22 @@ what someone ate.
   seen is simply there. Scrolled further down, the page glides back to it
   (`useBringBack`).
 
-With Reduce Motion the flower is open and the dish is there, with nothing in between.
+- **The clue cards** (`TurnCard`, `ClueCard`). Clues lie face down. The first turns
+  over by itself, the others with a tap, and her own numbers count up as they come
+  into view. "Not this time" slides a card away. On a hard day (`hardDay` or a rough
+  stretch) they all turn by themselves, slowly, with no buzz and no petals. A card
+  that's been turned stays turned while the app is open.
+- **The photo being read** (`BeingRead`). Gold corners close in on the plate, a band
+  of light goes over it, and the line under it says what's being looked at: true
+  steps of a scan, never made-up progress. The answer counts up once. With Numbers
+  off no line is about protein.
+
+With Reduce Motion the flower is open, the dish is there, the clues are face up and
+the photo stands still, with nothing in between.
+
+Something that repeats uses `loopOf` when it's one animation, never `Animated.loop`
+straight around a timing: in a browser that plays once and stops
+(`tests/guards/loops.test.ts`).
 
 ## Components
 

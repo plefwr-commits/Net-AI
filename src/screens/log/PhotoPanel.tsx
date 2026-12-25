@@ -20,7 +20,10 @@ import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { PopIn } from '@/components/PopIn.tsx';
 import { copy } from '@/copy/en-US.ts';
+import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
+import { playHaptic } from '@/lib/haptics.ts';
 import { preparePhoto, scanPhoto } from '@/log/api.ts';
 import { chosenPortion, type ConfirmItem, FIRST_CHOICE, fromFix, fromPhotoGuess, fromSearchResult } from '@/log/foods.ts';
 import { fixesForScan } from '@/log/scanFixes.ts';
@@ -93,6 +96,11 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
   const request = useRef(0);
   const [slow, setSlow] = useState(false);
   const reading = state.kind === 'reading';
+  // The line on the photo changes as it goes, and stays put with Reduce Motion.
+  const reduceMotion = useReduceMotion();
+  const lines = reduceMotion ? [copy.log.reading] : [copy.log.reading, ...copy.log.readingSteps, ...(numbersOff ? [] : [copy.log.readingProtein])];
+  const last = lines.length - 1;
+  const [line, setLine] = useState(0);
 
   // Off to another way of logging: a late answer must not pull them back.
   useEffect(
@@ -109,6 +117,12 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
     return () => clearTimeout(timer);
   }, [reading]);
 
+  useEffect(() => {
+    if (!reading) return;
+    const timer = setInterval(() => setLine((n) => Math.min(n + 1, last)), duration.scanLine);
+    return () => clearInterval(timer);
+  }, [reading, last]);
+
   async function ask(image: string, alongside?: Promise<void>) {
     const mine = ++request.current;
     const [result, fixes] = await Promise.all([scanPhoto(image), fixesForScan(), alongside]);
@@ -119,6 +133,7 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
     else {
       const guesses = result.guesses.slice(0, 3);
       onRead(guesses[0]);
+      playHaptic('log');
       const found = guesses.map((read) => ({ read, fix: fixFor(fixes, read) }));
       if (result.confident) {
         const fix = found[0].fix;
@@ -132,6 +147,7 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
 
   async function read(picture: Picture) {
     setSlow(false);
+    setLine(0);
     setState({ kind: 'reading', still: picture.uri });
     try {
       const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
@@ -151,6 +167,7 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
 
   function readAgain(image: string) {
     setSlow(false);
+    setLine(0);
     setState({ kind: 'reading', still: photo?.uri ?? '' });
     void ask(image);
   }
@@ -174,7 +191,7 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
           label={copy.log.snap}
           still={state.kind === 'reading' && state.still ? state.still : null}
           fresh={freshLight ? photo?.fresh : null}
-          reading={reading ? (slow ? copy.log.readingSlow : copy.log.reading) : undefined}
+          reading={reading ? (slow ? copy.log.readingSlow : lines[Math.min(line, last)]) : undefined}
           onPicture={(picture) => void read(picture)}
           onFail={() => setState({ kind: 'broken' })}
         />
@@ -198,22 +215,27 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
       {state.kind === 'unsure' ? (
         <>
           <AppText tone="secondary">{copy.log.pickClosest}</AppText>
-          {state.kept ? <KeptRow kept={state.kept.fix} numbersOff={numbersOff} onPress={() => state.kept && onScan(asFixed(state.kept.read, state.kept.fix))} /> : null}
+          {state.kept ? (
+            <PopIn>
+              <KeptRow kept={state.kept.fix} numbersOff={numbersOff} onPress={() => state.kept && onScan(asFixed(state.kept.read, state.kept.fix))} />
+            </PopIn>
+          ) : null}
           {state.guesses.map((guess, i) => (
-            <Pressable
-              key={`${guess.food_name}-${i}`}
-              testID={`guess-${i}`}
-              accessibilityRole="button"
-              onPress={() => onScan(asRead(guess, state.best, fixFor(state.fixes, guess)))}
-              style={({ pressed }) => [styles.guess, { opacity: pressed ? opacity.pressed : opacity.full }]}
-            >
-              <AppText variant="body" weight="semibold">
-                {guess.food_name}
-              </AppText>
-              <AppText variant="small" tone="secondary">
-                {numbersOff ? guess.portion : `${guess.portion}, ${copy.home.mealNumbers(guess.calories, guess.protein_g)}`}
-              </AppText>
-            </Pressable>
+            <PopIn key={`${guess.food_name}-${i}`} delayMs={(i + (state.kept ? 1 : 0)) * duration.popStagger}>
+              <Pressable
+                testID={`guess-${i}`}
+                accessibilityRole="button"
+                onPress={() => onScan(asRead(guess, state.best, fixFor(state.fixes, guess)))}
+                style={({ pressed }) => [styles.guess, { opacity: pressed ? opacity.pressed : opacity.full }]}
+              >
+                <AppText variant="body" weight="semibold">
+                  {guess.food_name}
+                </AppText>
+                <AppText variant="small" tone="secondary">
+                  {numbersOff ? guess.portion : `${guess.portion}, ${copy.home.mealNumbers(guess.calories, guess.protein_g)}`}
+                </AppText>
+              </Pressable>
+            </PopIn>
           ))}
         </>
       ) : null}

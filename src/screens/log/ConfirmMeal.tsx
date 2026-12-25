@@ -4,7 +4,7 @@
 // scan's answer can be made right here: bigger or smaller, how much of it they
 // had, or Edit for the name and the numbers. It says when it remembered a fix.
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import { SERVING_STEPS } from '@core/meals.ts';
@@ -12,15 +12,18 @@ import { sameDish, type ScanFix } from '@core/scanFixes.ts';
 
 import { useNumbersOff } from '@/calm/calm.ts';
 import { AppText } from '@/components/AppText.tsx';
+import { Glints } from '@/components/BeingRead.tsx';
 import { TextLink } from '@/components/Buttons.tsx';
 import { Card } from '@/components/Card.tsx';
 import { PhotoFrame } from '@/components/DishPhoto.tsx';
 import { FreshLightChip } from '@/components/FreshLight.tsx';
 import { Icon } from '@/components/Icon.tsx';
-import { copy, formatGrams, formatNumber, formatServings } from '@/copy/en-US.ts';
+import { PopIn } from '@/components/PopIn.tsx';
+import { RollingNumber } from '@/components/RollingNumber.tsx';
+import { copy, formatGrams, formatServings } from '@/copy/en-US.ts';
 import { type SnappedPhoto, useFreshLight } from '@/photos/mealPhotos.ts';
 import { sheet } from '@/theme/sheet.ts';
-import { color, opacity, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
 import { chosenPortion, type ConfirmChoice, type ConfirmItem, FIRST_CHOICE } from '@/log/foods.ts';
 
@@ -54,24 +57,44 @@ function Chip({ label, selected, onPress, testID, quarter = false, fifth = false
   );
 }
 
-/** What the meal comes to, protein first: the numbers change as the portion does. */
-function Totals({ calories, protein }: { calories: number; protein: number }) {
+/** Around the protein number, as it's counted. */
+const AROUND: readonly { x: number; y: number; scale: number }[] = [
+  { x: 0.12, y: 0.3, scale: 0.8 },
+  { x: 0.86, y: 0.22, scale: 1 },
+  { x: 0.9, y: 0.66, scale: 0.6 },
+];
+
+/** What the meal comes to, protein first: the numbers roll as the portion changes, and count up when the scan has just read them. */
+function Totals({ calories, protein, arrived }: { calories: number; protein: number; arrived: boolean }) {
+  // Counting up waits for the name. A change to the portion shows right away.
+  const [first] = useState({ calories, protein });
+  const wait = arrived && first.calories === calories && first.protein === protein ? duration.normal : 0;
   return (
     <Card style={styles.totals}>
       <View style={styles.totalsRow} accessible accessibilityLabel={copy.home.mealNumbers(calories, protein)} accessibilityLiveRegion="polite" testID="confirm-totals">
         <View style={styles.total}>
-          <AppText variant="display" weight="bold" tone="protein" align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.tails} testID="confirm-protein">
-            {formatGrams(protein)}
-          </AppText>
+          {arrived ? <Glints spots={AROUND} once testID="confirm-glints" /> : null}
+          <RollingNumber
+            value={Math.round(protein)}
+            from={arrived ? 0 : undefined}
+            format={formatGrams}
+            delayMs={wait}
+            variant="display"
+            weight="bold"
+            tone="protein"
+            align="center"
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            style={styles.tails}
+            testID="confirm-protein"
+          />
           <AppText variant="small" weight="semibold" tone="secondary" align="center">
             {copy.log.resultProtein}
           </AppText>
         </View>
         <View style={styles.rule} />
         <View style={styles.total}>
-          <AppText variant="headline" weight="semibold" align="center" numberOfLines={1} adjustsFontSizeToFit testID="confirm-calories">
-            {formatNumber(calories)}
-          </AppText>
+          <RollingNumber value={calories} from={arrived ? 0 : undefined} delayMs={wait} variant="headline" weight="semibold" align="center" numberOfLines={1} adjustsFontSizeToFit testID="confirm-calories" />
           <AppText variant="small" weight="semibold" tone="secondary" align="center">
             {copy.log.resultCalories}
           </AppText>
@@ -97,6 +120,11 @@ function LastTime({ fix, item, onUseScan }: { fix: ScanFix; item: ConfirmItem; o
   );
 }
 
+/** The meal's name: it pops in when the scan has just found it. */
+function Title({ arrived, children }: { arrived: boolean; children: ReactNode }) {
+  return arrived ? <PopIn style={[styles.title, styles.fromLeft]}>{children}</PopIn> : <View style={styles.title}>{children}</View>;
+}
+
 export function ConfirmMeal({
   item,
   choice,
@@ -108,6 +136,7 @@ export function ConfirmMeal({
   last = null,
   onUseScan,
   willRemember = false,
+  arrived = false,
 }: {
   item: ConfirmItem;
   choice: ConfirmChoice;
@@ -124,6 +153,8 @@ export function ConfirmMeal({
   onUseScan?: () => void;
   /** What they changed will be there next time. */
   willRemember?: boolean;
+  /** The scan has just read it, so its name and numbers arrive. */
+  arrived?: boolean;
 }) {
   // Stage 45: with numbers off, no calories or grams before it's logged.
   const numbersOff = useNumbersOff();
@@ -160,7 +191,7 @@ export function ConfirmMeal({
         </PhotoFrame>
       ) : null}
       <View style={styles.name}>
-        <View style={styles.title}>
+        <Title arrived={arrived}>
           <AppText variant="title" weight="bold">
             {item.name}
           </AppText>
@@ -169,7 +200,7 @@ export function ConfirmMeal({
               {portion.label}
             </AppText>
           ) : null}
-        </View>
+        </Title>
         {onEdit ? (
           <Pressable
             testID="confirm-edit"
@@ -191,7 +222,7 @@ export function ConfirmMeal({
           {copy.log.estimate}
         </AppText>
       ) : null}
-      {numbersOff ? null : <Totals calories={totals.calories} protein={totals.protein} />}
+      {numbersOff ? null : <Totals calories={totals.calories} protein={totals.protein} arrived={arrived} />}
 
       {scanned ? <PlateSizer name={item.name} size={choice.size} onChange={(next) => onChange({ ...choice, size: next })} /> : null}
 
@@ -264,6 +295,7 @@ const styles = sheet(() => ({
   group: { gap: spacing.sm },
   name: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   title: { flex: 1, gap: spacing.xxs },
+  fromLeft: { transformOrigin: 'left' },
   edit: {
     flexDirection: 'row',
     alignItems: 'center',

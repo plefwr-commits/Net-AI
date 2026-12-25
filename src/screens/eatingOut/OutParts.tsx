@@ -13,6 +13,7 @@ import { CUISINE_ART } from '@/art/foodArtFor.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { FoodArt } from '@/components/FoodArt.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { loopOf } from '@/components/loopOf.ts';
 import { TileLabel } from '@/components/TileLabel.tsx';
 import { copy } from '@/copy/en-US.ts';
 import type { Spot } from '@/eatingOut/spots.ts';
@@ -80,7 +81,7 @@ export function ReadingPlate({ menu }: { menu: boolean }) {
   const [line, setLine] = useState(0);
   useEffect(() => {
     if (reduceMotion) return;
-    const loop = Animated.loop(Animated.timing(spin, { toValue: 1, duration: duration.outSpin, easing: Easing.linear, useNativeDriver: true }));
+    const loop = loopOf(Animated.timing(spin, { toValue: 1, duration: duration.outSpin, easing: Easing.linear, useNativeDriver: true }));
     loop.start();
     const timer = setInterval(() => setLine((n) => (n + 1) % copy.eatingOut.reading.length), duration.outReadingLine);
     return () => {
