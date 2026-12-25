@@ -32,8 +32,8 @@ export interface BodyProfile {
   extraKcal?: number;
 }
 
-/** 'idea' is the Meal ideas deck; 'recent' is a usual logged again in one tap (Stage 4); 'manual' is typed in (Stage 9). */
-export const MEAL_SOURCES = ['photo', 'search', 'barcode', 'swap', 'what_fits', 'idea', 'recent', 'manual'] as const;
+/** 'idea' is the Meal ideas deck; 'recent' is a usual logged again in one tap (Stage 4); 'manual' is typed in (Stage 9); 'menu' is a dish from Menu Scan. */
+export const MEAL_SOURCES = ['photo', 'search', 'barcode', 'swap', 'what_fits', 'idea', 'recent', 'manual', 'menu'] as const;
 export type MealSource = (typeof MEAL_SOURCES)[number];
 
 /**

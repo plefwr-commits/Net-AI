@@ -40,6 +40,8 @@ export const SERVER_FALLBACK_BETA = 'server-side-fallback-2026-07-01';
 
 /** First try plus one retry. */
 export const MAX_ATTEMPTS = 2;
+/** Less than this over from the budget is too little to try again in. */
+export const MIN_RETRY_MS = 5_000;
 
 /** The slice of the SDK this module needs; `new Anthropic().beta.messages` satisfies it. */
 export interface ClaudeMessagesApi {
@@ -58,6 +60,8 @@ export interface StructuredCall<T> {
   maxTokens: number;
   /** Per attempt. The SDK's own retries are off so the latency budget holds. */
   timeoutMs: number;
+  /** For both tries together, when one alone may need most of it: a retry only gets what's over, and is left out when that's too little. */
+  budgetMs?: number;
   effort?: 'low' | 'medium' | 'high';
   /** Stage 53: the language the person reads (English unless they chose Spanish). */
   lang?: AiLanguage;
@@ -108,17 +112,17 @@ export function parseStructured<T>(spec: AiResponseSpec<T>, text: string, lang?:
   const cleaned = sanitizeAiDeep(parsed);
   const problems = validate(lang === 'es' ? roomier(spec.schema, SPANISH_TEXT_ROOM) : spec.schema, cleaned);
   if (problems.length > 0) return { ok: false, failure: 'schema', detail: problems.slice(0, 3).join('; ') };
-  const banned = findBannedAiPhraseDeep(cleaned);
+  const banned = spec.copied ? null : findBannedAiPhraseDeep(cleaned);
   if (banned) return { ok: false, failure: 'banned_phrase', detail: banned };
   const ruleProblem = spec.check?.(cleaned as T) ?? null;
   if (ruleProblem) return { ok: false, failure: 'rules', detail: ruleProblem };
   return { ok: true, value: cleaned as T, model: '' };
 }
 
-async function attemptOnce<T>(call: StructuredCall<T>): Promise<Attempt<T>> {
+async function attemptOnce<T>(call: StructuredCall<T>, timeout: number): Promise<Attempt<T>> {
   let message: BetaMessage;
   try {
-    message = await call.api.create(buildRequest(call), { timeout: call.timeoutMs, maxRetries: 0 });
+    message = await call.api.create(buildRequest(call), { timeout, maxRetries: 0 });
   } catch (error) {
     const status = (error as { status?: number })?.status;
     console.error(`[claude] ${call.spec.name} request failed`, status ?? (error as Error)?.name);
@@ -140,11 +144,14 @@ async function attemptOnce<T>(call: StructuredCall<T>): Promise<Attempt<T>> {
 
 export async function callStructured<T>(call: StructuredCall<T>): Promise<StructuredResult<T>> {
   const failures: AttemptFailure[] = [];
+  const began = Date.now();
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-    const outcome = await attemptOnce(call);
+    const spare = call.budgetMs === undefined ? call.timeoutMs : Math.min(call.timeoutMs, call.budgetMs - (Date.now() - began));
+    if (attempt > 1 && spare < MIN_RETRY_MS) break;
+    const outcome = await attemptOnce(call, spare);
     if (outcome.ok) return { ok: true, value: outcome.value, attempts: attempt, model: outcome.model };
     if (outcome.detail) console.warn(`[claude] ${call.spec.name} attempt ${attempt}: ${outcome.failure} (${outcome.detail})`);
     failures.push(outcome.failure);
   }
-  return { ok: false, failures, attempts: MAX_ATTEMPTS };
+  return { ok: false, failures, attempts: failures.length };
 }

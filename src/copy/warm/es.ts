@@ -620,11 +620,11 @@ export const warmCopyEs: Part<Copy> = {
     nudgesFailed: 'No pudimos activar los recordatorios ahora. Revisa tu conexión y toca otra vez.',
   },
   eatingOut: {
-    snapHint: 'Te busco algo rico ahí, con mucha proteína.',
+    snapHint: 'Te elijo tres platillos ricos para hoy.',
     reading: ['Leyendo el menú', 'Buscando proteína', 'Buscando extras fáciles', 'Eligiendo tu pedido'],
     resultKicker: 'Tu pedido',
     powerUpsTitle: 'Extras fáciles',
-    quickHint: 'Tómale foto al menú, y te busco algo rico.',
+    quickHint: 'Escanea el menú, y te busco algo rico.',
     logHint: 'Algo rico, estés donde estés',
   },
   grab: {

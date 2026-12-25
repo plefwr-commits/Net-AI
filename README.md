@@ -90,6 +90,7 @@ The spec lives in [SPEC.md](SPEC.md) (Stage 1, kept current), [STAGE2.md](STAGE2
 | Made with women in mind: Part 1, features that help women: a ten-second feel-good check-in on Today (sleep, energy, mood, stress, tummy, cravings) that answers with foods for today, a week of iron, calcium and fiber, and pages of help for pregnancy and a new baby, perimenopause, feeling tired, and stress and sleep; men keep the app they had unless they turn it on. Part 2, kindness: one kind thing a day, a flower to breathe with, one good thing to keep for a hard day, and a bouquet that grows with them. Part 3, a softer look: blush marble, rounder cards and gold-line flowers for everyone's first screens and for women after setup; men get the white marble, and anyone can switch in Settings. Part 4, words and tone: a warm voice (small wins, points, a calm coach) that everyone starts with and women keep; men get the sporty one, and anyone can switch. Part 5, the first screen and the store page: "Eat for how you want to feel", a check-in you can try before you sign up, and new store words and pictures. Part 6, the hidden help brought forward: her cycle and what she chose sit at the top of the Health tab, Today asks once what she'd like help with, and Coach opens the page that fits. Part 7, the Health score counts rest, iron, calcium and fiber as well as protein. Part 8, her cycle and her day together: one check-in that knows where she is in the month, foods for today that follow it, a get-ready list, and a quiet note before a period. Part 9, perimenopause: hot flashes, night sweats, achy joints and a foggy head in the daily check-in or with one tap, two weeks in one picture, an honest answer on whether caffeine, alcohol or spicy food goes with hers, and cool dishes on a hot day. Part 10, pregnancy and a new baby: help that follows each stage, food that makes room for it, "Is it safe to eat?" for 70 kinds of food, and suggestions that leave out what isn't safe while pregnant. Part 11, a page for the doctor's visit: her last periods, how she has felt, what she takes and her questions, made on the phone to hand over or share. Part 12, "Why do I feel like this?": one tap on a rough day shows what may be behind it, with her own days next to it, and one small thing to try. Part 13, "Dinner is handled": one tap picks tonight's dinner for everyone at the table, with the amounts for grown-ups and kids, a plate for a picky one, the shopping list, and "Something else" when it isn't right. Part 14, "What should I eat?": one gold button on Today for the meal now, tonight's dinner, the week and eating out. Part 17, "Test this for 7 days": from a guess on "Why do I feel like this?", one small change for a week, and her own check-ins say if it helped. Part 18, Progress: opens with one sentence about the last seven days and one next step, before any chart (see WOMEN.md) | Done |
 | A photo scan that remembers: Smaller and Bigger in one tap on the scan's answer, how much of it you had, Edit for the name and the numbers, and the next photo of the same meal comes up the way you fixed it, with one tap back to today's scan; kept only on the phone, listed under What I've learned (see SCAN.md) | Done |
 | Rewards: quests, the weekly challenge and the season's stickers became one card, Today's gift: one small thing a day opens a gift with a food card inside (27 to find, each with a true fact, only foods the person eats). Levels, badges and season trophies moved to one Rewards page, with everything already earned still there (see REWARDS.md) | Done |
+| Menu Scan: photograph a restaurant menu, one to three pages, and three dishes that suit today turn over one at a time, picked by the app from the protein and energy the day still has room for. The whole menu is under them, searchable, and any dish logs as half, whole or another amount (see MENU.md) | Done, needs the server step in LAUNCH.md |
 
 ## Web preview
 
@@ -162,14 +163,14 @@ npm run typecheck:functions
 
 ### Measuring Claude latency
 
-Uses your own API key and spends real credit. Pass a JPEG of at most 1024 px for the photo scan.
+Uses your own API key and spends real credit. Pass a JPEG of at most 1024 px for the photo scan, and one of at most 1568 px for Menu Scan.
 
 ```bash
-ANTHROPIC_API_KEY=your-key npm run latency -- --photo ./meal.jpg --runs 5
+ANTHROPIC_API_KEY=your-key npm run latency -- --photo ./meal.jpg --menu ./menu.jpg --runs 5
 ```
 
 It reports p50, p90 and max for each call, against the targets (What fits next 4 s, swap 5 s,
-recipe 5 s). Override the models with `CLAUDE_MODEL_VISION` and `CLAUDE_MODEL_TEXT`.
+recipe 5 s, a page of a menu 8 s). Override the models with `CLAUDE_MODEL_VISION` and `CLAUDE_MODEL_TEXT`.
 
 ## Models
 

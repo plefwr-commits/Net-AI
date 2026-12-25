@@ -179,6 +179,11 @@ export const ANALYTICS_EVENTS = [
   'invite_redeemed',
   'invite_got_going',
   'plus_gift_started',
+  // Menu Scan: how it went, never a dish's name or a photo
+  'menu_scan_started',
+  'menu_scan_succeeded',
+  'menu_scan_failed',
+  'menu_dish_logged',
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

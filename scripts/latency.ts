@@ -6,9 +6,11 @@
 // Options:
 //   --photo <file>   JPEG (or PNG) to scan. Use one at most 1024 px on its
 //                    longest side, as the app sends. Without it, the photo scan is skipped.
+//   --menu <file>    JPEG of one page of a menu, at most 1568 px on its longest
+//                    side, as the app sends. Without it, the menu scan is skipped.
 //   --runs <n>       Calls per action (default 5).
 //   --craving <txt>  Craving for Swap It (default "Oreo Blizzard").
-//   --only <list>    Comma list of: photo_scan, what_fits, swap, swap_recipe.
+//   --only <list>    Comma list of: photo_scan, menu_scan, what_fits, swap, swap_recipe.
 //
 // Each call goes through the same callStructured() the Edge Functions use,
 // so retries, schema checks and copy rules are included in the timing.
@@ -20,6 +22,7 @@ import path from 'node:path';
 import Anthropic from '@anthropic-ai/sdk';
 
 import {
+  menuPageSpec,
   photoScanSpec,
   recipeSpec,
   swapSpec,
@@ -30,6 +33,8 @@ import {
 import { callStructured, type ModelRole, resolveModel, type StructuredCall } from '../supabase/functions/_shared/claude.ts';
 import {
   AI_CALL_LIMITS,
+  MENU_SCAN_SYSTEM,
+  menuScanContent,
   PHOTO_SCAN_SYSTEM,
   photoScanContent,
   RECIPE_SYSTEM,
@@ -43,7 +48,7 @@ import {
 type Action = keyof typeof AI_CALL_LIMITS;
 
 /** End-to-end targets from the spec (Claude time is most, not all, of it). */
-const TARGET_MS: Partial<Record<Action, number>> = { what_fits: 4000, swap: 5000, swap_recipe: 5000 };
+const TARGET_MS: Partial<Record<Action, number>> = { menu_scan: 8000, what_fits: 4000, swap: 5000, swap_recipe: 5000 };
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -76,7 +81,7 @@ async function main() {
   }
   const runs = Math.max(1, Number(arg('runs') ?? 5));
   const craving = arg('craving') ?? 'Oreo Blizzard';
-  const only = new Set((arg('only') ?? 'photo_scan,what_fits,swap,swap_recipe').split(',') as Action[]);
+  const only = new Set((arg('only') ?? 'photo_scan,menu_scan,what_fits,swap,swap_recipe').split(',') as Action[]);
   const photoPath = arg('photo');
 
   const api = new Anthropic().beta.messages;
@@ -95,6 +100,11 @@ async function main() {
     }
   }
 
+  let menuBase64: string | null = null;
+  const menuPath = arg('menu');
+  if (only.has('menu_scan') && menuPath) menuBase64 = fs.readFileSync(path.resolve(menuPath)).toString('base64');
+  else if (only.delete('menu_scan')) console.warn('No --menu given: skipping menu_scan.');
+
   let swapOption: SwapOption = {
     name: 'Chocolate protein frozen yogurt with cookie crumbles',
     portion: '1 bowl (250 g)',
@@ -106,9 +116,9 @@ async function main() {
 
   const results: { action: Action; model: string; runs: RunResult[] }[] = [];
 
-  for (const action of ['photo_scan', 'what_fits', 'swap', 'swap_recipe'] as Action[]) {
+  for (const action of ['photo_scan', 'menu_scan', 'what_fits', 'swap', 'swap_recipe'] as Action[]) {
     if (!only.has(action)) continue;
-    const role: ModelRole = action === 'photo_scan' ? 'vision' : 'text';
+    const role: ModelRole = action === 'photo_scan' || action === 'menu_scan' ? 'vision' : 'text';
     const limits = AI_CALL_LIMITS[action];
     const runsFor: RunResult[] = [];
     process.stdout.write(`${action} on ${model(role)} `);
@@ -116,6 +126,8 @@ async function main() {
       let r: RunResult;
       if (action === 'photo_scan') {
         r = await time({ api, model: model(role), spec: photoScanSpec, system: PHOTO_SCAN_SYSTEM, content: photoScanContent(photoBase64!), ...limits });
+      } else if (action === 'menu_scan') {
+        r = await time({ api, model: model(role), spec: menuPageSpec, system: MENU_SCAN_SYSTEM, content: menuScanContent({ imageBase64: menuBase64!, page: 1, pages: 1, tags: false, lang: 'en' }), ...limits });
       } else if (action === 'what_fits') {
         r = await time({
           api,

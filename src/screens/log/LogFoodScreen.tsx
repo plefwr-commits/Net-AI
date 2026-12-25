@@ -1,5 +1,5 @@
 // Log food: four ways in (photo, search, barcode, type it in), then one confirm step.
-// It opens on the camera. Your usuals sit right under it, then Talk to log
+// It opens on the camera, which reads a meal or, with a switch on it, a menu (Menu Scan). Your usuals sit right under it, then Talk to log
 // (Stage 34, its own screen, since it logs several foods at once) and Eating out. ?q= starts a search (from a food Talk to log couldn't find).
 // A snapped photo stays with the search until something is picked, then goes on
 // the meal it's logged as (only on this phone, see photos/mealPhotos). What they
@@ -45,6 +45,8 @@ import { BarcodePanel } from './BarcodePanel.tsx';
 import { ConfirmMeal, useConfirmChoice } from './ConfirmMeal.tsx';
 import { draftOf, FixDetails } from './FixDetails.tsx';
 import { PhotoPanel, type ScanPick } from './PhotoPanel.tsx';
+import { MenuCapture } from '@/screens/menu/MenuCapture.tsx';
+import { CameraSwitch, type Subject } from '@/screens/photos/CameraSwitch.tsx';
 import { PhotoStrip } from './PhotoStrip.tsx';
 import { type SearchExtras, SearchPanel } from './SearchPanel.tsx';
 import { EMPTY_DRAFT, type TypedDraft } from './TypedFields.tsx';
@@ -77,6 +79,8 @@ export function LogFoodScreen() {
   const earlierDay = canLogEarlierDay(params.day, today) ? params.day : null;
   // A forgotten meal is rarely still on the plate, so an earlier day starts on search.
   const [mode, setMode] = useState<LogMode>(MODES.includes(params.mode as LogMode) ? (params.mode as LogMode) : earlierDay ? 'search' : 'photo');
+  // What the camera is pointed at: the plate, or the menu.
+  const [subject, setSubject] = useState<Subject>('meal');
   const [mealKind, setMealKind] = useState<MealKind>('lunch');
   const [item, setItem] = useState<ConfirmItem | null>(null);
   const { photo, setPhoto, setFresh, keep: keepSnapped } = useSnappedPhoto();
@@ -286,7 +290,15 @@ export function LogFoodScreen() {
         onChange={setMode}
       />
       {photo && mode !== 'photo' ? <PhotoStrip photo={photo} onLeaveOut={leavePhoto} /> : null}
-      {mode === 'photo' ? <PhotoPanel onPick={pick} onScan={pickScan} onRead={setRead} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} search={search} /> : null}
+      {mode === 'photo' && subject === 'menu' ? (
+        <MenuCapture
+          onRead={() => router.replace({ pathname: '/menu', params: { show: 'new' } })}
+          onOpenLast={() => router.push({ pathname: '/menu', params: { show: 'last' } })}
+          onSearch={() => setMode('search')}
+          onSubject={setSubject}
+        />
+      ) : null}
+      {mode === 'photo' && subject === 'meal' ? <PhotoPanel top={earlierDay || photo ? null : <CameraSwitch value="meal" onChange={setSubject} />} onPick={pick} onScan={pickScan} onRead={setRead} photo={photo} onPhoto={setPhoto} onFresh={setFresh} isGuest={session.isGuest} search={search} /> : null}
       {mode === 'search' ? <SearchPanel {...search} onPick={(food) => pick(fromSearchResult(food))} autoFocus initialQuery={typeof params.q === 'string' ? params.q : ''} /> : null}
       {mode === 'barcode' ? <BarcodePanel onPick={pick} search={search} /> : null}
       {mode === 'type' ? <TypePanel draft={typed} onDraft={setTyped} onPick={pick} /> : null}

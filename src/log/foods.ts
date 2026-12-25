@@ -4,6 +4,7 @@
 import type { PhotoGuess } from '@core/aiSchemas.ts';
 import { contentLanguage } from '@core/contentLanguage.ts';
 import { portionInSpanish } from '@core/es/portions.ts';
+import { dishCalories, dishProtein, type MenuDish } from '@core/menuScan.ts';
 import type { BarcodeFood } from '@core/openFoodFacts.ts';
 import { type FoodFix, type PlateSize, sameDish, type ScanLogged, SIZE_NAMES, sizedLabel, sizedNumbers } from '@core/scanFixes.ts';
 import type { MealSource } from '@core/types.ts';
@@ -21,7 +22,7 @@ export interface PortionOption {
 
 export interface ConfirmItem {
   name: string;
-  source: Extract<MealSource, 'photo' | 'search' | 'barcode' | 'manual' | 'recent'>;
+  source: Extract<MealSource, 'photo' | 'search' | 'barcode' | 'manual' | 'recent' | 'menu'>;
   /** Claude's numbers are estimates; the confirm step says so. */
   isEstimate: boolean;
   portions: PortionOption[];
@@ -29,6 +30,9 @@ export interface ConfirmItem {
   plants?: readonly string[];
   /** The photo scan's best guess, just as it came. */
   own?: boolean;
+  /** Menu Scan: the name as printed, when `name` is a translation, and whether the calories are the menu's own. */
+  printedName?: string;
+  printedCalories?: boolean;
 }
 
 export interface ConfirmChoice {
@@ -89,6 +93,18 @@ export function fromPhotoGuess(guess: PhotoGuess, own = false): ConfirmItem {
       },
     ],
     ...(plants === undefined ? {} : { plants }),
+  };
+}
+
+/** A dish on a scanned menu, as one order of it. */
+export function fromMenuDish(dish: MenuDish): ConfirmItem {
+  return {
+    name: dish.name,
+    source: 'menu',
+    isEstimate: true,
+    portions: [{ label: copy.menu.portion, caloriesPerServing: dishCalories(dish), proteinGPerServing: dishProtein(dish) }],
+    ...(dish.original_name ? { printedName: dish.original_name } : {}),
+    ...(dish.printed_calories === undefined ? {} : { printedCalories: true }),
   };
 }
 

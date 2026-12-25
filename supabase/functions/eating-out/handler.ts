@@ -1,8 +1,8 @@
 // Eating out (Stage 36): where someone is eating, as the orders there with the
 // most protein, each with power-ups that add more. One counted AI action. The
-// phone sends either the place as typed or a menu photo it has resized to at
-// most 1024 px; neither is stored. Past the limit, or on any failure, the phone
-// uses its built-in guide for that kind of place.
+// phone sends the place as typed, which isn't stored. Past the limit, or on any
+// failure, the phone uses its built-in guide for that kind of place. (A photo of
+// a menu is Menu Scan's, in ../menu-scan.)
 
 import { type AiUsageStore, runCountedAiAction, type ServerTrack } from '../_shared/aiGate.ts';
 import { callerContext, type Caller } from '../_shared/caller.ts';
@@ -12,7 +12,6 @@ import { cleanPlace } from '../_shared/core/eatingOut.ts';
 import type { EatingStyle } from '../_shared/core/personal.ts';
 import { aiLanguage } from '../_shared/core/aiLanguage.ts';
 import { json, preflight, readJson } from '../_shared/http.ts';
-import { isUsableJpeg } from '../_shared/image.ts';
 import { AI_CALL_LIMITS, EATING_OUT_SYSTEM, eatingOutContent } from '../_shared/prompts.ts';
 
 export interface EatingOutDeps {
@@ -20,9 +19,7 @@ export interface EatingOutDeps {
   loadEating(userId: string): Promise<EatingStyle | null>;
   usage: AiUsageStore;
   claude: ClaudeMessagesApi;
-  /** A place's name is read by the text model, a menu photo by the vision model. */
-  textModel: string;
-  visionModel: string;
+  model: string;
   track: (caller: Caller) => ServerTrack;
   nowMs: () => number;
 }
@@ -34,10 +31,8 @@ export async function handleEatingOut(req: Request, deps: EatingOutDeps): Promis
   if (!caller) return json({ error: 'unauthorized' }, 401);
 
   const body = await readJson(req);
-  const image = body.image_base64 === undefined ? null : isUsableJpeg(body.image_base64) ? body.image_base64 : undefined;
-  if (image === undefined) return json({ error: 'bad_image' }, 400);
-  const place = image ? null : cleanPlace(body.place);
-  if (!image && !place) return json({ error: 'bad_request' }, 400);
+  const place = cleanPlace(body.place);
+  if (!place) return json({ error: 'bad_request' }, 400);
   const ctx = callerContext(caller, body.tz, deps.nowMs());
   const eating = await deps.loadEating(caller.userId).catch(() => null);
 
@@ -50,10 +45,10 @@ export async function handleEatingOut(req: Request, deps: EatingOutDeps): Promis
       callStructured({
         lang: aiLanguage(body.lang),
         api: deps.claude,
-        model: image ? deps.visionModel : deps.textModel,
+        model: deps.model,
         spec: eatingOutSpec,
         system: EATING_OUT_SYSTEM,
-        content: eatingOutContent({ place, imageBase64: image, eating }),
+        content: eatingOutContent({ place, eating }),
         ...AI_CALL_LIMITS.eating_out,
       }),
   });

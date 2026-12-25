@@ -14,7 +14,7 @@ import { getSupabase } from '@/lib/supabase.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 
 import { foodFromSearchRow, type FoodSearchResult } from './foods.ts';
-import { fitWithin, UPLOAD_JPEG_QUALITY } from './resize.ts';
+import { fitWithin, MEAL_UPLOAD, type UploadSize } from './resize.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
 
 /** The food list's matches, or null when it couldn't be reached (which is not the same as no matches). */
@@ -28,13 +28,13 @@ export async function searchFoods(query: string): Promise<FoodSearchResult[] | n
   return data.map((row: Record<string, unknown>) => foodFromSearchRow(row, spanish));
 }
 
-/** Resizes to at most 1024 px (JPEG): base64 for the scan, and the small picture's own address in temporary storage. */
-export async function preparePhoto(uri: string, width: number, height: number): Promise<{ base64: string; uri: string }> {
+/** Resizes to at most 1024 px (JPEG), or `upload`'s size: base64 for the scan, and the small picture's own address in temporary storage. */
+export async function preparePhoto(uri: string, width: number, height: number, upload: UploadSize = MEAL_UPLOAD): Promise<{ base64: string; uri: string }> {
   const context = ImageManipulator.manipulate(uri);
-  const resize = fitWithin(width, height);
+  const resize = fitWithin(width, height, upload.edge);
   if (resize) context.resize(resize);
   const image = await context.renderAsync();
-  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: UPLOAD_JPEG_QUALITY, base64: true });
+  const saved = await image.saveAsync({ format: SaveFormat.JPEG, compress: upload.quality, base64: true });
   if (!saved.base64) throw new Error('No image data');
   return { base64: saved.base64, uri: saved.uri };
 }

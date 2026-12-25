@@ -1,6 +1,6 @@
 // The way into Talk to log: a row like every other row, with a gold mic
 // that breathes. Used on Log food and at the top of the "+" menu, and (with its
-// own icon) for Eating out's "Snap the menu" (Stage 36).
+// own icon) for Eating out's "Scan the menu".
 
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useEffect, useState } from 'react';

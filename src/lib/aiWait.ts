@@ -14,5 +14,6 @@ export const AI_WAIT_MS = {
   'coach-chat': 23_000,
   'voice-log': 21_000,
   'eating-out': 27_000,
+  'menu-scan': 57_000,
   'recipe-link': 45_000,
 } as const;

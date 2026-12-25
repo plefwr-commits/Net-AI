@@ -9,7 +9,7 @@ export type Schema =
   | { kind: 'boolean' }
   | { kind: 'enum'; values: readonly string[] }
   | { kind: 'array'; items: Schema; minItems?: number; maxItems?: number }
-  | { kind: 'object'; properties: Readonly<Record<string, Schema>> };
+  | { kind: 'object'; properties: Readonly<Record<string, Schema>>; optional?: readonly string[] };
 
 export const s = {
   string: (o: { minLength?: number; maxLength?: number } = {}): Schema => ({ kind: 'string', ...o }),
@@ -18,7 +18,8 @@ export const s = {
   boolean: (): Schema => ({ kind: 'boolean' }),
   enum: (values: readonly string[]): Schema => ({ kind: 'enum', values }),
   array: (items: Schema, o: { minItems?: number; maxItems?: number } = {}): Schema => ({ kind: 'array', items, ...o }),
-  object: (properties: Record<string, Schema>): Schema => ({ kind: 'object', properties }),
+  /** `optional` keys may be left out; every other one has to be there. */
+  object: (properties: Record<string, Schema>, o: { optional?: readonly string[] } = {}): Schema => ({ kind: 'object', properties, ...o }),
 };
 
 /** JSON schema for `output_config.format`, without unsupported constraints. */
@@ -38,7 +39,7 @@ export function toJsonSchema(schema: Schema): Record<string, unknown> {
       return {
         type: 'object',
         properties: Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k, toJsonSchema(v)])),
-        required: Object.keys(schema.properties),
+        required: Object.keys(schema.properties).filter((k) => !schema.optional?.includes(k)),
         additionalProperties: false,
       };
   }
@@ -55,7 +56,7 @@ export function roomier(schema: Schema, factor: number): Schema {
     case 'array':
       return { ...schema, items: roomier(schema.items, factor) };
     case 'object':
-      return { kind: 'object', properties: Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k, roomier(v, factor)])) };
+      return { ...schema, properties: Object.fromEntries(Object.entries(schema.properties).map(([k, v]) => [k, roomier(v, factor)])) };
     default:
       return schema;
   }
@@ -97,8 +98,9 @@ export function validate(schema: Schema, value: unknown, path = '$'): string[] {
       const record = value as Record<string, unknown>;
       const errors: string[] = [];
       for (const [key, child] of Object.entries(schema.properties)) {
-        if (!(key in record)) errors.push(`${path}.${key}: missing`);
-        else errors.push(...validate(child, record[key], `${path}.${key}`));
+        if (!(key in record)) {
+          if (!schema.optional?.includes(key)) errors.push(`${path}.${key}: missing`);
+        } else errors.push(...validate(child, record[key], `${path}.${key}`));
       }
       for (const key of Object.keys(record)) {
         if (!(key in schema.properties)) errors.push(`${path}.${key}: unexpected`);

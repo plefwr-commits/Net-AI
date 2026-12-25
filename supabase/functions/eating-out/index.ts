@@ -1,4 +1,4 @@
-// Edge Function entry: POST { tz, place } or { tz, image_base64 }.
+// Edge Function entry: POST { tz, lang, place }.
 
 import { handleEatingOut } from './handler.ts';
 import { authenticate, claudeApi, loadEating, model, serverTrack, usageStore } from '../_shared/server.ts';
@@ -9,8 +9,7 @@ Deno.serve((req) =>
     loadEating,
     usage: usageStore(),
     claude: claudeApi(),
-    textModel: model('text'),
-    visionModel: model('vision'),
+    model: model('text'),
     track: serverTrack,
     nowMs: () => Date.now(),
   }),

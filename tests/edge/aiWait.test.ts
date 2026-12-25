@@ -15,13 +15,15 @@ const CALL: Record<keyof typeof AI_WAIT_MS, keyof typeof AI_CALL_LIMITS> = {
   'coach-chat': 'coach_chat',
   'voice-log': 'voice_log',
   'eating-out': 'eating_out',
+  'menu-scan': 'menu_scan',
   'recipe-link': 'recipe_link',
 };
 
 describe('how long the phone waits for AI', () => {
   it('is past the server’s own tries, and under a minute', () => {
     for (const [fn, call] of Object.entries(CALL) as [keyof typeof AI_WAIT_MS, keyof typeof AI_CALL_LIMITS][]) {
-      expect(AI_WAIT_MS[fn]).toBeGreaterThan(AI_CALL_LIMITS[call].timeoutMs * MAX_ATTEMPTS);
+      const limits: { timeoutMs: number; budgetMs?: number } = AI_CALL_LIMITS[call];
+      expect(AI_WAIT_MS[fn]).toBeGreaterThan(limits.budgetMs ?? limits.timeoutMs * MAX_ATTEMPTS);
       expect(AI_WAIT_MS[fn]).toBeLessThan(60_000);
     }
   });

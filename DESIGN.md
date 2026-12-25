@@ -138,7 +138,9 @@ being built, from the first question to the last.
 
 There is one camera (`SnapWindow`): the live view, a gold shutter in it, photos
 from the library beside it and the light on a phone. Logging, a dish photo and a
-menu all use it, and Log food opens on it. Before the camera is allowed, the
+menu all use it, and Log food opens on it, with a switch on the picture between the
+plate and the menu. Words on the live picture sit on a card of their own: a menu is
+often white right up to its edges. Before the camera is allowed, the
 same window says what it's for.
 
 ## Home

@@ -6,7 +6,7 @@
 import type { LegalDoc, legalCopy } from '../legalCopy.ts';
 import type { Widen } from '../types.ts';
 
-const UPDATED = 'Actualizado el 24 de diciembre de 2026';
+const UPDATED = 'Actualizado el 25 de diciembre de 2026';
 const ENGLISH_APPLIES = 'Esta es una traducción. Si algo difiere, aplica la versión en inglés.';
 
 const privacy: LegalDoc = {
@@ -42,9 +42,9 @@ const privacy: LegalDoc = {
       key: 'ai',
       title: 'Lo que ve la IA',
       points: [
-        'Fotos, Habla para registrar, Pregúntale al Coach, Comer fuera, Receta desde un enlace, Cámbialo, Qué va después, Ideas de comida e Ideas de entrenamiento envían lo que preguntaste a Claude, una IA hecha por Anthropic.',
+        'Fotos, Escanear un menú, Habla para registrar, Pregúntale al Coach, Comer fuera, Receta desde un enlace, Cámbialo, Qué va después, Ideas de comida e Ideas de entrenamiento envían lo que preguntaste a Claude, una IA hecha por Anthropic.',
         'Junto con eso va lo que la respuesta necesita para ser para ti, como tus objetivos, lo que registraste hoy y tu estilo de comida. Cuando tu plan dice que estás embarazada o dando pecho, eso también va, para que solo sugiera comida segura para ti. Tu nombre y tu correo nunca se envían.',
-        'La foto que escaneas se reduce en tu teléfono y se lee una vez. Los servidores de Net AI nunca la guardan. Net AI no guarda las fotos de menús.',
+        'La foto que escaneas se reduce en tu teléfono y se lee una vez. Los servidores de Net AI nunca la guardan. Las fotos de un menú se borran de la app en cuanto se lee el menú o te vas.',
         'Habla para registrar: tu teléfono convierte tu voz en texto (el reconocimiento de voz de Apple en iPhone, el de Google en Android). Solo el texto llega a Net AI.',
         'Receta desde un enlace: el servidor de Net AI abre el enlace para leer la receta.',
       ],
@@ -56,6 +56,7 @@ const privacy: LegalDoc = {
         'Los pasos y el sueño de Apple Salud o Health Connect. Net AI solo los lee y nunca los sube.',
         'Las fotos de tus comidas: las 500 más recientes, para que tus comidas se vean de verdad. Nunca van en una imagen para compartir, un informe ni un grupo, y no se cuentan en las notas de uso. El acabado de restaurante, que muestra tu comida en un plato blanco que dibuja la app, o limpia el tuyo, también se hace en tu teléfono, sin IA. Borra una o todas, o deja de guardarlas, en Tus platos dentro de Ajustes. Si tu teléfono hace su propia copia de seguridad, tus fotos pueden ser parte de ella.',
         'Lo que corriges después de una foto: lo que decía la lectura, y el nombre, el tamaño y los números que registraste, para que la próxima foto de la misma comida salga bien. Nada de eso se envía nunca, ni a la IA ni como un evento de uso. Mira la lista u olvida lo que quieras en Lo que aprendí.',
+        'El último menú que escaneaste: sus platillos se guardan hasta que termina el día a las 2am, para que puedas abrirlo otra vez. Qué platillos tenía nunca es un evento de uso.',
         'Los chats de Pregúntale al Coach y lo que el Coach recuerda de ti. Apaga Deja que el Coach recuerde cuando quieras, y no guarda ni envía nada nuevo.',
         'Las revisiones de ánimo (energía, ánimo y estómago) y los experimentos del laboratorio de Comida y ánimo. Si le preguntas algo al Coach, también ve tu experimento y tu patrón más claro, nunca las revisiones en sí.',
         'Las preguntas de Cómo estás hoy: cómo dormiste, tu energía, ánimo, estrés, estómago y antojos, la ayuda que pediste y qué tan seguido tus comidas traen hierro, calcio y fibra. Tus respuestas no se envían nunca, ni siquiera como nota de uso. Si le preguntas algo al Coach, solo conoce tu patrón más claro de comida y ánimo, nunca las respuestas. Si sigues tu ciclo o elegiste ayuda con la perimenopausia, también te pregunta cómo se siente tu cuerpo, y esa respuesta se guarda junto con eso. Comidas para hoy puede escribir una pregunta para el Coach, y solo sale si tú la envías.',

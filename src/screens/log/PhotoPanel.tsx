@@ -8,7 +8,7 @@
 // left it (log/scanFixes.ts).
 
 import { router } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, View } from 'react-native';
 
 import type { PhotoGuess } from '@core/aiSchemas.ts';
@@ -85,9 +85,11 @@ export interface PhotoPanelProps {
   onFresh: (uri: string, fresh: string | null) => void;
   isGuest: boolean;
   search: SearchExtras;
+  /** On the live camera: the switch to a menu. */
+  top?: ReactNode;
 }
 
-export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, isGuest, search }: PhotoPanelProps) {
+export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, isGuest, search, top }: PhotoPanelProps) {
   const numbersOff = useNumbersOff();
   const freshLight = useFreshLight();
   const [state, setState] = useState<PhotoState>({ kind: 'camera' });
@@ -185,7 +187,7 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
 
   if (state.kind === 'camera' || state.kind === 'reading') {
     return (
-      <CameraGate onPicture={(picture) => void read(picture)}>
+      <CameraGate onPicture={(picture) => void read(picture)} pictured={state.kind === 'reading'} top={top}>
         <SnapWindow
           testID="snap"
           label={copy.log.snap}
@@ -194,7 +196,9 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
           reading={reading ? (slow ? copy.log.readingSlow : lines[Math.min(line, last)]) : undefined}
           onPicture={(picture) => void read(picture)}
           onFail={() => setState({ kind: 'broken' })}
-        />
+        >
+          {reading ? null : top}
+        </SnapWindow>
         {reading && slow ? (
           <TextLink
             testID="scan-skip"

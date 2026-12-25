@@ -40,6 +40,7 @@ import { visitCopy } from './visitCopy.ts';
 import { dinnerCopy } from './dinnerCopy.ts';
 import { rewardsCopy } from './rewardsCopy.ts';
 import { eatCopy } from './eatCopy.ts';
+import { menuCopy } from './menuCopy.ts';
 import { scanCopy } from './scanCopy.ts';
 import { whyCopy } from './whyCopy.ts';
 import { weekStoryCopy } from './weekStoryCopy.ts';
@@ -2154,8 +2155,8 @@ const en = {
     lovedCuisine: (name: string) => `${name}, a kitchen you love`,
     kicker: 'Eating out',
     title: 'Where are you eating?',
-    snapTitle: 'Snap the menu',
-    snapHint: 'I find the most protein on it and build your order.',
+    snapTitle: 'Scan the menu',
+    snapHint: 'Get three dishes that suit today, then the whole menu.',
     typePlaceholder: 'Chipotle, the Thai place, a diner...',
     typeLabel: 'Where you are eating',
     go: 'Find my order',
@@ -2169,7 +2170,6 @@ const en = {
     resultKicker: 'Your power order',
     via: {
       ai: 'Picked for you by your coach',
-      menu: 'Straight from this menu',
       guide: 'Top protein picks for this kind of place',
     },
     best: 'Most protein',
@@ -2185,27 +2185,20 @@ const en = {
     orderEmpty: 'Tap Add on an order to build yours',
     orderLine: (count: number, g: number) => `${count === 1 ? '1 order' : `${formatNumber(count)} orders`}, +${formatNumber(g)}g protein`,
     logOrder: 'Log my order',
-    snapInstead: 'Snap the menu instead',
+    snapInstead: 'Scan the menu instead',
     startOver: 'Somewhere else',
     unknownTitle: "I don't know that place yet",
     unknownLine: "Tap the kind of food it is and I'll build your order.",
     limitGuide: "Out of AI picks for now, so these are the top picks for this kind of place.",
-    fewPicks: 'Not many picks here for how you eat. Snap the menu and I will look.',
-    noPicks: 'Nothing here fits how you eat. Snap the menu and I will look.',
-    /** A menu that was read, with nothing on it to suggest (while pregnant: all raw or cold). */
-    noMenuPicks: 'I found nothing on this menu to suggest. Ask what they can cook through for you.',
+    fewPicks: 'Not many picks here for how you eat. Scan the menu and I will look.',
+    noPicks: 'Nothing here fits how you eat. Scan the menu and I will look.',
     /** While pregnant. */
     careful: 'Raw fish, cold deli meat and runny eggs are out. Ask for meat and eggs cooked through.',
-    notMenu: "That doesn't look like a menu. Try again with the whole menu in the frame.",
-    menuFailed: "Couldn't read the menu just now. Tap the kind of food instead.",
-    menuLimit: 'Out of AI picks for now. Tap the kind of food instead.',
-    menuPlace: 'This menu',
-    cameraHint: 'Fit the menu in the frame',
-    shoot: 'Read this menu',
+    limit: 'Out of AI picks for now. Tap the kind of food instead.',
     back: 'Back',
     /** In the "+" menu. */
     quickTitle: 'Eating out',
-    quickHint: 'Snap the menu. Get your top protein order.',
+    quickHint: 'Scan the menu. Get your top protein order.',
     /** On Log food. */
     logTitle: 'Eating out?',
     logHint: 'Your top protein order, wherever you are',
@@ -2240,6 +2233,8 @@ const en = {
   rewards: rewardsCopy,
   eat: eatCopy,
   scan: scanCopy,
+  /** Menu Scan. */
+  menu: menuCopy,
   recovery: recoveryCopy,
   muscle: muscleCopy,
   /** Stage 49: protein per dollar. */

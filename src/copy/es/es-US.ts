@@ -39,6 +39,7 @@ import { visitCopyEs } from './visitCopy.ts';
 import { dinnerCopyEs } from './dinnerCopy.ts';
 import { rewardsCopyEs } from './rewardsCopy.ts';
 import { eatCopyEs } from './eatCopy.ts';
+import { menuCopyEs } from './menuCopy.ts';
 import { scanCopyEs } from './scanCopy.ts';
 import { whyCopyEs } from './whyCopy.ts';
 import { weekStoryCopyEs } from './weekStoryCopy.ts';
@@ -78,6 +79,7 @@ export const spanishCopy: Widen<Copy> = {
   rewards: rewardsCopyEs,
   eat: eatCopyEs,
   scan: scanCopyEs,
+  menu: menuCopyEs,
   recovery: recoveryCopyEs,
   muscle: muscleCopyEs,
   value: valueCopyEs,

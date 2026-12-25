@@ -34,6 +34,7 @@ export function SnapWindow({
   testID,
   busy = false,
   onPicture,
+  onLibrary,
   onFail,
   children,
 }: {
@@ -51,6 +52,8 @@ export function SnapWindow({
   testID: string;
   busy?: boolean;
   onPicture: (picture: Picture) => void;
+  /** Opens the phone's library itself, to take several at once. */
+  onLibrary?: () => void;
   onFail: () => void;
   /** What sits on the picture. */
   children?: ReactNode;
@@ -85,7 +88,8 @@ export function SnapWindow({
 
   return (
     <View style={[styles.window, { height }]}>
-      <CameraView ref={camera} style={styles.fill} facing="back" flash={flash ? 'on' : 'off'} onCameraReady={() => setReady(true)} />
+      {/* A photo from the library needs no camera, and may be here before there's leave to use one. */}
+      {still && !ready ? null : <CameraView ref={camera} style={styles.fill} facing="back" flash={flash ? 'on' : 'off'} onCameraReady={() => setReady(true)} />}
       {still ? (
         <Settle>
           <Image testID="snap-still" source={{ uri: still }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
@@ -106,12 +110,14 @@ export function SnapWindow({
       {still || reading ? null : (
         <LinearGradient colors={gradient.cameraFoot} style={styles.foot}>
           {hint ? (
-            <AppText variant="small" weight="semibold" tone="onDark" align="center">
-              {hint}
-            </AppText>
+            <View style={styles.hint}>
+              <AppText variant="small" weight="semibold" align="center">
+                {hint}
+              </AppText>
+            </View>
           ) : null}
           <View style={styles.controls}>
-            <Side testID={`${testID}-library`} icon="images-outline" label={copy.photos.fromLibrary} disabled={taking || busy} onPress={() => void pick()} />
+            <Side testID={`${testID}-library`} icon="images-outline" label={copy.photos.fromLibrary} disabled={taking || busy} onPress={onLibrary ?? (() => void pick())} />
             <Pressable
               testID={testID}
               accessibilityRole="button"
@@ -195,6 +201,8 @@ const styles = sheet(() => ({
   window: { borderRadius: radius.xl, overflow: 'hidden', backgroundColor: color.dark },
   fill: { flex: 1 },
   blink: { backgroundColor: color.bright },
+  // Words on their own card: a menu is often white, right up to the edges.
+  hint: { alignSelf: 'center', paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill, backgroundColor: color.surface },
   reading: {
     position: 'absolute',
     alignSelf: 'center',

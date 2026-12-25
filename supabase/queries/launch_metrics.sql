@@ -127,6 +127,22 @@ select e.event,
  group by e.event
  order by people desc, times desc;
 
+-- name: menu_scan_speed
+-- Menu Scan on people's own phones, by how many pages: how often it works, and
+-- how long it takes from tapping "Read the menu" to seeing it. One page should
+-- take 8 seconds or less.
+select coalesce((props->>'pages')::int, 0) as pages,
+       count(*) filter (where event = 'menu_scan_succeeded') as worked,
+       count(*) filter (where event = 'menu_scan_failed') as did_not,
+       round((percentile_cont(0.5) within group (order by (props->>'ms')::numeric) filter (where event = 'menu_scan_succeeded') / 1000)::numeric, 1) as usual_seconds,
+       round((percentile_cont(0.9) within group (order by (props->>'ms')::numeric) filter (where event = 'menu_scan_succeeded') / 1000)::numeric, 1) as slow_seconds,
+       round(avg((props->>'dishes')::numeric) filter (where event = 'menu_scan_succeeded'), 0) as dishes
+  from public.events
+ where event in ('menu_scan_succeeded', 'menu_scan_failed')
+   and occurred_at >= now() - interval '14 days'
+ group by 1
+ order by 1;
+
 -- name: plus_now
 -- Plus right now: on a free trial, paying, set to renew, and months given by friends.
 select (select count(*) from public.plus_subscriptions where active) as plus_active,

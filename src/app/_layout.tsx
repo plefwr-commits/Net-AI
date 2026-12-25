@@ -103,6 +103,7 @@ export default function RootLayout() {
             <Stack.Screen name="say" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="stop" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="out" options={{ animation: 'slide_from_bottom' }} />
+            <Stack.Screen name="menu" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="plus" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="freezes" options={{ animation: 'slide_from_bottom' }} />
             <Stack.Screen name="invite/index" options={{ animation: 'slide_from_bottom' }} />

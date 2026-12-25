@@ -19,6 +19,7 @@ import { resetLevelState } from '@/levels/levelState.ts';
 import { clearCoachNudgePrefs } from '@/reminders/coachNudgePrefs.ts';
 import { clearComebackNotePrefs } from '@/reminders/comebackNotePrefs.ts';
 import { clearSpots } from '@/eatingOut/spots.ts';
+import { clearLastMenu } from '@/menu/menuScan.ts';
 import { resetSlotPrefs } from '@/reminders/slotPrefs.ts';
 import { resetDraft } from '@/screens/setup/draftStore.ts';
 import { handsFreeStore } from '@/cook/chefStore.ts';
@@ -115,6 +116,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearCoachNudgePrefs(userId, { erase: options.eraseOutbox });
   await clearComebackNotePrefs(userId, { erase: options.eraseOutbox });
   await clearSpots(userId, { erase: options.eraseOutbox });
+  await clearLastMenu(userId, { erase: options.eraseOutbox });
   await clearMealPhotos(userId, { erase: options.eraseOutbox });
   momentStore.set(null);
   lastLogStore.set(null);

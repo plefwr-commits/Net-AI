@@ -116,8 +116,8 @@ describe('every AI request carries the language', () => {
   });
 
   it('from every place on the phone that asks Claude', () => {
-    const AI = ['scan-photo', 'coach-chat', 'voice-log', 'workout-ideas', 'eating-out', 'what-fits', 'recipe-link', 'meal-ideas', 'swap', 'swap-recipe'];
-    const files = ['src/log/api.ts', 'src/coach/coachChat.ts', 'src/voice/voiceRead.ts', 'src/workouts/workoutIdeasApi.ts', 'src/eatingOut/eatingOutRead.ts', 'src/home/whatFitsApi.ts', 'src/cook/recipeLink.ts', 'src/ideas/ideasApi.ts', 'src/swap/api.ts'];
+    const AI = ['scan-photo', 'coach-chat', 'voice-log', 'workout-ideas', 'eating-out', 'menu-scan', 'what-fits', 'recipe-link', 'meal-ideas', 'swap', 'swap-recipe'];
+    const files = ['src/log/api.ts', 'src/coach/coachChat.ts', 'src/voice/voiceRead.ts', 'src/workouts/workoutIdeasApi.ts', 'src/eatingOut/eatingOutRead.ts', 'src/menu/menuScan.ts', 'src/home/whatFitsApi.ts', 'src/cook/recipeLink.ts', 'src/ideas/ideasApi.ts', 'src/swap/api.ts'];
     const all = files.map(read).join('\n');
     for (const name of AI) expect([name, all.includes(`invoke('${name}'`)]).toEqual([name, true]);
     for (const f of files) expect([f, (read(f).match(/lang: currentLanguage\(\)/g) ?? []).length]).toEqual([f, f === 'src/swap/api.ts' ? 2 : 1]);

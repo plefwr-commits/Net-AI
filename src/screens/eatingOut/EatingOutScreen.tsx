@@ -1,4 +1,4 @@
-// Eating out (Stage 36). "Where are you eating?": snap the menu, type the place,
+// Eating out (Stage 36). "Where are you eating?": scan the menu, type the place,
 // order again at one of your spots, or tap the kind of food. Then your power
 // order: the orders there with the most protein, best first, each with
 // power-ups that add more. The top one starts in your order, so logging is one
@@ -10,7 +10,7 @@ import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 
-import { type CuisineKey, type EatingPrefs, orderTotals, type OrderLine } from '@core/eatingOut.ts';
+import { type CuisineKey, orderTotals, type OrderLine } from '@core/eatingOut.ts';
 
 import { track } from '@/analytics/index.ts';
 import { bootStore } from '@/boot/boot.ts';
@@ -24,38 +24,35 @@ import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
-import { carefulFood, useFeelGood } from '@/feelGood/feelGood.ts';
-import { logOrder, logSpotAgain, type OutRead, type PlaceRead, readCuisine, readMenu, readPlace } from '@/eatingOut/eatingOutRead.ts';
+import { logOrder, logSpotAgain, type OutRead, type PlaceRead, readCuisine, readPlace } from '@/eatingOut/eatingOutRead.ts';
 import { loadSpots, type Spot, useSpots } from '@/eatingOut/spots.ts';
+import { useEatingPrefs } from '@/eatingOut/useEatingPrefs.ts';
 import { refreshHome, useHomeData } from '@/home/homeData.ts';
 import { todayState } from '@/home/today.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { preparePhoto } from '@/log/api.ts';
 import { useOutboxOps } from '@/offline/index.ts';
-import { dropPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SayHero } from '@/screens/voice/SayHero.tsx';
 import { useStore } from '@/state/store.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
-import { CuisineGrid, MenuCamera, ReadingPlate, SpotCard } from './OutParts.tsx';
+import { CuisineGrid, ReadingPlate, SpotCard } from './OutParts.tsx';
 import { PickCard } from './PickCard.tsx';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 
 type Phase =
-  | { kind: 'pick'; notice: string | null }
-  | { kind: 'camera' }
-  | { kind: 'reading'; menu: boolean }
+  | { kind: 'pick' }
+  | { kind: 'reading' }
   | { kind: 'results'; read: OutRead }
   | { kind: 'unknown'; place: string; limit: boolean; scope: AiLimitScope | null };
 
 /** What's in the order: each added pick's key, with the power-ups on it. */
 type Order = Record<string, string[]>;
 
-const VIA_ICON: Record<OutRead['via'], IconName> = { ai: 'sparkles', menu: 'camera', guide: 'restaurant' };
+const VIA_ICON: Record<OutRead['via'], IconName> = { ai: 'sparkles', guide: 'restaurant' };
 
 function goHome() {
   if (router.canGoBack()) router.back();
@@ -74,15 +71,14 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
   const spots = useSpots();
   const boot = useStore(bootStore);
   // Opened with a place (from the coach): it's being read from the start.
-  const [phase, setPhase] = useState<Phase>(() => (params.place?.trim() ? { kind: 'reading', menu: false } : { kind: 'pick', notice: null }));
+  const [phase, setPhase] = useState<Phase>(() => (params.place?.trim() ? { kind: 'reading' } : { kind: 'pick' }));
   const [draft, setDraft] = useState(() => params.place ?? '');
   const [order, setOrder] = useState<Order>({});
   const alive = useRef(true);
 
-  const { topics } = useFeelGood();
   // Better help 3: while pregnant, only orders that are safe then.
-  const careful = profile !== null && carefulFood(profile, topics);
-  const prefs: EatingPrefs = { diet: profile?.diet ?? 'any', avoid: profile?.avoid ?? [], practices: profile?.practices ?? [], ...(careful ? { expecting: true } : {}) };
+  const prefs = useEatingPrefs();
+  const careful = prefs.expecting === true;
 
   function showResults(read: OutRead) {
     setOrder(read.picks.length > 0 ? { [read.picks[0].key]: [] } : {});
@@ -99,7 +95,7 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
   function findPlace(place: string) {
     const typed = place.trim();
     if (!typed) return;
-    setPhase({ kind: 'reading', menu: false });
+    setPhase({ kind: 'reading' });
     void readPlace(typed, prefs).then((r) => placeRead(typed, r));
   }
 
@@ -108,26 +104,8 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
     showResults(place ? { ...read, place } : read);
   }
 
-  async function menuShot(picture: { uri: string; width: number; height: number }) {
-    setPhase({ kind: 'reading', menu: true });
-    let notice: string = copy.eatingOut.menuFailed;
-    try {
-      const prepared = await preparePhoto(picture.uri, picture.width, picture.height);
-      // A menu isn't a meal: neither copy of it is kept.
-      dropPhoto({ uri: picture.uri });
-      dropPhoto({ uri: prepared.uri });
-      const result = await readMenu(prepared.base64, careful);
-      if (!alive.current) return;
-      if (result.status === 'ok') {
-        showResults(result.read);
-        return;
-      }
-      notice = result.status === 'not_menu' ? copy.eatingOut.notMenu : result.status === 'limit' ? copy.eatingOut.menuLimit : copy.eatingOut.menuFailed;
-    } catch {
-      // the photo couldn't be prepared: say so below
-    }
-    if (alive.current) setPhase({ kind: 'pick', notice });
-  }
+  /** The menu itself has its own screen: Menu Scan. */
+  const scanMenu = () => router.push('/menu');
 
   function openSpot(spot: Spot) {
     playHaptic('select');
@@ -186,7 +164,7 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
       });
       playHaptic('select');
     };
-    const notice = read.limit ? copy.eatingOut.limitGuide : read.picks.length === 0 ? (read.via === 'menu' ? copy.eatingOut.noMenuPicks : copy.eatingOut.noPicks) : read.picks.length < 3 && read.via === 'guide' ? copy.eatingOut.fewPicks : null;
+    const notice = read.limit ? copy.eatingOut.limitGuide : read.picks.length === 0 ? copy.eatingOut.noPicks : read.picks.length < 3 && read.via === 'guide' ? copy.eatingOut.fewPicks : null;
     const footer = (
       <View style={styles.footer}>
         <AppText weight="semibold" align="center" tone={lines.length > 0 ? 'protein' : 'muted'} testID="out-order">
@@ -206,7 +184,7 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
       </View>
     );
     return (
-      <Screen key="results" back={() => setPhase({ kind: 'pick', notice: null })} footer={footer}>
+      <Screen key="results" back={() => setPhase({ kind: 'pick' })} footer={footer}>
         <FadeIn style={styles.head}>
           <ScreenHeader title={read.place} kicker={copy.eatingOut.resultKicker} testID="out-place" />
           <View style={styles.via} testID="out-via">
@@ -241,8 +219,8 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
           </FadeIn>
         ))}
         <View style={styles.links}>
-          {read.via !== 'menu' ? <TextLink label={copy.eatingOut.snapInstead} onPress={() => setPhase({ kind: 'camera' })} testID="out-snap-instead" /> : null}
-          <TextLink label={copy.eatingOut.startOver} onPress={() => setPhase({ kind: 'pick', notice: null })} testID="out-start-over" />
+          <TextLink label={copy.eatingOut.snapInstead} onPress={scanMenu} testID="out-snap-instead" />
+          <TextLink label={copy.eatingOut.startOver} onPress={() => setPhase({ kind: 'pick' })} testID="out-start-over" />
         </View>
       </Screen>
     );
@@ -252,32 +230,22 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
   if (phase.kind === 'reading') {
     return (
       <Screen key="reading" center close={goHome}>
-        <ReadingPlate menu={phase.menu} />
-      </Screen>
-    );
-  }
-  if (phase.kind === 'camera') {
-    return (
-      <Screen key="camera" back={() => setPhase({ kind: 'pick', notice: null })} leaveID="out-camera-back">
-        <AppText variant="title" weight="bold" accessibilityRole="header">
-          {copy.eatingOut.snapTitle}
-        </AppText>
-        <MenuCamera onShot={(p) => void menuShot(p)} />
+        <ReadingPlate />
       </Screen>
     );
   }
   if (phase.kind === 'unknown') {
     return (
-      <Screen key="unknown" back={() => setPhase({ kind: 'pick', notice: null })} leaveID="out-start-over">
+      <Screen key="unknown" back={() => setPhase({ kind: 'pick' })} leaveID="out-start-over">
         <View style={styles.head} testID="out-unknown">
           <AppText variant="title" weight="bold" accessibilityRole="header">
             {copy.eatingOut.unknownTitle}
           </AppText>
-          <AppText tone="secondary">{phase.limit ? copy.eatingOut.menuLimit : copy.eatingOut.unknownLine}</AppText>
+          <AppText tone="secondary">{phase.limit ? copy.eatingOut.limit : copy.eatingOut.unknownLine}</AppText>
           <PlusLimitLink inline scope={phase.scope} from="eating-out" />
         </View>
         <CuisineGrid loved={profile?.kitchens ?? []} onPick={(c) => pickCuisine(c, phase.place)} />
-        <TextLink label={copy.eatingOut.snapInstead} onPress={() => setPhase({ kind: 'camera' })} testID="out-snap-instead" />
+        <TextLink label={copy.eatingOut.snapInstead} onPress={scanMenu} testID="out-snap-instead" />
       </Screen>
     );
   }
@@ -286,17 +254,12 @@ export function EatingOutScreen({ head }: { head?: ReactNode } = {}) {
   return (
     <Screen key="pick" back={head ? goHome : undefined} close={goHome} leaveID="out-back">
       {head ?? <ScreenHeader title={copy.eatingOut.title} kicker={copy.eatingOut.kicker} />}
-      {phase.notice ? (
-        <AppText tone="secondary" testID="out-notice">
-          {phase.notice}
-        </AppText>
-      ) : null}
       <SayHero
         testID="out-snap"
         title={copy.eatingOut.snapTitle}
         hint={copy.eatingOut.snapHint}
         icon="camera"
-        onPress={() => setPhase({ kind: 'camera' })}
+        onPress={scanMenu}
       />
       <View style={styles.typeRow}>
         <TextField

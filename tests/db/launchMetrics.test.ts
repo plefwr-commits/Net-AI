@@ -58,6 +58,7 @@ describe('Launch metrics', () => {
       'funnel_last_30_days',
       'logging_methods_last_14_days',
       'feature_use_last_14_days',
+      'menu_scan_speed',
       'plus_now',
       'daily_loggers_last_30_days',
     ]);
@@ -91,6 +92,20 @@ describe('Launch metrics', () => {
     expect(Object.keys(rows[0]!)).toEqual(['person', 'started', 'days_used', 'meals', 'from_a_photo', 'last_used']);
     expect(rows[0]).toMatchObject({ person: 'Person 1' });
     expect([rows[0]!.days_used, rows[0]!.meals, rows[0]!.from_a_photo].map(Number)).toEqual([4, 4, 4]);
+  });
+
+  it('says how long Menu Scan takes, by how many pages', async () => {
+    const id = await person(3, [0]);
+    const at = async (event: string, props: object) => void (await db.query('insert into public.events (user_id, event, props, occurred_at) values ($1, $2, $3, now())', [id, event, JSON.stringify(props)]));
+    for (const ms of [6000, 7000, 8000]) await at('menu_scan_succeeded', { pages: 1, dishes: 30, ms });
+    await at('menu_scan_failed', { pages: 1, reason: 'unreadable' });
+    await at('menu_scan_succeeded', { pages: 3, dishes: 90, ms: 11000 });
+    const { rows } = await db.query<Record<string, string>>(blocks().get('menu_scan_speed')!);
+    const seen = rows.map((r) => [r.pages, r.worked, r.did_not, r.usual_seconds, r.dishes].map(Number));
+    expect(seen).toEqual([
+      [1, 3, 1, 7, 30],
+      [3, 1, 0, 11, 90],
+    ]);
   });
 
   it('works out day 1 and day 7 rates exactly for one week of people', async () => {

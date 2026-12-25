@@ -108,8 +108,12 @@ US English in all app copy (fiber, color).
   free to keep scanning." Recipe taps are part of their swap and don't count.
 - Signed-in users: 40 AI actions per day. When reached: "You've hit today's AI
   limit. Search and barcode still work."
-- Resize photos to a max of 1024px (JPEG) on the phone before upload. The server
-  reads a photo once and never stores it.
+- Resize photos to a max of 1024px (JPEG) on the phone before upload, and a page of a
+  menu to 1568px so its small print can be read. The server reads a photo once and
+  never stores it.
+- A menu scan is one AI action, whatever its number of pages (see MENU.md). Its photos
+  are erased from the app once it's read; the dishes stay on the phone until the day
+  ends at 2am.
 - Meal photos are kept only on the person's own phone (`src/photos/`): the
   latest 500, one per meal, deleted with the meal, all of them erased by Delete
   account. They are never uploaded to keep, never in a share picture, a report

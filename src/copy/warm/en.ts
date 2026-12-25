@@ -604,11 +604,11 @@ export const warmCopy: Part<Copy> = {
     nudgesFailed: "Couldn't turn reminders on just now. Check your connection and tap again.",
   },
   eatingOut: {
-    snapHint: "I'll find you something good on it, with plenty of protein.",
+    snapHint: "I'll pick three good dishes on it for today.",
     reading: ['Reading the menu', 'Looking for protein', 'Finding easy extras', 'Choosing your order'],
     resultKicker: 'Your order',
     powerUpsTitle: 'Easy extras',
-    quickHint: "Snap the menu, and I'll find you something good.",
+    quickHint: "Scan the menu, and I'll find you something good.",
     logHint: 'Something good, wherever you are',
   },
   grab: {

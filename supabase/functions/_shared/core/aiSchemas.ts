@@ -3,6 +3,7 @@
 // once, then the screen shows its fallback.
 
 import { LINK_MAX_INGREDIENTS, LINK_MAX_POWER_UPS, LINK_MAX_STEPS } from './recipeLink.ts';
+import { MENU_PAGE_SCHEMA, type MenuPageAnswer, menuPageProblem } from './menuScan.ts';
 import { type Schema, s } from './schema.ts';
 import { VOICE_MAX_ITEMS } from './voiceMeal.ts';
 import { INTENSITIES, type Intensity, WORKOUT_ACTIVITIES, type WorkoutActivity } from './workouts.ts';
@@ -12,6 +13,8 @@ export interface AiResponseSpec<T> {
   schema: Schema;
   /** Extra rules beyond the shape. Returns a problem, or null when fine. */
   check?: (value: T) => string | null;
+  /** Its words are copied from something the person photographed (a menu), so the phrases Claude may not write are allowed: a "Cheat Day Burger" keeps its name. */
+  copied?: boolean;
 }
 
 const foodName = s.string({ minLength: 1, maxLength: 80 });
@@ -120,7 +123,7 @@ export interface EatingOutPick {
 export interface EatingOutResult {
   /** The place as people say it, or the kind of food ("Chipotle", "Thai food"). */
   place: string;
-  /** Empty when it isn't a place to eat or a menu. */
+  /** Empty when it isn't a place to eat. */
   picks: EatingOutPick[];
 }
 
@@ -155,6 +158,11 @@ export const eatingOutSpec: AiResponseSpec<EatingOutResult> = {
   }),
   check: (v) => (v.picks.some((p) => !fitsCalories(p) || p.power_ups.some((u) => !fitsCalories(u))) ? 'protein above calories' : null),
 };
+
+// ---------- Menu Scan ----------
+
+/** One photographed page of a menu. */
+export const menuPageSpec: AiResponseSpec<MenuPageAnswer> = { name: 'menu_scan', schema: MENU_PAGE_SCHEMA, check: menuPageProblem, copied: true };
 
 // ---------- Recipe from a link (Stage 38) ----------
 

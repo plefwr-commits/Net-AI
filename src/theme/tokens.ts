@@ -841,6 +841,10 @@ export const size = {
   photoCard: 160,
   photoHero: 240,
   photoSnapped: 216,
+  /** A photographed page of a menu: its width over its height. */
+  menuPage: 0.75,
+  /** The widest one gets, so the button under it stays on the screen. */
+  menuPageWidth: 170,
   /** The light that runs down a photo while it's read, and the white mat around a framed one. */
   photoScan: 72,
   /** The corners around a photo being read: their arms and how thick they are. And the glints on it. */
@@ -1317,6 +1321,9 @@ export const duration = {
   clueTurnSoft: 1000,
   clueNextSoft: 1300,
   clueBeckon: 2600,
+  /** Menu Scan's three cards: how long after one the next turns over, and when the full menu comes up under them. */
+  menuNext: 850,
+  menuRest: 3000,
   /** Something put away: sliding off, then the space it leaves closing up. */
   slideAway: 240,
   closeUp: 180,

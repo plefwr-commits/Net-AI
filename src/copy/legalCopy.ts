@@ -26,7 +26,7 @@ export interface LegalDoc {
   sections: readonly LegalSection[];
 }
 
-const UPDATED = 'Updated December 24, 2026';
+const UPDATED = 'Updated December 25, 2026';
 
 const privacy: LegalDoc = {
   kicker: 'Privacy policy',
@@ -62,9 +62,9 @@ const privacy: LegalDoc = {
       key: 'ai',
       title: 'What the AI sees',
       points: [
-        'Photo scans, Talk to log, Ask Coach, Eating out, Recipe from a link, Swap It, What fits next, Meal ideas and Workout ideas send what you asked about to Claude, an AI made by Anthropic.',
+        'Photo scans, Menu Scan, Talk to log, Ask Coach, Eating out, Recipe from a link, Swap It, What fits next, Meal ideas and Workout ideas send what you asked about to Claude, an AI made by Anthropic.',
         'Along with it goes what the answer needs to fit you, like your targets, what you have logged today and your eating style. When your plan says you are pregnant or breastfeeding, that goes too, so it only suggests food that is safe for you. Your name and email are never sent.',
-        'A photo you scan is shrunk on your phone and read once. Net AI\'s servers never store it. Net AI does not keep menu photos at all.',
+        'A photo you scan is shrunk on your phone and read once. Net AI\'s servers never store it. Photos of a menu are erased from the app as soon as the menu is read or you leave.',
         'Talk to log: your phone turns your voice into text (Apple speech on iPhone, Google speech on Android). Only the text reaches Net AI.',
         'Recipe from a link: Net AI\'s server opens the link to read the recipe.',
       ],
@@ -76,6 +76,7 @@ const privacy: LegalDoc = {
         'Steps and sleep from Apple Health or Health Connect. Net AI only reads them, and never uploads them.',
         'Your meal photos: the latest 500, so your meals show the real thing. They never go in a share picture, a report or a crew, and they are not counted in usage notes. The restaurant finish, which shows your food on a white plate the app draws, or cleans up your own plate, runs on your phone too, with no AI. Delete one or all of them, or stop keeping them, under Your plates in Settings. If your phone makes its own backup, your photos can be part of that backup.',
         'What you fix after a photo scan: what the scan said, and the name, size and numbers you logged instead, so the next photo of the same meal comes up right. None of it is ever sent, not to the AI and not as a usage event. See the list or forget any of it under What I\'ve learned.',
+        'The last menu you scanned: its dishes stay until the day ends at 2am, so you can open it again. Which dishes were on it is never a usage event.',
         'Ask Coach chats and what the coach remembers about you. Turn off Let the coach remember any time, and it keeps and sends nothing new.',
         'Feel checks (energy, mood and tummy) and Food and feel lab experiments. If you ask Coach something, it also sees your lab experiment and your clearest pattern, never the checks themselves.',
         'The feel-good check-in: how you slept, your energy, mood, stress, tummy and cravings, the help you asked for, and how often your meals bring iron, calcium and fiber. Your answers are never sent, not even as a usage event. If you ask Coach something, it only learns your clearest food and feel pattern, never the answers. If you follow your cycle or chose help with perimenopause, the check-in also asks how your body feels, and that answer is kept with it. Foods for today can write a question for Coach, and it goes only if you send it.',

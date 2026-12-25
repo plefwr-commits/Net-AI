@@ -2,7 +2,6 @@ import { type EatingOutDeps, handleEatingOut } from '../../supabase/functions/ea
 import type { EatingStyle } from '../../supabase/functions/_shared/core/personal.ts';
 import { MemoryUsageStore, ScriptedClaude, type FakeReply } from './fakes.ts';
 
-const JPEG = `/9j/${'A'.repeat(400)}`;
 const bowl = {
   name: 'Chicken burrito bowl',
   portion: '1 bowl',
@@ -23,8 +22,7 @@ function harness(replies: FakeReply[], options: { caller?: { userId: string; isG
     loadEating: async () => options.eating ?? null,
     usage,
     claude,
-    textModel: 'text-model',
-    visionModel: 'vision-model',
+    model: 'text-model',
     track: () => async () => undefined,
     nowMs: () => Date.parse('2026-12-07T15:00:00Z'),
   };
@@ -66,17 +64,6 @@ describe('Eating out (Edge Function)', () => {
     expect(usage.used('u1', 'user_daily', '2026-12-07')).toBe(1);
   });
 
-  it('reads a menu photo with the vision model, only from the menu', async () => {
-    const { call, claude } = harness([{ text: answer('Menu', [tacos]) }]);
-    const res = await call({ tz: 'UTC', image_base64: JPEG });
-    expect(res.body).toEqual({ status: 'ok', place: 'Menu', picks: [tacos] });
-    expect(claude.requests[0].model).toBe('vision-model');
-    const content = JSON.stringify(claude.requests[0].messages);
-    expect(content).toContain('"type":"image"');
-    expect(content).toContain('Pick only items on this menu');
-    expect(content).not.toContain('Where they are eating');
-  });
-
   it('retries a pick or power-up whose protein is more than its calories can hold, and power-ups that add none', async () => {
     const tooMuch = answer('Chipotle', [{ ...bowl, protein_g: 200, calories: 300 }]);
     const upTooMuch = answer('Chipotle', [{ ...bowl, power_ups: [{ name: 'Double chicken', adds: 'double chicken', calories: 20, protein_g: 32 }] }]);
@@ -95,7 +82,7 @@ describe('Eating out (Edge Function)', () => {
     expect((await call({ tz: 'UTC', place: 'Chipotle' })).body.picks).toEqual([bowl]);
   });
 
-  it('counts toward the guest limit, needs a place or a real photo, and refuses callers who are not signed in', async () => {
+  it('counts toward the guest limit, needs a place, and refuses callers who are not signed in', async () => {
     const guest = harness(Array.from({ length: 3 }, () => ({ text: answer('Chipotle', [bowl]) })), { caller: { userId: 'g1', isGuest: true } });
     for (let i = 0; i < 3; i++) expect((await guest.call({ tz: 'UTC', place: 'Chipotle' })).body.status).toBe('ok');
     expect((await guest.call({ tz: 'UTC', place: 'Chipotle' })).body).toEqual({ status: 'limit', scope: 'guest_lifetime' });
@@ -104,7 +91,8 @@ describe('Eating out (Edge Function)', () => {
     expect((await call({ tz: 'UTC', place: '' })).status).toBe(400);
     expect((await call({ tz: 'UTC', place: '1234' })).status).toBe(400);
     expect((await call({ tz: 'UTC' })).status).toBe(400);
-    expect((await call({ tz: 'UTC', image_base64: 'not a jpeg' })).status).toBe(400);
+    // A menu photo is Menu Scan's.
+    expect((await call({ tz: 'UTC', image_base64: `/9j/${'A'.repeat(400)}` })).status).toBe(400);
     expect((await call({ tz: 'UTC', place: 'Chipotle' }, false)).status).toBe(401);
     expect(claude.requests).toHaveLength(0);
   });

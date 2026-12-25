@@ -3,6 +3,7 @@
 // meal leads with its photo, which says where it stays and can be left out. The
 // scan's answer can be made right here: bigger or smaller, how much of it they
 // had, or Edit for the name and the numbers. It says when it remembered a fix.
+// A dish from a menu asks half, whole or another amount.
 
 import { type ReactNode, useState } from 'react';
 import { Pressable, View } from 'react-native';
@@ -40,7 +41,7 @@ export function confirmTotals(item: ConfirmItem, choice: ConfirmChoice) {
   };
 }
 
-function Chip({ label, selected, onPress, testID, quarter = false, fifth = false }: { label: string; selected: boolean; onPress: () => void; testID?: string; quarter?: boolean; fifth?: boolean }) {
+function Chip({ label, selected, onPress, testID, quarter = false, third = false, fifth = false }: { label: string; selected: boolean; onPress: () => void; testID?: string; quarter?: boolean; third?: boolean; fifth?: boolean }) {
   return (
     <Pressable
       testID={testID}
@@ -48,12 +49,37 @@ function Chip({ label, selected, onPress, testID, quarter = false, fifth = false
       accessibilityState={{ selected }}
       aria-checked={selected}
       onPress={onPress}
-      style={[styles.chip, quarter ? styles.quarter : null, fifth ? styles.fifth : null, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
+      style={[styles.chip, quarter ? styles.quarter : null, third ? styles.third : null, fifth ? styles.fifth : null, { borderColor: selected ? color.accent : color.border, backgroundColor: selected ? color.accentSoft : color.surface }]}
     >
-      <AppText variant="small" weight={selected ? 'semibold' : 'medium'}>
+      <AppText variant="small" weight={selected ? 'semibold' : 'medium'} align="center">
         {label}
       </AppText>
     </Pressable>
+  );
+}
+
+/** Every amount but the two that have their own chip. */
+const OTHER_STEPS: readonly number[] = SERVING_STEPS.filter((s) => s !== 0.5 && s !== 1);
+
+/** How much of a dish: half, whole, or another amount from a second row. */
+function DishAmount({ servings, onChange }: { servings: number; onChange: (servings: number) => void }) {
+  const custom = OTHER_STEPS.includes(servings);
+  const [asked, setAsked] = useState(custom);
+  return (
+    <>
+      <View style={[styles.chips, styles.steps]}>
+        <Chip fifth testID="confirm-half" label={copy.menu.half} selected={servings === 0.5} onPress={() => onChange(0.5)} />
+        <Chip fifth testID="confirm-whole" label={copy.menu.whole} selected={servings === 1} onPress={() => onChange(1)} />
+        <Chip fifth testID="confirm-other" label={copy.menu.other} selected={custom} onPress={() => setAsked(true)} />
+      </View>
+      {asked || custom ? (
+        <PopIn style={[styles.chips, styles.steps]}>
+          {OTHER_STEPS.map((step) => (
+            <Chip key={step} third testID={`confirm-servings-${step}`} label={formatServings(step)} selected={step === servings} onPress={() => onChange(step)} />
+          ))}
+        </PopIn>
+      ) : null}
+    </>
   );
 }
 
@@ -161,6 +187,7 @@ export function ConfirmMeal({
   const totals = confirmTotals(item, choice);
   const freshLight = useFreshLight();
   const scanned = item.source === 'photo';
+  const fromMenu = item.source === 'menu';
   const portion = chosenPortion(item, choice);
   const steps = scanned && HAD_STEPS.includes(choice.servings) ? HAD_STEPS : SERVING_STEPS;
   return (
@@ -200,6 +227,11 @@ export function ConfirmMeal({
               {portion.label}
             </AppText>
           ) : null}
+          {item.printedName ? (
+            <AppText tone="secondary" testID="confirm-printed-name">
+              {item.printedName}
+            </AppText>
+          ) : null}
         </Title>
         {onEdit ? (
           <Pressable
@@ -219,14 +251,14 @@ export function ConfirmMeal({
       {last && onUseScan ? <LastTime fix={last} item={item} onUseScan={onUseScan} /> : null}
       {item.isEstimate ? (
         <AppText variant="small" tone="secondary" testID="confirm-estimate">
-          {copy.log.estimate}
+          {item.printedCalories && !numbersOff ? copy.menu.printedCalories : copy.log.estimate}
         </AppText>
       ) : null}
       {numbersOff ? null : <Totals calories={totals.calories} protein={totals.protein} arrived={arrived} />}
 
       {scanned ? <PlateSizer name={item.name} size={choice.size} onChange={(next) => onChange({ ...choice, size: next })} /> : null}
 
-      {scanned ? null : item.portions.length > 1 ? (
+      {scanned || fromMenu ? null : item.portions.length > 1 ? (
         <View style={styles.group}>
           <AppText variant="small" weight="semibold">
             {copy.log.portionLabel}
@@ -251,19 +283,23 @@ export function ConfirmMeal({
         <AppText variant="small" weight="semibold">
           {scanned ? copy.scan.had : copy.log.howMuch}
         </AppText>
-        <View style={[styles.chips, styles.steps]}>
-          {steps.map((step) => (
-            <Chip
-              key={step}
-              testID={`confirm-servings-${step}`}
-              quarter={steps === SERVING_STEPS}
-              fifth={steps === HAD_STEPS}
-              label={steps === SERVING_STEPS || step < 1 ? formatServings(step) : step === 1 ? copy.scan.hadAll : copy.scan.hadTwice}
-              selected={step === choice.servings}
-              onPress={() => onChange({ ...choice, servings: step })}
-            />
-          ))}
-        </View>
+        {fromMenu ? (
+          <DishAmount servings={choice.servings} onChange={(servings) => onChange({ ...choice, servings })} />
+        ) : (
+          <View style={[styles.chips, styles.steps]}>
+            {steps.map((step) => (
+              <Chip
+                key={step}
+                testID={`confirm-servings-${step}`}
+                quarter={steps === SERVING_STEPS}
+                fifth={steps === HAD_STEPS}
+                label={steps === SERVING_STEPS || step < 1 ? formatServings(step) : step === 1 ? copy.scan.hadAll : copy.scan.hadTwice}
+                selected={step === choice.servings}
+                onPress={() => onChange({ ...choice, servings: step })}
+              />
+            ))}
+          </View>
+        )}
       </View>
 
       {willRemember ? (
@@ -353,6 +389,7 @@ const styles = sheet(() => ({
   steps: { gap: spacing.xs },
   /** Eight steps in two even rows of four. */
   quarter: { flexGrow: 1, flexBasis: '22%', paddingHorizontal: spacing.xs },
+  third: { flexGrow: 1, flexBasis: '30%', paddingHorizontal: spacing.xs },
   fifth: { flex: 1, paddingHorizontal: spacing.xs },
   chip: {
     minHeight: size.touchMin,

@@ -16,9 +16,25 @@ import { type Picture, pickPhoto } from '@/photos/pickPhoto.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
-export function CameraGate({ children, onPicture }: { children: ReactNode; onPicture?: (picture: Picture) => void }) {
+export function CameraGate({
+  children,
+  onPicture,
+  onLibrary,
+  pictured = false,
+  top,
+}: {
+  children: ReactNode;
+  onPicture?: (picture: Picture) => void;
+  /** Opens the phone's library itself, to take several at once. */
+  onLibrary?: () => void;
+  /** There's a picture already (from the library), so nothing here needs the camera. */
+  pictured?: boolean;
+  /** Sits at the top of the card, where it sits on the camera. */
+  top?: ReactNode;
+}) {
   const [permission, requestPermission] = useCameraPermissions();
   const minHeight = cameraHeight(useWindowDimensions().height);
+  if (pictured) return <>{children}</>;
   if (!permission) return <View style={{ minHeight }} />;
   if (permission.granted) return <>{children}</>;
   async function pick() {
@@ -27,6 +43,7 @@ export function CameraGate({ children, onPicture }: { children: ReactNode; onPic
   }
   return (
     <View style={[styles.card, { minHeight }]} testID="camera-gate">
+      {top}
       <View style={styles.tile}>
         <Icon name="camera" tint={color.accent} big />
       </View>
@@ -36,7 +53,7 @@ export function CameraGate({ children, onPicture }: { children: ReactNode; onPic
       <View style={styles.actions}>
         {permission.canAskAgain ? <PrimaryButton testID="camera-allow" label={copy.log.allowCamera} onPress={() => void requestPermission()} /> : null}
         {!permission.canAskAgain && Platform.OS !== 'web' ? <PrimaryButton testID="camera-settings" label={copy.voice.openSettings} onPress={() => void Linking.openSettings()} /> : null}
-        {onPicture ? <TextLink testID="camera-gate-library" label={copy.photos.fromLibrary} onPress={() => void pick()} /> : null}
+        {onPicture || onLibrary ? <TextLink testID="camera-gate-library" label={copy.photos.fromLibrary} onPress={onLibrary ?? (() => void pick())} /> : null}
       </View>
     </View>
   );

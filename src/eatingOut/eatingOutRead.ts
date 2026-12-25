@@ -5,8 +5,7 @@
 // (no AI). A place typed by name goes to Claude first (the eating-out Edge
 // Function, one AI action), which knows chains and their menus; past the
 // limit, or when Claude can't answer, the guide for the kind of place it sounds
-// like answers instead. A menu photo needs Claude: it reads what's actually on
-// that menu.
+// like answers instead. A photo of a menu is Menu Scan's (menu/menuScan.ts).
 
 import type { EatingOutPick } from '@core/aiSchemas.ts';
 import type { AiLimitScope } from '@core/aiLimits.ts';
@@ -23,7 +22,7 @@ import { logMeals } from '@/meals/mealActions.ts';
 import { saveSpot, type Spot } from './spots.ts';
 import { currentLanguage } from '@/copy/languageState.ts';
 
-export type OutVia = 'ai' | 'menu' | 'guide';
+export type OutVia = 'ai' | 'guide';
 
 export interface OutRead {
   /** The heading: the place as typed or as Claude names it, or the kind of food. */
@@ -37,13 +36,12 @@ export interface OutRead {
 }
 
 export type PlaceRead = { status: 'ok'; read: OutRead } | { status: 'unknown'; limit: AiLimitScope | null };
-export type MenuRead = { status: 'ok'; read: OutRead } | { status: 'not_menu' } | { status: 'limit'; scope: AiLimitScope } | { status: 'failed' };
 
 type AiAnswer = { status: 'ok'; place: string; picks: EatingOutPick[] } | { status: 'limit'; scope: AiLimitScope } | { status: 'fallback' };
 
-async function askClaude(body: { place: string } | { image_base64: string }): Promise<AiAnswer> {
+async function askClaude(place: string): Promise<AiAnswer> {
   try {
-    const { data, error } = await getSupabase().functions.invoke('eating-out', { timeout: AI_WAIT_MS['eating-out'], body: { tz: deviceTimeZone(), lang: currentLanguage(), ...body } });
+    const { data, error } = await getSupabase().functions.invoke('eating-out', { timeout: AI_WAIT_MS['eating-out'], body: { tz: deviceTimeZone(), lang: currentLanguage(), place } });
     if (error || !data) return { status: 'fallback' };
     if (data.status === 'ok' && Array.isArray(data.picks)) return { status: 'ok', place: typeof data.place === 'string' ? data.place : '', picks: data.picks as EatingOutPick[] };
     if (data.status === 'limit') return { status: 'limit', scope: data.scope as AiLimitScope };
@@ -84,7 +82,7 @@ export function readCuisine(cuisine: CuisineKey, prefs: EatingPrefs): OutRead {
 /** A place by name: Claude first, then the guide for the kind of place it sounds like. */
 export async function readPlace(place: string, prefs: EatingPrefs): Promise<PlaceRead> {
   const cuisine = cuisineFor(place);
-  const answer = await askClaude({ place });
+  const answer = await askClaude(place);
   const picks = answer.status === 'ok' ? fromAi(answer.picks, prefs.expecting) : [];
   if (answer.status === 'ok' && picks.length > 0) {
     const read: OutRead = { place: answer.place || place, cuisine, picks, via: 'ai', limit: null };
@@ -95,17 +93,6 @@ export async function readPlace(place: string, prefs: EatingPrefs): Promise<Plac
   if (!cuisine) return { status: 'unknown', limit };
   const read: OutRead = { place, cuisine, picks: guidePicks(cuisine, prefs), via: 'guide', limit };
   track('eating_out_read', { via: 'guide', picks: read.picks.length });
-  return { status: 'ok', read };
-}
-
-/** A menu photo (a resized JPEG): Claude reads what's on it. */
-export async function readMenu(imageBase64: string, expecting = false): Promise<MenuRead> {
-  const answer = await askClaude({ image_base64: imageBase64 });
-  if (answer.status === 'limit') return { status: 'limit', scope: answer.scope };
-  if (answer.status === 'fallback') return { status: 'failed' };
-  if (answer.picks.length === 0) return { status: 'not_menu' };
-  const read: OutRead = { place: answer.place || copy.eatingOut.menuPlace, cuisine: cuisineFor(answer.place), picks: fromAi(answer.picks, expecting), via: 'menu', limit: null };
-  track('eating_out_read', { via: 'menu', picks: read.picks.length });
   return { status: 'ok', read };
 }
 

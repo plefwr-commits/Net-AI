@@ -34,7 +34,7 @@ describe('the "+" quick-log menu', () => {
     await render(<QuickAddSheet />);
     const text = allText(screen.toJSON()).join(' | ');
     expect(text).toContain('Eating out');
-    expect(text).toContain('Snap the menu. Get your top protein order.');
+    expect(text).toContain('Scan the menu. Get your top protein order.');
     await fireEvent.press(screen.getByTestId('quick-out'));
     expect(router.push).toHaveBeenCalledWith({ pathname: '/out', params: { from: 'quick' } });
     expect(quickAddStore.get()).toBe(false);

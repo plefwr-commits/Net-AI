@@ -1,6 +1,6 @@
 // Eating out (Stage 36): the pieces around the orders. The kind-of-food grid
-// (tiles pop in one after another), the plate that spins while a place or menu
-// is read, a spot from "Your spots" with Order again, and the menu camera.
+// (tiles pop in one after another), the plate that spins while a place is
+// looked up, and a spot from "Your spots" with Order again.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useState } from 'react';
@@ -22,10 +22,6 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { perLook } from '@/theme/perLook.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, gradient, opacity, radius, size, spacing } from '@/theme/tokens.ts';
-
-import type { Picture } from '@/photos/pickPhoto.ts';
-import { CameraGate } from '@/screens/log/CameraGate.tsx';
-import { SnapWindow } from '@/screens/photos/SnapWindow.tsx';
 
 /** The sparks around the reading plate: every gold in turn. */
 const SPARKS = perLook(() => [color.protein, color.energy, color.swap, color.gold] as const);
@@ -75,7 +71,7 @@ export function CuisineGrid({ loved = [], onPick }: { loved?: readonly Kitchen[]
 }
 
 /** A plate that spins a ring of sparks while the lines below take turns. Still with Reduce Motion. */
-export function ReadingPlate({ menu }: { menu: boolean }) {
+export function ReadingPlate() {
   const reduceMotion = useReduceMotion();
   const [spin] = useState(() => new Animated.Value(0));
   const [line, setLine] = useState(0);
@@ -109,7 +105,7 @@ export function ReadingPlate({ menu }: { menu: boolean }) {
           ))}
         </Animated.View>
         <LinearGradient colors={gradient.protein} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.plate}>
-          <Icon name={menu ? 'camera' : 'restaurant'} tint={color.onPrimary} big />
+          <Icon name="restaurant" tint={color.onPrimary} big />
         </LinearGradient>
       </View>
       <AppText variant="bodyLarge" weight="semibold" align="center" accessibilityLiveRegion="polite">
@@ -149,17 +145,6 @@ export function SpotCard({ spot, index, onAgain, onOpen }: { spot: Spot; index: 
         </AppText>
       </Pressable>
     </Pressable>
-  );
-}
-
-/** The menu camera: fit the menu in the frame, then read it. */
-export function MenuCamera({ onShot }: { onShot: (picture: Picture) => void }) {
-  return (
-    <View testID="out-camera">
-      <CameraGate onPicture={onShot}>
-        <SnapWindow testID="out-shoot" label={copy.eatingOut.shoot} hint={copy.eatingOut.cameraHint} onPicture={onShot} onFail={() => {}} />
-      </CameraGate>
-    </View>
   );
 }
 

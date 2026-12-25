@@ -9,7 +9,9 @@
 // (Stage 32); past the limit, the phone's built-in coach answers instead.
 // Talk to log reads one thing said as one action (Stage 34); past the limit,
 // the phone looks each food up in the food list instead.
-// Eating out reads one place or one menu photo as one action (Stage 36); past
+// Menu Scan reads one to three photos of a menu as one action; photos that can't
+// be read cost nothing.
+// Eating out reads one place as one action (Stage 36); past
 // the limit, the built-in guide for that kind of place answers instead.
 // Recipe from a link reads one link or pasted caption as one action (Stage 38);
 // a link that can't be opened costs nothing, and past the limit a page's own
@@ -28,7 +30,7 @@ export const FREE_AI_ACTIONS_PER_DAY = 5;
 export type AiPlan = 'open' | 'free' | 'plus';
 
 /** Calls that use up an AI action. */
-export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out', 'recipe_link'] as const;
+export const COUNTED_AI_ACTIONS = ['photo_scan', 'swap', 'what_fits', 'meal_ideas', 'workout_ideas', 'coach_chat', 'voice_log', 'eating_out', 'recipe_link', 'menu_scan'] as const;
 export type CountedAiAction = (typeof COUNTED_AI_ACTIONS)[number];
 
 export type AiLimitScope = 'guest_lifetime' | 'user_daily' | 'free_daily';

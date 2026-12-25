@@ -12,7 +12,6 @@ import { copy } from '@/copy/en-US.ts';
 import { clearSpots, saveSpot, spotsStore } from '@/eatingOut/spots.ts';
 import { homeDataStore } from '@/home/homeData.ts';
 import { getSupabase } from '@/lib/supabase.ts';
-import { preparePhoto } from '@/log/api.ts';
 import { setOutboxForTests } from '@/offline/index.ts';
 import type { Outbox } from '@/offline/outbox.ts';
 import { cacheProfile, type Profile, profileStore } from '@/profile/profile.ts';
@@ -21,22 +20,6 @@ import { EatingOutScreen } from '@/screens/eatingOut/EatingOutScreen.tsx';
 import { meal, profile, SwitchableServer, testOutbox } from './fixtures.ts';
 import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
 
-jest.mock('expo-camera', () => {
-  const React = require('react');
-  const { View } = require('react-native');
-  const CameraView = React.forwardRef(function CameraView(props: Record<string, unknown>, ref: unknown) {
-    React.useImperativeHandle(ref, () => ({
-      takePictureAsync: async () => ({ uri: 'file:///menu.jpg', width: 4032, height: 3024 }),
-    }));
-    const ready = React.useEffectEvent(() => (props.onCameraReady as (() => void) | undefined)?.());
-    React.useEffect(() => {
-      ready();
-    }, []);
-    return React.createElement(View, { testID: 'camera' });
-  });
-  return { CameraView, useCameraPermissions: () => [{ granted: true, canAskAgain: true }, jest.fn()] };
-});
-jest.mock('@/log/api.ts', () => ({ preparePhoto: jest.fn(async () => ({ base64: '/9j/menu', uri: 'file:///menu-small.jpg' })) }));
 jest.mock('@/lib/supabase.ts', () => {
   const rpc = jest.fn();
   const invoke = jest.fn(async () => ({ data: { status: 'fallback' }, error: null }));
@@ -305,36 +288,14 @@ describe('Eating out (Stage 36)', () => {
     expect(label('out-place')).toBe('Chipotle');
   });
 
-  it('snapping a menu reads what is on it', async () => {
-    invoke.mockResolvedValue({ data: { ...chipotle, place: 'Lucky Noodle' }, error: null });
+  it("the menu itself is Menu Scan's, from the first page and from the picks", async () => {
     await open();
     await press('out-snap');
-    expect(screen.getByTestId('out-camera')).toBeTruthy();
-    expect(text()).toContain(copy.eatingOut.cameraHint);
-    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
-    await press('out-shoot');
-    expect(preparePhoto).toHaveBeenCalledWith('file:///menu.jpg', 4032, 3024);
-    expect(invoke).toHaveBeenCalledWith('eating-out', { timeout: expect.any(Number), body: { tz: expect.any(String), lang: 'en', image_base64: '/9j/menu' } });
-    expect(label('out-place')).toBe('Lucky Noodle');
-    expect(label('out-via')).toContain(copy.eatingOut.via.menu);
-    expect(screen.queryByTestId('out-snap-instead')).toBeNull();
-    expect(track).toHaveBeenCalledWith('eating_out_read', { via: 'menu', picks: 3 });
-  });
-
-  it("a photo that isn't a menu, or a menu it can't read, goes back with a note", async () => {
-    invoke.mockResolvedValue({ data: { status: 'ok', place: '', picks: [] }, error: null });
-    await open();
-    await press('out-snap');
-    await press('out-shoot');
-    expect(label('out-notice')).toBe(copy.eatingOut.notMenu);
-    invoke.mockResolvedValue({ data: { status: 'limit', scope: 'day' }, error: null });
-    await press('out-snap');
-    await press('out-shoot');
-    expect(label('out-notice')).toBe(copy.eatingOut.menuLimit);
-    invoke.mockRejectedValue(new Error('offline'));
-    await press('out-snap');
-    await press('out-shoot');
-    expect(label('out-notice')).toBe(copy.eatingOut.menuFailed);
+    expect(router.push).toHaveBeenLastCalledWith('/menu');
+    await press('out-cuisine-pizza');
+    await press('out-snap-instead');
+    expect(router.push).toHaveBeenCalledTimes(2);
+    expect(invoke).not.toHaveBeenCalled();
   });
 
   it('works the same with Reduce Motion', async () => {

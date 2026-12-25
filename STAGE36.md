@@ -13,8 +13,8 @@ top order is already in, so logging the whole thing is one tap.
 Opened from the "+" menu (**Eating out**, under Just say it), from Log food (**Eating
 out?**), or from the coach. Four ways in:
 
-- **Snap the menu**: point the camera at a menu and tap Read this menu. Claude reads
-  what's actually on it and picks from those dishes only.
+- **Scan the menu**: opens Menu Scan (MENU.md), which took the place of the menu camera
+  this stage came with.
 - **Type the place**: "Chipotle", "the Thai place", "a diner". Claude knows chains and
   their menus. If it can't answer, a name that sounds like a kind of food (Taco Bell,
   Five Guys, Olive Garden) gets that kind's picks. A place it can't place at all asks
@@ -25,14 +25,13 @@ out?**), or from the coach. Four ways in:
   Pizza, Sushi, Chinese, Indian, Thai, Italian, Steak, Breakfast, Greek, Subs, Chicken,
   Coffee, Bowls, BBQ). These answer instantly from the built-in guide, no AI.
 
-While a place or menu is read, a plate spins a ring of sparks with "Hunting for protein",
+While a place is read, a plate spins a ring of sparks with "Hunting for protein",
 "Stacking power-ups", "Ranking your orders".
 
 ## Your power order
 
 - The place, and where the picks came from: **Picked for you by your coach** (Claude),
-  **Straight from this menu** (a photo) or **Top protein picks for this kind of place**
-  (the guide).
+  **Top protein picks for this kind of place** (the guide).
 - Each order: its name, portion, calories (only if calories are shown), why it's high
   in protein, and a protein pill. The top one wears **Most protein**; the rest are
   ranked #2, #3...
@@ -44,7 +43,7 @@ While a place or menu is read, a plate spins a ring of sparks with "Hunting for 
 - Log my order logs each dish as its own meal, named with its power-ups ("Chicken
   fajitas with black beans"), marked as an estimate, then goes back to Home, which
   celebrates the whole order at once. The place is saved to Your spots.
-- **Snap the menu instead** and **Somewhere else** sit under the picks.
+- **Scan the menu instead** and **Somewhere else** sit under the picks.
 
 ## Ask Coach knows
 
@@ -58,7 +57,7 @@ While a place or menu is read, a plate spins a ring of sparks with "Hunting for 
 
 - The guide only shows dishes and power-ups that fit your eating style, what you avoid
   and your practices (vegan Mexican is the Sofritas tofu bowl; no shellfish means no
-  shrimp power-up). When few fit, it says so and offers the menu camera.
+  shrimp power-up). When few fit, it says so and offers Menu Scan.
 - Claude gets the same eating style and is told to pick only what fits.
 
 ## Rules
@@ -66,7 +65,7 @@ While a place or menu is read, a plate spins a ring of sparks with "Hunting for 
 - Power-ups only add protein. Nothing suggests skipping a side, eating less or "lighter"
   choices. The AI's text goes through the same banned-word check as every AI answer.
 - Never left, remaining, budget or goal. Protein only Homes never see calories here.
-- One amber button (Log my order, or Read this menu on the camera).
+- One amber button (Log my order).
 - Reduce Motion: no pop-in, no bump, no spin, and the reading line stays put.
 - Your spots stay on the phone, per account, six at most, and are wiped by Delete
   account.
@@ -81,12 +80,11 @@ While a place or menu is read, a plate spins a ring of sparks with "Hunting for 
 - `core/aiSchemas.ts`: `eatingOutSpec` (0 to 6 picks, up to 3 power-ups each, protein
   can't be more than the calories allow). `prompts.ts`: `EATING_OUT_SYSTEM`,
   `eatingOutContent`. `core/aiLimits.ts`: the `eating_out` action.
-- Edge Function `eating-out`: a place by name (text model) or a menu photo (vision
-  model), one counted AI action, with the person's eating style. Returns ok, limit or
+- Edge Function `eating-out`: a place by name (text model), one counted AI action, with the person's eating style. Returns ok, limit or
   fallback. `_shared/image.ts` holds the JPEG checks shared with `scan-photo`.
 - Phone: `eatingOut/eatingOutRead.ts` (Claude first, the guide after; logging an order),
   `eatingOut/spots.ts` (Your spots). Screens: `screens/eatingOut/EatingOutScreen.tsx`
-  (route `/out`), `OutParts.tsx` (the grid, the plate, spot cards, the menu camera),
+  (route `/out`), `OutParts.tsx` (the grid, the plate, spot cards),
   `PickCard.tsx`. Entries in `QuickAddSheet`, `LogFoodScreen` and the coach (`out`
   topic and action).
 - Events: `eating_out_opened` (from), `eating_out_read` (via, picks),
@@ -102,7 +100,5 @@ While a place or menu is read, a plate spins a ring of sparks with "Hunting for 
   work right away. Typing a place and the coach's answers use Claude once the server
   steps below are done (until then a place that sounds like a kind of food still gets
   picks).
-- The menu camera needs the phone app (any build since Stage 34), or a browser with a
-  camera.
 - Server: apply migration `20261229000100_stage36_eating_out_events.sql` and deploy the
   `eating-out` Edge Function (it uses the same `ANTHROPIC_API_KEY` secret).

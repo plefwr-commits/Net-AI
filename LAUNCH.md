@@ -26,7 +26,7 @@ New features are on hold until real people are using the app and the numbers in
 
 Until this is done, the server is missing the database changes and Edge Functions from
 recent stages. The app works around what it can (plants and fiber stay on
-the phone, Eating out and Just say it use their built-in guides), but Recipe from a link,
+the phone, Eating out and Just say it use their built-in guides), but Menu Scan, Recipe from a link,
 invites and Plus can't work until it's done.
 
 1. [Supabase access tokens](https://supabase.com/dashboard/account/tokens),
@@ -200,6 +200,7 @@ Editor** and run it:
 | `funnel_last_30_days` | Setup, first meal, first scan, 3 days, Plus seen, Plus started, paid | The biggest drop is the next fix |
 | `logging_methods_last_14_days` | Photo, search, barcode and the rest | Photo on top |
 | `feature_use_last_14_days` | What people actually touch | The bottom of this list is what to hide |
+| `menu_scan_speed` | How long Menu Scan takes, and how often it can't read one | 8 seconds or less for one page |
 | `plus_now` | Trials, paying, renewing, friends' months | Trial to paid above 30% |
 | `daily_loggers_last_30_days` | The trend line | Going up |
 
