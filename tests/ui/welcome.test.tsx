@@ -8,7 +8,8 @@ import { track } from '@/analytics/index.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { copy } from '@/copy/en-US.ts';
 import { speakForTests } from '@/copy/languageState.ts';
-import { WELCOME_FEELINGS, WelcomeScreen } from '@/screens/setup/WelcomeScreen.tsx';
+import { WELCOME_FEELINGS } from '@/screens/setup/welcomeFeelings.ts';
+import { WelcomeScreen } from '@/screens/setup/WelcomeScreen.tsx';
 
 import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
 

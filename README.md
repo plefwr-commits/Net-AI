@@ -112,6 +112,14 @@ EXPO_PUBLIC_SUPABASE_URL=https://<project>.supabase.co EXPO_PUBLIC_SUPABASE_ANON
 `web:pages` sets `experiments.baseUrl` to `/Net-AI` (web only), copies `index.html` to
 `404.html` so links to any screen open, and adds `.nojekyll` so Pages serves `_expo/`.
 
+**The website's home page** shows people who have never heard of Net AI what it does, with a
+button that opens the app: https://plefwr-commits.github.io/Net-AI/about/ in English and
+https://plefwr-commits.github.io/Net-AI/about/es/ in Spanish. The app itself stays at the
+web link. It's a plain page with no scripts and no trackers, made by `scripts/site`: the
+words are in `words.ts`, the layout in `page.ts` (colors, flowers and food drawings come
+from the app). After the app changes, `npm run store:pictures` and then
+`npm run site:pictures` take its screens again.
+
 ## Layout
 
 ```

@@ -92,6 +92,17 @@ const SCREENS = {
     storage: { 'net-ai/glp1/v1': { on: true, form: 'weekly', shotDay: 1, tummy: [], shieldDays: [] } },
     act: (page) => scrollTo(page, 'glp1-today'),
   },
+  // These two are for the website's home page (scripts/site). They aren't in a store picture.
+  today: { route: '/home', storage: (lang) => hers(lang), act: (page) => scrollTo(page, 'feel-good-card', 106) },
+  dinner: {
+    route: '/eat?when=tonight',
+    storage: (lang) => ({ ...hers(lang), 'net-ai/dinner/v1': { table: { grownups: 2, kids: 1 } } }),
+    // The dish turns up by itself, now that it knows who's at the table.
+    async act(page) {
+      await page.waitForSelector(id('dinner-cook'));
+      await settle(page, 1200);
+    },
+  },
   garden: { route: '/garden', pieces: { 'garden-bed': [id('garden-bed')] } },
 };
 export const SCREEN_NAMES = Object.keys(SCREENS);

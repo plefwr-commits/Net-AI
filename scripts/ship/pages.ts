@@ -1,6 +1,6 @@
 // Checks a GitHub Pages build before it goes live: every file the page asks
 // for is there under the repository path, the 404 fallback is in place, the
-// privacy and terms pages are there (Stage 42), and the bundle knows which
+// privacy and terms pages are there (Stage 42), the home page has its pictures, and the bundle knows which
 // Supabase project to call.
 
 import fs from 'node:fs';
@@ -26,6 +26,19 @@ export function checkPagesBuild(dir: string, base: string, supabaseUrl: string):
   }
   for (const page of ['privacy', 'terms']) {
     if (!fs.existsSync(path.join(dir, page, 'index.html'))) problems.push(`${page}/index.html is missing, and the stores link to it`);
+  }
+
+  // The website's home page (scripts/site), and every picture and font on it.
+  for (const page of ['about', 'about/es']) {
+    const file = path.join(dir, page, 'index.html');
+    if (!fs.existsSync(file)) {
+      problems.push(`${page}/index.html is missing, and people get the link to it`);
+      continue;
+    }
+    const files = new Set([...fs.readFileSync(file, 'utf8').matchAll(/[("](\/[^\s"()]*\.(?:webp|jpg|png|ttf))/g)].map((match) => match[1]));
+    for (const url of files) {
+      if (!url.startsWith(`${base}/`) || !fs.existsSync(path.join(dir, url.slice(base.length + 1)))) problems.push(`${url} is on ${page} but not in the build`);
+    }
   }
 
   const html = fs.readFileSync(index, 'utf8');

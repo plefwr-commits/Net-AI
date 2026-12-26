@@ -24,7 +24,8 @@ const UNIT = 440;
 // The look everyone meets first.
 const { palette, flower } = lookTokens('blush');
 
-const status = (time) => `
+/** The time, signal and battery, at the phone's own size. */
+export const status = (time) => `
   <div class="status"><b>${time}</b><svg width="67" height="13" viewBox="0 0 67 13" fill="${palette.ink}">
     <rect x="0" y="8" width="3" height="4.5" rx="1"/><rect x="4.7" y="5.7" width="3" height="6.8" rx="1"/><rect x="9.4" y="3.2" width="3" height="9.3" rx="1"/><rect x="14.1" y=".6" width="3" height="11.9" rx="1"/>
     <g fill="none" stroke="${palette.ink}" stroke-width="1.7" stroke-linecap="round"><path d="M23.2 4.6a9.6 9.6 0 0 1 13 0"/><path d="M25.7 7.4a6 6 0 0 1 8 0"/></g><circle cx="29.7" cy="10.7" r="1.6"/>

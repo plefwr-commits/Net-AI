@@ -32,6 +32,7 @@ describe('the food drawings', () => {
       ['Steak with sweet potato and green beans', 'steak'],
       ['Turkey chili with beans', 'soup'],
       ['Chicken burrito bowl', 'salad'],
+      ['Tazón de burrito con pollo', 'salad'],
       ['Turkey burrito', 'wrap'],
       ['Berry protein oatmeal', 'yogurt'],
       ['Spinach and feta omelette', 'egg'],

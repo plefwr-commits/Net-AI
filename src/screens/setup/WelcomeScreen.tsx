@@ -7,7 +7,6 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 
-import type { FeelLevel, Need } from '@core/feelGood.ts';
 import { RECIPES } from '@core/recipes.ts';
 
 import { foodArtFor } from '@/art/foodArtFor.ts';
@@ -24,13 +23,8 @@ import { playHaptic } from '@/lib/haptics.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, feelFace, lineHeight, opacity, radius, size, spacing } from '@/theme/tokens.ts';
 
-/** The four ways a day can start here: its face, what it asks for, and three dishes that answer it. */
-export const WELCOME_FEELINGS = [
-  { key: 'tired', face: 1, need: 'energy', dishes: ['turkey-chili', 'lentil-bolognese', 'beef-tacos'] },
-  { key: 'stressed', face: 2, need: 'calm', dishes: ['chickpea-salad-sandwich', 'tuna-white-bean-salad', 'shrimp-quinoa-bowl'] },
-  { key: 'craving', face: null, need: 'sweet', dishes: ['berry-pea-smoothie', 'cottage-cheese-pineapple', 'banana-protein-shake'] },
-  { key: 'good', face: 5, need: 'good', dishes: ['black-bean-quinoa-bowl', 'chicken-shawarma-bowl', 'chicken-burrito-bowl'] },
-] as const satisfies readonly { key: string; face: FeelLevel | null; need: Need; dishes: readonly string[] }[];
+import { WELCOME_FEELINGS } from './welcomeFeelings.ts';
+
 type Feeling = (typeof WELCOME_FEELINGS)[number];
 
 function FeelingButton({ feeling, picked, onPick }: { feeling: Feeling; picked: boolean; onPick: () => void }) {

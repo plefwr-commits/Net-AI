@@ -23,12 +23,26 @@ const good = {
   'favicon.ico': 'x',
   'privacy/index.html': '<html>privacy</html>',
   'terms/index.html': '<html>terms</html>',
+  'about/index.html': '<style>a { background: url(/Net-AI/about/files/gold.jpg) }</style><img src="/Net-AI/about/files/en-today.webp">',
+  'about/es/index.html': '<html>about</html>',
+  'about/files/gold.jpg': 'x',
+  'about/files/en-today.webp': 'x',
   '_expo/static/js/web/entry-1.js': `const url = "${URL}";`,
 };
 
 describe('Ship: checking the web build', () => {
   it('passes a complete build', () => {
     expect(checkPagesBuild(build(good), '/Net-AI', URL)).toEqual([]);
+  });
+
+  it('finds a home page that is missing, or missing a picture', () => {
+    const dir = build(good);
+    fs.rmSync(path.join(dir, 'about/files/gold.jpg'));
+    fs.rmSync(path.join(dir, 'about/es'), { recursive: true });
+    expect(checkPagesBuild(dir, '/Net-AI', URL)).toEqual([
+      '/Net-AI/about/files/gold.jpg is on about but not in the build',
+      'about/es/index.html is missing, and people get the link to it',
+    ]);
   });
 
   it('finds missing files, the wrong base path and a bundle without the server', () => {

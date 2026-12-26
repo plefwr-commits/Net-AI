@@ -25,7 +25,7 @@ const DISHES: readonly Rule[] = [
   ['takeout', /orange chicken|pollo a la naranja|kung pao|general tso|sweet and sour|sesame chicken/],
   ['curry', /curry|butter chicken|pollo a la mantequilla|masala|tikka|korma|vindaloo|\bdal\b|biryani|chana/],
   ['burger', /burger|big mac|whopper|hamburgues|slider/],
-  ['wrap', /burrito(?! bowl)|\bwraps?\b|\brollo\b|spring roll|hot dog|perrito caliente/],
+  ['wrap', /(?<!tazon de |bowl de )burrito(?! bowl)|\bwraps?\b|\brollo\b|spring roll|hot dog|perrito caliente/],
   ['sub', /sandwich|\bsub\b|hoagie|panini|\bblt\b|\btorta\b|\bmelt\b|bocadillo/],
   ['salad', /\bsalad\b|\bensalada\b/],
   ['fries', /\bfries\b|papas (?:fritas|a la francesa)|\bwedges\b|\bgajos\b/],
