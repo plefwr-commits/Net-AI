@@ -6,7 +6,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { randomUUID } from 'expo-crypto';
 import { useEffect } from 'react';
 
+import { contentLanguage } from '@core/contentLanguage.ts';
 import { checkShoppingItems } from '@core/grocery.ts';
+import { oneList } from '@core/oneList.ts';
 import {
   addShoppingItems,
   clearCheckedItems,
@@ -75,6 +77,29 @@ export async function addToShoppingList(texts: readonly string[], dish: string |
   );
   save(list);
   if (added > 0) track('shopping_added', { from, count: added });
+  return added;
+}
+
+/**
+ * The food for several days as one list: the same thing from every plate adds up
+ * to one line, together with what's still to get from the last time. Resolves to
+ * how many different things that was.
+ */
+export async function addOneList(texts: readonly string[], name: string): Promise<number> {
+  await loadShoppingList();
+  const items = shoppingStore.get().items;
+  const language = contentLanguage();
+  const had = items.filter((i) => !i.checked && i.dish === name);
+  const lines = oneList([...had.map((i) => i.text), ...texts], language);
+  const { list } = addShoppingItems(
+    items.filter((i) => !had.includes(i)),
+    lines.map((text) => ({ id: had.find((i) => i.text === text)?.id ?? randomUUID(), text })),
+    name,
+    new Date().toISOString(),
+  );
+  save(list);
+  const added = oneList(texts, language).length;
+  if (added > 0) track('shopping_added', { from: 'plan', count: added });
   return added;
 }
 

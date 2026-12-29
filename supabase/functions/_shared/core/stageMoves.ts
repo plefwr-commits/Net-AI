@@ -214,16 +214,53 @@ export function workoutName(aim: Aim, place: WorkoutPlace): string {
 /** What each one is called where the app's usual workouts are made. */
 export const FOCUS_OF = { strong: 'strength', core: 'core', steady: 'cardio', ease: 'mobility', balance: 'full' } as const;
 
-/** What to do today: strength on most days with a day between, and something softer on a hard one. */
-export function aimToday(her: Her, input: { strengthDaysAgo: number | null; dayNumber: number }): Aim {
+// ---------- a gentle week
+
+/** What she asked of a day herself: to rest, or to move on a day of rest. */
+export const WISHES = ['rest', 'move'] as const;
+export type Wish = (typeof WISHES)[number];
+
+/** The softer days take turns by the date, so a week seen ahead is the week that comes. */
+const BALANCE_TURNS: readonly Aim[] = ['steady', 'balance'];
+const CORE_TURNS: readonly Aim[] = ['steady', 'core'];
+/** Until her doctor or midwife says yes. A walk is there to pick, and never what the day asks for. */
+const SOFT_TURNS: readonly Aim[] = ['ease'];
+/** Every one of the three comes by in any week, whichever days are for rest. */
+const EARLY_TURNS: readonly Aim[] = ['ease', 'steady', 'ease', 'core', 'steady', 'core', 'steady'];
+
+export interface DayMove {
+  /** On a day of rest, the soft one that's there if she feels like it. */
+  aim: Aim;
+  rest: boolean;
+}
+
+/** Two days of moving, then one of rest. In the first two weeks after a birth, every other day. */
+const DAYS_IN_A_ROW = 2;
+/** Strength twice in any seven days while pregnant or with a baby, three times once hormones shift (the International Menopause Society asks for two or more). */
+const STRONG_DAYS: Record<StageGroup, number> = { expecting: 2, born: 2, change: 3 };
+const WEEK = 7;
+/** After this many days without strength, it comes before a rest: a daily walk doesn't stand in for it. */
+const STRONG_AGAIN = 3;
+
+/**
+ * What a day is for, from the days before it: strength with a day between, softer
+ * days around it, and real rest. It only looks back at what she did, so a day
+ * that went another way is never owed; the next strong day comes when it comes.
+ */
+export function moveOn(her: Her, input: { /** How many days before this one she moved, and how many of those were strength. */ moved: readonly number[]; strength: readonly number[]; dayNumber: number; daysSinceBirth: number | null; wish: Wish | null }): DayMove {
+  const { moved, strength, dayNumber, daysSinceBirth, wish } = input;
   const aims = aimsFor(her);
-  if (her.signs.some((s) => s !== 'hot') || (asksFirst(her.stage) && !her.cleared)) return 'ease';
-  if (!aims.includes('strong')) return aims[input.dayNumber % aims.length]!;
-  if (input.strengthDaysAgo !== null && input.strengthDaysAgo <= 1) {
-    const between: Aim[] = aims.includes('balance') ? ['steady', 'balance'] : ['steady', 'core'];
-    return between[input.dayNumber % between.length]!;
-  }
-  return 'strong';
+  if (wish === 'rest') return { aim: 'ease', rest: true };
+  // A hard day has a soft workout of its own.
+  if (her.signs.some((s) => s !== 'hot')) return { aim: 'ease', rest: false };
+  let row = 0;
+  while (moved.includes(row + 1)) row++;
+  const enough = wish !== 'move' && row >= (daysSinceBirth !== null && daysSinceBirth < FIRST_DAYS ? 1 : DAYS_IN_A_ROW);
+  const last = Math.min(Infinity, ...strength);
+  if (aims.includes('strong') && strength.filter((d) => d < WEEK).length < STRONG_DAYS[stageGroup(her.stage)] && (last >= STRONG_AGAIN || (last === 2 && !enough))) return { aim: 'strong', rest: false };
+  if (enough) return { aim: 'ease', rest: true };
+  const turns = aims.includes('balance') ? BALANCE_TURNS : aims.includes('strong') ? CORE_TURNS : aims.includes('core') ? EARLY_TURNS : SOFT_TURNS;
+  return { aim: turns[dayNumber % turns.length]!, rest: false };
 }
 
 /** The lengths on offer: a few minutes at first, then the app's usual ones. */

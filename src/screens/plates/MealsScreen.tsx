@@ -9,11 +9,11 @@
 // They are a start, never a limit: nothing here counts calories or says stop.
 
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import { CALL_SIGNS } from '@core/baby.ts';
-import { dinnerNamed, platesFor, thingsFor } from '@core/dinner.ts';
+import { addDays } from '@core/days.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { stageTitle } from '@/baby/words.ts';
@@ -25,19 +25,18 @@ import { LinkGroup } from '@/components/LinkRow.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { Segmented } from '@/components/Segmented.tsx';
-import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { addToShoppingList } from '@/cook/shoppingList.ts';
-import { cookPlanned } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { cookTonight, toBuy, useDinner } from '@/dinner/dinner.ts';
+import { useDinner } from '@/dinner/dinner.ts';
 import { type FoodsToday, useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
-import { holdPlates, pickPlates } from '@/meal/herMeals.ts';
-import type { HerMealsNow, MyPlate, PlatesOn, When } from '@/meal/mealsNow.ts';
+import type { HerMealsNow, MyPlate, PlatesOn } from '@/meal/mealsNow.ts';
+import { cookPlate, foodFor, keepPlates, useHeldPlates } from '@/meal/plateActions.ts';
 import { useMovesNow } from '@/move/movesNow.ts';
 import { foodCheckFits, SafeFoodRow } from '@/screens/baby/BabyCard.tsx';
 import { CallLine } from '@/screens/baby/CallLine.tsx';
 import { goBack } from '@/screens/feelGood/FoodsTodayScreen.tsx';
+import { GentleWeekRow } from '@/screens/gentleWeek/GentleWeekRow.tsx';
 import { MovesRow } from '@/screens/moves/MovesRow.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, spacing } from '@/theme/tokens.ts';
@@ -46,6 +45,8 @@ import { BringsCard } from './BringsCard.tsx';
 import { DayPlates } from './DayPlates.tsx';
 import { LeaveOutRow } from './LeaveOutRow.tsx';
 import { NewDishes } from './NewDishes.tsx';
+
+type When = 'today' | 'tomorrow';
 
 export function MealsScreen() {
   const foods = useFoodsNow();
@@ -63,29 +64,17 @@ function lineFor(hers: HerMealsNow, foods: FoodsToday): string {
   return said ? `${said}. ${line}` : line;
 }
 
-const keysOf = (plates: readonly MyPlate[]) => Object.fromEntries(plates.filter((p) => !p.planned).map((p) => [p.meal, p.recipe.key]));
-
 function HerPlates({ foods, hers }: { foods: FoodsToday; hers: HerMealsNow }) {
   const t = copy.plates;
   const { today, prefs, baby } = foods;
   const { moves } = useMovesNow();
   const [when, setWhen] = useState<When>('today');
-  const on = when === 'today' ? hers.today : hers.tomorrow();
+  const on = when === 'today' ? hers.today : hers.on(addDays(today, 1));
   const expecting = hers.group === 'expecting';
-
-  // The day stays the way she sees it, until how she feels or what she leaves out changes.
-  const { date, heldFor, held, plates } = on;
-  const keys = JSON.stringify(keysOf(plates));
-  useEffect(() => {
-    if (!held) void holdPlates(date, JSON.parse(keys) as Record<string, string>, heldFor);
-  }, [held, date, keys, heldFor]);
-
-  function cook({ planned, meal, recipe }: MyPlate) {
-    if (!planned) cookRecipe(recipe);
-    else if (meal === 'dinner') cookTonight(today, planned);
-    else cookPlanned(today, planned);
-  }
-  const { shop, added } = useShop(on, today);
+  const { plates } = on;
+  useHeldPlates(on);
+  const cook = (plate: MyPlate) => cookPlate(today, plate);
+  const { shop, added } = useShop(on);
   const toMake = plates.some((p) => !p.had);
   const leaveOut = <LeaveOutRow stage={hers.stage} prefs={prefs} />;
 
@@ -149,6 +138,7 @@ function HerPlates({ foods, hers }: { foods: FoodsToday; hers: HerMealsNow }) {
       <NewDishes foods={foods} hers={hers} />
       <LinkGroup testID="plates-more">
         {moves && moves.onToday ? <MovesRow testID="plates-moves" moves={moves} /> : null}
+        {moves && moves.onToday ? <GentleWeekRow testID="plates-week" /> : null}
         {hers.group !== 'change' && foodCheckFits(baby.now) ? <SafeFoodRow testID="plates-safe" /> : null}
       </LinkGroup>
       <AppText variant="small" tone="secondary">
@@ -159,23 +149,17 @@ function HerPlates({ foods, hers }: { foods: FoodsToday; hers: HerMealsNow }) {
 }
 
 /** Everything still to make, onto the list. The food is on its way, so these stay the plates for that day. */
-function useShop(on: PlatesOn, today: LocalDate): { shop: () => Promise<void>; added: number | null } {
+function useShop(on: PlatesOn): { shop: () => Promise<void>; added: number | null } {
   const { record } = useDinner();
   const [done, setDone] = useState<{ date: LocalDate; keys: string; n: number } | null>(null);
   const toMake = on.plates.filter((p) => !p.had);
   const keys = toMake.map((p) => p.recipe.key).join(' ');
 
-  /** Dinner is for everyone at the table, once she has said who that is. */
-  function linesFor({ planned, meal, recipe }: MyPlate): readonly string[] {
-    if (planned) return toBuy(planned, record) ?? planned.recipe.ingredients;
-    const forTable = meal === 'dinner' && record.table ? dinnerNamed(recipe.name) : null;
-    return forTable && record.table ? thingsFor(forTable, platesFor(record.table)).map((thing) => thing.line) : recipe.ingredients;
-  }
   async function shop() {
     playHaptic('stepDone');
     let n = 0;
-    for (const p of toMake) n += await addToShoppingList(linesFor(p), p.recipe.name, 'plan');
-    await pickPlates(on.date, keysOf(toMake));
+    for (const p of toMake) n += await addToShoppingList(foodFor(p, record), p.recipe.name, 'plan');
+    await keepPlates(on.date, toMake);
     setDone({ date: on.date, keys, n });
   }
   // Another dish on the page is another thing to buy.

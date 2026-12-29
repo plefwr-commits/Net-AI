@@ -28,6 +28,8 @@ export interface PlateDay {
   heldFor: string;
   /** What "another one" went past already. */
   seen: Partial<Record<MealKind, string[]>>;
+  /** Dishes whose food is on the shopping list. */
+  shopped: string[];
 }
 
 export interface HerMealsData {
@@ -43,7 +45,7 @@ const EMPTY: HerMealsData = { notNow: [], days: [] };
 
 export const herMealsStore = createStore<HerMealsState>({ userId: null, ...EMPTY });
 
-export const emptyDay = (date: LocalDate): PlateDay => ({ date, picked: {}, held: {}, heldFor: '', seen: {} });
+export const emptyDay = (date: LocalDate): PlateDay => ({ date, picked: {}, held: {}, heldFor: '', seen: {}, shopped: [] });
 
 const record = (raw: unknown): Record<string, unknown> => (raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {});
 
@@ -56,12 +58,14 @@ function dayOf(raw: unknown): PlateDay | null {
   const v = record(raw);
   if (typeof v.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v.date)) return null;
   const seen = record(v.seen);
+  const strings = (raw: unknown) => (Array.isArray(raw) ? raw.filter((k): k is string => typeof k === 'string') : []);
   return {
     date: v.date,
     picked: keysOf(v.picked),
     held: keysOf(v.held),
     heldFor: typeof v.heldFor === 'string' ? v.heldFor : '',
-    seen: Object.fromEntries(PLATES.flatMap((meal) => (Array.isArray(seen[meal]) ? [[meal, (seen[meal] as unknown[]).filter((k): k is string => typeof k === 'string')]] : []))),
+    seen: Object.fromEntries(PLATES.flatMap((meal) => (Array.isArray(seen[meal]) ? [[meal, strings(seen[meal])]] : []))),
+    shopped: strings(v.shopped),
   };
 }
 
@@ -110,11 +114,14 @@ async function update(change: (data: HerMealsData) => HerMealsData): Promise<voi
   if (userId) await AsyncStorage.setItem(key(userId), JSON.stringify({ notNow, days })).catch(() => {});
 }
 
-/** Changes one day. Only yesterday and later are kept. */
+/** Today is at most six days before a day of her week, so changing one never drops the days before it. */
+const KEEP_DAYS = 8;
+
+/** Changes one day. Days long gone are let go. */
 function changeDay(date: LocalDate, change: (day: PlateDay) => PlateDay): Promise<void> {
   return update((data) => {
     const day = change(data.days.find((d) => d.date === date) ?? emptyDay(date));
-    return { ...data, days: [...data.days.filter((d) => d.date !== date && d.date >= addDays(date, -2)), day] };
+    return { ...data, days: [...data.days.filter((d) => d.date !== date && d.date >= addDays(date, -KEEP_DAYS)), day] };
   });
 }
 
@@ -129,8 +136,11 @@ export function swapPlate(date: LocalDate, meal: MealKind, next: string, was: st
   }));
 }
 
-/** Its food is on the shopping list, so these are the plates now. */
-export const pickPlates = (date: LocalDate, plates: Keys): Promise<void> => changeDay(date, (day) => ({ ...day, picked: { ...day.picked, ...plates } }));
+/** Their food is on the shopping list, so these are the plates now. */
+export const pickPlates = (date: LocalDate, plates: Keys, shopped: readonly string[]): Promise<void> => changeDay(date, (day) => ({ ...day, picked: { ...day.picked, ...plates }, shopped: [...new Set([...day.shopped, ...shopped])] }));
+
+/** Her week moved around, so the plates from this day on are put together again. What she picked, or has the food for, stays. */
+export const letPlatesGo = (from: LocalDate): Promise<void> => update((data) => ({ ...data, days: data.days.map((d) => (d.date >= from ? { ...d, held: {}, heldFor: '' } : d)) }));
 
 /** The day as she sees it, so a meal she logs doesn't move the others around. */
 export const holdPlates = (date: LocalDate, plates: Keys, heldFor: string): Promise<void> => changeDay(date, (day) => ({ ...day, held: plates, heldFor }));

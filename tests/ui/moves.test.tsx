@@ -237,7 +237,7 @@ describe('Moves for her stage', () => {
     expect(words('moves-workout')).toContain('10 min.');
     await press('moves-fit', 'moves-easy-knees', 'moves-gear-band');
     expect(words('moves-why')).toContain('No kneeling and no deep bends, for your knees.');
-    expect(await kept()).toEqual({ easyOn: ['knees'], gear: ['band'], cleared: null, minutes: 10, place: 'outside' });
+    expect(await kept()).toEqual({ easyOn: ['knees'], gear: ['band'], cleared: null, minutes: 10, place: 'outside', wishes: [] });
     await press('moves-easy-knees');
     expect((await kept())?.easyOn).toEqual([]);
     const shown = STAGE_MOVES.find((m) => screen.queryAllByText(m.en[0]).length > 0)!;
@@ -398,7 +398,7 @@ describe('what the phone keeps', () => {
   it('reads only answers it knows, and forgets them with the account', async () => {
     await AsyncStorage.setItem('net-ai/move/v1/user-1', JSON.stringify({ easyOn: ['knees', 'nonsense'], gear: 'band', cleared: { group: 'change', yes: true }, minutes: 900, place: 'moon' }));
     await act(async () => loadMove());
-    expect(moveStore.get()).toEqual({ userId: 'user-1', easyOn: ['knees'], gear: [], cleared: null, minutes: null, place: 'home' });
+    expect(moveStore.get()).toEqual({ userId: 'user-1', easyOn: ['knees'], gear: [], cleared: null, minutes: null, place: 'home', wishes: [] });
     await act(async () => clearMove('user-1', { erase: true }));
     expect(await kept()).toBeNull();
   });

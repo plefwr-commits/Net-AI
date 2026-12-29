@@ -1,5 +1,5 @@
 // Better help 3 on Today: her week, or the one question that starts it once she
-// has chosen this help, with her meals, "Is it safe to eat?" and her moves a tap away. Weeks after a due
+// has chosen this help, with her meals, "Is it safe to eat?", her moves and her gentle week a tap away. Weeks after a due
 // date with no word from her, the week isn't shown: only she knows how things are.
 
 import { router } from 'expo-router';
@@ -13,6 +13,7 @@ import { openTopic } from '@/screens/feelGood/openTopic.ts';
 import { TOPIC_ICON } from '@/screens/feelGood/parts.tsx';
 import type { HerMealsNow } from '@/meal/mealsNow.ts';
 import type { MovesNow } from '@/move/movesNow.ts';
+import { WeekStrip } from '@/screens/gentleWeek/WeekStrip.tsx';
 import { MovesRow } from '@/screens/moves/MovesRow.tsx';
 import { MealsRow } from '@/screens/plates/MealsRow.tsx';
 
@@ -37,6 +38,7 @@ export function BabyCard({ now, ask, meals, moves }: { now: Now | null; ask: boo
       {meals ? <MealsRow testID="baby-meals" hers={meals} /> : null}
       {foodCheckFits(now) ? <SafeFoodRow testID="baby-safe" /> : null}
       {moves ? <MovesRow testID="baby-moves" moves={moves} /> : null}
+      {moves && meals ? <WeekStrip testID="baby-week-strip" week={meals.week} /> : null}
     </LinkGroup>
   );
 }

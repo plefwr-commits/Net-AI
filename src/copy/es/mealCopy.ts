@@ -40,6 +40,8 @@ export const mealCopyEs: Widen<typeof mealCopy> = {
     protein: 'Fuerte en proteína.',
     fish: 'Día de pescado, por el omega-3.',
     planned: 'De tu semana.',
+    strong: 'Fuerte en proteína, para después de tus ejercicios.',
+    rest: 'Rápido de preparar, para un día de descanso.',
   },
   few: 'Pocos de nuestros platos van con todo lo que dejas fuera. Net AI puede crear algo nuevo para ti, aquí abajo.',
   none: 'Ninguno de nuestros platos va con todo lo que dejas fuera ahora. Quita algo de la lista, o pídele a Net AI algo nuevo, aquí abajo.',

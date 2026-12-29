@@ -39,6 +39,7 @@ import type { MovesNow } from '@/move/movesNow.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { SignChip } from '@/screens/cycle/CycleParts.tsx';
 import { openTopic } from '@/screens/feelGood/openTopic.ts';
+import { GentleWeekRow } from '@/screens/gentleWeek/GentleWeekRow.tsx';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 import { WorkoutCard } from '@/screens/workout/WorkoutCard.tsx';
 import { sheet } from '@/theme/sheet.ts';
@@ -67,7 +68,7 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
   // Her answers can change what's on offer, so a pick only counts while it's there.
   const aim = picked && moves.aims.includes(picked) ? picked : moves.aim;
   const minutes = length !== null && moves.lengths.includes(length) ? length : moves.minutes;
-  const workout = buildStageWorkout(her, { aim, place: moves.place, minutes, day: moves.today, turn });
+  const workout = buildStageWorkout(her, { aim, place: moves.place, minutes, day: moves.date, turn });
 
   if (moves.call) {
     return (
@@ -102,6 +103,14 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
 
       {stage === 'unsure' ? <LinkRow testID="moves-where" icon="heart-outline" title={t.whereLink} line={copy.baby.askRow} onPress={() => openTopic('baby')} /> : null}
       <YesFirst moves={moves} />
+      {moves.rest && !moves.done ? (
+        <Card testID="moves-rest">
+          <AppText variant="bodyLarge" weight="semibold" accessibilityRole="header">
+            {t.restTitle}
+          </AppText>
+          <AppText tone="secondary">{t.restLine}</AppText>
+        </Card>
+      ) : null}
 
       {moves.aims.length > 1 ? (
         <View style={styles.pick}>
@@ -184,6 +193,7 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
       <Fit moves={moves} />
       {her.cleared ? <NewOnes moves={moves} aim={aim} minutes={minutes} /> : null}
       <StopSigns group={group} testID="moves-stop" />
+      {moves.onToday ? <GentleWeekRow testID="moves-week" /> : null}
       <AppText variant="small" tone="secondary">
         {t.notAdvice}
       </AppText>

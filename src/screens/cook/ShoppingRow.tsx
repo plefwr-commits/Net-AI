@@ -42,6 +42,8 @@ export function ShoppingRow({ item, fresh, arriving, onTick }: { item: ShoppingI
   const [arrives] = useState(arriving);
   const [oneLine, setOneLine] = useState(false);
   const on = item.checked || fresh;
+  // Food for her whole week isn't for one dish, and saying so on every row would only be noise.
+  const dish = item.dish === copy.gentleWeek.listName ? null : item.dish;
   // A name on two lines is struck by the text itself: one drawn line would miss the second.
   const drawn = fresh && oneLine && !reduceMotion;
   const row = (
@@ -51,7 +53,7 @@ export function ShoppingRow({ item, fresh, arriving, onTick }: { item: ShoppingI
         accessibilityRole="checkbox"
         accessibilityState={{ checked: on }}
         aria-checked={on}
-        accessibilityLabel={item.dish ? `${item.text}, ${copy.shopping.forDish(item.dish)}` : item.text}
+        accessibilityLabel={dish ? `${item.text}, ${copy.shopping.forDish(dish)}` : item.text}
         onPress={() => onTick(item)}
         style={({ pressed }) => [styles.rowMain, { opacity: pressed ? opacity.pressed : opacity.full }]}
       >
@@ -74,9 +76,9 @@ export function ShoppingRow({ item, fresh, arriving, onTick }: { item: ShoppingI
             </AppText>
             {drawn ? <Strike /> : null}
           </View>
-          {item.dish ? (
+          {dish ? (
             <AppText variant="caption" tone="secondary" numberOfLines={1}>
-              {copy.shopping.forDish(item.dish)}
+              {copy.shopping.forDish(dish)}
             </AppText>
           ) : null}
         </View>

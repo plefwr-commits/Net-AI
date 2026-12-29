@@ -32,6 +32,7 @@ import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { babyCopy } from './babyCopy.ts';
+import { gentleWeekCopy } from './gentleWeekCopy.ts';
 import { mealCopy } from './mealCopy.ts';
 import { moveCopy } from './moveCopy.ts';
 import { feelGoodCopy } from './feelGoodCopy.ts';
@@ -2239,6 +2240,7 @@ const en = {
   move: moveCopy,
   /** Her stage: a day of plates for the same women. */
   plates: mealCopy,
+  gentleWeek: gentleWeekCopy,
   safeFood: safeFoodCopy,
   /** Better help 4: the page she takes to her doctor. */
   visit: visitCopy,

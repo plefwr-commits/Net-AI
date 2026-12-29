@@ -245,6 +245,8 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    Ask a dietitian or a midwife to read "Meals for you": what each stage leans on and the amounts
    (supabase/functions/_shared/core/stageMeals.ts, `stageNutrients` and `stageAmounts`), the dishes
    (core/stageDishes.ts) and the reasons under the bars (src/copy/mealCopy.ts, `because`).
+   Show the same people "Your gentle week": how many strong days and rest days each stage gets
+   (core/stageMoves.ts, `moveOn`) and its words (src/copy/gentleWeekCopy.ts).
    They follow US advice, but a professional should check them before anyone relies on them.
    The one-line facts on the food cards (src/copy/rewardsCopy.ts, sources in REWARDS.md) are worth the
    same read.

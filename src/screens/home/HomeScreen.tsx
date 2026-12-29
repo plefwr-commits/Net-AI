@@ -79,7 +79,7 @@ import { applyStage, followedBaby, useBaby } from '@/baby/baby.ts';
 import { useHerMeals } from '@/meal/herMeals.ts';
 import { herSetup } from '@/meal/mealsNow.ts';
 import { useMove } from '@/move/move.ts';
-import { movesNow } from '@/move/movesNow.ts';
+import { WeekStrip } from '@/screens/gentleWeek/WeekStrip.tsx';
 import { MovesRow } from '@/screens/moves/MovesRow.tsx';
 import { MealsRow } from '@/screens/plates/MealsRow.tsx';
 import { useCalm } from '@/calm/calm.ts';
@@ -684,7 +684,7 @@ export function HomeScreen() {
   const babyAt = followedBaby(babyData.plan, feelGood.topics, profile, appTime.date);
   const baby = { now: babyAt, days: babyData.days };
   // Her stage: her plates come first among the dishes, so the card waits for what they're made from.
-  const platesReady = !inHerStage(profile, feelGood.topics) || (move.loaded && herMeals.loaded && cycle.loaded && babyData.loaded && dinnerLoaded && planLoaded);
+  const platesReady = !inHerStage(profile, feelGood.topics) || (move.loaded && herMeals.loaded && cycle.loaded && changes.loaded && babyData.loaded && dinnerLoaded && planLoaded);
   const foods =
     feelGoodShows && feelGood.loaded && platesReady
       ? foodsNow({
@@ -700,7 +700,22 @@ export function HomeScreen() {
           month: monthDay(cycle, month, appTime.date),
           change,
           baby: babyAt ? babyNeeds(babySaid(babyData.days, appTime.date)) : [],
-          her: herSetup({ profile, topics: feelGood.topics, babyPlan: babyData.plan, baby: babyAt, starts: cycle.starts, move, today: appTime.date, proteinG: state.targets.proteinG, plan: weekPlan, dinner: dinnerRecord, data: herMeals }),
+          her: herSetup({
+            profile,
+            topics: feelGood.topics,
+            babyPlan: babyData.plan,
+            babyDays: babyData.days,
+            feels: feelGood.days,
+            changeDays: changes.days,
+            starts: cycle.starts,
+            workouts: [...merged.workouts.values()],
+            move,
+            today: appTime.date,
+            proteinG: state.targets.proteinG,
+            plan: weekPlan,
+            dinner: dinnerRecord,
+            data: herMeals,
+          }),
         })
       : null;
 
@@ -793,24 +808,9 @@ export function HomeScreen() {
   // Better help 3: her week, or the question that starts it once she's chosen this help. The food check is there as soon as her plan says so.
   const asksForBaby = feelGood.topics.includes('baby');
   const noStage = babyData.plan === null && pregnancyQuestionApplies(profile.sex) && (asksForBaby || profile.pregnantOrBreastfeeding);
-  // Her stage: today's moves, for a pregnancy, the first year with a baby, or perimenopause and after.
-  const herMoves = move.loaded && cycle.loaded && changes.loaded && babyData.loaded
-    ? movesNow({
-        profile,
-        topics: feelGood.topics,
-        babyPlan: babyData.plan,
-        baby: babyAt,
-        babySigns: babyAt ? babySaid(babyData.days, appTime.date) : [],
-        answers: feelGood.days.find((d) => d.date === appTime.date) ?? null,
-        changeDay: changes.days.find((d) => d.date === appTime.date) ?? null,
-        starts: cycle.starts,
-        workouts: [...merged.workouts.values()],
-        move,
-        today: appTime.date,
-      })
-    : null;
-  const moves = herMoves?.onToday ? herMoves : null;
+  // Her stage: today's moves and plates, and the gentle week around them.
   const hers = foods?.hers ?? null;
+  const moves = hers?.week[0]?.onToday ? hers.week[0] : null;
   const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} meals={hers?.group === 'change' ? null : hers} moves={moves?.group === 'change' ? null : moves} /> : null;
   const plusDrop = homeDropStep(plus, appTime.date);
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
@@ -897,6 +897,7 @@ export function HomeScreen() {
         <LinkGroup testID="home-hers">
           {hers?.group === 'change' ? <MealsRow testID="home-meals" hers={hers} /> : null}
           {moves?.group === 'change' ? <MovesRow testID="home-moves" moves={moves} /> : null}
+          {hers && moves?.group === 'change' ? <WeekStrip testID="home-week-strip" week={hers.week} /> : null}
         </LinkGroup>
       ) : null,
     recovery: recovery?.recovery ? (

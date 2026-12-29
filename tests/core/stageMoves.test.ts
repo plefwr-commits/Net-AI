@@ -8,7 +8,6 @@ import { GEAR, STAGE_MOVES, type StageMove, type Strain } from '@core/stageMoveL
 import {
   AIMS,
   aimsFor,
-  aimToday,
   asksFirst,
   buildStageWorkout,
   checkAiWorkout,
@@ -19,6 +18,7 @@ import {
   limitsFor,
   minutesFor,
   minutesToday,
+  moveOn,
   MOVE_STAGES,
   type MoveStage,
   moveFits,
@@ -28,11 +28,27 @@ import {
   stageGroup,
   TODAY_SIGNS,
   todaySigns,
+  type Wish,
 } from '@core/stageMoves.ts';
 import { WORKOUT_PLACES, type WorkoutIdea, type WorkoutMove, workoutSteps } from '@core/workoutIdeas.ts';
 
 const TODAY = '2027-01-05';
 const her = (stage: MoveStage, over: Partial<Her> = {}): Her => ({ stage, easyOn: [], gear: [], signs: [], cleared: true, ...over });
+/** A day in her week, from how many days ago she moved, and which of those were strength. */
+const dayOf = (who: Her, over: Partial<Parameters<typeof moveOn>[1]> = {}) => moveOn(who, { moved: [], strength: [], dayNumber: 0, daysSinceBirth: null, wish: null, ...over });
+/** The days as they come when each one goes as it looks: S strong, C core, W steady, B balance, E soft, "." rest. */
+function weekOf(who: Her, days: number, over: { from?: number; daysSinceBirth?: number; wishes?: Record<number, Wish>; walks?: boolean } = {}): string {
+  const { from = 20800, daysSinceBirth, wishes = {}, walks = false } = over;
+  const did: { at: number; strong: boolean }[] = [];
+  let out = '';
+  for (let at = 0; at < days; at++) {
+    const ago = (list: typeof did) => list.map((d) => at - d.at);
+    const { aim, rest } = moveOn(who, { moved: ago(did), strength: ago(did.filter((d) => d.strong)), dayNumber: from + at, daysSinceBirth: daysSinceBirth === undefined ? null : daysSinceBirth + at, wish: wishes[at] ?? null });
+    out += rest ? '.' : { strong: 'S', core: 'C', steady: 'W', ease: 'E', balance: 'B' }[aim];
+    if (!rest || walks) did.push({ at, strong: !rest && aim === 'strong' });
+  }
+  return out;
+}
 const born = (days: number, csection = false) => ({ baby: babyNow({ kind: 'born', on: addDays(TODAY, -days), feeding: true }, TODAY) as Exclude<BabyNow, { kind: 'ended' }>, pregnantOrBreastfeeding: true, change: false, sincePeriod: null, csection });
 const weeks = (n: number) => ({ baby: babyNow({ kind: 'expecting', due: addDays(TODAY, 280 - n * 7) }, TODAY) as Exclude<BabyNow, { kind: 'ended' }>, pregnantOrBreastfeeding: true, change: false, sincePeriod: null, csection: false });
 
@@ -124,7 +140,7 @@ describe('what each stage leaves out', () => {
 
   it('keeps getting stronger, and anything heavy, out of the first six weeks', () => {
     expect(aimsFor(her('early'))).toEqual(['ease', 'core', 'steady']);
-    expect([0, 1, 2].map((dayNumber) => aimToday(her('early'), { strengthDaysAgo: null, dayNumber }))).toEqual(['ease', 'core', 'steady']);
+    expect(weekOf(her('early'), 28, { daysSinceBirth: 14 })).not.toContain('S');
     const withWeights = her('early', { gear: ['band', 'weights'] });
     const names = new Set(everyWorkout(withWeights).flatMap((w) => w.moves.map((m) => byName(m.name))));
     expect([...names].filter((m) => m.gear === 'weights' || m.strains.includes('load')).map((m) => m.key)).toEqual([]);
@@ -219,7 +235,9 @@ describe('today', () => {
   });
 
   it('goes softer and shorter on a hard day', () => {
-    expect(aimToday(her('second', { signs: ['tired'] }), { strengthDaysAgo: null, dayNumber: 3 })).toBe('ease');
+    expect(dayOf(her('second', { signs: ['tired'] }), { dayNumber: 3 })).toEqual({ aim: 'ease', rest: false });
+    // A hot flash today is no reason to go softer.
+    expect(dayOf(her('changing', { signs: ['hot'] })).aim).toBe('strong');
     expect(minutesToday([10, 20, 30], ['tired'])).toBe(10);
     expect(minutesToday([10, 20, 30], [])).toBe(20);
     expect(minutesToday([5, 10], [])).toBe(5);
@@ -227,10 +245,10 @@ describe('today', () => {
 
   it('puts a day between strength days', () => {
     const who = her('changing');
-    expect(aimToday(who, { strengthDaysAgo: null, dayNumber: 0 })).toBe('strong');
-    expect(aimToday(who, { strengthDaysAgo: 2, dayNumber: 0 })).toBe('strong');
-    expect([0, 1].map((dayNumber) => aimToday(who, { strengthDaysAgo: 1, dayNumber }))).toEqual(['steady', 'balance']);
-    expect([0, 1].map((dayNumber) => aimToday(her('second'), { strengthDaysAgo: 0, dayNumber }))).toEqual(['steady', 'core']);
+    expect(dayOf(who).aim).toBe('strong');
+    expect(dayOf(who, { moved: [2], strength: [2] }).aim).toBe('strong');
+    expect([0, 1].map((dayNumber) => dayOf(who, { moved: [1], strength: [1], dayNumber }).aim)).toEqual(['steady', 'balance']);
+    expect([0, 1].map((dayNumber) => dayOf(her('second'), { moved: [1], strength: [1], dayNumber }).aim)).toEqual(['steady', 'core']);
   });
 
   it('is a few minutes at a time right after a birth', () => {
@@ -243,11 +261,79 @@ describe('today', () => {
     for (const stage of MOVE_STAGES)
       for (const cleared of [true, false])
         for (const signs of [[], ['tired'] as const])
-          for (const strengthDaysAgo of [null, 0, 1, 4])
+          for (const days of [[], [1], [1, 2], [4]])
             for (let dayNumber = 0; dayNumber < 6; dayNumber++) {
               const who = her(stage, { cleared, signs });
-              expect(aimsFor(who)).toContain(aimToday(who, { strengthDaysAgo, dayNumber }));
+              expect(aimsFor(who)).toContain(dayOf(who, { moved: days, strength: days, dayNumber }).aim);
             }
+  });
+});
+
+describe('a gentle week', () => {
+  const WEEKS = 28;
+  const sevens = (days: string) => Array.from({ length: days.length - 6 }, (_, i) => days.slice(i, i + 7));
+  const count = (days: string, one: string) => [...days].filter((d) => d === one).length;
+
+  it('has two strong days in any seven while pregnant or with a baby, and two or three after', () => {
+    for (const stage of MOVE_STAGES.filter((s) => aimsFor(her(s)).includes('strong'))) {
+      const most = stageGroup(stage) === 'change' ? 3 : 2;
+      for (let from = 20800; from < 20807; from++)
+        for (const week of sevens(weekOf(her(stage), WEEKS, { from }))) expect([stage, week, count(week, 'S') >= 2 && count(week, 'S') <= most]).toEqual([stage, week, true]);
+    }
+  });
+
+  it('has real days of rest, never two strong days in a row and never more than two days without a rest', () => {
+    for (const stage of MOVE_STAGES)
+      for (const cleared of [true, false])
+        for (let from = 20800; from < 20807; from++) {
+          const days = weekOf(her(stage, { cleared }), WEEKS, { from });
+          expect([stage, cleared, days, /SS/.test(days), /[^.]{4}/.test(days)]).toEqual([stage, cleared, days, false, false]);
+          for (const week of sevens(days)) expect([stage, cleared, week, count(week, '.') >= 2 && count(week, '.') <= 3]).toEqual([stage, cleared, week, true]);
+        }
+  });
+
+  it('brings every kind of moves by within two weeks', () => {
+    for (const stage of MOVE_STAGES) {
+      const days = weekOf(her(stage), 14, stage === 'early' ? { daysSinceBirth: 16 } : {});
+      const all = { strong: 'S', core: 'C', steady: 'W', ease: 'E', balance: 'B' };
+      // The soft one is always there on a day of rest. Once hormones shift, balance takes the turns and core is hers to pick.
+      const comes = aimsFor(her(stage)).filter((a) => a !== 'ease' && !(a === 'core' && stageGroup(stage) === 'change'));
+      for (const aim of comes) expect([stage, days, aim, days.includes(all[aim])]).toEqual([stage, days, aim, true]);
+    }
+  });
+
+  it('is every other day at most in the first two weeks after a birth', () => {
+    const days = weekOf(her('early'), 14, { daysSinceBirth: 0 });
+    expect(days).not.toMatch(/[^.]{2}/);
+    expect(days).toContain('.');
+  });
+
+  it('stays soft until her doctor or midwife says yes', () => {
+    for (const stage of MOVE_STAGES.filter(asksFirst)) expect(weekOf(her(stage, { cleared: false }), WEEKS)).toMatch(/^[E.]+$/);
+  });
+
+  it('still brings strength to someone who walks every single day', () => {
+    for (const week of sevens(weekOf(her('second'), WEEKS, { walks: true }))) expect([week, count(week, 'S') >= 2]).toEqual([week, true]);
+  });
+
+  it('rests when she asks, moves when she would rather, and the days after go on from there', () => {
+    const plain = weekOf(her('second'), 7);
+    const rested = weekOf(her('second'), 7, { wishes: { 0: 'rest' } });
+    expect([plain[0], rested[0], rested[1]]).toEqual(['S', '.', 'S']);
+    // The strong day she moved on from comes back by itself: nothing is lost, and nothing is added on.
+    expect(count(rested, 'S')).toBe(2);
+    const at = plain.indexOf('.');
+    expect(weekOf(her('second'), 7, { wishes: { [at]: 'move' } })[at]).not.toBe('.');
+    // A rest she asked for wins over everything, and moving never wins over a hard day.
+    expect(dayOf(her('second', { signs: ['tired'] }), { wish: 'rest' })).toEqual({ aim: 'ease', rest: true });
+    expect(dayOf(her('second', { signs: ['tired'] }), { wish: 'move' })).toEqual({ aim: 'ease', rest: false });
+  });
+
+  it('never asks more of a day because of one that went another way', () => {
+    // Nothing for ten days: one strong day, a day between, then the week goes on as always.
+    const back = weekOf(her('changing'), 7);
+    expect(count(back, 'S')).toBeLessThanOrEqual(3);
+    expect(dayOf(her('changing'), { moved: [11, 12], strength: [11] })).toEqual({ aim: 'strong', rest: false });
   });
 });
 

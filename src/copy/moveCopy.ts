@@ -27,6 +27,7 @@ export const moveCopy = {
   rowLine: (minutes: number, name: string) => `${minutes} min. ${name}.`,
   rowDone: 'You moved today. Nice work.',
   rowCall: 'Rest today, and see why.',
+  rowRest: 'A day to rest. Something soft, if you like.',
   openLine: 'Workouts made for where you are right now.',
 
   // ---------- one question first
@@ -43,6 +44,10 @@ export const moveCopy = {
   callTitle: 'Rest today',
   callWhy: 'You noted a headache or swelling today, so there is no workout. Your moves will be here tomorrow, if you feel better.',
   callBreathe: 'Take a slow breath',
+
+  // ---------- a day to rest
+  restTitle: 'A day to rest',
+  restLine: 'Rest is when your body builds. If you feel like moving, this one is soft.',
 
   // ---------- today's workout
   aimAsk: 'What sounds good?',

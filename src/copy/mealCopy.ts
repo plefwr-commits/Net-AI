@@ -47,6 +47,8 @@ export const mealCopy = {
     protein: 'Strong on protein.',
     fish: 'A fish day, for the omega-3.',
     planned: 'From your week.',
+    strong: 'Strong on protein, for after your moves.',
+    rest: 'Quick to make, for a day of rest.',
   },
   few: 'Not much of ours fits everything you leave out. Net AI can make something new for you, just below.',
   none: 'Nothing of ours fits everything you leave out right now. Take one off, or have Net AI make something new, just below.',

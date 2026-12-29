@@ -673,6 +673,10 @@ export const size = {
   /** A list row: an icon tile, a title and a line under it. */
   rowMin: 64,
   iconTile: 40,
+  /** Her gentle week: a day's round mark, the small one on Today, and the thread that joins them. */
+  weekMark: 44,
+  weekMarkSmall: 32,
+  weekThread: 2,
   /** The picture that stands where the camera will be, before the phone says yes. */
   cameraTile: 64,
   /** Phones shorter than this get the short form of the welcome screen. */

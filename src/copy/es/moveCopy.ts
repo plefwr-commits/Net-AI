@@ -23,6 +23,7 @@ export const moveCopyEs: Widen<typeof moveCopy> = {
   rowLine: (minutes: number, name: string) => `${minutes} min. ${name}.`,
   rowDone: 'Hoy ya te moviste. Buen trabajo.',
   rowCall: 'Hoy descansa. Mira por qué.',
+  rowRest: 'Un día para descansar. Algo suave, si se te antoja.',
   openLine: 'Entrenamientos hechos para el momento en que estás.',
 
   askTitle: 'Primero, una pregunta',
@@ -37,6 +38,9 @@ export const moveCopyEs: Widen<typeof moveCopy> = {
   callTitle: 'Hoy descansa',
   callWhy: 'Hoy anotaste dolor de cabeza o hinchazón, así que no hay entrenamiento. Tus ejercicios te esperan mañana, si te sientes mejor.',
   callBreathe: 'Respira despacio',
+
+  restTitle: 'Un día para descansar',
+  restLine: 'Tu cuerpo se fortalece mientras descansa. Si te dan ganas de moverte, este es suave.',
 
   aimAsk: '¿Qué se te antoja?',
   paces: { easy: 'A un ritmo suave.', moderate: 'A un ritmo constante.', hard: 'A un ritmo fuerte.' },

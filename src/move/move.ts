@@ -6,7 +6,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect } from 'react';
 
 import { GEAR, type Gear } from '@core/stageMoveList.ts';
-import { EASY_ON, type EasyOn, type StageGroup } from '@core/stageMoves.ts';
+import { EASY_ON, type EasyOn, type StageGroup, type Wish, WISHES } from '@core/stageMoves.ts';
+import type { LocalDate } from '@core/types.ts';
 import { WORKOUT_PLACES, type WorkoutPlace } from '@core/workoutIdeas.ts';
 
 import { currentUserId } from '@/auth/session.ts';
@@ -21,6 +22,12 @@ export interface Cleared {
   yes: boolean;
 }
 
+/** What she asked of a day in her week. */
+export interface DayWish {
+  date: LocalDate;
+  wish: Wish;
+}
+
 export interface MoveData {
   easyOn: EasyOn[];
   gear: Gear[];
@@ -28,17 +35,25 @@ export interface MoveData {
   /** The length and place she last picked. */
   minutes: number | null;
   place: WorkoutPlace;
+  /** Days she would rather rest, or rather move. */
+  wishes: DayWish[];
 }
 
 export interface MoveState extends MoveData {
   userId: string | null;
 }
 
-const EMPTY: MoveData = { easyOn: [], gear: [], cleared: null, minutes: null, place: 'home' };
+const EMPTY: MoveData = { easyOn: [], gear: [], cleared: null, minutes: null, place: 'home', wishes: [] };
 
 export const moveStore = createStore<MoveState>({ userId: null, ...EMPTY });
 
 const listed = <T extends string>(all: readonly T[], raw: unknown): T[] => (Array.isArray(raw) ? all.filter((x) => raw.includes(x)) : []);
+
+function wishOf(raw: unknown): DayWish[] {
+  const v = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+  const wish = WISHES.find((w) => w === v.wish);
+  return wish && typeof v.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.date) ? [{ date: v.date, wish }] : [];
+}
 
 function parse(raw: string | null): MoveData {
   if (!raw) return EMPTY;
@@ -51,6 +66,7 @@ function parse(raw: string | null): MoveData {
       cleared: c && (c.group === 'expecting' || c.group === 'born') && typeof c.yes === 'boolean' ? { group: c.group, yes: c.yes } : null,
       minutes: typeof v.minutes === 'number' && v.minutes >= 5 && v.minutes <= 60 ? v.minutes : null,
       place: WORKOUT_PLACES.find((p) => p === v.place) ?? 'home',
+      wishes: Array.isArray(v.wishes) ? v.wishes.flatMap(wishOf) : [],
     };
   } catch {
     return EMPTY;
@@ -84,10 +100,17 @@ export function useMove(): MoveData & { loaded: boolean } {
 export async function saveMove(change: Partial<MoveData>): Promise<void> {
   await loadMove();
   const userId = currentUserId();
-  const { easyOn, gear, cleared, minutes, place } = { ...moveStore.get(), ...change };
-  const next: MoveData = { easyOn, gear, cleared, minutes, place };
+  const { easyOn, gear, cleared, minutes, place, wishes } = { ...moveStore.get(), ...change };
+  const next: MoveData = { easyOn, gear, cleared, minutes, place, wishes };
   moveStore.set({ userId, ...next });
   if (userId) await AsyncStorage.setItem(key(userId), JSON.stringify(next)).catch(() => {});
+}
+
+/** Rest that day, or move after all. Null goes back to how the week had it. Days gone by are let go. */
+export async function saveWish(date: LocalDate, wish: Wish | null, today: LocalDate): Promise<void> {
+  await loadMove();
+  const others = moveStore.get().wishes.filter((w) => w.date !== date && w.date >= today);
+  await saveMove({ wishes: wish ? [...others, { date, wish }] : others });
 }
 
 export async function clearMove(userId: string | null, options: { erase: boolean }): Promise<void> {

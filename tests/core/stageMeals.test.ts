@@ -134,6 +134,39 @@ describe('her day', () => {
     expect(needsFor('today', ['queasy'])).toEqual(['queasy']);
   });
 
+  it('has more protein on a strong day and less time in the kitchen on a day of rest, and says why', () => {
+    const sum = (days: ReturnType<typeof herDay>[], of: (r: (typeof HOUSE_DISHES)[number]) => number) => days.reduce((n, d) => n + d.plates.reduce((m, p) => m + of(p.recipe), 0), 0) / days.length;
+    for (const stage of MOVE_STAGES)
+      for (const diet of ['any', 'vegetarian'] as const) {
+        const days = (kind: HerMeals['kind']) => FORTNIGHT.map((dayNumber) => herDay(her(stage, { dayNumber, kind, prefs: eats({ diet }) })));
+        const [plain, strong, rest] = [days(null), days('strong'), days('rest')];
+        expect([stage, diet, sum(strong, (r) => r.proteinG) > sum(plain, (r) => r.proteinG) + 3]).toEqual([stage, diet, true]);
+        expect([stage, diet, sum(rest, (r) => r.minutes) < sum(plain, (r) => r.minutes) * 0.85]).toEqual([stage, diet, true]);
+        // What her stage leans on stays about the same.
+        const bars = (all: ReturnType<typeof herDay>[]) => all.reduce((n, d) => n + d.bars.reduce((m, b) => m + b.share, 0) / 3, 0) / all.length;
+        for (const kind of [strong, rest]) expect([stage, diet, bars(kind) > bars(plain) - 0.1]).toEqual([stage, diet, true]);
+        for (const d of strong) for (const p of d.plates) if (p.why?.kind === 'strong') expect(p.recipe.proteinG).toBeGreaterThanOrEqual(25);
+        for (const d of rest) for (const p of d.plates) if (p.why?.kind === 'rest') expect([p.meal, p.recipe.minutes <= 20]).toEqual(['dinner', true]);
+        expect(rest.some((d) => d.plates.some((p) => p.why?.kind === 'rest'))).toBe(true);
+        if (diet === 'any') expect(strong.some((d) => d.plates.some((p) => p.why?.kind === 'strong'))).toBe(true);
+      }
+  });
+
+  it('does not have the same lunch or dinner again within three days', () => {
+    for (const stage of MOVE_STAGES)
+      for (const diet of ['any', 'vegetarian', 'vegan'] as const) {
+        const suppers: string[] = [];
+        for (const dayNumber of FORTNIGHT) {
+          const lately = Object.fromEntries(suppers.slice(-10).map((k, i, all) => [k, Math.ceil((all.length - i) / 2)]));
+          const plates = herDay(her(stage, { dayNumber, lately, prefs: eats({ diet }) })).plates.filter((p) => p.meal === 'lunch' || p.meal === 'dinner');
+          suppers.push(...plates.map((p) => p.recipe.key));
+        }
+        const again = suppers.filter((k, i) => suppers.slice(Math.max(0, i - 6), i).includes(k)).length;
+        // A vegan has fewer of our dishes to go around.
+        expect([stage, diet, again <= (diet === 'vegan' ? 3 : 0)]).toEqual([stage, diet, true]);
+      }
+  });
+
   it('only gives a nutrient as the reason when the dish has plenty of it', () => {
     for (const stage of MOVE_STAGES) {
       for (const dayNumber of FORTNIGHT.slice(0, 7)) {

@@ -106,8 +106,11 @@ export function leaveOutsFor(stage: MoveStage, prefs: Pick<RecipePrefs, 'diet' |
 
 // ---------- the day
 
-/** Why a plate is there: something today asks for, a nutrient her stage leans on, a fish day, or her own week's plan. */
-export type PlateWhy = { kind: 'need'; need: Need } | { kind: 'brings'; nutrient: StageNutrient } | { kind: 'fish' } | { kind: 'planned' };
+/** What her moves make of a day: a strong one, or one of rest. Softer days ask nothing special of the plates. */
+export type DayKind = 'strong' | 'rest';
+
+/** Why a plate is there: something today asks for, a nutrient her stage leans on, a fish day, what her moves make of the day, or her own week's plan. */
+export type PlateWhy = { kind: 'need'; need: Need } | { kind: 'brings'; nutrient: StageNutrient } | { kind: 'fish' } | { kind: DayKind } | { kind: 'planned' };
 
 export interface Plate {
   meal: MealKind;
@@ -136,6 +139,10 @@ export interface HerMeals {
   /** Nothing spicy: in perimenopause, until her own days say it makes no difference. */
   mild: boolean;
   dayNumber: number;
+  /** What her moves make of it. */
+  kind?: DayKind | null;
+  /** The lunches and dinners of the days before, with how many days ago each one was. */
+  lately?: Readonly<Record<string, number>>;
   /** Dishes that are settled: what she swapped in, and what's in the week's plan. */
   fixed?: Partial<Record<MealKind, { recipe: Recipe; planned: boolean }>>;
   /** The dinners everyone at her table can eat, once she has said who is there. */
@@ -152,12 +159,22 @@ export const FISH_DAY_MG = 200;
 const FISH_DAYS: readonly number[] = [1, 4];
 
 /** What a dish is built on, so a day isn't chicken twice. */
-const BUILT_ON = /\b(chicken|turkey|beef|salmon|tuna|sardines|cod|shrimp|tofu|lentils|beans|chickpeas|edamame|eggs?|oats|yogurt|cottage cheese|kefir|cheddar|sweet potato|potato|pasta|rice|quinoa|tortillas?|smoothie|toast|crackers|strawberry|strawberries)\b/g;
-const builtOn = (r: Recipe): string[] => [...new Set((recipeEnglish(r).toLowerCase().match(BUILT_ON) ?? []).map((w) => w.replace(/^eggs?$/, 'egg').replace(/^tortillas?$/, 'tortilla').replace(/^strawberr.*$/, 'strawberry')))];
+const BUILT_ON = ['chicken', 'turkey', 'beef', 'salmon', 'tuna', 'sardines', 'cod', 'shrimp', 'tofu', 'lentils', 'beans', 'chickpeas', 'edamame', 'eggs?', 'oats', 'yogurt', 'cottage cheese', 'kefir', 'cheddar', 'sweet potato', 'potato', 'pasta', 'rice', 'quinoa', 'tortillas?', 'smoothie', 'toast', 'crackers', 'strawberr(?:y|ies)'];
+const BUILT_WORDS = new RegExp(`\\b(?:${BUILT_ON.map((w) => `(${w})`).join('|')})\\b`, 'g');
+
+/** One bit for each thing on the list, so two dishes are compared at once. */
+function builtOn(r: Recipe): number {
+  let bits = 0;
+  for (const m of recipeEnglish(r).toLowerCase().matchAll(BUILT_WORDS)) bits |= 1 << m.slice(1).findIndex((w) => w !== undefined);
+  return bits;
+}
 
 /** A dish that had its turn waits a day or two, as long as there are enough others. */
 const turnsFor = (dishes: number) => (dishes >= 9 ? 3 : dishes >= 4 ? 2 : 1);
 const TURN_WORTH = 5;
+/** The same supper twice in a few days is dull, so it comes after everything else that suits her. */
+export const LATELY_DAYS = 5;
+const lateLoss = (daysAgo: number | undefined) => (daysAgo === undefined || daysAgo > LATELY_DAYS ? 0 : daysAgo <= 3 ? -14 : -7);
 /** What today asks for comes before variety. */
 const NEED_WORTH = [1.5, 0.75] as const;
 
@@ -181,12 +198,24 @@ interface Able {
   fit: number;
   brings: number[];
   fiberG: number;
-  built: string[];
+  built: number;
+  fish: boolean;
 }
 
 function suitsNow(r: Recipe, her: HerMeals): boolean {
   return suitsEater(r, her.prefs) && sitsWell(r, her.needs, her.mild);
 }
+
+/** After strength work, protein helps the muscles build (15 to 25 g within a couple of hours, says the American College of Sports Medicine). */
+const STRONG_PROTEIN_G = 40;
+const STRONG_WORTH = 4;
+/** Enough to say so. */
+const STRONG_PLATE_G = 25;
+/** Dinner on the table this fast is quick. */
+const REST_MINUTES = 20;
+/** A day of rest is one from the kitchen too. */
+const restful = (minutes: number) => (minutes <= 10 ? 4 : minutes <= 15 ? 2.5 : minutes <= 20 ? 1.5 : 0);
+const forKind = (r: Recipe, kind: DayKind | null | undefined): number => (kind === 'strong' ? Math.min(1, r.proteinG / STRONG_PROTEIN_G) * STRONG_WORTH : kind === 'rest' ? restful(r.minutes) : 0);
 
 const hasFish = (r: Recipe) => r.contains.some((c) => c === 'fish' || c === 'shellfish');
 const isFish = (r: Recipe) => hasFish(r) && (DISH_BRINGS[r.key]?.omega3 ?? 0) >= FISH_DAY_MG;
@@ -201,6 +230,7 @@ const bringing = (recipe: Recipe, her: HerMeals, kinds: readonly StageNutrient[]
   brings: kinds.map((k) => bringsOf(recipe, k) / her.amounts[k]),
   fiberG: bringsOf(recipe, 'fiber'),
   built: builtOn(recipe),
+  fish: hasFish(recipe),
 });
 
 /** Everything that suits her for a meal, best first. When its own dishes run low, another meal lends some. */
@@ -222,7 +252,7 @@ function ableFor(meal: MealKind, her: HerMeals, kinds: readonly StageNutrient[])
       const fish = !hasFish(recipe) ? 0 : !fishDay ? FISH_WAITS : isFish(recipe) ? 1.6 : 0;
       return {
         recipe,
-        fit: byNeed + quick + oneHand + fish + loveScore(recipe, her.prefs) * 0.8 + turn + (recipe.meal === meal ? OWN_MEAL_WORTH : 0),
+        fit: byNeed + quick + oneHand + fish + forKind(recipe, her.kind) + loveScore(recipe, her.prefs) * 0.8 + turn + lateLoss(her.lately?.[recipe.key]) + (recipe.meal === meal ? OWN_MEAL_WORTH : 0),
         ...bringing(recipe, her, kinds),
       };
     })
@@ -238,25 +268,38 @@ const ENOUGH_WORTH = 8;
 const PLENTY_OF_FIBER_G = 42;
 
 function dayWorth(day: readonly Able[]): number {
-  let n = Math.min(1, day.reduce((sum, a) => sum + a.recipe.calories, 0) / ENOUGH_KCAL) * ENOUGH_WORTH;
-  for (let i = 0; i < NUTRIENT_WORTH.length; i++) {
-    let share = 0;
-    for (const a of day) share += a.brings[i];
-    n += Math.min(1, share) * NUTRIENT_WORTH[i];
-  }
-  n -= Math.max(0, day.reduce((sum, a) => sum + a.fiberG, 0) - PLENTY_OF_FIBER_G) * 0.4;
-  const seen = new Set<string>();
+  let kcal = 0;
+  let fiber = 0;
+  let one = 0;
+  let two = 0;
+  let three = 0;
+  let fit = 0;
+  let seen = 0;
+  let again = 0;
   let fish = 0;
+  // Thousands of days are weighed for one, and a week has seven, so this only adds up.
   for (const a of day) {
-    n += a.fit;
+    kcal += a.recipe.calories;
+    fiber += a.fiberG;
+    one += a.brings[0]!;
+    two += a.brings[1]!;
+    three += a.brings[2]!;
+    fit += a.fit;
     // The same thing twice in a day is dull.
-    for (const b of a.built) {
-      if (seen.has(b)) n -= 1.4;
-      seen.add(b);
-    }
-    if (hasFish(a.recipe) && ++fish > 1) n -= 4;
+    for (let both = seen & a.built; both !== 0; both &= both - 1) again++;
+    seen |= a.built;
+    if (a.fish) fish++;
   }
-  return n;
+  return (
+    Math.min(1, kcal / ENOUGH_KCAL) * ENOUGH_WORTH +
+    Math.min(1, one) * NUTRIENT_WORTH[0] +
+    Math.min(1, two) * NUTRIENT_WORTH[1] +
+    Math.min(1, three) * NUTRIENT_WORTH[2] -
+    Math.max(0, fiber - PLENTY_OF_FIBER_G) * 0.4 +
+    fit -
+    again * 1.4 -
+    Math.max(0, fish - 1) * 4
+  );
 }
 
 const unlike = (day: readonly Able[], next: Able) => !day.some((a) => a.recipe.key === next.recipe.key);
@@ -314,12 +357,22 @@ const ANSWERS = 2;
 /** And from this share of a day it brings enough of something. */
 const BRINGS_ENOUGH = 0.2;
 
+/** The plate that answers her moves: the one with the most protein on a strong day, and dinner on a day of rest, when it's quick. */
+function plateForKind(plates: readonly { meal: MealKind; recipe: Recipe }[], kind: DayKind | null | undefined): MealKind | null {
+  if (kind === 'rest') return plates.find((p) => p.meal === 'dinner' && p.recipe.minutes > 0 && p.recipe.minutes <= REST_MINUTES)?.meal ?? null;
+  if (kind !== 'strong') return null;
+  const most = plates.reduce<{ meal: MealKind; recipe: Recipe } | null>((best, p) => (best && best.recipe.proteinG >= p.recipe.proteinG ? best : p), null);
+  return most && most.recipe.proteinG >= STRONG_PLATE_G ? most.meal : null;
+}
+
 /** A reason for each plate, the strongest first, and no reason twice. */
 function whysFor(plates: readonly { meal: MealKind; recipe: Recipe }[], her: HerMeals, kinds: readonly StageNutrient[]): (PlateWhy | null)[] {
+  const kindPlate = plateForKind(plates, her.kind);
   const options = plates.map(({ meal, recipe }) => {
     if (her.fixed?.[meal]?.planned) return [{ why: { kind: 'planned' } as PlateWhy, id: 'planned', n: 99 }];
     return [
       ...her.needs.filter((need) => need !== 'good' && needScore(recipe, need) >= ANSWERS).map((need, i) => ({ why: { kind: 'need', need } as PlateWhy, id: `need-${need}`, n: 3 - i * 0.3 })),
+      ...(kindPlate === meal && her.kind ? [{ why: { kind: her.kind } as PlateWhy, id: her.kind, n: 2.6 }] : []),
       ...(isFish(recipe) ? [{ why: { kind: 'fish' } as PlateWhy, id: 'fish', n: 2.5 }] : []),
       ...kinds
         .map((nutrient) => ({ why: { kind: 'brings', nutrient } as PlateWhy, id: nutrient as string, n: (bringsOf(recipe, nutrient) / her.amounts[nutrient]) * 4 }))
@@ -334,6 +387,8 @@ function whysFor(plates: readonly { meal: MealKind; recipe: Recipe }[], her: Her
     if (!top) break;
     whys[top.i] = top.why;
     said.add(top.id);
+    // After her moves is about the protein already.
+    if (top.id === 'strong') said.add('protein');
   }
   return whys;
 }

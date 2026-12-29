@@ -464,7 +464,7 @@ describe('what the phone keeps', () => {
   it('reads only answers it knows, and forgets them with the account', async () => {
     await AsyncStorage.setItem('net-ai/her-meals/v1/user-1', JSON.stringify({ notNow: ['meat', 'nonsense'], days: [{ date: 'soon' }, { date: TODAY, picked: { lunch: 'turkey-chili', brunch: 'x', dinner: 4 }, held: null, seen: { lunch: ['a', 1] } }] }));
     await act(async () => loadHerMeals());
-    expect(herMealsStore.get()).toEqual({ userId: 'user-1', notNow: ['meat'], days: [{ date: TODAY, picked: { lunch: 'turkey-chili' }, held: {}, heldFor: '', seen: { lunch: ['a'] } }] });
+    expect(herMealsStore.get()).toEqual({ userId: 'user-1', notNow: ['meat'], days: [{ date: TODAY, picked: { lunch: 'turkey-chili' }, held: {}, heldFor: '', seen: { lunch: ['a'] }, shopped: [] }] });
     await act(async () => clearHerMeals('user-1', { erase: true }));
     expect(await kept()).toBeNull();
   });

@@ -33,6 +33,7 @@ import { reportCopyEs } from './reportCopy.ts';
 import { kitchensCopyEs } from './kitchensCopy.ts';
 import { siriCopyEs } from './siriCopy.ts';
 import { babyCopyEs } from './babyCopy.ts';
+import { gentleWeekCopyEs } from './gentleWeekCopy.ts';
 import { mealCopyEs } from './mealCopy.ts';
 import { moveCopyEs } from './moveCopy.ts';
 import { perimenopauseCopyEs } from './perimenopauseCopy.ts';
@@ -73,6 +74,7 @@ export const spanishCopy: Widen<Copy> = {
   perimenopause: perimenopauseCopyEs,
   move: moveCopyEs,
   plates: mealCopyEs,
+  gentleWeek: gentleWeekCopyEs,
   baby: babyCopyEs,
   safeFood: safeFoodCopyEs,
   visit: visitCopyEs,

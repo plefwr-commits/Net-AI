@@ -11,6 +11,6 @@ import type { MovesNow } from '@/move/movesNow.ts';
 
 export function MovesRow({ moves, testID }: { moves: MovesNow; testID: string }) {
   const t = copy.move;
-  const line = moves.call ? t.rowCall : moves.done ? t.rowDone : t.rowLine(moves.minutes, workoutName(moves.aim, moves.place));
+  const line = moves.call ? t.rowCall : moves.done ? t.rowDone : moves.rest ? t.rowRest : t.rowLine(moves.minutes, workoutName(moves.aim, moves.place));
   return <LinkRow testID={testID} icon="body-outline" title={t.rowTitle} line={line} onPress={() => router.push('/workout-ideas')} />;
 }

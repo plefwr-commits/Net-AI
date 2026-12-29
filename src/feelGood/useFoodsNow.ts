@@ -132,7 +132,22 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
       month: monthDay(cycle, where, today),
       change,
       baby: babyNeeds(signs),
-      her: herSetup({ profile, topics: data.topics, babyPlan: babyData.plan, baby: babyAt, starts: cycle.starts, move, today, proteinG: state.targets.proteinG, plan, dinner: dinner.record, data: herMeals }),
+      her: herSetup({
+        profile,
+        topics: data.topics,
+        babyPlan: babyData.plan,
+        babyDays: babyData.days,
+        feels: days ?? data.days,
+        changeDays: changes.days,
+        starts: cycle.starts,
+        workouts: [...merged.workouts.values()],
+        move,
+        today,
+        proteinG: state.targets.proteinG,
+        plan,
+        dinner: dinner.record,
+        data: herMeals,
+      }),
     }),
   };
 }

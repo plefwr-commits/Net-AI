@@ -6,7 +6,7 @@
 
 import type { ContentLanguage } from './contentLanguage.ts';
 
-type Unit = 'oz' | 'cup' | 'tbsp' | 'tsp';
+export type Unit = 'oz' | 'cup' | 'tbsp' | 'tsp';
 
 const NUMBER = String.raw`(\d+(?:\.\d+)?(?:\/\d+)?)`;
 const LINE: Record<ContentLanguage, RegExp> = {
@@ -17,7 +17,7 @@ const LINE: Record<ContentLanguage, RegExp> = {
 const UNIT: Record<string, Unit> = { oz: 'oz', cup: 'cup', cups: 'cup', tbsp: 'tbsp', tsp: 'tsp', taza: 'cup', tazas: 'cup', cda: 'tbsp', cdas: 'tbsp', cdta: 'tsp', cdtas: 'tsp' };
 
 /** Things that are counted, and how more than one is said. */
-const MANY: Record<ContentLanguage, Readonly<Record<string, string>>> = {
+export const MANY: Record<ContentLanguage, Readonly<Record<string, string>>> = {
   en: {
     'red onion, diced': 'red onions, diced',
     'onion, diced': 'onions, diced',
@@ -147,7 +147,7 @@ function read(text: string): number {
 const LB_FROM_OZ = 14;
 
 /** An amount in the unit it's said in once it's this big. */
-function inKitchen(n: number, unit: Unit): { n: number; unit: Unit | 'lb' } {
+export function inKitchen(n: number, unit: Unit): { n: number; unit: Unit | 'lb' } {
   if (unit === 'oz') {
     if (n >= LB_FROM_OZ) return { n: Math.floor((n / 16) * 4 + 0.5) / 4, unit: 'lb' };
     return { n: n < 4 ? half(n) : Math.round(n), unit };
@@ -157,7 +157,7 @@ function inKitchen(n: number, unit: Unit): { n: number; unit: Unit | 'lb' } {
   return { n: n < 3 ? measure(n) : measure(n, HALVES), unit };
 }
 
-const UNIT_WORD: Record<ContentLanguage, Record<Unit | 'lb', readonly [one: string, many: string]>> = {
+export const UNIT_WORD: Record<ContentLanguage, Record<Unit | 'lb', readonly [one: string, many: string]>> = {
   en: { oz: ['oz', 'oz'], lb: ['lb', 'lb'], cup: ['cup', 'cups'], tbsp: ['tbsp', 'tbsp'], tsp: ['tsp', 'tsp'] },
   es: { oz: ['oz', 'oz'], lb: ['lb', 'lb'], cup: ['taza', 'tazas'], tbsp: ['cda', 'cdas'], tsp: ['cdta', 'cdtas'] },
 };

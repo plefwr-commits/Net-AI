@@ -754,3 +754,38 @@ FoodData Central. A dietitian or midwife should read it before launch (LAUNCH.md
 Private: what she leaves out and the plates she picked stay on the phone (`net-ai/her-meals/v1`) and go with the
 account. The AI never gets her stage, her dates, how she feels or what she leaves out (the server already knows when
 her plan says pregnant or breastfeeding). Nothing new is counted: only the events the app already had for meal ideas.
+
+## Part 21: Your gentle week
+
+One page that ties Part 19 and Part 20 together: seven days on one gold thread, each with its moves and its dinner. A
+tap opens a day right there, with its four plates and the one reason it looks that way.
+
+- **The rhythm** (`moveOn` in `core/stageMoves.ts`): two days of moving, then one of rest. Two strong days in any seven
+  while she's pregnant or has a baby, two or three in perimenopause and after, never two in a row. In the first two
+  weeks after a birth it's every other day at most, and in the first week all of it is rest. Until her doctor or
+  midwife says yes, everything is soft. A hard day has the soft workout, and a headache or swelling means a call.
+- **Nothing is owed.** Each day only looks back at what she really did. Move on a rest day, or rest on a strong one, and
+  the days after simply move along: a day that went another way never makes the next one harder. The page doesn't
+  count days, keep a row going or say that anything was missed.
+- **Rest this day instead / I would rather move:** one tap on any day, and the rest of the week follows.
+- **Plates that go with the day** (`kind` in `core/stageMeals.ts`): a strong day has about 10 to 20 grams more protein,
+  a day of rest takes about a third less time in the kitchen, and what her stage asks more of stays the same.
+- **No dinner twice in three days** (`lately`): lunch and dinner know what the days before had, on every page.
+- **Shop for the next 3 days:** the food for every plate as one list (`core/oneList.ts`), where the same thing adds up
+  to one line in amounts a store sells ("1 lb chicken breast"), with dinner for everyone at her table. Three days,
+  because fresh chicken and fish keep only a day or two in the fridge. The rest of the week is one more tap, with a
+  word on freezing. What Meals for you already put on the list isn't bought twice.
+- **The same everywhere:** today and tomorrow are the very same moves and plates as on Moves for you and Meals for you.
+  Moves for you says so on a day of rest, and still has something soft there.
+
+Where it is: a small strip of seven days under her moves on Today, and a row on Moves for you and Meals for you. Men,
+and women without one of these stages, see what they always saw.
+
+What it leans on: ACOG and MotherToBaby (about 150 minutes a week in pregnancy, spread over the week), the 2025
+Canadian postpartum guideline (building up slowly after a birth), the International Menopause Society (strength on two
+or more days a week), the American College of Sports Medicine and the Academy of Nutrition and Dietetics (protein
+after exercise), and the USDA (how long fresh food keeps). The same professionals who read Parts 19 and 20 should read
+this one before launch (LAUNCH.md).
+
+Private: the days she'd rather rest or move are kept with her moves (`net-ai/move/v1`), and what's on the list with her
+plates (`net-ai/her-meals/v1`). All of it stays on the phone and goes with the account. Nothing new is counted.
