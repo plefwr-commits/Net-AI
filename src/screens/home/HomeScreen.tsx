@@ -75,6 +75,9 @@ import { KindCard } from '@/screens/kind/KindCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
 import { applyStage, followedBaby, useBaby } from '@/baby/baby.ts';
+import { useMove } from '@/move/move.ts';
+import { movesNow } from '@/move/movesNow.ts';
+import { MovesRow } from '@/screens/moves/MovesRow.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
@@ -634,6 +637,7 @@ export function HomeScreen() {
   const changes = useChanges();
   // Better help 3: where she is with a pregnancy or a new baby (kept on the phone). A new day can start a new stage.
   const babyData = useBaby();
+  const move = useMove();
   useEffect(() => {
     if (babyData.loaded) applyStage(appTime.date);
   }, [babyData.loaded, appTime.date]);
@@ -781,7 +785,24 @@ export function HomeScreen() {
   // Better help 3: her week, or the question that starts it once she's chosen this help. The food check is there as soon as her plan says so.
   const asksForBaby = feelGood.topics.includes('baby');
   const noStage = babyData.plan === null && pregnancyQuestionApplies(profile.sex) && (asksForBaby || profile.pregnantOrBreastfeeding);
-  const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} /> : null;
+  // Her stage: today's moves, for a pregnancy, the first year with a baby, or perimenopause and after.
+  const herMoves = move.loaded && cycle.loaded && changes.loaded && babyData.loaded
+    ? movesNow({
+        profile,
+        topics: feelGood.topics,
+        babyPlan: babyData.plan,
+        baby: babyAt,
+        babySigns: babyAt ? babySaid(babyData.days, appTime.date) : [],
+        answers: feelGood.days.find((d) => d.date === appTime.date) ?? null,
+        changeDay: changes.days.find((d) => d.date === appTime.date) ?? null,
+        starts: cycle.starts,
+        workouts: [...merged.workouts.values()],
+        move,
+        today: appTime.date,
+      })
+    : null;
+  const moves = herMoves?.onToday ? herMoves : null;
+  const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} moves={moves?.group === 'change' ? null : moves} /> : null;
   const plusDrop = homeDropStep(plus, appTime.date);
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   // Before the very first meal there's nothing to score, count or grow yet: those cards come with it. Known for sure only
@@ -862,6 +883,7 @@ export function HomeScreen() {
       ) : null,
     change: foods && change && change.hotDays > 0 ? <ChangeCard today={appTime.date} change={change} /> : null,
     baby: foods && babyData.loaded ? babyRow : null,
+    moves: foods && moves?.group === 'change' ? <MovesRow testID="home-moves" moves={moves} /> : null,
     recovery: recovery?.recovery ? (
       <RecoveryCard
         today={appTime.date}

@@ -32,6 +32,7 @@ import { calmCopy } from './calmCopy.ts';
 import { glp1Copy } from './glp1Copy.ts';
 import { cycleCopy } from './cycleCopy.ts';
 import { babyCopy } from './babyCopy.ts';
+import { moveCopy } from './moveCopy.ts';
 import { feelGoodCopy } from './feelGoodCopy.ts';
 import { kindCopy } from './kindCopy.ts';
 import { muscleCopy, recoveryCopy } from './recoveryCopy.ts';
@@ -2233,6 +2234,8 @@ const en = {
   perimenopause: perimenopauseCopy,
   /** Better help 3: pregnancy and a new baby by stage, and "Is it safe to eat?". */
   baby: babyCopy,
+  /** Her stage: workouts for a pregnancy, a new baby, perimenopause and after. */
+  move: moveCopy,
   safeFood: safeFoodCopy,
   /** Better help 4: the page she takes to her doctor. */
   visit: visitCopy,

@@ -38,6 +38,7 @@ import { useHomeData } from '@/home/homeData.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { deviceTimeZone } from '@/lib/time.ts';
 import { useOutboxOps } from '@/offline/index.ts';
+import { useMovesNow } from '@/move/movesNow.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, duration, opacity, radius, size, spacing } from '@/theme/tokens.ts';
@@ -63,6 +64,7 @@ function ReadChip({ text, testID }: { text: string; testID?: string }) {
 
 export function WorkoutScreen() {
   const profile = useProfile();
+  const { moves } = useMovesNow();
   // Stage 48: the muscle streak's "Log a strength workout" opens with strength picked.
   const params = useLocalSearchParams<{ activity?: string }>();
   const [activity, setActivity] = useState<WorkoutActivity>(() =>
@@ -168,7 +170,7 @@ export function WorkoutScreen() {
     >
       <ScreenHeader title={copy.workout.title} line={copy.workout.subtitleShare(share, mode)} />
 
-      <LinkRow testID="workout-ideas-open" icon="sparkles-outline" title={copy.workoutIdeas.open} line={copy.workoutIdeas.openHint} onPress={() => router.push('/workout-ideas')} />
+      <LinkRow testID="workout-ideas-open" icon="sparkles-outline" title={moves ? copy.move.title : copy.workoutIdeas.open} line={moves ? copy.move.openLine : copy.workoutIdeas.openHint} onPress={() => router.push('/workout-ideas')} />
 
       <Segmented
         testID="workout-mode"

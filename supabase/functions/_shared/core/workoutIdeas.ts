@@ -20,6 +20,8 @@ export interface WorkoutMove {
   detail: string;
   /** Timed moves count down; null for reps. */
   seconds: number | null;
+  /** How to do it, in a line (the moves of her stage). */
+  how?: string;
 }
 
 export interface WorkoutIdea {

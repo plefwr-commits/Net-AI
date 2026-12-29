@@ -672,3 +672,41 @@ Men get the same page in the sporty words, without feelings or kind days unless 
 
 Private: the sentence and the step are worked out on the phone from what's already there. Nothing new is kept,
 sent or counted.
+
+## Part 19: Moves for her stage
+
+A pregnancy, the first year with a baby, and perimenopause and after each have workouts of their own. She opens
+"Moves for you" and one is ready: put together on the phone from where she is, how today feels, what she goes easy
+on (knees, back, hips, wrists, leaks, thin bones, a C-section) and what she has at home. It says why it looks the
+way it does.
+
+- **Nine stages** (`core/stageMoves.ts`): the three trimesters, "not sure where she is", the first six weeks, to
+  twelve weeks, the rest of the first year, periods still coming, and periods over. About 65 moves
+  (`core/stageMoveList.ts`), each marked with what it asks of a body, and each stage leaves some of that out.
+- **Pregnant:** nothing on her belly, no jumping; from the second trimester nothing flat on her back and no
+  crunches. **After a birth:** getting stronger waits six weeks, crunches and jumping wait longer. **Perimenopause
+  and after:** strength with a day between, balance and firm steps; no hops once periods are over.
+- **A yes comes first.** While she's pregnant and for twelve weeks after a birth it asks whether her doctor or
+  midwife said exercise is fine. Until then it only loosens up, breathes and walks. A yes for the pregnancy isn't
+  a yes for the birth.
+- **A headache or swelling** noted today while she's pregnant means a call to make, not a workout.
+- **A hard day** (a bad night, low energy, queasy, sore) makes it softer and shorter.
+- **The AI makes three new ones** from her own words. The phone then checks every move: at the stages that ask
+  first only moves it knows get through, and one that doesn't suit her is swapped before she sees it.
+- **When to stop** is on the page and a tap away in the player.
+
+Where it is: with her baby rows on Today, a row of its own on Today in perimenopause, on both help pages, and on
+"Log a workout". Not on Today in the first week after a birth, or weeks past a due date. Men, and women without one
+of these stages, have the workouts they always had.
+
+It never talks about losing weight, getting a body "back", or how she should look.
+
+What it leans on: ACOG (exercise in pregnancy and after a birth, and when to stop), the NHS and MotherToBaby (not
+lying flat on the back), the 2025 Canadian postpartum guideline, the 2019 UK guide on running after a birth, and
+the UK consensus "Strong, Steady and Straight" with the International Menopause Society's leaflet for bones. A
+doctor and a pelvic floor therapist should read it before launch (LAUNCH.md).
+
+Private: her answers stay on the phone (`net-ai/move/v1`) and go with the account. The AI gets the moves to leave
+out, what she has at home and what she typed, never her stage or her dates (the server already knows when her plan
+says pregnant or breastfeeding). A finished workout is saved under a name that says nothing about her stage. The
+only usage event is the one the app already had for making workouts.

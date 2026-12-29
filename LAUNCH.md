@@ -239,6 +239,9 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    (src/copy/weekTestCopy.ts, `changes`).
    Ask a pediatric dietitian or a pediatrician to read the kids' plates on "Dinner is handled"
    (src/copy/dinnerCopy.ts, `plates`, `cuts` and `coachPicky`), above all what to cut for ages 1 to 3.
+   Ask a doctor or midwife and a pelvic floor therapist to read "Moves for you": the words and warning
+   signs (src/copy/moveCopy.ts) and which moves each stage leaves out
+   (supabase/functions/_shared/core/stageMoves.ts, `STAGE_RULE`).
    They follow US advice, but a professional should check them before anyone relies on them.
    The one-line facts on the food cards (src/copy/rewardsCopy.ts, sources in REWARDS.md) are worth the
    same read.

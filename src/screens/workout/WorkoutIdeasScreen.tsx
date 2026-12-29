@@ -23,6 +23,7 @@ import { useSession } from '@/auth/session.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton } from '@/components/Buttons.tsx';
+import { HoldingScreen } from '@/components/Holding.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
@@ -31,18 +32,18 @@ import { Section, SectionLabel } from '@/components/SectionLabel.tsx';
 import { TextField } from '@/components/TextField.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { useMovesNow } from '@/move/movesNow.ts';
 import { useProfile } from '@/profile/profile.ts';
-import { CookItButton } from '@/screens/cook/CookItButton.tsx';
+import { StageMovesScreen } from '@/screens/moves/StageMovesScreen.tsx';
 import { sheet } from '@/theme/sheet.ts';
-import { color, radius, size, spacing } from '@/theme/tokens.ts';
+import { color, spacing } from '@/theme/tokens.ts';
 import { requestWorkoutIdeas } from '@/workouts/workoutIdeasApi.ts';
-import { startWorkout } from '@/workouts/workoutSession.ts';
 import { PlusLimitLink } from '@/screens/plus/PlusLimitLink.tsx';
 import type { AiLimitScope } from '@core/aiLimits.ts';
 
-type Made = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; workouts: WorkoutIdea[] } | { kind: 'limit'; guest: boolean; scope: AiLimitScope } | { kind: 'fallback' };
+import { WorkoutCard } from './WorkoutCard.tsx';
 
-const PREVIEW_MOVES = 4;
+type Made = { kind: 'idle' } | { kind: 'busy' } | { kind: 'ok'; workouts: WorkoutIdea[] } | { kind: 'limit'; guest: boolean; scope: AiLimitScope } | { kind: 'fallback' };
 
 const OUTSIDE = new Set<WorkoutActivity>(['run', 'walk', 'hike', 'bike']);
 const FOCUS_FOR: Record<WorkoutActivity, WorkoutFocus> = {
@@ -56,7 +57,14 @@ function goBack() {
   else router.replace('/home');
 }
 
+/** A pregnancy, the first year with a baby, or perimenopause and after has moves of its own. */
 export function WorkoutIdeasScreen() {
+  const { waiting, moves } = useMovesNow();
+  if (waiting) return <HoldingScreen />;
+  return moves ? <StageMovesScreen moves={moves} onBack={goBack} /> : <UsualIdeas />;
+}
+
+function UsualIdeas() {
   const profile = useProfile();
   const session = useSession();
   // Stage 21: start from how they usually move.
@@ -182,76 +190,9 @@ export function WorkoutIdeasScreen() {
   );
 }
 
-function WorkoutCard({ idea, madeForYou }: { idea: WorkoutIdea; madeForYou: boolean }) {
-  const shown = idea.moves.slice(0, PREVIEW_MOVES);
-  const rounds = copy.workoutIdeas.rounds(idea.rounds);
-  return (
-    <View style={[styles.card, madeForYou && styles.cardMade]} testID={`workout-idea-${idea.key}`}>
-      <AppText variant="bodyLarge" weight="semibold">
-        {idea.name}
-      </AppText>
-      <AppText tone="secondary">{idea.hook}</AppText>
-      <View style={styles.chips}>
-        <Chip text={copy.workoutIdeas.minutes(idea.minutes)} />
-        <Chip text={copy.workoutIdeas.intensities[idea.intensity]} />
-        {rounds ? <Chip text={rounds} /> : null}
-      </View>
-      <View style={styles.moves}>
-        {shown.map((m, i) => (
-          <View key={`${i}-${m.name}`} style={styles.move}>
-            <View style={styles.dot} />
-            <AppText variant="small" weight="semibold" style={styles.flex}>
-              {m.name}
-            </AppText>
-            <AppText variant="small" tone="secondary">
-              {m.detail}
-            </AppText>
-          </View>
-        ))}
-        {idea.moves.length > PREVIEW_MOVES ? (
-          <AppText variant="caption" tone="secondary">
-            {copy.workoutIdeas.andMore(idea.moves.length - PREVIEW_MOVES)}
-          </AppText>
-        ) : null}
-      </View>
-      <CookItButton
-        testID={`workout-idea-${idea.key}-start`}
-        label={copy.workoutIdeas.start}
-        detail={copy.workoutIdeas.moves(idea.moves.length * idea.rounds)}
-        onPress={() => startWorkout(idea, madeForYou)}
-      />
-    </View>
-  );
-}
-
-function Chip({ text }: { text: string }) {
-  return (
-    <View style={styles.chip}>
-      <AppText variant="caption" weight="semibold">
-        {text}
-      </AppText>
-    </View>
-  );
-}
-
 const styles = sheet(() => ({
-  flex: { flex: 1 },
   pick: { gap: spacing.sm },
   picks: { gap: spacing.lg },
   section: { gap: spacing.md },
   labelRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  card: {
-    gap: spacing.sm,
-    borderRadius: radius.xl,
-    borderWidth: size.borderWidth,
-    borderColor: color.border,
-    backgroundColor: color.surface,
-    padding: spacing.md,
-  },
-  cardMade: { borderColor: color.accent },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-  chip: { borderRadius: radius.pill, backgroundColor: color.surfaceRaised, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
-  moves: { gap: spacing.xs },
-  move: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  dot: { width: spacing.xs, height: spacing.xs, borderRadius: radius.pill, backgroundColor: color.accent },
 }));

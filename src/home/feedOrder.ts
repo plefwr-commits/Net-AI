@@ -27,22 +27,23 @@
 // Better help 2: with perimenopause followed, a hot flash is one tap away right after the
 // cycle card, in a week that has had one.
 // Better help 3: a pregnancy or a new baby has its week and the food check right there too.
+// Her stage: today's moves for perimenopause and after come next (a pregnancy or a new baby has them on its own card).
 // Women part 6: the one question about extra help sits where the cycle card would.
 // Dinner is handled: from 2pm, tonight's dinner (or "What's for dinner?") sits second for
 // the people who have it.
 // Stage 55: away or on a comeback run, the comeback card leads (it never shows in the first week).
 
-export type FeedKey = 'wrapped' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'gift' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'baby' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'stats' | 'plus' | 'comeback';
+export type FeedKey = 'wrapped' | 'crew' | 'checkin' | 'tonight' | 'cook' | 'gift' | 'garden' | 'feel' | 'fullness' | 'glp1' | 'cycle' | 'change' | 'baby' | 'moves' | 'help' | 'recovery' | 'kind' | 'muscle' | 'noticed' | 'power' | 'day' | 'score' | 'stats' | 'plus' | 'comeback';
 export type DayPart = 'morning' | 'midday' | 'evening' | 'night';
 
 /** Cards in the Now feed. */
 export const NOW_COUNT = 3;
 
 const ORDER: Record<DayPart, FeedKey[]> = {
-  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'help', 'recovery', 'kind', 'wrapped', 'tonight', 'cook', 'garden', 'gift', 'muscle', 'feel', 'crew', 'noticed', 'power', 'day', 'score', 'stats', 'plus'],
-  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'help', 'recovery', 'kind', 'checkin', 'tonight', 'gift', 'muscle', 'feel', 'garden', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'stats', 'plus'],
-  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'help', 'recovery', 'kind', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'gift', 'muscle', 'crew', 'power', 'noticed', 'score', 'stats', 'plus'],
-  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'help', 'recovery', 'kind', 'day', 'feel', 'checkin', 'noticed', 'gift', 'muscle', 'garden', 'crew', 'tonight', 'cook', 'power', 'score', 'stats', 'plus'],
+  morning: ['checkin', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'moves', 'help', 'recovery', 'kind', 'wrapped', 'tonight', 'cook', 'garden', 'gift', 'muscle', 'feel', 'crew', 'noticed', 'power', 'day', 'score', 'stats', 'plus'],
+  midday: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'moves', 'help', 'recovery', 'kind', 'checkin', 'tonight', 'gift', 'muscle', 'feel', 'garden', 'crew', 'cook', 'power', 'noticed', 'day', 'score', 'stats', 'plus'],
+  evening: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'moves', 'help', 'recovery', 'kind', 'tonight', 'day', 'feel', 'checkin', 'cook', 'garden', 'gift', 'muscle', 'crew', 'power', 'noticed', 'score', 'stats', 'plus'],
+  night: ['wrapped', 'fullness', 'glp1', 'cycle', 'change', 'baby', 'moves', 'help', 'recovery', 'kind', 'day', 'feel', 'checkin', 'noticed', 'gift', 'muscle', 'garden', 'crew', 'tonight', 'cook', 'power', 'score', 'stats', 'plus'],
 };
 
 /** App-day minutes (the day starts at 2am, so 1am is 1500). */

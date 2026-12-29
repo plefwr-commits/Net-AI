@@ -31,6 +31,7 @@ export const FEED_ICON: Record<FeedKey, IconName> = {
   cycle: 'sync',
   change: 'thermometer',
   baby: 'footsteps',
+  moves: 'body',
   help: 'heart',
   recovery: 'battery-charging',
   kind: 'heart-circle',

@@ -26,10 +26,12 @@ import { copy } from '@/copy/en-US.ts';
 import { feelGoodOn, setHelpTopics } from '@/feelGood/feelGood.ts';
 import { useFoodsNow } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { useMovesNow } from '@/move/movesNow.ts';
 import { babyDoctor, babyTips } from '@/screens/baby/babyPage.ts';
 import { foodCheckFits, SafeFoodRow } from '@/screens/baby/BabyCard.tsx';
 import { EndedPage } from '@/screens/baby/EndedPage.tsx';
 import { StageCard } from '@/screens/baby/StageCard.tsx';
+import { MovesRow } from '@/screens/moves/MovesRow.tsx';
 import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
 import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { WhyRow } from '@/screens/why/WhyLink.tsx';
@@ -49,6 +51,7 @@ type Page = Exclude<HelpTopic, 'cycle'>;
 export function HelpScreen() {
   const params = useLocalSearchParams<{ topic?: string }>();
   const foods = useFoodsNow();
+  const { moves } = useMovesNow();
   const [justKept, setJustKept] = useState(false);
   const topic = HELP_TOPICS.find((t): t is Page => t !== 'cycle' && t === params.topic) ?? null;
   if (!foods) return <Redirect href="/" />;
@@ -99,12 +102,19 @@ export function HelpScreen() {
     ) : null;
   /** Keeping the perimenopause page is what starts its tracking, so the button sits at the top, with what it does. */
   const onTop = topic === 'perimenopause';
+  /** Each page has the moves it is about. */
+  const herMoves = moves && ((baby && moves.group !== 'change' && moves.onToday) || (onTop && moves.group === 'change')) ? moves : null;
 
   return (
     <Screen back={goBack} leaveID="help-back">
       <ScreenHeader title={page.title} line={page.line} testID="help-title" />
       {baby && pregnancyQuestionApplies(profile.sex) ? <StageCard profile={profile} plan={babyPlan} today={today} /> : null}
-      {baby && foodCheckFits(stage) ? <SafeFoodRow testID="help-safe" /> : null}
+      {baby && (foodCheckFits(stage) || herMoves) ? (
+        <LinkGroup>
+          {foodCheckFits(stage) ? <SafeFoodRow testID="help-safe" /> : null}
+          {herMoves ? <MovesRow testID="help-moves" moves={herMoves} /> : null}
+        </LinkGroup>
+      ) : null}
       {/* On a stressful day, the quickest help comes first. */}
       {topic === 'calm' ? (
         <LinkGroup testID="help-kind">
@@ -129,6 +139,7 @@ export function HelpScreen() {
         </Card>
       ) : null}
       {onTop && change ? <ChangeTracker today={today} change={change} feels={data.days} cycle={cycle} /> : null}
+      {onTop && herMoves ? <MovesRow testID="help-moves" moves={herMoves} /> : null}
       {tips.length > 0 ? (
         <Card testID="help-tips">
           {stage ? (

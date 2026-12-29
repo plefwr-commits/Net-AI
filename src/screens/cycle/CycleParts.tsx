@@ -87,12 +87,12 @@ export function BledLine() {
 export const PHASE_ICON: Record<CyclePhase, IconName> = { period: 'water', follicular: 'leaf', ovulation: 'sunny', luteal: 'moon' };
 
 /** One way a body can feel, to tap on and off. */
-export function SignChip({ label, on, onPress, testID }: { label: string; on: boolean; onPress: () => void; testID: string }) {
+export function SignChip({ label, on, onPress, testID, one = false }: { label: string; on: boolean; onPress: () => void; testID: string; /** Only one of them can be on. */ one?: boolean }) {
   return (
     <Pressable
       testID={testID}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: on }}
+      accessibilityRole={one ? 'radio' : 'checkbox'}
+      accessibilityState={one ? { selected: on } : { checked: on }}
       aria-checked={on}
       onPress={onPress}
       style={({ pressed }) => [styles.chip, on ? styles.chipOn : null, { opacity: pressed ? opacity.pressed : opacity.full }]}

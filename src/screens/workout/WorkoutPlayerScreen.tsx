@@ -25,6 +25,7 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
 import { useProfile } from '@/profile/profile.ts';
+import { StopSigns } from '@/screens/moves/StopSigns.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, gradient, radius, size, spacing } from '@/theme/tokens.ts';
 import { logWorkout } from '@/workouts/workoutActions.ts';
@@ -164,6 +165,11 @@ export function WorkoutPlayerScreen() {
         <AppText variant="bodyLarge" weight="semibold" tone="accent" align="center" testID="workout-play-detail">
           {step.move.detail}
         </AppText>
+        {step.move.how ? (
+          <AppText align="center" testID="workout-play-how">
+            {step.move.how}
+          </AppText>
+        ) : null}
         {step.move.seconds ? <MoveTimer key={index} seconds={step.move.seconds} /> : null}
         {cheer ? (
           <AppText tone="secondary" align="center">
@@ -177,6 +183,7 @@ export function WorkoutPlayerScreen() {
           {copy.workoutPlay.upNext(upNext.move.name)}
         </AppText>
       ) : null}
+      {session.stops ? <StopSigns group={session.stops} testID="workout-play-stop" /> : null}
     </Screen>
   );
 }
