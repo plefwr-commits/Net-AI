@@ -698,6 +698,8 @@ export const size = {
   hairline: 1,
   /** The bar at the top of a screen, its round button, and how far a page scrolls before the bar takes its name. */
   topBar: 48,
+  /** The least room above the bar. A browser page has no status bar to give it any. */
+  topRoom: 12,
   barButton: 40,
   barNameAfter: 56,
   /** A list row: an icon tile, a title and a line under it. */
@@ -711,6 +713,8 @@ export const size = {
   cameraTile: 64,
   /** Phones shorter than this get the short form of the welcome screen. */
   shortScreen: 700,
+  /** On a page shorter than this Home shows its main button before the fiber and plants. */
+  homeShortUnder: 730,
   /** A food drawing: on a tile, in a list row, and big in the middle of a moment. */
   foodArt: 40,
   foodArtRow: 30,
@@ -1124,6 +1128,8 @@ export const size = {
   cornerFlowerClear: 64,
   /** How much higher it sits on a page with no back button, where the title starts beside it. */
   cornerFlowerLift: 20,
+  /** Under a bar, the flower's top stays this far above the page's title, so no leaf reaches the words. */
+  cornerFlowerOver: 98,
   besideWidth: 120,
   besideHeight: 146,
   lookSample: 132,

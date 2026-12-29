@@ -1,7 +1,8 @@
 // A number you pick by dragging a ruler under a fixed needle (Stage 10), with a
 // haptic tick on every notch and a big number above it. − and + nudge it by one,
 // and screen readers get it as an adjustable control. Until the ruler is first
-// moved, nothing is picked: the number shows dimmed where the ruler starts.
+// moved, nothing is picked: the number shows dimmed where the ruler starts, and
+// a tap on it says that one is right.
 
 import { LinearGradient } from 'expo-linear-gradient';
 import { type ComponentRef, useEffect, useRef, useState } from 'react';
@@ -95,6 +96,11 @@ export function RulerPicker({
     onChange(next);
   }
 
+  function pick() {
+    playHaptic('tick');
+    onChange(shown);
+  }
+
   const ticks = [];
   for (let v = min; v <= max; v++) {
     const major = v % labelEvery === 0;
@@ -119,14 +125,14 @@ export function RulerPicker({
       accessibilityRole="adjustable"
       accessibilityLabel={accessibilityLabel}
       accessibilityValue={{ text: value === null ? '' : `${format(value)}${unit ? ` ${unit}` : ''}` }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }, ...(value === null ? [{ name: 'activate' }] : [])]}
+      onAccessibilityAction={(e) => (e.nativeEvent.actionName === 'activate' ? pick() : nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1))}
     >
       <View style={styles.readout}>
         <Pressable testID={`${testID}-minus`} onPress={() => nudge(-1)} style={styles.nudge} hitSlop={size.hitSlop}>
           <Icon name="remove" tint={color.accent} />
         </Pressable>
-        <View style={styles.number}>
+        <Pressable testID={`${testID}-pick`} disabled={value !== null} onPress={pick} hitSlop={size.hitSlop} style={({ pressed }) => [styles.number, { opacity: pressed ? opacity.pressed : opacity.full }]}>
           <AppText variant="display" weight="bold" tone={value === null ? 'muted' : 'default'} testID={`${testID}-value`}>
             {format(shown)}
           </AppText>
@@ -135,7 +141,7 @@ export function RulerPicker({
               {unit}
             </AppText>
           ) : null}
-        </View>
+        </Pressable>
         <Pressable testID={`${testID}-plus`} onPress={() => nudge(1)} style={styles.nudge} hitSlop={size.hitSlop}>
           <Icon name="add" tint={color.accent} />
         </Pressable>

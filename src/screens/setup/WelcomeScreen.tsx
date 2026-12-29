@@ -53,13 +53,13 @@ function FeelingButton({ feeling, picked, onPick }: { feeling: Feeling; picked: 
   );
 }
 
-function Dish({ dish }: { dish: string }) {
+function Dish({ dish, short }: { dish: string; short: boolean }) {
   const recipe = RECIPES.find((r) => r.key === dish);
   if (!recipe) return null;
   return (
     <View style={styles.dish} testID={`welcome-dish-${dish}`}>
       <FoodTile name={foodArtFor(recipe.name)} big />
-      <AppText variant="caption" weight="semibold" align="center" numberOfLines={4} style={styles.dishName}>
+      <AppText variant="caption" weight="semibold" align="center" numberOfLines={4} style={short ? styles.dishNameShort : styles.dishName}>
         {recipe.name}
       </AppText>
     </View>
@@ -82,7 +82,7 @@ export function WelcomeScreen() {
         </>
       }
     >
-      <View style={styles.page}>
+      <View style={[styles.page, short && styles.pageShort]}>
         <View style={styles.words}>
           <AppText variant="bodyLarge" weight="bold" tone="secondary" testID="welcome-name">
             {copy.welcome.name}
@@ -108,7 +108,7 @@ export function WelcomeScreen() {
               />
             ))}
           </View>
-          <View style={styles.answer} accessibilityLiveRegion="polite">
+          <View style={[styles.answer, short && styles.answerShort]} accessibilityLiveRegion="polite">
             <FadeIn key={feeling.key} style={[styles.said, !short && styles.saidRoom]}>
               <AppText weight="semibold" align="center" testID="welcome-answer">
                 {answer.title}
@@ -122,7 +122,7 @@ export function WelcomeScreen() {
             <View style={styles.dishes}>
               {feeling.dishes.map((dish, i) => (
                 <FadeIn key={dish} delayMs={(i + 1) * duration.stagger} style={styles.dish}>
-                  <Dish dish={dish} />
+                  <Dish dish={dish} short={short} />
                 </FadeIn>
               ))}
             </View>
@@ -137,6 +137,7 @@ export function WelcomeScreen() {
 const styles = sheet(() => ({
   // Spread over the room there is, so a tall phone isn't top-heavy.
   page: { flexGrow: 1, justifyContent: 'space-between', gap: spacing.lg },
+  pageShort: { gap: spacing.md },
   feelings: { flexDirection: 'row' },
   feeling: { flex: 1, alignItems: 'center', gap: spacing.xs, minHeight: size.touchMin },
   /** Drawn like the faces beside it: the same circle and the same line. */
@@ -153,10 +154,12 @@ const styles = sheet(() => ({
   },
   cravingOn: { backgroundColor: feelFace.picked },
   answer: { gap: spacing.md, paddingTop: spacing.md, borderTopWidth: size.hairline, borderTopColor: color.border },
+  answerShort: { gap: spacing.sm, paddingTop: spacing.sm },
   said: { gap: spacing.xxs },
   /** Room for the longest answer and the longest dish, so the page holds still from one tap to the next. */
   saidRoom: { minHeight: lineHeight.body + spacing.xxs + lineHeight.small * 2 },
   dishName: { minHeight: lineHeight.caption * 3 },
+  dishNameShort: { minHeight: lineHeight.caption * 2 },
   dishes: { flexDirection: 'row', gap: spacing.sm },
   dish: { flex: 1, alignItems: 'center', gap: spacing.sm },
   words: { gap: spacing.xs },

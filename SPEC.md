@@ -391,6 +391,10 @@ in Stage 3: see STAGE3.md.)
   it and the guest's rows move over (claim-guest). The account keeps its own
   profile and anything it already has; guest AI use is added to it. A move that
   can't finish is retried on the next app open.
+- On the web, the Setup answers live in the browser tab's own memory until Setup
+  is done, so a page the phone reloads doesn't lose them. They never leave the
+  phone, go when the tab closes, and are wiped the moment a birthday says under 18.
+- Apple and Google sign-in only show when the server has them switched on.
 - Setup step 1 has "I already have an account" for returning users. Only an
   existing Net AI account can be signed in to there: an account that sign-in
   just made has no profile and is deleted at once, since the age check comes

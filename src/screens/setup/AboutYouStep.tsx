@@ -35,8 +35,9 @@ import { BirthField, HeightField, UnitsField, WeightField } from './BodyPickers.
 import { BuiltBar, GOAL_SHARE } from './BuiltBar.tsx';
 import { KitchensField } from './KitchensField.tsx';
 import { EatingField, FocusField, NameField } from './PersonalFields.tsx';
+import { forgetStash, stashCard, stashedCard } from './draftStash.ts';
 import { setupDraftStore, useSetupDraft } from './draftStore.ts';
-import { type AboutCard, aboutCards, canContinue, cardAnswered, completeAboutYou, helpChoices } from './setupFlow.ts';
+import { type AboutCard, aboutCards, canContinue, cardAnswered, cardToOpen, completeAboutYou, helpChoices } from './setupFlow.ts';
 
 const CARD_ICON: Record<AboutCard, IconName> = {
   name: 'hand-left',
@@ -82,20 +83,25 @@ export function AboutYouStep() {
   const reduceMotion = useReduceMotion();
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
-  const [index, setIndex] = useState(0);
+  const today = appNow().date;
+  const [index, setIndex] = useState(() => cardToOpen(stashedCard(), draft, today));
   const [cheer, setCheer] = useState<{ text: string; n: number } | null>(null);
   const [slide] = useState(() => new Animated.Value(0));
   const [pop] = useState(() => new Animated.Value(0));
-  // Opened without the first question answered (a refreshed web page forgets it): that one comes first,
+  // Opened without the first question answered (a link straight to here): that one comes first,
   // or the last Continue here could never work. Only asked on the way in.
   const [lost] = useState(() => draft.goal === null);
-  const today = appNow().date;
   const onChange = (update: Parameters<typeof setupDraftStore.set>[0]) => setupDraftStore.set(update);
 
   const cards = aboutCards(draft);
   const at = Math.min(index, cards.length - 1);
   const card = cards[at];
   const last = at === cards.length - 1;
+
+  // A reloaded web page comes back to this question.
+  useEffect(() => {
+    if (!lost) stashCard(card, setupDraftStore.get());
+  }, [card, lost]);
 
   // Each new card slides in; each answer pops a word over the orbs.
   useEffect(() => {
@@ -136,6 +142,7 @@ export function AboutYouStep() {
     // On this phone only, once there's an account to keep it under.
     if (result.status === 'done' && help.length > 0) await setHelpTopics(help);
     setBusy(false);
+    if (result.status === 'blocked_age' || result.status === 'done') forgetStash();
     if (result.status === 'blocked_age') router.replace('/setup/not-available');
     else if (result.status === 'done') router.replace('/setup/reveal');
     else if (result.status === 'failed') setFailed(true);

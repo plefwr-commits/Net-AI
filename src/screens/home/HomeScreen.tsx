@@ -210,7 +210,10 @@ const openEat = () => router.push('/eat');
 
 export function HomeScreen() {
   const profile = useProfile();
-  const hero = heroDiameter(useWindowDimensions().height);
+  const { height } = useWindowDimensions();
+  const hero = heroDiameter(height);
+  // In a phone's browser the page is short: the main button comes before the fiber and plants.
+  const short = height < size.homeShortUnder;
   const nudgeDismissed = useNudgeDismissed();
   const data = useStore(homeDataStore);
   const ops = useOutboxOps();
@@ -818,6 +821,8 @@ export function HomeScreen() {
   // once this account's history has been read (or setup was just finished here). A new account's score waits a few days
   // more, until it's fair: it looks at the last seven.
   const neverLogged = merged.days.length === 0 && merged.meals.size === 0 && (data.server !== null || firstWeek.card);
+  const gardenStrip =
+    garden && !neverLogged ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null;
   // The day the tour or the gift points at dinner, that card asks, so dinner isn't asked twice.
   const askedAbove = tipNow(firstWeek, dinnerShows) === 'dinner' || (gift.view?.state === 'todo' && gift.view.step.thing === 'dinner');
   const cards: Partial<Record<FeedKey, ReactNode>> = {
@@ -1141,7 +1146,7 @@ export function HomeScreen() {
           <AppText variant="title" weight="bold" tone="protein" align="center" testID="protein-line">
             {numbersOff ? copy.calm.calmLine(mealsToday) : proteinLine(state.protein)}
           </AppText>
-          {garden && !neverLogged ? <GardenStrip fiberToday={garden.fiberToday} fiberTarget={garden.fiberTarget} plants={garden.garden.count} numbersOff={numbersOff} /> : null}
+          {short ? null : gardenStrip}
         </View>
 
         <View style={styles.next}>
@@ -1184,6 +1189,7 @@ export function HomeScreen() {
               leading={<Icon name="sparkles" tint={color.onPrimary} />}
             />
           )}
+          {short ? gardenStrip : null}
         </View>
 
         {/* Women part 1: how today feels, answered with food for it. */}

@@ -20,7 +20,8 @@ respected, Progress never shows calories.
 - Height and weight are rulers dragged under a glowing needle: a tick and haptic on
   every notch, a big number above, and − / + to nudge by one. Height in lb-and-ft mode
   is one ruler in feet and inches (5'7"), with a figure that grows with it. Nothing is
-  picked until the ruler first moves ("Drag the ruler. Every notch clicks.").
+  picked until the ruler first moves, or its big number is tapped ("Drag the ruler. If
+  the number is right, tap it.").
 - Screen readers get each wheel and ruler as an adjustable control (swipe up or down).
 - The same pickers replace the typed fields in the Plan editor (Settings), all on one
   page there. The draft strings and every Stage 1 rule are unchanged.

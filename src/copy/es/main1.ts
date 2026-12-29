@@ -136,7 +136,7 @@ export const esPart1: Part1 = {
     aboutTitle: 'Lo básico',
     ageLine: (age: number) => `${age} años con toda la fuerza.`,
     spinHint: 'Gira las ruedas.',
-    slideHint: 'Desliza la regla. Cada marca hace clic.',
+    slideHint: 'Desliza la regla. Si el número ya es el tuyo, tócalo.',
     next: 'Siguiente',
     stepDots: (step: number, total: number) => `Pregunta ${step} de ${total}`,
     cards: {

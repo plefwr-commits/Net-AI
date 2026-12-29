@@ -7,6 +7,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
 import { Animated, BackHandler, Platform, Pressable, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { copy } from '@/copy/en-US.ts';
 import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
@@ -53,8 +54,12 @@ function AndroidBack({ onPress }: { onPress: () => void }) {
   return null;
 }
 
+/** Room above the bar when the top of the page has none of its own, as in a browser. */
+export const barRoom = (topInset: number): number => Math.max(spacing.xs, size.topRoom - topInset);
+
 export function TopBar({ leave, name, showName, children }: { leave: Leave; name: string | null; showName: boolean; children?: ReactNode }) {
   const reduceMotion = useReduceMotion();
+  const { top } = useSafeAreaInsets();
   const [fade] = useState(() => new Animated.Value(0));
   const shown = showName && name !== null;
   useEffect(() => {
@@ -63,7 +68,7 @@ export function TopBar({ leave, name, showName, children }: { leave: Leave; name
     return () => anim.stop();
   }, [shown, fade, reduceMotion]);
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, { paddingTop: barRoom(top) }]}>
       <Pressable
         testID={leave.testID ?? 'screen-leave'}
         accessibilityRole="button"
@@ -101,7 +106,7 @@ const styles = sheet(() => ({
     alignSelf: 'center',
     minHeight: size.topBar,
     paddingHorizontal: gutter,
-    paddingVertical: spacing.xs,
+    paddingBottom: spacing.xs,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,

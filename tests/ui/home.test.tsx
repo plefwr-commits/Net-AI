@@ -15,6 +15,7 @@ import { resetSoundsForTests, soundsOnStore } from '@/lib/sounds.ts';
 import { createAudioPlayer } from 'expo-audio';
 import { setOutboxForTests } from '@/offline/index.ts';
 import { router } from 'expo-router';
+import { Dimensions } from 'react-native';
 
 import { chefSessionStore } from '@/cook/chefSession.ts';
 
@@ -1060,6 +1061,20 @@ describe('Plant garden on Home (Stage 43)', () => {
       momentStore.set(null);
     });
   }
+
+  // A phone's browser has the least room: what to do next comes before the small print.
+  it('shows the main button before the fiber on a short page, and after it on a full one', async () => {
+    const full = Dimensions.get('window');
+    const order = () => screen.getAllByTestId(/^(eat-button|what-fits-button|fiber-pill)$/).map((n) => (n.props.testID === 'fiber-pill' ? 'fiber' : 'button'));
+    try {
+      await renderHome(snapshotJson({ ...seen, meals: planted(['oats']) }));
+      expect(order()).toEqual(['fiber', 'button']);
+      await act(async () => Dimensions.set({ window: { ...full, width: 390, height: 664 } }));
+      expect(order()).toEqual(['button', 'fiber']);
+    } finally {
+      await act(async () => Dimensions.set({ window: full }));
+    }
+  });
 
   it("puts today's fiber and the week's plants under protein, each opening the garden", async () => {
     await renderHome(snapshotJson({ ...seen, meals: planted(['oats', 'black beans']) }));

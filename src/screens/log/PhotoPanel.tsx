@@ -265,7 +265,12 @@ export function PhotoPanel({ onPick, onScan, onRead, photo, onPhoto, onFresh, is
         <View style={styles.limit}>
           <AppText testID="scan-limit">{copy.ai[limitMessageKey(state.scope)]}</AppText>
           {isGuest && state.scope === 'guest_lifetime' ? (
-            <TextLink label={copy.log.signUp} onPress={() => router.push('/sign-in')} />
+            <>
+              <TextLink inline label={copy.log.signUp} onPress={() => router.push('/sign-in')} />
+              <AppText variant="small" tone="secondary" testID="scan-limit-search">
+                {copy.log.limitSearch}
+              </AppText>
+            </>
           ) : null}
           <PlusLimitLink scope={state.scope} from="scan" />
         </View>

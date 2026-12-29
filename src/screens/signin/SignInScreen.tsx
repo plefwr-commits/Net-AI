@@ -1,5 +1,6 @@
 // Sign up (a guest keeps everything) or sign in (from Setup's "I already have
-// an account"): Apple, Google, or a link sent by email.
+// an account"): Apple, Google, or a link sent by email. Apple and Google only
+// show once the server has them switched on (providers.ts).
 
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { router } from 'expo-router';
@@ -7,8 +8,9 @@ import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 
 import { authFlowStore, resetAuthFlow, runAuth } from '@/auth/authFlow.ts';
+import { signInWays } from '@/auth/providers.ts';
 import { useSession } from '@/auth/session.ts';
-import { continueWithApple, continueWithEmail, continueWithGoogle, isEmail } from '@/auth/signIn.ts';
+import { continueWithApple, continueWithEmail, continueWithGoogle, isEmail, type SignInMethod, type SignInOutcome } from '@/auth/signIn.ts';
 import { appleSignInAvailable, signInDeps } from '@/auth/signInDeps.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
@@ -32,7 +34,9 @@ export function SignInScreen() {
   const session = useSession();
   const flow = useStore(authFlowStore);
   const [email, setEmail] = useState('');
-  const [apple, setApple] = useState(false);
+  const [ways, setWays] = useState({ apple: false, google: false });
+  // What was tapped last, so a miss says what missed.
+  const [tried, setTried] = useState<SignInMethod | null>(null);
   // A guest signs up; with no session it's a returning sign-in. Fixed when the
   // screen opens, so the title doesn't change the moment a guest's sign-up lands.
   const [signingUp] = useState(session.isGuest);
@@ -40,8 +44,8 @@ export function SignInScreen() {
 
   useEffect(() => {
     let active = true;
-    void appleSignInAvailable().then((ok) => {
-      if (active) setApple(ok);
+    void Promise.all([appleSignInAvailable(), signInWays()]).then(([phone, server]) => {
+      if (active) setWays({ apple: phone && server.apple, google: server.google });
     });
     return () => {
       active = false;
@@ -73,6 +77,10 @@ export function SignInScreen() {
   }
 
   const deps = () => signInDeps();
+  const start = (method: SignInMethod, task: () => Promise<SignInOutcome>) => {
+    setTried(method);
+    void runAuth(method, task);
+  };
   const emailOk = isEmail(email);
 
   return (
@@ -88,29 +96,33 @@ export function SignInScreen() {
           busy={working && flow.method === 'email'}
           busyLabel={copy.signIn.sending}
           disabled={!emailOk || working}
-          onPress={() => void runAuth('email', () => continueWithEmail(deps(), email))}
+          onPress={() => start('email', () => continueWithEmail(deps(), email))}
         />
       }
     >
       <ScreenHeader title={signingUp ? copy.signIn.signUpTitle : copy.signIn.returningTitle} line={signingUp ? copy.signIn.signUpSubtitle : copy.signIn.returningSubtitle} />
 
-      <View style={styles.group}>
-        {apple ? (
-          <AppleAuthentication.AppleAuthenticationButton
-            testID="apple"
-            buttonType={signingUp ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
-            buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
-            cornerRadius={radius.pill}
-            style={styles.apple}
-            onPress={() => void runAuth('apple', () => continueWithApple(deps()))}
-          />
-        ) : null}
-        <SecondaryButton testID="google" label={copy.signIn.google} leading={<Icon name="logo-google" tint={color.text} small />} disabled={working} onPress={() => void runAuth('google', () => continueWithGoogle(deps()))} />
-      </View>
+      {ways.apple || ways.google ? (
+        <View style={styles.group}>
+          {ways.apple ? (
+            <AppleAuthentication.AppleAuthenticationButton
+              testID="apple"
+              buttonType={signingUp ? AppleAuthentication.AppleAuthenticationButtonType.SIGN_UP : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN}
+              buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.WHITE}
+              cornerRadius={radius.pill}
+              style={styles.apple}
+              onPress={() => start('apple', () => continueWithApple(deps()))}
+            />
+          ) : null}
+          {ways.google ? (
+            <SecondaryButton testID="google" label={copy.signIn.google} leading={<Icon name="logo-google" tint={color.text} small />} disabled={working} onPress={() => start('google', () => continueWithGoogle(deps()))} />
+          ) : null}
+        </View>
+      ) : null}
 
       <View style={styles.group}>
         <AppText variant="small" weight="semibold">
-          {copy.signIn.orEmail}
+          {ways.apple || ways.google ? copy.signIn.orEmail : copy.signIn.emailLabel}
         </AppText>
         <TextField
           testID="email-input"
@@ -124,7 +136,7 @@ export function SignInScreen() {
           textContentType="emailAddress"
           returnKeyType="send"
           onSubmitEditing={() => {
-            if (emailOk && !working) void runAuth('email', () => continueWithEmail(deps(), email));
+            if (emailOk && !working) start('email', () => continueWithEmail(deps(), email));
           }}
           accessibilityLabel={copy.signIn.emailLabel}
         />
@@ -133,7 +145,7 @@ export function SignInScreen() {
       {working && flow.method !== 'email' ? <AppText tone="secondary">{copy.signIn.working}</AppText> : null}
       {flow.status === 'failed' ? (
         <AppText tone="secondary" testID="sign-in-failed">
-          {copy.signIn.failed}
+          {tried !== 'email' ? copy.signIn.failed : signingUp ? copy.signIn.emailFailedGuest : copy.signIn.emailFailed}
         </AppText>
       ) : null}
       {flow.status === 'no_account' ? (

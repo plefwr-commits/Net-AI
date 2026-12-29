@@ -195,6 +195,14 @@ export function cardAnswered(card: AboutCard, draft: SetupDraft, today: LocalDat
   }
 }
 
+/** Where About you opens: the question they were on before a reload, but never past one still open. */
+export function cardToOpen(saved: AboutCard | null, draft: SetupDraft, today: LocalDate): number {
+  if (saved === null) return 0;
+  const cards = aboutCards(draft);
+  const open = cards.findIndex((card) => !cardAnswered(card, draft, today));
+  return Math.max(0, open === -1 ? cards.indexOf(saved) : Math.min(cards.indexOf(saved), open));
+}
+
 /** Every field is filled in and in range (the age is checked on Continue). */
 export function canContinue(draft: SetupDraft, today: LocalDate): boolean {
   return draft.goal !== null && parseDraft(draft, today).issues.length === 0 && !needsGoalChange(draft);

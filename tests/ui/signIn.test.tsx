@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import { authFlowStore, resetAuthFlow } from '@/auth/authFlow.ts';
+import { signInWays } from '@/auth/providers.ts';
 import { sessionStore } from '@/auth/session.ts';
 import { continueWithEmail, continueWithGoogle } from '@/auth/signIn.ts';
 import { WelcomeScreen } from '@/screens/setup/WelcomeScreen.tsx';
@@ -13,6 +14,7 @@ jest.mock('@/auth/signInDeps.ts', () => ({
   signInDeps: () => ({}),
   appleSignInAvailable: jest.fn(async () => false),
 }));
+jest.mock('@/auth/providers.ts', () => ({ signInWays: jest.fn(async () => ({ apple: true, google: true })) }));
 jest.mock('@/auth/signIn.ts', () => ({
   ...jest.requireActual('@/auth/signIn.ts'),
   continueWithApple: jest.fn(),
@@ -44,6 +46,7 @@ beforeEach(() => {
 describe('Sign in', () => {
   it('offers a guest sign-up with Google and an email link, one amber button and no banned words', async () => {
     await render(<SignInScreen />);
+    await flush();
     expect(text()).toContain('Sign up free');
     expect(text()).toContain('Keep your meals and streak, and get 40 AI actions a day.');
     expect(screen.getByTestId('google')).toBeTruthy();
@@ -55,6 +58,7 @@ describe('Sign in', () => {
   it('sends an email link and says where it went', async () => {
     (continueWithEmail as jest.Mock).mockResolvedValue({ status: 'email_sent', email: 'sam@example.com' });
     await render(<SignInScreen />);
+    await flush();
     await fireEvent.changeText(screen.getByTestId('email-input'), 'sam@example.com');
     expect(isDisabled(screen.getByTestId('send-link'))).toBe(false);
     await fireEvent.press(screen.getByTestId('send-link'));
@@ -68,6 +72,7 @@ describe('Sign in', () => {
   it('goes back where the guest came from once they are signed up in place', async () => {
     (continueWithGoogle as jest.Mock).mockResolvedValue({ status: 'done', path: 'converted' });
     await render(<SignInScreen />);
+    await flush();
     await fireEvent.press(screen.getByTestId('google'));
     await flush();
     expect(router.back).toHaveBeenCalled();
@@ -77,6 +82,7 @@ describe('Sign in', () => {
   it("opens the account's Home after moving to an existing account", async () => {
     (continueWithGoogle as jest.Mock).mockResolvedValue({ status: 'done', path: 'claimed' });
     await render(<SignInScreen />);
+    await flush();
     await fireEvent.press(screen.getByTestId('google'));
     await flush();
     expect(router.replace).toHaveBeenCalledWith('/home');
@@ -86,6 +92,7 @@ describe('Sign in', () => {
     let finish: (v: unknown) => void = () => {};
     (continueWithGoogle as jest.Mock).mockReturnValue(new Promise((resolve) => (finish = resolve)));
     await render(<SignInScreen />);
+    await flush();
     await fireEvent.press(screen.getByTestId('google'));
     expect(text()).toContain('Signing you in');
     expect(isDisabled(screen.getByTestId('google'))).toBe(true);
@@ -98,6 +105,7 @@ describe('Sign in', () => {
     sessionStore.set({ status: 'none', userId: null, isGuest: false });
     (continueWithGoogle as jest.Mock).mockResolvedValue({ status: 'no_account' });
     await render(<SignInScreen />);
+    await flush();
     expect(text()).toContain('Welcome back');
     await fireEvent.press(screen.getByTestId('google'));
     await flush();
@@ -106,6 +114,40 @@ describe('Sign in', () => {
     );
     await fireEvent.press(screen.getByTestId('set-up'));
     expect(router.replace).toHaveBeenCalledWith('/setup/goal');
+  });
+});
+
+// A button for a sign-in the server has off only opens an error page.
+describe('Sign in, before Google and Apple are switched on', () => {
+  beforeEach(() => (signInWays as jest.Mock).mockResolvedValue({ apple: false, google: false }));
+  afterEach(() => (signInWays as jest.Mock).mockResolvedValue({ apple: true, google: true }));
+
+  it('offers only the email box, and does not call it the other way', async () => {
+    await render(<SignInScreen />);
+    await flush();
+    expect(screen.queryByTestId('google')).toBeNull();
+    expect(text()).not.toContain('Or use your email');
+    expect(text()).toContain('Email');
+    expect(countPrimaryButtons(screen.toJSON())).toBe(1);
+  });
+
+  const send = async () => {
+    (continueWithEmail as jest.Mock).mockResolvedValue({ status: 'failed' });
+    await render(<SignInScreen />);
+    await flush();
+    await fireEvent.changeText(screen.getByTestId('email-input'), 'sam@example.com');
+    await fireEvent.press(screen.getByTestId('send-link'));
+    await flush();
+    return screen.getByTestId('sign-in-failed').props.children;
+  };
+
+  it('says a guest lost nothing when the link does not send', async () => {
+    expect(await send()).toBe("That link didn't send. Nothing you logged is lost, so carry on and try again later.");
+  });
+
+  it('asks someone coming back to check the address', async () => {
+    sessionStore.set({ status: 'none', userId: null, isGuest: false });
+    expect(await send()).toBe("That link didn't send. Check the address, and try again in a bit.");
   });
 });
 

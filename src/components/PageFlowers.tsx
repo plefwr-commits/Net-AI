@@ -11,6 +11,8 @@ import { CORNER_SPRAY, LEFT_SPRAY, RIGHT_SPRAY, type Spray } from '@/art/flowers
 import { sheet } from '@/theme/sheet.ts';
 import { gutter, type Look, lookTokens, opacity, size, spacing, wornLook } from '@/theme/tokens.ts';
 
+import { barRoom } from './TopBar.tsx';
+
 /** One spray, `width` wide. `whole` lets it run past its box, so only the edge of the phone cuts it. */
 export const SprayArt = memo(function SprayArt({ spray, width, look = wornLook(), whole = false }: { spray: Spray; width: number; look?: Look; whole?: boolean }) {
   const { flower } = lookTokens(look);
@@ -35,13 +37,16 @@ const QUIET = { pointerEvents: 'none', accessible: false, accessibilityElementsH
 export function CornerFlower({ scrolled, besideTitle }: { scrolled: Animated.Value; besideTitle: boolean }) {
   const { top } = useSafeAreaInsets();
   const gone = size.barNameAfter;
+  // A little lower under a status bar, and never so low that a leaf reaches the title.
+  const title = top + barRoom(top) + size.barButton + spacing.xs + spacing.sm;
+  const place = besideTitle ? top / 4 - size.cornerFlowerLift : Math.min(top / 4, title - size.cornerFlowerOver);
   const leaving = {
     opacity: scrolled.interpolate({ inputRange: [0, gone], outputRange: [opacity.full, opacity.none], extrapolate: 'clamp' }),
     transform: [{ translateY: scrolled.interpolate({ inputRange: [0, gone], outputRange: [0, -gone], extrapolate: 'clamp' }) }],
   };
   return (
-    // A little lower under a status bar. The top of the phone cuts it off, so it grows in from the corner.
-    <Animated.View {...QUIET} testID="corner-flower" style={[styles.corner, { top: top / 4 - (besideTitle ? size.cornerFlowerLift : 0) }, leaving]}>
+    // The top of the phone cuts it off, so it grows in from the corner.
+    <Animated.View {...QUIET} testID="corner-flower" style={[styles.corner, { top: place }, leaving]}>
       <SprayArt spray={CORNER_SPRAY} width={size.cornerFlowerWidth} whole />
     </Animated.View>
   );

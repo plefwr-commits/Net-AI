@@ -429,6 +429,7 @@ describe('Log food: photo', () => {
     await fireEvent.press(screen.getByTestId('snap'));
     await wait(0);
     expect(screen.getByTestId('scan-limit').props.children).toBe('Sign up free to keep scanning.');
+    expect(screen.getByTestId('scan-limit-search').props.children).toBe('Or search for the food below. That always works.');
     expect(screen.getByTestId('search-input')).toBeTruthy();
   });
 });

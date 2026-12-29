@@ -48,6 +48,8 @@ export const esPart7: Part7 = {
     checkEmailBody: (email: string) => `Toca el enlace que enviamos a ${email}. Ábrelo en este teléfono.`,
     differentEmail: 'Usar otro correo',
     failed: 'No pudimos iniciar tu sesión. Inténtalo de nuevo.',
+    emailFailed: 'Ese enlace no salió. Revisa la dirección e inténtalo de nuevo en un rato.',
+    emailFailedGuest: 'Ese enlace no salió. No se pierde nada de lo que registraste: sigue y vuelve a intentarlo más tarde.',
     noAccount: 'Ninguna cuenta de Net AI usa ese inicio de sesión. Primero configura la app y luego regístrate desde Ajustes.',
     setUp: 'Configurar Net AI',
     back: 'Atrás',

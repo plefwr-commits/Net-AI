@@ -53,6 +53,7 @@ export const esPart2: Part2 = {
     searchInstead: 'Buscar la comida',
     photoFailed: 'No pudimos conectar con el escáner',
     photoFailedDetail: 'Tu foto sigue aquí. Léela otra vez o busca la comida abajo.',
+    limitSearch: 'O busca la comida abajo. Eso siempre funciona.',
     readAgain: 'Leerla otra vez',
     photoNoFood: 'No veo comida en esa foto',
     photoNoFoodDetail: 'Que se vea el plato entero y con buena luz. O busca la comida abajo.',
