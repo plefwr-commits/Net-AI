@@ -299,10 +299,21 @@ const FRONT_BODY: readonly (readonly [number, number])[] = [
 ];
 /** Where her top ends and her leggings begin. */
 const WAIST = 0.36;
-/** A baby on the way: how far her belly comes out, and where it's roundest. */
-const BUMP_OUT = 11.5;
-const BUMP_AT = 0.33;
-const bumpAt = (s: number, bump: number) => BUMP_OUT * bump * Math.exp(-(((s - BUMP_AT) / 0.21) ** 2));
+/** A baby on the way: how far her belly comes out, where it's roundest, and how far it reaches down and up. */
+const BUMP = { out: 13.5, at: 0.27, down: 0.27, up: 0.37 } as const;
+/** Round like a ball, tucked in quickly below and slowly above. */
+const bumpAt = (s: number, bump: number) => {
+  const away = (s - BUMP.at) / (s < BUMP.at ? BUMP.down : BUMP.up);
+  return BUMP.out * bump * Math.max(0, 1 - away * away) ** 0.8;
+};
+/** Enough spots along it for the curve to stay round. */
+const BUMP_SPOTS = [-0.13, -0.02, 0.04, 0.12, 0.2, 0.28, 0.36, 0.44, 0.52, 0.6, 0.68, 0.82, 0.95] as const;
+/** How deep she is in front at any spot from her hips up. */
+function deepAt(s: number): number {
+  const next = Math.max(1, SIDE_BODY.findIndex(([at]) => at >= s));
+  const [a, b] = [SIDE_BODY[next - 1]!, SIDE_BODY[next]!];
+  return mixed(a[1], b[1], (s - a[0]) / (b[0] - a[0]));
+}
 
 export interface FigureLook {
   view: View;
@@ -331,24 +342,36 @@ const BUN = 4.4;
 const CALM_SIDE: readonly (readonly [Pt, Pt, Pt])[] = [[[3.4, -0.6], [4.8, 0.7], [6.2, -0.4]], [[5, 5.4], [6, 5.9], [7.2, 5]]];
 const CALM_FRONT: readonly (readonly [Pt, Pt, Pt])[] = [[[-4.4, 0.4], [-3, 1.7], [-1.6, 0.4]], [[1.6, 0.4], [3, 1.7], [4.4, 0.4]], [[-1.9, 4.8], [0, 6.3], [1.9, 4.8]]];
 
-function bodyOf(pose: Pose, look: FigureLook): { all: string; low: string } {
+function bodyOf(pose: Pose, look: FigureLook): { all: string; low: string; under: string } {
   const { hip, lean = 0, round: bow = 0, belly = 0 } = pose;
   const front = frontOf(lean);
   const at = (s: number, out: number) => add(spineAt(hip, lean, bow, s), by(front, out));
   const grown = (s: number) => bumpAt(s, look.bump) + belly * Math.exp(-(((s - 0.36) / 0.2) ** 2));
   if (look.view === 'front') {
-    const wide = (s: number, w: number) => w + grown(s) * 0.24;
+    const wide = (s: number, w: number) => w + grown(s) * 0.26;
     const edge = (sign: number) => FRONT_BODY.map(([s, w]) => at(s, wide(s, w) * sign));
     const low = FRONT_BODY.filter(([s]) => s < WAIST);
-    const waist = [at(WAIST, wide(WAIST, 10.4)), at(WAIST - 0.02, 0), at(WAIST, -wide(WAIST, 10.4))];
-    return { all: smooth([...edge(1), ...edge(-1).reverse()]), low: smooth([...low.map(([s, w]) => at(s, wide(s, w))), ...waist, ...low.map(([s, w]) => at(s, -wide(s, w))).reverse()]) };
+    // From the front a bump shows as her top reaching lower, and the round line under it.
+    const drop = 0.22 * look.bump;
+    const waist = [at(WAIST, wide(WAIST, 10.4)), ...(look.bump > 0 ? [at(WAIST - 0.02 - drop * 0.75, 7)] : []), at(WAIST - 0.02 - drop, 0), ...(look.bump > 0 ? [at(WAIST - 0.02 - drop * 0.75, -7)] : []), at(WAIST, -wide(WAIST, 10.4))];
+    const under = look.bump > 0 ? `M${p(at(WAIST - 0.02 - drop * 0.75, 7))}Q${p(at(WAIST - 0.02 - drop * 1.25, 0))} ${p(at(WAIST - 0.02 - drop * 0.75, -7))}` : '';
+    return { under, all: smooth([...edge(1), ...edge(-1).reverse()]), low: smooth([...low.map(([s, w]) => at(s, wide(s, w))), ...waist, ...low.map(([s, w]) => at(s, -wide(s, w))).reverse()]) };
   }
-  const fronts = SIDE_BODY.map(([s, f]) => at(s, f + grown(s)));
+  const spots = look.bump > 0 ? BUMP_SPOTS.map((s) => [s, deepAt(s)] as const) : SIDE_BODY;
+  const fronts = spots.map(([s, f]) => at(s, f + grown(s)));
   const backs = SIDE_BODY.map(([s, , b]) => at(s, -b));
-  const low = SIDE_BODY.filter(([s]) => s < WAIST);
+  // Her leggings sit under the bump, and her top goes over it.
+  const waist = WAIST - 0.24 * look.bump;
   return {
+    under: '',
     all: smooth([...fronts, ...backs.reverse()]),
-    low: smooth([...low.map(([s, f]) => at(s, f + grown(s))), at(WAIST, 6.8 + grown(WAIST)), at(WAIST + 0.015, 0), at(WAIST, -6.7), ...low.map(([s, , b]) => at(s, -b)).reverse()]),
+    low: smooth([
+      ...spots.filter(([s]) => s < waist - 0.01).map(([s, f]) => at(s, f + grown(s))),
+      at(waist, deepAt(waist) + grown(waist)),
+      at(mixed(waist, WAIST, 0.4) + 0.015, 0),
+      at(WAIST, -6.7),
+      ...SIDE_BODY.filter(([s]) => s < WAIST).map(([s, , b]) => at(s, -b)).reverse(),
+    ]),
   };
 }
 
@@ -406,7 +429,7 @@ export function figureOf(pose: Pose, look: FigureLook): Record<FigurePart, strin
     shoe: l0.shoe + (front ? l1.shoe : ''),
     hairLine: hair + bun,
     hair: hair + bun,
-    face: calm,
+    face: calm + body.under,
     armLine: a0.line + a0.lower + (front ? a1.line + a1.lower : ''),
     arm: a0.fill + (front ? a1.fill : ''),
   };
