@@ -31,8 +31,12 @@ const DISHES: readonly Rule[] = [
   ['fries', /\bfries\b|papas (?:fritas|a la francesa)|\bwedges\b|\bgajos\b/],
   ['soup', /soup|\bsopa\b|stew|\bguiso|estofado|\bchili\b(?! lime)|\bcaldo\b|broth|pozole|bisque|chowder|lentej|gumbo/],
   ['shake', /shake|smoothie|batido|licuado|malteada/],
+  ['cheese', /picnic/],
+  ['egg', /egg muffin|muffins? de huevo|egg bites?\b/],
+  ['coffee', /(?:cinnamon|golden) milk|leche (?:tibia|dorada)/],
+  ['carrot', /baked potato|jacket potato|\bpapas? rellena/],
   ['pancakes', /pancake|hotcake|panqueque|waffle|wafle|french toast|pan frances|crepe/],
-  ['yogurt', /oatmeal|\bavena\b|\boats\b|porridge|yogurt|yogur|parfait|cereal|granola|\bchia\b|cottage|requeson/],
+  ['yogurt', /bran flakes|hojuelas de salvado|oatmeal|\bavena\b|\boats\b|porridge|yogurt|yogur|parfait|cereal|granola|\bchia\b|cottage|requeson/],
   ['cake', /\bcake|pastel|\btarta\b|cheesecake|brownie|cupcake|muffin|\bpie\b|\bflan\b|\bpay\b|tiramisu/],
   ['donut', /donut|doughnut|\bdona\b|\bdonas\b|churro/],
   ['cookie', /cookie|galleta|biscuit/],
@@ -76,6 +80,8 @@ const find = (rules: readonly Rule[], text: string) => rules.find(([, words]) =>
 export function foodArtFor(name: string): FoodArtName {
   const all = plain(name);
   // "Steak with sweet potato and green beans": the food is what comes before "with".
+  // "Strawberry, spinach and mozzarella salad": a list of what's in it, with the dish at the end.
+  if (/,.*\b(?:mozzarella|feta|beans?|eggs?|quinoa) salad$/.test(all)) return 'salad';
   const head = all.split(/ with | con | over | on | sobre |,|\(/)[0];
   return find(DISHES, head) ?? find(INGREDIENTS, head) ?? find(DISHES, all) ?? find(INGREDIENTS, all) ?? 'plate';
 }

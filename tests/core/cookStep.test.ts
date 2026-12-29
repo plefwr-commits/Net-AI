@@ -3,10 +3,10 @@ import { setContentLanguage } from '@core/contentLanguage.ts';
 import { STEP_KINDS, stepKind, stepParts } from '@core/cookStep.ts';
 import { FAMILY_DINNERS } from '@core/familyDinners.ts';
 import { CRAVINGS } from '@core/flips.ts';
-import { RECIPES } from '@core/recipes.ts';
+import { HOUSE_DISHES } from '@core/recipes.ts';
 
 /** Every step in the app's own recipes, in the order they're written. */
-const steps = () => [...CRAVINGS.flatMap((c) => c.flips.flatMap((f) => f.recipe.steps)), ...[...RECIPES, ...FAMILY_DINNERS].flatMap((r) => r.steps)];
+const steps = () => [...CRAVINGS.flatMap((c) => c.flips.flatMap((f) => f.recipe.steps)), ...[...HOUSE_DISHES, ...FAMILY_DINNERS].flatMap((r) => r.steps)];
 const english = steps();
 setContentLanguage('es');
 const spanish = steps();

@@ -14,19 +14,24 @@ import type { WorkoutRecord } from '@core/workouts.ts';
 import { followedBaby, useBaby } from '@/baby/baby.ts';
 import { memoryPicks, useCoachMemory } from '@/coach/coachMemory.ts';
 import { coachPrefs } from '@/coach/nextStop.ts';
+import { usePlan, usePlanLoaded } from '@/cook/weekPlan.ts';
 import { type CycleData, followedCycle, monthDay, useCycle } from '@/cycle/cycle.ts';
+import { useDinner } from '@/dinner/dinner.ts';
 import { useHomeData, useWaitingForHome } from '@/home/homeData.ts';
 import { homeNow } from '@/home/today.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
+import { type HerMealsData, useHerMeals } from '@/meal/herMeals.ts';
+import { herSetup } from '@/meal/mealsNow.ts';
+import { useMove } from '@/move/move.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { type ChangeNow, changeNow } from '@/perimenopause/changeNow.ts';
 import { followsChange, useChanges } from '@/perimenopause/perimenopause.ts';
 import { type Profile, useProfile } from '@/profile/profile.ts';
 
 import { type BabyToday, babySaid } from './body.ts';
-import { type FeelGoodData, useFeelGood } from './feelGood.ts';
+import { type FeelGoodData, inHerStage, useFeelGood } from './feelGood.ts';
 import { type FoodsNow, foodsNow } from './today.ts';
 
 const MINUTE_MS = 60_000;
@@ -43,6 +48,8 @@ export interface FoodsToday {
   now: FoodsNow;
   /** Today's protein so far, and what the day is after. */
   protein: { eatenG: number; targetG: number };
+  /** The day in numbers, for asking the AI for a dish that fits it. */
+  numbers: { kcal: number; proteinG: number; workoutBonusKcal: number };
   /** Calories stay tucked away with "Protein only", and while Today shows "Go easy on yourself". */
   showCalories: boolean;
   /** The meals and workouts it was worked out from (the last five weeks). */
@@ -58,6 +65,8 @@ export interface FoodsToday {
   babyPlan: BabyPlan | null;
   /** Where she is now, while she follows it, with her days. */
   baby: BabyToday & { now: Exclude<BabyNow, { kind: 'ended' }> | null; signs: readonly BabySign[] };
+  /** Her stage: what she leaves out for now and the plates she picked. */
+  herMeals: HerMealsData;
 }
 
 /** Null without a profile. `days` stands in for the saved answers (a page of help has its own needs). */
@@ -74,24 +83,32 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
   const cycle = useCycle();
   const changes = useChanges();
   const babyData = useBaby();
+  const move = useMove();
+  const herMeals = useHerMeals();
+  const dinner = useDinner();
+  const { date: today, minutes } = toAppDay(nowMs, timeZone);
+  const plan = usePlan(today);
+  const planLoaded = usePlanLoaded();
   if (!profile) return null;
   const { merged, state } = homeNow(profile, home.server, ops, timeZone, nowMs);
-  const { date: today, minutes } = toAppDay(nowMs, timeZone);
   const where = followedCycle(cycle, today, profile.pregnantOrBreastfeeding);
-  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics);
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), data.topics, herMeals.notNow);
   const meals = [...merged.meals.values()];
   const change = followsChange(data.topics, profile) ? changeNow({ days: changes.days, meals, timeZone, today }) : null;
   const babyAt = followedBaby(babyData.plan, data.topics, profile, today);
   const signs = babyAt ? babySaid(babyData.days, today) : [];
+  // Only her plates need these, so nobody else's screen waits for them.
+  const waitingForPlates = inHerStage(profile, data.topics) && !(move.loaded && herMeals.loaded && dinner.loaded && planLoaded);
   return {
     profile,
-    waiting: waiting || !data.loaded || !cycle.loaded || !changes.loaded || !babyData.loaded,
+    waiting: waiting || !data.loaded || !cycle.loaded || !changes.loaded || !babyData.loaded || waitingForPlates,
     data,
     prefs,
     nowMs,
     today,
     minutes,
     protein: { eatenG: state.today.proteinG, targetG: state.targets.proteinG },
+    numbers: { kcal: state.today.calories, proteinG: state.today.proteinG, workoutBonusKcal: state.workoutBonus },
     showCalories: profile.calorieView !== 'protein_only' && state.care === null,
     meals,
     workouts: [...merged.workouts.values()],
@@ -101,6 +118,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
     change,
     babyPlan: babyData.plan,
     baby: { now: babyAt, days: babyData.days, signs },
+    herMeals,
     now: foodsNow({
       days: days ?? data.days,
       topics: data.topics,
@@ -114,6 +132,7 @@ export function useFoodsNow(days?: readonly FeelGoodDay[]): FoodsToday | null {
       month: monthDay(cycle, where, today),
       change,
       baby: babyNeeds(signs),
+      her: herSetup({ profile, topics: data.topics, babyPlan: babyData.plan, baby: babyAt, starts: cycle.starts, move, today, proteinG: state.targets.proteinG, plan, dinner: dinner.record, data: herMeals }),
     }),
   };
 }

@@ -67,7 +67,7 @@ import { callSignIn, FEEL_GOOD_DIMS, type FeelGoodDim, HELP_TOPICS, type HelpTop
 import { weekStart } from '@core/days.ts';
 import { type PriceOverrides, proteinShelf } from '@core/proteinValue.ts';
 import { findLink, isOpenableLink } from '@core/recipeLink.ts';
-import { type Recipe, type RecipePrefs, RECIPES, recipesFor, startIndex } from '@core/recipes.ts';
+import { HOUSE_DISHES, type Recipe, type RecipePrefs, recipesFor, startIndex } from '@core/recipes.ts';
 import { alreadyHad, asksIfSafe, type EatingFor, eatingForIn, riskyDish, safeFoodNamed } from '@core/safeFoods.ts';
 import type { LocalDate } from '@core/types.ts';
 import { asksAboutVisit } from '@core/visit.ts';
@@ -193,7 +193,7 @@ export function setCoachTypingForTests(ms: number): void {
 }
 
 export function recipeByKey(key: string | undefined | null): Recipe | null {
-  return key ? (RECIPES.find((r) => r.key === key) ?? null) : null;
+  return key ? (HOUSE_DISHES.find((r) => r.key === key) ?? null) : null;
 }
 
 // ---------- Saving ----------

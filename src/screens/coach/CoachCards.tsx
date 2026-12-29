@@ -8,7 +8,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Animated, Easing, Pressable, ScrollView, View } from 'react-native';
 
 import { boostByKey, type CoachMove, COACH_MOVES, fridgeItemsFor, type Insight, type PathStop, PLATE_AIM_G, plateTier, quizAnswer, quizFood, quizTier } from '@core/coachMoves.ts';
-import { type RecipePrefs, RECIPES, recipesFor } from '@core/recipes.ts';
+import { HOUSE_DISHES, type RecipePrefs, recipesFor } from '@core/recipes.ts';
 
 import { AppText } from '@/components/AppText.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
@@ -356,7 +356,7 @@ export function FridgeCard({ card, prefs, onToggle, onBuild }: { card: Extract<C
 
 /** Every dish that fits how they eat (the reel never flicks past one they don't eat). */
 function reelNames(prefs: RecipePrefs): string[] {
-  return RECIPES.filter((r) => recipesFor(r.meal, prefs).some((x) => x.key === r.key)).map((r) => r.name);
+  return HOUSE_DISHES.filter((r) => recipesFor(r.meal, prefs).some((x) => x.key === r.key)).map((r) => r.name);
 }
 
 /** The surprise wheel: dish names flick past, slowing, then it lands. */

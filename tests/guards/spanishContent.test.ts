@@ -12,11 +12,13 @@ import { FLIPS_ES } from '@core/es/flips.ts';
 import { PLANTS_ES } from '@core/es/plants.ts';
 import { FAMILY_DINNERS_ES } from '@core/es/familyDinners.ts';
 import { RECIPES_ES } from '@core/es/recipes.ts';
+import { STAGE_DISHES_ES } from '@core/es/stageDishes.ts';
 import { WORKOUT_KINDS_ES, WORKOUTS_ES } from '@core/es/workouts.ts';
 import { CRAVINGS } from '@core/flips.ts';
 import { EASY_ADDS, PLANTS } from '@core/plants.ts';
 import { FAMILY_DINNERS } from '@core/familyDinners.ts';
 import { RECIPES } from '@core/recipes.ts';
+import { STAGE_DISHES } from '@core/stageDishes.ts';
 import { BUILT_IN_WORKOUTS } from '@core/workoutIdeas.ts';
 import { WORKOUT_KIND_LABELS } from '@core/workoutText.ts';
 
@@ -41,6 +43,7 @@ function linesOf(content: unknown, fields: readonly string[]): string[] {
 const CONTENT: { what: string; lines: string[]; dictionary: Dictionary }[] = [
   { what: 'recipes', lines: linesOf(RECIPES, ['name', 'hook', 'ingredients', 'steps']), dictionary: RECIPES_ES },
   { what: 'family dinners', lines: linesOf(FAMILY_DINNERS, ['name', 'hook', 'ingredients', 'steps']), dictionary: FAMILY_DINNERS_ES },
+  { what: 'dishes for her stage', lines: linesOf(STAGE_DISHES, ['name', 'hook', 'ingredients', 'steps']), dictionary: STAGE_DISHES_ES },
   { what: 'Craving Flips', lines: linesOf(CRAVINGS, ['label', 'name', 'portion', 'gain_line', 'ingredients', 'steps']), dictionary: FLIPS_ES },
   { what: 'eating out', lines: linesOf(EATING_OUT_GUIDE, ['name', 'portion', 'why', 'adds']), dictionary: EATING_OUT_ES },
   { what: 'coach foods', lines: linesOf([...QUIZ_FOODS, ...BOOSTS], ['name']), dictionary: COACH_FOODS_ES },
@@ -53,6 +56,7 @@ const CONTENT: { what: string; lines: string[]; dictionary: Dictionary }[] = [
 const DICTIONARIES: Record<string, Dictionary> = {
   RECIPES_ES,
   FAMILY_DINNERS_ES,
+  STAGE_DISHES_ES,
   FLIPS_ES,
   EATING_OUT_ES,
   COACH_FOODS_ES,

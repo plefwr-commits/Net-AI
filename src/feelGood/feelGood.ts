@@ -147,6 +147,11 @@ export function isExpecting(profile: { pregnantOrBreastfeeding?: boolean }, topi
   return profile.pregnantOrBreastfeeding === true || topics.includes('baby');
 }
 
+/** A pregnancy, a new baby, or perimenopause and after: the dishes made for those are in with the others. */
+export function inHerStage(profile: { sex?: Sex; pregnantOrBreastfeeding?: boolean }, topics: readonly HelpTopic[] = feelGoodStore.get().topics): boolean {
+  return profile.sex !== 'male' && (isExpecting(profile, topics) || topics.includes('perimenopause'));
+}
+
 /**
  * Whether suggested food keeps to what's safe while pregnant (nothing raw,
  * smoked or cold from the deli). She says so on the baby page; until then, it

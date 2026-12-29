@@ -4,15 +4,18 @@
 
 import { addDays, dayNumber, toAppDay, weekStart } from '@core/days.ts';
 import { type FeelGoodDay, foodsForNeeds, type FoodPick, type HelpTopic, type MonthDay, type Need, needsOf } from '@core/feelGood.ts';
+import type { MealKind } from '@core/aiSchemas.ts';
 import type { MealRecord } from '@core/meals.ts';
 import { slotName } from '@core/mealSlots.ts';
 import { type NutrientWeek, nutrientWeek, shortOn } from '@core/nutrients.ts';
 import { changeNeeds } from '@core/perimenopause.ts';
 import { fiberTargetG, type Garden, gardenFor, mealFiber } from '@core/plants.ts';
 import type { RecipePrefs } from '@core/recipes.ts';
+import { stageGroup } from '@core/stageMoves.ts';
 import type { LocalDate } from '@core/types.ts';
 
 import { gardenMeals } from '@/garden/garden.ts';
+import { type HerMealsNow, type HerSetup, mealsNow } from '@/meal/mealsNow.ts';
 import type { ChangeNow } from '@/perimenopause/changeNow.ts';
 
 /** Dishes for the meal that's next, and how many snacks go with them. */
@@ -30,6 +33,8 @@ export interface FoodsNow {
   fiberTarget: number;
   /** This week's plants, so the fiber ideas are ones they haven't had. */
   garden: Garden;
+  /** Her stage: the day of plates made for it, which the picks start with. Null for everyone else. */
+  hers: HerMealsNow | null;
 }
 
 export function foodsNow(input: {
@@ -49,6 +54,8 @@ export function foodsNow(input: {
   change?: ChangeNow | null;
   /** Better help 3: what today's signs of a pregnancy or a new baby ask of food. */
   baby?: readonly Need[];
+  /** Her stage: what her plates are made from. */
+  her?: HerSetup | null;
 }): FoodsNow {
   const { today, topics, prefs } = input;
   const day = input.days.find((d) => d.date === today) ?? null;
@@ -67,9 +74,19 @@ export function foodsNow(input: {
   );
   const meal = slotName(input.minutes);
   const shared = { needs, topics, short: shortOn(week, fiberTarget), prefs, dayNumber: dayNumber(today), mild: input.change?.mildToday ?? false };
-  const picks = foodsForNeeds({ ...shared, meal, count: PICKS });
+  // Four plates a day, every day: in perimenopause they stay mild until her own days say spicy makes no difference.
+  const mild = input.her && stageGroup(input.her.stage) === 'change' ? (input.change?.mildPage ?? true) : shared.mild;
+  const hers = input.her ? mealsNow(input.her, { needs, fiberG: fiberTarget, prefs, mild, meals: recent, timeZone: input.timeZone, today, minutes: input.minutes }) : null;
+  /** Her plate for a meal comes first. One from the week's plan has its own place. */
+  const leading = (of: MealKind, others: FoodPick[], count: number): FoodPick[] => {
+    const p = hers?.today.plates.find((x) => x.meal === of && !x.planned);
+    if (!p) return others.slice(0, count);
+    const first: FoodPick = { recipe: p.recipe, why: p.why?.kind === 'need' ? p.why.need : 'good', tags: p.tags, plate: { why: p.why } };
+    return [first, ...others.filter((o) => o.recipe.key !== p.recipe.key)].slice(0, count);
+  };
+  const picks = leading(meal, foodsForNeeds({ ...shared, meal, count: PICKS }), PICKS);
   // What they're craving is answered even on a day with a lot of low answers: the snack takes it. It is never a dish the meal already has.
-  const snacks = meal === 'snack' ? [] : foodsForNeeds({ ...shared, needs: day?.craving ? [day.craving, ...needs.filter((n) => n !== day.craving)] : needs, meal: 'snack', count: PICKS + 1 });
+  const snacks = meal === 'snack' ? [] : leading('snack', foodsForNeeds({ ...shared, needs: day?.craving ? [day.craving, ...needs.filter((n) => n !== day.craving)] : needs, meal: 'snack', count: PICKS + 1 }), PICKS + 1);
   return {
     day,
     needs,
@@ -79,5 +96,6 @@ export function foodsNow(input: {
     week,
     fiberTarget,
     garden: gardenFor(weekStart(today), today, eaten),
+    hers,
   };
 }

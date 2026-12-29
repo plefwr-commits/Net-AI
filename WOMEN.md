@@ -710,3 +710,47 @@ Private: her answers stay on the phone (`net-ai/move/v1`) and go with the accoun
 out, what she has at home and what she typed, never her stage or her dates (the server already knows when her plan
 says pregnant or breastfeeding). A finished workout is saved under a name that says nothing about her stage. The
 only usage event is the one the app already had for making workouts.
+
+## Part 20: Meals for her stage
+
+The same women get food made for where they are. "Meals for you" opens on a day of four plates that's ready: breakfast,
+lunch, a snack and dinner, put together on the phone, each saying why it's hers. She can look at tomorrow, ask for
+another idea for any meal, put it all on the shopping list, or have the AI make something new.
+
+- **What each stage asks more of** (`core/stageMeals.ts`, `stageNutrients`): folate, choline and iron early in a
+  pregnancy, then iron, calcium, choline and fiber; iron, choline and fiber after a birth, choline and calcium while
+  she breastfeeds; protein, calcium and fiber in perimenopause and after. How much is the National Institutes of
+  Health's amount for her age and stage (`stageAmounts`).
+- **30 dishes of its own** (`core/stageDishes.ts`), in English and Spanish, beside the ones the app had. They only
+  turn up for women in these stages. All of them are cooked through or safe cold, with nothing raw or smoked.
+- **What a dish brings** is worked out from the USDA's figures for every ingredient (`scripts/foods/dishParts.ts`,
+  then `npx tsx scripts/build-dish-nutrition.ts <folder with the SR Legacy CSV files>`, which writes
+  `core/dishNutrition.ts`). Foods that are often fortified are counted plain, except bran flakes, which say so.
+- **How the day is chosen** (`herDay`): out of everything that suits her, the four that together bring the most, answer
+  today's check-in, don't repeat themselves or yesterday, and are a real day of food (about 1,800 calories, which she
+  is never told). Fish two or three times a week, as the FDA says. Not beans at every meal.
+  In perimenopause nothing spicy, until her own days say spicy makes no difference to her hot flashes.
+- **Leave out for now:** strong smells, hot food, meat, chicken, eggs, fish, dairy, spicy food, standing at the stove.
+  One tap, and the whole app leaves it out until she taps it again: Today, "What should I eat?", dinner, Coach's
+  moves and the widget. For the hard first weeks there are dishes that need no stove and hardly smell.
+- **It stays the way she saw it** all day, unless how she feels or what she leaves out changes. A dish from her own week
+  or tonight's dinner has its place in it, and dinner is one her whole table can eat.
+- **The same dish everywhere:** her plate comes first on Today, "What should I eat?", Foods for today and Tonight.
+- **The bars** say "All of your day" or "About half your day" and why it matters now. The milligrams are small print,
+  gone with Numbers off. Under them it always says: "A start, not a limit. Eat more whenever you are hungry."
+- **The AI** hears a meal and foods from a fixed list. The phone then leaves out what she doesn't eat, can't face or
+  shouldn't have while pregnant, and says what each dish brings from its ingredients, without a number.
+
+Where it is: with her baby rows on Today, above her moves on Today in perimenopause, on both help pages (in place of
+the three dishes there), on Foods for today and on "What should I eat?". Men, and women without one of these stages,
+see what they always saw.
+
+It never talks about eating less, about weight, or about replacing a prenatal vitamin or a doctor's advice.
+
+What it leans on: the NIH Office of Dietary Supplements (iron, calcium, folate and choline for pregnancy,
+breastfeeding and by age), ACOG (healthy eating during pregnancy), the FDA and EPA's advice on fish, and USDA
+FoodData Central. A dietitian or midwife should read it before launch (LAUNCH.md).
+
+Private: what she leaves out and the plates she picked stay on the phone (`net-ai/her-meals/v1`) and go with the
+account. The AI never gets her stage, her dates, how she feels or what she leaves out (the server already knows when
+her plan says pregnant or breastfeeding). Nothing new is counted: only the events the app already had for meal ideas.

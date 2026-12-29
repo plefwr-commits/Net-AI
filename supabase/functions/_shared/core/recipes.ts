@@ -7,11 +7,14 @@ import { mentionsFood } from './coachMemory.ts';
 import { english, inSpanish, speaking } from './contentLanguage.ts';
 import { FAMILY_DINNERS_ES } from './es/familyDinners.ts';
 import { RECIPES_ES } from './es/recipes.ts';
+import { STAGE_DISHES_ES } from './es/stageDishes.ts';
 import { mentionsProtein, type ProteinKey } from './taste.ts';
 import type { MealKind } from './aiSchemas.ts';
 import { dayNumber } from './days.ts';
 import { fromLovedKitchen, type Kitchen } from './kitchens.ts';
+import { isSpicyDish } from './perimenopause.ts';
 import { type Avoid, type Diet, type Focus, type Practice, suitsDiet, suitsPractices } from './personal.ts';
+import { STAGE_DISHES } from './stageDishes.ts';
 import type { LocalDate } from './types.ts';
 
 export interface Recipe {
@@ -854,6 +857,12 @@ const WRITTEN: readonly Recipe[] = [
 /** The built-in recipes, reading in the app's language. */
 export const RECIPES: readonly Recipe[] = WRITTEN.map((r) => speaking(r, RECIPE_TEXT, RECIPES_ES));
 
+/** With the dishes made for her stage (stageDishes.ts), for finding any of them again by name or key. */
+export const HOUSE_DISHES: readonly Recipe[] = [...RECIPES, ...STAGE_DISHES];
+
+/** Spanish for any built-in dish's line, whichever list it's from. */
+export const dishInSpanish = (line: string): string => inSpanish(inSpanish(inSpanish(line, RECIPES_ES), FAMILY_DINNERS_ES), STAGE_DISHES_ES);
+
 /** A dish's name and ingredients as written (English), for matching food words. */
 export function recipeEnglish(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
   const en = english(recipe);
@@ -870,8 +879,38 @@ export function needsNoHeat(recipe: Pick<Recipe, 'steps'>): boolean {
 /** The same in English and Spanish, for foods someone named in either ("sin camarón", "love salmon"). */
 export function recipeWords(recipe: Pick<Recipe, 'name' | 'ingredients'>): string {
   const en = english(recipe);
-  const spanish = [en.name, ...en.ingredients].map((line) => inSpanish(inSpanish(line, RECIPES_ES), FAMILY_DINNERS_ES)).join(' ');
+  const spanish = [en.name, ...en.ingredients].map(dishInSpanish).join(' ');
   return `${recipeEnglish(en)} ${spanish}`;
+}
+
+// ---------- her stage: what she can't face right now
+
+export const LEAVE_OUTS = ['smells', 'hotFood', 'meat', 'chicken', 'eggs', 'fish', 'dairy', 'spicy', 'longCook'] as const;
+export type LeaveOut = (typeof LEAVE_OUTS)[number];
+
+/** What fills a kitchen when it's cooked or opened. */
+const SMELLS = /\b(salmon|tuna|sardines?|cod|shrimp|fish sauce|garlic|onions?|curry|masala|cumin|chili|jerk|gochujang|shawarma|kale|cabbage|broccoli|sausage|ground beef|eggs?)\b/;
+const MEAT = /\b(beef|turkey|sausage|pork|ham|bacon)\b/;
+/** Up to here a dish isn't a project. */
+export const LONG_COOK_MIN = 12;
+
+const LEFT_OUT: Record<LeaveOut, (r: Recipe, words: string) => boolean> = {
+  smells: (_r, words) => SMELLS.test(words),
+  hotFood: (r) => !needsNoHeat(r),
+  meat: (_r, words) => MEAT.test(words),
+  chicken: (_r, words) => /\bchicken\b/.test(words),
+  eggs: (r) => r.contains.includes('eggs'),
+  fish: (r) => r.contains.includes('fish') || r.contains.includes('shellfish'),
+  dairy: (r) => r.contains.includes('dairy'),
+  spicy: (_r, words) => isSpicyDish(words),
+  longCook: (r) => r.minutes > LONG_COOK_MIN,
+};
+
+/** Whether a dish has something she's leaving out for now. */
+export function leftOutNow(recipe: Recipe, notNow: readonly LeaveOut[]): boolean {
+  if (notNow.length === 0) return false;
+  const words = recipeEnglish(recipe).toLowerCase();
+  return notNow.some((l) => LEFT_OUT[l](recipe, words));
 }
 
 export interface RecipePrefs {
@@ -889,6 +928,10 @@ export interface RecipePrefs {
   kitchens?: readonly Kitchen[];
   /** Pregnant: dishes that aren't safe then stay out (NOT_EXPECTING). */
   expecting?: boolean;
+  /** Her stage (a pregnancy, a new baby, perimenopause and after): the dishes made for it are in too. */
+  hers?: boolean;
+  /** What she can't face for now (Meals for you): out of every suggestion until she takes it off again. */
+  notNow?: readonly LeaveOut[];
 }
 
 /**
@@ -926,13 +969,14 @@ export function suitsEater(r: Recipe, prefs: RecipePrefs): boolean {
     suitsDiet(r.diet, prefs.diet) &&
     !r.contains.some((c) => prefs.avoid.includes(c)) &&
     suitsPractices(english(r).name, english(r).ingredients, prefs.practices ?? []) &&
-    !(prefs.leaveOut ?? []).some((food) => mentionsFood(recipeWords(r), food))
+    !(prefs.leaveOut ?? []).some((food) => mentionsFood(recipeWords(r), food)) &&
+    !leftOutNow(r, prefs.notNow ?? [])
   );
 }
 
 /** The recipes for a meal that suit the eating style, in the focus's order. */
 export function recipesFor(meal: MealKind, prefs: RecipePrefs = NO_PREFS): Recipe[] {
-  const fit = RECIPES.filter((r) => r.meal === meal && suitsEater(r, prefs));
+  const fit = (prefs.hers ? HOUSE_DISHES : RECIPES).filter((r) => r.meal === meal && suitsEater(r, prefs));
   const ordered = prefs.focus ? [...fit].sort(ORDER[prefs.focus]) : fit;
   if ((prefs.likes ?? []).length === 0 && (prefs.loves ?? []).length === 0 && (prefs.kitchens ?? []).length === 0) return ordered;
   // What they love first. The sort is stable, so the focus order holds within each.

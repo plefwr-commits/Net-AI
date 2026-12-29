@@ -9,16 +9,15 @@
 // food for under 4 follows the CDC, the AAP and WIC. No numbers for children,
 // no rewards, no pressure.
 
-import { contentLanguage, english, inSpanish } from './contentLanguage.ts';
+import { contentLanguage, english } from './contentLanguage.ts';
 import { addDays, dayNumber } from './days.ts';
 import { sizedLine } from './dinnerAmounts.ts';
-import { FAMILY_DINNERS_ES } from './es/familyDinners.ts';
-import { RECIPES_ES } from './es/recipes.ts';
 import { spanishStems } from './spanishWords.ts';
 import { FAMILY_DINNERS } from './familyDinners.ts';
 import { type DishTag, dishTags, feelGoodApplies, type Need, needScore, sitsWell } from './feelGood.ts';
 import { type Avoid, AVOIDS, suitsDiet } from './personal.ts';
-import { loveScore, needsNoHeat, type Recipe, recipeEnglish, type RecipePrefs, RECIPES, suitsEater } from './recipes.ts';
+import { dishInSpanish, loveScore, needsNoHeat, type Recipe, recipeEnglish, type RecipePrefs, RECIPES, suitsEater } from './recipes.ts';
+import { STAGE_DISHES } from './stageDishes.ts';
 import type { LocalDate, Sex } from './types.ts';
 
 // ---------- who's at the table
@@ -194,13 +193,15 @@ export const DINNERS: readonly Recipe[] = [...FAMILY_DINNERS, ...RECIPES.filter(
 
 export const factsOf = (key: string): TableFacts => FACTS[key] ?? { easy: 1, has: [] };
 
+/** The dinners and lunches made for her stage, beside the others when she's in one. */
+const HER_DINNERS: readonly Recipe[] = [...DINNERS, ...STAGE_DISHES.filter((r) => r.meal === 'dinner' || r.meal === 'lunch')];
+
 const plainName = (s: string) => s.trim().toLowerCase();
-const inBoth = (line: string) => inSpanish(inSpanish(line, RECIPES_ES), FAMILY_DINNERS_ES);
 let names: Map<string, Recipe> | null = null;
 
 /** The built-in dinner with this name, in either language (a planned dish keeps its name as it was). */
 export function dinnerNamed(name: string): Recipe | null {
-  names ??= new Map(DINNERS.flatMap((r) => [english(r).name, inBoth(english(r).name)].map((n) => [plainName(n), r] as const)));
+  names ??= new Map(HER_DINNERS.flatMap((r) => [english(r).name, dishInSpanish(english(r).name)].map((n) => [plainName(n), r] as const)));
   return names.get(plainName(name)) ?? null;
 }
 
@@ -220,7 +221,7 @@ const MAIN: readonly [string, RegExp][] = [
   ['turkey', /turkey/],
   ['beef', /beef/],
   ['shellfish', /shrimp/],
-  ['fish', /salmon|tuna/],
+  ['fish', /salmon|tuna|cod\b|sardine/],
   ['plants', /tofu|lentil|bean|chickpea/],
   ['eggs', /eggs?\b/],
 ];
@@ -245,6 +246,8 @@ export interface DinnerAsk {
   nights: readonly Night[];
   /** Names of dishes already planned for the days ahead. */
   planned?: readonly string[];
+  /** Her own plate for tonight (stageMeals.ts): it comes first, so the pages agree. */
+  lead?: string | null;
   today: LocalDate;
   speed: Speed;
 }
@@ -279,10 +282,11 @@ export function fitsSpeed(recipe: Recipe, speed: Speed): boolean {
 /** Every dinner that everyone at the table can eat. */
 export function dinnersFor(prefs: RecipePrefs, table: Table): Recipe[] {
   const all = prefsForTable(prefs, table);
-  return DINNERS.filter((r) => suitsEater(r, all) && !(table.noMeat && !suitsDiet(r.diet, 'pescatarian')));
+  return (prefs.hers ? HER_DINNERS : DINNERS).filter((r) => suitsEater(r, all) && !(table.noMeat && !suitsDiet(r.diet, 'pescatarian')));
 }
 
 const WHY_AT = 2;
+const LEADS = 100;
 
 /** Tonight's dinners, best first. The first one is the answer; the rest are "Something else". */
 export function rankDinners(ask: DinnerAsk): DinnerPick[] {
@@ -291,7 +295,7 @@ export function rankDinners(ask: DinnerAsk): DinnerPick[] {
   const gentle = all.filter((r) => sitsWell(r, needs, ask.mild));
   const pool = gentle.length > 0 ? gentle : all;
   const yesterday = nights.find((n) => n.date === addDays(today, -1));
-  const before = yesterday ? DINNERS.find((r) => r.key === yesterday.key) : undefined;
+  const before = yesterday ? HER_DINNERS.find((r) => r.key === yesterday.key) : undefined;
   const lastMain = before ? mainOf(before) : null;
   const planned = new Set((ask.planned ?? []).map((name) => dinnerNamed(name)?.key));
   const day = dayNumber(today);
@@ -303,7 +307,7 @@ export function rankDinners(ask: DinnerAsk): DinnerPick[] {
       const forHer = byNeed.reduce((n, x, i) => n + x * (i === 0 ? 1 : 0.5), 0) + dishTags(recipe).filter((t) => short.includes(t)).length * 0.75;
       const forKids = table.kids === 0 ? 0 : facts.easy * (table.picky ? 2 : 1.25) + Math.min(2, facts.has.filter((f) => table.sure.includes(f)).length);
       const lately = waits(recipe.key, nights, today) + (planned.has(recipe.key) ? 8 : 0) + (lastMain !== null && mainOf(recipe) === lastMain ? 2 : 0);
-      const score = forHer + forKids + loveScore(recipe, prefs) * 1.5 + (recipe.meal === 'dinner' ? 1 : 0) + turnOf(recipe.key, day) * 3 - lately;
+      const score = (recipe.key === ask.lead ? LEADS : 0) + forHer + forKids + loveScore(recipe, prefs) * 1.5 + (recipe.meal === 'dinner' ? 1 : 0) + turnOf(recipe.key, day) * 3 - lately;
       return { recipe, why: top >= WHY_AT ? needs[byNeed.indexOf(top)] : null, score };
     })
     .sort((a, b) => b.score - a.score)
@@ -358,7 +362,7 @@ export function thingKey(line: string): string {
 /** A dish's ingredients for this many plates, in the content language. */
 export function thingsFor(recipe: Recipe, plates: number): Thing[] {
   const language = contentLanguage();
-  return english(recipe).ingredients.map((line) => ({ key: thingKey(line), line: sizedLine(language === 'es' ? inBoth(line) : line, plates, language) }));
+  return english(recipe).ingredients.map((line) => ({ key: thingKey(line), line: sizedLine(language === 'es' ? dishInSpanish(line) : line, plates, language) }));
 }
 
 const LASTS =

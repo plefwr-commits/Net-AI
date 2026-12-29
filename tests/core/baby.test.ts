@@ -31,7 +31,7 @@ import { EASY_ON_BURN, ONE_HAND_DISHES, QUEASY_DISHES } from '@core/babyDishes.t
 import { addDays } from '@core/days.ts';
 import { fiberTargetG } from '@core/plants.ts';
 import { computeTargets } from '@core/nutrition.ts';
-import { RECIPES } from '@core/recipes.ts';
+import { HOUSE_DISHES } from '@core/recipes.ts';
 import type { BodyProfile } from '@core/types.ts';
 
 const TODAY = '2026-12-23';
@@ -154,7 +154,7 @@ describe('what each stage asks of food (Better help 3)', () => {
   });
 
   it('only names dishes the app has', () => {
-    const keys = new Set(RECIPES.map((r) => r.key));
+    const keys = new Set(HOUSE_DISHES.map((r) => r.key));
     for (const key of [...Object.keys(QUEASY_DISHES), ...Object.keys(EASY_ON_BURN), ...Object.keys(ONE_HAND_DISHES)]) expect([key, keys.has(key)]).toEqual([key, true]);
   });
 });

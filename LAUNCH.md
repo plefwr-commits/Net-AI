@@ -242,6 +242,9 @@ Google Play, RevenueCat, and the webhook exactly as in [STAGE50.md](STAGE50.md),
    Ask a doctor or midwife and a pelvic floor therapist to read "Moves for you": the words and warning
    signs (src/copy/moveCopy.ts) and which moves each stage leaves out
    (supabase/functions/_shared/core/stageMoves.ts, `STAGE_RULE`).
+   Ask a dietitian or a midwife to read "Meals for you": what each stage leans on and the amounts
+   (supabase/functions/_shared/core/stageMeals.ts, `stageNutrients` and `stageAmounts`), the dishes
+   (core/stageDishes.ts) and the reasons under the bars (src/copy/mealCopy.ts, `because`).
    They follow US advice, but a professional should check them before anyone relies on them.
    The one-line facts on the food cards (src/copy/rewardsCopy.ts, sources in REWARDS.md) are worth the
    same read.

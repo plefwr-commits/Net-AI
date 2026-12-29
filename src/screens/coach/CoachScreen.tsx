@@ -31,6 +31,7 @@ import { track } from '@/analytics/index.ts';
 import { currentUserId } from '@/auth/session.ts';
 import { followedBaby, useBaby } from '@/baby/baby.ts';
 import { useTried } from '@/firstWeek/firstWeek.ts';
+import { useHerMeals } from '@/meal/herMeals.ts';
 import { visitApplies } from '@/visit/visitPrefs.ts';
 import { openWhy } from '@/screens/why/WhyLink.tsx';
 import { useCalm } from '@/calm/calm.ts';
@@ -470,6 +471,7 @@ export function CoachScreen() {
   // Stage 44: the lab running now and the clearest pattern (worked out only when what it reads changes).
   const feelData = useFeel();
   const feelGood = useFeelGood();
+  const { notNow } = useHerMeals();
   const { plan: babyPlan } = useBaby();
   const checkins = useCheckins();
   // Stage 45: numbers off and the safety net.
@@ -565,7 +567,7 @@ export function CoachScreen() {
 
   const day = maybeDay;
   const ctx = day.ctx;
-  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics);
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), feelGood.topics, notNow);
   const stage = followedBaby(babyPlan, feelGood.topics, profile, today);
   const eatingFor = stage?.kind === 'born' ? (stage.feeding ? 'feeding' : null) : profile.pregnantOrBreastfeeding ? 'pregnant' : null;
   const extras: CoachExtras = { name: profile.displayName, gentle: profile.pregnantOrBreastfeeding === true, eatingFor, watchSigns: profile.pregnantOrBreastfeeding === true || stage !== null, visitPage: visitApplies(profile.sex, feelGood.on, cycle.on), whyPage: feelGoodOn(feelGood.on, profile.sex), dinnerPage: dinnerApplies(profile.sex, feelGoodOn(feelGood.on, profile.sex)), prefs, fixed: fixedStops(dishes, today), prices };

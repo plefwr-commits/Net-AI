@@ -1,6 +1,6 @@
 import { calciumAmount, DISHES_WITH_MINERALS, dishNutrients, ironAmount, mineralFoodsToAdd, NUTRIENT_FOODS, nutrientFoodsIn, nutrientWeek, shortOn } from '@core/nutrients.ts';
 import { FAMILY_DINNERS } from '@core/familyDinners.ts';
-import { RECIPES, recipeEnglish } from '@core/recipes.ts';
+import { HOUSE_DISHES, recipeEnglish } from '@core/recipes.ts';
 import { suitsDiet } from '@core/personal.ts';
 
 const keys = (text: string) => nutrientFoodsIn(text).map((f) => f.key);
@@ -83,7 +83,7 @@ describe('iron, calcium and fiber (Women part 1)', () => {
 
   it('only tags recipes the app has, and their ingredients agree', () => {
     for (const key of DISHES_WITH_MINERALS) {
-      const recipe = [...RECIPES, ...FAMILY_DINNERS].find((r) => r.key === key);
+      const recipe = [...HOUSE_DISHES, ...FAMILY_DINNERS].find((r) => r.key === key);
       expect([key, recipe !== undefined]).toEqual([key, true]);
       const found = nutrientFoodsIn(recipeEnglish(recipe!)).flatMap((f) => f.brings);
       expect([key, dishNutrients(key).some((m) => found.includes(m) || m === 'iron')]).toEqual([key, true]);

@@ -39,6 +39,7 @@ import { clearCalm } from '@/calm/calm.ts';
 import { clearGlp1 } from '@/glp1/glp1.ts';
 import { clearCycle } from '@/cycle/cycle.ts';
 import { clearBaby } from '@/baby/baby.ts';
+import { clearHerMeals } from '@/meal/herMeals.ts';
 import { clearMove } from '@/move/move.ts';
 import { clearChanges } from '@/perimenopause/perimenopause.ts';
 import { clearRecovery } from '@/recovery/recovery.ts';
@@ -98,6 +99,7 @@ async function clearLocalUserData(userId: string | null, options: { eraseOutbox:
   await clearChanges(userId, { erase: options.eraseOutbox });
   await clearBaby(userId, { erase: options.eraseOutbox });
   await clearMove(userId, { erase: options.eraseOutbox });
+  await clearHerMeals(userId, { erase: options.eraseOutbox });
   await clearRecovery(userId, { erase: options.eraseOutbox });
   await clearPrices(userId, { erase: options.eraseOutbox });
   await clearPlus(userId, { erase: options.eraseOutbox });

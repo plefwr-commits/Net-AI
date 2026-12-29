@@ -42,6 +42,7 @@ import { HelpScreen } from '@/screens/feelGood/HelpScreen.tsx';
 import { HealthScreen } from '@/screens/health/HealthScreen.tsx';
 import { HomeScreen } from '@/screens/home/HomeScreen.tsx';
 import { moreOpenStore } from '@/screens/home/NowFeed.tsx';
+import { MealsScreen } from '@/screens/plates/MealsScreen.tsx';
 import { resetSeasonState } from '@/seasons/seasonState.ts';
 
 import { meal, profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
@@ -369,14 +370,19 @@ describe('The perimenopause page (Better help 2)', () => {
   });
 
   it('leaves spicy dishes out until her own days say they make no difference', async () => {
-    const dishes = () => screen.getAllByTestId(/^foods-dish-/).map((n) => n.props.testID as string);
+    // Her plates, a tap away from this page.
+    await openPage();
+    expect(screen.getByTestId('help-meals')).toBeTruthy();
+    await screen.unmount();
+    const dishes = () => screen.getAllByTestId(/^plate-dish-/).map((n) => n.props.testID as string);
     const seenDishes = new Set<string>();
     for (let n = 0; n < 7; n++) {
       jest.setSystemTime(new Date(`2026-11-${30 - n}T18:00:00Z`));
-      await openPage();
+      await open(<MealsScreen />);
       dishes().forEach((d) => seenDishes.add(d));
       await screen.unmount();
     }
+    expect(seenDishes.size).toBeGreaterThan(12);
     expect([...seenDishes].filter((d) => /tandoori|gochujang|jerk|spicy/.test(d))).toEqual([]);
     // Two weeks each way with the same number of hot flashes: spicy food is fine for her.
     jest.setSystemTime(new Date('2026-11-30T18:00:00Z'));

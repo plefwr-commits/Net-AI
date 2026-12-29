@@ -13,7 +13,7 @@ import { DIETS } from '@core/personal.ts';
 import { EASY_ADDS, easyAddsFor, gardenFor, PLANTS, plantsAvoided } from '@core/plants.ts';
 import { proteinShelf } from '@core/proteinValue.ts';
 import { FAMILY_DINNERS } from '@core/familyDinners.ts';
-import { NOT_EXPECTING, RECIPES, recipesFor } from '@core/recipes.ts';
+import { HOUSE_DISHES, NOT_EXPECTING, RECIPES, recipesFor } from '@core/recipes.ts';
 import { findSafeFoods, riskyWhilePregnant, SAFE_FOODS, SAFE_GROUPS, VERDICTS } from '@core/safeFoods.ts';
 
 import { copy } from '@/copy/en-US.ts';
@@ -29,11 +29,11 @@ describe('nothing risky is suggested while pregnant', () => {
   afterEach(() => setContentLanguage('en'));
 
   it('recipes', () => {
-    const found = [...RECIPES, ...FAMILY_DINNERS].filter((r) => risky(words(english(r)))).map((r) => r.key);
+    const found = [...HOUSE_DISHES, ...FAMILY_DINNERS].filter((r) => risky(words(english(r)))).map((r) => r.key);
     expect(found.filter((key) => !NOT_EXPECTING.has(key))).toEqual([]);
     const keys = new Set(RECIPES.map((r) => r.key));
     expect([...NOT_EXPECTING].filter((key) => !keys.has(key))).toEqual([]);
-    for (const meal of MEALS) for (const diet of DIETS) expect(recipesFor(meal, { diet, avoid: [], focus: null, expecting: true }).filter((r) => NOT_EXPECTING.has(r.key) || risky(words(english(r))))).toEqual([]);
+    for (const meal of MEALS) for (const diet of DIETS) for (const hers of [false, true]) expect(recipesFor(meal, { diet, avoid: [], focus: null, expecting: true, hers }).filter((r) => NOT_EXPECTING.has(r.key) || risky(words(english(r))))).toEqual([]);
   });
 
   it('Craving Flips, with something to flip to for every craving', () => {

@@ -7,7 +7,7 @@ import type { FixedStop, PathSlot, PathStop } from '@core/coachMoves.ts';
 import type { Nudge } from '@core/coachNudges.ts';
 import type { HelpTopic } from '@core/feelGood.ts';
 import type { Avoid } from '@core/personal.ts';
-import type { Recipe, RecipePrefs } from '@core/recipes.ts';
+import type { LeaveOut, Recipe, RecipePrefs } from '@core/recipes.ts';
 import type { ProteinKey } from '@core/taste.ts';
 import type { LocalDate } from '@core/types.ts';
 import type { PlannedDish } from '@core/weekPlan.ts';
@@ -18,7 +18,8 @@ import { memoryPicks, rememberWin } from '@/coach/coachMemory.ts';
 import { startChef } from '@/cook/chefSession.ts';
 import { cookPlanned, markCooked } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { carefulFood } from '@/feelGood/feelGood.ts';
+import { carefulFood, inHerStage } from '@/feelGood/feelGood.ts';
+import { herMealsStore } from '@/meal/herMeals.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import type { Profile } from '@/profile/profile.ts';
 
@@ -27,14 +28,17 @@ import type { Profile } from '@/profile/profile.ts';
  * and (Stage 39) what they told the coach: foods to leave out and foods they
  * love. The coach, its nudges, the next stop and the widget all pick with this.
  * `topics` is what they want extra help with (Women part 1); a screen passes it
- * so its dishes follow a change.
+ * so its dishes follow a change. `notNow` is what she can't face right now, in
+ * the stages that have Meals for you; a screen passes that too.
  */
 export function coachPrefs(
-  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { kitchens?: Profile['kitchens']; pregnantOrBreastfeeding?: boolean; carefulFood?: boolean },
+  profile: Pick<Profile, 'diet' | 'avoid' | 'focus' | 'practices'> & { sex?: Profile['sex']; kitchens?: Profile['kitchens']; pregnantOrBreastfeeding?: boolean; carefulFood?: boolean },
   likes: readonly ProteinKey[],
   memory: { leaveOut: readonly string[]; avoid: readonly Avoid[]; loves: readonly string[] } = memoryPicks(),
   topics?: readonly HelpTopic[],
+  notNow: readonly LeaveOut[] = herMealsStore.get().notNow,
 ): RecipePrefs {
+  const hers = inHerStage(profile, topics);
   return {
     diet: profile.diet,
     avoid: [...new Set([...profile.avoid, ...memory.avoid])],
@@ -43,6 +47,8 @@ export function coachPrefs(
     ...(profile.kitchens && profile.kitchens.length > 0 ? { kitchens: [...profile.kitchens] } : {}),
     likes: [...likes],
     ...(carefulFood(profile, topics) ? { expecting: true } : {}),
+    ...(hers ? { hers: true } : {}),
+    ...(hers && notNow.length > 0 ? { notNow: [...notNow] } : {}),
     ...(memory.leaveOut.length > 0 ? { leaveOut: [...memory.leaveOut] } : {}),
     ...(memory.loves.length > 0 ? { loves: [...memory.loves] } : {}),
   };

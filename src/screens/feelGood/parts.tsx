@@ -20,6 +20,7 @@ import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import type { ChangeNow } from '@/perimenopause/changeNow.ts';
 import { weekLine } from '@/baby/words.ts';
+import { plateReason } from '@/meal/words.ts';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
 
@@ -48,11 +49,12 @@ export function PickRows({ picks, reasons = true }: { picks: readonly FoodPick[]
   const numbersOff = useNumbersOff();
   return (
     <View style={styles.rows}>
-      {picks.map(({ recipe, why, tags }) => {
-        const brings = tagLine(tags);
+      {picks.map(({ recipe, why, tags, plate }) => {
+        // Her plate says why it's hers, and doesn't name that nutrient twice.
+        const brings = tagLine(plate?.why?.kind === 'brings' ? tags.filter((tag) => plate.why?.kind !== 'brings' || tag !== plate.why.nutrient) : tags);
         const facts = numbersOff ? copy.feelGood.dishMinutes(recipe.minutes) : copy.feelGood.dishLine(recipe.proteinG, recipe.minutes);
         // A day that asks for nothing in particular has nothing to answer: the dish speaks for itself.
-        const reason = reasons && why !== 'good' ? copy.feelGood.why[why] : null;
+        const reason = !reasons ? null : plate ? plateReason(plate.why) : why !== 'good' ? copy.feelGood.why[why] : null;
         const hook = [reason ?? recipe.hook, brings ? `${brings}.` : null].filter(Boolean).join(' ');
         return (
           <DishRow

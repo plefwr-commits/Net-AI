@@ -34,6 +34,7 @@ import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { dealHouse } from '@/ideas/house.ts';
 import { useTaste } from '@/learn/taste.ts';
 import { deal, deckDrag, deckStore, flyAway, justDragged, logTopIdea, noteDrag, resetDeck, settleBack } from '@/ideas/deck.ts';
+import { useHerMeals } from '@/meal/herMeals.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useProfile } from '@/profile/profile.ts';
 import { useStore } from '@/state/store.ts';
@@ -94,6 +95,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
   const learning = useTaste();
   const memory = useCoachMemory();
   const { topics } = useFeelGood();
+  const { notNow } = useHerMeals();
   const [meal, setMeal] = useState<MealKind>(() => mealForNow(timeZone));
   const [flipped, setFlipped] = useState<number | null>(null);
 
@@ -109,7 +111,7 @@ export function IdeasScreen({ inTab = false }: { inTab?: boolean }) {
     if (!profile) return;
     const today = todayState(profile, data.server, ops, timeZone);
     setFlipped(null);
-    const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics);
+    const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics, notNow);
     void deal(
       kind,
       { kcal: today.today.calories, proteinG: today.today.proteinG, workoutBonusKcal: today.workoutBonus },

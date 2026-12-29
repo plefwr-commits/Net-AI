@@ -10,8 +10,10 @@
 
 import { mentionsFood } from './coachMemory.ts';
 import { addDays } from './days.ts';
+import { DISH_BRINGS } from './dishNutrition.ts';
 import { type Avoid, type Diet, type Practice, suitsDiet, suitsPractices } from './personal.ts';
 import type { RecipePrefs } from './recipes.ts';
+import { STAGE_DISHES } from './stageDishes.ts';
 import type { LocalDate, Sex } from './types.ts';
 
 export const MINERALS = ['iron', 'calcium'] as const;
@@ -163,8 +165,16 @@ const FAMILY_DISHES: Record<string, readonly Mineral[]> = {
   'breakfast-for-dinner': ['iron'],
 };
 
+/** From this much a serving, a dish is said to bring plenty. */
+export const PLENTY_MG: Record<Mineral, number> = { iron: 3, calcium: 200 };
+
+/** The dishes for her stage, from their worked-out amounts (dishNutrition.ts). */
+const STAGE_MINERALS: Record<string, readonly Mineral[]> = Object.fromEntries(
+  STAGE_DISHES.map(({ key }) => [key, MINERALS.filter((m) => DISH_BRINGS[key][m] >= PLENTY_MG[m])]),
+);
+
 export function dishNutrients(recipeKey: string): readonly Mineral[] {
-  return DISHES[recipeKey] ?? FAMILY_DISHES[recipeKey] ?? [];
+  return DISHES[recipeKey] ?? FAMILY_DISHES[recipeKey] ?? STAGE_MINERALS[recipeKey] ?? [];
 }
 
 export const DISHES_WITH_MINERALS: readonly string[] = [...Object.keys(DISHES), ...Object.keys(FAMILY_DISHES)];

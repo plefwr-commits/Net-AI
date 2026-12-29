@@ -52,6 +52,7 @@ import { useFeelGood } from '@/feelGood/feelGood.ts';
 import { useNow } from '@/hooks/useNow.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { useTaste } from '@/learn/taste.ts';
+import { useHerMeals } from '@/meal/herMeals.ts';
 import { followsChange } from '@/perimenopause/perimenopause.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { playSound } from '@/lib/sounds.ts';
@@ -94,6 +95,7 @@ export function CycleScreen() {
   const learning = useTaste();
   const memory = useCoachMemory();
   const { topics, days: felt, on: checkinOn } = useFeelGood();
+  const { notNow } = useHerMeals();
   const [noteBlocked, setNoteBlocked] = useState(false);
   const [turnedOn, setTurnedOn] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -115,7 +117,7 @@ export function CycleScreen() {
   const history = cycleHistory(cycle.starts);
   const startedToday = now?.lastStart === today;
   // How they eat, with what they told the coach to leave out.
-  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics);
+  const prefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(memory), topics, notNow);
   const dishes = live ? phaseDishes(now.phase, slotName(appDay.minutes), prefs) : [];
   const lowDay = withFelt([], felt.filter((d) => d.date === today)).some((l) => l.kinds.length > 0);
 

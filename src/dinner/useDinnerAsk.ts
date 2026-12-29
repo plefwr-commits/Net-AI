@@ -18,7 +18,7 @@ export function dinnerAsk(input: {
   record: DinnerRecord;
   prefs: RecipePrefs;
   /** Null with the check-in off: her day isn't known, so the table and the week decide. */
-  now: Pick<FoodsNow, 'needs' | 'week' | 'fiberTarget'> | null;
+  now: Pick<FoodsNow, 'needs' | 'week' | 'fiberTarget' | 'hers'> | null;
   mild: boolean;
   plan: readonly PlannedDish[];
   today: LocalDate;
@@ -31,6 +31,7 @@ export function dinnerAsk(input: {
     mild,
     short: now ? shortOn(now.week, now.fiberTarget) : [],
     nights: record.nights,
+    lead: now?.hers?.today.plates.find((p) => p.meal === 'dinner' && !p.planned)?.recipe.key ?? null,
     planned: plan.filter((d) => d.slot === 'dinner' && d.date > today).map((d) => d.recipe.name),
     today,
   };

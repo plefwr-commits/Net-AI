@@ -21,14 +21,17 @@ import { Screen } from '@/components/Screen.tsx';
 import { cookRecipe } from '@/cook/cookRecipe.ts';
 import { cookPlanned } from '@/cook/weekPlan.ts';
 import { copy } from '@/copy/en-US.ts';
-import { builtIn, dishesNow, speedsAmong } from '@/eat/dishesNow.ts';
+import { builtIn } from '@/eat/builtIn.ts';
+import { dishesNow, speedsAmong } from '@/eat/dishesNow.ts';
 import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
 import { playHaptic } from '@/lib/haptics.ts';
+import { plateReason } from '@/meal/words.ts';
 import { logMeal } from '@/meals/mealActions.ts';
 import { Chips } from '@/screens/dinner/Chips.tsx';
 import { DishCard, type DishFacts, Eyebrow } from '@/screens/dinner/DishCard.tsx';
 import { CookCard } from '@/screens/home/CookCard.tsx';
 import { UsualsRow } from '@/screens/log/UsualsRow.tsx';
+import { MealsRow } from '@/screens/plates/MealsRow.tsx';
 import { color } from '@/theme/tokens.ts';
 
 const t = copy.eat;
@@ -111,11 +114,11 @@ export function NowPage({
       : []),
     ...dishes
       .filter((d) => fitsSpeed(d.recipe, kept) && d.recipe.key !== ours?.key)
-      .map(({ recipe, why }) => ({
+      .map(({ recipe, why, plate }) => ({
         key: recipe.key,
         planned: false,
         cook: () => cookRecipe(recipe),
-        facts: { eyebrow, name: recipe.name, hook: recipe.hook, reason: why === 'good' ? lands(recipe.proteinG) : copy.feelGood.why[why], facts: factsOf(recipe.proteinG, recipe.minutes) },
+        facts: { eyebrow, name: recipe.name, hook: recipe.hook, reason: (plate ? plateReason(plate.why) : why === 'good' ? null : copy.feelGood.why[why]) ?? lands(recipe.proteinG), facts: factsOf(recipe.proteinG, recipe.minutes) },
       })),
   ];
   function factsOf(proteinG: number, dishMinutes: number | null): string[] {
@@ -197,6 +200,7 @@ export function NowPage({
       <UsualsRow usuals={usuals} onLog={logAgain} showCalories={showCalories} />
 
       <LinkGroup testID="eat-more">
+        {now.hers ? <MealsRow testID="eat-plates" hers={now.hers} /> : null}
         <FoldRow testID="eat-library" icon="restaurant-outline" title={copy.cook.title} line={t.libraryLine}>
           <CookCard
             inside

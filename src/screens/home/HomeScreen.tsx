@@ -50,6 +50,7 @@ import { LiquidOrb } from '@/components/LiquidOrb.tsx';
 import { BesideRings } from '@/components/PageFlowers.tsx';
 import { type Delta, FloatingDelta } from '@/components/FloatingDelta.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { LinkGroup } from '@/components/LinkRow.tsx';
 import { Pulse } from '@/components/Pulse.tsx';
 import { RollingNumber } from '@/components/RollingNumber.tsx';
 import { Screen } from '@/components/Screen.tsx';
@@ -67,7 +68,7 @@ import { feelNow, useFeel } from '@/feel/feel.ts';
 import { helpTopicsFor } from '@core/feelGood.ts';
 import { useKind } from '@/kind/kind.ts';
 import { appScore, daysToScore } from '@/health/score.ts';
-import { askAboutHelp, feelGoodOn, isExpecting, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
+import { askAboutHelp, feelGoodOn, inHerStage, isExpecting, nightsOf, useFeelGood } from '@/feelGood/feelGood.ts';
 import { foodsNow } from '@/feelGood/today.ts';
 import { FeelGoodCard } from '@/screens/feelGood/FeelGoodCard.tsx';
 import { HelpAskCard } from '@/screens/feelGood/HelpAskCard.tsx';
@@ -75,9 +76,12 @@ import { KindCard } from '@/screens/kind/KindCard.tsx';
 import { FeelCard } from '@/screens/feel/FeelCard.tsx';
 import { feelSlot, PLANTS_A_DAY, STEADY_MEALS } from '@core/feel.ts';
 import { applyStage, followedBaby, useBaby } from '@/baby/baby.ts';
+import { useHerMeals } from '@/meal/herMeals.ts';
+import { herSetup } from '@/meal/mealsNow.ts';
 import { useMove } from '@/move/move.ts';
 import { movesNow } from '@/move/movesNow.ts';
 import { MovesRow } from '@/screens/moves/MovesRow.tsx';
+import { MealsRow } from '@/screens/plates/MealsRow.tsx';
 import { useCalm } from '@/calm/calm.ts';
 import { CareCard, FullnessCard } from '@/screens/calm/CalmCards.tsx';
 import { useGlp1Now } from '@/glp1/glp1Now.ts';
@@ -638,6 +642,7 @@ export function HomeScreen() {
   // Better help 3: where she is with a pregnancy or a new baby (kept on the phone). A new day can start a new stage.
   const babyData = useBaby();
   const move = useMove();
+  const herMeals = useHerMeals();
   useEffect(() => {
     if (babyData.loaded) applyStage(appTime.date);
   }, [babyData.loaded, appTime.date]);
@@ -671,15 +676,17 @@ export function HomeScreen() {
   const editing = editingId ? merged.meals.get(editingId) ?? null : null;
 
   // How they eat, with what they told the coach to leave out (the coach picks the same way).
-  const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory), feelGood.topics);
+  const recipePrefs = coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], memoryPicks(coachMemory), feelGood.topics, herMeals.notNow);
 
   // Better help 1: where they are in their cycle, for the check-in, the foods and the cycle card alike.
   const month = followedCycle(cycle, appTime.date, profile.pregnantOrBreastfeeding);
   const change = followsChange(feelGood.topics, profile) && changes.loaded ? changeNow({ days: changes.days, meals: [...merged.meals.values()], timeZone, today: appTime.date }) : null;
   const babyAt = followedBaby(babyData.plan, feelGood.topics, profile, appTime.date);
   const baby = { now: babyAt, days: babyData.days };
+  // Her stage: her plates come first among the dishes, so the card waits for what they're made from.
+  const platesReady = !inHerStage(profile, feelGood.topics) || (move.loaded && herMeals.loaded && cycle.loaded && babyData.loaded && dinnerLoaded && planLoaded);
   const foods =
-    feelGoodShows && feelGood.loaded
+    feelGoodShows && feelGood.loaded && platesReady
       ? foodsNow({
           days: feelGood.days,
           topics: feelGood.topics,
@@ -693,6 +700,7 @@ export function HomeScreen() {
           month: monthDay(cycle, month, appTime.date),
           change,
           baby: babyAt ? babyNeeds(babySaid(babyData.days, appTime.date)) : [],
+          her: herSetup({ profile, topics: feelGood.topics, babyPlan: babyData.plan, baby: babyAt, starts: cycle.starts, move, today: appTime.date, proteinG: state.targets.proteinG, plan: weekPlan, dinner: dinnerRecord, data: herMeals }),
         })
       : null;
 
@@ -802,7 +810,8 @@ export function HomeScreen() {
       })
     : null;
   const moves = herMoves?.onToday ? herMoves : null;
-  const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} moves={moves?.group === 'change' ? null : moves} /> : null;
+  const hers = foods?.hers ?? null;
+  const babyRow = babyAt || noStage ? <BabyCard now={babyAt} ask={asksForBaby} meals={hers?.group === 'change' ? null : hers} moves={moves?.group === 'change' ? null : moves} /> : null;
   const plusDrop = homeDropStep(plus, appTime.date);
   // Stage 25: the Now feed. The three cards for right now; the rest in "More for today".
   // Before the very first meal there's nothing to score, count or grow yet: those cards come with it. Known for sure only
@@ -883,7 +892,13 @@ export function HomeScreen() {
       ) : null,
     change: foods && change && change.hotDays > 0 ? <ChangeCard today={appTime.date} change={change} /> : null,
     baby: foods && babyData.loaded ? babyRow : null,
-    moves: foods && moves?.group === 'change' ? <MovesRow testID="home-moves" moves={moves} /> : null,
+    moves:
+      foods && (moves?.group === 'change' || hers?.group === 'change') ? (
+        <LinkGroup testID="home-hers">
+          {hers?.group === 'change' ? <MealsRow testID="home-meals" hers={hers} /> : null}
+          {moves?.group === 'change' ? <MovesRow testID="home-moves" moves={moves} /> : null}
+        </LinkGroup>
+      ) : null,
     recovery: recovery?.recovery ? (
       <RecoveryCard
         today={appTime.date}

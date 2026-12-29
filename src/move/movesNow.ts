@@ -71,19 +71,24 @@ export interface MovesNow {
 
 const FIRST_WEEK = 7;
 
-/** Null for everyone whose workouts are the app's usual ones. */
-export function movesNow(input: MovesInput): MovesNow | null {
-  const { profile, baby, move, today } = input;
+/** Where she is, or null for everyone else. Her moves and her meals both go by it. */
+export function stageNow(input: Pick<MovesInput, 'profile' | 'topics' | 'babyPlan' | 'baby' | 'starts' | 'today'> & { move: Pick<MoveData, 'easyOn'> }): MoveStage | null {
   // Once she has put a pregnancy away, nothing here brings it back.
   const ended = input.babyPlan?.kind === 'ended';
   const last = input.starts[0] ?? null;
-  const stage = moveStage({
-    baby,
-    pregnantOrBreastfeeding: profile.pregnantOrBreastfeeding && !ended,
-    change: followsChange(input.topics, profile),
-    sincePeriod: last === null ? null : daysBetween(last, today),
-    csection: move.easyOn.includes('csection'),
+  return moveStage({
+    baby: input.baby,
+    pregnantOrBreastfeeding: input.profile.pregnantOrBreastfeeding && !ended,
+    change: followsChange(input.topics, input.profile),
+    sincePeriod: last === null ? null : daysBetween(last, input.today),
+    csection: input.move.easyOn.includes('csection'),
   });
+}
+
+/** Null for everyone whose workouts are the app's usual ones. */
+export function movesNow(input: MovesInput): MovesNow | null {
+  const { baby, move, today } = input;
+  const stage = stageNow(input);
   if (!stage) return null;
   const group = stageGroup(stage);
   const asks = asksFirst(stage);

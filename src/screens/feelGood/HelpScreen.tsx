@@ -32,6 +32,7 @@ import { foodCheckFits, SafeFoodRow } from '@/screens/baby/BabyCard.tsx';
 import { EndedPage } from '@/screens/baby/EndedPage.tsx';
 import { StageCard } from '@/screens/baby/StageCard.tsx';
 import { MovesRow } from '@/screens/moves/MovesRow.tsx';
+import { MealsRow } from '@/screens/plates/MealsRow.tsx';
 import { ChangeTracker } from '@/screens/perimenopause/ChangeTracker.tsx';
 import { VisitLink } from '@/screens/visit/VisitLink.tsx';
 import { WhyRow } from '@/screens/why/WhyLink.tsx';
@@ -102,15 +103,17 @@ export function HelpScreen() {
     ) : null;
   /** Keeping the perimenopause page is what starts its tracking, so the button sits at the top, with what it does. */
   const onTop = topic === 'perimenopause';
-  /** Each page has the moves it is about. */
+  /** Each page has the meals and the moves it is about. */
+  const hers = now.hers && ((baby && now.hers.group !== 'change') || (onTop && now.hers.group === 'change')) ? now.hers : null;
   const herMoves = moves && ((baby && moves.group !== 'change' && moves.onToday) || (onTop && moves.group === 'change')) ? moves : null;
 
   return (
     <Screen back={goBack} leaveID="help-back">
       <ScreenHeader title={page.title} line={page.line} testID="help-title" />
       {baby && pregnancyQuestionApplies(profile.sex) ? <StageCard profile={profile} plan={babyPlan} today={today} /> : null}
-      {baby && (foodCheckFits(stage) || herMoves) ? (
+      {baby && (foodCheckFits(stage) || hers || herMoves) ? (
         <LinkGroup>
+          {hers ? <MealsRow testID="help-meals" hers={hers} /> : null}
           {foodCheckFits(stage) ? <SafeFoodRow testID="help-safe" /> : null}
           {herMoves ? <MovesRow testID="help-moves" moves={herMoves} /> : null}
         </LinkGroup>
@@ -139,7 +142,12 @@ export function HelpScreen() {
         </Card>
       ) : null}
       {onTop && change ? <ChangeTracker today={today} change={change} feels={data.days} cycle={cycle} /> : null}
-      {onTop && herMoves ? <MovesRow testID="help-moves" moves={herMoves} /> : null}
+      {onTop && (hers || herMoves) ? (
+        <LinkGroup>
+          {hers ? <MealsRow testID="help-meals" hers={hers} /> : null}
+          {herMoves ? <MovesRow testID="help-moves" moves={herMoves} /> : null}
+        </LinkGroup>
+      ) : null}
       {tips.length > 0 ? (
         <Card testID="help-tips">
           {stage ? (
@@ -155,7 +163,8 @@ export function HelpScreen() {
           ))}
         </Card>
       ) : null}
-      {dishes.length > 0 ? (
+      {/* With a day of plates of her own, three more dishes would only be in the way. */}
+      {dishes.length > 0 && !hers ? (
         <Section title={copy.feelGood.foodsForYou}>
           <PickRows picks={dishes} reasons={false} />
         </Section>

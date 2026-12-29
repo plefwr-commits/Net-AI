@@ -45,6 +45,7 @@ import { useReduceMotion } from '@/hooks/useReduceMotion.ts';
 import { useTimeZone } from '@/hooks/useTimeZone.ts';
 import { playHaptic } from '@/lib/haptics.ts';
 import { useTaste } from '@/learn/taste.ts';
+import { useHerMeals } from '@/meal/herMeals.ts';
 import { useOutboxOps } from '@/offline/index.ts';
 import { useDishPhoto } from '@/photos/mealPhotos.ts';
 import { useProfile } from '@/profile/profile.ts';
@@ -195,6 +196,7 @@ export function StopScreen() {
   const nowMs = useNow(MINUTE_MS);
   const learning = useTaste();
   const { topics } = useFeelGood();
+  const { notNow } = useHerMeals();
   const coach = useCoach();
   const water = useStore(waterStore);
   const boot = useStore(bootStore);
@@ -232,7 +234,7 @@ export function StopScreen() {
   const extras: CoachExtras = {
     name: profile.displayName,
     gentle: profile.pregnantOrBreastfeeding === true,
-    prefs: coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], undefined, topics),
+    prefs: coachPrefs(profile, learning.on ? learning.taste.proteins.map((p) => p.key) : [], undefined, topics, notNow),
     fixed: fixedStops(dishes, today),
   };
   const proteinG = Math.round(state.today.proteinG);

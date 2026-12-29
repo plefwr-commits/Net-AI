@@ -14,7 +14,7 @@ import { english, speaking } from './contentLanguage.ts';
 import { addDays, dayNumber, isoWeekday } from './days.ts';
 import { COACH_FOODS_ES } from './es/coachFoods.ts';
 import { type Avoid, type Diet, suitsDiet } from './personal.ts';
-import { type Recipe, type RecipePrefs, RECIPES, recipesFor } from './recipes.ts';
+import { HOUSE_DISHES, type Recipe, type RecipePrefs, recipesFor } from './recipes.ts';
 import { spanishWords } from './spanishWords.ts';
 import type { LocalDate } from './types.ts';
 
@@ -293,7 +293,7 @@ export function fridgeItemsUsed(match: Pick<FridgeMatch, 'have'>, selected: read
 export function fridgeMatches(selected: readonly string[], prefs: RecipePrefs): FridgeMatch[] {
   const items = FRIDGE_ITEMS.filter((i) => selected.includes(i.key));
   if (items.length === 0) return [];
-  const pool = RECIPES.filter((r) => recipesFor(r.meal, prefs).some((x) => x.key === r.key));
+  const pool = HOUSE_DISHES.filter((r) => recipesFor(r.meal, prefs).some((x) => x.key === r.key));
   return pool
     .map((r) => {
       // Matched on the English the dish was written in, shown in the app's language.
@@ -313,7 +313,7 @@ export function fridgeMatches(selected: readonly string[], prefs: RecipePrefs): 
 
 /** Any dish that fits how they eat, different with each spin. */
 export function surpriseDish(prefs: RecipePrefs, seed: number, notKey: string | null = null): Recipe | null {
-  const pool = RECIPES.filter((r) => r.key !== notKey && recipesFor(r.meal, prefs).some((x) => x.key === r.key));
+  const pool = HOUSE_DISHES.filter((r) => r.key !== notKey && recipesFor(r.meal, prefs).some((x) => x.key === r.key));
   if (pool.length === 0) return null;
   return pool[Math.floor(seeded(seed)() * pool.length)];
 }

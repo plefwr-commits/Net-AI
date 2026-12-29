@@ -4,10 +4,9 @@
 
 import type { MealKind } from '@core/aiSchemas.ts';
 import { dayNumber } from '@core/days.ts';
-import { dinnerNamed, fitsSpeed, type Speed, SPEEDS } from '@core/dinner.ts';
+import { fitsSpeed, type Speed, SPEEDS } from '@core/dinner.ts';
 import { foodsForNeeds, type FoodPick } from '@core/feelGood.ts';
 import { shortOn } from '@core/nutrients.ts';
-import { type Recipe, RECIPES } from '@core/recipes.ts';
 
 import type { FoodsToday } from '@/feelGood/useFoodsNow.ts';
 
@@ -28,11 +27,6 @@ export function dishesNow(foods: Pick<FoodsToday, 'now' | 'data' | 'prefs' | 'ch
     count: DISHES,
   });
   return [...first, ...rest.filter((p) => !first.some((f) => f.recipe.key === p.recipe.key))];
-}
-
-/** The built-in recipe a planned dish came from, or null when it's her own. */
-export function builtIn(name: string): Recipe | null {
-  return dinnerNamed(name) ?? RECIPES.find((r) => r.name === name) ?? null;
 }
 
 /** The tempos that narrow these dishes down: one that fits them all, or none, isn't a choice. */

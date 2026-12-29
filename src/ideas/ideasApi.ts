@@ -4,6 +4,7 @@
 
 import type { AiLimitScope } from '@core/aiLimits.ts';
 import type { MealIdea, MealKind } from '@core/aiSchemas.ts';
+import type { TasteHints } from '@core/taste.ts';
 
 import { AI_WAIT_MS } from '@/lib/aiWait.ts';
 import { getSupabase } from '@/lib/supabase.ts';
@@ -21,6 +22,8 @@ export async function requestMealIdeas(input: {
   kcal: number;
   proteinG: number;
   workoutBonusKcal: number;
+  /** What to make them with, in place of what the app has learned they like. */
+  madeWith?: Pick<TasteHints, 'proteins' | 'styles'>;
 }): Promise<MealIdeasResponse> {
   try {
     const { data, error } = await getSupabase().functions.invoke('meal-ideas', {
@@ -31,7 +34,7 @@ export async function requestMealIdeas(input: {
         eaten_kcal: input.kcal,
         eaten_protein_g: input.proteinG,
         workout_bonus_kcal: input.workoutBonusKcal,
-        taste: currentTasteHints(),
+        taste: input.madeWith ? { ...input.madeWith, move: null, moveMinutes: null } : currentTasteHints(),
       },
     });
     if (error || !data) return { status: 'fallback' };

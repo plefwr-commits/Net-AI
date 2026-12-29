@@ -14,8 +14,9 @@ import type { MealKind } from './aiSchemas.ts';
 import { dishNutrients, type Mineral } from './nutrients.ts';
 import { isSpicyDish } from './perimenopause.ts';
 import { plantsAndFiber } from './plants.ts';
-import { foodScore, loveScore, needsNoHeat, RECIPES, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
+import { foodScore, HOUSE_DISHES, loveScore, needsNoHeat, type Recipe, type RecipePrefs, recipeEnglish, recipesFor } from './recipes.ts';
 import { spanishStems } from './spanishWords.ts';
+import type { PlateWhy } from './stageMeals.ts';
 import type { LocalDate, Sex } from './types.ts';
 
 // ---------- the check
@@ -347,6 +348,8 @@ export interface FoodPick {
   /** The need it answers. */
   why: Need;
   tags: DishTag[];
+  /** It's one of her plates for today (stageMeals.ts), and why it's there. */
+  plate?: { why: PlateWhy | null };
 }
 
 export type DishTag = Mineral | 'fiber';
@@ -422,7 +425,7 @@ export function foodsForNeeds(input: {
       byNeed,
       all,
       lent: own.size > 0 && !own.has(recipe) ? 1 : 0,
-      turn: (RECIPES.indexOf(recipe) + dayNumber) % 7,
+      turn: (HOUSE_DISHES.indexOf(recipe) + dayNumber) % 7,
       loved: prefs !== undefined && loveScore(recipe, prefs) > 0,
     };
   });
@@ -439,7 +442,7 @@ export function foodsForNeeds(input: {
     const loved = able.filter((s) => s.loved && score(s) >= score(top) - reach && s.lent === top.lent && s.all >= top.all - LOVED_REACH);
     if (loved.length === 0 || (loved.length <= lovedSpots && dayNumber % 2 !== 0)) return top;
     // In the cookbook's own order, so each one has its day.
-    loved.sort((a, b) => RECIPES.indexOf(a.recipe) - RECIPES.indexOf(b.recipe));
+    loved.sort((a, b) => HOUSE_DISHES.indexOf(a.recipe) - HOUSE_DISHES.indexOf(b.recipe));
     return loved[(dayNumber * lovedSpots) % loved.length];
   };
 

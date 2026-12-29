@@ -14,7 +14,7 @@ import type { FeelGoodDay, FeelLevel } from '@core/feelGood.ts';
 import { emptyServerSnapshot } from '@core/homeSnapshot.ts';
 import type { MealRecord } from '@core/meals.ts';
 import { computeTargets } from '@core/nutrition.ts';
-import { RECIPES } from '@core/recipes.ts';
+import { HOUSE_DISHES } from '@core/recipes.ts';
 import { riskyDish } from '@core/safeFoods.ts';
 
 import { track } from '@/analytics/index.ts';
@@ -269,7 +269,7 @@ describe('Where she is, on the baby page (Better help 3)', () => {
     await openPage(pregnant);
     expect(words('help-tips')).toContain('Eat before you get up');
     expect(words('help-doctor')).not.toContain('moves less');
-    expect(screen.getAllByTestId(/^foods-dish-/)).toHaveLength(3);
+    expect(screen.getByTestId('help-meals')).toBeTruthy();
     await screen.unmount();
     await putBaby(expecting(DUE.third));
     await openPage(pregnant);
@@ -474,8 +474,8 @@ describe('How her body feels, in the daily check-in (Better help 3)', () => {
       await open(<FoodsTodayScreen />, pregnant);
       const dishes = screen.getAllByTestId(/^foods-dish-/).map((d) => String(d.props.testID).replace('foods-dish-', ''));
       expect(new Set(dishes).size).toBe(dishes.length);
-      expect(RECIPES.filter((r) => dishes.includes(r.key))).toHaveLength(dishes.length);
-      expect(RECIPES.filter((r) => dishes.includes(r.key) && riskyDish(r)).map((r) => r.key)).toEqual([]);
+      expect(HOUSE_DISHES.filter((r) => dishes.includes(r.key))).toHaveLength(dishes.length);
+      expect(HOUSE_DISHES.filter((r) => dishes.includes(r.key) && riskyDish(r)).map((r) => r.key)).toEqual([]);
       await screen.unmount();
     }
   });
