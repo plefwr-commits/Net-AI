@@ -1247,7 +1247,10 @@ const en = {
     pause: 'Pause',
     resume: 'Resume',
     timeUp: 'Done! Nice work.',
-    cheers: ['You got this.', 'Strong!', 'Keep that form.', 'Breathe and go.', 'Halfway there!', 'Nearly done.'],
+    cheers: ['You got this.', 'Strong!', 'Keep that form.', 'Breathe and go.'],
+    /** Only said when they're true. */
+    halfway: 'Halfway there!',
+    lastMove: 'Last one.',
     doneTitle: 'Workout done!',
     doneLine: (minutes: number, moves: number) => `${formatNumber(minutes)} min, ${formatNumber(moves)} moves. That counts.`,
     logIt: 'Log it as a Power Up',

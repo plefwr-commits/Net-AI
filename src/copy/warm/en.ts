@@ -338,7 +338,8 @@ export const warmCopy: Part<Copy> = {
   weekPlan: { allCooked: 'Every dish cooked. What a week.', allCookedDetail: 'Plan the next one whenever you like.' },
   workoutPlay: {
     timeUp: 'Done. Nice work.',
-    cheers: ['Easy does it.', 'Nice.', 'Shoulders down.', 'Keep breathing.', 'Halfway there.', 'Nearly done.'],
+    cheers: ['Easy does it.', 'Nice.', 'Shoulders down.', 'Keep breathing.'],
+    halfway: 'Halfway there.',
     doneTitle: 'You did it',
     logIt: 'Log this workout',
     dayPoints: 'It counts toward your day, too.',

@@ -398,6 +398,21 @@ describe('the drawings', () => {
     await open(<WorkoutIdeasScreen />, man);
     expect(drawnIds('move-')).toEqual([]);
   });
+
+  it('says halfway and last one only when they are', async () => {
+    const moves = Array.from({ length: 9 }, (_, i) => aiMove(`Move ${i + 1}`));
+    workoutSessionStore.set({ idea: { ...aiWorkout('n', 'Nine', moves), rounds: 1 }, madeForYou: false, startedAt: Date.now() });
+    await cacheProfile(older);
+    await render(<WorkoutPlayerScreen />);
+    const said: number[][] = [[], []];
+    for (let i = 1; i <= 9; i++) {
+      if (text().includes('Halfway there')) said[0]!.push(i);
+      if (text().includes('Last one.')) said[1]!.push(i);
+      if (i < 9) await press('workout-play-next');
+    }
+    // Five of nine behind you, and the ninth.
+    expect(said).toEqual([[6], [9]]);
+  });
 });
 
 describe('doing it', () => {

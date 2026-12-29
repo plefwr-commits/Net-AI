@@ -111,7 +111,8 @@ export function WorkoutPlayerScreen() {
     setIndex(index + 1);
   }
 
-  const cheer = index === 0 ? null : copy.workoutPlay.cheers[(index - 1) % copy.workoutPlay.cheers.length];
+  const { cheers, halfway, lastMove } = copy.workoutPlay;
+  const cheer = index === 0 ? null : last ? lastMove : steps.length >= 4 && index === Math.ceil(steps.length / 2) ? halfway : cheers[(index - 1) % cheers.length];
   const upNext = steps[index + 1];
   const drawn = artFor(step.move.key) !== null;
 
