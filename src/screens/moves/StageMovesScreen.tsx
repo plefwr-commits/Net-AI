@@ -19,6 +19,7 @@ import { type Aim, asksFirst, buildStageWorkout, checkAiWorkout, type EasyOn, ea
 import { WORKOUT_PLACES, type WorkoutIdea, type WorkoutMove } from '@core/workoutIdeas.ts';
 
 import { track } from '@/analytics/index.ts';
+import { bumpFor } from '@/art/moveArt.ts';
 import { useSession } from '@/auth/session.ts';
 import { stageTitle } from '@/baby/words.ts';
 import { AppText } from '@/components/AppText.tsx';
@@ -27,6 +28,7 @@ import { Card } from '@/components/Card.tsx';
 import { Icon } from '@/components/Icon.tsx';
 import { FadeIn } from '@/components/FadeIn.tsx';
 import { FoldRow, LinkRow } from '@/components/LinkRow.tsx';
+import { MoveFigure, MoveTile } from '@/components/MoveFigure.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { ScreenHeader } from '@/components/ScreenHeader.tsx';
 import { SectionLabel } from '@/components/SectionLabel.tsx';
@@ -68,6 +70,7 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
   // Her answers can change what's on offer, so a pick only counts while it's there.
   const aim = picked && moves.aims.includes(picked) ? picked : moves.aim;
   const minutes = length !== null && moves.lengths.includes(length) ? length : moves.minutes;
+  const bump = bumpFor(stage);
   const workout = buildStageWorkout(her, { aim, place: moves.place, minutes, day: moves.date, turn });
 
   if (moves.call) {
@@ -94,7 +97,7 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
         <PrimaryButton
           testID="moves-start"
           label={copy.workoutIdeas.start}
-          onPress={() => startWorkout(workout.idea, false, group)}
+          onPress={() => startWorkout(workout.idea, false, { stops: group, bump })}
           leading={<Icon name="play" tint={color.onPrimary} />}
         />
       }
@@ -143,9 +146,9 @@ export function StageMovesScreen({ moves, onBack }: { moves: MovesNow; onBack: (
         <Reasons moves={moves} />
         {/* A new one comes in move by move. */}
         <View key={workout.idea.moves.map((m) => m.name).join()} style={styles.parts}>
-          {workout.warm.length > 0 ? <Part title={t.warm} moves={workout.warm} from={0} /> : null}
-          <Part title={t.main(workout.rounds)} moves={workout.main} from={workout.warm.length} />
-          <Part title={t.cool} moves={workout.cool} from={workout.warm.length + workout.main.length} />
+          {workout.warm.length > 0 ? <Part title={t.warm} moves={workout.warm} from={0} bump={bump} /> : null}
+          <Part title={t.main(workout.rounds)} moves={workout.main} from={workout.warm.length} bump={bump} />
+          <Part title={t.cool} moves={workout.cool} from={workout.warm.length + workout.main.length} bump={bump} />
         </View>
         <AppText variant="small" tone="secondary">
           {aim === 'ease' ? t.tapHow : `${t.tapHow} ${t.talk}`}
@@ -258,7 +261,7 @@ function Reasons({ moves }: { moves: MovesNow }) {
   );
 }
 
-function Part({ title, moves, from }: { title: string; moves: readonly WorkoutMove[]; /** How many moves come before it. */ from: number }) {
+function Part({ title, moves, from, bump }: { title: string; moves: readonly WorkoutMove[]; /** How many moves come before it. */ from: number; bump: number }) {
   return (
     <View style={styles.part}>
       <AppText variant="small" weight="semibold" tone="secondary">
@@ -266,15 +269,15 @@ function Part({ title, moves, from }: { title: string; moves: readonly WorkoutMo
       </AppText>
       {moves.map((m, i) => (
         <FadeIn key={m.name} rise delayMs={(from + i) * duration.barStagger}>
-          <MoveRow move={m} />
+          <MoveRow move={m} bump={bump} />
         </FadeIn>
       ))}
     </View>
   );
 }
 
-/** A move and how much of it. A tap says how it's done. */
-function MoveRow({ move }: { move: WorkoutMove }) {
+/** A move and how much of it, with her doing it. A tap shows and says how it's done. */
+function MoveRow({ move, bump }: { move: WorkoutMove; bump: number }) {
   const [open, setOpen] = useState(false);
   return (
     <Pressable
@@ -290,6 +293,7 @@ function MoveRow({ move }: { move: WorkoutMove }) {
       style={({ pressed }) => ({ opacity: pressed ? opacity.pressed : opacity.full })}
     >
       <View style={styles.move}>
+        <MoveTile move={move.key} bump={bump} />
         <AppText weight="semibold" style={styles.flex}>
           {move.name}
         </AppText>
@@ -298,9 +302,12 @@ function MoveRow({ move }: { move: WorkoutMove }) {
         </AppText>
       </View>
       {open ? (
-        <AppText variant="small" tone="secondary" accessibilityLiveRegion="polite">
-          {move.how}
-        </AppText>
+        <View style={styles.how}>
+          <MoveFigure move={move.key} bump={bump} />
+          <AppText variant="small" tone="secondary" accessibilityLiveRegion="polite">
+            {move.how}
+          </AppText>
+        </View>
       ) : null}
     </Pressable>
   );
@@ -415,7 +422,7 @@ function NewOnes({ moves, aim, minutes }: { moves: MovesNow; aim: Aim; minutes: 
             </AppText>
           </View>
           {checked.map((w) => (
-            <WorkoutCard key={w.idea.key} idea={w.idea} madeForYou stops={group} />
+            <WorkoutCard key={w.idea.key} idea={w.idea} madeForYou her={{ stops: group, bump: bumpFor(her.stage) }} />
           ))}
         </View>
       ) : null}
@@ -434,4 +441,5 @@ const styles = sheet(() => ({
   parts: { gap: spacing.md, paddingTop: spacing.xs },
   part: { gap: spacing.sm },
   move: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  how: { gap: spacing.sm, paddingVertical: spacing.sm },
 }));

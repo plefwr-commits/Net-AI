@@ -9,17 +9,19 @@ import { useKeepAwake } from 'expo-keep-awake';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Redirect, router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 
 import { formatTimer } from '@core/chef.ts';
 import { minutesToLog, workoutSteps } from '@core/workoutIdeas.ts';
 
 import { track } from '@/analytics/index.ts';
+import { artFor } from '@/art/moveArt.ts';
 import { AppText } from '@/components/AppText.tsx';
 import { PrimaryButton, SecondaryButton, TextLink } from '@/components/Buttons.tsx';
 import { Confetti } from '@/components/Confetti.tsx';
 import { Icon } from '@/components/Icon.tsx';
+import { MoveFigure } from '@/components/MoveFigure.tsx';
 import { Screen } from '@/components/Screen.tsx';
 import { copy } from '@/copy/en-US.ts';
 import { playHaptic } from '@/lib/haptics.ts';
@@ -47,6 +49,7 @@ export function WorkoutPlayerScreen() {
   const profile = useProfile();
   const [index, setIndex] = useState(0);
   const [doneAt, setDoneAt] = useState<number | null>(null);
+  const short = useWindowDimensions().height < size.moveArtShortUnder;
   useKeepAwake(undefined, KEEP_AWAKE);
 
   if (!session || !profile) return <Redirect href="/home" />;
@@ -110,6 +113,7 @@ export function WorkoutPlayerScreen() {
 
   const cheer = index === 0 ? null : copy.workoutPlay.cheers[(index - 1) % copy.workoutPlay.cheers.length];
   const upNext = steps[index + 1];
+  const drawn = artFor(step.move.key) !== null;
 
   return (
     <Screen
@@ -136,9 +140,12 @@ export function WorkoutPlayerScreen() {
         </>
       }
     >
-      <AppText variant="small" weight="semibold" tone="secondary">
-        {idea.name}
-      </AppText>
+      {/* On a short screen her drawing and its countdown need the room (the cheer too, below). */}
+      {drawn && short ? null : (
+        <AppText variant="small" weight="semibold" tone="secondary">
+          {idea.name}
+        </AppText>
+      )}
       <View style={styles.head}>
         <AppText weight="semibold" tone="accent" testID="workout-play-move-of">
           {copy.workoutPlay.moveOf(index + 1, steps.length)}
@@ -162,16 +169,20 @@ export function WorkoutPlayerScreen() {
         <AppText variant="headline" weight="bold" align="center">
           {step.move.name}
         </AppText>
-        <AppText variant="bodyLarge" weight="semibold" tone="accent" align="center" testID="workout-play-detail">
-          {step.move.detail}
-        </AppText>
+        {/* Under a drawing, the countdown says how long. */}
+        {drawn && step.move.seconds ? null : (
+          <AppText variant="bodyLarge" weight="semibold" tone="accent" align="center" testID="workout-play-detail">
+            {step.move.detail}
+          </AppText>
+        )}
+        <MoveFigure key={step.move.key} move={step.move.key} bump={session.her?.bump} width={short ? size.moveArtShort : size.moveArt} />
         {step.move.how ? (
           <AppText align="center" testID="workout-play-how">
             {step.move.how}
           </AppText>
         ) : null}
-        {step.move.seconds ? <MoveTimer key={index} seconds={step.move.seconds} /> : null}
-        {cheer ? (
+        {step.move.seconds ? <MoveTimer key={index} seconds={step.move.seconds} small={drawn} /> : null}
+        {cheer && !(drawn && short) ? (
           <AppText tone="secondary" align="center">
             {cheer}
           </AppText>
@@ -183,12 +194,12 @@ export function WorkoutPlayerScreen() {
           {copy.workoutPlay.upNext(upNext.move.name)}
         </AppText>
       ) : null}
-      {session.stops ? <StopSigns group={session.stops} testID="workout-play-stop" /> : null}
+      {session.her ? <StopSigns group={session.her.stops} testID="workout-play-stop" /> : null}
     </Screen>
   );
 }
 
-function MoveTimer({ seconds }: { seconds: number }) {
+function MoveTimer({ seconds, small }: { seconds: number; /** Beside its button, where a drawing needs the room. */ small: boolean }) {
   const [left, setLeft] = useState(seconds);
   const [running, setRunning] = useState(true);
   const done = left <= 0;
@@ -204,12 +215,12 @@ function MoveTimer({ seconds }: { seconds: number }) {
     playSound('quest');
   }, [done]);
 
-  const d = size.chefTimer;
-  const stroke = size.chefRing;
+  const d = small ? size.moveTimer : size.chefTimer;
+  const stroke = small ? size.moveRing : size.chefRing;
   const r = (d - stroke) / 2;
   const circumference = 2 * Math.PI * r;
   return (
-    <View style={styles.timer} testID="workout-play-timer">
+    <View style={[styles.timer, small ? styles.timerSmall : null]} testID="workout-play-timer">
       <View>
         <Svg width={d} height={d}>
           <Circle cx={d / 2} cy={d / 2} r={r} stroke={color.ringTrack} strokeWidth={stroke} fill="none" />
@@ -227,7 +238,7 @@ function MoveTimer({ seconds }: { seconds: number }) {
           />
         </Svg>
         <View style={styles.timerCenter} pointerEvents="none">
-          <AppText variant="title" weight="bold" tone={done ? 'gold' : 'default'} testID="workout-play-left">
+          <AppText variant={small ? 'body' : 'title'} weight="bold" tone={done ? 'gold' : 'default'} testID="workout-play-left">
             {formatTimer(left)}
           </AppText>
         </View>
@@ -265,6 +276,7 @@ const styles = sheet(() => ({
     padding: spacing.lg,
   },
   timer: { alignItems: 'center', gap: spacing.sm },
+  timerSmall: { flexDirection: 'row', gap: spacing.md },
   timerCenter: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   done: { alignItems: 'center', gap: spacing.md, paddingTop: spacing.xl },
   doneBadge: { width: size.chefTimer / 1.5, height: size.chefTimer / 1.5, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },

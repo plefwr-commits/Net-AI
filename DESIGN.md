@@ -208,9 +208,17 @@ thing about what someone ate.
   that hops three times and lifts (`PlatedDish`); the button to log it is there from the
   start.
 
+- **How a move is done** (`MoveFigure`). For the moves made for a stage, a figure in gold line does the move over and
+  over at a pace to follow. She's one jointed figure (`src/art/moveFigure.ts`) and each move is only its poses
+  (`src/art/moveArt.ts`): arms and legs keep their length, a hand stays on what it holds, a foot stays where it
+  stands, and nothing sinks through the floor (`tests/app/moveArt.test.ts` checks every move). The drawing never
+  says more than the words beside it, so a screen reader passes it by. A new move needs its poses, looked at next
+  to its words. Her body is simply a body: no before and after, no waist to envy.
+
 With Reduce Motion the flower is open, the dish is there, the clues are face up, the
 photo stands still, the week is simply there, a ticked row goes straight to the cart,
-the flip is up, a step's picture holds still and the dish is on its plate, with nothing
+the flip is up, a step's picture holds still, a move is two still
+pictures (the start, and where it goes) and the dish is on its plate, with nothing
 in between.
 
 Something that repeats uses `loopOf` when it's one animation, never `Animated.loop`
@@ -235,6 +243,7 @@ straight around a timing: in a browser that plays once and stops
 | A food with no photo | `FoodTile` in a row, `DishArt` where a photo would go |
 | A list with nothing in it yet | `EmptyState` |
 | A dish the app suggests | `DishRow` |
+| How a move is done | `MoveTile` in a row, `MoveFigure` when it's open or being done |
 | Start cooking, or a workout | `CookItButton` (white, gold edge, so it never competes with the gold one) |
 | A workout's icon | `ActivityTile` in a row, `ActivityIcon` alone |
 | A name in a small tile | `TileLabel` (a long word gets smaller, never cut) |

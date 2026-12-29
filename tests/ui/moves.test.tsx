@@ -41,7 +41,7 @@ import { requestWorkoutIdeas } from '@/workouts/workoutIdeasApi.ts';
 import { workoutSessionStore } from '@/workouts/workoutSession.ts';
 
 import { profile, snapshotJson, SwitchableServer, testOutbox } from './fixtures.ts';
-import { allText, countPrimaryButtons } from './helpers.ts';
+import { allText, countPrimaryButtons, setReduceMotion } from './helpers.ts';
 
 jest.mock('@/lib/supabase.ts', () => {
   const rpc = jest.fn();
@@ -120,6 +120,9 @@ async function openHome(who: typeof profile) {
     momentStore.set(null);
   });
 }
+
+/** The drawings on the screen. They're hidden from a screen reader, so a plain search for them finds nothing. */
+const drawnIds = (start: string) => screen.queryAllByTestId(new RegExp(`^${start}`), { includeHiddenElements: true }).map((n) => String(n.props.testID));
 
 const aiMove = (name: string, detail = '10 reps', seconds: number | null = null) => ({ name, detail, seconds });
 const aiWorkout = (key: string, name: string, moves: WorkoutIdea['moves']): WorkoutIdea => ({ key, name, hook: 'Made for today', place: 'home', focus: 'strength', minutes: 20, activity: 'strength', intensity: 'hard', rounds: 3, moves });
@@ -292,7 +295,23 @@ describe("the AI's workouts", () => {
     expect(track).toHaveBeenCalledWith('workout_ideas_made', { minutes: 20, place: 'home', focus: 'strength' });
     expectNothingSent();
     await press('workout-idea-b-start');
-    expect(workoutSessionStore.get()).toMatchObject({ madeForYou: true, stops: 'expecting' });
+    expect(workoutSessionStore.get()).toMatchObject({ madeForYou: true, her: { stops: 'expecting' } });
+    // The moves the app knows come with their drawing.
+    expect(workoutSessionStore.get()!.idea.moves.map((m) => m.key)).toEqual(['calfRaise', 'squeeze', 'march']);
+  });
+
+  it('only draws a move that is exactly the one it knows', async () => {
+    await her(['perimenopause']);
+    ask.mockResolvedValue({ status: 'ok', workouts: [aiWorkout('c', 'Up and down', [aiMove('Squats'), aiMove('Squat and reach'), aiMove('Wall push-ups'), aiMove('March in place', '45 sec', 45)])] });
+    await open(<WorkoutIdeasScreen />, older);
+    await press('moves-ai-make', 'workout-idea-c-start');
+    expect(workoutSessionStore.get()!.idea.moves.map((m) => [m.name, m.key])).toEqual([['Squats', 'squat'], ['Squat and reach', undefined], ['Wall push-ups', 'wallPush'], ['March in place', 'march']]);
+    await screen.unmount();
+    await render(<WorkoutPlayerScreen />);
+    expect(drawnIds('move-figure-')).toEqual(['move-figure-squat']);
+    await press('workout-play-next');
+    expect(drawnIds('move-figure-')).toEqual([]);
+    expect(words('workout-play-detail')).toBe('10 reps');
   });
 
   it('keeps her own workout ready when the AI has no more, or it did not work', async () => {
@@ -306,6 +325,78 @@ describe("the AI's workouts", () => {
     await press('moves-ai-make');
     expect(words('moves-ai-fallback')).toContain('Your moves above are ready');
     expect(screen.getByTestId('moves-start')).toBeTruthy();
+  });
+});
+
+describe('the drawings', () => {
+  it('shows her doing every move, and moving when a row is open', async () => {
+    await her(['baby'], { plan: expecting(DUE.third), move: yes('expecting') });
+    await open(<WorkoutIdeasScreen />, mama);
+    const tiles = drawnIds('move-tile-');
+    expect(tiles.length).toBeGreaterThan(6);
+    // Only a picture: the row's name and its words say the same.
+    expect(screen.queryAllByTestId(/^move-tile-/)).toEqual([]);
+    expect(drawnIds('move-figure-')).toEqual([]);
+    const key = tiles[0]!.replace('move-tile-', '');
+    const move = STAGE_MOVES.find((m) => m.key === key)!;
+    await fireEvent.press(screen.getByLabelText(new RegExp(`^${move.en[0]}\\. `)));
+    expect(drawnIds('move-figure-')).toEqual([`move-figure-${key}`]);
+    expect(text()).toContain(move.en[1]);
+  });
+
+  it('draws her the way she is: a bump while it shows, and none for anyone else', async () => {
+    const bumps: Record<string, number | undefined> = {};
+    const starts = async (name: string, topics: HelpTopic[], who: typeof profile, over: Parameters<typeof her>[1]) => {
+      await her(topics, over);
+      await open(<WorkoutIdeasScreen />, who);
+      await press('moves-start');
+      bumps[name] = workoutSessionStore.get()!.her?.bump;
+      await screen.unmount();
+    };
+    await starts('first', ['baby'], mama, { plan: expecting(DUE.first), move: yes('expecting') });
+    await starts('second', ['baby'], mama, { plan: expecting(DUE.second), move: yes('expecting') });
+    await starts('third', ['baby'], mama, { plan: expecting(DUE.third), move: yes('expecting') });
+    await starts('born', ['baby'], mama, { plan: born(20), move: yes('born') });
+    await starts('change', ['perimenopause'], older, {});
+    expect(bumps).toEqual({ first: 0, second: 0.6, third: 1, born: 0, change: 0 });
+    expectNothingSent();
+  });
+
+  it('stands still with Reduce Motion, once at the start and once where it goes', async () => {
+    await her(['perimenopause']);
+    await open(<WorkoutIdeasScreen />, older);
+    await press('moves-start');
+    await screen.unmount();
+    const { idea } = workoutSessionStore.get()!;
+    workoutSessionStore.set({ idea: { ...idea, moves: [{ name: 'Squats', detail: '10 reps', seconds: null, key: 'squat' }] }, madeForYou: false, startedAt: Date.now() });
+    await setReduceMotion(false);
+    await render(<WorkoutPlayerScreen />);
+    await flush();
+    const drawings = () => screen.getByTestId('move-figure-squat', { includeHiddenElements: true }).children.length;
+    expect(drawings()).toBe(1);
+    await screen.unmount();
+    await setReduceMotion(true);
+    await render(<WorkoutPlayerScreen />);
+    await flush();
+    expect(drawings()).toBe(2);
+    await setReduceMotion(false);
+  });
+
+  it('counts down beside its button under a drawing, and leaves the usual workouts as they were', async () => {
+    const idea = aiWorkout('x', 'Two moves', [{ name: 'March in place', detail: '45 sec', seconds: 45, key: 'march' }, { name: 'High knees', detail: '30 sec', seconds: 30 }]);
+    workoutSessionStore.set({ idea: { ...idea, rounds: 1 }, madeForYou: false, startedAt: Date.now() });
+    await cacheProfile(older);
+    await render(<WorkoutPlayerScreen />);
+    // The countdown says how long, so nothing else does.
+    expect(screen.getByTestId('workout-play-left').props.children).toBe('0:45');
+    expect(screen.queryByTestId('workout-play-detail')).toBeNull();
+    expect(drawnIds('move-figure-')).toEqual(['move-figure-march']);
+    await press('workout-play-next');
+    expect(words('workout-play-detail')).toBe('30 sec');
+    expect(drawnIds('move-figure-')).toEqual([]);
+    await screen.unmount();
+    await open(<WorkoutIdeasScreen />, man);
+    expect(drawnIds('move-')).toEqual([]);
   });
 });
 

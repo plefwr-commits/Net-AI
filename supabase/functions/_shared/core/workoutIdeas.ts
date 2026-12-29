@@ -22,6 +22,8 @@ export interface WorkoutMove {
   seconds: number | null;
   /** How to do it, in a line (the moves of her stage). */
   how?: string;
+  /** The app's own move (core/stageMoveList.ts), when it is exactly that one: its drawing goes by it. */
+  key?: string;
 }
 
 export interface WorkoutIdea {

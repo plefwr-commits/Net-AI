@@ -296,6 +296,7 @@ const asMove = (move: StageMove, amount: Amount = move.amount): WorkoutMove => (
   detail: amountText(amount),
   seconds: 'sec' in amount ? amount.sec : null,
   how: text(move)[1],
+  key: move.key,
 });
 
 export interface StageWorkout {
@@ -567,7 +568,7 @@ export function checkAiWorkout(idea: WorkoutIdea, her: Her, aim: Aim): CheckedWo
     if (!strict(her.stage) && !gives && (known === null || fits)) {
       const same = known !== null && [known.en[0], known.es[0]].some((n) => n.toLowerCase() === m.name.toLowerCase());
       if (known) used.add(known.key);
-      moves.push(same ? { ...m, how: text(known)[1] } : m);
+      moves.push(same ? { ...m, how: text(known)[1], key: known.key } : m);
       continue;
     }
     swapped += 1;

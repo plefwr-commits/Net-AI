@@ -8,13 +8,19 @@ import type { WorkoutIdea } from '@core/workoutIdeas.ts';
 
 import { createStore, useStore } from '@/state/store.ts';
 
-export const workoutSessionStore = createStore<{ idea: WorkoutIdea; madeForYou: boolean; startedAt: number; /** A workout for her stage keeps its warning signs a tap away. */ stops?: StageGroup } | null>(null);
+/** A workout for her stage: whose warning signs stay a tap away, and how far along the drawings show her (0 to 1). */
+export interface ForHer {
+  stops: StageGroup;
+  bump: number;
+}
+
+export const workoutSessionStore = createStore<{ idea: WorkoutIdea; madeForYou: boolean; startedAt: number; her?: ForHer } | null>(null);
 
 export function useWorkoutSession() {
   return useStore(workoutSessionStore);
 }
 
-export function startWorkout(idea: WorkoutIdea, madeForYou: boolean, stops?: StageGroup): void {
-  workoutSessionStore.set({ idea, madeForYou, startedAt: Date.now(), stops });
+export function startWorkout(idea: WorkoutIdea, madeForYou: boolean, her?: ForHer): void {
+  workoutSessionStore.set({ idea, madeForYou, startedAt: Date.now(), her });
   router.push('/workout-play');
 }

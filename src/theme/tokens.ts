@@ -78,6 +78,10 @@ const MARBLE = {
   petalLine: '#6F480B',
   /** Laid thin behind a gold word, in a chip. */
   wash: '#A97725',
+  /** Her in the move drawings: her skin, the side of her in shade, and what she wears. */
+  skin: '#EFCFA6',
+  skinShade: '#E3BC88',
+  shirt: '#F6F5F2',
 } as const;
 type Palette = Readonly<Record<keyof typeof MARBLE, string>>;
 
@@ -113,6 +117,7 @@ const BLUSH: Palette = {
   leaf: '#F7EAD0',
   petalLine: '#BD8D34',
   wash: '#F0A978',
+  shirt: '#F3BDAA',
 };
 
 const PALETTE: Record<Look, Palette> = { marble: MARBLE, blush: BLUSH };
@@ -534,6 +539,31 @@ function paintFoodArt(p: Palette) {
   } as const;
 }
 
+/** How a move is done (art/moveArt.ts), on a 200-unit stage: her, what she holds on to, and the line around them. */
+function paintMoveArt(p: Palette) {
+  return {
+    line: p.goldTitle,
+    skin: p.skin,
+    skinFar: p.skinShade,
+    top: p.shirt,
+    leg: p.goldLight,
+    legFar: p.goldBright,
+    shoe: p.white,
+    hair: p.goldDeep,
+    marble: p.white,
+    cream: p.leaf,
+    bright: p.goldBright,
+    dark: p.goldTitle,
+    /** The mat, the bed and the hills. */
+    soft: p.chosen,
+    /** How much of the line the floor and a rail keep. */
+    faint: 0.45,
+    lineWidth: 1.5,
+    /** On a drawing as small as a row's, as wide as this on the screen. */
+    thin: 0.9,
+  } as const;
+}
+
 /** A milestone's medal (Badge.tsx): the ribbon behind it, the line and beads struck into its edge, and the laurel on its face. */
 function paintMedal(p: Palette) {
   return {
@@ -685,6 +715,16 @@ export const size = {
   foodArt: 40,
   foodArtRow: 30,
   foodArtBig: 72,
+  /** How a move is done: beside its name, moving, and one of the two that stay still. */
+  moveTile: 52,
+  moveArt: 208,
+  moveStill: 132,
+  /** On a screen shorter than this the drawing is smaller, so the countdown fits above the button. */
+  moveArtShortUnder: 780,
+  moveArtShort: 164,
+  /** The countdown under a drawing: its ring, and how thick that is. */
+  moveTimer: 68,
+  moveRing: 7,
   /** A scanned meal's plate: at its own size, its well, and the room it has to grow into. */
   plate: 64,
   plateWell: 48,
@@ -1576,6 +1616,7 @@ function paintLook(look: Look) {
     feelFace: paintFeelFace(p),
     flower: paintFlower(p),
     foodArt: paintFoodArt(p),
+    moveArt: paintMoveArt(p),
     medal: paintMedal(p),
     celebration: paintCelebration(p),
     themes: paintThemes(p),
@@ -1599,6 +1640,7 @@ export const gradient: Painted['gradient'] = { ...LOOK[worn].gradient };
 export const feelFace: Painted['feelFace'] = { ...LOOK[worn].feelFace };
 export const flower: Painted['flower'] = { ...LOOK[worn].flower };
 export const foodArt: Painted['foodArt'] = { ...LOOK[worn].foodArt };
+export const moveArt: Painted['moveArt'] = { ...LOOK[worn].moveArt };
 export const medal: Painted['medal'] = { ...LOOK[worn].medal };
 export const themes: Painted['themes'] = { ...LOOK[worn].themes };
 export const radius: Readonly<Painted['radius']> = { ...LOOK[worn].radius };
@@ -1626,6 +1668,7 @@ export function wear(look: Look): void {
   Object.assign(feelFace, next.feelFace);
   Object.assign(flower, next.flower);
   Object.assign(foodArt, next.foodArt);
+  Object.assign(moveArt, next.moveArt);
   Object.assign(medal, next.medal);
   Object.assign(themes, next.themes);
   Object.assign(radius, next.radius);

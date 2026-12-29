@@ -3,7 +3,6 @@
 
 import { View } from 'react-native';
 
-import type { StageGroup } from '@core/stageMoves.ts';
 import type { WorkoutIdea } from '@core/workoutIdeas.ts';
 
 import { AppText } from '@/components/AppText.tsx';
@@ -11,11 +10,11 @@ import { copy } from '@/copy/en-US.ts';
 import { CookItButton } from '@/screens/cook/CookItButton.tsx';
 import { sheet } from '@/theme/sheet.ts';
 import { color, radius, size, spacing } from '@/theme/tokens.ts';
-import { startWorkout } from '@/workouts/workoutSession.ts';
+import { type ForHer, startWorkout } from '@/workouts/workoutSession.ts';
 
 const PREVIEW_MOVES = 4;
 
-export function WorkoutCard({ idea, madeForYou, stops }: { idea: WorkoutIdea; madeForYou: boolean; /** Whose warning signs the player keeps at hand. */ stops?: StageGroup }) {
+export function WorkoutCard({ idea, madeForYou, her }: { idea: WorkoutIdea; madeForYou: boolean; /** What the player needs to know when it's for her stage. */ her?: ForHer }) {
   const shown = idea.moves.slice(0, PREVIEW_MOVES);
   const rounds = copy.workoutIdeas.rounds(idea.rounds);
   return (
@@ -51,7 +50,7 @@ export function WorkoutCard({ idea, madeForYou, stops }: { idea: WorkoutIdea; ma
         testID={`workout-idea-${idea.key}-start`}
         label={copy.workoutIdeas.start}
         detail={copy.workoutIdeas.moves(idea.moves.length * idea.rounds)}
-        onPress={() => startWorkout(idea, madeForYou, stops)}
+        onPress={() => startWorkout(idea, madeForYou, her)}
       />
     </View>
   );

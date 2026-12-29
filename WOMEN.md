@@ -694,6 +694,10 @@ way it does.
 - **The AI makes three new ones** from her own words. The phone then checks every move: at the stages that ask
   first only moves it knows get through, and one that doesn't suit her is swapped before she sees it.
 - **When to stop** is on the page and a tap away in the player.
+- **A drawing of every move** (`src/art/moveArt.ts`): one woman in gold line, doing it at a pace to follow, with a bump
+  from the second trimester on. A small one stands in each row, a tap opens it moving above its words, and the player
+  has it big over a countdown. She's drawn on the phone, so it works with no connection. An AI move is drawn only when
+  it's exactly one the app knows. With Reduce Motion there are two still ones: the start, and where it goes.
 
 Where it is: with her baby rows on Today, a row of its own on Today in perimenopause, on both help pages, and on
 "Log a workout". Not on Today in the first week after a birth, or weeks past a due date. Men, and women without one
